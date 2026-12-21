@@ -1,0 +1,39 @@
+pluginManagement {
+    includeBuild("build-logic")
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+rootProject.name = "Motif"
+
+include(":app")
+include(":core:model")
+include(":core:designsystem")
+include(":core:navigation")
+include(":core:testing")
+include(":domain:design")
+include(":data:design")
+include(":feature:feed:api")
+include(":feature:feed:impl")
+include(":feature:detail:api")
+include(":feature:detail:impl")
+include(":architecture-tests")

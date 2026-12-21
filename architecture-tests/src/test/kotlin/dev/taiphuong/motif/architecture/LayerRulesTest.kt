@@ -1,0 +1,44 @@
+package dev.taiphuong.motif.architecture
+
+import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.ext.list.withPackage
+import com.lemonappdev.konsist.api.verify.assertFalse
+import org.junit.Test
+
+private const val ROOT = "dev.taiphuong.motif"
+
+/** Rule 1: presentation and data depend on domain, never the other way round. */
+class LayerRulesTest {
+    private val files = Konsist.scopeFromProject().files
+
+    @Test
+    fun `domain imports only domain and core model, and nothing from Android`() {
+        val allowed = listOf("$ROOT.domain.", "$ROOT.core.model.")
+        files.withPackage("..domain..", "..core.model..").assertFalse(
+            additionalMessage = "Domain is pure Kotlin and sits at the center. It may use other domain modules " +
+                "and :core:model only. It must not know about data, screens or Android, so it stays easy to " +
+                "test and reuse. Only androidx.paging is allowed.",
+        ) { file ->
+            file.imports.any { import ->
+                val name = import.name
+                (name.startsWith("$ROOT.") && allowed.none { name.startsWith(it) }) ||
+                    ((name.startsWith("android.") || name.startsWith("androidx.")) && !name.startsWith("androidx.paging."))
+            }
+        }
+    }
+
+    @Test
+    fun `data imports nothing from features`() {
+        files.withPackage("$ROOT.data..").assertFalse(
+            additionalMessage = "Data implements domain interfaces. It must not know which screens use it.",
+        ) { file -> file.imports.any { it.name.startsWith("$ROOT.feature.") } }
+    }
+
+    @Test
+    fun `features import nothing from data`() {
+        files.withPackage("$ROOT.feature..").assertFalse(
+            additionalMessage = "Features talk to domain interfaces. Only :app wires in the data modules, " +
+                "so a storage change never touches a screen.",
+        ) { file -> file.imports.any { it.name.startsWith("$ROOT.data.") } }
+    }
+}

@@ -1,0 +1,36 @@
+plugins {
+    id("motif.android.application")
+    id("motif.android.compose")
+    id("motif.hilt")
+}
+
+android {
+    defaultConfig {
+        applicationId = "dev.taiphuong.motif"
+        versionCode = 1
+        versionName = "1.0"
+    }
+    buildTypes {
+        release {
+            optimization {
+                enable = true
+                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation(projects.core.designsystem)
+    implementation(projects.core.navigation)
+    implementation(projects.data.design)
+    implementation(projects.feature.feed.api)
+    implementation(projects.feature.feed.impl)
+    implementation(projects.feature.detail.impl)
+
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+}

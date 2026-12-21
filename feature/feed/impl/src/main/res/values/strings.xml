@@ -1,0 +1,4 @@
+<resources>
+    <string name="feed_title">Feed</string>
+    <string name="feed_empty">No designs yet</string>
+</resources>

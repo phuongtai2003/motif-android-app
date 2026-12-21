@@ -1,0 +1,19 @@
+package dev.taiphuong.motif.feature.detail.impl
+
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.navigation.Navigator
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+
+fun EntryProviderScope<NavKey>.detailEntry(navigator: Navigator) {
+    entry<DetailNavKey> { key ->
+        val viewModel = hiltViewModel<DetailViewModel, DetailViewModel.Factory>(
+            creationCallback = { factory -> factory.create(key) },
+        )
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        DetailScreen(state = state, onBack = navigator::goBack)
+    }
+}

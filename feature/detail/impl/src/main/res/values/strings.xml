@@ -1,0 +1,4 @@
+<resources>
+    <string name="detail_back">Back</string>
+    <string name="detail_not_found">This design no longer exists</string>
+</resources>

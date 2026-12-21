@@ -1,0 +1,75 @@
+# Conventions
+
+Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The developer's own rules are in `preferences.md` and are not repeated here.
+
+## Commands
+
+| What | Command |
+|---|---|
+| Build | `./gradlew assembleDebug` |
+| Unit, screenshot and architecture tests (debug variant only, each test runs once) | `./gradlew test` |
+| Lint | `./gradlew lint` |
+| All of the above plus the ABI check | `./gradlew check` |
+| Record screenshot baselines | `./gradlew recordRoborazziDebug` |
+| Compare screenshots with the baselines | `./gradlew verifyRoborazziDebug` |
+| Check the ABI of feature `api` modules | `./gradlew checkKotlinAbi` |
+| Update ABI dumps after an intended `api` change | `./gradlew updateKotlinAbi` |
+| Architecture rules only | `./gradlew :architecture-tests:test` |
+| End-to-end flows | `maestro test .maestro` (not verified: Maestro is not installed, and it needs a device) |
+
+## Architecture
+
+| Module | Layer | May depend on |
+|---|---|---|
+| `:app` | | Every module. Only `:app` depends on `impl` and `data` modules |
+| `:feature:x:impl` | Presentation | Its own `api`, other features' `api`, `:domain:*`, presentation `core` modules, `:core:model` |
+| `:feature:x:api` | Presentation | `:core:model` only. Pure Kotlin (`motif.feature.api`), because ABI validation does not work in an Android library |
+| `:core:designsystem`, `:core:navigation` | Presentation | Other `core` modules |
+| `:core:render`, `:core:ui` | Presentation | `:domain:*` and `core` modules |
+| `:domain:x` | Domain | `:core:model` and other `:domain:*` |
+| `:core:model` | Domain | Nothing |
+| `:data:x` | Data | `:domain:*`, `:core:model`, `:core:database`, `:core:datastore`, `:core:common` |
+| `:core:testing` | Tests | `:domain:*`, `:core:model` |
+
+- The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
+- Domain modules are pure Kotlin (`motif.jvm.library`). No `android.*` or `androidx.*` imports, except `androidx.paging`.
+- Reference feature: Feed opens Detail. `...` below stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`. Copy its shape for a new feature:
+  `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../InMemoryDesignRepository.kt`.
+- Create a module only when a milestone needs it. Apply a convention plugin from `build-logic/convention/src/main/kotlin/`, add the module to `settings.gradle.kts`, and add it to `docs/project-overview.md`.
+- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.hilt`, `motif.jvm.library` (includes the serialization plugin), `motif.feature.api`, `motif.feature.impl`.
+
+## Code
+
+- **Nav key:** `@Serializable` `XxxNavKey : NavKey` in `feature/x/api`. Example: `feature/detail/api/.../DetailNavKey.kt`.
+- **Entry builder:** `fun EntryProviderScope<NavKey>.xxxEntry(navigator: Navigator)` in `XxxEntry.kt` is the only public declaration in an `impl` module. Everything else is `internal`. It gets the ViewModel, collects the state and calls the screen. `:app` lists the entries in `app/.../MotifApp.kt`.
+- **Screen:** `XxxScreen(state, callbacks)` holds no ViewModel, so screenshot tests can draw it. It never navigates by itself.
+- **ViewModel:** `@HiltViewModel internal class XxxViewModel` with `private val _state = MutableStateFlow(XxxUiState())` and `val state = _state.asStateFlow()`. Start with MVVM, one public function per user action. Switch to MVI, one `onAction(action: XxxAction)` with a sealed interface, when a screen has more than about 5 actions (assumed).
+- **Nav key arguments:** pass the whole nav key to an `@AssistedInject` ViewModel, as `DetailViewModel` does. Dagger can't read a factory method with a value class parameter such as `DesignId`.
+- **UiState:** one immutable data class with defaults, in `XxxUiState.kt`.
+- **Domain models** check their rules in `init {}`. Example: `domain/design/.../Design.kt`.
+- **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `InMemoryDesignRepository`, not `DesignRepositoryImpl`), and bound with `@Binds` in `XxxDataModule` (assumed).
+- **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with `@Inject constructor` and one `operator fun invoke`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).
+- **Dependency injection:** Hilt. Domain modules only use `javax.inject` annotations and have no Hilt modules.
+- **Errors:** expected failures are sealed result types, not exceptions. Never catch `CancellationException`.
+- **Strings:** user-facing text goes in the `strings.xml` of the module that shows it.
+- **Theme:** app screens take colors from `MaterialTheme.colorScheme`, set by `MotifTheme`, and use `GlassSurface` for glass panels. Templates in `:core:render` only read `DesignTokens` and never the app theme.
+- **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
+- **Source folders:** `src/main/kotlin` and `src/test/kotlin`.
+
+## Tests
+
+- **Unit:** JUnit 4 (`org.junit.Test` in Android modules) with `kotlin.test` assertions, `kotlinx-coroutines-test` and Turbine. Named `XxxTest`, with test names as sentences in backticks. Example: `feature/feed/impl/src/test/.../FeedViewModelTest.kt`. Every `impl` module needs at least one test, or Gradle fails with "did not discover any tests".
+- **Fakes, not mocks:** `FakeXxx` classes live in `:core:testing`. Example: `core/testing/.../FakeDesignRepository.kt`.
+- **Screenshots:** Roborazzi with Robolectric, named `XxxScreenshotTest`, one image for light and one for dark. Baselines are saved in the module's `src/test/screenshots/`. Robolectric runs SDK 37, set in `src/test/resources/robolectric.properties`. Example: `feature/feed/impl/src/test/.../FeedScreenScreenshotTest.kt`.
+- **Architecture:** Konsist rules in `architecture-tests/src/test/kotlin/`. When a rule in this file or in `preferences.md` can be checked by code, add it there.
+- **ABI:** dumps of `feature:*:api` are saved in `feature/x/api/api/api.api`. `check` runs `checkKotlinAbi`. Run `updateKotlinAbi` only when the change is intended.
+- **End to end:** one Maestro flow per user journey in `.maestro/`. Example: `.maestro/smoke.yaml`.
+
+## Avoid
+
+- A mocking library.
+- Colors or user-facing strings written directly in a feature composable.
+- A `RemoteMediator`, or anything else that starts generation while scrolling (`docs/motif.md` 4.2).
+- `GridCells.Adaptive` for design grids. It can drop to 1 column. Use `AtLeastColumns` (`docs/motif.md` 4.2).
+- Anything in the "Do not build" list of `docs/motif.md` section 1.
+- Starting the next milestone without being asked.

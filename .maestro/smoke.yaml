@@ -1,0 +1,14 @@
+# Feed opens Detail, and Back returns to Feed.
+# Run with: maestro test .maestro/smoke.yaml (needs a phone or an emulator)
+appId: dev.taiphuong.motif
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Feed"
+- tapOn: "Tidal Glass"
+- assertVisible: "Back"
+- assertVisible: "Tidal Glass"
+- assertNotVisible: "Slow Harbor"
+- tapOn: "Back"
+- assertVisible: "Feed"
+- assertVisible: "Slow Harbor"

@@ -1,0 +1,9 @@
+plugins {
+    id("motif.feature.impl")
+}
+
+dependencies {
+    implementation(projects.feature.detail.api)
+    implementation(projects.domain.design)
+    implementation(libs.kotlinx.coroutines.core)
+}

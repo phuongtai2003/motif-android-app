@@ -1,0 +1,940 @@
+# Motif
+
+A personal Android app that generates interactive UI components for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
+
+This file is the full brief for an AI coding session. Build one milestone at a time, in order (section 11).
+
+This copy lives in the repository and tracks progress. The architecture rules are in `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. The module map is in `docs/project-overview.md`.
+
+## Progress
+
+Tick a line when its milestone has been checked (section 11).
+
+- [ ] Init: project skeleton (built 21 December 2026. `./gradlew check` passes. Not yet started on a phone)
+- [ ] Milestone 0: Gemma speed and memory test
+- [ ] Milestone 1: tokens, templates, renderer, Detail
+- [ ] Milestone 2: Room, grid, adaptive navigation, Library, lock and shuffle
+- [ ] Milestone 3: presets, onboarding, combo picker, Feed filled by shuffle
+- [ ] Milestone 4: Gemma generator, model download, Create
+- [ ] Milestone 5: Load more with Gemma, daily worker, notification
+- [ ] Milestone 6: more templates and palettes
+- [ ] Milestone 7: Phase 2 (F7, F8, F9, F10, F15)
+- [ ] Milestone 8: Phase 3 (F11, F12, F13, F14)
+
+## 1. Decisions
+
+| Topic | Decision |
+|---|---|
+| Platform | Android only, Kotlin, Jetpack Compose |
+| Audience | Personal use, not published to a store |
+| Backend | None. No accounts, sync, analytics or community feed |
+| AI | Gemma 4 E2B on the phone, through LiteRT-LM |
+| Rendering | Handwritten Jetpack Compose templates. No WebView, HTML or CSS |
+| What the AI does | Picks a template and fills in values. It never writes code |
+| Main list | Paging 3 with Room, 20 designs per page, grid with at least 2 columns, a component type bar on top, and a Load more button. Scrolling never starts generation (4.2) |
+| Screen sizes | Phones, foldables, tablets and resizable windows. Generated designs adapt too (4.3) |
+| Storage | Room, DataStore and local files, on this phone only. The Room database is encrypted with SQLCipher, and the Android Keystore protects its key. Android backup is off (section 9) |
+| Auto generation | WorkManager, while the phone is charging and idle |
+| Architecture | Gradle modules in three layers: presentation, domain and data (section 5) |
+| Dependency injection | Hilt |
+| Navigation | Navigation 3. Each feature's `api` module holds its `NavKey` |
+| App look | Glass style, light and dark mode, and color themes the user can pick (F15) |
+| Tests | Unit tests, Roborazzi screenshots, Maestro end-to-end flows, Konsist architecture rules, and an ABI check on feature `api` modules (section 12) |
+| Package name | `dev.taiphuong.motif` |
+
+**Still open**
+- The phone model is not known. Milestone 0 checks speed and memory on the real device.
+- `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
+- Background blur uses a Compose UI alpha release (section 8). `Modifier.backdropBlur` is in the 1.14.0-alpha03 release notes (checked 21 December 2026). The project starts on stable Compose (BOM 2026.12.00, UI 1.13.1). Milestone 1 checks the alpha on the real device and chooses between it and Haze.
+- Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
+- The color theme lists in F15 are a starting point.
+- Maestro is not installed on the development machine, so the end-to-end flows have not been run.
+- Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
+- Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
+- With backup off, uninstalling the app or changing phones loses everything. An "export to file" and "import from file" option would fix this without a server. Ask before building it. An exported file would sit outside the encrypted database, so decide then how to protect it.
+
+**Do not build:** a WebView or HTML renderer, a server, sign-in, sharing feed, open-ended AI chat, or a cloud AI client. Keep the `DesignGenerator` interface so a cloud version could be added later.
+
+## 2. How it works
+
+1. The app ships with handwritten **templates**. Each one is a composable plus a small manifest file.
+2. All templates use the same set of **tokens**, such as `radius`, `primary` and `blur`.
+3. Code picks a combination of theme, style, color tone and component from the user's tastes.
+4. Gemma returns a **recipe**: a template id, token values, text and tags.
+5. The app validates the recipe, then uses it for three things: drawing the design, writing the prompt and exporting Compose code.
+
+The recipe is the single source of truth. Moving a slider changes a token, and the design and prompt both update without calling the AI.
+
+## 3. Features
+
+"AI" means the feature calls Gemma.
+
+### Phase 1: first version
+
+**F1. Onboarding (no AI)**
+- A short visual journey on first launch: themes, style, color tone and feel, then a quick "this or that" round. Full flow in 4.1.
+- Everything is stored on this phone. There is no account or sign-in.
+- Done when: it takes about a minute, can be skipped, continues where the user left off, and ends with 5 designs that match the picks even if the model isn't installed.
+
+**F2. Feed with Load more and daily drop (AI)**
+- The main screen has a bar of component types on top (All, Cards, Buttons and so on) and a grid with at least 2 designs per row. It loads 20 saved designs at a time with Paging 3. Full design in 4.2.
+- Gemma makes more designs only when the user taps Load more at the end of the grid. Scrolling never starts generation, which saves battery and computing power.
+- Choosing a component type filters the grid, and Load more then makes only that type.
+- Each night, up to 20 new designs are made in the background, so the first page is ready in the morning.
+- Bookmarks and "Not for me" change the tag weights.
+- Done when: Load more adds designs one by one, a chosen type filters both the grid and the next Load more, the grid is never empty even if the model fails (see 7.4), and nothing is generated unless the user tapped a button or the nightly job ran.
+
+**F3. Interactive design and live prompt (no AI)**
+- The user can press and toggle the component. Sliders and color pickers edit its tokens.
+- The prompt is shown below and updates as values change. Tapping a phrase outlines the matching part of the design. A copy button copies the prompt.
+- A size switch shows the design on a phone, foldable or tablet (4.3).
+- Done when: a slider change updates the design and prompt with no visible delay.
+
+**F4. Prompt a new design (AI)**
+- A text box for requests such as "a calm weather card in earthy colors". Shows progress and can be cancelled.
+- Done when: it returns one valid design, or a clear error with a retry button.
+
+**F5. Bookmarks and collections (no AI)**
+- Save a design, and group saved designs by project or mood. A design can be in several collections.
+
+**F6. Lock and shuffle (no AI)**
+- Lock any tokens or the template, then randomize the rest within valid ranges.
+- Done when: locked values never change and every shuffle passes validation.
+
+### Phase 2
+
+**F7. Compose export (no AI)**
+- Copy the current design as standalone Kotlin code, made from the template's own source with the current values filled in (see 6.6).
+- Done when: the exported code compiles for every template.
+
+**F8. Remix in words (AI)**
+- The user says "calmer" or "more playful". Gemma changes only token values.
+- Each remix is saved as a new version linked to its parent, so it can be undone.
+
+**F9. Guess the prompt (AI)**
+- Shows a design with its prompt hidden. The user writes the prompt they think made it.
+- Gemma only extracts which attributes the user mentioned: component, colors, corners, depth, type, motion and mood. Code compares them with the recipe and calculates the score.
+- Shows what was missed, such as "You didn't mention the blur or the springy press".
+
+**F10. Vague vs specific (no AI)**
+- Shows the template's `vaguePrompt` beside the full prompt, and highlights the details that make the difference.
+
+**F15. App appearance (no AI)**
+- The app itself uses a glass style: translucent surfaces with a soft blur over a simple background. It supports light and dark mode.
+- Settings > Appearance has three choices: the mode (System, Light or Dark), a color theme for light mode and a color theme for dark mode. The two theme lists are separate, and each mode remembers its own choice.
+- Keep the colors simple. A theme is a background, a surface tint, one primary color and the text colors.
+- Starting lists: Paper, Mist and Sand for light mode, and Ink, Midnight and Forest for dark mode.
+- Phase 1 already ships the glass style, both modes following the system, and the first theme of each list. Phase 2 adds the picker.
+- The choices are stored in DataStore. Generated designs keep their own colors, because the app theme only changes the app around them.
+- Done when: changing the mode or a theme updates the whole app at once, and the choice survives a restart.
+
+### Phase 3
+
+**F11. Style glossary (no AI)**
+- Tap a style tag for a short definition, its typical tokens and the user's saved examples.
+
+**F12. Mix two designs (no AI)**
+- Template and text from one design, colors and motion from another. This works because all templates share the same tokens.
+
+**F13. Screenshot to recipe (AI, image input)**
+- Share a screenshot to Motif. Gemma picks the closest template and tags. Take the colors from Android's Palette library, not the model.
+
+**F14. Home screen widget (no AI)**
+- Design of the day, built with Glance. Glance can't draw normal composables, so show the saved thumbnail. Tapping it opens the design.
+
+## 4. Screens
+
+| Screen | Contents |
+|---|---|
+| Onboarding | First launch only. See 4.1 |
+| Feed | Component type bar, grid of designs and Load more (4.2) |
+| Detail | Design, controls, prompt, and actions: save, shuffle, remix, export |
+| Create | Prompt box and recent requests |
+| Library | Bookmarks, collections, history and tag filters |
+| Practice | Guess the prompt, vague vs specific, glossary |
+| Settings | Tastes, appearance (F15), daily drop on/off, model status and storage |
+
+Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3).
+
+### 4.1 Onboarding
+
+The user chooses by looking at real designs, not by reading a form. One sample card stays on screen from step 3 to step 5 and changes with each pick. It uses the template `sampler_01`, which reads every shared token.
+
+| Step | Title | What the user does | Limits |
+|---|---|---|---|
+| 1. Welcome | Designs that match your taste | Presses a live component. Text below: "Your choices stay on this phone. No account needed." Buttons: Start, Skip | |
+| 2. Themes | What are you into? | Taps chips: music, travel, food, fitness, money, weather, nature, games, books, space, fashion, planning | 1 to 5 |
+| 3. Style | Which of these do you like? | Taps cards that show the same design in 7 styles: glassmorphism, minimal, brutalist, playful, editorial, retro, futuristic | 1 to 3 |
+| 4. Color tone | Pick your colors | Taps palettes: warm, cool, earthy, pastel, neon, mono, midnight | 1 to 3 |
+| 5. Feel | How should it feel? | Moves 3 sliders: Calm to Energetic, Soft to Sharp, Airy to Compact | Start in the middle |
+| 6. This or that | Which one do you prefer? | Taps one of two designs, 5 times. Can be skipped | |
+| 7. Your taste | Here's your taste | Sees a one-line summary, such as "Calm, glassy and earthy, for music and travel", and 5 first designs. Any part can be tapped to change it | |
+
+**Rules**
+- Show progress dots and a back button on steps 2 to 6. Continue is off until the minimum is met.
+- Save after every step, so closing the app and returning continues at the same step.
+- If the user skips, all tags keep the same weight and the sliders stay in the middle.
+- The first 5 designs come from the presets and shuffle (6.8), so they appear at once and don't need the model.
+- Ask about the model download only on step 7: "Turn on AI designs. 2.6 GB, over Wi-Fi." Buttons: Download, Later. If the user picks Later, the app still works using shuffled designs, and the offer stays in Create and Settings.
+- Each option has a text label, and the selected state isn't shown by color alone. If the user has turned system animations off, skip the transitions.
+
+**This or that.** Each pair uses the same template and differs in only one thing: style, color tone or one feel slider. That way each answer has a clear meaning. Compare the user's picks with each other, and include one style or tone they didn't pick. The preferred tag gets +0.5 learned weight. For a feel pair, move that slider 0.1 towards the preferred side.
+
+**Editing later.** Settings shows the same steps as separate screens. "Start over" replaces the picks but keeps what the app has learned from bookmarks and "Not for me". A separate "Reset everything I've taught Motif" clears both.
+
+```kotlin
+data class TasteProfile(
+    val themes: Set<String>,
+    val styles: Set<String>,
+    val tones: Set<String>,
+    val energy: Float = 0.5f,    // 0 calm, 1 energetic
+    val sharpness: Float = 0.5f, // 0 soft, 1 sharp
+    val density: Float = 0.5f,   // 0 airy, 1 compact
+) {
+    init {
+        require(energy in 0f..1f && sharpness in 0f..1f && density in 0f..1f)
+    }
+}
+
+enum class OnboardingStep { WELCOME, THEMES, STYLE, TONE, FEEL, THIS_OR_THAT, RESULT }
+```
+
+### 4.2 Main grid and load more
+
+The Feed is a grid that grows when the user asks. Room holds the designs, Paging 3 reads them 20 at a time, and Gemma makes more when the user taps Load more.
+
+**Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
+
+**Timing.** One design takes about 5 to 15 seconds, so 20 take roughly 2 to 5 minutes. The grid must never wait for a whole page:
+- Save each design to Room as soon as it's ready. It then appears in the grid by itself.
+- Offer "Quick mix", which fills the rest of the page at once with shuffled designs.
+
+**Paging setup** (Paging 3.5.3 was the stable version on 21 December 2026)
+
+```kotlin
+fun feed(feedId: Long, type: ComponentType?): Flow<PagingData<Design>> = Pager(
+    config = PagingConfig(
+        pageSize = 20,
+        initialLoadSize = 20,
+        prefetchDistance = 10,
+        maxSize = 100,
+        enablePlaceholders = false,
+    ),
+    pagingSourceFactory = { designDao.feed(feedId, type?.name) },
+).flow.map { page -> page.map { it.toDesign() } } // use cachedIn(viewModelScope) in the ViewModel
+```
+
+`designDao.feed` returns a `PagingSource` from the `room3-paging` library: designs with this `feedId` that aren't hidden, filtered by type when one is chosen, ordered by `position`.
+
+There is no `RemoteMediator`. Paging only reads what is saved. Room refreshes the `PagingSource` when a design is inserted, so new designs appear in the grid by themselves.
+
+**Load more.** The last row of the grid is a footer (see Grid below). Tapping Load more makes the ViewModel call `FillFeedPage(feedId, count = 20, type)`. It reports progress after each saved design, and the footer shows a Cancel button while it runs.
+
+**`FillFeedPage`**
+1. `ComboPicker` plans all 20 combinations first, so the page is varied. If a component type is chosen, it plans only templates of that type. With 10 or more templates to choose from, use each at most twice per page and never put the same one next to itself.
+2. Generate them one at a time, and insert each at the end of the feed when it passes validation.
+3. Use shuffled designs for the rest of the page if the model isn't installed, battery saver is on, or the phone's thermal status is `SEVERE` or higher.
+4. Pause while the app is in the background, and continue when it returns.
+5. Never catch `CancellationException`. Designs already saved stay saved.
+
+Only three things start generation: the Load more button, the Create screen and the nightly job. Scrolling never does. Log each start.
+
+**Never empty.** If the grid would be empty, for a new feed or for a type with no designs yet, add shuffled designs at once, up to one page. Shuffle doesn't use the model, so this is cheap.
+
+**What belongs in the feed**
+- A new feed starts when the user opens Feed on a new day, never while it's on screen. It begins with all unseen designs, including the ones made overnight.
+- A design counts as seen after at least half of it has been visible for 1 second. Seen designs move to Library > History when the next feed starts.
+- New designs are always added at the end, so nothing moves while the user is looking.
+
+**Grid**
+- At least 2 columns on every screen, and more when there's room. `GridCells.Adaptive` can drop to 1 column on small phones, so use this instead:
+
+```kotlin
+data class AtLeastColumns(
+    private val minCellSize: Dp = 180.dp,
+    private val minColumns: Int = 2,
+) : GridCells {
+    override fun Density.calculateCrossAxisCellSizes(availableSize: Int, spacing: Int): List<Int> {
+        val fitting = (availableSize + spacing) / (minCellSize.roundToPx() + spacing)
+        val columns = maxOf(fitting, minColumns)
+        val usable = availableSize - spacing * (columns - 1)
+        return List(columns) { i -> usable / columns + if (i < usable % columns) 1 else 0 }
+    }
+}
+```
+
+- Every cell is 4:5, with the title and a save button below. Tap to open. Long press for Save and Not for me.
+- Use `itemKey { it.id }` and `itemContentType`, so the scroll position holds when designs are added.
+- The last row spans all columns and appears when the saved designs end. It has two buttons: Load more and Quick mix. While generating, it says "Making 20 more, 7 ready" with Cancel and Quick mix. On an error, it shows what went wrong and a Retry button.
+- Library uses the same `DesignGrid`, without the footer.
+
+**Drawing a cell.** Lay the template out at 360 dp wide and scale it down, so it looks the same as in Detail:
+
+```kotlin
+@Composable
+fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.aspectRatio(4f / 5f).clipToBounds()) {
+        val scale = maxWidth / 360.dp
+        val density = LocalDensity.current.density * scale
+        CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1f)) {
+            DesignView(recipe, highlightedToken = null, modifier = Modifier.fillMaxSize())
+        }
+    }
+}
+```
+
+Draw a cell this way the first time, save it as an image, and show the image from then on. Cells don't respond to touches inside the design.
+
+### 4.3 Screen sizes
+
+Motif must work on phones, foldables, tablets, desktop windows and split screen. Don't lock the orientation. Choose layouts from the window or pane size, never from the device type.
+
+| Window | Navigation | Feed and Detail |
+|---|---|---|
+| Compact, under 600 dp wide | Bottom bar | One pane: 2-column grid, and Detail opens full screen |
+| Medium, 600 to 839 dp | Rail | One pane: 2 or 3 columns, and Detail opens full screen |
+| Expanded, 840 to 1199 dp | Rail | Two panes: grid 400 dp wide with 2 columns, Detail beside it |
+| Large, 1200 to 1599 dp | Rail | Two panes: grid 600 dp wide with 3 columns, Detail beside it |
+| Extra-large, 1600 dp and up | Rail | Two panes: grid 800 dp wide with 4 columns, Detail beside it |
+| Any width, under 480 dp high (phone on its side) | Rail | One pane, and Detail opens full screen |
+
+- Use `NavigationSuiteScaffold` for navigation and `currentWindowAdaptiveInfo(supportLargeAndXLargeWidth = true)` for the size class. The app uses Navigation 3, so the panes come from `ListDetailSceneStrategy` (`androidx.compose.material3.adaptive:adaptive-navigation3`) passed to `NavDisplay`, not from `NavigableListDetailPaneScaffold`. Feed is the list pane and Detail is the detail pane.
+- With two panes, select the first design automatically, so Detail is never empty.
+- **Detail** decides from its own size. It puts the design and the controls side by side if the pane is at least 600 dp wide or under 480 dp high. Otherwise, the design is on top with the controls below.
+- **Onboarding** puts the sample card beside the options under the same rule. Limit its content to 1000 dp wide.
+- **Foldables:** when half open on a table, the design goes on the top half and the controls on the bottom. Nothing important sits on the hinge.
+- Rotating, folding or resizing keeps the selected design, edited values, scroll position and any generation in progress.
+
+**The designs adapt too.** Every template must look right from 280 to 1200 dp wide and at 200% font size:
+- Use `widthIn`, `fillMaxWidth` and weights. Don't use a fixed page width.
+- If the layout should change on wide screens, use `BoxWithConstraints` inside the template.
+- Detail has a size switch: Phone (360 x 740), Foldable (670 x 840) and Tablet (1280 x 800). It uses the same scaling as `DesignPreview`, so it works on any screen.
+- Each manifest has a `responsivePrompt`, which is one sentence about how the design adapts. It's added to the prompt when "Include screen sizes" is on, which is the default.
+
+## 5. Project structure
+
+The app is split into Gradle modules in three layers: presentation, domain and data. `core` holds what is shared inside a layer. The dependency rules are in `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. `docs/project-overview.md` has the module diagram and says which modules exist today. A module is created when the first milestone needs it.
+
+```
+app/                    Hilt root, MainActivity, NavDisplay, adaptive navigation
+build-logic/            Gradle convention plugins
+architecture-tests/     Konsist rules for the whole project
+
+feature/<name>/api      NavKey, and any interface another feature needs
+feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
+                        Features: feed, detail, create, library, practice, onboarding, settings
+
+domain/design           Recipe, Design, template manifests, tokens, presets, validation,
+                        prompt compiler, shuffle, collections
+domain/taste            TasteProfile, tag weights, ComboPicker, onboarding progress
+domain/generation       DesignGenerator, the generation queue, FillFeedPage, model status
+domain/practice         Guess scoring (Phase 2)
+domain/settings         Appearance and daily drop settings
+
+data/design             Room and asset code behind domain/design, thumbnail files
+data/taste              Room and DataStore code behind domain/taste
+data/generation         GemmaEngine, prompt builder, JSON parser, model download,
+                        DailyDropWorker, ModelDownloadWorker
+data/practice           Room code behind domain/practice
+data/settings           DataStore code behind domain/settings
+
+core/model              Kernel model: small types that several domains share, such as DesignId
+core/designsystem       App theme (glass, light and dark, color themes), shared app components,
+                        glassBlur
+core/navigation         Navigator
+core/render             DesignTokens, templates, TemplateRegistry, DesignView, DesignPreview,
+                        part(), Compose exporter, thumbnail capture
+core/ui                 Shared composables that show domain models, such as DesignGrid
+core/database           Encrypted Room database, entities, DAOs and the Keystore-protected
+                        passphrase (section 9)
+core/datastore          DataStore
+core/common             Coroutine dispatchers
+core/testing            Fakes and test rules
+```
+
+- Presentation is `feature/*`, `core/designsystem`, `core/navigation`, `core/render` and `core/ui`. Domain is `domain/*` and `core/model`. Data is `data/*`, `core/database` and `core/datastore`.
+- Presentation and data both depend on domain. Domain depends on neither.
+- Domain modules are pure Kotlin and must not import Android classes. The one exception is `androidx.paging` from `paging-common`, which is plain Kotlin.
+- Domain objects check their own rules in `init {}` and can't exist in an invalid state.
+- Expected failures use sealed result types, not exceptions.
+- Each screen has one immutable `UiState`, exposed as a `StateFlow`.
+
+## 6. Templates and recipes
+
+### 6.1 Files
+
+```
+core/render    templates/MusicCard03.kt               the template, a normal composable
+data/design    assets/tokens.json                     shared token ranges and prompt wording
+data/design    assets/presets.json                    what each style, color tone and feel means (6.8)
+data/design    assets/templates/music_card_03.json    the template's manifest
+```
+
+`TemplateRegistry` maps each template id to its composable.
+
+Aim for 3 templates in Milestone 1 and 20 to 30 by the end of Phase 1. Cover cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states.
+
+### 6.2 Shared tokens
+
+Templates may use a subset of these but must not invent new names.
+
+| Token | Type | Range | Compose type |
+|---|---|---|---|
+| `bg`, `surface`, `primary`, `accent`, `text` | color | `#RRGGBB` | `Color` |
+| `surfaceAlpha` | number, % | 5 to 100 | `Float`, 0.05 to 1 |
+| `radius` | number | 0 to 40 | `Dp` |
+| `blur` | number | 0 to 32 | `Dp` |
+| `space` | number | 8 to 32 | `Dp` |
+| `borderWidth` | number | 0 to 4 | `Dp` |
+| `font` | option | `sans`, `serif`, `mono` | `FontFamily` |
+| `pressEase` | option | `spring`, `smooth`, `linear` | combined into `press` |
+| `pressDuration` | number, ms | 80 to 600 | combined into `press` |
+
+`pressDuration` has no effect when `pressEase` is `spring`, so hide its slider and leave it out of the prompt in that case.
+
+`tokens.json` also holds the wording used in prompts. Number phrases are checked in order, and the first one with `value <= max` wins. Sizes are dp in the app but written as px in prompts, because every AI tool understands px.
+
+```json
+{
+  "radius": {
+    "type": "number", "promptUnit": "px", "min": 0, "max": 40,
+    "phrases": [
+      { "max": 4, "text": "sharp corners" },
+      { "max": 16, "text": "slightly rounded corners ({value})" },
+      { "max": 40, "text": "very rounded corners ({value})" }
+    ]
+  },
+  "primary": {
+    "type": "color",
+    "phrases": [{ "text": "{name} ({value})" }]
+  },
+  "pressEase": {
+    "type": "option",
+    "phrases": [
+      { "option": "spring", "text": "a springy press animation" },
+      { "option": "smooth", "text": "a smooth press animation" },
+      { "option": "linear", "text": "a plain, linear press animation" }
+    ]
+  }
+}
+```
+
+`{name}` is the nearest color name from a small table in code, for example "soft violet".
+
+### 6.3 Token values in Compose
+
+`domain` keeps raw values (hex strings, numbers, option names). `render` converts them once into this class, and templates only ever see this class:
+
+```kotlin
+@Immutable
+data class DesignTokens(
+    val bg: Color,
+    val surface: Color,
+    val surfaceAlpha: Float,
+    val primary: Color,
+    val onPrimary: Color, // derived: near-black or near-white, whichever reads better
+    val accent: Color,
+    val text: Color,
+    val radius: Dp,
+    val blur: Dp,
+    val space: Dp,
+    val borderWidth: Dp,
+    val font: FontFamily,
+    val press: FiniteAnimationSpec<Float>, // derived from pressEase and pressDuration
+)
+
+@Immutable
+class Slots(private val values: Map<String, String>) {
+    operator fun get(name: String): String = values.getValue(name)
+}
+```
+
+| `pressEase` | `press` |
+|---|---|
+| `spring` | `spring(dampingRatio = 0.45f, stiffness = 500f)` |
+| `smooth` | `tween(pressDuration, easing = FastOutSlowInEasing)` |
+| `linear` | `tween(pressDuration, easing = LinearEasing)` |
+
+`DesignTokens` can change when a template needs it. Add the token to the table in 6.2 and to `tokens.json` at the same time.
+
+### 6.4 Example manifest
+
+```json
+{
+  "id": "music_card_03",
+  "type": "card",
+  "component": "music player card",
+  "styles": ["glassmorphism", "calm"],
+  "slots": {
+    "title": { "maxLength": 24, "default": "Midnight Player" },
+    "subtitle": { "maxLength": 32, "default": "Low Tide Radio" }
+  },
+  "tokens": {
+    "bg": "#1B1740",
+    "surface": "#FFFFFF",
+    "surfaceAlpha": 14,
+    "primary": "#6C5CE7",
+    "accent": "#FF8FB1",
+    "text": "#FFFFFF",
+    "radius": 28,
+    "blur": 24,
+    "space": 20,
+    "font": "sans",
+    "pressEase": "spring",
+    "pressDuration": 220
+  },
+  "prompt": "Design a music player card with a translucent surface, {blur} and {radius}. Put it on a {bg} background. Use a gradient from {primary} to {accent} for the album art, and {primary} for a round play button with {pressEase}.",
+  "responsivePrompt": "Keep the card at most 320px wide and centered on larger screens.",
+  "vaguePrompt": "Design a nice modern music player card."
+}
+```
+
+`type` is one of `card`, `button`, `input`, `toggle`, `navigation`, `list`, `chart`, `loader`, `date_picker` and `empty_state`. The Feed's component type bar uses it (4.2).
+
+### 6.5 Example template
+
+```kotlin
+@Composable
+fun MusicCard03(t: DesignTokens, s: Slots) {
+    var playing by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.88f else 1f,
+        animationSpec = t.press,
+        label = "press",
+    )
+    val cardShape = RoundedCornerShape(t.radius)
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .part("bg")
+            .background(t.bg),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .offset(x = 90.dp, y = (-120).dp)
+                .size(260.dp)
+                .background(t.accent.copy(alpha = 0.55f), CircleShape)
+        )
+        Column(
+            Modifier
+                .padding(horizontal = 32.dp)
+                .widthIn(max = 320.dp)
+                .fillMaxWidth()
+                .part("surface", "surfaceAlpha", "radius", "blur", "space")
+                .glassBlur(t.blur, cardShape)
+                .background(t.surface.copy(alpha = t.surfaceAlpha), cardShape)
+                .padding(t.space)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .part("primary", "accent")
+                    .background(
+                        Brush.linearGradient(listOf(t.primary, t.accent)),
+                        RoundedCornerShape(t.radius * 0.7f),
+                    )
+            )
+            Spacer(Modifier.height(t.space))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .part("text", "font")
+                ) {
+                    Text(
+                        text = s["title"],
+                        color = t.text,
+                        fontFamily = t.font,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = s["subtitle"],
+                        color = t.text,
+                        fontFamily = t.font,
+                        fontSize = 14.sp,
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .part("primary", "pressEase", "pressDuration")
+                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .background(t.primary, CircleShape)
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            role = Role.Button,
+                        ) { playing = !playing }
+                        .semantics { contentDescription = if (playing) "Pause" else "Play" },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (playing) "❚❚" else "▶",
+                        color = t.onPrimary,
+                        fontSize = 20.sp,
+                        modifier = Modifier.clearAndSetSemantics { },
+                    )
+                }
+            }
+        }
+    }
+}
+```
+
+**Rules for every template**, which the Compose export depends on:
+- Read tokens only as `t.name`, and text only as `s["name"]`. Don't copy `t` or `s` into other variables.
+- Put each `.part(...)` on its own line. It names the tokens that affect that element.
+- Use only Compose Foundation, Animation and Material 3, plus the project's `glassBlur`.
+- Hold interaction state with `remember` inside the template.
+- Follow the size rules in 4.3.
+- Add a `@Preview` in a separate file, using the manifest's defaults.
+
+### 6.6 Compose export
+
+The template file is also the export source, so the two can't drift apart. A Gradle task in `:core:render` copies its `templates/*.kt` files into its assets as text. The exporter then:
+
+1. Replaces each `t.name` with a literal, such as `28.dp`, `Color(0xFF6C5CE7)`, `0.14f`, `FontFamily.SansSerif` or `spring(dampingRatio = 0.45f, stiffness = 500f)`.
+2. Replaces each `s["name"]` with a quoted string, escaping `\`, `"` and `$`.
+3. Removes every line that starts with `.part(`.
+4. Changes the parameter list `(t: DesignTokens, s: Slots)` to `()`, and drops the package line.
+5. If the template uses `glassBlur`, adds that helper with a comment naming the Compose UI version it needs.
+
+### 6.7 Recipe returned by Gemma
+
+```json
+{
+  "template": "music_card_03",
+  "title": "Tidal Glass",
+  "slots": { "title": "Slow Harbor", "subtitle": "Evening Mix" },
+  "tokens": { "bg": "#0E2A33", "primary": "#2FA8A0", "accent": "#F2C38B", "radius": 32 },
+  "tags": ["glassmorphism", "calm", "ocean"]
+}
+```
+
+Missing tokens use the template's defaults.
+
+### 6.8 Taste presets
+
+`assets/presets.json` turns taste picks into token values. Onboarding, shuffle and the Gemma prompt all use it, so they agree on what "brutalist" or "earthy" means.
+
+- **Style** sets the allowed range for each token.
+- **Color tone** supplies the five colors.
+- **Feel** chooses a position inside the style's range. It never goes outside it, so "brutalist" with "soft" is still brutalist.
+
+```json
+{
+  "styles": {
+    "glassmorphism": { "surfaceAlpha": [8, 25], "blur": [16, 32], "radius": [16, 36], "borderWidth": [0, 1], "space": [16, 28], "font": ["sans"] },
+    "minimal": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [4, 16], "borderWidth": [0, 1], "space": [20, 32], "font": ["sans"] },
+    "brutalist": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [0, 2], "borderWidth": [3, 4], "space": [12, 24], "font": ["mono", "sans"] },
+    "playful": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [24, 40], "borderWidth": [0, 3], "space": [16, 28], "font": ["sans"] },
+    "editorial": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [0, 6], "borderWidth": [0, 1], "space": [24, 32], "font": ["serif"] },
+    "retro": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [4, 12], "borderWidth": [2, 3], "space": [12, 24], "font": ["mono"] },
+    "futuristic": { "surfaceAlpha": [20, 60], "blur": [8, 24], "radius": [8, 20], "borderWidth": [1, 1], "space": [12, 24], "font": ["sans", "mono"] }
+  },
+  "tones": {
+    "warm": [{ "bg": "#FFF4EC", "surface": "#FFFFFF", "primary": "#C8452B", "accent": "#F2A541", "text": "#2B1712" }],
+    "cool": [{ "bg": "#EAF2F8", "surface": "#FFFFFF", "primary": "#1F6FB2", "accent": "#3BB7B0", "text": "#10222F" }],
+    "earthy": [{ "bg": "#EFE8DC", "surface": "#FBF7EF", "primary": "#6B7A3A", "accent": "#B5653A", "text": "#2A2418" }],
+    "pastel": [{ "bg": "#FBEFF5", "surface": "#FFFFFF", "primary": "#8E7CC3", "accent": "#F7B7C8", "text": "#33293F" }],
+    "neon": [{ "bg": "#0B0B14", "surface": "#16162A", "primary": "#39FF88", "accent": "#FF3DCB", "text": "#F5F7FF" }],
+    "mono": [{ "bg": "#F4F4F4", "surface": "#FFFFFF", "primary": "#1A1A1A", "accent": "#8A8A8A", "text": "#111111" }],
+    "midnight": [{ "bg": "#14161F", "surface": "#1F2330", "primary": "#8FA3FF", "accent": "#D98BA0", "text": "#EDEFF7" }]
+  }
+}
+```
+
+Add 3 to 5 palettes per tone before the end of Phase 1, so designs don't all look the same.
+
+| Feel slider | Effect |
+|---|---|
+| `sharpness` | Position in the style's `radius` range: 0 uses the largest value, 1 the smallest |
+| `density` | Position in the style's `space` range: 0 uses the largest value, 1 the smallest |
+| `energy` | Below 0.35: `smooth`, 400 to 600 ms. From 0.35 to 0.65: `smooth`, 200 to 350 ms. Above 0.65: `spring` |
+
+Shuffle may move `radius` and `space` up to 15% of the range away from the slider position, for variety.
+
+## 7. AI
+
+### 7.1 Interface
+
+```kotlin
+interface DesignGenerator {
+    suspend fun generate(request: GenerationRequest): GenerationResult
+    suspend fun remix(recipe: Recipe, instruction: String): GenerationResult
+}
+
+data class GenerationRequest(
+    val component: String?,
+    val styles: List<String>,
+    val theme: String?,
+    val tone: String?,
+    val type: ComponentType? = null, // set when a type is chosen in the Feed
+    val userPrompt: String? = null,
+    val recentTitles: List<String> = emptyList(),
+)
+
+sealed interface GenerationResult {
+    data class Success(val recipe: Recipe) : GenerationResult
+    data class Failure(val reason: FailureReason) : GenerationResult
+}
+
+enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, INVALID_OUTPUT, CANCELLED, UNKNOWN }
+```
+
+Use a `FakeDesignGenerator` with canned recipes for previews, tests and UI work. The interface lives in `:domain:generation`, the Gemma implementation in `:data:generation` and the fake in `:core:testing`.
+
+### 7.2 LiteRT-LM setup
+
+Checked against the official docs on 21 December 2026. Read them again before writing this part, because the API changes.
+
+- Dependency: `com.google.ai.edge.litertlm:litertlm-android`. The docs use `latest.release`; pin an exact version instead.
+- For GPU, add these inside `<application>`:
+
+```xml
+<uses-native-library android:name="libvndksupport.so" android:required="false" />
+<uses-native-library android:name="libOpenCL.so" android:required="false" />
+```
+
+Sketch:
+
+```kotlin
+val engine = Engine(
+    EngineConfig(modelPath = modelPath, backend = Backend.GPU(), cacheDir = cacheDir)
+)
+try {
+    engine.initialize() // can take around 10 seconds, so keep it off the main thread
+    engine.createConversation(config).use { conversation ->
+        val reply = conversation.sendMessage(prompt) // blocking
+        // read the text from reply and pass it to the parser
+    }
+} finally {
+    engine.close()
+}
+```
+
+- If GPU setup fails, retry with `Backend.CPU()` and remember which one worked.
+- Allow only one engine at a time. All requests go through one queue that runs one design at a time. Requests the user made (Create, Remix) go ahead of the feed and the nightly job, right after the current design finishes.
+- Reuse the engine for a whole batch, and use a new conversation for each recipe.
+- Close the engine when the worker ends, when the app goes to the background, or after 60 seconds without a request.
+- Set `maxOutputToken` to about 512, and turn thinking off with `ThinkingConfig` and a budget of 0.
+- Starting sampler values: temperature 1.0, topK 64, topP 0.95. Lower the temperature if the JSON is often invalid.
+- The docs recommend multi-token prediction on GPU. Try `ExperimentalFlags.enableSpeculativeDecoding = true` before creating the engine, and measure it.
+- Catch `LiteRtLmJniException` and `IllegalStateException`, and map them to `FailureReason`.
+- Image input (F13) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
+
+### 7.3 Model file
+
+- Repo: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license.
+- File: `gemma-4-E2B-it.litertlm`, about 2.58 GB. Confirm the name and whether a login is needed.
+- Download on first launch over Wi-Fi, with progress, resume, a free-space check and a file check. Don't package it in the APK.
+- During development, push it with `adb` to the app's external files folder.
+- Published speed on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
+- If results are weak, try Gemma 4 E4B (about 3.65 GB) by changing the model file.
+
+### 7.4 Generating one recipe
+
+1. `ComboPicker` chooses a theme, style, color tone and component in code. Don't ask the model to "be creative", because it will repeat itself.
+2. Select up to 3 matching templates. Include only those in the prompt, with token ranges narrowed by the presets (6.8).
+3. Ask for exactly one recipe per call.
+4. Parse the reply: remove any code fences, and take the first complete JSON object.
+5. Validate it (7.6).
+6. If invalid, retry once and include the specific error.
+7. If it's still invalid, use a shuffled design from the presets, so the feed is never empty. Mark the design's source as `SHUFFLE`.
+
+### 7.5 Starting prompt
+
+```
+You choose values for a UI design. Reply with one JSON object and nothing else.
+
+Goal: {component} for the theme "{theme}", style: {styles}, colors: {tone}.
+User request: {userPrompt or "none"}
+
+Templates you may use:
+{id, component, slot names with max length, token names with ranges}
+
+Rules:
+- "template" must be one of the ids above.
+- Colors are #RRGGBB. Text must be easy to read on its background.
+- Numbers must be inside the given ranges.
+- Do not reuse these titles: {recentTitles}
+- "tags" has 2 to 4 short lowercase words.
+
+Example:
+{one valid recipe}
+```
+
+Treat the user's request as a description of a design only. The output is always parsed as data and never executed.
+
+### 7.6 Validation
+
+- Unknown template: reject.
+- Unknown tokens or slots: drop.
+- Numbers: clamp to the range. Colors: must match `^#[0-9A-Fa-f]{6}$`, otherwise use the default.
+- Options: must be in the list, otherwise use the default.
+- Slot text: trim, remove line breaks and cut to `maxLength`.
+- Contrast: `text` against the blended surface and `bg` must be at least 4.5:1. If not, switch `text` to near-black or near-white, whichever is better.
+- Duplicate: same template with nearly the same colors as one of the last 30 designs counts as invalid.
+
+## 8. Rendering
+
+Everything is drawn with Compose. There is no WebView, HTML, CSS or JavaScript in this app.
+
+- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`.
+- The Detail screen keeps edited token values in its `UiState`. A slider changes one value, and Compose redraws only what reads it.
+- In grids, draw each design with `DesignPreview` the first time and use its saved image after that (4.2).
+
+**Outlining a part.** `highlightedToken` is passed down with a `CompositionLocal`:
+
+```kotlin
+val LocalHighlightedToken = compositionLocalOf<String?> { null }
+
+@Composable
+fun Modifier.part(vararg tokens: String): Modifier {
+    val active = LocalHighlightedToken.current
+    if (active == null || active !in tokens) return this
+    return drawWithContent {
+        drawContent()
+        drawRect(
+            color = Color.Magenta,
+            style = Stroke(
+                width = 2.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
+            ),
+        )
+    }
+}
+```
+
+**Background blur.** `Modifier.blur` blurs an element's own content, not what is behind it. Compose UI 1.14.0-alpha03 (16 December 2026) added `Modifier.backdropBlur`, which works on Android 12 (API 31) and up. Keep it behind one helper, so it can be replaced in one place:
+
+```kotlin
+fun Modifier.glassBlur(radius: Dp, shape: Shape): Modifier =
+    if (radius <= 0.dp) this
+    else backdropBlur(radius, BlurredEdgeTreatment(shape))
+```
+
+`glassBlur` lives in `:core:designsystem`. The app's own glass surfaces (F15) and the templates both use it.
+
+It is an alpha API, so pin the version and check the signature. If it's unstable on the phone, use the Haze library (`dev.chrisbanes.haze`) inside the helper instead. Haze also needs the background marked as its source, so `DesignView` and the glass templates would need small changes.
+
+**Thumbnails.** After a design is first drawn in a grid, record it with `rememberGraphicsLayer()`, call `toImageBitmap()` and save it as a file. Save it again when its tokens change. Check that the background blur appears in the saved image.
+
+## 9. Data
+
+| Table | Main fields |
+|---|---|
+| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `SCREENSHOT`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
+| `collections` | id, name, createdAt |
+| `collection_designs` | collectionId, designId |
+| `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
+| `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
+
+The three feel sliders, the current onboarding step, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
+
+**Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model.
+
+**Encrypted database.** The Room database is encrypted with SQLCipher for Android (`net.zetetic:sqlcipher-android`, 4.22.0 on 21 December 2026). The Android Keystore protects its passphrase:
+
+1. On first launch, create an AES-256-GCM key in the Android Keystore under a fixed alias. The key can't leave the Keystore. Ask for StrongBox when the phone has it, and create a normal Keystore key if that throws `StrongBoxUnavailableException`.
+2. Create a random 32-byte passphrase with `SecureRandom`.
+3. Encrypt the passphrase with the Keystore key, and save the result and its IV in a file in `noBackupFilesDir`. The plain passphrase is never written to storage and never logged.
+4. On every launch, read that file, decrypt the passphrase with the Keystore key, and give it to SQLCipher when Room opens the database.
+
+- Use Room 3 (`androidx.room3`, 3.0.3). Call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(passphrase, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging uses `room3-paging`. Read the SQLCipher and Room 3 docs again before writing this, because both APIs are new.
+- Don't require user authentication or an unlocked device for the key. `DailyDropWorker` must open the database at night while the phone is locked.
+- Don't use `androidx.security:security-crypto`. It is deprecated in favor of using the Android Keystore directly.
+- All of this lives in `:core:database`. The rest of the app only sees DAOs.
+- If the passphrase can't be decrypted, for example because the Keystore key is gone, the saved designs can't be recovered. Never delete the database silently. Show an error with a "Start fresh" button that deletes the database, the passphrase file and the key.
+- Only the database is encrypted. Thumbnail images and DataStore are not (see "Still open" in section 1).
+- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked on the phone in Milestone 2.
+- Check that SQLCipher's native library is aligned for 16 KB pages, which newer phones need.
+
+**Tag weights:** `weight = max(0.1, 1 + (3 if picked) + learned)`. A bookmark adds 1 to `learned` for each of the design's tags, "Not for me" takes away 0.25, and a "this or that" choice adds 0.5. Picks and learned values are stored separately, so onboarding can be redone without losing what the app has learned.
+
+`ComboPicker` follows the weights 80% of the time and picks at random the other 20%, to keep some variety.
+
+## 10. Background job
+
+- `DailyDropWorker` runs as unique periodic work every 24 hours, and requires charging, device idle and storage not low.
+- Don't set a backoff policy on this request, because WorkManager doesn't allow one with the device-idle constraint.
+- It makes up to 20 designs, which is one page. Workers have about 10 minutes, so stop after 9 even if there are fewer. Save each design as soon as it's ready, and stop cleanly if cancelled.
+- The job may run late or be skipped. In that case, the grid starts with shuffled designs and the user can tap Load more (4.2).
+- The worker and the grid must not generate at the same time. Both use the queue in 7.2.
+- Send one notification when it finishes: "{n} new designs are ready". Ask for notification permission only when the user turns this on.
+
+## 11. Milestones
+
+Stop after each one so it can be checked on the phone.
+
+| # | Build | Done when |
+|---|---|---|
+| Init | The module skeleton of section 5: convention plugins, the app theme base, one reference slice from Feed to Detail with sample data, Konsist rules, the ABI check, one Roborazzi test and one Maestro flow | `./gradlew check` passes and the app opens Feed, then Detail |
+| 0 | A bare test screen: load Gemma, ask for 10 recipes using one template, show timings | At least 8 of 10 are valid, with one retry allowed, and each takes under 15 seconds. If not, stop and report the numbers |
+| 1 | Tokens, 3 templates including `sampler_01`, renderer, prompt compiler, Detail screen with the size switch (F3) | Sliders update the design and prompt with no AI involved, and background blur works on the phone |
+| 2 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
+| 3 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
+| 4 | `GemmaDesignGenerator`, model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
+| 5 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
+| 6 | More templates, up to 20 to 30, and more palettes | Every template passes validation with 100 random shuffles |
+| 7 | Phase 2: F7, F8, F9, F10, F15 | Each feature's "done when" is met |
+| 8 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
+
+**Manual check after Milestone 1:** paste 10 compiled prompts into another AI tool and compare the results with the previews. If they don't look alike, improve the phrases in `tokens.json` before going further. The app's main promise depends on this.
+
+## 12. Tests
+
+**Tools**
+- **Unit tests:** JUnit 4, `kotlinx-coroutines-test` and Turbine. Use fakes from `:core:testing`, not a mocking library.
+- **Screenshot tests:** Roborazzi. They run on the computer with Robolectric, so no phone is needed.
+- **End-to-end tests:** Maestro flows in `.maestro/`, run against a phone or an emulator.
+- **Architecture tests:** Konsist rules in `:architecture-tests` check the layer and naming rules of section 5 for the whole project.
+- **ABI check:** each `feature:*:api` module has a saved ABI dump. The build fails when the public API changes and the dump was not updated.
+
+**What to test**
+- **Unit:** validator, JSON parser (fences, extra text, cut-off JSON), prompt compiler, combo picker weights, contrast fix, shuffle with locks, and each ViewModel.
+- **Every template:** the manifest parses and has a matching `TemplateRegistry` entry, all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
+- **Export:** export every template with its default values into a separate source set that the build compiles. Also check that no `t.`, `s[` or `.part(` is left over.
+- **Presets:** every style range fits inside the token ranges, and every palette passes the contrast check with every style.
+- **Onboarding:** step limits, skip, resume after the app is closed, and "Start over" keeping learned weights.
+- **Database:** DAO tests use an in-memory Room database with `BundledSQLiteDriver`. On the phone, check that the database opens after a restart and that its file does not start with the plain `SQLite format 3` header.
+- **Feed:** with `FakeDesignGenerator` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
+- **Screen sizes (Roborazzi):** screenshots of Feed, Detail and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. App screens in light and dark mode.
+- **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
+- **On device:** Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
+
+## 13. Rules for the coding session
+
+- Work on one milestone at a time. Don't start the next without being asked.
+- Don't add features, libraries or network calls that aren't in this file without asking.
+- If this file conflicts with current library docs, follow the docs and say what changed.
+- Update the "Still open" list when something is settled.
+- Don't copy real apps' layouts, logos or names in templates.
+- Follow `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. If a rule there and this file disagree, ask.
+- Tick the Progress list at the top when a milestone has been checked.
+
+## 14. References
+
+- LiteRT-LM for Android: https://developers.google.com/edge/litert-lm/android
+- Gemma 4 on LiteRT-LM: https://developers.google.com/edge/litert-lm/models/gemma-4
+- Paging with a local database: https://developer.android.com/topic/libraries/architecture/paging/v3-network-db
+- Window size classes: https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
+- List and detail panes: https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail
+- Compose UI releases (backdrop blur): https://developer.android.com/jetpack/androidx/releases/compose-ui
+- Haze: https://chrisbanes.github.io/haze
+- Model files: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+- Navigation 3: https://developer.android.com/guide/navigation/navigation-3
+- Navigation 3 in modules: https://developer.android.com/guide/navigation/navigation-3/modularize
+- Kotlin ABI validation: https://kotlinlang.org/docs/gradle-binary-compatibility-validation.html
+- Konsist: https://docs.konsist.lemonappdev.com
+- Roborazzi: https://github.com/takahirom/roborazzi
+- Maestro: https://docs.maestro.dev
+- Room 3: https://developer.android.com/jetpack/androidx/releases/room3
+- SQLCipher for Android: https://github.com/sqlcipher/sqlcipher-android
+- Android Keystore: https://developer.android.com/privacy-and-security/keystore

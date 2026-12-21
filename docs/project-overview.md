@@ -1,0 +1,126 @@
+# Motif overview
+
+## What the app does
+
+Motif is a personal Android app that generates interactive UI components for design inspiration, and shows the prompt that would get each one from an AI tool. A local model (Gemma 4 E2B through LiteRT-LM) picks a handwritten Compose template and fills in its values, so the app works offline. The full brief, the feature list and the progress are in [motif.md](motif.md).
+
+## Modules
+
+The app has three layers: presentation, domain and data. Presentation and data both depend on domain. `core` holds what is shared inside a layer. The modules that exist today:
+
+```mermaid
+graph TD
+    app[":app"]
+    subgraph Presentation
+        feedImpl[":feature:feed:impl"]
+        detailImpl[":feature:detail:impl"]
+        feedApi[":feature:feed:api"]
+        detailApi[":feature:detail:api"]
+        designsystem[":core:designsystem"]
+        navigation[":core:navigation"]
+    end
+    subgraph Domain
+        domainDesign[":domain:design"]
+        model[":core:model"]
+    end
+    subgraph Data
+        dataDesign[":data:design"]
+    end
+    app --> feedImpl
+    app --> detailImpl
+    app --> dataDesign
+    feedImpl --> feedApi
+    feedImpl --> detailApi
+    feedImpl --> domainDesign
+    feedImpl --> designsystem
+    feedImpl --> navigation
+    detailImpl --> detailApi
+    detailImpl --> domainDesign
+    detailImpl --> designsystem
+    detailImpl --> navigation
+    feedApi --> model
+    detailApi --> model
+    dataDesign --> domainDesign
+    domainDesign --> model
+```
+
+| Module | What it holds |
+|---|---|
+| `:app` | Hilt root, `MainActivity`, and `MotifApp`, which lists every feature's entries in one `NavDisplay` |
+| `:feature:feed:api`, `:feature:detail:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
+| `:feature:feed:impl`, `:feature:detail:impl` | Screen, ViewModel, UiState and the entry builder |
+| `:domain:design` | `Design` and `DesignRepository`. Pure Kotlin |
+| `:data:design` | `InMemoryDesignRepository` with sample designs, and its Hilt binding |
+| `:core:model` | Kernel model: `DesignId` |
+| `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface` |
+| `:core:navigation` | `Navigator` |
+| `:core:testing` | `MainDispatcherRule` and `FakeDesignRepository`. Pure Kotlin |
+| `:architecture-tests` | Konsist rules for the whole project |
+| `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
+
+Planned modules are listed in [motif.md](motif.md) section 5. Each one is created when a milestone first needs it.
+
+## Tech stack
+
+Versions were the latest stable ones on 21 December 2026.
+
+| Area | Library | Version |
+|---|---|---|
+| Build | Android Gradle Plugin with built-in Kotlin | 9.5.3 |
+| Build | Gradle (daemon on JDK 25, bytecode target Java 11) | 9.6.0 |
+| Build | compileSdk 37.1, targetSdk 37, minSdk 31 | |
+| Language | Kotlin | 2.4.21 (2.5.0 breaks Hilt, see Known gaps) |
+| Code generation | KSP | 2.3.16 |
+| UI | Compose BOM (UI 1.13.1, Material 3 1.5.0) | 2026.12.00 |
+| UI | activity-compose, core-ktx, lifecycle | 1.13.1, 1.20.0, 2.11.1 |
+| Navigation | Navigation 3 | 1.2.2 |
+| Dependency injection | Hilt, hilt-lifecycle-viewmodel-compose | 2.61, 1.4.0 |
+| Async | kotlinx-coroutines | 1.11.0 |
+| Nav key serialization | kotlinx-serialization | 1.13.0 |
+| Unit tests | JUnit 4, kotlinx-coroutines-test, Turbine | 4.13.2, 1.11.0, 1.2.1 |
+| Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
+| Architecture tests | Konsist (needs Java 17, so `:architecture-tests` targets 17) | 0.18.1 |
+| ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
+| End-to-end tests | Maestro | not installed |
+
+Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, LiteRT-LM 0.21.0, Material 3 adaptive 1.3.0, Glance 1.2.0, Palette 1.1.0 and Haze 2.3.0.
+
+## How one feature works
+
+The reference feature is Feed, which opens Detail. Paths are shortened: `...` stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`.
+
+1. `app/.../MotifApp.kt` creates the back stack with `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator)` and `detailEntry(navigator)` inside `entryProvider { }`.
+2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Hilt, collects its state and calls `FeedScreen`.
+3. `feature/feed/impl/.../FeedViewModel.kt` collects `DesignRepository.observeDesigns()` and writes the result into `FeedUiState` with `_state.update { }`.
+4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
+5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
+6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`.
+
+## Where to find things
+
+| I want to change... | Go to |
+|---|---|
+| A screen or its ViewModel | `feature/<name>/impl` |
+| How another feature opens a screen | `feature/<name>/api` (then run `./gradlew updateKotlinAbi`) |
+| A business rule or a domain model | `domain/<name>` |
+| Where data is stored or loaded | `data/<name>` |
+| App colors, color themes or glass panels | `core/designsystem` |
+| The list of screens in the app | `app/.../MotifApp.kt` |
+| A library version | `gradle/libs.versions.toml` |
+| How a kind of module is built | `build-logic/convention` |
+| An architecture rule | `architecture-tests/src/test/kotlin` and `.claude/rules/` |
+| An end-to-end flow | `.maestro/` |
+
+## Known gaps
+
+- Only the Init skeleton exists. The designs are sample data in memory, and no feature from the brief is built yet.
+- Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
+- AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
+- Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
+- The Feed grid uses `GridCells.Fixed(2)`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
+- Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
+- `GlassSurface` has no background blur yet. Milestone 1 adds `glassBlur` after checking `Modifier.backdropBlur` (Compose UI 1.14 alpha) or Haze on the phone.
+- The Maestro flow has not been run, because Maestro is not installed and no emulator or phone was connected.
+- The app has not been started on a device in this setup session.
+- The project is not a git repository yet.
+- Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.
