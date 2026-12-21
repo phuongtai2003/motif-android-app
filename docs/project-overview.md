@@ -14,23 +14,30 @@ graph TD
     subgraph Presentation
         feedImpl[":feature:feed:impl"]
         detailImpl[":feature:detail:impl"]
+        benchmarkImpl[":feature:benchmark:impl"]
         feedApi[":feature:feed:api"]
         detailApi[":feature:detail:api"]
+        benchmarkApi[":feature:benchmark:api"]
         designsystem[":core:designsystem"]
         navigation[":core:navigation"]
     end
     subgraph Domain
         domainDesign[":domain:design"]
+        domainGeneration[":domain:generation"]
         model[":core:model"]
     end
     subgraph Data
         dataDesign[":data:design"]
+        dataGeneration[":data:generation"]
     end
     app --> feedImpl
     app --> detailImpl
     app --> dataDesign
+    app --> benchmarkImpl
+    app --> dataGeneration
     feedImpl --> feedApi
     feedImpl --> detailApi
+    feedImpl --> benchmarkApi
     feedImpl --> domainDesign
     feedImpl --> designsystem
     feedImpl --> navigation
@@ -40,21 +47,31 @@ graph TD
     detailImpl --> navigation
     feedApi --> model
     detailApi --> model
+    benchmarkImpl --> benchmarkApi
+    benchmarkImpl --> domainGeneration
+    benchmarkImpl --> designsystem
+    benchmarkImpl --> navigation
+    benchmarkApi --> model
     dataDesign --> domainDesign
+    dataGeneration --> domainGeneration
+    domainGeneration --> domainDesign
     domainDesign --> model
 ```
 
 | Module | What it holds |
 |---|---|
 | `:app` | Hilt root, `MainActivity`, and `MotifApp`, which lists every feature's entries in one `NavDisplay` |
-| `:feature:feed:api`, `:feature:detail:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
+| `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl`, `:feature:detail:impl` | Screen, ViewModel, UiState and the entry builder |
-| `:domain:design` | `Design` and `DesignRepository`. Pure Kotlin |
+| `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
+| `:domain:design` | `Design`, `DesignRepository`, `Recipe`, `TemplateManifest`, the shared tokens, `validateRecipe` and the contrast helpers. Pure Kotlin |
+| `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the `music_card_03` manifest and the 10 benchmark cases, and the use cases `GenerateRecipe` and `RunModelBenchmark`. Pure Kotlin |
 | `:data:design` | `InMemoryDesignRepository` with sample designs, and its Hilt binding |
+| `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` |
 | `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface` |
 | `:core:navigation` | `Navigator` |
-| `:core:testing` | `MainDispatcherRule` and `FakeDesignRepository`. Pure Kotlin |
+| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
 
@@ -76,14 +93,16 @@ Versions were the latest stable ones on 21 December 2026.
 | Navigation | Navigation 3 | 1.2.2 |
 | Dependency injection | Hilt, hilt-lifecycle-viewmodel-compose | 2.61, 1.4.0 |
 | Async | kotlinx-coroutines | 1.11.0 |
-| Nav key serialization | kotlinx-serialization | 1.13.0 |
+| Nav key serialization, recipe JSON | kotlinx-serialization (core and json) | 1.13.0 |
+| On-device model | LiteRT-LM (`litertlm-android`) | 0.21.0 |
+| `@Inject` in pure Kotlin modules | javax.inject | 1 |
 | Unit tests | JUnit 4, kotlinx-coroutines-test, Turbine | 4.13.2, 1.11.0, 1.2.1 |
 | Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
 | Architecture tests | Konsist (needs Java 17, so `:architecture-tests` targets 17) | 0.18.1 |
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
 | End-to-end tests | Maestro | not installed |
 
-Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, LiteRT-LM 0.21.0, Material 3 adaptive 1.3.0, Glance 1.2.0, Palette 1.1.0 and Haze 2.3.0.
+Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0, Palette 1.1.0 and Haze 2.3.0.
 
 ## How one feature works
 
@@ -95,6 +114,21 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
 6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`.
+
+## Model benchmark (Milestone 0)
+
+The model file is not in the APK or in git. Download `gemma-4-E2B-it.litertlm` from Hugging Face (`litert-community/gemma-4-E2B-it-litert-lm`) into the git-ignored `models/` folder, then push it once:
+
+```
+adb shell mkdir -p /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
+adb push models/gemma-4-E2B-it.litertlm /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/
+```
+
+The app also looks in `/data/local/tmp/motif/` (development only, removed in Milestone 4). Open Feed, tap "Model benchmark", then Run. Each finished run is saved as `benchmarks/benchmark-<date>-<time>.json` in the app's external files folder. Pull them with:
+
+```
+adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ docs/features/milestone-0-gemma-test/evidence/
+```
 
 ## Where to find things
 
@@ -113,7 +147,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 
 ## Known gaps
 
-- Only the Init skeleton exists. The designs are sample data in memory, and no feature from the brief is built yet.
+- The designs are sample data in memory. Milestone 0 added the model benchmark screen; no other feature from the brief is built yet.
 - Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
 - AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
@@ -121,6 +155,5 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
 - `GlassSurface` has no background blur yet. Milestone 1 adds `glassBlur` after checking `Modifier.backdropBlur` (Compose UI 1.14 alpha) or Haze on the phone.
 - The Maestro flow has not been run, because Maestro is not installed and no emulator or phone was connected.
-- The app has not been started on a device in this setup session.
 - The project is not a git repository yet.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.
