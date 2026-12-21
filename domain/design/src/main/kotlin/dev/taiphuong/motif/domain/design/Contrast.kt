@@ -1,0 +1,35 @@
+package dev.taiphuong.motif.domain.design
+
+import kotlin.math.pow
+import kotlin.math.roundToInt
+
+const val NEAR_BLACK = "#111111"
+const val NEAR_WHITE = "#F5F5F5"
+
+fun contrastRatio(first: String, second: String): Double {
+    val a = luminance(first)
+    val b = luminance(second)
+    return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+}
+
+fun blendColors(top: String, bottom: String, topAlpha: Double): String {
+    val alpha = topAlpha.coerceIn(0.0, 1.0)
+    val mixed = channels(top).zip(channels(bottom)) { t, b -> (t * alpha + b * (1 - alpha)).roundToInt() }
+    return "#" + mixed.joinToString("") { it.toString(16).padStart(2, '0').uppercase() }
+}
+
+fun readableTextColor(background: String): String =
+    if (contrastRatio(NEAR_BLACK, background) >= contrastRatio(NEAR_WHITE, background)) NEAR_BLACK else NEAR_WHITE
+
+private fun channels(hex: String): List<Int> {
+    require(isHexColor(hex)) { "A color is #RRGGBB, not \"$hex\"." }
+    return listOf(1, 3, 5).map { hex.substring(it, it + 2).toInt(16) }
+}
+
+private fun luminance(hex: String): Double {
+    val (r, g, b) = channels(hex).map { value ->
+        val c = value / 255.0
+        if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+    }
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}

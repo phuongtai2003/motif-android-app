@@ -3,13 +3,14 @@
 .kotlin/
 build/
 local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
+/.idea/
 .DS_Store
 /captures
 .externalNativeBuild
 .cxx
+
+# Model files for on-device tests. Never commit them.
+models/
+
+# Test evidence (screenshots, videos, logs, result files) stays on the developer's machine.
+docs/features/*/evidence/
