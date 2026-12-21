@@ -24,6 +24,7 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.core.navigation)
     implementation(projects.data.design)
+    implementation(projects.data.generation)
     implementation(projects.feature.feed.api)
     implementation(projects.feature.feed.impl)
     implementation(projects.feature.detail.impl)
