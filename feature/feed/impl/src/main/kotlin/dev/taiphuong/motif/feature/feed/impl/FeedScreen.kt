@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ import dev.taiphuong.motif.domain.design.Design
 internal fun FeedScreen(
     state: FeedUiState,
     onDesignClick: (DesignId) -> Unit,
+    onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
@@ -35,6 +37,11 @@ internal fun FeedScreen(
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
         )
+        if (onModelBenchmarkClick != null) {
+            TextButton(onClick = onModelBenchmarkClick, modifier = Modifier.padding(horizontal = 4.dp)) {
+                Text(text = stringResource(R.string.feed_model_benchmark))
+            }
+        }
         if (!state.isLoading && state.designs.isEmpty()) {
             Text(
                 text = stringResource(R.string.feed_empty),

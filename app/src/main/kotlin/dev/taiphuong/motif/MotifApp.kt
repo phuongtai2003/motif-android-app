@@ -10,13 +10,14 @@ import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.navigation.Navigator
+import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
 
 /** The app's screens. Add a feature's entry builder here to make its screen reachable. */
 @Composable
-fun MotifApp() {
+fun MotifApp(showDeveloperTools: Boolean) {
     val backStack = rememberNavBackStack(FeedNavKey)
     val navigator = remember(backStack) { Navigator(backStack) }
 
@@ -30,8 +31,9 @@ fun MotifApp() {
                     rememberViewModelStoreNavEntryDecorator(),
                 ),
                 entryProvider = entryProvider {
-                    feedEntry(navigator)
+                    feedEntry(navigator, showModelBenchmark = showDeveloperTools)
                     detailEntry(navigator)
+                    benchmarkEntry(navigator)
                 },
             )
         }

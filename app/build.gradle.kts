@@ -28,6 +28,7 @@ dependencies {
     implementation(projects.feature.feed.api)
     implementation(projects.feature.feed.impl)
     implementation(projects.feature.detail.impl)
+    implementation(projects.feature.benchmark.impl)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
