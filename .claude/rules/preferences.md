@@ -3,6 +3,7 @@
 What the developer wants. These win when they disagree with `conventions.md`.
 
 - Simplicity comes before clever code. No deeply nested abstraction and no extra classes that add little value. A newer person must be able to join the project.
+- Don't add comments to code, KDoc included. Clear names say what the code does.
 - Clean architecture with three layers: presentation, domain and data. It is close to Now in Android, but with real domain modules.
 - A ViewModel uses MVVM or MVI, depending on its scale. Always change state with `_state.update { }`, never with `_state.value = `.
 - Each presentation module is split into `api` and `impl`. `api` exposes the `NavKey` and any interface for composables. `impl` holds the UI.

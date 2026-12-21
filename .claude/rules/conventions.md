@@ -49,6 +49,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Domain models** check their rules in `init {}`. Example: `domain/design/.../Design.kt`.
 - **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `InMemoryDesignRepository`, not `DesignRepositoryImpl`), and bound with `@Binds` in `XxxDataModule` (assumed).
 - **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with `@Inject constructor` and one `operator fun invoke`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).
+- **Use case package:** `domain.x.usecase` holds use case classes only. Result types and helpers go one package up, in `domain.x`, because the Konsist rule fails on any other declaration there.
 - **Dependency injection:** Hilt. Domain modules only use `javax.inject` annotations and have no Hilt modules.
 - **Errors:** expected failures are sealed result types, not exceptions. Never catch `CancellationException`.
 - **Strings:** user-facing text goes in the `strings.xml` of the module that shows it.
@@ -64,6 +65,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Architecture:** Konsist rules in `architecture-tests/src/test/kotlin/`. When a rule in this file or in `preferences.md` can be checked by code, add it there.
 - **ABI:** dumps of `feature:*:api` are saved in `feature/x/api/api/api.api`. `check` runs `checkKotlinAbi`. Run `updateKotlinAbi` only when the change is intended.
 - **End to end:** one Maestro flow per user journey in `.maestro/`. Example: `.maestro/smoke.yaml`.
+- **Evidence:** `docs/features/<feature>/evidence/` is git-ignored. Copy the numbers that matter into the test report, because the evidence files are not in the repository.
 
 ## Avoid
 

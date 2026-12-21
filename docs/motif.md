@@ -11,7 +11,7 @@ This copy lives in the repository and tracks progress. The architecture rules ar
 Tick a line when its milestone has been checked (section 11).
 
 - [ ] Init: project skeleton (built 21 December 2026. `./gradlew check` passes. Not yet started on a phone)
-- [ ] Milestone 0: Gemma speed and memory test
+- [x] Milestone 0: Gemma speed and memory test (built and measured 22 December 2026 on a vivo V2352A, GPU. Gate passed in 5 of 5 runs: 10 of 10 valid, no retry, slowest recipe 12.9 s. Accepted by the developer on 22 December 2026. Open points are in "Still open" and in `docs/features/milestone-0-gemma-test/test-report.md`)
 - [ ] Milestone 1: tokens, templates, renderer, Detail
 - [ ] Milestone 2: Room, grid, adaptive navigation, Library, lock and shuffle
 - [ ] Milestone 3: presets, onboarding, combo picker, Feed filled by shuffle
@@ -43,7 +43,11 @@ Tick a line when its milestone has been checked (section 11).
 | Package name | `dev.taiphuong.motif` |
 
 **Still open**
-- The phone model is not known. Milestone 0 checks speed and memory on the real device.
+- The test phone is a vivo V2352A (Snapdragon 8s Gen 3, Android 16, 12 GB). Milestone 0 measured about 22 tokens a second on GPU, about 10 to 13 seconds for one recipe, about 4.6 seconds to load the model, and about 0.9 GB of app memory while it runs. The developer first named a Google Pixel, which has not been measured.
+- One recipe takes 10 to 13 seconds on that phone, so a retry (about 10 seconds more) always breaks the 15-second limit. Decide before Milestone 4: a shorter reply, a longer limit, or no retry.
+- "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
+- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. Check the release size in Milestone 4, where R8 rules for the library are also needed.
+- Without "JSON format", 9 of 10 replies in Milestone 0 left out the top-level `"title"` (they only set the slot `title`), so the validator used the component name. Giving the example recipe its own design name did not change this. With "JSON format" on (`ResponseFormat.json`, not in the library's docs), all 10 replies had a title, no code fences and the same speed. Decide before Milestone 4: make "JSON format" the default, or change the prompt.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses a Compose UI alpha release (section 8). `Modifier.backdropBlur` is in the 1.14.0-alpha03 release notes (checked 21 December 2026). The project starts on stable Compose (BOM 2026.12.00, UI 1.13.1). Milestone 1 checks the alpha on the real device and chooses between it and Haze.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
@@ -53,7 +57,7 @@ Tick a line when its milestone has been checked (section 11).
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
 - With backup off, uninstalling the app or changing phones loses everything. An "export to file" and "import from file" option would fix this without a server. Ask before building it. An exported file would sit outside the encrypted database, so decide then how to protect it.
 
-**Do not build:** a WebView or HTML renderer, a server, sign-in, sharing feed, open-ended AI chat, or a cloud AI client. Keep the `DesignGenerator` interface so a cloud version could be added later.
+**Do not build:** a WebView or HTML renderer, a server, sign-in, sharing feed, open-ended AI chat, or a cloud AI client. Keep the `ModelEngine` interface (7.1), so another model could be put behind it later.
 
 ## 2. How it works
 
@@ -322,18 +326,20 @@ architecture-tests/     Konsist rules for the whole project
 
 feature/<name>/api      NavKey, and any interface another feature needs
 feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
-                        Features: feed, detail, create, library, practice, onboarding, settings
+                        Features: feed, detail, benchmark (debug only), create, library, practice,
+                        onboarding, settings
 
-domain/design           Recipe, Design, template manifests, tokens, presets, validation,
+domain/design           Recipe, Design, template manifests, tokens, presets, validation, contrast,
                         prompt compiler, shuffle, collections
 domain/taste            TasteProfile, tag weights, ComboPicker, onboarding progress
-domain/generation       DesignGenerator, the generation queue, FillFeedPage, model status
+domain/generation       ModelEngine, prompt builder, JSON parser, GenerateRecipe, RunModelBenchmark,
+                        the generation queue, FillFeedPage, model status
 domain/practice         Guess scoring (Phase 2)
 domain/settings         Appearance and daily drop settings
 
 data/design             Room and asset code behind domain/design, thumbnail files
 data/taste              Room and DataStore code behind domain/taste
-data/generation         GemmaEngine, prompt builder, JSON parser, model download,
+data/generation         LiteRtModelEngine, benchmark result files, model download,
                         DailyDropWorker, ModelDownloadWorker
 data/practice           Room code behind domain/practice
 data/settings           DataStore code behind domain/settings
@@ -664,37 +670,46 @@ Shuffle may move `radius` and `space` up to 15% of the range away from the slide
 
 ### 7.1 Interface
 
+Changed in Milestone 0 (plan decision 1): only the model sits behind an interface. The prompt, the parser, the validator and the retry are plain domain code, so they run in unit tests with a fake engine.
+
 ```kotlin
-interface DesignGenerator {
-    suspend fun generate(request: GenerationRequest): GenerationResult
-    suspend fun remix(recipe: Recipe, instruction: String): GenerationResult
+interface ModelEngine {                       // :domain:generation, LiteRtModelEngine in :data:generation
+    fun modelFile(): ModelFileStatus
+    suspend fun load(settings: EngineSettings): EngineLoadResult    // GPU first, then CPU
+    suspend fun reply(prompt: String, seed: Int, jsonSchema: String? = null): EngineReply  // one new conversation per call
+    suspend fun close()
+}
+
+class GenerateRecipe @Inject constructor(engine: ModelEngine) {     // :domain:generation, package usecase
+    suspend operator fun invoke(
+        request: GenerationRequest, templates: List<TemplateManifest>, seed: Int, jsonFormat: Boolean = false,
+    ): GenerationResult
 }
 
 data class GenerationRequest(
-    val component: String?,
+    val component: String,
     val styles: List<String>,
-    val theme: String?,
-    val tone: String?,
-    val type: ComponentType? = null, // set when a type is chosen in the Feed
+    val theme: String,
+    val tone: String,
     val userPrompt: String? = null,
     val recentTitles: List<String> = emptyList(),
 )
 
 sealed interface GenerationResult {
-    data class Success(val recipe: Recipe) : GenerationResult
-    data class Failure(val reason: FailureReason) : GenerationResult
+    data class Success(val recipe: Recipe, val usedRetry: Boolean, val repairs: List<String>, ...) : GenerationResult
+    data class Failure(val reason: FailureReason, val detail: String, val usedRetry: Boolean, ...) : GenerationResult
 }
 
-enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, INVALID_OUTPUT, CANCELLED, UNKNOWN }
+enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, INVALID_OUTPUT, UNKNOWN }
 ```
 
-Use a `FakeDesignGenerator` with canned recipes for previews, tests and UI work. The interface lives in `:domain:generation`, the Gemma implementation in `:data:generation` and the fake in `:core:testing`.
+`FakeModelEngine` in `:core:testing` returns canned replies for tests and previews. A cloud model could be added later as another `ModelEngine`. `type`, remix and `CANCELLED` (cancellation is coroutine cancellation) come back when a milestone needs them.
 
 ### 7.2 LiteRT-LM setup
 
-Checked against the official docs on 21 December 2026. Read them again before writing this part, because the API changes.
+Checked against the official docs on 21 December 2026 and against the library itself on 22 December 2026. Read them again before changing this part, because the API changes.
 
-- Dependency: `com.google.ai.edge.litertlm:litertlm-android`. The docs use `latest.release`; pin an exact version instead.
+- Dependency: `com.google.ai.edge.litertlm:litertlm-android:0.21.0`, pinned. Its own manifest already declares the GPU native libraries below, and many NPU ones.
 - For GPU, add these inside `<application>`:
 
 ```xml
@@ -725,16 +740,20 @@ try {
 - Close the engine when the worker ends, when the app goes to the background, or after 60 seconds without a request.
 - Set `maxOutputToken` to about 512, and turn thinking off with `ThinkingConfig` and a budget of 0.
 - Starting sampler values: temperature 1.0, topK 64, topP 0.95. Lower the temperature if the JSON is often invalid.
-- The docs recommend multi-token prediction on GPU. Try `ExperimentalFlags.enableSpeculativeDecoding = true` before creating the engine, and measure it.
-- Catch `LiteRtLmJniException` and `IllegalStateException`, and map them to `FailureReason`.
+- The docs recommend multi-token prediction on GPU and show `ExperimentalFlags.enableSpeculativeDecoding = true`. In 0.21.0 that flag is deprecated ("Use EngineConfig.speculativeDecodingConfig instead"), so the app passes `SpeculativeDecodingConfig(SpeculativeDecodingMode.ON or OFF)` in `EngineConfig`.
+- Read the reply text from `message.contents.contents`, keeping the `Content.Text` parts.
+- Token numbers: set `ExperimentalFlags.enableBenchmark = true` before the engine starts and read `conversation.getBenchmarkInfo()` after each reply. Not documented. It worked on the vivo V2352A on 22 December 2026.
+- JSON format: `sendMessage(prompt, responseFormat = ResponseFormat.json(schema))` with `ConversationConfig(enableResponseFormat = true)` and `ExperimentalFlags.enableConversationConstrainedDecoding`. Not documented and not yet measured on the phone.
+- A blocking `sendMessage` is stopped with `conversation.cancelProcess()` when the coroutine is cancelled.
+- Catch `LiteRtLmJniException` and `IllegalStateException` (the app catches `RuntimeException`, rethrowing `CancellationException`), and `OutOfMemoryError`, and map them to `FailureReason`.
 - Image input (F13) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
 
 ### 7.3 Model file
 
 - Repo: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license.
-- File: `gemma-4-E2B-it.litertlm`, about 2.58 GB. Confirm the name and whether a login is needed.
+- File: `gemma-4-E2B-it.litertlm`, 2,481,831,936 bytes. No login was needed on 21 December 2026.
 - Download on first launch over Wi-Fi, with progress, resume, a free-space check and a file check. Don't package it in the APK.
-- During development, push it with `adb` to the app's external files folder.
+- During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 4.
 - Published speed on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
 - If results are weak, try Gemma 4 E4B (about 3.65 GB) by changing the model file.
 
@@ -880,7 +899,7 @@ Stop after each one so it can be checked on the phone.
 | 1 | Tokens, 3 templates including `sampler_01`, renderer, prompt compiler, Detail screen with the size switch (F3) | Sliders update the design and prompt with no AI involved, and background blur works on the phone |
 | 2 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
 | 3 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
-| 4 | `GemmaDesignGenerator`, model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
+| 4 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0), model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
 | 5 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
 | 6 | More templates, up to 20 to 30, and more palettes | Every template passes validation with 100 random shuffles |
 | 7 | Phase 2: F7, F8, F9, F10, F15 | Each feature's "done when" is met |
@@ -904,7 +923,7 @@ Stop after each one so it can be checked on the phone.
 - **Presets:** every style range fits inside the token ranges, and every palette passes the contrast check with every style.
 - **Onboarding:** step limits, skip, resume after the app is closed, and "Start over" keeping learned weights.
 - **Database:** DAO tests use an in-memory Room database with `BundledSQLiteDriver`. On the phone, check that the database opens after a restart and that its file does not start with the plain `SQLite format 3` header.
-- **Feed:** with `FakeDesignGenerator` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
+- **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Detail and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. App screens in light and dark mode.
 - **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
 - **On device:** Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
