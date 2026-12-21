@@ -14,11 +14,13 @@ class LayerRulesTest {
     @Test
     fun `domain imports only domain and core model, and nothing from Android`() {
         val allowed = listOf("$ROOT.domain.", "$ROOT.core.model.")
+        val allowedInTests = allowed + "$ROOT.core.testing."
         files.withPackage("..domain..", "..core.model..").assertFalse(
             additionalMessage = "Domain is pure Kotlin and sits at the center. It may use other domain modules " +
                 "and :core:model only. It must not know about data, screens or Android, so it stays easy to " +
-                "test and reuse. Only androidx.paging is allowed.",
+                "test and reuse. Only androidx.paging is allowed. Its tests may also use the fakes in :core:testing.",
         ) { file ->
+            val allowed = if (file.sourceSetName == "test") allowedInTests else allowed
             file.imports.any { import ->
                 val name = import.name
                 (name.startsWith("$ROOT.") && allowed.none { name.startsWith(it) }) ||
