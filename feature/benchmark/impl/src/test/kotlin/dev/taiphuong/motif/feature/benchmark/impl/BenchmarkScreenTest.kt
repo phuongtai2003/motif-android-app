@@ -1,0 +1,139 @@
+package dev.taiphuong.motif.feature.benchmark.impl
+
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
+import dev.taiphuong.motif.domain.generation.Backend
+import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.SaveResult
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertEquals
+
+@RunWith(RobolectricTestRunner::class)
+class BenchmarkScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var runClicks = 0
+
+    private fun show(state: BenchmarkUiState) {
+        composeRule.setContent {
+            MotifTheme(darkTheme = false) {
+                BenchmarkScreen(
+                    state = state,
+                    onBack = {},
+                    onMultiTokenPredictionChange = {},
+                    onJsonFormatChange = {},
+                    onRun = { runClicks++ },
+                    onCancel = {},
+                )
+            }
+        }
+    }
+
+    private fun shown(text: String): SemanticsNodeInteraction {
+        composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
+        return composeRule.onNodeWithText(text)
+    }
+
+    @Test
+    fun `a missing model file shows the expected path and the adb push command, and Run is disabled`() {
+        val path = "/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/gemma-4-E2B-it.litertlm"
+        show(BenchmarkUiState(modelFile = ModelFileStatus.Missing(path)))
+
+        shown("Expected at: $path").assertIsDisplayed()
+        shown("adb push models/gemma-4-E2B-it.litertlm $path").assertIsDisplayed()
+        shown("Run").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a found model file shows its name and size, and Run can be tapped`() {
+        show(BenchmarkUiState(modelFile = FOUND_MODEL_FILE))
+
+        shown("Model file: gemma-4-E2B-it.litertlm (2.48 GB)").assertIsDisplayed()
+        shown("Run").assertIsEnabled().performClick()
+        assertEquals(1, runClicks)
+    }
+
+    @Test
+    fun `the loading state shows a progress indicator text and Cancel`() {
+        composeRule.mainClock.autoAdvance = false
+        show(BenchmarkUiState(modelFile = FOUND_MODEL_FILE, phase = RunPhase.LOADING_MODEL))
+        composeRule.mainClock.advanceTimeByFrame()
+
+        composeRule.onNodeWithText("Loading model").assertExists()
+        composeRule.onNodeWithText("Cancel").assertExists()
+        composeRule.onNodeWithText("Run").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a loaded state shows the load time, the backend and the GPU error`() {
+        show(
+            BenchmarkUiState(
+                modelFile = FOUND_MODEL_FILE,
+                phase = RunPhase.RUNNING,
+                loadMillis = 8_100,
+                backend = Backend.CPU,
+                gpuError = "LiteRtLmJniException: OpenCL not found",
+            ),
+        )
+
+        shown("Loaded in 8.1 s on CPU").assertIsDisplayed()
+        shown("GPU failed: LiteRtLmJniException: OpenCL not found").assertIsDisplayed()
+        shown("Request 1 of 10").assertIsDisplayed()
+    }
+
+    @Test
+    fun `rows show their number, time, validity, retry, repairs and error`() {
+        show(finishedState)
+
+        shown("#2 · 3.8 s · valid · 2 repairs").assertIsDisplayed()
+        shown("#4 · 4.6 s · invalid · retry · 0 repairs").assertIsDisplayed()
+        shown("The JSON object is cut off before its closing brace.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the finished state shows the summary, the gate result and the saved path`() {
+        show(finishedState)
+        shown("PASS").assertIsDisplayed()
+        shown("Valid: 9 of 10, retried: 2").assertIsDisplayed()
+        shown("Slowest 7.0 s, median 5.2 s").assertIsDisplayed()
+        shown("Saved to: ${(finishedState.save as SaveResult.Saved).path}").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a failed load shows the reason and Run is enabled again`() {
+        show(
+            BenchmarkUiState(
+                modelFile = FOUND_MODEL_FILE,
+                phase = RunPhase.FAILED,
+                failureReason = FailureReason.OUT_OF_MEMORY,
+                failureDetail = "GPU: out of memory. CPU: out of memory",
+            ),
+        )
+
+        shown("The model could not start: GPU: out of memory. CPU: out of memory").assertIsDisplayed()
+        shown("Run").assertIsEnabled()
+    }
+
+    @Test
+    fun `a cancelled run says nothing was saved`() {
+        show(finishedState.copy(phase = RunPhase.CANCELLED, summary = null, save = null, rows = sampleRows.take(3)))
+
+        shown("Cancelled. Nothing was saved.").assertIsDisplayed()
+        shown("#3 · 4.2 s · valid · 0 repairs").assertIsDisplayed()
+    }
+}

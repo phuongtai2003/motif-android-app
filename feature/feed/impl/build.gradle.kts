@@ -4,6 +4,7 @@ plugins {
 
 dependencies {
     implementation(projects.feature.detail.api)
+    implementation(projects.feature.benchmark.api)
     implementation(projects.domain.design)
     implementation(libs.kotlinx.coroutines.core)
 }

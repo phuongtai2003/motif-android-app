@@ -37,7 +37,7 @@ class FeedScreenScreenshotTest {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 MotifBackground {
-                    FeedScreen(state = state, onDesignClick = {})
+                    FeedScreen(state = state, onDesignClick = {}, onModelBenchmarkClick = null)
                 }
             }
         }

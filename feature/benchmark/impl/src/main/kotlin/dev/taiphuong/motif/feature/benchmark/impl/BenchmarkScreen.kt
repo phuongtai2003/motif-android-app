@@ -1,0 +1,217 @@
+package dev.taiphuong.motif.feature.benchmark.impl
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.GlassSurface
+import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
+import dev.taiphuong.motif.domain.generation.BenchmarkRow
+import dev.taiphuong.motif.domain.generation.BenchmarkSummary
+import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.SaveResult
+
+private const val BYTES_PER_GB = 1_000_000_000.0
+private const val MILLIS_PER_SECOND = 1000.0
+
+@Composable
+internal fun BenchmarkScreen(
+    state: BenchmarkUiState,
+    onBack: () -> Unit,
+    onMultiTokenPredictionChange: (Boolean) -> Unit,
+    onJsonFormatChange: (Boolean) -> Unit,
+    onRun: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyColumn(
+        modifier = modifier.fillMaxSize().safeDrawingPadding(),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Column {
+                TextButton(onClick = onBack) { Text(stringResource(R.string.benchmark_back)) }
+                Text(
+                    text = stringResource(R.string.benchmark_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+            }
+        }
+        item { ModelFilePanel(state.modelFile) }
+        item {
+            SettingsPanel(
+                state = state,
+                onMultiTokenPredictionChange = onMultiTokenPredictionChange,
+                onJsonFormatChange = onJsonFormatChange,
+                onRun = onRun,
+                onCancel = onCancel,
+            )
+        }
+        item { StatusPanel(state) }
+        items(state.rows, key = { it.number }) { row -> RowPanel(row) }
+        state.summary?.let { summary -> item { SummaryPanel(summary, state.rows.size, state.save) } }
+    }
+}
+
+@Composable
+private fun Panel(content: @Composable () -> Unit) {
+    GlassSurface(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
+    }
+}
+
+@Composable
+private fun BodyText(text: String, muted: Boolean = false) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (muted) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+    )
+}
+
+@Composable
+private fun ModelFilePanel(modelFile: ModelFileStatus?) {
+    when (modelFile) {
+        null -> Unit
+        is ModelFileStatus.Found -> Panel {
+            BodyText(stringResource(R.string.benchmark_model_found, modelFile.name, modelFile.sizeBytes / BYTES_PER_GB))
+        }
+        is ModelFileStatus.Missing -> Panel {
+            BodyText(stringResource(R.string.benchmark_model_missing))
+            BodyText(stringResource(R.string.benchmark_model_expected, modelFile.expectedPath), muted = true)
+            BodyText(stringResource(R.string.benchmark_model_push), muted = true)
+            Text(
+                text = stringResource(R.string.benchmark_model_push_command, modelFile.expectedPath),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SettingsPanel(
+    state: BenchmarkUiState,
+    onMultiTokenPredictionChange: (Boolean) -> Unit,
+    onJsonFormatChange: (Boolean) -> Unit,
+    onRun: () -> Unit,
+    onCancel: () -> Unit,
+) {
+    Panel {
+        SwitchRow(stringResource(R.string.benchmark_multi_token), state.multiTokenPrediction, !state.isRunning, onMultiTokenPredictionChange)
+        SwitchRow(stringResource(R.string.benchmark_json_format), state.jsonFormat, !state.isRunning, onJsonFormatChange)
+        if (state.isRunning) {
+            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.benchmark_cancel))
+            }
+        } else {
+            Button(onClick = onRun, enabled = state.canRun, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.benchmark_run))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+    }
+}
+
+@Composable
+private fun StatusPanel(state: BenchmarkUiState) {
+    if (state.phase == RunPhase.IDLE) return
+    Panel {
+        if (state.phase == RunPhase.LOADING_MODEL) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                BodyText(stringResource(R.string.benchmark_loading))
+            }
+        }
+        if (state.loadMillis != null && state.backend != null) {
+            BodyText(stringResource(R.string.benchmark_loaded, state.loadMillis / MILLIS_PER_SECOND, state.backend.name))
+        }
+        state.gpuError?.let { BodyText(stringResource(R.string.benchmark_gpu_error, it), muted = true) }
+        if (state.phase == RunPhase.RUNNING) {
+            val current = minOf(state.rows.size + 1, BENCHMARK_CASE_COUNT)
+            BodyText(stringResource(R.string.benchmark_progress, current, BENCHMARK_CASE_COUNT))
+        }
+        if (state.phase == RunPhase.CANCELLED) BodyText(stringResource(R.string.benchmark_cancelled))
+        if (state.phase == RunPhase.FAILED) {
+            val messageId = if (state.failureReason == FailureReason.MODEL_MISSING) {
+                R.string.benchmark_failed_missing
+            } else {
+                R.string.benchmark_failed
+            }
+            BodyText(stringResource(messageId, state.failureDetail.orEmpty()))
+        }
+    }
+}
+
+@Composable
+private fun RowPanel(row: BenchmarkRow) {
+    val parts = buildList {
+        add(stringResource(if (row.valid) R.string.benchmark_valid else R.string.benchmark_invalid))
+        if (row.usedRetry) add(stringResource(R.string.benchmark_retry))
+        add(pluralStringResource(R.plurals.benchmark_repairs, row.repairs, row.repairs))
+    }
+    Panel {
+        BodyText(stringResource(R.string.benchmark_row, row.number, row.millis / MILLIS_PER_SECOND, parts.joinToString(" · ")))
+        row.error?.let { BodyText(it, muted = true) }
+    }
+}
+
+@Composable
+private fun SummaryPanel(summary: BenchmarkSummary, rowCount: Int, save: SaveResult?) {
+    Panel {
+        Text(
+            text = stringResource(if (summary.passed) R.string.benchmark_pass else R.string.benchmark_fail),
+            style = MaterialTheme.typography.headlineSmall,
+            color = if (summary.passed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        )
+        BodyText(stringResource(R.string.benchmark_summary_valid, summary.validCount, rowCount, summary.retryCount))
+        BodyText(
+            stringResource(
+                R.string.benchmark_summary_times,
+                summary.slowestMillis / MILLIS_PER_SECOND,
+                summary.medianMillis / MILLIS_PER_SECOND,
+            ),
+        )
+        when (save) {
+            is SaveResult.Saved -> BodyText(stringResource(R.string.benchmark_saved, save.path), muted = true)
+            is SaveResult.Failed -> BodyText(stringResource(R.string.benchmark_save_failed, save.detail), muted = true)
+            null -> Unit
+        }
+    }
+}

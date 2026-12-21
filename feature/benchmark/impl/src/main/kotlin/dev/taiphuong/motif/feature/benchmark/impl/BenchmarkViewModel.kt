@@ -1,0 +1,93 @@
+package dev.taiphuong.motif.feature.benchmark.impl
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.taiphuong.motif.domain.generation.BenchmarkProgress
+import dev.taiphuong.motif.domain.generation.EngineSettings
+import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+@HiltViewModel
+internal class BenchmarkViewModel @Inject constructor(
+    private val engine: ModelEngine,
+    private val runModelBenchmark: RunModelBenchmark,
+) : ViewModel() {
+    private val _state = MutableStateFlow(BenchmarkUiState())
+    val state: StateFlow<BenchmarkUiState> = _state.asStateFlow()
+
+    private var runJob: Job? = null
+
+    init {
+        refreshModelFile()
+    }
+
+    fun refreshModelFile() {
+        val modelFile = engine.modelFile()
+        _state.update { it.copy(modelFile = modelFile) }
+    }
+
+    fun setMultiTokenPrediction(on: Boolean) {
+        _state.update { if (it.isRunning) it else it.copy(multiTokenPrediction = on) }
+    }
+
+    fun setJsonFormat(on: Boolean) {
+        _state.update { if (it.isRunning) it else it.copy(jsonFormat = on) }
+    }
+
+    fun run() {
+        val current = _state.value
+        if (!current.canRun || runJob?.isActive == true) return
+        val settings = EngineSettings(multiTokenPrediction = current.multiTokenPrediction, jsonFormat = current.jsonFormat)
+        _state.update {
+            BenchmarkUiState(
+                modelFile = it.modelFile,
+                multiTokenPrediction = it.multiTokenPrediction,
+                jsonFormat = it.jsonFormat,
+                phase = RunPhase.LOADING_MODEL,
+            )
+        }
+        val previousRun = runJob
+        runJob = viewModelScope.launch {
+            previousRun?.join()
+            runModelBenchmark(settings).collect(::onProgress)
+        }
+    }
+
+    fun cancel() {
+        runJob?.cancel()
+        _state.update { if (it.isRunning) it.copy(phase = RunPhase.CANCELLED) else it }
+    }
+
+    private fun onProgress(progress: BenchmarkProgress) {
+        _state.update { state ->
+            when (progress) {
+                BenchmarkProgress.LoadingModel -> state.copy(phase = RunPhase.LOADING_MODEL)
+                is BenchmarkProgress.ModelLoaded -> state.copy(
+                    phase = RunPhase.RUNNING,
+                    loadMillis = progress.loadMillis,
+                    backend = progress.backend,
+                    gpuError = progress.gpuError,
+                )
+                is BenchmarkProgress.RowFinished -> state.copy(rows = state.rows + progress.row)
+                is BenchmarkProgress.Finished -> state.copy(
+                    phase = RunPhase.FINISHED,
+                    summary = progress.report.summary,
+                    save = progress.save,
+                )
+                is BenchmarkProgress.Failed -> state.copy(
+                    phase = RunPhase.FAILED,
+                    failureReason = progress.reason,
+                    failureDetail = progress.detail,
+                )
+            }
+        }
+    }
+}
