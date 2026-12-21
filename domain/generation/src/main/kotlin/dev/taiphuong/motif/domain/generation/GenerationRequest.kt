@@ -1,0 +1,10 @@
+package dev.taiphuong.motif.domain.generation
+
+data class GenerationRequest(
+    val component: String,
+    val styles: List<String>,
+    val theme: String,
+    val tone: String,
+    val userPrompt: String? = null,
+    val recentTitles: List<String> = emptyList(),
+)

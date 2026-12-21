@@ -1,0 +1,104 @@
+package dev.taiphuong.motif.domain.generation.usecase
+
+import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
+import dev.taiphuong.motif.domain.generation.EngineReply
+import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.GenerationResult
+import dev.taiphuong.motif.domain.generation.ReplyStats
+import dev.taiphuong.motif.domain.generation.benchmarkCases
+import dev.taiphuong.motif.domain.generation.musicCard03
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class GenerateRecipeTest {
+    private val engine = FakeModelEngine()
+    private val generateRecipe = GenerateRecipe(engine)
+    private val templates = listOf(musicCard03)
+    private val request = benchmarkCases.first()
+
+    private suspend fun generate(jsonFormat: Boolean = false) =
+        generateRecipe(request, templates, seed = 7, jsonFormat = jsonFormat)
+
+    @Test
+    fun `a valid first reply gives a recipe without a retry`() = runTest {
+        val stats = ReplyStats(outputTokens = 80, tokensPerSecond = 40.0, firstTokenMillis = 300)
+        engine.queueReplies(EngineReply.Text(VALID_RECIPE_JSON, stats))
+
+        val result = assertIs<GenerationResult.Success>(generate())
+
+        assertEquals("Tidal Glass", result.recipe.title)
+        assertFalse(result.usedRetry)
+        assertEquals(stats, result.lastStats)
+        assertEquals(listOf(7), engine.seeds)
+    }
+
+    @Test
+    fun `a reply that can't be parsed is retried with its error, and a valid retry succeeds`() = runTest {
+        engine.queueReplies(EngineReply.Text("Sure! Here you go:", null), EngineReply.Text(VALID_RECIPE_JSON, null))
+
+        val result = assertIs<GenerationResult.Success>(generate())
+
+        assertTrue(result.usedRetry)
+        assertEquals(2, engine.prompts.size)
+        assertTrue(engine.prompts[1].startsWith(engine.prompts[0]))
+        assertTrue("The reply has no JSON object." in engine.prompts[1])
+    }
+
+    @Test
+    fun `another template id is retried with that error`() = runTest {
+        engine.queueReplies(EngineReply.Text(VALID_RECIPE_JSON.replace("music_card_03", "music_card_07"), null))
+
+        generate()
+
+        assertTrue("Unknown template \"music_card_07\"" in engine.prompts[1])
+    }
+
+    @Test
+    fun `two bad replies give an invalid output failure and the engine is not asked a third time`() = runTest {
+        engine.queueReplies(EngineReply.Text("nope", null), EngineReply.Text("{\"template\": ", null))
+
+        val result = assertIs<GenerationResult.Failure>(generate())
+
+        assertEquals(FailureReason.INVALID_OUTPUT, result.reason)
+        assertTrue(result.usedRetry)
+        assertEquals("{\"template\": ", result.lastReply)
+        assertTrue("cut off" in result.detail)
+        assertEquals(2, engine.prompts.size)
+    }
+
+    @Test
+    fun `an engine failure is not retried`() = runTest {
+        engine.queueReplies(EngineReply.Failed(FailureReason.OUT_OF_MEMORY, "no memory"))
+
+        val result = assertIs<GenerationResult.Failure>(generate())
+
+        assertEquals(FailureReason.OUT_OF_MEMORY, result.reason)
+        assertEquals(1, engine.prompts.size)
+    }
+
+    @Test
+    fun `with JSON format on, every request carries the schema`() = runTest {
+        engine.queueReplies(EngineReply.Text("bad", null))
+
+        generate(jsonFormat = true)
+
+        assertEquals(2, engine.schemas.size)
+        engine.schemas.forEach { schema -> assertNotNull(schema); assertTrue("music_card_03" in schema) }
+    }
+
+    @Test
+    fun `with JSON format off, no request carries a schema`() = runTest {
+        engine.queueReplies(EngineReply.Text("bad", null))
+
+        generate(jsonFormat = false)
+
+        engine.schemas.forEach { assertNull(it) }
+    }
+}

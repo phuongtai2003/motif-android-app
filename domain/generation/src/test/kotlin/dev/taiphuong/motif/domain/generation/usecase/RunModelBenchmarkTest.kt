@@ -1,0 +1,193 @@
+package dev.taiphuong.motif.domain.generation.usecase
+
+import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
+import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
+import dev.taiphuong.motif.domain.generation.Backend
+import dev.taiphuong.motif.domain.generation.BenchmarkProgress
+import dev.taiphuong.motif.domain.generation.BenchmarkRow
+import dev.taiphuong.motif.domain.generation.EngineLoadResult
+import dev.taiphuong.motif.domain.generation.EngineReply
+import dev.taiphuong.motif.domain.generation.EngineSettings
+import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyStats
+import dev.taiphuong.motif.domain.generation.SaveResult
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class RunModelBenchmarkTest {
+    private val engine = FakeModelEngine()
+    private val repository = FakeBenchmarkRepository()
+
+    private fun TestScope.runBenchmark() =
+        RunModelBenchmark(engine, GenerateRecipe(engine), repository, testScheduler.timeSource)
+
+    private fun List<BenchmarkProgress>.rows(): List<BenchmarkRow> =
+        filterIsInstance<BenchmarkProgress.RowFinished>().map { it.row }
+
+    @Test
+    fun `loading emits LoadingModel, then ModelLoaded with the load time and the backend`() = runTest {
+        engine.loadMillis = 3_000
+        engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = "no OpenCL")
+
+        val progress = runBenchmark()(EngineSettings()).toList()
+
+        assertEquals(BenchmarkProgress.LoadingModel, progress[0])
+        assertEquals(BenchmarkProgress.ModelLoaded(3_000, Backend.CPU, "no OpenCL"), progress[1])
+    }
+
+    @Test
+    fun `10 first prompts for music_card_03 are sent one at a time, each row before the next prompt`() = runTest {
+        engine.replyMillis = 100
+
+        runBenchmark()(EngineSettings()).collect { if (it is BenchmarkProgress.RowFinished) engine.events += "row" }
+
+        assertEquals(10, engine.prompts.size)
+        assertTrue(engine.prompts.all { "id: music_card_03" in it })
+        assertEquals(1, engine.mostRepliesAtOnce)
+        assertEquals(listOf("load") + List(10) { listOf("reply", "row") }.flatten() + "close", engine.events)
+        assertEquals((1..10).toList(), engine.seeds)
+    }
+
+    @Test
+    fun `the titles of valid recipes so far are passed on as titles to avoid`() = runTest {
+        runBenchmark()(EngineSettings()).toList()
+
+        assertTrue("Do not reuse these titles: none" in engine.prompts[0])
+        assertTrue("Do not reuse these titles: \"Tidal Glass\"" in engine.prompts[1])
+    }
+
+    @Test
+    fun `a row's time covers the retry`() = runTest {
+        engine.replyMillis = 2_000
+        engine.queueReplies(EngineReply.Text("not json", null), EngineReply.Text(VALID_RECIPE_JSON, null))
+
+        val row = runBenchmark()(EngineSettings()).toList().rows().first()
+
+        assertEquals(4_000, row.millis)
+        assertTrue(row.valid)
+        assertTrue(row.usedRetry)
+    }
+
+    @Test
+    fun `an engine failure during a request makes that row invalid and the run goes on`() = runTest {
+        engine.queueReplies(EngineReply.Failed(FailureReason.UNKNOWN, "decode failed"))
+
+        val rows = runBenchmark()(EngineSettings()).toList().rows()
+
+        assertEquals(10, rows.size)
+        assertEquals("decode failed", rows[0].error)
+        assertEquals(9, rows.count { it.valid })
+    }
+
+    @Test
+    fun `after the 10th row the report is saved once and Finished carries the path`() = runTest {
+        val progress = runBenchmark()(EngineSettings()).toList()
+
+        val finished = assertIs<BenchmarkProgress.Finished>(progress.last())
+        assertEquals(1, repository.savedReports.size)
+        assertEquals(repository.savedReports.single(), finished.report)
+        assertEquals(10, finished.report.rows.size)
+        assertEquals(10, finished.report.summary.validCount)
+        assertEquals(repository.result, finished.save)
+    }
+
+    @Test
+    fun `a failed save is reported in Finished`() = runTest {
+        repository.result = SaveResult.Failed("disk full")
+
+        val finished = assertIs<BenchmarkProgress.Finished>(runBenchmark()(EngineSettings()).toList().last())
+
+        assertEquals(SaveResult.Failed("disk full"), finished.save)
+    }
+
+    @Test
+    fun `a run cancelled after 3 rows closes the engine once and saves nothing`() = runTest {
+        val rows = mutableListOf<BenchmarkRow>()
+        engine.replyMillis = 1_000
+
+        launch {
+            runBenchmark()(EngineSettings()).collect {
+                if (it is BenchmarkProgress.RowFinished) {
+                    rows += it.row
+                    if (rows.size == 3) cancel()
+                }
+            }
+        }.join()
+
+        assertEquals(3, rows.size)
+        assertEquals(1, engine.events.count { it == "close" })
+        assertTrue(repository.savedReports.isEmpty())
+    }
+
+    @Test
+    fun `a failed load is reported, the engine is closed and nothing is saved`() = runTest {
+        engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
+
+        val progress = runBenchmark()(EngineSettings()).toList()
+
+        assertEquals(BenchmarkProgress.Failed(FailureReason.OUT_OF_MEMORY, "no memory"), progress.last())
+        assertTrue(engine.prompts.isEmpty())
+        assertEquals(listOf("load", "close"), engine.events)
+        assertTrue(repository.savedReports.isEmpty())
+    }
+
+    @Test
+    fun `a missing model file fails without loading`() = runTest {
+        engine.modelFileStatus = ModelFileStatus.Missing("/expected/path")
+
+        val progress = runBenchmark()(EngineSettings()).toList()
+
+        assertEquals(listOf<BenchmarkProgress>(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "/expected/path")), progress)
+        assertTrue(engine.loadedSettings.isEmpty())
+    }
+
+    @Test
+    fun `the settings reach the engine and the report`() = runTest {
+        val settings = EngineSettings(multiTokenPrediction = true, jsonFormat = true)
+
+        val finished = assertIs<BenchmarkProgress.Finished>(runBenchmark()(settings).toList().last())
+
+        assertEquals(listOf(settings), engine.loadedSettings)
+        assertEquals(settings, finished.report.settings)
+        assertTrue(engine.schemas.all { it != null && "music_card_03" in it })
+    }
+
+    @Test
+    fun `with JSON format off no request carries a schema`() = runTest {
+        runBenchmark()(EngineSettings()).toList()
+
+        assertTrue(engine.schemas.all { it == null })
+    }
+
+    @Test
+    fun `reply stats are kept in the row, and a reply without stats is still valid`() = runTest {
+        val stats = ReplyStats(outputTokens = 90, tokensPerSecond = 30.0, firstTokenMillis = 400)
+        engine.queueReplies(EngineReply.Text(VALID_RECIPE_JSON, stats))
+
+        val rows = runBenchmark()(EngineSettings()).toList().rows()
+
+        assertEquals(stats, rows[0].stats)
+        assertNull(rows[1].stats)
+        assertTrue(rows[1].valid)
+    }
+
+    @Test
+    fun `two runs in a row load and close twice, with a close between the loads`() = runTest {
+        val runBenchmark = runBenchmark()
+
+        runBenchmark(EngineSettings()).toList()
+        runBenchmark(EngineSettings()).toList()
+
+        assertEquals(listOf("load", "close", "load", "close"), engine.events.filter { it != "reply" })
+    }
+}
