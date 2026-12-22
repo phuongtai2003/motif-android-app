@@ -7,7 +7,9 @@
     <string name="benchmark_model_push">Push it with:</string>
     <string name="benchmark_model_push_command">adb push models/gemma-4-E2B-it.litertlm %1$s</string>
     <string name="benchmark_multi_token">Multi-token prediction</string>
-    <string name="benchmark_json_format">JSON format</string>
+    <string name="benchmark_full_reply">Full reply</string>
+    <string name="benchmark_json_format">Full reply, JSON format</string>
+    <string name="benchmark_batch_reply">%1$d recipes at once</string>
     <string name="benchmark_run">Run</string>
     <string name="benchmark_cancel">Cancel</string>
     <string name="benchmark_loading">Loading model</string>

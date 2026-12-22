@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 
 internal enum class RunPhase { IDLE, LOADING_MODEL, RUNNING, FINISHED, CANCELLED, FAILED }
@@ -12,7 +13,7 @@ internal enum class RunPhase { IDLE, LOADING_MODEL, RUNNING, FINISHED, CANCELLED
 internal data class BenchmarkUiState(
     val modelFile: ModelFileStatus? = null,
     val multiTokenPrediction: Boolean = false,
-    val jsonFormat: Boolean = false,
+    val replyFormat: ReplyFormat = ReplyFormat.SHORT,
     val phase: RunPhase = RunPhase.IDLE,
     val loadMillis: Long? = null,
     val backend: Backend? = null,

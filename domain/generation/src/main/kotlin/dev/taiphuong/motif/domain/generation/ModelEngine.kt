@@ -11,13 +11,15 @@ interface ModelEngine {
 }
 
 data class EngineSettings(
-    val maxOutputTokens: Int = 512,
+    val replyFormat: ReplyFormat = ReplyFormat.SHORT,
+    val maxOutputTokens: Int = if (replyFormat == ReplyFormat.SHORT_BATCH) 1024 else 512,
     val temperature: Double = 1.0,
     val topK: Int = 64,
     val topP: Double = 0.95,
     val multiTokenPrediction: Boolean = false,
-    val jsonFormat: Boolean = false,
 )
+
+enum class ReplyFormat { FULL, JSON_SCHEMA, SHORT, SHORT_BATCH }
 
 data class ReplyStats(val outputTokens: Int, val tokensPerSecond: Double, val firstTokenMillis: Long)
 

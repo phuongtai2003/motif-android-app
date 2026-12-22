@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.generation.BenchmarkReport
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.summarize
 import kotlinx.serialization.json.Json
@@ -27,7 +28,7 @@ class BenchmarkJsonTest {
         modelFile = ModelFileStatus.Found("/x/gemma-4-E2B-it.litertlm", "gemma-4-E2B-it.litertlm", 2_481_831_936),
         backend = Backend.CPU,
         gpuError = "LiteRtLmJniException: no OpenCL",
-        settings = EngineSettings(multiTokenPrediction = true, jsonFormat = true),
+        settings = EngineSettings(multiTokenPrediction = true, replyFormat = ReplyFormat.SHORT),
         loadMillis = 8_100,
         rows = rows,
         summary = summarize(rows),
@@ -52,7 +53,7 @@ class BenchmarkJsonTest {
     }
 
     @Test
-    fun `the file holds the backend, the settings with both switches and the load time`() {
+    fun `the file holds the backend, the settings with the reply format and the load time`() {
         assertEquals("CPU", json.text("backend"))
         assertEquals("LiteRtLmJniException: no OpenCL", json.text("gpuError"))
         val settings = json.child("settings")
@@ -61,7 +62,7 @@ class BenchmarkJsonTest {
         assertEquals("64", settings.text("topK"))
         assertEquals("0.95", settings.text("topP"))
         assertEquals("true", settings.text("multiTokenPrediction"))
-        assertEquals("true", settings.text("jsonFormat"))
+        assertEquals("SHORT", settings.text("replyFormat"))
         assertEquals("8100", json.text("loadMillis"))
     }
 

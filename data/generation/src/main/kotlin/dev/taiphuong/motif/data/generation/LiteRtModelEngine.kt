@@ -22,6 +22,7 @@ import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import java.io.File
 import javax.inject.Inject
@@ -66,7 +67,7 @@ internal class LiteRtModelEngine @Inject constructor(
             }
             modelFile as ModelFileStatus.Found
             ExperimentalFlags.enableBenchmark = true
-            ExperimentalFlags.enableConversationConstrainedDecoding = settings.jsonFormat
+            ExperimentalFlags.enableConversationConstrainedDecoding = settings.replyFormat == ReplyFormat.JSON_SCHEMA
             val speculativeDecoding = SpeculativeDecodingConfig(
                 if (settings.multiTokenPrediction) SpeculativeDecodingMode.ON else SpeculativeDecodingMode.OFF,
             )

@@ -1,10 +1,12 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.GenerationResult
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.benchmarkCases
 import dev.taiphuong.motif.domain.generation.musicCard03
@@ -23,8 +25,8 @@ class GenerateRecipeTest {
     private val templates = listOf(musicCard03)
     private val request = benchmarkCases.first()
 
-    private suspend fun generate(jsonFormat: Boolean = false) =
-        generateRecipe(request, templates, seed = 7, jsonFormat = jsonFormat)
+    private suspend fun generate(format: ReplyFormat = ReplyFormat.FULL) =
+        generateRecipe(request, templates, seed = 7, format = format)
 
     @Test
     fun `a valid first reply gives a recipe without a retry`() = runTest {
@@ -84,10 +86,23 @@ class GenerateRecipeTest {
     }
 
     @Test
+    fun `a short reply gives a recipe for the only template, and a bad one is retried`() = runTest {
+        engine.queueReplies(EngineReply.Text("nope", null), EngineReply.Text(SHORT_RECIPE_JSON, null))
+
+        val result = assertIs<GenerationResult.Success>(generate(ReplyFormat.SHORT))
+
+        assertEquals("music_card_03", result.recipe.template)
+        assertEquals("Tidal Glass", result.recipe.title)
+        assertTrue(result.usedRetry)
+        assertTrue(engine.prompts.all { "minified JSON" in it })
+        engine.schemas.forEach { assertNull(it) }
+    }
+
+    @Test
     fun `with JSON format on, every request carries the schema`() = runTest {
         engine.queueReplies(EngineReply.Text("bad", null))
 
-        generate(jsonFormat = true)
+        generate(ReplyFormat.JSON_SCHEMA)
 
         assertEquals(2, engine.schemas.size)
         engine.schemas.forEach { schema -> assertNotNull(schema); assertTrue("music_card_03" in schema) }
@@ -97,7 +112,7 @@ class GenerateRecipeTest {
     fun `with JSON format off, no request carries a schema`() = runTest {
         engine.queueReplies(EngineReply.Text("bad", null))
 
-        generate(jsonFormat = false)
+        generate(ReplyFormat.FULL)
 
         engine.schemas.forEach { assertNull(it) }
     }

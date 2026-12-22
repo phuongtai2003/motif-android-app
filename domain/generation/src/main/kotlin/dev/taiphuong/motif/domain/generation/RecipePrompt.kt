@@ -14,7 +14,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-private const val EXAMPLE_TITLE = "Tidal Glass"
+internal const val EXAMPLE_TITLE = "Tidal Glass"
 private const val HEX_COLOR_PATTERN = "^#[0-9A-Fa-f]{6}$"
 
 fun buildRecipePrompt(request: GenerationRequest, templates: List<TemplateManifest>): String {

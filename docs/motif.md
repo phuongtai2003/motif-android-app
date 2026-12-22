@@ -43,11 +43,13 @@ Tick a line when its milestone has been checked (section 11).
 | Package name | `dev.taiphuong.motif` |
 
 **Still open**
-- The test phone is a vivo V2352A (Snapdragon 8s Gen 3, Android 16, 12 GB). Milestone 0 measured about 22 tokens a second on GPU, about 10 to 13 seconds for one recipe, about 4.6 seconds to load the model, and about 0.9 GB of app memory while it runs. The developer first named a Google Pixel, which has not been measured.
-- One recipe takes 10 to 13 seconds on that phone, so a retry (about 10 seconds more) always breaks the 15-second limit. Decide before Milestone 4: a shorter reply, a longer limit, or no retry.
+- The test phone is a vivo V2352A (Snapdragon 8s Gen 3, Android 16, 12 GB). It writes about 22 tokens a second on GPU, needs about 4.6 seconds to load the model, and the app uses about 0.9 GB of memory while it runs. The developer first named a Google Pixel, which has not been measured.
+- Speed on that phone, measured again on 22 December 2026 with 10 recipes per run: about 10 seconds for one recipe with the first prompt (214 tokens) and 3.9 seconds with the short prompt (75 tokens, 7.5). The short prompt is the default, so a retry now fits in the 15-second limit.
+- Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 5.
+- The short prompt works with one template. Before Milestone 4 sends up to 3 templates (7.4), the reply needs a `template` key again.
+- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 3.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. Check the release size in Milestone 4, where R8 rules for the library are also needed.
-- Without "JSON format", 9 of 10 replies in Milestone 0 left out the top-level `"title"` (they only set the slot `title`), so the validator used the component name. Giving the example recipe its own design name did not change this. With "JSON format" on (`ResponseFormat.json`, not in the library's docs), all 10 replies had a title, no code fences and the same speed. Decide before Milestone 4: make "JSON format" the default, or change the prompt.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses a Compose UI alpha release (section 8). `Modifier.backdropBlur` is in the 1.14.0-alpha03 release notes (checked 21 December 2026). The project starts on stable Compose (BOM 2026.12.00, UI 1.13.1). Milestone 1 checks the alpha on the real device and chooses between it and Haze.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
@@ -682,7 +684,8 @@ interface ModelEngine {                       // :domain:generation, LiteRtModel
 
 class GenerateRecipe @Inject constructor(engine: ModelEngine) {     // :domain:generation, package usecase
     suspend operator fun invoke(
-        request: GenerationRequest, templates: List<TemplateManifest>, seed: Int, jsonFormat: Boolean = false,
+        request: GenerationRequest, templates: List<TemplateManifest>, seed: Int,
+        format: ReplyFormat = ReplyFormat.SHORT,     // FULL, JSON_SCHEMA, SHORT, SHORT_BATCH
     ): GenerationResult
 }
 
@@ -743,7 +746,7 @@ try {
 - The docs recommend multi-token prediction on GPU and show `ExperimentalFlags.enableSpeculativeDecoding = true`. In 0.21.0 that flag is deprecated ("Use EngineConfig.speculativeDecodingConfig instead"), so the app passes `SpeculativeDecodingConfig(SpeculativeDecodingMode.ON or OFF)` in `EngineConfig`.
 - Read the reply text from `message.contents.contents`, keeping the `Content.Text` parts.
 - Token numbers: set `ExperimentalFlags.enableBenchmark = true` before the engine starts and read `conversation.getBenchmarkInfo()` after each reply. Not documented. It worked on the vivo V2352A on 22 December 2026.
-- JSON format: `sendMessage(prompt, responseFormat = ResponseFormat.json(schema))` with `ConversationConfig(enableResponseFormat = true)` and `ExperimentalFlags.enableConversationConstrainedDecoding`. Not documented and not yet measured on the phone.
+- JSON format: `sendMessage(prompt, responseFormat = ResponseFormat.json(schema))` with `ConversationConfig(enableResponseFormat = true)` and `ExperimentalFlags.enableConversationConstrainedDecoding`. Not documented. In Milestone 0 all 10 replies followed the schema, but each request took about 3.7 seconds longer than reading and writing explain. Off by default.
 - A blocking `sendMessage` is stopped with `conversation.cancelProcess()` when the coroutine is cancelled.
 - Catch `LiteRtLmJniException` and `IllegalStateException` (the app catches `RuntimeException`, rethrowing `CancellationException`), and `OutOfMemoryError`, and map them to `FailureReason`.
 - Image input (F13) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
@@ -767,27 +770,26 @@ try {
 6. If invalid, retry once and include the specific error.
 7. If it's still invalid, use a shuffled design from the presets, so the feed is never empty. Mark the design's source as `SHUFFLE`.
 
-### 7.5 Starting prompt
+### 7.5 Prompt
+
+Gemma's time goes into writing, about 45 ms a token on the test phone, so the reply is kept short: one line of flat JSON, with only the values Gemma is good at. Code fills in the rest.
 
 ```
-You choose values for a UI design. Reply with one JSON object and nothing else.
-
-Goal: {component} for the theme "{theme}", style: {styles}, colors: {tone}.
-User request: {userPrompt or "none"}
-
-Templates you may use:
-{id, component, slot names with max length, token names with ranges}
-
-Rules:
-- "template" must be one of the ids above.
-- Colors are #RRGGBB. Text must be easy to read on its background.
-- Numbers must be inside the given ranges.
-- Do not reuse these titles: {recentTitles}
-- "tags" has 2 to 4 short lowercase words.
-
+Choose names and colors for a UI design.
+Goal: {component}, theme "{theme}", style {styles}, colors {tone}.
+User request: {userPrompt, line left out if there is none}
+Reply with one line of minified JSON. No code block, no line breaks, no extra spaces.
+"name" is the name of the design. {slot names with max length}.
+Colors are #RRGGBB. Text must be easy to read on its background.
+Do not reuse these names: {recentTitles, line left out if there are none}
+Every design has all of these keys: name, {slots}, {color tokens}, tags.
 Example:
-{one valid recipe}
+{"name":"Tidal Glass","title":"Midnight Player","subtitle":"Low Tide Radio","bg":"#1B1740", ... ,"tags":["glassmorphism","calm"]}
 ```
+
+- `name` becomes the recipe's title. With the first prompt both were called `title`, and Gemma left one out in 9 of 10 replies.
+- A reply with a missing key is invalid and is retried. Without this rule, 2 of 10 replies stopped before the colors and still counted as valid.
+- The first prompt, which asks for every token, is still in the code as `ReplyFormat.FULL`, for comparison in the benchmark.
 
 Treat the user's request as a description of a design only. The output is always parsed as data and never executed.
 

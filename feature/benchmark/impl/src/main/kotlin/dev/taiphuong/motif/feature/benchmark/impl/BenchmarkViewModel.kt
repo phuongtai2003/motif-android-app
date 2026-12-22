@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -38,19 +39,19 @@ internal class BenchmarkViewModel @Inject constructor(
         _state.update { if (it.isRunning) it else it.copy(multiTokenPrediction = on) }
     }
 
-    fun setJsonFormat(on: Boolean) {
-        _state.update { if (it.isRunning) it else it.copy(jsonFormat = on) }
+    fun setReplyFormat(format: ReplyFormat) {
+        _state.update { if (it.isRunning) it else it.copy(replyFormat = format) }
     }
 
     fun run() {
         val current = _state.value
         if (!current.canRun || runJob?.isActive == true) return
-        val settings = EngineSettings(multiTokenPrediction = current.multiTokenPrediction, jsonFormat = current.jsonFormat)
+        val settings = EngineSettings(multiTokenPrediction = current.multiTokenPrediction, replyFormat = current.replyFormat)
         _state.update {
             BenchmarkUiState(
                 modelFile = it.modelFile,
                 multiTokenPrediction = it.multiTokenPrediction,
-                jsonFormat = it.jsonFormat,
+                replyFormat = it.replyFormat,
                 phase = RunPhase.LOADING_MODEL,
             )
         }

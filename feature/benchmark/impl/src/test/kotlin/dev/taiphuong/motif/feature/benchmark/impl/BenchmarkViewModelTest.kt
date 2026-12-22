@@ -8,8 +8,10 @@ import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -33,7 +35,7 @@ class BenchmarkViewModelTest {
 
     private fun TestScope.viewModel() = BenchmarkViewModel(
         engine,
-        RunModelBenchmark(engine, GenerateRecipe(engine), repository, testScheduler.timeSource),
+        RunModelBenchmark(engine, GenerateRecipe(engine), GenerateRecipeBatch(engine), repository, testScheduler.timeSource),
     )
 
     @Test
@@ -131,18 +133,18 @@ class BenchmarkViewModelTest {
     }
 
     @Test
-    fun `both switches reach the engine settings and the report`() = runTest {
+    fun `multi-token prediction and the reply format reach the engine settings and the report`() = runTest {
         val viewModel = viewModel()
 
         viewModel.setMultiTokenPrediction(true)
-        viewModel.setJsonFormat(true)
+        viewModel.setReplyFormat(ReplyFormat.JSON_SCHEMA)
         viewModel.run()
         advanceUntilIdle()
 
         val settings = engine.loadedSettings.single()
         assertTrue(settings.multiTokenPrediction)
-        assertTrue(settings.jsonFormat)
-        assertTrue(repository.savedReports.single().settings.jsonFormat)
+        assertEquals(ReplyFormat.JSON_SCHEMA, settings.replyFormat)
+        assertEquals(ReplyFormat.JSON_SCHEMA, repository.savedReports.single().settings.replyFormat)
         assertTrue(engine.schemas.all { it != null })
     }
 

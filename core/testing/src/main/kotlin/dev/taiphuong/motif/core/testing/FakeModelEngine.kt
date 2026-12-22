@@ -14,6 +14,10 @@ const val VALID_RECIPE_JSON =
     """{"template":"music_card_03","title":"Tidal Glass","slots":{"title":"Slow Harbor"},""" +
         """"tokens":{"bg":"#0E2A33","radius":32},"tags":["calm","ocean"]}"""
 
+const val SHORT_RECIPE_JSON =
+    """{"name":"Tidal Glass","title":"Slow Harbor","subtitle":"Evening Mix","bg":"#0E2A33",""" +
+        """"surface":"#FFFFFF","primary":"#2EC4B6","accent":"#FF9F1C","text":"#FFFFFF","tags":["calm","ocean"]}"""
+
 val FOUND_MODEL_FILE = ModelFileStatus.Found(
     path = "/sdcard/Android/data/dev.taiphuong.motif/files/models/gemma-4-E2B-it.litertlm",
     name = "gemma-4-E2B-it.litertlm",
@@ -25,7 +29,7 @@ class FakeModelEngine(
     var loadResult: EngineLoadResult = EngineLoadResult.Loaded(Backend.GPU, gpuError = null),
     var loadMillis: Long = 0,
     var replyMillis: Long = 0,
-    var defaultReply: EngineReply = EngineReply.Text(VALID_RECIPE_JSON, stats = null),
+    var defaultReply: EngineReply = EngineReply.Text(SHORT_RECIPE_JSON, stats = null),
     var loadIgnoresCancellation: Boolean = false,
 ) : ModelEngine {
     private val queuedReplies = ArrayDeque<EngineReply>()

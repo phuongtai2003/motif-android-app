@@ -1,0 +1,79 @@
+package dev.taiphuong.motif.domain.generation
+
+import dev.taiphuong.motif.domain.design.RawRecipe
+import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.TokenValue
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+
+private const val NAME = "name"
+
+fun buildShortPrompt(request: GenerationRequest, template: TemplateManifest): String = buildString {
+    appendLine("Choose names and colors for a UI design.")
+    appendLine("Goal: ${request.component}, ${describeLook(request)}.")
+    request.userPrompt?.takeIf { it.isNotBlank() }?.let { appendLine("User request: $it") }
+    appendLine("Reply with one line of minified JSON. No code block, no line breaks, no extra spaces.")
+    appendRules(template, request.recentTitles)
+}
+
+fun buildShortBatchPrompt(requests: List<GenerationRequest>, template: TemplateManifest): String = buildString {
+    require(requests.isNotEmpty()) { "A batch needs at least one request." }
+    appendLine("Choose names and colors for ${requests.size} UI designs. Each one is a ${template.component}.")
+    requests.forEachIndexed { index, request -> appendLine("${index + 1}. ${describeLook(request)}") }
+    appendLine(
+        "Reply with ${requests.size} lines in the same order. Each line is the minified JSON of one design. " +
+            "No code block, no numbering, no extra spaces.",
+    )
+    appendRules(template, requests.first().recentTitles)
+}
+
+fun parseShortRecipe(reply: String, template: TemplateManifest): ParseResult =
+    parseShortRecipes(reply, template).first()
+
+fun parseShortRecipes(reply: String, template: TemplateManifest): List<ParseResult> =
+    readJsonObjects(reply).map { read ->
+        when (read) {
+            is JsonRead.Failed -> ParseResult.Failed(read.error)
+            is JsonRead.Object -> readShortRecipe(read.json, template)
+        }
+    }
+
+private fun readShortRecipe(json: JsonObject, template: TemplateManifest): ParseResult {
+    val missing = requiredKeys(template) - json.keys
+    if (missing.isNotEmpty()) return ParseResult.Failed("These keys are missing: ${missing.joinToString()}.")
+    return ParseResult.Parsed(
+        RawRecipe(
+            template = template.id,
+            title = json[NAME].asText(),
+            slots = json.asTextMap().filterKeys { it in template.slots },
+            tokens = json.asTextMap().filterKeys { it in template.tokens },
+            tags = json["tags"].asTextList(),
+        ),
+    )
+}
+
+private fun requiredKeys(template: TemplateManifest): Set<String> =
+    setOf(NAME) + template.slots.keys + template.tokens.filterValues { it is TokenValue.Color }.keys + "tags"
+
+private fun describeLook(request: GenerationRequest): String =
+    "theme \"${request.theme}\", style ${request.styles.joinToString()}, colors ${request.tone}"
+
+private fun StringBuilder.appendRules(template: TemplateManifest, recentNames: List<String>) {
+    val lengths = template.slots.entries.joinToString { (name, spec) -> "\"$name\" at most ${spec.maxLength} characters" }
+    appendLine("\"$NAME\" is the name of the design. $lengths.")
+    appendLine("Colors are #RRGGBB. Text must be easy to read on its background.")
+    if (recentNames.isNotEmpty()) appendLine("Do not reuse these names: ${recentNames.joinToString { "\"$it\"" }}")
+    appendLine("Every design has all of these keys: ${requiredKeys(template).joinToString()}.")
+    appendLine("Example:")
+    append(shortExample(template))
+}
+
+private fun shortExample(template: TemplateManifest): String = buildJsonObject {
+    put(NAME, EXAMPLE_TITLE)
+    template.slots.forEach { (name, spec) -> put(name, spec.default) }
+    template.tokens.forEach { (name, value) -> if (value is TokenValue.Color) put(name, value.hex) }
+    putJsonArray("tags") { template.styles.forEach { add(it) } }
+}.toString()

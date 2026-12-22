@@ -33,7 +33,7 @@ class BenchmarkScreenScreenshotTest {
                         state = finishedState,
                         onBack = {},
                         onMultiTokenPredictionChange = {},
-                        onJsonFormatChange = {},
+                        onReplyFormatChange = {},
                         onRun = {},
                         onCancel = {},
                     )
