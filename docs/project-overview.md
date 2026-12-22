@@ -73,7 +73,7 @@ graph TD
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` |
-| `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
+| `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), the app font and `MotifTypography`, `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which lays a design out at a given size and scales it to fit by changing the density, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
@@ -96,6 +96,7 @@ Versions were the latest stable ones on 21 December 2026.
 | UI | Compose BOM (UI 1.13.1, Material 3 1.5.0) | 2026.12.00 |
 | UI | activity-compose, core-ktx, lifecycle | 1.13.1, 1.20.0, 2.11.1 |
 | Background blur | Haze (`haze`, `haze-blur`) | 2.3.0 |
+| App font | Google Sans Flex, one variable font file inside the app (see App font) | 5.000 |
 | Navigation | Navigation 3 | 1.2.2 |
 | Dependency injection | Hilt, hilt-lifecycle-viewmodel-compose | 2.61, 1.4.0 |
 | Async | kotlinx-coroutines | 1.11.0 |
@@ -109,6 +110,20 @@ Versions were the latest stable ones on 21 December 2026.
 | End-to-end tests | Maestro (from mobile.dev's Homebrew tap) | 2.14.0 |
 
 Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
+
+## App font
+
+The app's own text is set in Google Sans Flex. Designs drawn by `:core:render` keep the system's sans, serif and mono fonts.
+
+| | |
+|---|---|
+| File | `core/designsystem/src/main/res/font/google_sans_flex.ttf`, 3,910,784 bytes, not edited |
+| Version | 5.000 |
+| Source | `GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf` in `github.com/google/fonts`, folder `ofl/googlesansflex`, downloaded on 23 December 2026 |
+| License | SIL Open Font License 1.1, in `core/designsystem/licenses/GoogleSansFlex-OFL.txt` |
+| SHA-256 | `a9ac770798857d5e8ac593ced42b22e40a7c08cec98319f92b0eccc2783a77ba` |
+
+`Type.kt` sets the weight axis for 400, 500, 600 and 700. The other axes keep the font's defaults.
 
 ## How one feature works
 
@@ -144,7 +159,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | How another feature opens a screen | `feature/<name>/api` (then run `./gradlew updateKotlinAbi`) |
 | A business rule or a domain model | `domain/<name>` |
 | Where data is stored or loaded | `data/<name>` |
-| App colors, color themes or glass panels | `core/designsystem` |
+| App colors, color themes, the app font or glass panels | `core/designsystem` |
 | A template, or how a recipe is drawn | `core/render` |
 | A template's default values or prompt, or the wording of a token | `data/design/src/main/assets` |
 | The list of screens in the app | `app/.../MotifApp.kt` |

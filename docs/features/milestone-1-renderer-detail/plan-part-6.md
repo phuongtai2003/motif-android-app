@@ -95,13 +95,13 @@ The font file, read on 23 December 2026:
 
 ## Steps
 
-- [ ] 1. The font file and its license (AC-34)
+- [x] 1. The font file and its license (AC-34)
       Files: `core/designsystem/src/main/res/font/google_sans_flex.ttf` (new, downloaded), `core/designsystem/licenses/GoogleSansFlex-OFL.txt` (new, downloaded)
-      Check: the file is 3,910,784 bytes and `file` reports a TrueType font. The license starts with "Copyright 2022 The Google Sans Flex Project Authors". `./gradlew :core:designsystem:assembleDebug`
-- [ ] 2. The typography, and proof that the font and its weights are drawn (AC-32)
+      Check: the file is 3,910,784 bytes and `file` reports a TrueType font. The license starts with "Copyright 2015 The Google Sans Flex Authors". `./gradlew :core:designsystem:assembleDebug`
+- [x] 2. The typography, and proof that the font and its weights are drawn (AC-32)
       Files: `core/designsystem/K/core/designsystem/Type.kt` (new), `MotifTheme.kt` (change), `core/designsystem/build.gradle.kts` (change: `motif.android.screenshot`), `core/designsystem/src/test/resources/robolectric.properties` (new), `core/designsystem/T/core/designsystem/MotifTypographyTest.kt` (new), `TypeSpecimenScreenshotTest.kt` (new), baselines in `core/designsystem/src/test/screenshots/` (new)
       Check: `./gradlew :core:designsystem:test`, then open the specimen image
-- [ ] 3. New baselines for every screen (AC-32)
+- [x] 3. New baselines for every screen (AC-32)
       Files: screenshot baselines of `:feature:feed:impl`, `:feature:detail:impl` and `:feature:benchmark:impl` (change). Baselines of `:core:render` must not change
       Check: `./gradlew recordRoborazziDebug`, open every changed image, then `./gradlew verifyRoborazziDebug`
 - [ ] 4. The phone (AC-32)
@@ -150,3 +150,13 @@ The font file, read on 23 December 2026:
 | Letters are wider or narrower than before, and a row wraps or is cut | Every re-recorded baseline is opened. The 200% font size screenshots of the proof part come after this part |
 | The Google Fonts FAQ entry about Google Sans was not read, because the page did not load | The license file and the trademark note in the font's own folder were read, and they allow this use. This is a plain reading, not legal advice |
 | The file on `main` changes after today | The report records the SHA-256 of the downloaded file, and the size is checked against 3,910,784 bytes |
+
+## Changes to the plan
+
+- **The license's first line.** The plan expected "Copyright 2022 The Google Sans Flex Project Authors". The downloaded file, with the exact size the plan names, starts with "Copyright 2015 The Google Sans Flex Authors". It is the SIL Open Font License 1.1 with no Reserved Font Name. The check of step 1 is corrected.
+- **One screen did change its code.** The plan says no screen does. The "Model benchmark" screen showed the `adb push` command in `FontFamily.Monospace`, which breaks AC-32 and the rule of T-8. The command now uses `typography.bodySmall`. It only shows when the model file is missing, and no baseline covers that state.
+- **T-2 compares all four weights**, not only 400 and 700. It failed once with a system font and once with the weight axis left out, so it proves both. Robolectric applies the weight axis, so that risk is closed.
+- **`Typography(fontFamily = GoogleSansFlex)`** sets the family on every style in one call, the emphasized styles included.
+- **Step 4 is open.** The phone check is part of the final test. The emulator shows the new font in light and dark mode, and `aapt2` lists no `INTERNET` permission.
+- **APK size.** The debug APK grows by 1.8 MB, not 3.9 MB, because the APK compresses the font.
+- **Not from this part: `verifyRoborazziDebug` sometimes fails** on `colorEditorLight` and `colorEditorDark`. The commit before this part does the same, in 2 of 8 runs. The pictures differ by at most 5 of 255 color levels, only in the "Primary" row that the test taps. The likely cause is the fading tap ripple. The test is from part 5 and was not changed here.

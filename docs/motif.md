@@ -860,6 +860,8 @@ fun Modifier.part(vararg tokens: String): Modifier {
 
 An element can't blur a source it sits inside. The source and the glass panel must be siblings, as in 6.5. The app's own glass surfaces (F15) and the templates both use these functions.
 
+**App font.** The app's own text is set in Google Sans Flex, one variable font file inside `:core:designsystem`, passed to `MaterialTheme` by `MotifTheme`. Designs never use it: a template's `font` token stays the system's sans, serif or mono family, so the prompt and the exported code stay true.
+
 **Thumbnails.** After a design is first drawn in a grid, record it with `rememberGraphicsLayer()`, call `toImageBitmap()` and save it as a file. Save it again when its tokens change. Check that the background blur appears in the saved image.
 
 ## 9. Data

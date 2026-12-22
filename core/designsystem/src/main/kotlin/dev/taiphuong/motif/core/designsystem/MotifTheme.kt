@@ -7,7 +7,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
-/** App theme. Screens read colors from `MaterialTheme.colorScheme`. */
 @Composable
 fun MotifTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -16,6 +15,7 @@ fun MotifTheme(
 ) {
     MaterialTheme(
         colorScheme = colorTheme.toColorScheme(darkTheme),
+        typography = MotifTypography,
         content = content,
     )
 }

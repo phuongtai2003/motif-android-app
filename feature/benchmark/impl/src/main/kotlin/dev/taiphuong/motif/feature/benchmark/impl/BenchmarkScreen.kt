@@ -23,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.GlassSurface
 import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
@@ -108,7 +107,7 @@ private fun ModelFilePanel(modelFile: ModelFileStatus?) {
             BodyText(stringResource(R.string.benchmark_model_push), muted = true)
             Text(
                 text = stringResource(R.string.benchmark_model_push_command, modelFile.expectedPath),
-                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
         }
