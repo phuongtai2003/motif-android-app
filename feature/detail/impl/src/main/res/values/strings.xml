@@ -1,4 +1,12 @@
 <resources>
     <string name="detail_back">Back</string>
     <string name="detail_not_found">This design no longer exists</string>
+    <string name="detail_size_phone">Phone</string>
+    <string name="detail_size_foldable">Foldable</string>
+    <string name="detail_size_tablet">Tablet</string>
+    <string name="detail_expand">Expand</string>
+    <string name="detail_collapse">Collapse</string>
+    <string name="detail_prompt">Prompt</string>
+    <string name="detail_copy">Copy</string>
+    <string name="detail_include_screen_sizes">Include screen sizes</string>
 </resources>

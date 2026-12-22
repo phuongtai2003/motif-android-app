@@ -14,6 +14,6 @@ fun EntryProviderScope<NavKey>.detailEntry(navigator: Navigator) {
             creationCallback = { factory -> factory.create(key) },
         )
         val state by viewModel.state.collectAsStateWithLifecycle()
-        DetailScreen(state = state, onBack = navigator::goBack)
+        DetailScreen(state = state, onAction = viewModel::onAction, onBack = navigator::goBack)
     }
 }

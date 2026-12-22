@@ -74,9 +74,9 @@ graph TD
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` |
 | `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
-| `:core:render` | Draws a recipe: `DesignView`, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
+| `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which lays a design out at a given size and scales it to fit by changing the density, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
-| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest fixture, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
+| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
 
@@ -119,7 +119,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 3. `feature/feed/impl/.../FeedViewModel.kt` collects `DesignRepository.observeDesigns()` and writes the result into `FeedUiState` with `_state.update { }`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
-6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, and `DetailScreen` draws it with `DesignView` from `:core:render`.
+6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt.
 
 ## Model benchmark (Milestone 0)
 
@@ -163,6 +163,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
 - The ranges of the shared tokens are in code (`sharedTokens`) and again in `tokens.json`. A test in `:data:design` fails when they differ.
 - In screenshot tests, a design with `glassSource()` and no blur is blank in its first frame, from the second such test in one run on. `TemplateScreenshotTest` draws a second frame before it takes the picture. Not seen on a device.
+- Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
 - The Maestro flows `smoke.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. They have not been run on the phone yet.
 - The project is not a git repository yet.

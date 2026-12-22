@@ -3,7 +3,9 @@ package dev.taiphuong.motif.core.testing
 import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.SlotSpec
 import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.TokenPhrase
 import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.TokenWording
 
 val musicCard03 = TemplateManifest(
     id = "music_card_03",
@@ -34,4 +36,34 @@ val musicCard03 = TemplateManifest(
         "Set the title and subtitle in {text} with {font}. Add a round {primary} play button with {pressEase}.",
     responsivePrompt = "Keep the card at most 320px wide and centered on larger screens.",
     vaguePrompt = "Design a nice modern music player card.",
+)
+
+private val colorWording = TokenWording(unit = "", phrases = listOf(TokenPhrase("{name} ({value})")))
+
+private fun numberWording(unit: String, text: String) = TokenWording(unit, listOf(TokenPhrase(text, max = 600)))
+
+private fun optionWording(vararg texts: Pair<String, String>) =
+    TokenWording(unit = "", phrases = texts.map { (option, text) -> TokenPhrase(text, option = option) })
+
+val sampleTokenWording: Map<String, TokenWording> = mapOf(
+    "bg" to colorWording,
+    "surface" to colorWording,
+    "surfaceAlpha" to numberWording("%", "mostly see-through ({value} opacity)"),
+    "primary" to colorWording,
+    "accent" to colorWording,
+    "text" to colorWording,
+    "radius" to numberWording("px", "very rounded corners ({value})"),
+    "blur" to numberWording("px", "a strong background blur ({value})"),
+    "space" to numberWording("px", "comfortable padding ({value})"),
+    "font" to optionWording(
+        "sans" to "a clean sans-serif font",
+        "serif" to "an elegant serif font",
+        "mono" to "a monospace font",
+    ),
+    "pressEase" to optionWording(
+        "spring" to "a springy press animation",
+        "smooth" to "a smooth press animation ({pressDuration})",
+        "linear" to "a plain, linear press animation ({pressDuration})",
+    ),
+    "pressDuration" to numberWording("ms", "{value}"),
 )

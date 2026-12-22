@@ -27,8 +27,9 @@ Source: the brief (`docs/motif.md` F3, 4.3, 6.5, F15), the existing app theme, a
 | Prompt text | `typography.bodyLarge`, `onSurface`, line height 24 sp | existing |
 | Prompt phrase | same style, `primary`, underlined | existing colors |
 | Selected phrase | `primary` background at 16% alpha, underlined. The weight stays the same, so the lines don't wrap again under the finger | existing colors |
-| Part outline in the design | brief section 8 | magenta, 2 dp dashed |
-| Stage (the area behind the scaled design) | `surface` at 30% alpha, 20 dp corner, hairline `outline` | existing colors |
+| Part outline in the design | brief section 8 | magenta, dashed, 2 dp on the screen at every scale |
+| Stage (the area behind the scaled design) | `surface` at 30% alpha, 20 dp corner, hairline `outline`, 8 dp of space around the design | existing colors |
+| Selected size | `primary` with `onPrimary` text, no check icon | existing colors |
 | Slider, switch, segmented buttons, text field | Material 3 `Slider`, `Switch`, `SingleChoiceSegmentedButtonRow`, `OutlinedTextField` | existing library |
 | Invalid hex field | Material 3 `isError` with supporting text | existing |
 
@@ -196,7 +197,7 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 - Every control is at least 48 dp high: color rows, segmented buttons, the switch row, Copy. A phrase is a link inside a paragraph, so it is as high as its text line (24 sp).
 - A selected phrase has a filled background behind it, and a selected option has a filled button, so neither depends on telling two colors apart.
 - A color row shows the hex value as text beside the swatch.
-- At 200% font size the size switch and option rows may wrap to two lines, and nothing is cut. The stage keeps its 240 dp minimum.
+- At 200% font size Expand wraps to a second line and the size labels shrink to stay on one line. Option rows may wrap to two lines. Nothing is cut. The stage keeps its 240 dp minimum.
 - App text on glass panels keeps the theme's contrast, because panels use `onSurface` on `surface`.
 - Inside a design, contrast is the recipe's business. Detail does not correct the user's own color edits.
 

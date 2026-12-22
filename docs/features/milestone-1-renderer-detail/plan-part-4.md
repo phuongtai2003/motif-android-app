@@ -179,22 +179,22 @@ internal fun DetailScreen(state: DetailUiState, onAction: (DetailAction) -> Unit
 
 ## Steps
 
-- [ ] 1. `DesignFrame`, and designs that ignore the app theme (AC-16, AC-33)
+- [x] 1. `DesignFrame`, and designs that ignore the app theme (AC-16, AC-33)
       Files: `core/render/K/core/render/DesignFrame.kt` (new), `DesignView.kt` (change), `Part.kt` (change), `core/render/T/core/render/DesignFrameTest.kt` (new), `DesignThemeTest.kt` (new), `TemplateRulesTest.kt` (change: every token with a phrase has a `.part`), templates (change only if that test finds a token without a part)
       Check: `./gradlew :core:render:test`, then `./gradlew verifyRoborazziDebug` to see that no template baseline changed
-- [ ] 2. State, actions and the ViewModel (AC-13, AC-18)
+- [x] 2. State, actions and the ViewModel (AC-13, AC-18)
       Files: `feature/detail/impl/K/feature/detail/impl/DesignSize.kt` (new), `DetailAction.kt` (new), `DetailUiState.kt` (change), `DetailViewModel.kt` (change), `DetailEntry.kt` (change), `DetailScreen.kt` (change: signature only), `feature/detail/impl/T/feature/detail/impl/DetailViewModelTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 3. Stage, size switch and the two layouts (AC-16, AC-17)
+- [x] 3. Stage, size switch and the two layouts (AC-16, AC-17)
       Files: `feature/detail/impl/K/feature/detail/impl/Stage.kt` (new), `DetailScreen.kt` (change), `feature/detail/impl/src/main/res/values/strings.xml` (change), `feature/detail/impl/T/feature/detail/impl/DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 4. Expand, Collapse and Back (AC-28)
+- [x] 4. Expand, Collapse and Back (AC-28)
       Files: `DetailScreen.kt` (change), `Stage.kt` (change), `strings.xml` (change), `feature/detail/impl/build.gradle.kts` (change, if `activity-compose` is not there yet), `DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 5. Prompt panel (AC-13, AC-14, AC-15)
+- [x] 5. Prompt panel (AC-13, AC-14, AC-15)
       Files: `feature/detail/impl/K/feature/detail/impl/PromptPanel.kt` (new), `DetailScreen.kt` (change), `strings.xml` (change), `DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 6. Screenshots, the phone and the flows
+- [x] 6. Screenshots, the phone and the flows
       Files: `feature/detail/impl/T/feature/detail/impl/DetailScreenScreenshotTest.kt` (change), baselines (change and new), `docs/project-overview.md` (change), `docs/features/milestone-1-renderer-detail/design.md` (change, if the build differs from it)
       Check: `./gradlew recordRoborazziDebug`, open every image, `./gradlew verifyRoborazziDebug`, `./gradlew check`. On the vivo through `adb`: the checks of T-19. On the emulator: `maestro test .maestro/smoke.yaml`
 
@@ -249,3 +249,15 @@ Nothing. `activity-compose` is already in the catalog, if Detail needs it for `B
 | Detail's baselines change because of the text style reset | Expected. The builder opens the old and the new image and says what moved |
 | Part 3's compiler API differs from what this plan assumes | The builder reads the built code first and follows it |
 | A design with `blur` 0 was blank in its first frame in part 2's screenshot tests, when a glass source had been used before it | Not seen on a device so far. T-19 opens "Paper Lantern" (`blur` 0) on the phone and looks at the first screenshot after the tap. If the stage is empty there, the builder reports it and does not work around it in a template |
+
+## Changes to the plan
+
+- **Default text style.** `DesignView` gives templates Material's default `bodyLarge` (`Typography().bodyLarge`), not an empty `TextStyle.Default`. The plan asked for "the default text style" and for unchanged template baselines. With `TextStyle.Default` the template baselines changed. With Material's default none changed, and the app theme, with or without its own font, no longer reaches a design.
+- **T-4 needed no new test.** `TemplateRulesTest` already checks that the `.part(...)` names of a template are exactly the tokens of its manifest, and `TemplateFilesTest` in `:data:design` checks that the prompt's placeholders are those tokens (without `pressDuration`).
+- **System font scale.** The scaled density keeps Android's own font scaling curve, not only the scale number. Large text in a design then grows as it does in an app.
+- **The stage has 8 dp of space inside its border.** Without it, the stage's rounded corners could cut the corners of a design that fills it.
+- **Size row.** The selected size uses `primary` and `onPrimary`, because the app theme doesn't set Material's default color for it, which is purple. The buttons have no check icon and no padding of their own, so the row fits on one line at 360 dp. At 200% font size Expand goes to a second line, and a size label shrinks to stay on one line instead of breaking inside a word.
+- **Fixture.** `:core:testing` got `sampleTokenWording`, which `FakeTemplateRepository` now returns by default. The ViewModel can't compile a prompt without wording.
+- **Not found resets the choices.** When the design disappears, size, Expand and the selected phrase go back to their defaults. Otherwise the first Back would only collapse a stage that is not there.
+- **Open: scroll position after a rotation.** It is kept after Collapse, but not always after a rotation. The position is saved and restored, but the first layout after a rotation runs before the system bar insets are known. The panels are taller for that moment, and the position is cut to the smaller range. Measured on the emulator: 265 px became 120 px, and 348 px became 34 px. It only loses the last part of the scroll range, which today is most of it because the prompt is the only panel. AC-18 and AC-28 don't ask for it.
+- **T-19 ran on the emulator**, because the phone was not connected any more (`adb: device not found`).

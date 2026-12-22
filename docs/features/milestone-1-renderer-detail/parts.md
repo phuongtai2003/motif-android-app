@@ -13,7 +13,7 @@ Also on 23 December 2026 the developer asked for a plan to add Google Sans fonts
 | 1. Renderer and blur | Detail draws one live template with real background blur | nothing | L | Done |
 | 2. Template files and two more templates | Manifests and `tokens.json` are files, and all three templates open from Feed | 1 | L | Done, checked on the emulator. The phone check is part of the final test |
 | 3. Prompt compiler | A recipe compiles to its prompt in domain code, and a file holds the prompts of all sample designs | 2 | M | Done |
-| 4. Detail layout and prompt panel | The design is scaled into a stage with the size switch and Expand, and Detail shows the prompt with phrase outline and copy | 3 | L | To do |
+| 4. Detail layout and prompt panel | The design is scaled into a stage with the size switch and Expand, and Detail shows the prompt with phrase outline and copy | 3 | L | Done, checked on the emulator. The phone check is part of the final test |
 | 5. Controls | Sliders, color editors and options change the design and the prompt live | 4 | L | To do |
 | 6. App font | The app's own text is drawn in Google Sans Flex | 5 | S | To do |
 | 7. Proof | Size screenshots, the Maestro flows, the frame-time number and the docs | 6 | S | To do |

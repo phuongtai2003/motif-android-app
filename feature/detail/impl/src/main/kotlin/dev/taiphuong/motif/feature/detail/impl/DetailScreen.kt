@@ -1,43 +1,62 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import androidx.compose.foundation.border
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.GlassSurface
-import dev.taiphuong.motif.core.render.DesignView
 import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+
+private val ScreenPadding = 16.dp
+private val PanelGap = 12.dp
 
 @Composable
 internal fun DetailScreen(
     state: DetailUiState,
+    onAction: (DetailAction) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TopRow(title = state.design?.title.orEmpty(), onBack = onBack)
-        when {
-            state.isLoading -> Unit
-            state.recipe == null -> NotFound()
-            else -> Stage(recipe = state.recipe, modifier = Modifier.fillMaxWidth().weight(1f))
+    BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val isSideBySide = maxWidth >= 600.dp || maxHeight < 480.dp
+        val stageHeight = maxOf(maxHeight * 0.45f, 240.dp)
+        val panelWidth = minOf((maxWidth - ScreenPadding * 2 - PanelGap) / 2, 480.dp)
+        val panelScroll = rememberScrollState()
+        Column(
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(ScreenPadding),
+            verticalArrangement = Arrangement.spacedBy(PanelGap),
+        ) {
+            TopRow(title = state.design?.title.orEmpty(), onBack = onBack)
+            when {
+                state.isLoading -> Unit
+                state.recipe == null -> NotFound()
+                isSideBySide -> SideBySide(state, state.recipe, onAction, panelScroll, panelWidth, Modifier.weight(1f))
+                else -> Stacked(state, state.recipe, onAction, panelScroll, stageHeight, Modifier.weight(1f))
+            }
         }
     }
 }
@@ -58,15 +77,67 @@ private fun TopRow(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Stage(recipe: Recipe, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(20.dp)
-    DesignView(
-        recipe = recipe,
-        highlightedToken = null,
-        modifier = modifier
-            .clip(shape)
-            .border(Dp.Hairline, MaterialTheme.colorScheme.outline, shape),
+private fun SideBySide(
+    state: DetailUiState,
+    recipe: Recipe,
+    onAction: (DetailAction) -> Unit,
+    panelScroll: ScrollState,
+    panelWidth: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(PanelGap)) {
+        Column(modifier = Modifier.weight(1f)) {
+            Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
+            SizeRow(state, onAction)
+        }
+        if (!state.isExpanded) {
+            Panels(state, onAction, Modifier.width(panelWidth).verticalScroll(panelScroll))
+        }
+    }
+}
+
+@Composable
+private fun Stacked(
+    state: DetailUiState,
+    recipe: Recipe,
+    onAction: (DetailAction) -> Unit,
+    panelScroll: ScrollState,
+    stageHeight: Dp,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier) {
+        val stageSize = if (state.isExpanded) Modifier.weight(1f) else Modifier.height(stageHeight)
+        Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().then(stageSize))
+        SizeRow(state, onAction)
+        if (!state.isExpanded) {
+            Panels(state, onAction, Modifier.weight(1f).verticalScroll(panelScroll))
+        }
+    }
+}
+
+@Composable
+private fun SizeRow(state: DetailUiState, onAction: (DetailAction) -> Unit) {
+    SizeRow(
+        selectedSize = state.size,
+        isExpanded = state.isExpanded,
+        onSizeSelect = { onAction(SelectSize(it)) },
+        onExpandedChange = { onAction(SetExpanded(it)) },
     )
+}
+
+@Composable
+private fun Panels(state: DetailUiState, onAction: (DetailAction) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PanelGap)) {
+        if (state.prompt != null) {
+            PromptPanel(
+                prompt = state.prompt,
+                highlightedToken = state.highlightedToken,
+                includeScreenSizes = state.includeScreenSizes,
+                onPhraseClick = { onAction(TogglePhrase(it)) },
+                onIncludeScreenSizesChange = { onAction(SetIncludeScreenSizes(it)) },
+            )
+        }
+    }
 }
 
 @Composable

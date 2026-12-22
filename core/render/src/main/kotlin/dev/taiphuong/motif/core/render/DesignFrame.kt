@@ -1,0 +1,50 @@
+package dev.taiphuong.motif.core.render
+
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.FontScaling
+import dev.taiphuong.motif.domain.design.Recipe
+
+internal val LocalDesignScale = compositionLocalOf { 1f }
+
+@Composable
+fun DesignFrame(
+    recipe: Recipe,
+    width: Dp,
+    height: Dp,
+    highlightedToken: String?,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+        val screenDensity = LocalDensity.current
+        val scale = fitScale(maxWidth.value, maxHeight.value, width.value, height.value)
+        val designDensity = remember(screenDensity, scale) { screenDensity.scaledBy(scale) }
+        CompositionLocalProvider(LocalDensity provides designDensity, LocalDesignScale provides scale) {
+            DesignView(recipe, highlightedToken, Modifier.size(width, height).clipToBounds())
+        }
+    }
+}
+
+internal fun fitScale(
+    availableWidth: Float,
+    availableHeight: Float,
+    designWidth: Float,
+    designHeight: Float,
+): Float = minOf(availableWidth / designWidth, availableHeight / designHeight, 1f)
+
+private fun Density.scaledBy(scale: Float): Density {
+    val scaledDensity = density * scale
+    return object : Density, FontScaling by this {
+        override val density = scaledDensity
+    }
+}
