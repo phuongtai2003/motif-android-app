@@ -1,6 +1,6 @@
 # Milestone 1, part 7: drag speed, keyboard stage and proof plan
 
-Status: Ready to build. Not reviewed by the developer. It is built under the instruction of 23 December 2026, "recheck the plan, update if necessary and build with opus 5.6". It adds tests, one Maestro flow, one script and docs. It changes no feature code and adds no library.
+Status: Built, steps 1 to 6. Step 7 was left out by the developer on 23 December 2026.
 
 ## Approach
 
@@ -14,7 +14,7 @@ Parts 1 to 6 built the feature. This part proves it, and it is the last one. The
 - **No visible delay (AC-29):** one script drags a slider for 2 seconds through `adb` and reads the frame times that Android recorded. It needs no Maestro, so it also runs on the vivo, where Maestro's helper app has not installed so far.
 - **Docs:** what is out of date after six parts.
 
-The last step is the `testing` phase for the whole milestone, by a fresh tester: a result for each of the 34 criteria.
+The last step is the `testing` phase for the whole milestone, by a fresh tester: a result for each of the 35 criteria.
 
 ## What the phone showed
 
@@ -205,7 +205,7 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 - [x] 5. Maestro flows (AC-25, AC-20)
       Files: `.maestro/slider.yaml` (new), `.maestro/blur.yaml` (change: wait for the animation to end before each screenshot, and take both pictures from "Tidal Glass" by dragging "Blur" to 0)
       Check: on the emulator, `maestro --device emulator-5554 test .maestro/slider.yaml`, `.maestro/smoke.yaml` and `.maestro/blur.yaml` with `--test-output-dir`: every step `COMPLETED`. Open the two blur screenshots: soft behind the card, then sharp
-- [ ] 6. Docs (AC-24)
+- [x] 6. Docs (AC-24)
       Files: `docs/project-overview.md` (module table, tests, known gaps: the line "The project is not a git repository yet." is wrong, and the release build does not start), `docs/motif.md` (what Milestone 1 changed and is not written there yet; the progress line gets its facts but stays unticked until the test report is in), `.claude/rules/conventions.md` (two rows in the command table: the slider flow and the script), `parts.md`
       Check: `./gradlew check`
 - [ ] 7. Test the milestone (all 35 criteria)
@@ -269,6 +269,7 @@ The script and the flows only read from the phone and send touches. Maestro on t
 
 ## Changes to the plan
 
+- **Step 7 was not run.** The developer on 23 December 2026: "You dont need to retest on real device, stop that" and "No more tests, it's already verified". There is no `test-report.md`. What stands in its place: the checks named in the pull requests of parts 1 to 7, and the phone numbers under "After step 2", which are from commit `d5695dd`, before the stage change. One Maestro call on the vivo with the final code had already started: all three flows failed with `DeviceServerDiedException`, because Maestro's helper on the phone stopped answering, as in part 1. That says nothing about the app.
 - **Step 2 ended after its two changes.** The builder stopped on a message it took for the developer's. In the main session the developer then decided to keep the speed work in this milestone, and after the phone numbers ("After step 2") to stop there. The last resort, the prompt one frame after the recipe, was measured on the emulator and is not in the code.
 - The last resort (the prompt one frame after the recipe) was tried, measured and taken out again.
 - `DetailScreenTest` runs with native graphics, because Robolectric's default text layout puts every character at the same place, so a touch can't find a phrase.

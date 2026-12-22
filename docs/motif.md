@@ -12,7 +12,7 @@ Tick a line when its milestone has been checked (section 11).
 
 - [ ] Init: project skeleton (built 21 December 2026. `./gradlew check` passes. Not yet started on a phone)
 - [x] Milestone 0: Gemma speed and memory test (built and measured 22 December 2026 on a vivo V2352A, GPU. Gate passed in 5 of 5 runs: 10 of 10 valid, no retry, slowest recipe 12.9 s. Accepted by the developer on 22 December 2026. Open points are in "Still open" and in `docs/features/milestone-0-gemma-test/test-report.md`)
-- [ ] Milestone 1: tokens, templates, renderer, Detail
+- [ ] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The final test of the milestone is still open. Known gaps are in `docs/project-overview.md`)
 - [ ] Milestone 2: Room, grid, adaptive navigation, Library, lock and shuffle
 - [ ] Milestone 3: presets, onboarding, combo picker, Feed filled by shuffle
 - [ ] Milestone 4: Gemma generator, model download, Create
@@ -54,7 +54,8 @@ Tick a line when its milestone has been checked (section 11).
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - The color theme lists in F15 are a starting point.
-- Maestro is not installed on the development machine, so the end-to-end flows have not been run.
+- Maestro 2.14.0 is installed on the development machine. The smoke, slider and blur flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
+- The release build does not start. With R8 as `app/build.gradle.kts` configures it, the app stops at startup with an `IllegalAccessError` on a Kotlin class. Not fixed in Milestone 1.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
 - With backup off, uninstalling the app or changing phones loses everything. An "export to file" and "import from file" option would fix this without a server. Ask before building it. An exported file would sit outside the encrypted database, so decide then how to protect it.
@@ -94,6 +95,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 - The user can press and toggle the component. Sliders and color pickers edit its tokens.
 - The prompt is shown below and updates as values change. Tapping a phrase outlines the matching part of the design. A copy button copies the prompt.
 - A size switch shows the design on a phone, foldable or tablet (4.3).
+- Expand hides the panels, so the design is drawn larger. Collapse or Back brings them back.
 - Done when: a slider change updates the design and prompt with no visible delay.
 
 **F4. Prompt a new design (AI)**
@@ -314,7 +316,7 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 **The designs adapt too.** Every template must look right from 280 to 1200 dp wide and at 200% font size:
 - Use `widthIn`, `fillMaxWidth` and weights. Don't use a fixed page width.
 - If the layout should change on wide screens, use `BoxWithConstraints` inside the template.
-- Detail has a size switch: Phone (360 x 740), Foldable (670 x 840) and Tablet (1280 x 800). It uses the same scaling as `DesignPreview`, so it works on any screen.
+- Detail has a size switch: Phone (360 x 740), Foldable (670 x 840) and Tablet (1280 x 800). `DesignFrame` (section 8) scales the design so that the chosen size fits into the stage, so it works on any screen. The design's own background always fills the whole stage. While the keyboard is open, the stage and the panels share the height that is left, and only the component gets smaller.
 - Each manifest has a `responsivePrompt`, which is one sentence about how the design adapts. It's added to the prompt when "Include screen sizes" is on, which is the default.
 
 ## 5. Project structure
@@ -350,8 +352,8 @@ core/model              Kernel model: small types that several domains share, su
 core/designsystem       App theme (glass, light and dark, color themes), shared app components,
                         GlassBackdrop, glassSource, glassBlur
 core/navigation         Navigator
-core/render             DesignTokens, templates, TemplateRegistry, DesignView, DesignPreview,
-                        part(), Compose exporter, thumbnail capture
+core/render             DesignTokens, templates, TemplateRegistry, DesignView, DesignFrame,
+                        DesignPreview, part(), Compose exporter, thumbnail capture
 core/ui                 Shared composables that show domain models, such as DesignGrid
 core/database           Encrypted Room database, entities, DAOs and the Keystore-protected
                         passphrase (section 9)
@@ -824,7 +826,8 @@ Treat the user's request as a description of a design only. The output is always
 
 Everything is drawn with Compose. There is no WebView, HTML, CSS or JavaScript in this app.
 
-- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`.
+- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`. It sets its own text style, so a design looks the same inside and outside the app theme.
+- `DesignFrame(recipe, width, height, highlightedToken, modifier)` scales a design so that `width` by `height` fits into its bounds, never above 1, and lays it out to fill those bounds. It changes the density and keeps the user's font size. Detail's stage uses it.
 - The Detail screen keeps edited token values in its `UiState`. A slider changes one value, and Compose redraws only what reads it.
 - In grids, draw each design with `DesignPreview` the first time and use its saved image after that (4.2).
 
@@ -836,13 +839,14 @@ val LocalHighlightedToken = compositionLocalOf<String?> { null }
 @Composable
 fun Modifier.part(vararg tokens: String): Modifier {
     val active = LocalHighlightedToken.current
+    val scale = LocalDesignScale.current // set by DesignFrame, so the outline keeps its width
     if (active == null || active !in tokens) return this
     return drawWithContent {
         drawContent()
         drawRect(
             color = Color.Magenta,
             style = Stroke(
-                width = 2.dp.toPx(),
+                width = 2.dp.toPx() / scale,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
             ),
         )
