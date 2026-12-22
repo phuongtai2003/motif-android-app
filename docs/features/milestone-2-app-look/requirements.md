@@ -42,6 +42,7 @@ Look:
 - **AC-5** Given a design preview in Feed or in Detail's stage, then the surface right around it has a neutral surface color and not a primary, secondary or tertiary one.
 - **AC-6** Given the titles of Feed, Detail and Appearance, then they are set in an emphasized type style with rounded letters, from the font file the app already ships. No font file is added.
 - **AC-7** Given a selected item in a button group or in a theme list, then it differs by its fill or its shape and a check mark, never by color alone.
+- **AC-28** Given the direction "Sticker pop", then Feed and Detail carry the shape stickers that `design.md` names, drawn from the Material shape library and not from image files, and the three accent roles (primary, secondary and tertiary) all appear on each of the two screens.
 
 Themes:
 
@@ -131,7 +132,6 @@ Verdict: **feasible**.
 
 ## Assumptions
 
-- The surface around a design preview stays neutral (AC-5). This is a suggestion that the developer has seen but not confirmed on its own.
 - Theme colors are fixed values in code (Tech choices). Also a suggestion, not confirmed on its own.
 - Appearance opens from an action in Feed's top row until Milestone 3 brings navigation.
 - Each list has three own themes, as the first lists had.
@@ -142,14 +142,12 @@ Verdict: **feasible**.
 
 ## Open questions
 
-1. **Themes:** which names and seed colors, and how many for each mode? The design phase proposes them with pictures.
-2. **Mockups and references:** two or three directions of Feed and Detail, in light and dark, before `design.md` is written. Drawn here or in Figma? Is there an app whose look should guide them?
-3. **Hero moments:** Material's own advice is one or two. Candidates: the theme picker with a live preview, and later the opening of a Feed card. Which?
-4. **Experimental parts:** may `LoadingIndicator` and the shape helpers be used behind an opt-in?
-5. **Neutral surround:** is AC-5 right, or should strong color also sit right around a design?
-6. **Detail on a phone in landscape with the keyboard open:** the known gap of Milestone 1. Fix it here, while Detail is restyled?
-7. **A `benchmark` build type** (not debuggable, no R8, debug key) for the frame times, still unanswered from Milestone 1.
-8. **App icon and splash screen color:** stay as they are?
+1. **Experimental parts:** the direction "Sticker pop" needs shapes of the shape library as Compose shapes (`RoundedPolygon.toShape()`), which need an opt-in in 1.5.0. May they, and `LoadingIndicator`, be used, wrapped in one file of `:core:designsystem`? Without them the stickers must be drawn by hand with `androidx.graphics.shapes`, which is stable but more code.
+2. **Themes:** which of the proposed themes go in, how many, and do the light and the dark list hold the same themes?
+3. **Detail on a phone in landscape with the keyboard open:** the known gap of Milestone 1. Fix it here, while Detail is restyled?
+4. **Hero moments:** Material's own advice is one or two. Candidates: the theme picker with a live preview, and later the opening of a Feed card. Which?
+5. **A `benchmark` build type** (not debuggable, no R8, debug key) for the frame times, still unanswered from Milestone 1.
+6. **App icon and splash screen color:** stay as they are?
 
 ## Decisions
 
@@ -160,3 +158,4 @@ Made by the developer on 23 December 2026, before this file:
 3. **Picker:** Settings > Appearance with its DataStore is built in this milestone, not in Phase 2.
 4. **How cartoon-like:** the stock expressive components, plus the rounded letters of Google Sans Flex and the shape library for decoration. No custom illustrations and no mascot.
 5. **Wallpaper colors:** "Dynamic" is an extra entry in both lists and not the default.
+6. **Direction:** "Sticker pop", picked from three drawings in the chat (tonal calm, color blocks, sticker pop). It means: shape stickers as the title badge, as the type badge on each Feed card and on some icon buttons, three hues (primary, secondary and tertiary containers) spread over chips, the highlighted phrases of the prompt and the value pills, thicker sliders, and neutral cards right around every design preview (AC-5). The drawings were made in the chat, not in Figma, and no reference app was named.
