@@ -11,11 +11,11 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Lint | `./gradlew lint` |
 | All of the above plus the ABI check | `./gradlew check` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
-| Compare screenshots with the baselines | `./gradlew verifyRoborazziDebug` |
+| Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
 | Check the ABI of feature `api` modules | `./gradlew checkKotlinAbi` |
 | Update ABI dumps after an intended `api` change | `./gradlew updateKotlinAbi` |
 | Architecture rules only | `./gradlew :architecture-tests:test` |
-| End-to-end flows | `maestro test .maestro` (not verified: Maestro is not installed, and it needs a device) |
+| End-to-end flows | `maestro test .maestro/smoke.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Add `--device <serial>` when more than one is connected) |
 
 ## Architecture
 
@@ -53,7 +53,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Dependency injection:** Hilt. Domain modules only use `javax.inject` annotations and have no Hilt modules.
 - **Errors:** expected failures are sealed result types, not exceptions. Never catch `CancellationException`.
 - **Strings:** user-facing text goes in the `strings.xml` of the module that shows it.
-- **Theme:** app screens take colors from `MaterialTheme.colorScheme`, set by `MotifTheme`, and use `GlassSurface` for glass panels. Templates in `:core:render` only read `DesignTokens` and never the app theme.
+- **Theme:** app screens take colors from `MaterialTheme.colorScheme`, set by `MotifTheme`, and use `GlassSurface` for glass panels. Blur goes through `GlassBackdrop`, `glassSource()` and `glassBlur(radius, shape)` in `:core:designsystem`, the only module that imports Haze. The glass panel is a sibling of its source, never inside it. Templates in `:core:render` only read `DesignTokens` and never the app theme.
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`.
 

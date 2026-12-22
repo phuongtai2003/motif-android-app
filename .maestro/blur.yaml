@@ -1,0 +1,16 @@
+# Takes a screenshot of a design with blur 24 and one with blur 0.
+# Run with: maestro test --test-output-dir docs/features/milestone-1-renderer-detail/evidence/part-1/maestro .maestro/blur.yaml
+# The images land in <date>_<time>/blur/takeScreenshot/ inside that folder.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- tapOn: "Tidal Glass"
+- assertVisible: "Play"
+- takeScreenshot: tidal-glass-blur-24
+- tapOn: "Back"
+- tapOn: "Paper Lantern"
+- assertVisible: "Play"
+- takeScreenshot: paper-lantern-blur-0
+- tapOn: "Back"
+- assertVisible: "Feed"

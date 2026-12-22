@@ -7,6 +7,8 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.design.DesignRepository
+import dev.taiphuong.motif.domain.design.TemplateRepository
+import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +22,8 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
 internal class DetailViewModel @AssistedInject constructor(
-    repository: DesignRepository,
+    designRepository: DesignRepository,
+    templateRepository: TemplateRepository,
     @Assisted key: DetailNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
@@ -28,8 +31,13 @@ internal class DetailViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            repository.observeDesign(key.designId).collect { design ->
-                _state.update { it.copy(design = design, isLoading = false) }
+            designRepository.observeDesign(key.designId).collect { design ->
+                val recipe = design?.recipe?.let { recipe ->
+                    templateRepository.template(recipe.template)?.let(recipe::resolved)
+                }
+                _state.update {
+                    it.copy(design = design.takeIf { recipe != null }, recipe = recipe, isLoading = false)
+                }
             }
         }
     }

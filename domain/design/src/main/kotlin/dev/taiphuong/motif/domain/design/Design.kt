@@ -4,9 +4,7 @@ import dev.taiphuong.motif.core.model.DesignId
 
 data class Design(
     val id: DesignId,
-    val title: String,
+    val recipe: Recipe,
 ) {
-    init {
-        require(title.isNotBlank()) { "A design needs a title." }
-    }
+    val title: String get() = recipe.title
 }

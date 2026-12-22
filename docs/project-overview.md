@@ -20,6 +20,7 @@ graph TD
         benchmarkApi[":feature:benchmark:api"]
         designsystem[":core:designsystem"]
         navigation[":core:navigation"]
+        render[":core:render"]
     end
     subgraph Domain
         domainDesign[":domain:design"]
@@ -45,6 +46,9 @@ graph TD
     detailImpl --> domainDesign
     detailImpl --> designsystem
     detailImpl --> navigation
+    detailImpl --> render
+    render --> designsystem
+    render --> domainDesign
     feedApi --> model
     detailApi --> model
     benchmarkImpl --> benchmarkApi
@@ -64,14 +68,15 @@ graph TD
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl`, `:feature:detail:impl` | Screen, ViewModel, UiState and the entry builder |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
-| `:domain:design` | `Design`, `DesignRepository`, `Recipe`, `TemplateManifest`, the shared tokens, `validateRecipe` and the contrast helpers. Pure Kotlin |
-| `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the `music_card_03` manifest and the 10 benchmark cases, and the use cases `GenerateRecipe` and `RunModelBenchmark`. Pure Kotlin |
-| `:data:design` | `InMemoryDesignRepository` with sample designs, and its Hilt binding |
+| `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, the `music_card_03` manifest, `Recipe.resolved`, the shared tokens, `validateRecipe` and the contrast helpers. Pure Kotlin |
+| `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe` and `RunModelBenchmark`. Pure Kotlin |
+| `:data:design` | `InMemoryDesignRepository` with six sample recipes, `InMemoryTemplateRepository`, and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` |
-| `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface` |
+| `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
+| `:core:render` | Draws a recipe: `DesignView`, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/` |
 | `:core:navigation` | `Navigator` |
-| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
+| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
 
@@ -90,6 +95,7 @@ Versions were the latest stable ones on 21 December 2026.
 | Code generation | KSP | 2.3.16 |
 | UI | Compose BOM (UI 1.13.1, Material 3 1.5.0) | 2026.12.00 |
 | UI | activity-compose, core-ktx, lifecycle | 1.13.1, 1.20.0, 2.11.1 |
+| Background blur | Haze (`haze`, `haze-blur`) | 2.3.0 |
 | Navigation | Navigation 3 | 1.2.2 |
 | Dependency injection | Hilt, hilt-lifecycle-viewmodel-compose | 2.61, 1.4.0 |
 | Async | kotlinx-coroutines | 1.11.0 |
@@ -102,7 +108,7 @@ Versions were the latest stable ones on 21 December 2026.
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
 | End-to-end tests | Maestro | not installed |
 
-Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0, Palette 1.1.0 and Haze 2.3.0.
+Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
 
 ## How one feature works
 
@@ -113,7 +119,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 3. `feature/feed/impl/.../FeedViewModel.kt` collects `DesignRepository.observeDesigns()` and writes the result into `FeedUiState` with `_state.update { }`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
-6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`.
+6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, and `DetailScreen` draws it with `DesignView` from `:core:render`.
 
 ## Model benchmark (Milestone 0)
 
@@ -139,6 +145,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | A business rule or a domain model | `domain/<name>` |
 | Where data is stored or loaded | `data/<name>` |
 | App colors, color themes or glass panels | `core/designsystem` |
+| A template, or how a recipe is drawn | `core/render` |
 | The list of screens in the app | `app/.../MotifApp.kt` |
 | A library version | `gradle/libs.versions.toml` |
 | How a kind of module is built | `build-logic/convention` |
@@ -153,7 +160,8 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
 - The Feed grid uses `GridCells.Fixed(2)`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
-- `GlassSurface` has no background blur yet. Milestone 1 adds `glassBlur` after checking `Modifier.backdropBlur` (Compose UI 1.14 alpha) or Haze on the phone.
+- The `music_card_03` manifest is Kotlin code in `:domain:design`. Milestone 1 part 2 moves the manifests to asset files.
+- A template's own state, such as playing or paused, resets when the phone is rotated.
 - The Maestro flow has not been run, because Maestro is not installed and no emulator or phone was connected.
 - The project is not a git repository yet.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.

@@ -13,6 +13,11 @@ data class Recipe(
     }
 }
 
+fun Recipe.resolved(manifest: TemplateManifest): Recipe = copy(
+    slots = manifest.slots.mapValues { it.value.default } + slots,
+    tokens = manifest.tokens + tokens,
+)
+
 data class RawRecipe(
     val template: String?,
     val title: String?,
