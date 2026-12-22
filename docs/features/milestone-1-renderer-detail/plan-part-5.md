@@ -142,24 +142,25 @@ internal fun ControlPanels(recipe: Recipe, manifest: TemplateManifest, onAction:
 
 ## Steps
 
-- [ ] 1. Color math (AC-9)
+- [x] 1. Color math (AC-9)
       Files: `feature/detail/impl/K/feature/detail/impl/ColorMath.kt` (new), `feature/detail/impl/T/feature/detail/impl/ColorMathTest.kt` (new)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 2. The edit action in the ViewModel (AC-8, AC-10)
+- [x] 2. The edit action in the ViewModel (AC-8, AC-10)
       Files: `DetailAction.kt` (change), `DetailViewModel.kt` (change), `DetailViewModelTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 3. Slider and option rows, and the Shape, Type and Motion panels (AC-7, AC-8, AC-10)
+- [x] 3. Slider and option rows, and the Shape, Type and Motion panels (AC-7, AC-8, AC-10)
       Files: `feature/detail/impl/K/feature/detail/impl/TokenLabels.kt` (new), `ControlPanels.kt` (new), `DetailScreen.kt` (change), `strings.xml` (change), `DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 4. Color rows and the color editor (AC-7, AC-9)
+- [x] 4. Color rows and the color editor (AC-7, AC-9)
       Files: `feature/detail/impl/K/feature/detail/impl/ColorEditor.kt` (new), `ControlPanels.kt` (change), `strings.xml` (change), `feature/detail/impl/T/feature/detail/impl/ColorEditorTest.kt` (new)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 5. No model in Detail (AC-11)
+- [x] 5. No model in Detail (AC-11)
       Files: `architecture-tests/T/architecture/DetailRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test`
 - [ ] 6. Screenshots, the phone and the docs
       Files: `DetailScreenScreenshotTest.kt` (change), baselines (change and new), `docs/project-overview.md` (change)
       Check: `./gradlew recordRoborazziDebug`, open every image, `./gradlew verifyRoborazziDebug`, `./gradlew check`. On the vivo through `adb`: the checks of T-20. On the emulator: `maestro test .maestro/smoke.yaml`
+      Not ticked: everything passed except the checks on the vivo, which refused the install. T-20 ran on the emulator instead
 
 ## Test cases
 
@@ -211,3 +212,16 @@ Nothing.
 | The keyboard covers the hex field on a small phone | The panels scroll, and Detail uses the window insets it already has. T-20 looks at it on the vivo |
 | Part 4's built code differs from the names in this plan | The builder reads it first and follows it |
 | Moving Blur to 0 leaves a design with a glass source and nothing that reads it. In part 2's screenshot tests that drew a blank first frame | T-20 drags Blur to 0 and back on the phone and looks at both screenshots: the background and the circle must still be drawn. If they are not, the fix belongs in `glassSource()` in `:core:designsystem`, not in a template |
+
+## Changes to the plan
+
+- **Slider API.** `Slider(value, onValueChange, ...)` is deprecated in Material 3 1.5.0. The rows use the overload with a `SliderState`.
+- **The thumb keeps its exact position**, and only the value is rounded. A screen reader moves a slider by 1/20 of its range, which is 0.2 dp for Border width. A thumb that jumps back to the whole number would never move.
+- **The keyboard and the stage.** With the keyboard open, the stage kept its 45% and left the panels a strip about 25 dp high, so the hex field could not be seen. While the keyboard is open, the stage and the panels now share the height equally, so the stage can be lower than the 240 dp of `design.md`. The hex field also scrolls into view when its text becomes wrong, and the line for the error text is always reserved.
+- **The open color is kept in `DetailScreen`**, beside the scroll position, and passed to `ControlPanels`. Inside `ControlPanels` it would be lost on Expand.
+- **Option buttons** are one shared composable, `OptionButtons.kt`, used by the size switch, Font and Press.
+- **The chevron of a color row is drawn**, because the font's own signs sit too low and too high.
+- **Color rows send every slider step**, also when the hex value stays the same (a gray color with a new hue). The ViewModel's state does not change then.
+- **T-8 uses manifests made from the `musicCard03` fixture** with the token names of `sampler_01` and `cta_button_01`, because Detail can't read the asset files of `:data:design`.
+- **T-20 ran on the emulator.** The phone refused the one install attempt: `INSTALL_FAILED_ABORTED: User rejected permissions`.
+- **Rotation closes nothing, but resets the editor's own state.** The three sliders and the hex text are worked out again from the recipe's color, so a gray color loses its hue and a half typed text is dropped.

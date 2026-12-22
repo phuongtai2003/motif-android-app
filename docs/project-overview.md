@@ -119,7 +119,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 3. `feature/feed/impl/.../FeedViewModel.kt` collects `DesignRepository.observeDesigns()` and writes the result into `FeedUiState` with `_state.update { }`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
-6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt.
+6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt. `ControlPanels.kt` shows one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`, and `ColorEditor.kt` edits a color. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
 
 ## Model benchmark (Milestone 0)
 
@@ -163,7 +163,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
 - The ranges of the shared tokens are in code (`sharedTokens`) and again in `tokens.json`. A test in `:data:design` fails when they differ.
 - In screenshot tests, a design with `glassSource()` and no blur is blank in its first frame, from the second such test in one run on. `TemplateScreenshotTest` draws a second frame before it takes the picture. Not seen on a device.
-- Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it.
+- Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it. Only a position near the end of the panels is affected. With a hardware keyboard, Android can also move the focus to another control after a rotation, and the panels scroll to it.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
 - The Maestro flows `smoke.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. They have not been run on the phone yet.
 - The project is not a git repository yet.

@@ -1,13 +1,19 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import org.junit.Rule
@@ -25,12 +31,9 @@ class DetailScreenScreenshotTest {
     val composeRule = createComposeRule()
 
     private val design = sampleDesign(1, "Tidal Glass")
-    private val state = DetailUiState(
-        design = design,
-        recipe = design.recipe.resolved(musicCard03),
-        manifest = musicCard03,
-        prompt = compilePrompt(design.recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
-        isLoading = false,
+    private val state = stateOf(design.recipe)
+    private val smoothPress = stateOf(
+        design.recipe.copy(tokens = design.recipe.tokens + ("pressEase" to TokenValue.Option("smooth"))),
     )
 
     @Test
@@ -52,7 +55,41 @@ class DetailScreenScreenshotTest {
     @Test
     fun tabletSize() = capture(state.copy(size = DesignSize.TABLET), darkTheme = false)
 
-    private fun capture(state: DetailUiState, darkTheme: Boolean) {
+    @Test
+    @Config(qualifiers = "w412dp-h2800dp-xhdpi")
+    fun controlsLight() = capture(smoothPress, darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w412dp-h2800dp-xhdpi")
+    fun controlsDark() = capture(smoothPress, darkTheme = true)
+
+    @Test
+    fun colorEditorLight() = capture(state, darkTheme = false) { openPrimaryColor() }
+
+    @Test
+    fun colorEditorDark() = capture(state, darkTheme = true) { openPrimaryColor() }
+
+    @Test
+    fun invalidHex() = capture(state, darkTheme = false) {
+        openPrimaryColor()
+        composeRule.onNodeWithText("Hex").performTextReplacement("#12")
+        composeRule.onNodeWithText("Accent").performScrollTo()
+    }
+
+    private fun stateOf(recipe: Recipe) = DetailUiState(
+        design = design,
+        recipe = recipe.resolved(musicCard03),
+        manifest = musicCard03,
+        prompt = compilePrompt(recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
+        isLoading = false,
+    )
+
+    private fun openPrimaryColor() {
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Accent").performScrollTo()
+    }
+
+    private fun capture(state: DetailUiState, darkTheme: Boolean, prepare: () -> Unit = {}) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 MotifBackground {
@@ -60,6 +97,7 @@ class DetailScreenScreenshotTest {
                 }
             }
         }
+        prepare()
         composeRule.onRoot().captureRoboImage()
     }
 }

@@ -7,11 +7,13 @@ import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -135,6 +137,68 @@ class DetailViewModelTest {
         designs.setDesigns(emptyList())
 
         assertEquals(DetailUiState(isLoading = false), viewModel.state.value)
+    }
+
+    @Test
+    fun `a new number changes the recipe and its phrase in the prompt, and nothing else`() {
+        val viewModel = viewModel()
+        viewModel.onAction(TogglePhrase("radius"))
+        val before = viewModel.state.value
+
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+
+        val after = viewModel.state.value
+        val recipe = checkNotNull(before.recipe)
+        assertEquals(recipe.copy(tokens = recipe.tokens + ("radius" to TokenValue.Number(31))), after.recipe)
+        assertEquals(before.prompt?.text?.replace("corners (32px)", "corners (31px)"), after.prompt?.text)
+        assertTrue("corners (31px)" in after.prompt?.text.orEmpty())
+        assertEquals(before.copy(recipe = after.recipe, prompt = after.prompt), after)
+    }
+
+    @Test
+    fun `a value the template or the shared token does not allow is ignored`() {
+        val viewModel = viewModel()
+        val before = viewModel.state.value
+
+        viewModel.onAction(SetToken("borderWidth", TokenValue.Number(2)))
+        viewModel.onAction(SetToken("glow", TokenValue.Number(2)))
+        viewModel.onAction(SetToken("radius", TokenValue.Number(41)))
+        viewModel.onAction(SetToken("radius", TokenValue.Option("serif")))
+        viewModel.onAction(SetToken("font", TokenValue.Option("comic")))
+
+        assertEquals(before, viewModel.state.value)
+    }
+
+    @Test
+    fun `a new color is in the recipe and in the prompt with its name`() {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SetToken("primary", TokenValue.Color("#00FF00")))
+
+        assertEquals(TokenValue.Color("#00FF00"), viewModel.state.value.recipe?.tokens?.get("primary"))
+        assertTrue("bright green (#00FF00)" in viewModel.state.value.prompt?.text.orEmpty())
+    }
+
+    @Test
+    fun `the prompt has the press duration unless the press is a spring`() {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SetToken("pressEase", TokenValue.Option("smooth")))
+        assertTrue("(220ms)" in viewModel.state.value.prompt?.text.orEmpty())
+
+        viewModel.onAction(SetToken("pressEase", TokenValue.Option("spring")))
+        assertFalse("ms" in viewModel.state.value.prompt?.text.orEmpty())
+    }
+
+    @Test
+    fun `an edit is kept when the repository gives the design again`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val edited = viewModel.state.value
+
+        designs.setDesigns(listOf(sampleDesign(1, "Slow Harbor")))
+
+        assertEquals(edited, viewModel.state.value)
     }
 
     private fun viewModel() = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
