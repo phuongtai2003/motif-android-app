@@ -18,7 +18,7 @@ Main path:
 2. The user opens a design. Detail shows the stage, the size switch, the prompt and the controls as Material components. The design in the stage looks exactly as before.
 3. From Feed the user opens Appearance.
 4. The user picks the mode: System, Light or Dark. The app changes at once.
-5. The user picks a color theme in the light list and one in the dark list. Each list shows its themes as swatches, with "Dynamic" among them. When the changed list belongs to the mode in use, the app changes at once.
+5. The user picks a color theme in the light list and one in the dark list. Each list shows its themes as swatches, with "Dynamic" among them. A preview on the same screen shows the picked theme at once. When the changed list belongs to the mode in use, the whole app changes at once.
 6. The user goes back. The choices are still there after the app is closed and opened again.
 
 Other paths:
@@ -42,14 +42,17 @@ Look:
 - **AC-5** Given a design preview in Feed or in Detail's stage, then the surface right around it has a neutral surface color and not a primary, secondary or tertiary one.
 - **AC-6** Given the titles of Feed, Detail and Appearance, then they are set in an emphasized type style with rounded letters, from the font file the app already ships. No font file is added.
 - **AC-7** Given a selected item in a button group or in a theme list, then it differs by its fill or its shape and a check mark, never by color alone.
+- **AC-29** Given Detail on a phone in landscape (915 x 412 dp) with the keyboard open for the hex field, then the hex field is whole and visible above the keyboard, and the design is visible in the stage. This closes the known gap of Milestone 1, decision 11.
+- **AC-30** Given Appearance, then a preview area shows a sticker, a chip, a button and a slider in the picked theme of each list. When a pick changes, the preview's colors move to the new theme with the theme's motion, or at once when "Remove animations" is on.
+- **AC-31** Given the code, then `ExperimentalMaterial3ExpressiveApi` is opted into in one file of `:core:designsystem` and nowhere else. An architecture test checks it.
 - **AC-28** Given the direction "Sticker pop", then Feed and Detail carry the shape stickers that `design.md` names, drawn from the Material shape library and not from image files, and the three accent roles (primary, secondary and tertiary) all appear on each of the two screens.
 
 Themes:
 
 - **AC-8** Given a color theme of the app, then it sets every color role of a Material color scheme for its mode, and each text role on its own background has a contrast of at least 4.5 to 1. A unit test computes it.
-- **AC-9** Given the light list and the dark list, then each holds the app's own themes that `design.md` names, and "Dynamic".
+- **AC-9** Given the light list and the dark list, then each holds the same four own themes in this order: Lime Soda, Bubblegum, Tangerine and Blueberry, and then "Dynamic". Each list has its own pick.
 - **AC-10** Given "Dynamic" is picked for a mode, then the app's colors in that mode come from the phone's wallpaper, and they change when the wallpaper changes. "Dynamic" is never the default.
-- **AC-11** Given the first start, then the mode is System and each list is on its first own theme.
+- **AC-11** Given the first start, then the mode is System and each list is on Lime Soda.
 - **AC-12** Given the mode is changed to Light, Dark or System, then the app changes at once, with no restart. With System it follows the phone.
 - **AC-13** Given one theme picked for light mode and another for dark mode, when the mode changes, then each mode shows its own theme.
 - **AC-14** Given picked choices, when the app is closed, removed from memory and opened again, then the mode and both themes are the same.
@@ -82,7 +85,7 @@ Docs:
 ## Constraints
 
 - The project rules in `.claude/rules/`: simple code, no comments, strings in `strings.xml`, colors and text styles only from the theme, features split into `api` and `impl`, pure Kotlin domain modules.
-- Only the stable parts of Compose Material 3 1.5.0, unless the developer allows an exception (open question 4).
+- Only the stable parts of Compose Material 3 1.5.0, with one exception the developer allowed: `LoadingIndicator` and the shape helpers (`RoundedPolygon.toShape()`, `Morph.toPath()`), wrapped in one file of `:core:designsystem` (AC-31).
 - `:core:render` and the templates are not touched. Haze stays, for the templates.
 - The settings go in DataStore, as `docs/motif.md` section 9 says. DataStore is not encrypted.
 - Navigation with a bar or a rail, panes and Library belong to Milestone 3 and are not started here.
@@ -100,7 +103,7 @@ Verdict: **feasible**.
 | Emphasized type styles | `Typography` has `displayLargeEmphasized` to `labelSmallEmphasized` in 1.5.0 | OK |
 | Rounded letters | The shipped `google_sans_flex.ttf` has the axes `ROND` 0 to 100, `wdth` 25 to 151, `wght` 1 to 1000, `opsz` and `slnt`, read from its `fvar` table. `Type.kt` already sets the weight axis with `FontVariation`. How the rounded letters look at each size was not checked | OK |
 | Wallpaper colors | `dynamicLightColorScheme(context)` and `dynamicDarkColorScheme(context)`, `@RequiresApi(31)`. `minSdk` is 31 | OK |
-| A full color scheme from one seed color | Compose Material 3 has no public function for it: no "seed" in `ColorScheme.kt` or `DynamicTonalPalette.android.kt`. The values must come from a tool outside the app, or from a library | Risk: see Tech choices. Which tool makes the expressive color variants was not checked |
+| A full color scheme from a theme's key colors | Each theme of "Sticker pop" has three key colors, one each for primary, secondary and tertiary. Compose Material 3 has no public function that builds a scheme from key colors: no "seed" in `ColorScheme.kt` or `DynamicTonalPalette.android.kt`. The values must come from a tool outside the app, or from a library | Risk: see Tech choices. Which tool makes the values was not checked |
 | Designs that do not follow the app theme | `:core:render` imports only `Text`, `Typography`, `LocalTextStyle` and `LocalContentColor` from Material 3, and no `MaterialTheme`. `DesignView` sets its own text style and color | OK |
 | Where glass is used today | `GlassSurface` or `MotifBackground` in `MotifApp.kt`, `FeedScreen.kt`, `DetailScreen.kt`, `ControlPanels.kt`, `PromptPanel.kt` and `BenchmarkScreen.kt`, plus `GlassRulesTest` | OK: six files |
 | Storing the choices | There is no `:domain:settings`, no `:data:settings` and no settings feature yet, and no DataStore in `gradle/libs.versions.toml`. `docs/motif.md` section 5 names all three modules | OK, but they must be created here, earlier than the brief planned |
@@ -114,16 +117,18 @@ Verdict: **feasible**.
 
 | Decision | Options | Recommended | Why |
 |---|---|---|---|
-| Where a theme's colors come from | A: fixed values in code, made once from a seed color with Material's own theme tool or a small script. B: a library that builds the scheme while the app runs (new library). C: every color written by hand | A | No library in the app, and a theme is easy to read and to compare in a screenshot. B is only needed if the user may pick any color, which is out of scope |
+| Where a theme's colors come from | A: fixed values in code, made once from the theme's three key colors with Material's own theme tool or a small script. B: a library that builds the scheme while the app runs (new library). C: every color written by hand | A | No library in the app, and a theme is easy to read and to compare in a screenshot. B is only needed if the user may pick any color, which is out of scope |
 | Storage | Preferences DataStore, or Proto DataStore | Preferences DataStore | Three small values. **New in the version catalog**, named in the brief |
 | Modules | `:domain:settings`, `:data:settings` and a settings feature, as the brief names them, or the theme choice kept inside `:core:designsystem` | The brief's modules | They follow the layer rules, and Settings grows in later milestones |
 | The theme at the first frame | Hold the system splash screen until the choice is read, with the platform's own way on Android 12. Or read the choice in a blocking way. Or accept one wrong frame | Hold the splash screen | No library needed with `minSdk` 31, and no blocked main thread |
-| Experimental parts | None. Or `LoadingIndicator` and the shape helpers, wrapped in one file of `:core:designsystem` | Allow them, in one file | They carry much of the cartoon-like feel, and one file limits a later API change. Needs the developer's yes |
-| The move of a Feed card into Detail | A shared element now. Or later, with the navigation of Milestone 3 | Later | Milestone 3 rebuilds navigation with panes, so it would be built twice |
+| Experimental parts | None. Or `LoadingIndicator` and the shape helpers, wrapped in one file of `:core:designsystem` | Allow them, in one file. Decided, decision 8 | They carry much of the cartoon-like feel, and one file limits a later API change |
+| The move of a Feed card into Detail | A shared element now. Or later, with the navigation of Milestone 3 | Later. Decided, decision 10 | Milestone 3 rebuilds navigation with panes, so it would be built twice |
 
 ## Out of scope
 
 - A navigation bar or rail, panes and Library (Milestone 3), and onboarding (Milestone 4).
+- Feed's component type bar and Load more (Milestones 4 and 6). The first drawings showed them only to judge the look.
+- The shared-element move of a Feed card into Detail (Milestone 3).
 - Custom illustrations, a mascot and a new app icon.
 - A color the user mixes freely, and Android's contrast levels (medium and high).
 - Any change to templates, designs, the prompt or `:core:render`.
@@ -134,20 +139,16 @@ Verdict: **feasible**.
 
 - Theme colors are fixed values in code (Tech choices). Also a suggestion, not confirmed on its own.
 - Appearance opens from an action in Feed's top row until Milestone 3 brings navigation.
-- Each list has three own themes, as the first lists had.
 - The frame-time criterion of Milestone 1 is carried over as AC-24, measured the same way.
 - The test screen of Milestone 0 gets the new surfaces and components, but no design work of its own.
 - "Remove animations" in the system settings is the only switch for reduced motion.
 - Every screenshot baseline of an app screen is recorded again.
+- The app icon and the splash screen color stay as they are.
+- Frame times are measured as in Milestone 1, with a build change that is not kept in the repository. The question of a `benchmark` build type is still unanswered and goes to the plan's "Needs approval".
 
 ## Open questions
 
-1. **Experimental parts:** the direction "Sticker pop" needs shapes of the shape library as Compose shapes (`RoundedPolygon.toShape()`), which need an opt-in in 1.5.0. May they, and `LoadingIndicator`, be used, wrapped in one file of `:core:designsystem`? Without them the stickers must be drawn by hand with `androidx.graphics.shapes`, which is stable but more code.
-2. **Themes:** which of the proposed themes go in, how many, and do the light and the dark list hold the same themes?
-3. **Detail on a phone in landscape with the keyboard open:** the known gap of Milestone 1. Fix it here, while Detail is restyled?
-4. **Hero moments:** Material's own advice is one or two. Candidates: the theme picker with a live preview, and later the opening of a Feed card. Which?
-5. **A `benchmark` build type** (not debuggable, no R8, debug key) for the frame times, still unanswered from Milestone 1.
-6. **App icon and splash screen color:** stay as they are?
+1. **Design previews in Feed:** today a Feed card shows only the design's title. The drawings showed a preview in each card, which the brief plans with `DesignGrid` in Milestone 3. Should this milestone already draw the design inside each Feed card?
 
 ## Decisions
 
@@ -159,3 +160,7 @@ Made by the developer on 23 December 2026, before this file:
 4. **How cartoon-like:** the stock expressive components, plus the rounded letters of Google Sans Flex and the shape library for decoration. No custom illustrations and no mascot.
 5. **Wallpaper colors:** "Dynamic" is an extra entry in both lists and not the default.
 6. **Direction:** "Sticker pop", picked from three drawings in the chat (tonal calm, color blocks, sticker pop). It means: shape stickers as the title badge, as the type badge on each Feed card and on some icon buttons, three hues (primary, secondary and tertiary containers) spread over chips, the highlighted phrases of the prompt and the value pills, thicker sliders, and neutral cards right around every design preview (AC-5). The drawings were made in the chat, not in Figma, and no reference app was named.
+7. **Themes:** four own themes, Lime Soda (lime, sky, pink), Bubblegum (pink, lilac, mint), Tangerine (orange, yellow, teal) and Blueberry (blue, violet, peach). The light list and the dark list hold the same four, each with its own pick, plus "Dynamic". Each theme has three key colors, not one seed color.
+8. **Experimental parts:** `LoadingIndicator` and the shape helpers may be used, wrapped in one file of `:core:designsystem`.
+9. **Detail on a phone in landscape with the keyboard open** is fixed in this milestone (AC-29).
+10. **Hero moment:** the theme picker with a live preview (AC-30). The move of a Feed card into Detail waits for the navigation of Milestone 3.

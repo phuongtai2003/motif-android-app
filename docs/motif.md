@@ -54,7 +54,7 @@ Tick a line when its milestone has been checked (section 11).
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- The color themes of F15 get their names and seed colors in the design of Milestone 2.
+- The color themes of F15 get their final color values in the design of Milestone 2.
 - Until Milestone 2 is built, the app's code still has the glass style that F15 named first.
 - Maestro 2.14.0 is installed on the development machine. The smoke, slider and blur flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
 - The release build does not start. With R8 as `app/build.gradle.kts` configures it, the app stops at startup with an `IllegalAccessError` on a Kotlin class. Not fixed in Milestone 1.
@@ -132,9 +132,9 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 **F15. App appearance (no AI)**
 - The app itself uses Material 3 Expressive, through `MaterialExpressiveTheme` of Compose Material 3: colorful and energetic, a little cartoon-like, with tonal surfaces, large round shapes, bold type and spring motion. It follows the Material 3 guidance for Compose, so it feels native to Android. It supports light and dark mode. The developer decided this on 23 December 2026. It replaces the glass style that this feature named first.
 - Settings > Appearance has three choices: the mode (System, Light or Dark), a color theme for light mode and a color theme for dark mode. The two theme lists are separate, and each mode remembers its own choice.
-- A theme is a full Material color scheme: primary, secondary and tertiary colors with their containers, and the surface levels. It is built from one seed color and stored as fixed values in code.
+- A theme is a full Material color scheme: primary, secondary and tertiary colors with their containers, and the surface levels. It is built from three key colors, one each for primary, secondary and tertiary, and stored as fixed values in code.
 - Each list also has "Dynamic", which takes its colors from the phone's wallpaper. It is not the default.
-- The first lists (Paper, Mist and Sand for light mode, and Ink, Midnight and Forest for dark mode) give way to more colorful ones. Their names and seed colors are chosen in the design of Milestone 2.
+- The first lists (Paper, Mist and Sand for light mode, and Ink, Midnight and Forest for dark mode) give way to four more colorful ones, the same in both lists: Lime Soda, Bubblegum, Tangerine and Blueberry (decided 23 December 2026).
 - How cartoon-like: the stock expressive components, the rounded letters of Google Sans Flex (its roundness axis) and the Material shape library for decoration. No custom illustrations and no mascot.
 - A design stays the hero. Strong color belongs on bars, buttons, chips and selected states. The surface right around a design preview stays neutral, so the app never competes with a design's own colors.
 - Milestone 2 builds the look, the themes and the picker.
