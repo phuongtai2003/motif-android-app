@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.core.render
 
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -30,7 +30,7 @@ fun DesignFrame(
         val scale = fitScale(maxWidth.value, maxHeight.value, width.value, height.value)
         val designDensity = remember(screenDensity, scale) { screenDensity.scaledBy(scale) }
         CompositionLocalProvider(LocalDensity provides designDensity, LocalDesignScale provides scale) {
-            DesignView(recipe, highlightedToken, Modifier.size(width, height).clipToBounds())
+            DesignView(recipe, highlightedToken, Modifier.fillMaxSize().clipToBounds())
         }
     }
 }

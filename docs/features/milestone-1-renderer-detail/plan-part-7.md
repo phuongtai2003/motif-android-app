@@ -50,6 +50,24 @@ A CPU profile of two "Corner radius" drags (emulator, debug build, 1,687 samples
 
 The rows overlap. Read together: every whole-number step changes the prompt's text. A `Text` with 15 `LinkAnnotation.Clickable` builds one composable for each link, with its own clip shape (a path from the text layout), touch input and semantics, and builds all 15 again at every step. The design and the blur are cheap.
 
+### After step 2
+
+Measured on the vivo on 23 December 2026 with `scripts/slider_frame_times.py`, "Tidal Glass", builds that are not debuggable and have no R8. The developer decided the same day to keep the speed work in this milestone, apart from the move to a new app look.
+
+| Code | Slider | Frames within 32 ms | 90th percentile |
+|---|---|---|---|
+| Part 5 (`602d410`) | Blur | 52.9%, 51.2%, 56.0% | 46 to 48 ms |
+| Part 5 (`602d410`) | Corner radius | 52.9%, 55.2%, 46.6% | 44 to 46 ms |
+| Step 2 (`d5695dd`) | Blur, first run after the install | 74.0% | 38 ms |
+| Step 2 (`d5695dd`) | Blur, 4 more runs | 100%, 99.2%, 99.2%, 100% | 27 to 28 ms |
+| Step 2 (`d5695dd`) | Blur, first and second drag after a fresh start, twice | 99.2%, 98.3%, 100%, 99.1% | 27 to 29 ms |
+| Step 2 (`d5695dd`) | Corner radius | 98.3%, 99.2%, 98.3% | 27 to 28 ms |
+| Step 2 (`d5695dd`) | Corner radius, first drag after a fresh start | 99.2% | 28 ms |
+
+- The one run below 90% was the first drag after the install. Starting the app fresh did not repeat it. Its cause is not known.
+- A frame in which the value changes still takes 27 to 29 ms, so it is shown one refresh late on the 60 Hz screen. AC-29 allows that.
+- The prompt one frame after the recipe was measured on the emulator only (about 19% less main-thread time for those frames) and is not in the code.
+
 ## Architecture
 
 ```mermaid
@@ -172,19 +190,19 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 - [x] 1. Frame-time script (AC-29)
       Files: `scripts/slider_frame_times.py` (new)
       Check: on the emulator it finds the slider, drags it and prints the three numbers, for "Corner radius" and for "Blur". With a wrong label it exits with code 2
-- [ ] 2. Drag speed (AC-29, AC-14)
+- [x] 2. Drag speed (AC-29, AC-14)
       Files: `feature/detail/impl/.../PromptPanel.kt` (change: span styles, one tap handler, accessibility actions), `ControlPanels.kt` (change: the labels of each panel are grouped once for a manifest, so rows whose value did not change are skipped), `DetailScreenTest.kt` (change: T-11 to T-13)
       Order: first the numbers of the unchanged code on the emulator with the non-debuggable build, three runs for each slider. Then the two changes, and the same runs again. Only if the value-change frames are not at least a third faster: show the prompt one frame after the recipe, in `PromptPanel`, and measure a third time
       Check: `./gradlew test`, `./gradlew verifyRoborazziDebug` (the prompt must look the same, so no baseline changes, or the report says which pixels did), the table of numbers before and after. The phone run is T-6
-- [ ] 3. Stage while the keyboard is open (AC-35)
-      The developer confirmed the reading on 23 December 2026: the design's own background fills the whole stage and only the component shrinks.
-      How: `DesignFrame` gets `fillsBounds: Boolean = false`. The scale stays the one that fits the chosen size into the stage. When `fillsBounds` is true, the design is laid out at `maxWidth / scale` by `maxHeight / scale` instead of the chosen size, so it covers the stage exactly and the component keeps the size it has today. `Stage` gets `fillsStage`, and then drops its 8 dp padding and clips the design to its rounded shape. `DetailScreen` reads `WindowInsets.isImeVisible` once and passes it to the stage in both layouts
-      Files: `core/render/.../DesignFrame.kt` (change), its test in `core/render/src/test/` (change or new), `feature/detail/impl/.../Stage.kt` (change), `DetailScreen.kt` (change), `DetailScreenScreenshotTest.kt` (change: 2 new images)
-      Check: `./gradlew test`, `./gradlew recordRoborazziDebug`, open the new images, `./gradlew verifyRoborazziDebug` in its own call with no other baseline changed. On the emulator: "Tidal Glass", open "Primary", tap the hex field, take a screenshot, close the keyboard, take another
-- [ ] 4. Size screenshots (AC-19)
+- [x] 3. The stage is always filled (AC-35, AC-16)
+      The developer, 23 December 2026: "the background should fill, only the actual element shrink down when keyboard is on", then "When keyboard is closed, make the background full as well".
+      How: `DesignFrame` keeps the scale that fits the chosen size into its bounds, and always lays the design out at `maxWidth / scale` by `maxHeight / scale`, so the design covers the bounds exactly. No new parameter. `Stage` drops its 8 dp padding and its own background, clips the design to its rounded shape and keeps the hairline border. The rule that the stage and the panels share the height while the keyboard is open stays
+      Files: `core/render/.../DesignFrame.kt` (change), `DesignFrameTest.kt` (change), `feature/detail/impl/.../Stage.kt` (change), `DetailScreenScreenshotTest.kt` (change: new images, and every existing Detail image recorded again)
+      Check: `./gradlew test`, `./gradlew recordRoborazziDebug`, open the images, `./gradlew verifyRoborazziDebug` in its own call. No template baseline in `:core:render` changes. On the emulator: "Tidal Glass" with the keyboard open on the hex field and closed
+- [x] 4. Size screenshots (AC-19)
       Files: `feature/detail/impl/src/test/kotlin/dev/taiphuong/motif/feature/detail/impl/DetailSizesScreenshotTest.kt` (new), 16 images in `feature/detail/impl/src/test/screenshots/` (new)
       Check: `./gradlew recordRoborazziDebug`, open all 16 images, then `./gradlew verifyRoborazziDebug` in its own call. A layout that is clipped is fixed in `DetailScreen.kt` or its panels, with the smallest change, and written under "Changes to the plan"
-- [ ] 5. Maestro flows (AC-25, AC-20)
+- [x] 5. Maestro flows (AC-25, AC-20)
       Files: `.maestro/slider.yaml` (new), `.maestro/blur.yaml` (change: wait for the animation to end before each screenshot, and take both pictures from "Tidal Glass" by dragging "Blur" to 0)
       Check: on the emulator, `maestro --device emulator-5554 test .maestro/slider.yaml`, `.maestro/smoke.yaml` and `.maestro/blur.yaml` with `--test-output-dir`: every step `COMPLETED`. Open the two blur screenshots: soft behind the card, then sharp
 - [ ] 6. Docs (AC-24)
@@ -211,9 +229,9 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 | T-11 | AC-14 | UI | A tap on a phrase outlines its token, a second tap removes the outline, and a tap on another phrase moves it. The tap is a touch at the phrase's place in the text, not a call of the callback | `DetailScreenTest` |
 | T-12 | AC-14 | UI | A tap on the prompt between two phrases changes nothing | `DetailScreenTest` |
 | T-13 | AC-14 | UI | The prompt's text node has one accessibility action for each phrase, labelled with the phrase. Running one selects that phrase | `DetailScreenTest` |
-| T-15 | AC-35 | UI | Given a stage of 360 x 200 dp and the Phone size (360 x 740), when the frame fills its bounds, then the design covers 360 x 200 dp and its scale is 200 / 740. When it does not fill, the design is 97 x 200 dp as today | `:core:render` |
-| T-16 | AC-35 | UI (screenshot) | A filled stage of 360 x 200 dp with each of the three templates, light and dark app theme: the background reaches all four edges inside the rounded corners, and the component is whole | `DetailScreenScreenshotTest` |
-| T-17 | AC-35 | manual, emulator | Keyboard open on the hex field: background across the stage, component whole, hex field in view. Keyboard closed: the frame of the chosen size is back | screenshots |
+| T-15 | AC-35, AC-16 | UI | (a) Bounds 360 x 200 dp, Phone size: the design covers 360 x 200 dp and the scale is 200 / 740. (b) Bounds 360 x 740 dp, Phone size: the layout is exactly 360 x 740 dp at scale 1. (c) Bounds 360 x 300 dp, Tablet size: the scale is 360 / 1280 and the layout is 1280 dp wide | `DesignFrameTest` |
+| T-16 | AC-35 | UI (screenshot) | A stage of 360 x 200 dp with each of the three templates, and "Tidal Glass" at Phone, Foldable and Tablet in a stage of 328 x 315 dp: the background reaches all four edges inside the rounded corners, and the component is whole | `DetailScreenScreenshotTest` |
+| T-17 | AC-35 | manual, emulator | Keyboard open on the hex field and keyboard closed: both times the background covers the stage and the component is whole. With the keyboard open the hex field is in view | screenshots |
 | T-14 | AC-29 | manual, emulator | The script's numbers for both sliders, before and after step 2, three runs each, on the non-debuggable build | `scripts/slider_frame_times.py` |
 
 ## Decisions to check
@@ -244,13 +262,18 @@ The script and the flows only read from the phone and send touches. Maestro on t
 | `input swipe` on a slider is taken as a scroll of the panels | The script starts the swipe on the thumb's row and moves only sideways. If Compose still scrolls, it presses for a moment first with a two-step swipe |
 | The emulator is about twice as fast as the phone, so its numbers pass too easily | Step 2 compares before and after on the emulator and judges by the change of the value-change frames, not by the 32 ms line. The phone decides |
 | The phone still misses 90% after step 2 | One more round with the last resort of step 2 and a new profile. After two rounds the result goes to the developer as it is |
-| A filled stage is laid out much wider than the chosen size (360 x 200 dp at Phone size gives 1,332 x 740 dp), so a template that changes its arrangement with the width shows its wide arrangement while the keyboard is open | T-16 draws all three templates in that shape. If one looks wrong, the builder reports it and does not change the template |
+| A filled stage is laid out wider or higher than the chosen size (360 x 200 dp at Phone size gives 1,332 x 740 dp), so a template that changes its arrangement with the width shows its wide arrangement, and Phone and Foldable look nearly the same in a low stage | T-16 draws the three templates and the three sizes. If one looks wrong, the builder reports it and does not change the template. The developer sees the images before the part is closed |
 | A tap handler on the text swallows the panels' scroll | It only detects taps. T-11 runs inside the scrolling panels, and the smoke flow scrolls over the prompt on the emulator |
 | A wide size shows a layout problem | Fix the layout with the smallest change. Two panes and the navigation rail stay in Milestone 2 |
 | 16 more images make the repository grow | Low densities for the wide ones. The size is written into the pull request |
 
 ## Changes to the plan
 
-- **Step 2 stopped on 23 December 2026.** The builder reports a message from the developer, sent while it was being built and not yet confirmed in the main session, that this does not need to be optimized now, because the app will move to a Material 3 Expressive theme. The two changes (plain phrases, grouped labels) are in the working tree and tested. The step stays unticked until the developer says whether to keep them.
+- **Step 2 ended after its two changes.** The builder stopped on a message it took for the developer's. In the main session the developer then decided to keep the speed work in this milestone, and after the phone numbers ("After step 2") to stop there. The last resort, the prompt one frame after the recipe, was measured on the emulator and is not in the code.
 - The last resort (the prompt one frame after the recipe) was tried, measured and taken out again.
 - `DetailScreenTest` runs with native graphics, because Robolectric's default text layout puts every character at the same place, so a touch can't find a phrase.
+- **Step 3:** `DesignFrame` uses `fillMaxSize()` instead of a computed `maxWidth / scale` by `maxHeight / scale`. The result is the same, without rounding. `DetailScreenTest.kt` also changed: two tests check that the design reaches the stage's edge with the keyboard closed and open, one in each layout. `DetailScreen.kt` did not change.
+- **Step 3, outline:** the outline of the background phrase now runs along the edge of the stage. It is thin and stops at the rounded corners (`evidence/build-part-7/filled/outline-background.png`). `Part.kt` was not changed.
+- **Step 3, open:** on a phone in landscape the keyboard leaves no height for the stage, so no design is visible, Expand is pushed out of view and the hex field is cut (`evidence/build-part-7/keyboard-open-landscape.png`). The filled stage does not cause it. Not fixed, it waits for the developer.
+- **Step 4:** no layout fix was needed.
+- **Step 5:** Maestro's swipe on a slider starts in its middle and always ends at 10% of the screen's width, which is about 5% of the slider and not the 15% named above. The start is what the back gesture looks at, so this is safe. It leaves "Blur" at 2 dp, so `blur.yaml` finishes with a tap at 3% of the slider. A tap at 2% was swallowed by the back gesture on the emulator.

@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -19,6 +20,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -26,6 +28,7 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
@@ -33,6 +36,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -58,6 +62,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -482,6 +487,32 @@ class DetailScreenTest {
         composeRule.onNodeWithText("Hex").performTextReplacement("#12")
 
         composeRule.onNodeWithText("Use #RRGGBB", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `on a phone the design fills the stage with the keyboard closed and open`() {
+        assertDesignFillsStage()
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window the design fills the stage with the keyboard closed and open`() {
+        assertDesignFillsStage()
+    }
+
+    private fun assertDesignFillsStage() {
+        show(musicCard())
+        val background = Color(0xFF0E2A33)
+        assertEquals(background, colorAtStageEdge())
+
+        openKeyboard(height = 500)
+
+        assertEquals(background, colorAtStageEdge())
+    }
+
+    private fun colorAtStageEdge(): Color {
+        val edge = with(composeRule.density) { 18.dp.roundToPx() }
+        return composeRule.onRoot().captureToImage().toPixelMap()[edge, bounds(play).center.y.roundToInt()]
     }
 
     private fun openKeyboard(height: Int) = composeRule.runOnUiThread {

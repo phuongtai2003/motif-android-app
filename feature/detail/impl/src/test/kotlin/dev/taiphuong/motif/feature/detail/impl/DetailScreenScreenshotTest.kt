@@ -1,5 +1,12 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -7,6 +14,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
@@ -77,6 +85,22 @@ class DetailScreenScreenshotTest {
         composeRule.onNodeWithText("Accent").performScrollTo()
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h684dp-xhdpi")
+    fun stageTemplatesLight() = captureTemplates(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w380dp-h1029dp-xhdpi")
+    fun stageSizesLight() = captureSizes(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w412dp-h684dp-xhdpi")
+    fun stageTemplatesDark() = captureTemplates(darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w380dp-h1029dp-xhdpi")
+    fun stageSizesDark() = captureSizes(darkTheme = true)
+
     private fun stateOf(recipe: Recipe) = DetailUiState(
         design = design,
         recipe = recipe.resolved(musicCard03),
@@ -101,4 +125,65 @@ class DetailScreenScreenshotTest {
         prepare()
         composeRule.onRoot().captureRoboImage()
     }
+
+    private fun captureStages(darkTheme: Boolean, stages: @Composable ColumnScope.() -> Unit) {
+        composeRule.setContent {
+            MotifTheme(darkTheme = darkTheme) {
+                MotifBackground {
+                    Column(
+                        modifier = Modifier.padding(26.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                        content = stages,
+                    )
+                }
+            }
+        }
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun captureTemplates(darkTheme: Boolean) = captureStages(darkTheme) {
+        listOf(design.recipe.resolved(musicCard03), sampler, ctaButton).forEach { recipe ->
+            Stage(recipe, DesignSize.PHONE, highlightedToken = null, Modifier.size(360.dp, 200.dp))
+        }
+    }
+
+    private fun captureSizes(darkTheme: Boolean) = captureStages(darkTheme) {
+        DesignSize.entries.forEach { size ->
+            Stage(design.recipe.resolved(musicCard03), size, highlightedToken = null, Modifier.size(328.dp, 315.dp))
+        }
+    }
+
+    private val sampler = Recipe(
+        template = "sampler_01",
+        title = "Quiet Orchard",
+        slots = mapOf(
+            "title" to "Under the Pear Tree",
+            "body" to "Pick what is ripe, leave the rest, and come back on Sunday.",
+            "action" to "Save my spot",
+        ),
+        tokens = mapOf(
+            "bg" to TokenValue.Color("#E9F0E1"),
+            "surface" to TokenValue.Color("#FFFDF7"),
+            "surfaceAlpha" to TokenValue.Number(60),
+            "primary" to TokenValue.Color("#4C7A4F"),
+            "accent" to TokenValue.Color("#E8A87C"),
+            "radius" to TokenValue.Number(24),
+            "blur" to TokenValue.Number(12),
+        ),
+        tags = emptyList(),
+    )
+
+    private val ctaButton = Recipe(
+        template = "cta_button_01",
+        title = "First Light",
+        slots = mapOf("label" to "Get started", "secondary" to "Maybe later"),
+        tokens = mapOf(
+            "bg" to TokenValue.Color("#FFF4EC"),
+            "primary" to TokenValue.Color("#C8452B"),
+            "accent" to TokenValue.Color("#F2A541"),
+            "radius" to TokenValue.Number(28),
+            "borderWidth" to TokenValue.Number(2),
+        ),
+        tags = emptyList(),
+    )
 }

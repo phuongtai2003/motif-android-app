@@ -1,12 +1,10 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +12,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -34,9 +33,8 @@ internal fun Stage(
         height = size.height.dp,
         highlightedToken = highlightedToken,
         modifier = modifier
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.3f), shape)
             .border(Dp.Hairline, MaterialTheme.colorScheme.outline, shape)
-            .padding(8.dp),
+            .clip(shape),
     )
 }
 
