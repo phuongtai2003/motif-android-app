@@ -29,6 +29,7 @@ val musicCard03 = TemplateManifest(
 )
 
 const val BENCHMARK_CASE_COUNT = 10
+const val BENCHMARK_BATCH_SIZE = 5
 
 val benchmarkCases: List<GenerationRequest> = listOf(
     "ocean at dusk" to ("glassmorphism" to "cool"),

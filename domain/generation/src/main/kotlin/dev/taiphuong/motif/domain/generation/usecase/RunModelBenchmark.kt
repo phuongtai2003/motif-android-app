@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
+import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.BenchmarkReport
 import dev.taiphuong.motif.domain.generation.BenchmarkRepository
@@ -10,6 +11,7 @@ import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.GenerationResult
 import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.benchmarkCases
 import dev.taiphuong.motif.domain.generation.musicCard03
 import dev.taiphuong.motif.domain.generation.summarize
@@ -24,6 +26,7 @@ import kotlinx.coroutines.withContext
 class RunModelBenchmark(
     private val engine: ModelEngine,
     private val generateRecipe: GenerateRecipe,
+    private val generateRecipeBatch: GenerateRecipeBatch,
     private val repository: BenchmarkRepository,
     private val timeSource: TimeSource,
 ) {
@@ -31,8 +34,9 @@ class RunModelBenchmark(
     constructor(
         engine: ModelEngine,
         generateRecipe: GenerateRecipe,
+        generateRecipeBatch: GenerateRecipeBatch,
         repository: BenchmarkRepository,
-    ) : this(engine, generateRecipe, repository, TimeSource.Monotonic)
+    ) : this(engine, generateRecipe, generateRecipeBatch, repository, TimeSource.Monotonic)
 
     operator fun invoke(settings: EngineSettings): Flow<BenchmarkProgress> = flow {
         val modelFile = engine.modelFile()
@@ -66,19 +70,22 @@ class RunModelBenchmark(
 
         val rows = mutableListOf<BenchmarkRow>()
         val recentTitles = mutableListOf<String>()
-        benchmarkCases.forEachIndexed { index, case ->
-            val number = index + 1
+        val requestsPerReply = if (settings.replyFormat == ReplyFormat.SHORT_BATCH) BENCHMARK_BATCH_SIZE else 1
+        benchmarkCases.chunked(requestsPerReply).forEachIndexed { index, cases ->
+            val requests = cases.map { it.copy(recentTitles = recentTitles.toList()) }
             val start = timeSource.markNow()
-            val result = generateRecipe(
-                request = case.copy(recentTitles = recentTitles.toList()),
-                templates = listOf(musicCard03),
-                seed = number,
-                jsonFormat = settings.jsonFormat,
-            )
-            val row = result.toRow(number, start.elapsedNow().inWholeMilliseconds)
-            if (result is GenerationResult.Success) recentTitles += result.recipe.title
-            rows += row
-            emit(BenchmarkProgress.RowFinished(row))
+            val results = if (settings.replyFormat == ReplyFormat.SHORT_BATCH) {
+                generateRecipeBatch(requests, musicCard03, seed = index + 1)
+            } else {
+                listOf(generateRecipe(requests.single(), listOf(musicCard03), seed = index + 1, settings.replyFormat))
+            }
+            val millisPerRecipe = start.elapsedNow().inWholeMilliseconds / results.size
+            results.forEach { result ->
+                if (result is GenerationResult.Success) recentTitles += result.recipe.title
+                val row = result.toRow(rows.size + 1, millisPerRecipe)
+                rows += row
+                emit(BenchmarkProgress.RowFinished(row))
+            }
         }
 
         val report = BenchmarkReport(

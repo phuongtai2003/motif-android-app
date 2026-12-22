@@ -2,7 +2,7 @@ package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
 import dev.taiphuong.motif.core.testing.FakeModelEngine
-import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
+import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
@@ -11,6 +11,7 @@ import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.SaveResult
 import kotlinx.coroutines.cancel
@@ -29,7 +30,7 @@ class RunModelBenchmarkTest {
     private val repository = FakeBenchmarkRepository()
 
     private fun TestScope.runBenchmark() =
-        RunModelBenchmark(engine, GenerateRecipe(engine), repository, testScheduler.timeSource)
+        RunModelBenchmark(engine, GenerateRecipe(engine), GenerateRecipeBatch(engine), repository, testScheduler.timeSource)
 
     private fun List<BenchmarkProgress>.rows(): List<BenchmarkRow> =
         filterIsInstance<BenchmarkProgress.RowFinished>().map { it.row }
@@ -52,7 +53,7 @@ class RunModelBenchmarkTest {
         runBenchmark()(EngineSettings()).collect { if (it is BenchmarkProgress.RowFinished) engine.events += "row" }
 
         assertEquals(10, engine.prompts.size)
-        assertTrue(engine.prompts.all { "id: music_card_03" in it })
+        assertTrue(engine.prompts.all { "Goal: music player card" in it })
         assertEquals(1, engine.mostRepliesAtOnce)
         assertEquals(listOf("load") + List(10) { listOf("reply", "row") }.flatten() + "close", engine.events)
         assertEquals((1..10).toList(), engine.seeds)
@@ -62,14 +63,14 @@ class RunModelBenchmarkTest {
     fun `the titles of valid recipes so far are passed on as titles to avoid`() = runTest {
         runBenchmark()(EngineSettings()).toList()
 
-        assertTrue("Do not reuse these titles: none" in engine.prompts[0])
-        assertTrue("Do not reuse these titles: \"Tidal Glass\"" in engine.prompts[1])
+        assertTrue("Do not reuse" !in engine.prompts[0])
+        assertTrue("Do not reuse these names: \"Tidal Glass\"" in engine.prompts[1])
     }
 
     @Test
     fun `a row's time covers the retry`() = runTest {
         engine.replyMillis = 2_000
-        engine.queueReplies(EngineReply.Text("not json", null), EngineReply.Text(VALID_RECIPE_JSON, null))
+        engine.queueReplies(EngineReply.Text("not json", null), EngineReply.Text(SHORT_RECIPE_JSON, null))
 
         val row = runBenchmark()(EngineSettings()).toList().rows().first()
 
@@ -153,13 +154,27 @@ class RunModelBenchmarkTest {
 
     @Test
     fun `the settings reach the engine and the report`() = runTest {
-        val settings = EngineSettings(multiTokenPrediction = true, jsonFormat = true)
+        val settings = EngineSettings(multiTokenPrediction = true, replyFormat = ReplyFormat.JSON_SCHEMA)
 
         val finished = assertIs<BenchmarkProgress.Finished>(runBenchmark()(settings).toList().last())
 
         assertEquals(listOf(settings), engine.loadedSettings)
         assertEquals(settings, finished.report.settings)
         assertTrue(engine.schemas.all { it != null && "music_card_03" in it })
+    }
+
+    @Test
+    fun `a batch run asks for 5 recipes per reply and shares the reply time between its rows`() = runTest {
+        engine.replyMillis = 20_000
+        val batch = List(5) { SHORT_RECIPE_JSON }.joinToString("\n")
+        engine.queueReplies(EngineReply.Text(batch, null), EngineReply.Text(batch, null))
+
+        val rows = runBenchmark()(EngineSettings(ReplyFormat.SHORT_BATCH)).toList().rows()
+
+        assertEquals(2, engine.prompts.size)
+        assertEquals((1..10).toList(), rows.map { it.number })
+        assertTrue(rows.all { it.valid && it.millis == 4_000L })
+        assertTrue("Do not reuse these names: \"Tidal Glass\"" in engine.prompts[1])
     }
 
     @Test
@@ -172,7 +187,7 @@ class RunModelBenchmarkTest {
     @Test
     fun `reply stats are kept in the row, and a reply without stats is still valid`() = runTest {
         val stats = ReplyStats(outputTokens = 90, tokensPerSecond = 30.0, firstTokenMillis = 400)
-        engine.queueReplies(EngineReply.Text(VALID_RECIPE_JSON, stats))
+        engine.queueReplies(EngineReply.Text(SHORT_RECIPE_JSON, stats))
 
         val rows = runBenchmark()(EngineSettings()).toList().rows()
 

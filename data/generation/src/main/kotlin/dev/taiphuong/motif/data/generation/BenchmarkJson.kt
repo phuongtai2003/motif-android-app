@@ -37,7 +37,7 @@ internal fun benchmarkJsonObject(report: BenchmarkReport, savedAt: String, devic
             put("topK", report.settings.topK)
             put("topP", report.settings.topP)
             put("multiTokenPrediction", report.settings.multiTokenPrediction)
-            put("jsonFormat", report.settings.jsonFormat)
+            put("replyFormat", report.settings.replyFormat.name)
         }
         put("loadMillis", report.loadMillis)
         putJsonArray("rows") {

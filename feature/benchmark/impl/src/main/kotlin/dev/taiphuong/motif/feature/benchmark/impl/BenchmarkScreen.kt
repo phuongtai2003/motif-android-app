@@ -27,10 +27,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.GlassSurface
 import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
+import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 
 private const val BYTES_PER_GB = 1_000_000_000.0
@@ -41,7 +43,7 @@ internal fun BenchmarkScreen(
     state: BenchmarkUiState,
     onBack: () -> Unit,
     onMultiTokenPredictionChange: (Boolean) -> Unit,
-    onJsonFormatChange: (Boolean) -> Unit,
+    onReplyFormatChange: (ReplyFormat) -> Unit,
     onRun: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
@@ -66,7 +68,7 @@ internal fun BenchmarkScreen(
             SettingsPanel(
                 state = state,
                 onMultiTokenPredictionChange = onMultiTokenPredictionChange,
-                onJsonFormatChange = onJsonFormatChange,
+                onReplyFormatChange = onReplyFormatChange,
                 onRun = onRun,
                 onCancel = onCancel,
             )
@@ -117,13 +119,21 @@ private fun ModelFilePanel(modelFile: ModelFileStatus?) {
 private fun SettingsPanel(
     state: BenchmarkUiState,
     onMultiTokenPredictionChange: (Boolean) -> Unit,
-    onJsonFormatChange: (Boolean) -> Unit,
+    onReplyFormatChange: (ReplyFormat) -> Unit,
     onRun: () -> Unit,
     onCancel: () -> Unit,
 ) {
     Panel {
         SwitchRow(stringResource(R.string.benchmark_multi_token), state.multiTokenPrediction, !state.isRunning, onMultiTokenPredictionChange)
-        SwitchRow(stringResource(R.string.benchmark_json_format), state.jsonFormat, !state.isRunning, onJsonFormatChange)
+        listOf(
+            ReplyFormat.FULL to stringResource(R.string.benchmark_full_reply),
+            ReplyFormat.JSON_SCHEMA to stringResource(R.string.benchmark_json_format),
+            ReplyFormat.SHORT_BATCH to stringResource(R.string.benchmark_batch_reply, BENCHMARK_BATCH_SIZE),
+        ).forEach { (format, label) ->
+            SwitchRow(label, state.replyFormat == format, !state.isRunning) { on ->
+                onReplyFormatChange(if (on) format else ReplyFormat.SHORT)
+            }
+        }
         if (state.isRunning) {
             OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.benchmark_cancel))

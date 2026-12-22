@@ -15,27 +15,44 @@ sealed interface ParseResult {
     data class Failed(val error: String) : ParseResult
 }
 
-fun parseRecipe(reply: String): ParseResult {
-    val withoutFences = reply.lineSequence().filterNot { it.trim().startsWith("```") }.joinToString("\n")
-    val objectText = when (val found = firstJsonObject(withoutFences)) {
-        is JsonObjectSearch.Found -> found.text
-        JsonObjectSearch.NoObject -> return ParseResult.Failed("The reply has no JSON object.")
-        JsonObjectSearch.CutOff -> return ParseResult.Failed("The JSON object is cut off before its closing brace.")
-    }
-    val json = try {
-        Json.parseToJsonElement(objectText) as JsonObject
-    } catch (e: SerializationException) {
-        return ParseResult.Failed("The JSON object can't be read: ${e.message?.lineSequence()?.firstOrNull()}")
-    }
-    return ParseResult.Parsed(
+fun parseRecipe(reply: String): ParseResult = when (val read = readJsonObjects(reply).first()) {
+    is JsonRead.Failed -> ParseResult.Failed(read.error)
+    is JsonRead.Object -> ParseResult.Parsed(
         RawRecipe(
-            template = json["template"].asText(),
-            title = json["title"].asText(),
-            slots = json["slots"].asTextMap(),
-            tokens = json["tokens"].asTextMap(),
-            tags = (json["tags"] as? JsonArray)?.mapNotNull { it.asText() }.orEmpty(),
+            template = read.json["template"].asText(),
+            title = read.json["title"].asText(),
+            slots = read.json["slots"].asTextMap(),
+            tokens = read.json["tokens"].asTextMap(),
+            tags = read.json["tags"].asTextList(),
         ),
     )
+}
+
+internal sealed interface JsonRead {
+    data class Object(val json: JsonObject) : JsonRead
+
+    data class Failed(val error: String) : JsonRead
+}
+
+internal fun readJsonObjects(reply: String): List<JsonRead> {
+    var rest = reply.lineSequence().filterNot { it.trim().startsWith("```") }.joinToString("\n")
+    val reads = mutableListOf<JsonRead>()
+    while (true) {
+        when (val search = firstJsonObject(rest)) {
+            is JsonObjectSearch.Found -> {
+                reads += readJsonObject(search.text)
+                rest = rest.substringAfter(search.text)
+            }
+            JsonObjectSearch.CutOff -> return reads + JsonRead.Failed("The JSON object is cut off before its closing brace.")
+            JsonObjectSearch.NoObject -> return reads.ifEmpty { listOf(JsonRead.Failed("The reply has no JSON object.")) }
+        }
+    }
+}
+
+private fun readJsonObject(text: String): JsonRead = try {
+    JsonRead.Object(Json.parseToJsonElement(text) as JsonObject)
+} catch (e: SerializationException) {
+    JsonRead.Failed("The JSON object can't be read: ${e.message?.lineSequence()?.firstOrNull()}")
 }
 
 private sealed interface JsonObjectSearch {
@@ -69,8 +86,11 @@ private fun firstJsonObject(text: String): JsonObjectSearch {
     return JsonObjectSearch.CutOff
 }
 
-private fun JsonElement?.asText(): String? =
+internal fun JsonElement?.asText(): String? =
     (this as? JsonPrimitive)?.takeUnless { it is JsonNull }?.content
 
-private fun JsonElement?.asTextMap(): Map<String, String> =
+internal fun JsonElement?.asTextMap(): Map<String, String> =
     (this as? JsonObject)?.mapNotNull { (key, value) -> value.asText()?.let { key to it } }?.toMap().orEmpty()
+
+internal fun JsonElement?.asTextList(): List<String> =
+    (this as? JsonArray)?.mapNotNull { it.asText() }.orEmpty()

@@ -2,7 +2,13 @@ package dev.taiphuong.motif.feature.benchmark.impl
 
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -15,14 +21,17 @@ import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h915dp-xxhdpi")
 class BenchmarkScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -36,7 +45,7 @@ class BenchmarkScreenTest {
                     state = state,
                     onBack = {},
                     onMultiTokenPredictionChange = {},
-                    onJsonFormatChange = {},
+                    onReplyFormatChange = {},
                     onRun = { runClicks++ },
                     onCancel = {},
                 )
@@ -66,6 +75,31 @@ class BenchmarkScreenTest {
         shown("Model file: gemma-4-E2B-it.litertlm (2.48 GB)").assertIsDisplayed()
         shown("Run").assertIsEnabled().performClick()
         assertEquals(1, runClicks)
+    }
+
+    @Test
+    fun `no reply format switch is on at first, and turning one on and off goes back to the short reply`() {
+        val formats = mutableListOf<ReplyFormat>()
+        var state by mutableStateOf(BenchmarkUiState(modelFile = FOUND_MODEL_FILE))
+        composeRule.setContent {
+            MotifTheme(darkTheme = false) {
+                BenchmarkScreen(
+                    state = state,
+                    onBack = {},
+                    onMultiTokenPredictionChange = {},
+                    onReplyFormatChange = { formats += it; state = state.copy(replyFormat = it) },
+                    onRun = {},
+                    onCancel = {},
+                )
+            }
+        }
+
+        val switches = composeRule.onAllNodes(isToggleable())
+        repeat(4) { switches[it].assertIsOff() }
+        switches[1].performClick()
+        switches[1].assertIsOn().performClick()
+
+        assertEquals(listOf(ReplyFormat.FULL, ReplyFormat.SHORT), formats)
     }
 
     @Test
