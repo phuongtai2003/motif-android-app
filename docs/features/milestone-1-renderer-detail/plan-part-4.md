@@ -151,7 +151,7 @@ internal fun DetailScreen(state: DetailUiState, onAction: (DetailAction) -> Unit
 - The scale is the smaller of available width / design width and available height / design height, and never above 1. A Phone design on a tablet is drawn at its real size, not blown up.
 - `DesignFrame` provides a density of `density * scale` and keeps the system's font scale, then gives the design a box of exactly `width` x `height` in that density. The design is centered and clipped to its box.
 - The dashed outline of `part()` keeps a width of 2 dp on the screen at every scale. `DesignFrame` passes the scale down and `part()` divides by it.
-- `DesignView` gives templates the default text style and content color instead of the app theme's. The baselines of `:core:render` must not change, and Detail's baselines may change slightly (line heights).
+- `DesignView` gives templates the default text style and content color instead of the app theme's. The baselines of `:core:render` must not change, and Detail's baselines may change slightly. Found while part 2 was built: `MusicCard03` takes its line height and letter spacing from the app theme today, and the two new templates take their letter spacing from it.
 
 **Layout**
 
@@ -248,3 +248,4 @@ Nothing. `activity-compose` is already in the catalog, if Detail needs it for `B
 | The size row is too wide at 360 dp | It wraps. The 360 dp and 200% screenshots of the proof part show it |
 | Detail's baselines change because of the text style reset | Expected. The builder opens the old and the new image and says what moved |
 | Part 3's compiler API differs from what this plan assumes | The builder reads the built code first and follows it |
+| A design with `blur` 0 was blank in its first frame in part 2's screenshot tests, when a glass source had been used before it | Not seen on a device so far. T-19 opens "Paper Lantern" (`blur` 0) on the phone and looks at the first screenshot after the tap. If the stage is empty there, the builder reports it and does not work around it in a template |
