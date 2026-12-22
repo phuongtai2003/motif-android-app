@@ -14,13 +14,14 @@ val LocalHighlightedToken = compositionLocalOf<String?> { null }
 @Composable
 fun Modifier.part(vararg tokens: String): Modifier {
     val active = LocalHighlightedToken.current
+    val scale = LocalDesignScale.current
     if (active == null || active !in tokens) return this
     return drawWithContent {
         drawContent()
         drawRect(
             color = Color.Magenta,
             style = Stroke(
-                width = 2.dp.toPx(),
+                width = 2.dp.toPx() / scale,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f)),
             ),
         )

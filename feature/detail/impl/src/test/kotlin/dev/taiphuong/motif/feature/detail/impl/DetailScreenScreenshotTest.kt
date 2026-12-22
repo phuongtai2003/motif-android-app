@@ -7,6 +7,8 @@ import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import org.junit.Rule
 import org.junit.Test
@@ -26,20 +28,35 @@ class DetailScreenScreenshotTest {
     private val state = DetailUiState(
         design = design,
         recipe = design.recipe.resolved(musicCard03),
+        manifest = musicCard03,
+        prompt = compilePrompt(design.recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
         isLoading = false,
     )
 
     @Test
-    fun detailLight() = capture(darkTheme = false)
+    fun detailLight() = capture(state, darkTheme = false)
 
     @Test
-    fun detailDark() = capture(darkTheme = true)
+    fun detailDark() = capture(state, darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun sideBySide() = capture(state, darkTheme = false)
+
+    @Test
+    fun expanded() = capture(state.copy(isExpanded = true), darkTheme = false)
+
+    @Test
+    fun selectedPhrase() = capture(state.copy(highlightedToken = "radius"), darkTheme = false)
+
+    @Test
+    fun tabletSize() = capture(state.copy(size = DesignSize.TABLET), darkTheme = false)
+
+    private fun capture(state: DetailUiState, darkTheme: Boolean) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 MotifBackground {
-                    DetailScreen(state = state, onBack = {})
+                    DetailScreen(state = state, onAction = {}, onBack = {})
                 }
             }
         }

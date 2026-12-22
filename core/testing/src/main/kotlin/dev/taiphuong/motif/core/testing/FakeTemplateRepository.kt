@@ -6,7 +6,7 @@ import dev.taiphuong.motif.domain.design.TokenWording
 
 class FakeTemplateRepository(
     private val templates: List<TemplateManifest> = listOf(musicCard03),
-    private val tokenWording: Map<String, TokenWording> = emptyMap(),
+    private val tokenWording: Map<String, TokenWording> = sampleTokenWording,
 ) : TemplateRepository {
     override suspend fun templates(): List<TemplateManifest> = templates
 
