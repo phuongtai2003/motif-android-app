@@ -10,7 +10,7 @@ Source: the brief (`docs/motif.md` F3, 4.3, 6.5, F15), the existing app theme, a
 | Glass, simple colors | Panels are `GlassSurface` with blur. App colors come from `MaterialTheme.colorScheme` only. The one loud color on the screen belongs to the design |
 | Immediate | A value changes while the finger moves. No Apply button, no loading state, no animation on value changes |
 | Quiet chrome | One text style per level, 16 dp screen padding, 12 dp between panels, no icons that need a new library: text buttons |
-| Honest | A selected phrase or option is marked by shape and weight, not only by color |
+| Honest | A selected phrase or option is marked by a filled shape, not only by a color change |
 
 ## Styles
 
@@ -19,19 +19,20 @@ Source: the brief (`docs/motif.md` F3, 4.3, 6.5, F15), the existing app theme, a
 | Screen background | `MotifBackground` | existing |
 | Panel | `GlassSurface`, shape `RoundedCornerShape(20.dp)` | existing, now with blur (new: `glassBlur`) |
 | Panel blur | new constant in `:core:designsystem` | 20 dp |
+| App font | new: `MotifTypography` in `:core:designsystem`, set by `MotifTheme` | Google Sans Flex at weights 400, 500, 600 and 700 |
 | Screen title | `typography.titleLarge`, `onBackground` | existing |
 | Panel heading | `typography.titleSmall`, `onSurfaceVariant` | existing |
 | Control label | `typography.bodyMedium`, `onSurface` | existing |
 | Control value | `typography.bodyMedium`, `onSurfaceVariant`, tabular numbers | existing |
 | Prompt text | `typography.bodyLarge`, `onSurface`, line height 24 sp | existing |
 | Prompt phrase | same style, `primary`, underlined | existing colors |
-| Selected phrase | `primary` background at 16% alpha, 4 dp corner, semi-bold, underlined | existing colors |
+| Selected phrase | `primary` background at 16% alpha, underlined. The weight stays the same, so the lines don't wrap again under the finger | existing colors |
 | Part outline in the design | brief section 8 | magenta, 2 dp dashed |
 | Stage (the area behind the scaled design) | `surface` at 30% alpha, 20 dp corner, hairline `outline` | existing colors |
 | Slider, switch, segmented buttons, text field | Material 3 `Slider`, `Switch`, `SingleChoiceSegmentedButtonRow`, `OutlinedTextField` | existing library |
 | Invalid hex field | Material 3 `isError` with supporting text | existing |
 
-New in the design system: `glassBlur` with its background marker, and blur inside `GlassSurface`. Nothing else.
+New in the design system: `glassBlur` with its background marker, blur inside `GlassSurface`, and the app font. Designs never take the app font: a template's `font` token stays the system's sans, serif or mono family.
 
 ## Screens
 
@@ -192,8 +193,8 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 ## Accessibility
 
 - Every slider has its label and value as its content description, for example "Corner radius, 28 dp".
-- Every touch target is at least 48 dp: color rows, phrases get 48 dp of touch height through line spacing and padding, segmented buttons, Copy.
-- A selected phrase and a selected option differ by background shape and weight, not only by color.
+- Every control is at least 48 dp high: color rows, segmented buttons, the switch row, Copy. A phrase is a link inside a paragraph, so it is as high as its text line (24 sp).
+- A selected phrase has a filled background behind it, and a selected option has a filled button, so neither depends on telling two colors apart.
 - A color row shows the hex value as text beside the swatch.
 - At 200% font size the size switch and option rows may wrap to two lines, and nothing is cut. The stage keeps its 240 dp minimum.
 - App text on glass panels keeps the theme's contrast, because panels use `onSurface` on `surface`.

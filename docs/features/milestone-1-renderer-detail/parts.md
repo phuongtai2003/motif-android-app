@@ -4,18 +4,21 @@ A split is needed: the milestone adds a module, a library, three templates, asse
 
 Changed on 23 December 2026, after the developer asked for a recheck. In the first order the prompt panel arrived while the design was still drawn unscaled, so the panel would have cut the design off. Now the prompt compiler is its own part with no screen change, and the next part brings the scaled stage, the layout and the first panel together, so Expand and the side-by-side layout have something to work with. The proof work (size screenshots, Maestro flow, docs) became its own last part. The parts are built back to back, and the Maestro test runs once at the end.
 
+Also on 23 December 2026 the developer asked for a plan to add Google Sans fonts. It is part 6, before the proof, so the size screenshots are recorded once with the final font. The developer approved its plan the same day.
+
 ## Overview
 
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
 | 1. Renderer and blur | Detail draws one live template with real background blur | nothing | L | Done |
-| 2. Template files and two more templates | Manifests and `tokens.json` are files, and all three templates open from Feed | 1 | L | To do |
+| 2. Template files and two more templates | Manifests and `tokens.json` are files, and all three templates open from Feed | 1 | L | Done, checked on the emulator. The phone check is part of the final test |
 | 3. Prompt compiler | A recipe compiles to its prompt in domain code, and a file holds the prompts of all sample designs | 2 | M | To do |
 | 4. Detail layout and prompt panel | The design is scaled into a stage with the size switch and Expand, and Detail shows the prompt with phrase outline and copy | 3 | L | To do |
 | 5. Controls | Sliders, color editors and options change the design and the prompt live | 4 | L | To do |
-| 6. Proof | Size screenshots, the Maestro flows, the frame-time number and the docs | 5 | S | To do |
+| 6. App font | The app's own text is drawn in Google Sans Flex | 5 | S | To do |
+| 7. Proof | Size screenshots, the Maestro flows, the frame-time number and the docs | 6 | S | To do |
 
-Branches: `milestone-1/1-renderer-blur`, `milestone-1/2-template-files`, `milestone-1/3-prompt-compiler`, `milestone-1/4-layout-prompt`, `milestone-1/5-controls`, `milestone-1/6-proof`.
+Branches: `milestone-1/1-renderer-blur`, `milestone-1/2-template-files`, `milestone-1/3-prompt-compiler`, `milestone-1/4-layout-prompt`, `milestone-1/5-controls`, `milestone-1/6-app-font`, `milestone-1/7-proof`.
 
 ## Part 1: Renderer and blur
 
@@ -96,7 +99,7 @@ Leave out: editing values. The prompt only changes with the switch until part 5.
 
 Touches: `:core:render`, `:feature:detail:impl`.
 
-Completes: AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-28
+Completes: AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-28, AC-33
 
 Hidden by: nothing to hide.
 
@@ -121,7 +124,27 @@ Hidden by: nothing to hide.
 
 Done when: on the phone, dragging "Corner radius" changes the card and the prompt phrase during the drag.
 
-## Part 6: Proof
+## Part 6: App font
+
+Goal: every app screen is set in Google Sans Flex.
+
+Build:
+- The font file and its license in `:core:designsystem`.
+- `MotifTypography`, passed to `MaterialTheme` by `MotifTheme`.
+- A test that the font and its weights are really drawn, and new screenshot baselines for every screen.
+- A Konsist rule: only the design system and the renderer name a font family.
+
+Leave out: Google Sans inside designs, Google Sans Code, a licenses screen.
+
+Touches: `:core:designsystem`, `:architecture-tests`, screenshot baselines of every feature, `docs/`.
+
+Completes: AC-32, AC-34
+
+Hidden by: nothing to hide.
+
+Done when: Feed and Detail on the vivo show the new font in light and dark mode, and `./gradlew check` passes.
+
+## Part 7: Proof
 
 Goal: the milestone is proven at every size and on the phone.
 
@@ -138,4 +161,4 @@ Completes: AC-19, AC-24, AC-25, AC-29
 
 Hidden by: nothing to hide.
 
-Done when: all Maestro flows pass on the vivo, `./gradlew check` passes, and the test report has a result for all 31 criteria.
+Done when: all Maestro flows pass on the vivo, `./gradlew check` passes, and the test report has a result for all 34 criteria.

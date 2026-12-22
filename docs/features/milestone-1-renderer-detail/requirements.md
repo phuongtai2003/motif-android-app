@@ -10,6 +10,8 @@ It builds the shared tokens with their prompt wording, three handwritten templat
 
 The brief's gate: sliders update the design and prompt with no AI involved, and background blur works on the phone.
 
+Added by the developer on 23 December 2026: the app's own text is drawn in Google Sans Flex. This is not in the brief.
+
 ## Flow
 
 Main path:
@@ -85,6 +87,12 @@ Whole milestone
 - **AC-24** Given the project, then `./gradlew check` passes, including the new Konsist rules for `:core:render`.
 - **AC-25** Given the phone, then a Maestro flow opens a design, moves a slider and sees the prompt text change, and the existing smoke flow still passes.
 
+App font
+
+- **AC-32** Given any app screen (Feed, Detail, Model benchmark), then its text is drawn in Google Sans Flex in the regular, medium, semi-bold and bold weights, from a font file inside the app. The app still asks for no `INTERNET` permission and uses no Google Play services.
+- **AC-33** Given a design drawn by a template, then it takes no text style from the app theme: the same recipe gives the same picture inside and outside `MotifTheme`.
+- **AC-34** Given the repository, then the font's license (SIL Open Font License 1.1) is stored beside the font file, and `docs/project-overview.md` names the font, its version, its source and its checksum.
+
 ## Constraints
 
 - No AI call, no network, no new permission.
@@ -115,6 +123,8 @@ Checked on 22 December 2026. "Release page" is developer.android.com/jetpack/and
 | Maestro | Installed on 23 December 2026: version 2.14.0 from mobile.dev's Homebrew tap, after the developer agreed to trust that one formula. Homebrew's plain `maestro` cask is a different product. Whether the vivo lets Maestro install its helper apps over USB without a prompt is checked in the first run | OK |
 | Moving a slider from Maestro | Maestro can swipe between two points and match text by regex. A Compose slider reacts to a swipe | OK, not run yet |
 | Emulator | An AVD `Pixel_10_Pro_XL` exists, as a second device for Maestro | OK |
+| App font: the file and its license | Read on 23 December 2026 in `github.com/google/fonts`, folder `ofl/googlesansflex`: one variable file, `GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf`, 3,910,784 bytes, version 5.000. Its `OFL.txt` is the SIL Open Font License 1.1 with no Reserved Font Name. Condition 2 asks that the copyright notice and the license travel with every copy. Its `TRADEMARKS.md` limits the use of the names "Google" and "Google Sans", not the use of the font inside an app. Its metadata lists the subsets Latin, Latin Extended and Vietnamese, and the axes weight 1 to 1000, width, slant, optical size and roundness. The Google Fonts FAQ page did not load, so its entry on Google Sans was not read | OK |
+| App font: a variable font from `res/font` | Android reads variable fonts since API 26 and the project's minSdk is 31. This is from memory of the Android docs and was not read again. Whether Robolectric applies the weight axis in screenshot tests is not known | Not checked. The first step of the plan proves both with a test |
 | Existing code and data | No stored data yet. `DetailNavKey` doesn't change, so no ABI dump changes. The benchmark screen keeps working | OK |
 
 ## Tech choices
@@ -131,6 +141,9 @@ Checked on 22 December 2026. "Release page" is developer.android.com/jetpack/and
 | Source of a template's manifest | A: a constant in code next to the JSON file. B: the JSON file only | B | One source. The benchmark asks the repository for `music_card_03`, and a test pins the file to the values Milestone 0 measured |
 | Color names in the prompt | A: nearest entry of a fixed color list. B: a hue name with a tone word, picked from hue, saturation and lightness | B | Every color gets a sensible name, such as "soft violet" or "deep teal", from one small table |
 | Screenshot widths | Roborazzi with Robolectric device qualifiers | The same | Already set up in Feed's screenshot test |
+| App font family | A: Google Sans Flex, one file of 3.9 MB with every weight. B: Google Sans, two files of 5 MB each, upright and italic | A | One file, and it is the family current Android uses. **New asset, needs the developer's approval** |
+| How the font reaches the app | A: a file in `res/font`. B: downloadable fonts through Google Play services | A | The app has no `INTERNET` permission and must work offline |
+| Where the font is used | A: the app's own text only. B: also for the `sans` option inside designs | A, confirmed by the developer | A design's prompt says "a clean sans-serif font", and the Compose export of Milestone 7 writes `FontFamily.SansSerif`. A bundled font in designs would have to travel with every export |
 | End-to-end flow | Maestro | Maestro | Named in the brief. Installed from mobile.dev's Homebrew tap before testing |
 
 ## Out of scope
@@ -144,6 +157,7 @@ Checked on 22 December 2026. "Release page" is developer.android.com/jetpack/and
 - Editing slot text in Detail. F3 names sliders and color pickers only.
 - Slot text inside the compiled prompt. The brief's example prompt has none.
 - Pasting 10 prompts into another AI tool. That is the developer's manual check after this milestone.
+- Google Sans as a font inside designs, Google Sans Code for numbers or the prompt, and a licenses screen in the app.
 
 ## Assumptions
 
@@ -164,7 +178,7 @@ None.
 
 ## Decisions
 
-Decisions 1 to 4 were made by the developer on 22 December 2026, and 5 to 7 on 23 December 2026.
+Decisions 1 to 4 were made by the developer on 22 December 2026, and 5 to 8 on 23 December 2026.
 
 1. **Maestro install:** Claude installs Maestro from mobile.dev's Homebrew tap (`brew tap mobile-dev-inc/tap`, then `brew install mobile-dev-inc/tap/maestro`) before testing.
 2. **Blur:** Haze 2.3.0 from the start. `Modifier.backdropBlur` and Compose UI 1.14 alpha are not used. This overrules the brief's "check the alpha first" (section 1 "Still open" and section 8), which must be updated.
@@ -173,3 +187,4 @@ Decisions 1 to 4 were made by the developer on 22 December 2026, and 5 to 7 on 2
 5. **Recheck and build:** the developer asked to recheck the plan, improve it and build. The recheck added AC-26 to AC-31, changed AC-9 and AC-23, and reordered the parts: the prompt compiler is its own part, and the scaled stage arrives together with the first panel. The parts are built back to back, with one Maestro test at the end.
 6. **Expand:** Detail gets an Expand button that hides the panels (AC-28). It is not in the brief, and the developer agreed to add it.
 7. **Git:** one branch per part, stacked, each pushed with a pull request against the previous part, as in Milestone 0. No Claude attribution in commits or pull requests.
+8. **App font:** the developer asked for a plan to add Google Sans fonts to the project. It is part 6 (`plan-part-6.md`, AC-32 and AC-34). The developer approved that plan as written: Google Sans Flex, for the app's own text only, as one file of 3.9 MB inside the app. The recheck that followed found that a template's text takes its line height from the app theme today, which AC-33 now forbids. AC-33 is fixed in part 4, whatever is decided about the font.
