@@ -429,6 +429,10 @@ Templates may use a subset of these but must not invent new names.
 
 In a phrase, `{value}` is the token's own value with its unit, `{name}` is the name of the color, for example "soft violet", and `{otherToken}`, such as `{pressDuration}`, is the value of another shared token with its unit. That is how the smooth and linear phrases carry the duration and the springy phrase leaves it out.
 
+A color gets its name from its hue, saturation and lightness, by the small tables in `ColorNames.kt` (`:domain:design`): a tone word and a hue name, such as "soft violet" or "deep green". Colors with little saturation, or almost black or white, get a neutral name such as "charcoal" or "off-white". Light warm colors are "cream" and dark warm colors are "brown".
+
+When the text before a phrase ends in "a" and the phrase starts with a vowel, the compiler writes "an": "on an off-white (#F4F4F4) background".
+
 The ranges are also in code (`sharedTokens` in `:domain:design`), which stays the rule for the validator. A test keeps the two equal.
 
 ### 6.3 Token values in Compose

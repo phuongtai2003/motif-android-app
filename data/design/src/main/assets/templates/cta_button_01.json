@@ -21,7 +21,7 @@
     "pressEase": "smooth",
     "pressDuration": 180
   },
-  "prompt": "Design a pair of call-to-action buttons, stacked and centered on a {bg} background. The main button is filled with {primary} and has a small {accent} dot before its label. The second button is {surface}, {surfaceAlpha}, with a {text} label. Both buttons have {radius}, {borderWidth}, {space} and {font}. Pressing a button plays {pressEase}. Borders use the text color.",
+  "prompt": "Design a pair of call-to-action buttons, stacked and centered on a {bg} background. The main button is filled with {primary} and has a small {accent} dot before its label. The second button is {surface}, {surfaceAlpha}, with its label in the text color, {text}. Both buttons have {radius}, {borderWidth}, {space} and {font}. Give each button {pressEase}.",
   "responsivePrompt": "Keep the buttons at most 320px wide and centered on larger screens.",
   "vaguePrompt": "Design a nice call-to-action button."
 }

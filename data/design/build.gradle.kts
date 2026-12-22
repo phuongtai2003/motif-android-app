@@ -17,4 +17,5 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     inputs.dir("src/main/assets").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("../../docs/sample-prompts.md").withPathSensitivity(PathSensitivity.RELATIVE)
 }

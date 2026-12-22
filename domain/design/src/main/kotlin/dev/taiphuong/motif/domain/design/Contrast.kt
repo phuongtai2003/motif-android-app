@@ -21,7 +21,7 @@ fun blendColors(top: String, bottom: String, topAlpha: Double): String {
 fun readableTextColor(background: String): String =
     if (contrastRatio(NEAR_BLACK, background) >= contrastRatio(NEAR_WHITE, background)) NEAR_BLACK else NEAR_WHITE
 
-private fun channels(hex: String): List<Int> {
+internal fun channels(hex: String): List<Int> {
     require(isHexColor(hex)) { "A color is #RRGGBB, not \"$hex\"." }
     return listOf(1, 3, 5).map { hex.substring(it, it + 2).toInt(16) }
 }
