@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -26,21 +27,24 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
 import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.domain.design.PromptSegment
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenSpec
@@ -48,6 +52,7 @@ import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
@@ -61,8 +66,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
 class DetailScreenTest {
     @get:Rule
@@ -230,25 +237,74 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `a tap on a phrase asks to toggle its token`() {
+    fun `a touch on a phrase selects it, a second touch does not, and another phrase takes over`() {
+        showWithViewModel()
+
+        touchPrompt("very rounded corners (32px)")
+        assertEquals(listOf("very rounded corners (32px)"), selectedPhrases())
+
+        touchPrompt("very rounded corners (32px)")
+        assertEquals(emptyList(), selectedPhrases())
+
+        touchPrompt("very rounded corners (32px)")
+        touchPrompt("a strong background blur (24px)")
+        assertEquals(listOf("a strong background blur (24px)"), selectedPhrases())
+    }
+
+    @Test
+    fun `a touch at the first and at the last character of a phrase asks for its token`() {
         show(musicCard())
+        val start = promptLayout().layoutInput.text.indexOf("very rounded corners (32px)")
 
-        composeRule.onNode(promptText).performFirstLinkClick { (it.item as LinkAnnotation.Clickable).tag == "radius" }
+        touchPrompt(start) { centerLeft + Offset(1f, 0f) }
+        touchPrompt(start + "very rounded corners (32px)".lastIndex) { centerRight - Offset(1f, 0f) }
 
-        assertEquals(listOf<DetailAction>(TogglePhrase("radius")), actions)
+        assertEquals(listOf<DetailAction>(TogglePhrase("radius"), TogglePhrase("radius")), actions)
+    }
+
+    @Test
+    fun `a touch on the prompt beside the phrases does nothing`() {
+        show(musicCard())
+        val layout = promptLayout()
+        val endOfLastLine = layout.getBoundingBox(layout.layoutInput.text.lastIndex)
+
+        touchPrompt("Design a music player card")
+        composeRule.onNode(promptText).performTouchInput { click(endOfLastLine.centerRight + Offset(20f, 0f)) }
+
+        assertEquals(emptyList(), actions)
+    }
+
+    @Test
+    fun `a swipe that starts on a phrase scrolls the panels and selects nothing`() {
+        show(musicCard())
+        val top = bounds(promptHeading).top
+        val phrase = promptLayout().run { getBoundingBox(layoutInput.text.indexOf("very rounded")).center }
+
+        composeRule.onNode(promptText).performTouchInput { swipe(phrase, phrase - Offset(0f, 200f)) }
+
+        assertTrue(bounds(promptHeading).top < top)
+        assertEquals(emptyList(), actions)
+    }
+
+    @Test
+    fun `the prompt has one accessibility action for each phrase, and running one asks for its token`() {
+        show(musicCard())
+        val phrases = state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
+
+        val phraseActions = composeRule.onNode(promptText).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(phrases.map { it.text }, phraseActions.map { it.label })
+
+        composeRule.runOnUiThread { phraseActions.forEach { assertTrue(it.action()) } }
+        assertEquals<List<DetailAction>>(phrases.map { TogglePhrase(it.token) }, actions)
     }
 
     @Test
     fun `every phrase of the highlighted token has a background and no other phrase has one`() {
         show(musicCard().copy(highlightedToken = "primary"))
 
-        val text = composeRule.onNode(promptText).fetchSemanticsNode().config[SemanticsProperties.Text].single()
-        val highlighted = text.getLinkAnnotations(0, text.length)
-            .map { it.item as LinkAnnotation.Clickable }
-            .filter { it.styles?.style?.background != Color.Unspecified }
-            .map { it.tag }
-
-        assertEquals(listOf("primary", "primary"), highlighted)
+        val phrases = state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
+        assertEquals(phrases.filter { it.token == "primary" }.map { it.text }, selectedPhrases())
+        assertEquals(2, selectedPhrases().size)
     }
 
     @Test
@@ -268,7 +324,7 @@ class DetailScreenTest {
     @Test
     fun `a tap anywhere on the screen sizes row flips it`() {
         show(musicCard())
-        composeRule.onNode(includeScreenSizes).assertIsOn().performTouchInput { click(centerLeft) }
+        composeRule.onNode(includeScreenSizes).performScrollTo().assertIsOn().performTouchInput { click(centerLeft) }
 
         state = musicCard(includeScreenSizes = false)
         composeRule.onNode(includeScreenSizes).assertIsOff().performTouchInput { click(centerRight - Offset(1f, 0f)) }
@@ -483,6 +539,36 @@ class DetailScreenTest {
     private fun showRecipe(template: String, slots: Map<String, String>) {
         val recipe = Recipe(template, title = "Quiet Orchard", slots = slots, tokens = emptyMap(), tags = emptyList())
         show(DetailUiState(design = Design(DesignId(1), recipe), recipe = recipe, isLoading = false))
+    }
+
+    private fun promptLayout(): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNode(promptText).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        return layouts.single()
+    }
+
+    private fun touchPrompt(text: String) =
+        touchPrompt(promptLayout().layoutInput.text.indexOf(text)) { center }
+
+    private fun touchPrompt(index: Int, position: Rect.() -> Offset) {
+        val character = promptLayout().getBoundingBox(index)
+        composeRule.onNode(promptText).performTouchInput { click(character.position()) }
+    }
+
+    private fun selectedPhrases(): List<String> {
+        val text = composeRule.onNode(promptText).fetchSemanticsNode().config[SemanticsProperties.Text].single()
+        return text.spanStyles
+            .filter { it.item.background != Color.Unspecified }
+            .map { text.substring(it.start, it.end) }
+    }
+
+    private fun showWithViewModel() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
+        composeRule.setContent {
+            val viewModelState by viewModel.state.collectAsState()
+            MotifTheme { DetailScreen(state = viewModelState, onAction = viewModel::onAction, onBack = {}) }
+        }
     }
 
     private fun show(shown: DetailUiState) {
