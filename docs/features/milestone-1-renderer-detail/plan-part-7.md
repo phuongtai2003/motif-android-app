@@ -1,8 +1,6 @@
 # Milestone 1, part 7: proof plan
 
-Status: Draft. Written while part 5 was being built. The names marked "after part 5" are checked against the built code before this part starts.
-
-Not reviewed by the developer. It is built under the instruction of 23 December 2026, "recheck the plan, update if necessary and build with opus 5.6". It adds tests, one Maestro flow, one script and docs. It changes no feature code and adds no library.
+Status: Ready to build. Not reviewed by the developer. It is built under the instruction of 23 December 2026, "recheck the plan, update if necessary and build with opus 5.6". It adds tests, one Maestro flow, one script and docs. It changes no feature code and adds no library.
 
 ## Approach
 
@@ -119,6 +117,9 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 - **What they show.** "Tidal Glass" at the Phone size, panels closed as Detail opens. The states of one panel (an open color editor, a selected phrase, Expand) already have their own baselines from parts 4 and 5.
 - **Font scale** is set with `RuntimeEnvironment.setFontScale(2f)` before `setContent`, as `TemplateScreenshotTest` does.
 - **Reading an image.** Clipped means: a control or a label is cut by the screen edge or by another element, a label breaks inside a word, or the design is not whole inside the stage. Text that leaves a scrolling panel at the bottom is not clipped.
+- **How a slider is found.** Part 5 gives each slider the accessibility text "<label>, <value>", for example "Corner radius, 32 dp", and hides the label row above it from accessibility. The flows select it with the pattern `Corner radius, .*`, and the script looks for a node whose description starts with the label and ", ".
+- **Scrolling to it.** The stage does not scroll, so a swipe from the middle of the screen does nothing in the stacked layout. The flows and the script swipe inside the lower third of the screen, where the panels are.
+- **Where the drag runs.** The script drags between 15% and 85% of the slider's width. A touch within about 30 dp of the left screen edge is Android's back gesture (a known gap of part 5), and a slider at its lowest value has its thumb close to that edge.
 - **The slider flow** asserts the phrase before the drag ("very rounded corners (32px)"), drags, and then asserts that this phrase is gone and that another corner phrase is there. It does not pin the new number, because a swipe does not end on an exact value.
 - **No cleared state.** No flow uses `clearState`, because that deletes the model file on the phone. `launchApp` stops the app first, and edits are not saved in this milestone, so every run starts from the sample values.
 - **The script measures the debug build.** That is the slow one, so a pass counts. A fail is first measured again on a build that is not debuggable, before it counts as a fail (see Risks).
@@ -177,7 +178,8 @@ Nothing new. The script and the flows only read from the phone and send touches.
 |---|---|
 | The vivo is not connected or stays locked | Everything runs on the emulator, and the criteria that name the phone (AC-20, AC-25, AC-29) are INCONCLUSIVE in the report until it is |
 | Maestro's helper does not install on the vivo (finding D-3 of part 1) | The same steps through `adb`, with screenshots. The script never needs Maestro |
-| A swipe from the slider's label does not move the thumb | The flow selects the slider itself, by the label part 5 gives it (after part 5) |
+| Maestro does not see a slider that is scrolled out of view, or sees it when it is not on screen | The builder tries the flow on the emulator and picks the form that works: a `repeat` with `while: notVisible` around a swipe in the lower third, or a fixed number of swipes |
+| The drag starts in Android's back gesture zone and leaves Detail | The script stays between 15% and 85% of the slider. The flow swipes from the slider's middle |
 | A phrase is off screen after the drag, so the flow can't see it | The flow scrolls back to the prompt before it asserts |
 | `input swipe` on a slider is taken as a scroll of the panels | The script starts the swipe on the thumb's row and moves only sideways. If Compose still scrolls, it presses for a moment first with a two-step swipe |
 | The debug build misses 90% | Measure a build that is not debuggable before calling it a fail, and report both numbers. That build needs a signing choice, so it is asked first |
