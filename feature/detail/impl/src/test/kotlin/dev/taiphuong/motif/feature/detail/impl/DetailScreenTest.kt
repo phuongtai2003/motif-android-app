@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
@@ -27,8 +28,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performFirstLinkClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.musicCard03
@@ -36,11 +42,16 @@ import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.TokenSpec
+import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -264,6 +275,180 @@ class DetailScreenTest {
 
         assertEquals(listOf<DetailAction>(SetIncludeScreenSizes(false), SetIncludeScreenSizes(true)), actions)
     }
+
+    @Test
+    fun `every token of the template has one labeled control and no other token has one`() {
+        val colors = listOf("Background", "Surface", "Primary", "Accent", "Text")
+        val shape = listOf("Surface opacity, 14%", "Corner radius, 32 dp", "Blur, 24 dp", "Spacing, 20 dp")
+        val border = "Border width, 2 dp"
+        val templates = mapOf(
+            musicCard03 to shape,
+            musicCard03.copy(id = "sampler_01", tokens = musicCard03.tokens + borderWidth) to shape + border,
+            musicCard03.copy(id = "cta_button_01", tokens = musicCard03.tokens - "blur" + borderWidth, prompt = "") to
+                shape - "Blur, 24 dp" + border,
+        )
+        show(musicCard())
+
+        templates.forEach { (manifest, sliders) ->
+            state = musicCard().withManifest(manifest)
+
+            colors.forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed().assertHasClickAction() }
+            assertEquals(sliders, sliderDescriptions())
+            composeRule.onNodeWithText("Font").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Press").performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `every slider has the range of its token`() {
+        val tokens = musicCard03.tokens + borderWidth + ("pressEase" to TokenValue.Option("smooth"))
+        val manifest = musicCard03.copy(tokens = tokens)
+        show(musicCard().withManifest(manifest))
+
+        val ranges = composeRule.onAllNodes(slider).fetchSemanticsNodes().map {
+            it.config[SemanticsProperties.ProgressBarRangeInfo].range
+        }
+
+        val numbers = tokenLabels.keys.map { sharedTokens.getValue(it) }.filterIsInstance<TokenSpec.Number>()
+        assertEquals(numbers.map { it.min.toFloat()..it.max.toFloat() }, ranges)
+        assertEquals("Press duration, 220 ms", sliderDescriptions().last())
+    }
+
+    @Test
+    fun `a drag sends each new whole number once while the finger is still down`() {
+        show(musicCard())
+
+        composeRule.onNode(slider("Corner radius")).performScrollTo().performTouchInput {
+            down(center)
+            repeat(40) { moveBy(Offset(-3f, 0f)) }
+        }
+
+        val sent = actions.map { (it as SetToken).value as TokenValue.Number }.map { it.value }
+        assertTrue(sent.size > 3)
+        assertTrue(actions.all { (it as SetToken).name == "radius" })
+        assertEquals(sent.distinct(), sent)
+        composeRule.onNode(slider("Corner radius")).performTouchInput { up() }
+        assertEquals(sent.size, actions.size)
+    }
+
+    @Test
+    fun `steps smaller than a whole number add up, so a screen reader can move the border width`() {
+        val manifest = musicCard03.copy(tokens = musicCard03.tokens + borderWidth)
+        show(musicCard().withManifest(manifest))
+
+        repeat(3) {
+            composeRule.onNode(slider("Border width")).performSemanticsAction(SemanticsActions.SetProgress) { action ->
+                val current = composeRule.onNode(slider("Border width")).fetchSemanticsNode()
+                    .config[SemanticsProperties.ProgressBarRangeInfo].current
+                action(current + 0.2f)
+            }
+        }
+
+        assertEquals(listOf<DetailAction>(SetToken("borderWidth", TokenValue.Number(3))), actions)
+    }
+
+    @Test
+    fun `the press duration is shown unless the press is a spring`() {
+        show(musicCard())
+        composeRule.onNode(slider("Press duration")).assertDoesNotExist()
+
+        composeRule.onNodeWithText("Linear").performScrollTo().performClick()
+        assertEquals(listOf<DetailAction>(SetToken("pressEase", TokenValue.Option("linear"))), actions)
+
+        state = musicCard().withToken("pressEase", TokenValue.Option("linear"))
+        composeRule.onNode(slider("Press duration")).assertExists()
+
+        state = musicCard()
+        composeRule.onNode(slider("Press duration")).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a tap on a font asks for it, and the font of the recipe is the selected one`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Sans").performScrollTo().assertIsSelected()
+
+        composeRule.onNodeWithText("Serif").performClick()
+        assertEquals(listOf<DetailAction>(SetToken("font", TokenValue.Option("serif"))), actions)
+
+        state = musicCard().withToken("font", TokenValue.Option("serif"))
+        composeRule.onNodeWithText("Serif").assertIsSelected()
+        composeRule.onNodeWithText("Sans").assertIsNotSelected()
+    }
+
+    @Test
+    fun `the open color editor is still open after Expand and Collapse`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+
+        state = state.copy(isExpanded = true)
+        composeRule.onNodeWithText("Hex").assertDoesNotExist()
+        state = state.copy(isExpanded = false)
+
+        composeRule.onNodeWithText("Hex").assertExists()
+    }
+
+    @Test
+    fun `the open color editor is still open after the activity is created again`() {
+        state = musicCard()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+        }
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("Hex").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `the whole hex field is in view while the keyboard is open`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+
+        openKeyboard(height = 600)
+
+        composeRule.waitForIdle()
+        val field = composeRule.onNodeWithText("Hex").fetchSemanticsNode()
+        assertEquals(field.size.height.toFloat(), field.boundsInRoot.height)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `the error of a wrong hex value is in view while the keyboard is open`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        openKeyboard(height = 600)
+
+        composeRule.onNodeWithText("Hex").performTextReplacement("#12")
+
+        composeRule.onNodeWithText("Use #RRGGBB", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    private fun openKeyboard(height: Int) = composeRule.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
+            .setVisible(WindowInsetsCompat.Type.ime(), true)
+            .build()
+        ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+    }
+
+    private val borderWidth = "borderWidth" to TokenValue.Number(2)
+    private val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
+
+    private fun slider(label: String) = slider and hasContentDescription("$label, ", substring = true)
+
+    private fun sliderDescriptions(): List<String> = composeRule.onAllNodes(slider).fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.ContentDescription].single() }
+
+    private fun DetailUiState.withToken(name: String, value: TokenValue): DetailUiState =
+        copy(recipe = recipe?.copy(tokens = recipe.tokens + (name to value)))
+
+    private fun DetailUiState.withManifest(manifest: TemplateManifest): DetailUiState =
+        copy(manifest = manifest, recipe = design?.recipe?.copy(template = manifest.id)?.resolved(manifest))
 
     private val play = hasContentDescription("Play")
     private val promptHeading = hasText("Prompt")

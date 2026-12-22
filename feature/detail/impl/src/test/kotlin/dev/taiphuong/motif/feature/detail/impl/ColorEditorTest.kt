@@ -1,0 +1,166 @@
+package dev.taiphuong.motif.feature.detail.impl
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w412dp-h915dp-xxhdpi")
+class ColorEditorTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private var recipe by mutableStateOf(sampleDesign(1, "Tidal Glass").recipe.resolved(musicCard03))
+    private var openColor by mutableStateOf<String?>(null)
+    private val sentColors = mutableListOf<Pair<String, String>>()
+
+    @Before
+    fun showPanels() {
+        composeRule.setContent {
+            MotifTheme {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    ControlPanels(
+                        recipe = recipe,
+                        manifest = musicCard03,
+                        openColor = openColor,
+                        onOpenColorChange = { openColor = it },
+                        onAction = ::apply,
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a tap on a color row opens its editor and closes the one that was open`() {
+        composeRule.onNode(hexField).assertDoesNotExist()
+
+        composeRule.onNodeWithText("Primary").performClick()
+        composeRule.onNode(hexField).assertTextContains("#2FA8A0")
+
+        composeRule.onNodeWithText("Accent").performScrollTo().performClick()
+        composeRule.onNode(hexField).assertTextContains("#F2C38B")
+
+        composeRule.onNodeWithText("Accent").performScrollTo().performClick()
+        composeRule.onNode(hexField).assertDoesNotExist()
+        assertEquals(emptyList(), sentColors)
+    }
+
+    @Test
+    fun `moving Hue sends the new color and the hex field shows it`() {
+        open("Primary")
+
+        moveSlider("Hue", 300f)
+
+        val (name, hex) = sentColors.single()
+        assertEquals("primary", name)
+        assertEquals(300f, hexToHsv(hex).hue, absoluteTolerance = 1f)
+        composeRule.onNode(hexField).assertTextContains(hex)
+    }
+
+    @Test
+    fun `the other sliders stay when the color turns gray or black`() {
+        open("Primary")
+        val hue = position("Hue")
+        val saturation = position("Saturation")
+        assertNotEquals(0f, hue)
+
+        moveSlider("Brightness", 0f)
+        assertEquals("#000000", sentColors.last().second)
+        assertEquals(hue, position("Hue"))
+        assertEquals(saturation, position("Saturation"))
+
+        moveSlider("Brightness", 60f)
+        moveSlider("Saturation", 0f)
+        assertEquals("#999999", sentColors.last().second)
+        assertEquals(hue, position("Hue"))
+        assertEquals(60f, position("Brightness"))
+
+        moveSlider("Saturation", 50f)
+        assertEquals(hue, hexToHsv(sentColors.last().second).hue, absoluteTolerance = 1f)
+    }
+
+    @Test
+    fun `a valid hex value is sent in capitals and moves the sliders, and the typed text stays`() {
+        open("Primary")
+
+        composeRule.onNode(hexField).performTextReplacement("#00ff00")
+
+        assertEquals(listOf("primary" to "#00FF00"), sentColors)
+        assertEquals(120f, position("Hue"))
+        assertEquals(100f, position("Saturation"))
+        assertEquals(100f, position("Brightness"))
+        composeRule.onNode(hexField).assertTextContains("#00ff00")
+    }
+
+    @Test
+    fun `a text that is not a hex color sends nothing and is marked as wrong until it is right`() {
+        open("Primary")
+        val hue = position("Hue")
+
+        composeRule.onNode(hexField).performTextReplacement("#12")
+
+        composeRule.onNodeWithText("Use #RRGGBB", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        assertEquals(emptyList(), sentColors)
+        assertEquals(hue, position("Hue"))
+
+        composeRule.onNode(hexField).performTextReplacement("#123456")
+
+        composeRule.onNodeWithText("Use #RRGGBB", useUnmergedTree = true).assertDoesNotExist()
+        assertEquals(listOf("primary" to "#123456"), sentColors)
+    }
+
+    private val hexField = hasSetTextAction() and hasText("Hex")
+
+    private fun apply(action: DetailAction) {
+        val (name, value) = action as SetToken
+        sentColors += name to (value as TokenValue.Color).hex
+        recipe = recipe.copy(tokens = recipe.tokens + (name to value))
+    }
+
+    private fun open(label: String) {
+        composeRule.onNodeWithText(label).performClick()
+        composeRule.waitForIdle()
+    }
+
+    private fun slider(label: String) = composeRule.onNode(hasContentDescription("$label, ", substring = true))
+
+    private fun moveSlider(label: String, position: Float) {
+        slider(label).performSemanticsAction(SemanticsActions.SetProgress) { it(position) }
+        composeRule.waitForIdle()
+    }
+
+    private fun position(label: String): Float =
+        slider(label).fetchSemanticsNode().config[SemanticsProperties.ProgressBarRangeInfo].current
+}

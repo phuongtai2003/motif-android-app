@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import dev.taiphuong.motif.domain.design.TokenValue
+
 internal sealed interface DetailAction {
     data class SelectSize(val size: DesignSize) : DetailAction
 
@@ -8,4 +10,6 @@ internal sealed interface DetailAction {
     data class TogglePhrase(val token: String) : DetailAction
 
     data class SetIncludeScreenSizes(val include: Boolean) : DetailAction
+
+    data class SetToken(val name: String, val value: TokenValue) : DetailAction
 }

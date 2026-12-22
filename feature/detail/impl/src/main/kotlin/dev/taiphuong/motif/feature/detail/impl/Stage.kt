@@ -5,15 +5,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.domain.design.Recipe
 
@@ -59,30 +53,12 @@ internal fun SizeRow(
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        SingleChoiceSegmentedButtonRow {
-            DesignSize.entries.forEachIndexed { index, size ->
-                SegmentedButton(
-                    selected = size == selectedSize,
-                    onClick = { onSizeSelect(size) },
-                    shape = SegmentedButtonDefaults.itemShape(index, DesignSize.entries.size),
-                    colors = SegmentedButtonDefaults.colors(
-                        activeContainerColor = MaterialTheme.colorScheme.primary,
-                        activeContentColor = MaterialTheme.colorScheme.onPrimary,
-                    ),
-                    contentPadding = PaddingValues(0.dp),
-                    icon = {},
-                ) {
-                    Text(
-                        text = stringResource(size.label),
-                        autoSize = TextAutoSize.StepBased(
-                            minFontSize = 10.sp,
-                            maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
-                        ),
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
+        OptionButtons(
+            options = DesignSize.entries,
+            selected = selectedSize,
+            label = { it.label },
+            onSelect = onSizeSelect,
+        )
         TextButton(onClick = { onExpandedChange(!isExpanded) }) {
             Text(text = stringResource(if (isExpanded) R.string.detail_collapse else R.string.detail_expand))
         }

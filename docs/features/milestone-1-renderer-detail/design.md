@@ -206,3 +206,5 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 1. **Prompt above the controls.** The brief can also be read as "prompt at the very bottom". Above keeps it in view while editing. Say so if you want it last.
 2. **Small design on a phone.** Settled on 23 December 2026: the stage gets an Expand button (AC-28).
 3. **Border color.** No shared token names a border color. Both new templates draw the border in the `text` color.
+4. **Stage height while the keyboard is open.** Built in part 5 and not yet confirmed by the developer: with the keyboard open, the stage and the panels share the height equally, so the stage can be lower than 240 dp. With the fixed 45% the panels kept a strip of about 25 dp and the hex field could not be seen.
+5. **Back gesture beside a slider.** With a slider at its lowest value, a touch within about 30 dp of the left screen edge is taken as Android's back gesture, which leaves Detail and drops the edits. Seen on the emulator with gesture navigation. Not solved in Milestone 1.

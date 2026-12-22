@@ -9,13 +9,16 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.TemplateRepository
+import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.TokenWording
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,6 +59,7 @@ internal class DetailViewModel @AssistedInject constructor(
             is SetIncludeScreenSizes -> _state.update {
                 it.copy(includeScreenSizes = action.include).withCompiledPrompt()
             }
+            is SetToken -> _state.update { it.withToken(action.name, action.value) }
         }
     }
 
@@ -73,6 +77,12 @@ internal class DetailViewModel @AssistedInject constructor(
                 ).withCompiledPrompt()
             }
         }
+    }
+
+    private fun DetailUiState.withToken(name: String, value: TokenValue): DetailUiState {
+        if (recipe == null || manifest == null) return this
+        if (name !in manifest.tokens || !sharedTokens.getValue(name).accepts(value)) return this
+        return copy(recipe = recipe.copy(tokens = recipe.tokens + (name to value))).withCompiledPrompt()
     }
 
     private fun DetailUiState.withCompiledPrompt(): DetailUiState {
