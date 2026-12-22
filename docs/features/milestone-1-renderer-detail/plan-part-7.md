@@ -1,6 +1,6 @@
 # Milestone 1, part 7: drag speed, keyboard stage and proof plan
 
-Status: Built, steps 1 to 6. Step 7 runs on the emulator only, by the developer's word of 23 December 2026.
+Status: Built. Step 7 ran on the emulator only on 23 December 2026. Verdict of `test-report.md`: not ready, because 33 criteria PASS, AC-25 is FAIL (no Maestro flow has passed on the vivo, all three pass on the emulator) and AC-29 is INCONCLUSIVE (the phone frame times are from before the stage change, and one of 14 drags reached 74%).
 
 ## Approach
 
@@ -208,7 +208,7 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 - [x] 6. Docs (AC-24)
       Files: `docs/project-overview.md` (module table, tests, known gaps: the line "The project is not a git repository yet." is wrong, and the release build does not start), `docs/motif.md` (what Milestone 1 changed and is not written there yet; the progress line gets its facts but stays unticked until the test report is in), `.claude/rules/conventions.md` (two rows in the command table: the slider flow and the script), `parts.md`
       Check: `./gradlew check`
-- [ ] 7. Test the milestone (all 35 criteria)
+- [x] 7. Test the milestone (all 35 criteria). Ran on the emulator only, see `test-report.md`
       Files: `docs/features/milestone-1-renderer-detail/test-report.md` (new), evidence in `evidence/final/`
       Check: the `testing` phase, by a tester that did not build it. On the vivo: the smoke, blur and slider flows with Maestro when its helper installs, else the same steps through `adb`; the script for both sliders on the non-debuggable build; rotation and 200% font
 
@@ -270,6 +270,7 @@ The script and the flows only read from the phone and send touches. Maestro on t
 ## Changes to the plan
 
 - **Step 7 runs on the emulator only.** The developer on 23 December 2026 first stopped the tests on the phone ("You dont need to retest on real device, stop that"), and later said that the final test of this milestone may run on the emulator only. So nothing is installed or run on the vivo for step 7. A criterion that names the phone is judged from the phone evidence that already exists, with the commit it was taken on: `evidence/phone-part-5/` (commit `602d410` and a build of part 6) and `evidence/phone-part-7/` (frame times on `602d410` and `d5695dd`, before the stage change). One Maestro call on the vivo with the final code had already run: all three flows failed with `DeviceServerDiedException`, because Maestro's helper on the phone stopped answering, as in part 1. Its output is in `evidence/final/maestro-vivo/`.
+- **What step 7 found.** 33 criteria PASS, AC-25 is FAIL (no Maestro flow has passed on the vivo, all three pass on the emulator) and AC-29 is INCONCLUSIVE (the phone frame times are from before the stage change, and one of 14 drags reached 74%). It also found a problem that no criterion covers: with gesture navigation, a drag that starts on the thumb of a slider at its lowest or highest value is taken as Android's back gesture, so Feed opens and the edits are lost (P-1 in `test-report.md`, 3 of 3 tries on the emulator). The pull requests of the milestone were merged before this test ran.
 - **Step 2 ended after its two changes.** The builder stopped on a message it took for the developer's. In the main session the developer then decided to keep the speed work in this milestone, and after the phone numbers ("After step 2") to stop there. The last resort, the prompt one frame after the recipe, was measured on the emulator and is not in the code.
 - The last resort (the prompt one frame after the recipe) was tried, measured and taken out again.
 - `DetailScreenTest` runs with native graphics, because Robolectric's default text layout puts every character at the same place, so a touch can't find a phrase.
