@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
+import dev.taiphuong.motif.domain.design.musicCard03
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.BenchmarkReport
@@ -13,7 +14,6 @@ import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.benchmarkCases
-import dev.taiphuong.motif.domain.generation.musicCard03
 import dev.taiphuong.motif.domain.generation.summarize
 import javax.inject.Inject
 import kotlin.time.TimeSource

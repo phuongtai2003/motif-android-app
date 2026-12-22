@@ -1,10 +1,9 @@
 package dev.taiphuong.motif.feature.feed.impl
 
 import app.cash.turbine.test
-import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
-import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.core.testing.sampleDesign
 import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,8 +14,8 @@ class FeedViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val tidalGlass = Design(DesignId(1), "Tidal Glass")
-    private val slowHarbor = Design(DesignId(2), "Slow Harbor")
+    private val tidalGlass = sampleDesign(1, "Tidal Glass")
+    private val slowHarbor = sampleDesign(2, "Slow Harbor")
 
     @Test
     fun `the state shows the designs from the repository`() = runTest {

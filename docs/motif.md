@@ -51,7 +51,7 @@ Tick a line when its milestone has been checked (section 11).
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. Check the release size in Milestone 4, where R8 rules for the library are also needed.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
-- Background blur uses a Compose UI alpha release (section 8). `Modifier.backdropBlur` is in the 1.14.0-alpha03 release notes (checked 21 December 2026). The project starts on stable Compose (BOM 2026.12.00, UI 1.13.1). Milestone 1 checks the alpha on the real device and chooses between it and Haze.
+- Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - The color theme lists in F15 are a starting point.
 - Maestro is not installed on the development machine, so the end-to-end flows have not been run.
@@ -348,7 +348,7 @@ data/settings           DataStore code behind domain/settings
 
 core/model              Kernel model: small types that several domains share, such as DesignId
 core/designsystem       App theme (glass, light and dark, color themes), shared app components,
-                        glassBlur
+                        GlassBackdrop, glassSource, glassBlur
 core/navigation         Navigator
 core/render             DesignTokens, templates, TemplateRegistry, DesignView, DesignPreview,
                         part(), Compose exporter, thumbnail capture
@@ -453,7 +453,7 @@ data class DesignTokens(
 
 @Immutable
 class Slots(private val values: Map<String, String>) {
-    operator fun get(name: String): String = values.getValue(name)
+    operator fun get(name: String): String = values[name].orEmpty()
 }
 ```
 
@@ -515,18 +515,24 @@ fun MusicCard03(t: DesignTokens, s: Slots) {
     val cardShape = RoundedCornerShape(t.radius)
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .part("bg")
-            .background(t.bg),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier
-                .offset(x = 90.dp, y = (-120).dp)
-                .size(260.dp)
-                .background(t.accent.copy(alpha = 0.55f), CircleShape)
-        )
+            modifier = Modifier
+                .fillMaxSize()
+                .part("bg")
+                .glassSource()
+                .background(t.bg),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                Modifier
+                    .offset(x = 90.dp, y = (-120).dp)
+                    .size(260.dp)
+                    .background(t.accent.copy(alpha = 0.55f), CircleShape)
+            )
+        }
         Column(
             Modifier
                 .padding(horizontal = 32.dp)
@@ -598,7 +604,8 @@ fun MusicCard03(t: DesignTokens, s: Slots) {
 **Rules for every template**, which the Compose export depends on:
 - Read tokens only as `t.name`, and text only as `s["name"]`. Don't copy `t` or `s` into other variables.
 - Put each `.part(...)` on its own line. It names the tokens that affect that element.
-- Use only Compose Foundation, Animation and Material 3, plus the project's `glassBlur`.
+- Use only Compose Foundation, Animation and Material 3, plus the project's `glassBlur` and `glassSource`.
+- If the template uses `glassBlur`, draw the background in its own child marked `.glassSource()`, and put the glass panel beside it, not inside it.
 - Hold interaction state with `remember` inside the template.
 - Follow the size rules in 4.3.
 - Add a `@Preview` in a separate file, using the manifest's defaults.
@@ -611,7 +618,7 @@ The template file is also the export source, so the two can't drift apart. A Gra
 2. Replaces each `s["name"]` with a quoted string, escaping `\`, `"` and `$`.
 3. Removes every line that starts with `.part(`.
 4. Changes the parameter list `(t: DesignTokens, s: Slots)` to `()`, and drops the package line.
-5. If the template uses `glassBlur`, adds that helper with a comment naming the Compose UI version it needs.
+5. If the template uses `glassBlur`, adds the helpers `GlassBackdrop`, `glassSource` and `glassBlur` with a comment naming the Haze version they need, and wraps the template's content in `GlassBackdrop`.
 
 ### 6.7 Recipe returned by Gemma
 
@@ -833,17 +840,15 @@ fun Modifier.part(vararg tokens: String): Modifier {
 }
 ```
 
-**Background blur.** `Modifier.blur` blurs an element's own content, not what is behind it. Compose UI 1.14.0-alpha03 (16 December 2026) added `Modifier.backdropBlur`, which works on Android 12 (API 31) and up. Keep it behind one helper, so it can be replaced in one place:
+**Background blur.** `Modifier.blur` blurs an element's own content, not what is behind it. The app uses the Haze library (`dev.chrisbanes.haze:haze` and `haze-blur`) behind three names in `:core:designsystem`, so it can be replaced in one file, `GlassBlur.kt`:
 
-```kotlin
-fun Modifier.glassBlur(radius: Dp, shape: Shape): Modifier =
-    if (radius <= 0.dp) this
-    else backdropBlur(radius, BlurredEdgeTreatment(shape))
-```
+| Name | What it does |
+|---|---|
+| `GlassBackdrop { }` | Opens one blur scope. `MotifBackground` opens the app's, and `DesignView` opens one for each design |
+| `Modifier.glassSource()` | Marks what gets blurred |
+| `Modifier.glassBlur(radius, shape)` | Blurs what is behind the element, clipped to the shape. Does nothing at 0 dp or outside a `GlassBackdrop` |
 
-`glassBlur` lives in `:core:designsystem`. The app's own glass surfaces (F15) and the templates both use it.
-
-It is an alpha API, so pin the version and check the signature. If it's unstable on the phone, use the Haze library (`dev.chrisbanes.haze`) inside the helper instead. Haze also needs the background marked as its source, so `DesignView` and the glass templates would need small changes.
+An element can't blur a source it sits inside. The source and the glass panel must be siblings, as in 6.5. The app's own glass surfaces (F15) and the templates both use these functions.
 
 **Thumbnails.** After a design is first drawn in a grid, record it with `rememberGraphicsLayer()`, call `toImageBitmap()` and save it as a file. Save it again when its tokens change. Check that the background blur appears in the saved image.
 

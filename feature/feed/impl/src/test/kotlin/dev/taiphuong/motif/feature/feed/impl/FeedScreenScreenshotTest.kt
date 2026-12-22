@@ -5,8 +5,7 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.core.testing.sampleDesign
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,7 +22,7 @@ class FeedScreenScreenshotTest {
 
     private val state = FeedUiState(
         designs = listOf("Tidal Glass", "Slow Harbor", "Paper Lantern", "Quiet Orchard")
-            .mapIndexed { index, title -> Design(DesignId(index + 1L), title) },
+            .mapIndexed { index, title -> sampleDesign(index + 1L, title) },
         isLoading = false,
     )
 

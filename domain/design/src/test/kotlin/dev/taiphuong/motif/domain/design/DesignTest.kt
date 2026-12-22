@@ -6,13 +6,21 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class DesignTest {
+    private fun recipe(title: String) = Recipe(
+        template = "music_card_03",
+        title = title,
+        slots = emptyMap(),
+        tokens = emptyMap(),
+        tags = emptyList(),
+    )
+
     @Test
     fun `a blank title is rejected`() {
-        assertFailsWith<IllegalArgumentException> { Design(DesignId(1), title = "  ") }
+        assertFailsWith<IllegalArgumentException> { Design(DesignId(1), recipe(title = "  ")) }
     }
 
     @Test
-    fun `a design with a title is created`() {
-        assertEquals("Tidal Glass", Design(DesignId(1), title = "Tidal Glass").title)
+    fun `a design has the title of its recipe`() {
+        assertEquals("Tidal Glass", Design(DesignId(1), recipe(title = "Tidal Glass")).title)
     }
 }

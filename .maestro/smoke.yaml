@@ -1,14 +1,16 @@
 # Feed opens Detail, and Back returns to Feed.
 # Run with: maestro test .maestro/smoke.yaml (needs a phone or an emulator)
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
-- launchApp:
-    clearState: true
+- launchApp
 - assertVisible: "Feed"
 - tapOn: "Tidal Glass"
 - assertVisible: "Back"
 - assertVisible: "Tidal Glass"
-- assertNotVisible: "Slow Harbor"
+- assertNotVisible: "Paper Lantern"
+- tapOn: "Play"
+- assertVisible: "Pause"
 - tapOn: "Back"
 - assertVisible: "Feed"
 - assertVisible: "Slow Harbor"

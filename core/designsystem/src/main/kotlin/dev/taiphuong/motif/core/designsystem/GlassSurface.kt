@@ -14,7 +14,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** A translucent panel with a hairline border. Background blur comes in Milestone 1. */
+private val PanelBlur = 20.dp
+
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
@@ -26,6 +27,7 @@ fun GlassSurface(
     Box(
         modifier = modifier
             .clip(shape)
+            .glassBlur(PanelBlur, shape)
             .background(colors.surface.copy(alpha = 0.6f))
             .border(BorderStroke(Dp.Hairline, colors.outline.copy(alpha = 0.8f)), shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
