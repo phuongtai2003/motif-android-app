@@ -1,6 +1,7 @@
 plugins {
     id("motif.android.library")
     id("motif.android.compose")
+    id("motif.android.screenshot")
 }
 
 dependencies {

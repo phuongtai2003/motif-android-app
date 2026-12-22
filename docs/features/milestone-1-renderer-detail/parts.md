@@ -15,7 +15,7 @@ Also on 23 December 2026 the developer asked for a plan to add Google Sans fonts
 | 3. Prompt compiler | A recipe compiles to its prompt in domain code, and a file holds the prompts of all sample designs | 2 | M | Done |
 | 4. Detail layout and prompt panel | The design is scaled into a stage with the size switch and Expand, and Detail shows the prompt with phrase outline and copy | 3 | L | Done, checked on the emulator. The phone check is part of the final test |
 | 5. Controls | Sliders, color editors and options change the design and the prompt live | 4 | L | Done, checked on the emulator. The phone check is still open: the phone refused the install |
-| 6. App font | The app's own text is drawn in Google Sans Flex | 5 | S | To do |
+| 6. App font | The app's own text is drawn in Google Sans Flex | 5 | S | Done, checked on the emulator. The phone check is part of the final test |
 | 7. Proof | Size screenshots, the Maestro flows, the frame-time number and the docs | 6 | S | To do |
 
 Branches: `milestone-1/1-renderer-blur`, `milestone-1/2-template-files`, `milestone-1/3-prompt-compiler`, `milestone-1/4-layout-prompt`, `milestone-1/5-controls`, `milestone-1/6-app-font`, `milestone-1/7-proof`.
