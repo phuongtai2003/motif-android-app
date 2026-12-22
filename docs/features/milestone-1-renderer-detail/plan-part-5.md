@@ -210,3 +210,4 @@ Nothing.
 | A test can't drag a Material slider reliably | Use the slider's semantics action to set a value for T-9 and T-14, and raw touch input only for T-10 |
 | The keyboard covers the hex field on a small phone | The panels scroll, and Detail uses the window insets it already has. T-20 looks at it on the vivo |
 | Part 4's built code differs from the names in this plan | The builder reads it first and follows it |
+| Moving Blur to 0 leaves a design with a glass source and nothing that reads it. In part 2's screenshot tests that drew a blank first frame | T-20 drags Blur to 0 and back on the phone and looks at both screenshots: the background and the circle must still be drawn. If they are not, the fix belongs in `glassSource()` in `:core:designsystem`, not in a template |

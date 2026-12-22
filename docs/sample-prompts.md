@@ -1,0 +1,45 @@
+# Sample prompts
+
+The prompt that Motif writes for each sample design, with the screen sizes sentence. Paste one into an AI tool and compare the result with the design in the app.
+
+A test in `:data:design` keeps this file equal to what the app makes. Don't edit it by hand: change the wording in `data/design/src/main/assets/` and copy the new file that the test writes.
+
+## Tidal Glass (`music_card_03`)
+
+Design a music player card. Put it on a dark blue (#0E2A33) background with a large soft orange (#F2C38B) circle behind the card. The card surface is white (#FFFFFF), mostly see-through (14% opacity), with a strong background blur (24px), very rounded corners (32px) and comfortable padding (20px). Use a gradient from teal (#2FA8A0) to soft orange (#F2C38B) for the square album art. Set the title and subtitle in white (#FFFFFF) with a clean sans-serif font. Add a round teal (#2FA8A0) play button with a springy press animation. Keep the card at most 320px wide and centered on larger screens.
+
+## Slow Harbor (`music_card_03`)
+
+Design a music player card. Put it on a dark blue (#16213A) background with a large pale teal (#C0E0DE) circle behind the card. The card surface is white (#FFFFFF), mostly see-through (14% opacity), with a medium background blur (16px), very rounded corners (20px) and comfortable padding (20px). Use a gradient from soft blue (#7FA8D9) to pale teal (#C0E0DE) for the square album art. Set the title and subtitle in white (#FFFFFF) with a clean sans-serif font. Add a round soft blue (#7FA8D9) play button with a smooth press animation (260ms). Keep the card at most 320px wide and centered on larger screens.
+
+## Paper Lantern (`music_card_03`)
+
+Design a music player card. Put it on a dark brown (#3A1F1A) background with a large soft amber (#FFC857) circle behind the card. The card surface is white (#FFFFFF), mostly see-through (14% opacity), with no background blur, slightly rounded corners (12px) and comfortable padding (20px). Use a gradient from orange (#E0703C) to soft amber (#FFC857) for the square album art. Set the title and subtitle in white (#FFFFFF) with an elegant serif font. Add a round orange (#E0703C) play button with a springy press animation. Keep the card at most 320px wide and centered on larger screens.
+
+## Velvet Signal (`music_card_03`)
+
+Design a music player card. Put it on a dark purple (#2A0F2E) background with a large soft violet (#7A5CFF) circle behind the card. The card surface is pale purple (#F7D6FF), mostly see-through (18% opacity), with a strong background blur (32px), very rounded corners (40px) and generous padding (24px). Use a gradient from magenta (#C2409A) to soft violet (#7A5CFF) for the square album art. Set the title and subtitle in white (#FFF5FF) with a clean sans-serif font. Add a round magenta (#C2409A) play button with a springy press animation. Keep the card at most 320px wide and centered on larger screens.
+
+## Quiet Orchard (`sampler_01`)
+
+Design a sample card that shows a whole visual style. Put it on a pale green (#E9F0E1) background with a large soft orange (#E8A87C) circle behind the card. The card surface is white (#FFFDF7), semi-transparent (60% opacity), with a medium background blur (12px), very rounded corners (24px) and comfortable padding (20px). Give the card a hairline border (1px) in the text color. At the top, add a short bar that fades from deep green (#4C7A4F) to soft orange (#E8A87C). Set a bold title and two lines of body text in dark green (#1F2B1F) with an elegant serif font. Add three small soft orange (#E8A87C) dots and a full-width deep green (#4C7A4F) button with a springy press animation. Keep the card at most 320px wide and centered on larger screens.
+
+## Amber Static (`sampler_01`)
+
+Design a sample card that shows a whole visual style. Put it on a dark brown (#1A1410) background with a large bright orange (#FF5E3A) circle behind the card. The card surface is dark brown (#2A211A), semi-transparent (70% opacity), with a light background blur (8px), sharp corners and comfortable padding (16px). Give the card a thin border (2px) in the text color. At the top, add a short bar that fades from bright amber (#FFB000) to bright orange (#FF5E3A). Set a bold title and two lines of body text in cream (#FFE9C7) with a monospace font. Add three small bright orange (#FF5E3A) dots and a full-width bright amber (#FFB000) button with a plain, linear press animation (120ms). Keep the card at most 320px wide and centered on larger screens.
+
+## Concrete Hour (`sampler_01`)
+
+Design a sample card that shows a whole visual style. Put it on a light gray (#D9D4CC) background with a large bright red (#E63B2E) circle behind the card. The card surface is cream (#F2EFE9), fully solid, with no background blur, sharp corners and generous padding (24px). Give the card a thick border (4px) in the text color. At the top, add a short bar that fades from charcoal (#1A1A1A) to bright red (#E63B2E). Set a bold title and two lines of body text in black (#111111) with a monospace font. Add three small bright red (#E63B2E) dots and a full-width charcoal (#1A1A1A) button with a plain, linear press animation (100ms). Keep the card at most 320px wide and centered on larger screens.
+
+## Sunday Market (`cta_button_01`)
+
+Design a pair of call-to-action buttons, stacked and centered on a cream (#FFF1DC) background. The main button is filled with deep green (#2F6B4F) and has a small soft amber (#FFC857) dot before its label. The second button is white (#FFFFFF), fully solid, with its label in the text color, dark green (#22301F). Both buttons have very rounded corners (18px), a thin border (2px) in the text color, comfortable padding (18px) and an elegant serif font. Give each button a smooth press animation (180ms). Keep the buttons at most 320px wide and centered on larger screens.
+
+## Night Shift (`cta_button_01`)
+
+Design a pair of call-to-action buttons, stacked and centered on a dark blue (#10131C) background. The main button is filled with soft blue (#5B7CFA) and has a small soft teal (#7CF5D3) dot before its label. The second button is soft blue (#8FA3FF), mostly see-through (12% opacity), with its label in the text color, pale blue (#E6EAFF). Both buttons have slightly rounded corners (10px), a hairline border (1px) in the text color, comfortable padding (14px) and a monospace font. Give each button a plain, linear press animation (90ms). Keep the buttons at most 320px wide and centered on larger screens.
+
+## Lemon Press (`cta_button_01`)
+
+Design a pair of call-to-action buttons, stacked and centered on a cream (#FFFBE0) background. The main button is filled with bright yellow (#FFD60A) and has a small bright orange (#FF6B35) dot before its label. The second button is pale yellow (#FFF3A3), fully solid, with its label in the text color, dark brown (#2A2500). Both buttons have very rounded corners (40px), a thick border (3px) in the text color, comfortable padding (20px) and a clean sans-serif font. Give each button a springy press animation. Keep the buttons at most 320px wide and centered on larger screens.

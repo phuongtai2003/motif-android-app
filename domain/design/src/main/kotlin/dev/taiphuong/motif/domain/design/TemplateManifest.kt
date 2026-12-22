@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.design
 
-private val placeholder = Regex("""\{([^}]*)\}""")
+internal val placeholder = Regex("""\{([^}]*)\}""")
 
 data class TemplateManifest(
     val id: String,

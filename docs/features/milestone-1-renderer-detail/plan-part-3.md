@@ -157,16 +157,16 @@ Names the tests pin: #6C5CE7 "soft violet" (the brief's own example), #FF8FB1 "s
 
 ## Steps
 
-- [ ] 1. Color names (AC-12)
+- [x] 1. Color names (AC-12)
       Files: `domain/design/K/domain/design/ColorNames.kt` (new), `domain/design/T/domain/design/ColorNamesTest.kt` (new)
       Check: `./gradlew :domain:design:test`
-- [ ] 2. The compiler (AC-12)
+- [x] 2. The compiler (AC-12)
       Files: `domain/design/K/domain/design/CompiledPrompt.kt` (new), `PromptCompiler.kt` (new), `domain/design/T/domain/design/PromptCompilerTest.kt` (new)
       Check: `./gradlew :domain:design:test`
-- [ ] 3. The real files through the compiler (AC-27, AC-31)
+- [x] 3. The real files through the compiler (AC-27, AC-31)
       Files: `data/design/T/data/design/SamplePromptsTest.kt` (new), `PromptCoverageTest.kt` (new), `docs/sample-prompts.md` (new), `data/design/src/main/assets/tokens.json` and `templates/*.json` (change: wording only, if needed)
       Check: `./gradlew :data:design:test`, then read `docs/sample-prompts.md`
-- [ ] 4. Docs
+- [x] 4. Docs
       Files: `docs/motif.md` (change: 6.2, how a color gets its name and the a/an rule), `docs/project-overview.md` (change: `:domain:design` row, where the prompts file is), `.claude/rules/conventions.md` (change: how to update `docs/sample-prompts.md`)
       Check: `./gradlew check`
 
@@ -210,3 +210,23 @@ Nothing.
 | A color name sounds wrong for a sample color, for example a dark teal called "dark cyan" | The builder reads all 10 prompts and may move a table border, keeping the pinned names. The developer's manual check is the real judge, and `tokens.json` is the place to tune |
 | HSL treats very light and very dark colors as strongly saturated | The neutral rule also catches lightness under 0.05 and over 0.985, and "cream" catches the light warm backgrounds |
 | The prompts file goes stale | The test fails on any difference and names the copy command |
+
+## Changes to the plan
+
+- **Borders of the color names.** The tables under "Behavior" are the first version. The code and `ColorNamesTest` have the final one. All pinned names hold. Moved, because a sample color read wrong:
+
+| Border | From | To | Sample color | Name before | Name now |
+|---|---|---|---|---|---|
+| Neutral below this saturation | 0.12 | 0.15 | #D9D4CC | soft orange | light gray |
+| Neutral above this lightness | 0.985 | 0.97 | #FFF5FF | pale magenta | white |
+| Orange from hue | 15 | 10 | #FF5E3A | bright red | bright orange |
+| Yellow from hue | 50 | 48 | #FFD60A | bright amber | bright yellow |
+| Green from hue | 90 | 85 | #E9F0E1 | pale lime | pale green |
+| Teal from hue | 150 | 160 | #2F6B4F | deep teal | deep green |
+| Blue from hue | 195 | 190 | #0E2A33 | dark cyan | dark blue |
+| Brown up to hue | 50 | 55 | #2A2500 | dark yellow | dark brown |
+| Pale from lightness | 0.85 | 0.80 | #C0E0DE | soft teal | pale teal |
+
+- **Border wording.** The sentence "Borders use the text color." is gone from two manifests. The `borderWidth` phrases say "in the text color" themselves, so a design with no border no longer talks about its color.
+- **`data/design/build.gradle.kts`** has the prompts file as a test input. Without it, Gradle would skip the test after an edit to that file.
+- **`Contrast.kt` and `TemplateManifest.kt`:** `channels` and `placeholder` are `internal` instead of `private`, so the new code reuses them.
