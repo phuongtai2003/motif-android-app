@@ -1,6 +1,6 @@
 # Milestone 2: the app's look in Material 3 Expressive
 
-Status: Draft
+Status: Clarified
 
 ## Summary
 
@@ -14,7 +14,7 @@ The designs that the app shows keep their own look. Glassmorphism stays one of t
 
 Main path:
 
-1. The user opens the app. Feed shows in the new look: opaque tonal surfaces, large round shapes, bold titles, in the theme of the current mode.
+1. The user opens the app. Feed shows in the new look: opaque tonal surfaces, large round shapes, bold titles, in the theme of the current mode. Each card shows its design.
 2. The user opens a design. Detail shows the stage, the size switch, the prompt and the controls as Material components. The design in the stage looks exactly as before.
 3. From Feed the user opens Appearance.
 4. The user picks the mode: System, Light or Dark. The app changes at once.
@@ -45,6 +45,9 @@ Look:
 - **AC-29** Given Detail on a phone in landscape (915 x 412 dp) with the keyboard open for the hex field, then the hex field is whole and visible above the keyboard, and the design is visible in the stage. This closes the known gap of Milestone 1, decision 11.
 - **AC-30** Given Appearance, then a preview area shows a sticker, a chip, a button and a slider in the picked theme of each list. When a pick changes, the preview's colors move to the new theme with the theme's motion, or at once when "Remove animations" is on.
 - **AC-31** Given the code, then `ExperimentalMaterial3ExpressiveApi` is opted into in one file of `:core:designsystem` and nowhere else. An architecture test checks it.
+- **AC-32** Given Feed, then each card draws its design above the design's title, with the design's own background reaching every edge of the preview.
+- **AC-34** Given Detail, then Copy is a split button whose menu holds "Include screen sizes" with its check mark, and Expand is an icon toggle button in the top bar. Both do what the switch row and the text button did in Milestone 1.
+- **AC-35** Given Feed, then the grid has 2 columns below 600 dp wide, 3 from 600 dp and 4 from 840 dp.
 - **AC-28** Given the direction "Sticker pop", then Feed and Detail carry the shape stickers that `design.md` names, drawn from the Material shape library and not from image files, and the three accent roles (primary, secondary and tertiary) all appear on each of the two screens.
 
 Themes:
@@ -75,6 +78,7 @@ Motion, access and sizes:
 Kept from Milestone 1:
 
 - **AC-24** Given a slider in Detail dragged for 2 seconds on the vivo V2352A, on a build that is not debuggable, then at least 90% of the frames are drawn within 32 ms, for "Blur" and for "Corner radius".
+- **AC-33** Given Feed with its sample designs on the vivo V2352A, on a build that is not debuggable, when the grid is scrolled for 2 seconds, then at least 90% of the frames are drawn within 32 ms.
 - **AC-25** Given the smoke, slider and blur flows, then they pass on the emulator, and every unit and architecture test passes.
 - **AC-26** Given the app, then it asks for no new permission and makes no network call.
 
@@ -109,6 +113,7 @@ Verdict: **feasible**.
 | Storing the choices | There is no `:domain:settings`, no `:data:settings` and no settings feature yet, and no DataStore in `gradle/libs.versions.toml`. `docs/motif.md` section 5 names all three modules | OK, but they must be created here, earlier than the brief planned |
 | A way into Appearance | There is no navigation bar before Milestone 3. Feed's top row already holds one action, for the test screen | OK: one more action in Feed |
 | The stored theme at the first frame | DataStore is read after the app starts, so the first frame can come before the choice is known. `MainActivity` has no splash screen handling | Risk: AC-15 needs the start to wait for the choice |
+| Design previews in Feed | `Design` already holds its `Recipe`, and `DesignFrame(recipe, width, height, highlightedToken)` of `:core:render` draws one at any size. `:feature:feed:impl` does not depend on `:core:render` yet. 4 of the 10 sample designs use the blur template `music_card_03`. How fast the grid scrolls with live previews was not measured | Risk: AC-33 measures it |
 | Frame times | Milestone 1 reached 98% to 100% on the vivo with glass panels. In its profile the blur of the app's panels took 6.5% to 11% of the main thread, which goes away. Spring motion adds work. Not measured | OK, to be measured |
 | Screenshot tests of "Dynamic" | Whether Robolectric gives wallpaper colors was not checked | Risk, small: "Dynamic" can be checked on the emulator |
 | Edge to edge | `MainActivity` already calls `enableEdgeToEdge()` | OK |
@@ -148,7 +153,7 @@ Verdict: **feasible**.
 
 ## Open questions
 
-1. **Design previews in Feed:** today a Feed card shows only the design's title. The drawings showed a preview in each card, which the brief plans with `DesignGrid` in Milestone 3. Should this milestone already draw the design inside each Feed card?
+None that would change what is built.
 
 ## Decisions
 
@@ -164,3 +169,5 @@ Made by the developer on 23 December 2026, before this file:
 8. **Experimental parts:** `LoadingIndicator` and the shape helpers may be used, wrapped in one file of `:core:designsystem`.
 9. **Detail on a phone in landscape with the keyboard open** is fixed in this milestone (AC-29).
 10. **Hero moment:** the theme picker with a live preview (AC-30). The move of a Feed card into Detail waits for the navigation of Milestone 3.
+11. **Design previews in Feed:** each Feed card draws its design in this milestone (AC-32). The scroll speed with live previews is a criterion of its own (AC-33), added by the planner because 4 of the 10 sample designs blur.
+12. **From the design:** "Include screen sizes" moves into the menu of the Copy split button, Expand becomes an icon toggle button in Detail's top bar (AC-34), Feed gets 2, 3 or 4 columns by width (AC-35), and Appearance shows two preview tiles, one for each list (AC-30). Proposed in `design.md` and open to the developer's review.
