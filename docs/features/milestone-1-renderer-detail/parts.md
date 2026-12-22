@@ -146,9 +146,11 @@ Done when: Feed and Detail on the vivo show the new font in light and dark mode,
 
 ## Part 7: Proof
 
-Goal: the milestone is proven at every size and on the phone.
+Goal: the milestone is proven at every size and on the phone, with the two fixes the first phone run asked for.
 
 Build:
+- Drag speed: the prompt's phrases without link annotations, so a slider drag reaches the frame times of AC-29.
+- The stage while the keyboard is open (AC-35): the design's background fills the stage and only the component shrinks.
 - Detail screenshots in light and dark at the widths of AC-19.
 - The Maestro flow for "open a design and move a slider", and a script that records the frame times of a slider drag.
 - `docs/motif.md`: the progress line and anything still out of date. `docs/project-overview.md`: module table, known gaps.
@@ -157,8 +159,8 @@ Leave out: two panes, navigation rail and the table-top layout (Milestone 2).
 
 Touches: `:feature:detail:impl` (tests), `.maestro/`, `docs/`.
 
-Completes: AC-19, AC-24, AC-25, AC-29
+Completes: AC-19, AC-24, AC-25, AC-29, AC-35
 
 Hidden by: nothing to hide.
 
-Done when: all Maestro flows pass on the vivo, `./gradlew check` passes, and the test report has a result for all 34 criteria.
+Done when: all Maestro flows pass on the vivo, `./gradlew check` passes, and the test report has a result for all 35 criteria.

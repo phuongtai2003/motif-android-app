@@ -197,7 +197,7 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 - Every control is at least 48 dp high: color rows, segmented buttons, the switch row, Copy. A phrase is a link inside a paragraph, so it is as high as its text line (24 sp).
 - A selected phrase has a filled background behind it, and a selected option has a filled button, so neither depends on telling two colors apart.
 - A color row shows the hex value as text beside the swatch.
-- At 200% font size Expand wraps to a second line and the size labels shrink to stay on one line. Option rows may wrap to two lines. Nothing is cut. The stage keeps its 240 dp minimum.
+- At 200% font size Expand wraps to a second line and the size labels shrink to stay on one line. Option rows may wrap to two lines. Nothing is cut. The stage keeps its 240 dp minimum, except while the keyboard is open (AC-35).
 - App text on glass panels keeps the theme's contrast, because panels use `onSurface` on `surface`.
 - Inside a design, contrast is the recipe's business. Detail does not correct the user's own color edits.
 
@@ -206,5 +206,5 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 1. **Prompt above the controls.** The brief can also be read as "prompt at the very bottom". Above keeps it in view while editing. Say so if you want it last.
 2. **Small design on a phone.** Settled on 23 December 2026: the stage gets an Expand button (AC-28).
 3. **Border color.** No shared token names a border color. Both new templates draw the border in the `text` color.
-4. **Stage height while the keyboard is open.** Built in part 5 and not yet confirmed by the developer: with the keyboard open, the stage and the panels share the height equally, so the stage can be lower than 240 dp. With the fixed 45% the panels kept a strip of about 25 dp and the hex field could not be seen.
+4. **Stage while the keyboard is open.** Settled on 23 December 2026 (AC-35): the stage and the panels share the height above the keyboard, so the stage can be lower than 240 dp. The design's own background then fills the whole stage, edge to edge and cut by the stage's rounded corners, and only the component is drawn smaller. The frame of the chosen size returns when the keyboard closes.
 5. **Back gesture beside a slider.** With a slider at its lowest value, a touch within about 30 dp of the left screen edge is taken as Android's back gesture, which leaves Detail and drops the edits. Seen on the emulator with gesture navigation. Not solved in Milestone 1.
