@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
-import dev.taiphuong.motif.domain.design.musicCard03
+import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.TemplateRepository
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.BenchmarkReport
@@ -23,11 +24,14 @@ import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 
+private const val BENCHMARK_TEMPLATE = "music_card_03"
+
 class RunModelBenchmark(
     private val engine: ModelEngine,
     private val generateRecipe: GenerateRecipe,
     private val generateRecipeBatch: GenerateRecipeBatch,
     private val repository: BenchmarkRepository,
+    private val templateRepository: TemplateRepository,
     private val timeSource: TimeSource,
 ) {
     @Inject
@@ -36,7 +40,8 @@ class RunModelBenchmark(
         generateRecipe: GenerateRecipe,
         generateRecipeBatch: GenerateRecipeBatch,
         repository: BenchmarkRepository,
-    ) : this(engine, generateRecipe, generateRecipeBatch, repository, TimeSource.Monotonic)
+        templateRepository: TemplateRepository,
+    ) : this(engine, generateRecipe, generateRecipeBatch, repository, templateRepository, TimeSource.Monotonic)
 
     operator fun invoke(settings: EngineSettings): Flow<BenchmarkProgress> = flow {
         val modelFile = engine.modelFile()
@@ -45,9 +50,14 @@ class RunModelBenchmark(
             return@flow
         }
         modelFile as ModelFileStatus.Found
+        val template = templateRepository.template(BENCHMARK_TEMPLATE)
+        if (template == null) {
+            emit(BenchmarkProgress.Failed(FailureReason.UNKNOWN, "The template $BENCHMARK_TEMPLATE is missing."))
+            return@flow
+        }
         emit(BenchmarkProgress.LoadingModel)
         try {
-            runLoaded(settings, modelFile)
+            runLoaded(settings, modelFile, template)
         } finally {
             withContext(NonCancellable) { engine.close() }
         }
@@ -56,6 +66,7 @@ class RunModelBenchmark(
     private suspend fun FlowCollector<BenchmarkProgress>.runLoaded(
         settings: EngineSettings,
         modelFile: ModelFileStatus.Found,
+        template: TemplateManifest,
     ) {
         val loadStart = timeSource.markNow()
         val loaded = when (val load = engine.load(settings)) {
@@ -75,9 +86,9 @@ class RunModelBenchmark(
             val requests = cases.map { it.copy(recentTitles = recentTitles.toList()) }
             val start = timeSource.markNow()
             val results = if (settings.replyFormat == ReplyFormat.SHORT_BATCH) {
-                generateRecipeBatch(requests, musicCard03, seed = index + 1)
+                generateRecipeBatch(requests, template, seed = index + 1)
             } else {
-                listOf(generateRecipe(requests.single(), listOf(musicCard03), seed = index + 1, settings.replyFormat))
+                listOf(generateRecipe(requests.single(), listOf(template), seed = index + 1, settings.replyFormat))
             }
             val millisPerRecipe = start.elapsedNow().inWholeMilliseconds / results.size
             results.forEach { result ->

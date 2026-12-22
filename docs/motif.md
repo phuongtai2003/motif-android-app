@@ -420,14 +420,16 @@ Templates may use a subset of these but must not invent new names.
     "type": "option",
     "phrases": [
       { "option": "spring", "text": "a springy press animation" },
-      { "option": "smooth", "text": "a smooth press animation" },
-      { "option": "linear", "text": "a plain, linear press animation" }
+      { "option": "smooth", "text": "a smooth press animation ({pressDuration})" },
+      { "option": "linear", "text": "a plain, linear press animation ({pressDuration})" }
     ]
   }
 }
 ```
 
-`{name}` is the nearest color name from a small table in code, for example "soft violet".
+In a phrase, `{value}` is the token's own value with its unit, `{name}` is the name of the color, for example "soft violet", and `{otherToken}`, such as `{pressDuration}`, is the value of another shared token with its unit. That is how the smooth and linear phrases carry the duration and the springy phrase leaves it out.
+
+The ranges are also in code (`sharedTokens` in `:domain:design`), which stays the rule for the validator. A test keeps the two equal.
 
 ### 6.3 Token values in Compose
 
@@ -491,11 +493,13 @@ class Slots(private val values: Map<String, String>) {
     "pressEase": "spring",
     "pressDuration": 220
   },
-  "prompt": "Design a music player card with a translucent surface, {blur} and {radius}. Put it on a {bg} background. Use a gradient from {primary} to {accent} for the album art, and {primary} for a round play button with {pressEase}.",
+  "prompt": "Design a music player card. Put it on a {bg} background with a large {accent} circle behind the card. The card surface is {surface}, {surfaceAlpha}, with {blur}, {radius} and {space}. Use a gradient from {primary} to {accent} for the square album art. Set the title and subtitle in {text} with {font}. Add a round {primary} play button with {pressEase}.",
   "responsivePrompt": "Keep the card at most 320px wide and centered on larger screens.",
   "vaguePrompt": "Design a nice modern music player card."
 }
 ```
+
+The prompt names every token of the template except `pressDuration`, so each control in Detail changes the prompt. `pressDuration` reaches it through the phrase of `pressEase`.
 
 `type` is one of `card`, `button`, `input`, `toggle`, `navigation`, `list`, `chart`, `loader`, `date_picker` and `empty_state`. The Feed's component type bar uses it (4.2).
 
@@ -712,6 +716,8 @@ sealed interface GenerationResult {
 
 enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, INVALID_OUTPUT, UNKNOWN }
 ```
+
+`RunModelBenchmark` asks `TemplateRepository` for `music_card_03`. A test pins that manifest file to the values Milestone 0 measured, so later runs stay comparable.
 
 `FakeModelEngine` in `:core:testing` returns canned replies for tests and previews. A cloud model could be added later as another `ModelEngine`. `type`, remix and `CANCELLED` (cancellation is coroutine cancellation) come back when a milestone needs them.
 

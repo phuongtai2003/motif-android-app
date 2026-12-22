@@ -1,0 +1,27 @@
+{
+  "id": "cta_button_01",
+  "type": "button",
+  "component": "call-to-action button pair",
+  "styles": ["playful", "minimal"],
+  "slots": {
+    "label": { "maxLength": 20, "default": "Get started" },
+    "secondary": { "maxLength": 20, "default": "Maybe later" }
+  },
+  "tokens": {
+    "bg": "#FFF4EC",
+    "surface": "#FFFFFF",
+    "surfaceAlpha": 100,
+    "primary": "#C8452B",
+    "accent": "#F2A541",
+    "text": "#2B1712",
+    "radius": 28,
+    "space": 16,
+    "borderWidth": 2,
+    "font": "sans",
+    "pressEase": "smooth",
+    "pressDuration": 180
+  },
+  "prompt": "Design a pair of call-to-action buttons, stacked and centered on a {bg} background. The main button is filled with {primary} and has a small {accent} dot before its label. The second button is {surface}, {surfaceAlpha}, with a {text} label. Both buttons have {radius}, {borderWidth}, {space} and {font}. Pressing a button plays {pressEase}. Borders use the text color.",
+  "responsivePrompt": "Keep the buttons at most 320px wide and centered on larger screens.",
+  "vaguePrompt": "Design a nice call-to-action button."
+}

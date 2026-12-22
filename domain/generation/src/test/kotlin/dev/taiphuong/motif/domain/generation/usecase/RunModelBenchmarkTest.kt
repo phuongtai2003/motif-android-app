@@ -2,7 +2,9 @@ package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
+import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
@@ -29,8 +31,14 @@ class RunModelBenchmarkTest {
     private val engine = FakeModelEngine()
     private val repository = FakeBenchmarkRepository()
 
-    private fun TestScope.runBenchmark() =
-        RunModelBenchmark(engine, GenerateRecipe(engine), GenerateRecipeBatch(engine), repository, testScheduler.timeSource)
+    private fun TestScope.runBenchmark(templates: FakeTemplateRepository = FakeTemplateRepository()) = RunModelBenchmark(
+        engine,
+        GenerateRecipe(engine),
+        GenerateRecipeBatch(engine),
+        repository,
+        templates,
+        testScheduler.timeSource,
+    )
 
     private fun List<BenchmarkProgress>.rows(): List<BenchmarkRow> =
         filterIsInstance<BenchmarkProgress.RowFinished>().map { it.row }
@@ -150,6 +158,28 @@ class RunModelBenchmarkTest {
 
         assertEquals(listOf<BenchmarkProgress>(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "/expected/path")), progress)
         assertTrue(engine.loadedSettings.isEmpty())
+    }
+
+    @Test
+    fun `a missing music_card_03 template fails without loading the model`() = runTest {
+        val templates = FakeTemplateRepository(listOf(musicCard03.copy(id = "sampler_01")))
+
+        val progress = runBenchmark(templates)(EngineSettings()).toList()
+
+        val failed = assertIs<BenchmarkProgress.Failed>(progress.single())
+        assertEquals(FailureReason.UNKNOWN, failed.reason)
+        assertTrue("music_card_03" in failed.detail)
+        assertTrue(engine.events.isEmpty())
+    }
+
+    @Test
+    fun `among several templates the benchmark uses music_card_03`() = runTest {
+        val other = musicCard03.copy(id = "sampler_01", component = "sample card")
+
+        runBenchmark(FakeTemplateRepository(listOf(other, musicCard03)))(EngineSettings(replyFormat = ReplyFormat.JSON_SCHEMA))
+            .toList()
+
+        assertTrue(engine.schemas.all { it != null && "music_card_03" in it && "sampler_01" !in it })
     }
 
     @Test

@@ -3,7 +3,7 @@ package dev.taiphuong.motif.domain.generation.usecase
 import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
-import dev.taiphuong.motif.domain.design.musicCard03
+import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.GenerationResult

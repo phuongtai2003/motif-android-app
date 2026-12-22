@@ -5,8 +5,8 @@ import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.domain.design.musicCard03
 import dev.taiphuong.motif.domain.design.resolved
 import org.junit.Rule
 import org.junit.Test

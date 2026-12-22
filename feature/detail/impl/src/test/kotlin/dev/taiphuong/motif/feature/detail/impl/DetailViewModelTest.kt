@@ -4,8 +4,8 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.domain.design.musicCard03
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -16,7 +16,7 @@ class InMemoryDesignRepositoryTest {
 
     @Test
     fun `every sample design is valid with no repairs`() = runTest {
-        val templates = InMemoryTemplateRepository().templates()
+        val templates = readManifests()
 
         repository.observeDesigns().first().forEach { design ->
             val result = assertIs<ValidationResult.Valid>(validateRecipe(design.recipe.toRaw(), templates))
@@ -28,8 +28,15 @@ class InMemoryDesignRepositoryTest {
     fun `sample designs have unique ids`() = runTest {
         val ids = repository.observeDesigns().first().map { it.id }
 
-        assertEquals(6, ids.distinct().size)
+        assertEquals(10, ids.distinct().size)
         assertEquals(ids.distinct(), ids)
+    }
+
+    @Test
+    fun `there are 4 music cards, 3 samplers and 3 buttons`() = runTest {
+        val templates = repository.observeDesigns().first().map { it.recipe.template }
+
+        assertEquals(mapOf("music_card_03" to 4, "sampler_01" to 3, "cta_button_01" to 3), templates.groupingBy { it }.eachCount())
     }
 
     @Test

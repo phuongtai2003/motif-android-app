@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.benchmark.impl
 import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
 import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.EngineLoadResult
@@ -35,7 +36,14 @@ class BenchmarkViewModelTest {
 
     private fun TestScope.viewModel() = BenchmarkViewModel(
         engine,
-        RunModelBenchmark(engine, GenerateRecipe(engine), GenerateRecipeBatch(engine), repository, testScheduler.timeSource),
+        RunModelBenchmark(
+            engine,
+            GenerateRecipe(engine),
+            GenerateRecipeBatch(engine),
+            repository,
+            FakeTemplateRepository(),
+            testScheduler.timeSource,
+        ),
     )
 
     @Test

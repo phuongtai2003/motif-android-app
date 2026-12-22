@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.generation
 
+import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.SlotSpec
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenValue
@@ -19,6 +20,7 @@ import kotlin.test.assertTrue
 class RecipePromptTest {
     private val template = TemplateManifest(
         id = "music_card_03",
+        type = ComponentType.CARD,
         component = "music player card",
         styles = listOf("glassmorphism", "calm"),
         slots = mapOf(
@@ -30,6 +32,9 @@ class RecipePromptTest {
             "surfaceAlpha" to TokenValue.Number(14),
             "font" to TokenValue.Option("sans"),
         ),
+        prompt = "Design a music player card on a {bg} background.",
+        responsivePrompt = "Keep the card at most 320px wide.",
+        vaguePrompt = "Design a music player card.",
     )
 
     private val request = GenerationRequest(

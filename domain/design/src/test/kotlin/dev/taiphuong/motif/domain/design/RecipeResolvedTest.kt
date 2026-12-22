@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.design
 
+import dev.taiphuong.motif.core.testing.musicCard03
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

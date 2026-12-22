@@ -1,7 +1,13 @@
-package dev.taiphuong.motif.domain.design
+package dev.taiphuong.motif.core.testing
+
+import dev.taiphuong.motif.domain.design.ComponentType
+import dev.taiphuong.motif.domain.design.SlotSpec
+import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.TokenValue
 
 val musicCard03 = TemplateManifest(
     id = "music_card_03",
+    type = ComponentType.CARD,
     component = "music player card",
     styles = listOf("glassmorphism", "calm"),
     slots = linkedMapOf(
@@ -22,4 +28,10 @@ val musicCard03 = TemplateManifest(
         "pressEase" to TokenValue.Option("spring"),
         "pressDuration" to TokenValue.Number(220),
     ),
+    prompt = "Design a music player card. Put it on a {bg} background with a large {accent} circle behind the card. " +
+        "The card surface is {surface}, {surfaceAlpha}, with {blur}, {radius} and {space}. " +
+        "Use a gradient from {primary} to {accent} for the square album art. " +
+        "Set the title and subtitle in {text} with {font}. Add a round {primary} play button with {pressEase}.",
+    responsivePrompt = "Keep the card at most 320px wide and centered on larger screens.",
+    vaguePrompt = "Design a nice modern music player card.",
 )
