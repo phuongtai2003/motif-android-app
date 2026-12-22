@@ -12,7 +12,7 @@ Tick a line when its milestone has been checked (section 11).
 
 - [ ] Init: project skeleton (built 21 December 2026. `./gradlew check` passes. Not yet started on a phone)
 - [x] Milestone 0: Gemma speed and memory test (built and measured 22 December 2026 on a vivo V2352A, GPU. Gate passed in 5 of 5 runs: 10 of 10 valid, no retry, slowest recipe 12.9 s. Accepted by the developer on 22 December 2026. Open points are in "Still open" and in `docs/features/milestone-0-gemma-test/test-report.md`)
-- [ ] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The final test of the milestone is still open. Known gaps are in `docs/project-overview.md`)
+- [x] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The developer left the final test of the milestone out and ticked this line on 23 December 2026, so there is no final test report. Known gaps are in `docs/project-overview.md`)
 - [ ] Milestone 2: Room, grid, adaptive navigation, Library, lock and shuffle
 - [ ] Milestone 3: presets, onboarding, combo picker, Feed filled by shuffle
 - [ ] Milestone 4: Gemma generator, model download, Create
