@@ -1,17 +1,72 @@
-# Milestone 1, part 7: proof plan
+# Milestone 1, part 7: drag speed, keyboard stage and proof plan
 
-Status: Ready to build. Not reviewed by the developer. It is built under the instruction of 23 December 2026, "recheck the plan, update if necessary and build with opus 5.6". It adds tests, one Maestro flow, one script and docs. It changes no feature code and adds no library.
+Status: Built, steps 1 to 6. Step 7 was left out by the developer on 23 December 2026.
 
 ## Approach
 
-Parts 1 to 6 built the feature. This part proves it, and it is the last one.
+Parts 1 to 6 built the feature. This part proves it, and it is the last one. The first measurement on the phone already failed AC-29, so the part starts with that fix, and with a change the developer asked for after part 5.
+
+- **Drag speed (AC-29):** on the vivo only 51% to 83% of the frames of a slider drag are drawn within 32 ms. The cause is the prompt text, not the blur ("What the phone showed" below). The phrases stop being link annotations and become plain styled text with one tap handler.
+- **Stage while the keyboard is open (AC-35):** the developer's answer to the question of part 5. It is step 3 and waits for one more answer.
 
 - **Sizes (AC-19):** one screenshot test class draws Detail in light and in dark at every size the criterion names. A person opens each image, because "nothing is clipped" is a judgement.
 - **A slider changes the prompt (AC-25):** one new Maestro flow opens a design, drags "Corner radius" and reads the prompt. The blur flow now takes both pictures of AC-20 from the same design, by dragging "Blur" to 0.
 - **No visible delay (AC-29):** one script drags a slider for 2 seconds through `adb` and reads the frame times that Android recorded. It needs no Maestro, so it also runs on the vivo, where Maestro's helper app has not installed so far.
 - **Docs:** what is out of date after six parts.
 
-The last step is the `testing` phase for the whole milestone, by a fresh tester: a result for each of the 34 criteria.
+The last step is the `testing` phase for the whole milestone, by a fresh tester: a result for each of the 35 criteria.
+
+## What the phone showed
+
+Measured on the vivo V2352A on 23 December 2026 with the code of part 5 (`602d410`), "Tidal Glass", a drag of 2 seconds, read from `dumpsys gfxinfo`.
+
+| Build | Slider | Frames within 32 ms | 90th percentile |
+|---|---|---|---|
+| Debug | Blur | 6%, 27% | 61 to 69 ms |
+| Debug | Corner radius | 5%, 12% | 53 to 57 ms |
+| Not debuggable, no R8 | Blur | 51%, 79%, 83% | 38 to 46 ms |
+| Not debuggable, no R8 | Corner radius | 66%, 69% | 38 to 40 ms |
+
+- The GPU needs 4 to 5 ms a frame in every run. The time goes on the main thread.
+- The frames fall into two groups: 9 to 20 ms when only the thumb moves, and 32 to 48 ms when the value changes.
+- The release build as the project configures it does not start: `IllegalAccessError: Class kotlin.collections.l extended by class zp is inaccessible`. Its R8 setup (`packageScope` on `androidx.**`, `kotlin.**`, `kotlinx.**`) renames Kotlin classes that code outside the scope extends. The numbers above come from a release build with R8 switched off, signed with the debug key. Fixing R8 is not part of this milestone. It goes into the known gaps.
+
+A CPU profile of two "Corner radius" drags (emulator, debug build, 1,687 samples of the main thread):
+
+| Share of the main thread | Where |
+|---|---|
+| 39% | Recomposition |
+| 33% | Draw |
+| 18% | Measure and layout |
+| 20% | The prompt's link annotations (`TextLinkScope`), in all three phases |
+| 18% | The prompt's text layout and the paths cut out of it for the links |
+| 12% | Semantics |
+| 11% | Layer parameters |
+| 8% | The Material slider |
+| 8% | The control panels |
+| 6.5% | Haze |
+| 4% | The ViewModel with the prompt compiler |
+| 3% | The design itself |
+
+The rows overlap. Read together: every whole-number step changes the prompt's text. A `Text` with 15 `LinkAnnotation.Clickable` builds one composable for each link, with its own clip shape (a path from the text layout), touch input and semantics, and builds all 15 again at every step. The design and the blur are cheap.
+
+### After step 2
+
+Measured on the vivo on 23 December 2026 with `scripts/slider_frame_times.py`, "Tidal Glass", builds that are not debuggable and have no R8. The developer decided the same day to keep the speed work in this milestone, apart from the move to a new app look.
+
+| Code | Slider | Frames within 32 ms | 90th percentile |
+|---|---|---|---|
+| Part 5 (`602d410`) | Blur | 52.9%, 51.2%, 56.0% | 46 to 48 ms |
+| Part 5 (`602d410`) | Corner radius | 52.9%, 55.2%, 46.6% | 44 to 46 ms |
+| Step 2 (`d5695dd`) | Blur, first run after the install | 74.0% | 38 ms |
+| Step 2 (`d5695dd`) | Blur, 4 more runs | 100%, 99.2%, 99.2%, 100% | 27 to 28 ms |
+| Step 2 (`d5695dd`) | Blur, first and second drag after a fresh start, twice | 99.2%, 98.3%, 100%, 99.1% | 27 to 29 ms |
+| Step 2 (`d5695dd`) | Corner radius | 98.3%, 99.2%, 98.3% | 27 to 28 ms |
+| Step 2 (`d5695dd`) | Corner radius, first drag after a fresh start | 99.2% | 28 ms |
+
+- The one run below 90% was the first drag after the install. Starting the app fresh did not repeat it. Its cause is not known.
+- A frame in which the value changes still takes 27 to 29 ms, so it is shown one refresh late on the 60 Hz screen. AC-29 allows that.
+- The prompt one frame after the recipe was measured on the emulator only (about 19% less main-thread time for those frames) and is not in the code.
 
 ## Architecture
 
@@ -122,27 +177,40 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 - **Where the drag runs.** The script drags between 15% and 85% of the slider's width. A touch within about 30 dp of the left screen edge is Android's back gesture (a known gap of part 5), and a slider at its lowest value has its thumb close to that edge.
 - **The slider flow** asserts the phrase before the drag ("very rounded corners (32px)"), drags, and then asserts that this phrase is gone and that another corner phrase is there. It does not pin the new number, because a swipe does not end on an exact value.
 - **No cleared state.** No flow uses `clearState`, because that deletes the model file on the phone. `launchApp` stops the app first, and edits are not saved in this milestone, so every run starts from the sample values.
-- **The script measures the debug build.** That is the slow one, so a pass counts. A fail is first measured again on a build that is not debuggable, before it counts as a fail (see Risks).
+- **The script measures a build that is not debuggable.** A debug build runs Compose several times slower, and on the phone it reached 5% to 27%. `requirements.md` already says that the number is taken again on a release build before the criterion fails. The debug numbers go into the report beside it.
+- **The non-debuggable build.** Until the developer decides on a build type for it, it is made by hand: `optimization { enable = false }` for `release` in `app/build.gradle.kts` as a change that is not kept, `./gradlew :app:assembleRelease`, and `apksigner` with the debug keystore on a copy outside the project. `install -r` keeps the app's data, because the signature is the same.
+- **Phrases without link annotations.** The prompt is one `AnnotatedString` with span styles only: link color and underline for a phrase, and the filled background for the selected one, as today. One tap handler on the text asks the text layout for the character under the finger and looks up the phrase whose range holds it. The ranges come from the segments, once for each prompt. A tap between phrases does nothing, and the handler does not take scroll gestures away from the panels.
+- **Screen readers.** The prompt's text node offers one accessibility action for each phrase, labelled with the phrase. With link annotations a screen reader listed the phrases as links. Now it lists them as actions.
+- **What stays as it is.** The design and the prompt change in the same frame as today, unless step 2 has to use its last resort. No debouncing, no throttling, no cached layers, no lazy list and no change to the blur.
 - **Which slider.** AC-29 says "a slider". The script takes the label. The tester runs it for "Corner radius", which is cheap, and for "Blur" on "Tidal Glass", which draws the blur again on every frame. Both numbers go into the report, and the criterion passes only when both do.
 - **The script leaves the phone as it finds it**, except that Motif is open on Detail. It installs nothing, clears nothing and changes no setting.
 
 ## Steps
 
-- [ ] 1. Size screenshots (AC-19)
+- [x] 1. Frame-time script (AC-29)
+      Files: `scripts/slider_frame_times.py` (new)
+      Check: on the emulator it finds the slider, drags it and prints the three numbers, for "Corner radius" and for "Blur". With a wrong label it exits with code 2
+- [x] 2. Drag speed (AC-29, AC-14)
+      Files: `feature/detail/impl/.../PromptPanel.kt` (change: span styles, one tap handler, accessibility actions), `ControlPanels.kt` (change: the labels of each panel are grouped once for a manifest, so rows whose value did not change are skipped), `DetailScreenTest.kt` (change: T-11 to T-13)
+      Order: first the numbers of the unchanged code on the emulator with the non-debuggable build, three runs for each slider. Then the two changes, and the same runs again. Only if the value-change frames are not at least a third faster: show the prompt one frame after the recipe, in `PromptPanel`, and measure a third time
+      Check: `./gradlew test`, `./gradlew verifyRoborazziDebug` (the prompt must look the same, so no baseline changes, or the report says which pixels did), the table of numbers before and after. The phone run is T-6
+- [x] 3. The stage is always filled (AC-35, AC-16)
+      The developer, 23 December 2026: "the background should fill, only the actual element shrink down when keyboard is on", then "When keyboard is closed, make the background full as well".
+      How: `DesignFrame` keeps the scale that fits the chosen size into its bounds, and always lays the design out at `maxWidth / scale` by `maxHeight / scale`, so the design covers the bounds exactly. No new parameter. `Stage` drops its 8 dp padding and its own background, clips the design to its rounded shape and keeps the hairline border. The rule that the stage and the panels share the height while the keyboard is open stays
+      Files: `core/render/.../DesignFrame.kt` (change), `DesignFrameTest.kt` (change), `feature/detail/impl/.../Stage.kt` (change), `DetailScreenScreenshotTest.kt` (change: new images, and every existing Detail image recorded again)
+      Check: `./gradlew test`, `./gradlew recordRoborazziDebug`, open the images, `./gradlew verifyRoborazziDebug` in its own call. No template baseline in `:core:render` changes. On the emulator: "Tidal Glass" with the keyboard open on the hex field and closed
+- [x] 4. Size screenshots (AC-19)
       Files: `feature/detail/impl/src/test/kotlin/dev/taiphuong/motif/feature/detail/impl/DetailSizesScreenshotTest.kt` (new), 16 images in `feature/detail/impl/src/test/screenshots/` (new)
       Check: `./gradlew recordRoborazziDebug`, open all 16 images, then `./gradlew verifyRoborazziDebug` in its own call. A layout that is clipped is fixed in `DetailScreen.kt` or its panels, with the smallest change, and written under "Changes to the plan"
-- [ ] 2. Maestro flows (AC-25, AC-20)
+- [x] 5. Maestro flows (AC-25, AC-20)
       Files: `.maestro/slider.yaml` (new), `.maestro/blur.yaml` (change: wait for the animation to end before each screenshot, and take both pictures from "Tidal Glass" by dragging "Blur" to 0)
       Check: on the emulator, `maestro --device emulator-5554 test .maestro/slider.yaml`, `.maestro/smoke.yaml` and `.maestro/blur.yaml` with `--test-output-dir`: every step `COMPLETED`. Open the two blur screenshots: soft behind the card, then sharp
-- [ ] 3. Frame-time script (AC-29)
-      Files: `scripts/slider_frame_times.py` (new)
-      Check: on the emulator it finds the slider, drags it and prints the three numbers, for "Corner radius" and for "Blur". With a wrong label it exits with code 2. The emulator's numbers are not the proof
-- [ ] 4. Docs (AC-24)
-      Files: `docs/project-overview.md` (module table, tests, known gaps: the line "The project is not a git repository yet." is wrong), `docs/motif.md` (what Milestone 1 changed and is not written there yet; the progress line gets its facts but stays unticked until the test report is in), `.claude/rules/conventions.md` (two rows in the command table: the slider flow and the script), `parts.md`
+- [x] 6. Docs (AC-24)
+      Files: `docs/project-overview.md` (module table, tests, known gaps: the line "The project is not a git repository yet." is wrong, and the release build does not start), `docs/motif.md` (what Milestone 1 changed and is not written there yet; the progress line gets its facts but stays unticked until the test report is in), `.claude/rules/conventions.md` (two rows in the command table: the slider flow and the script), `parts.md`
       Check: `./gradlew check`
-- [ ] 5. Test the milestone (all 34 criteria)
+- [ ] 7. Test the milestone (all 35 criteria)
       Files: `docs/features/milestone-1-renderer-detail/test-report.md` (new), evidence in `evidence/final/`
-      Check: the `testing` phase, by a tester that did not build it. On the vivo: the smoke, blur and slider flows with Maestro when its helper installs, else the same steps through `adb`; the script for both sliders; rotation and 200% font
+      Check: the `testing` phase, by a tester that did not build it. On the vivo: the smoke, blur and slider flows with Maestro when its helper installs, else the same steps through `adb`; the script for both sliders on the non-debuggable build; rotation and 200% font
 
 ## Test cases
 
@@ -157,12 +225,20 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 | T-7 | AC-29 | manual | The script with a slider label that does not exist: exit code 2 and a message that names the label | `scripts/slider_frame_times.py` |
 | T-8 | AC-24 | build | `./gradlew check` passes, with the Konsist rules for `:core:render`, Detail and typography | |
 | T-9 | AC-25, AC-20, AC-18 | manual, phone | On the vivo: T-3, T-4 and T-5, with Maestro or through `adb`. Rotation keeps an edited value, the size and the outlined phrase. At 200% font size nothing is clipped | |
-| T-10 | all 34 | report | Every criterion has PASS, FAIL, INCONCLUSIVE or NOT RUN with its evidence | `test-report.md` |
+| T-10 | all 35 | report | Every criterion has PASS, FAIL, INCONCLUSIVE or NOT RUN with its evidence | `test-report.md` |
+| T-11 | AC-14 | UI | A tap on a phrase outlines its token, a second tap removes the outline, and a tap on another phrase moves it. The tap is a touch at the phrase's place in the text, not a call of the callback | `DetailScreenTest` |
+| T-12 | AC-14 | UI | A tap on the prompt between two phrases changes nothing | `DetailScreenTest` |
+| T-13 | AC-14 | UI | The prompt's text node has one accessibility action for each phrase, labelled with the phrase. Running one selects that phrase | `DetailScreenTest` |
+| T-15 | AC-35, AC-16 | UI | (a) Bounds 360 x 200 dp, Phone size: the design covers 360 x 200 dp and the scale is 200 / 740. (b) Bounds 360 x 740 dp, Phone size: the layout is exactly 360 x 740 dp at scale 1. (c) Bounds 360 x 300 dp, Tablet size: the scale is 360 / 1280 and the layout is 1280 dp wide | `DesignFrameTest` |
+| T-16 | AC-35 | UI (screenshot) | A stage of 360 x 200 dp with each of the three templates, and "Tidal Glass" at Phone, Foldable and Tablet in a stage of 328 x 315 dp: the background reaches all four edges inside the rounded corners, and the component is whole | `DetailScreenScreenshotTest` |
+| T-17 | AC-35 | manual, emulator | Keyboard open on the hex field and keyboard closed: both times the background covers the stage and the component is whole. With the keyboard open the hex field is in view | screenshots |
+| T-14 | AC-29 | manual, emulator | The script's numbers for both sliders, before and after step 2, three runs each, on the non-debuggable build | `scripts/slider_frame_times.py` |
 
 ## Decisions to check
 
 1. **AC-29 passes only when both sliders pass**, the cheap one and "Blur". The criterion says "a slider", so one would be enough by its words.
-2. **The frame times come from the debug build.** A release build is faster, but nobody has built one with Haze and R8 yet.
+2. **The frame times come from a build that is not debuggable and has no R8.** The debug build can't reach the number, and the project's release build does not start. A release build with working R8 would be faster still.
+7. **Phrases are no longer link annotations.** A screen reader offers them as actions of the prompt, not as links. Sighted use is the same.
 3. **The script is Python**, in a new top-level `scripts/` folder. It reads XML from `uiautomator dump`, which is awkward in a shell script. The project has no script so far.
 4. **The size images show one state**, the one Detail opens with. Sixteen images are already a lot to read at each change.
 5. **`blur.yaml` no longer opens "Paper Lantern".** One design at two blur values is the fairer pair. `smoke.yaml` still checks that the second design is not on screen.
@@ -170,7 +246,9 @@ class DetailSizesScreenshotTest   // 16 tests, one image each
 
 ## Needs approval
 
-Nothing new. The script and the flows only read from the phone and send touches. Maestro on the vivo installs two helper apps, which the phone asks the developer to accept on its screen each time.
+One thing, asked on 23 December 2026 and not blocking: a `benchmark` build type in `app/build.gradle.kts` (not debuggable, no R8, signed with the debug key), so the measured build comes from one Gradle command. Until the developer says yes, the build is made by hand as "Behavior" describes.
+
+The script and the flows only read from the phone and send touches. Maestro on the vivo installs two helper apps, which the phone asks the developer to accept on its screen each time.
 
 ## Risks
 
@@ -182,6 +260,21 @@ Nothing new. The script and the flows only read from the phone and send touches.
 | The drag starts in Android's back gesture zone and leaves Detail | The script stays between 15% and 85% of the slider. The flow swipes from the slider's middle |
 | A phrase is off screen after the drag, so the flow can't see it | The flow scrolls back to the prompt before it asserts |
 | `input swipe` on a slider is taken as a scroll of the panels | The script starts the swipe on the thumb's row and moves only sideways. If Compose still scrolls, it presses for a moment first with a two-step swipe |
-| The debug build misses 90% | Measure a build that is not debuggable before calling it a fail, and report both numbers. That build needs a signing choice, so it is asked first |
+| The emulator is about twice as fast as the phone, so its numbers pass too easily | Step 2 compares before and after on the emulator and judges by the change of the value-change frames, not by the 32 ms line. The phone decides |
+| The phone still misses 90% after step 2 | One more round with the last resort of step 2 and a new profile. After two rounds the result goes to the developer as it is |
+| A filled stage is laid out wider or higher than the chosen size (360 x 200 dp at Phone size gives 1,332 x 740 dp), so a template that changes its arrangement with the width shows its wide arrangement, and Phone and Foldable look nearly the same in a low stage | T-16 draws the three templates and the three sizes. If one looks wrong, the builder reports it and does not change the template. The developer sees the images before the part is closed |
+| A tap handler on the text swallows the panels' scroll | It only detects taps. T-11 runs inside the scrolling panels, and the smoke flow scrolls over the prompt on the emulator |
 | A wide size shows a layout problem | Fix the layout with the smallest change. Two panes and the navigation rail stay in Milestone 2 |
 | 16 more images make the repository grow | Low densities for the wide ones. The size is written into the pull request |
+
+## Changes to the plan
+
+- **Step 7 was not run.** The developer on 23 December 2026: "You dont need to retest on real device, stop that" and "No more tests, it's already verified". There is no `test-report.md`. What stands in its place: the checks named in the pull requests of parts 1 to 7, and the phone numbers under "After step 2", which are from commit `d5695dd`, before the stage change. One Maestro call on the vivo with the final code had already started: all three flows failed with `DeviceServerDiedException`, because Maestro's helper on the phone stopped answering, as in part 1. That says nothing about the app.
+- **Step 2 ended after its two changes.** The builder stopped on a message it took for the developer's. In the main session the developer then decided to keep the speed work in this milestone, and after the phone numbers ("After step 2") to stop there. The last resort, the prompt one frame after the recipe, was measured on the emulator and is not in the code.
+- The last resort (the prompt one frame after the recipe) was tried, measured and taken out again.
+- `DetailScreenTest` runs with native graphics, because Robolectric's default text layout puts every character at the same place, so a touch can't find a phrase.
+- **Step 3:** `DesignFrame` uses `fillMaxSize()` instead of a computed `maxWidth / scale` by `maxHeight / scale`. The result is the same, without rounding. `DetailScreenTest.kt` also changed: two tests check that the design reaches the stage's edge with the keyboard closed and open, one in each layout. `DetailScreen.kt` did not change.
+- **Step 3, outline:** the outline of the background phrase now runs along the edge of the stage. It is thin and stops at the rounded corners (`evidence/build-part-7/filled/outline-background.png`). `Part.kt` was not changed.
+- **Step 3, open:** on a phone in landscape the keyboard leaves no height for the stage, so no design is visible, Expand is pushed out of view and the hex field is cut (`evidence/build-part-7/keyboard-open-landscape.png`). The filled stage does not cause it. Not fixed, it waits for the developer.
+- **Step 4:** no layout fix was needed.
+- **Step 5:** Maestro's swipe on a slider starts in its middle and always ends at 10% of the screen's width, which is about 5% of the slider and not the 15% named above. The start is what the back gesture looks at, so this is safe. It leaves "Blur" at 2 dp, so `blur.yaml` finishes with a tap at 3% of the slider. A tap at 2% was swallowed by the back gesture on the emulator.

@@ -28,7 +28,7 @@ Source: the brief (`docs/motif.md` F3, 4.3, 6.5, F15), the existing app theme, a
 | Prompt phrase | same style, `primary`, underlined | existing colors |
 | Selected phrase | `primary` background at 16% alpha, underlined. The weight stays the same, so the lines don't wrap again under the finger | existing colors |
 | Part outline in the design | brief section 8 | magenta, dashed, 2 dp on the screen at every scale |
-| Stage (the area behind the scaled design) | `surface` at 30% alpha, 20 dp corner, hairline `outline`, 8 dp of space around the design | existing colors |
+| Stage | The design covers it from edge to edge (AC-35), cut by a 20 dp corner, with a hairline `outline` | existing colors |
 | Selected size | `primary` with `onPrimary` text, no check icon | existing colors |
 | Slider, switch, segmented buttons, text field | Material 3 `Slider`, `Switch`, `SingleChoiceSegmentedButtonRow`, `OutlinedTextField` | existing library |
 | Invalid hex field | Material 3 `isError` with supporting text | existing |
@@ -167,7 +167,7 @@ Two buttons stacked and centered, at most 320 dp wide, each at least 48 dp high.
 | Tap a phrase | Outline on, phrase selected. Same phrase again: off. Another phrase: moves | None |
 | Tap Copy | Prompt goes to the clipboard. Android shows its own confirmation | System |
 | Flip "Include screen sizes" | The last sentence of the prompt appears or goes | None |
-| Pick a size | The design is laid out at the new size and scaled to fit | None |
+| Pick a size | The design is drawn at the scale that fits the new size and still covers the stage | None |
 | Tap Expand | The panels hide and the stage grows. The button reads Collapse | None |
 | Tap Collapse, or system back while expanded | The panels return, scrolled where they were | None |
 | Press inside the design | The template reacts with its own `press` animation | The template's own |
@@ -197,7 +197,7 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 - Every control is at least 48 dp high: color rows, segmented buttons, the switch row, Copy. A phrase is a link inside a paragraph, so it is as high as its text line (24 sp).
 - A selected phrase has a filled background behind it, and a selected option has a filled button, so neither depends on telling two colors apart.
 - A color row shows the hex value as text beside the swatch.
-- At 200% font size Expand wraps to a second line and the size labels shrink to stay on one line. Option rows may wrap to two lines. Nothing is cut. The stage keeps its 240 dp minimum.
+- At 200% font size Expand wraps to a second line and the size labels shrink to stay on one line. Option rows may wrap to two lines. Nothing is cut. The stage keeps its 240 dp minimum, except while the keyboard is open (AC-35).
 - App text on glass panels keeps the theme's contrast, because panels use `onSurface` on `surface`.
 - Inside a design, contrast is the recipe's business. Detail does not correct the user's own color edits.
 
@@ -206,5 +206,5 @@ The prompt text itself comes from `tokens.json` and the manifest, not from `stri
 1. **Prompt above the controls.** The brief can also be read as "prompt at the very bottom". Above keeps it in view while editing. Say so if you want it last.
 2. **Small design on a phone.** Settled on 23 December 2026: the stage gets an Expand button (AC-28).
 3. **Border color.** No shared token names a border color. Both new templates draw the border in the `text` color.
-4. **Stage height while the keyboard is open.** Built in part 5 and not yet confirmed by the developer: with the keyboard open, the stage and the panels share the height equally, so the stage can be lower than 240 dp. With the fixed 45% the panels kept a strip of about 25 dp and the hex field could not be seen.
+4. **The stage is always filled.** Settled on 23 December 2026 (AC-35, AC-16): the design's own background reaches every edge of the stage, cut by the stage's rounded corners, with the keyboard open or closed. The chosen size sets the scale and no longer draws a frame with bars beside it, so the wireframes above show the old frame. While the keyboard is open the stage and the panels share the height, so the stage can be lower than 240 dp and the component is drawn smaller. Known gap: on a phone in landscape the keyboard leaves no height for the stage at all (decision 11 in `requirements.md`).
 5. **Back gesture beside a slider.** With a slider at its lowest value, a touch within about 30 dp of the left screen edge is taken as Android's back gesture, which leaves Detail and drops the edits. Seen on the emulator with gesture navigation. Not solved in Milestone 1.

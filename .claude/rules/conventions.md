@@ -16,6 +16,8 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Update ABI dumps after an intended `api` change | `./gradlew updateKotlinAbi` |
 | Architecture rules only | `./gradlew :architecture-tests:test` |
 | End-to-end flows | `maestro test .maestro/smoke.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Add `--device <serial>` when more than one is connected) |
+| Slider flow: a dragged slider changes the prompt | `maestro test .maestro/slider.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
+| Frame times of a slider drag | `python3 scripts/slider_frame_times.py --serial <serial> --design "Tidal Glass" --slider "Blur" --out <folder>` (needs a device and a build that is not debuggable. `--help` explains the exit codes) |
 
 ## Architecture
 

@@ -16,7 +16,7 @@ Also on 23 December 2026 the developer asked for a plan to add Google Sans fonts
 | 4. Detail layout and prompt panel | The design is scaled into a stage with the size switch and Expand, and Detail shows the prompt with phrase outline and copy | 3 | L | Done, checked on the emulator. The phone check is part of the final test |
 | 5. Controls | Sliders, color editors and options change the design and the prompt live | 4 | L | Done, checked on the emulator. The phone check is still open: the phone refused the install |
 | 6. App font | The app's own text is drawn in Google Sans Flex | 5 | S | Done, checked on the emulator. The phone check is part of the final test |
-| 7. Proof | Size screenshots, the Maestro flows, the frame-time number and the docs | 6 | S | To do |
+| 7. Proof | Drag speed, the filled stage, size screenshots, the Maestro flows, the frame-time number and the docs | 6 | M | Built, steps 1 to 6. The final test of the milestone was left out by the developer on 23 December 2026 |
 
 Branches: `milestone-1/1-renderer-blur`, `milestone-1/2-template-files`, `milestone-1/3-prompt-compiler`, `milestone-1/4-layout-prompt`, `milestone-1/5-controls`, `milestone-1/6-app-font`, `milestone-1/7-proof`.
 
@@ -146,19 +146,23 @@ Done when: Feed and Detail on the vivo show the new font in light and dark mode,
 
 ## Part 7: Proof
 
-Goal: the milestone is proven at every size and on the phone.
+Goal: the milestone is proven at every size and on the phone, with the two fixes the first phone run asked for.
 
 Build:
+- Drag speed: the prompt's phrases without link annotations, so a slider drag reaches the frame times of AC-29.
+- The filled stage (AC-35, AC-16): the design's background fills the stage with the keyboard open or closed, and only the component shrinks.
 - Detail screenshots in light and dark at the widths of AC-19.
-- The Maestro flow for "open a design and move a slider", and a script that records the frame times of a slider drag.
-- `docs/motif.md`: the progress line and anything still out of date. `docs/project-overview.md`: module table, known gaps.
+- The Maestro flow for "open a design and move a slider" (`.maestro/slider.yaml`), both pictures of the blur flow from "Tidal Glass", and a script that records the frame times of a slider drag (`scripts/slider_frame_times.py`).
+- `docs/motif.md`: the progress line and anything still out of date. `docs/project-overview.md`: module table, tests, known gaps. `.claude/rules/conventions.md`: the commands for the slider flow and the script.
 
 Leave out: two panes, navigation rail and the table-top layout (Milestone 2).
 
-Touches: `:feature:detail:impl` (tests), `.maestro/`, `docs/`.
+Touches: `:core:render` (`DesignFrame`), `:feature:detail:impl`, `.maestro/`, `scripts/` (new), `docs/`, `.claude/rules/conventions.md`.
 
-Completes: AC-19, AC-24, AC-25, AC-29
+Completes: AC-19, AC-24, AC-25, AC-29, AC-35
 
 Hidden by: nothing to hide.
 
-Done when: all Maestro flows pass on the vivo, `./gradlew check` passes, and the test report has a result for all 34 criteria.
+Done when: all Maestro flows pass on the vivo, `./gradlew check` passes, and the test report has a result for all 35 criteria.
+
+Still open: step 7, the test of the milestone. The Maestro flows have not passed on the vivo yet, and there is no final test report.

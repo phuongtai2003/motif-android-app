@@ -50,23 +50,25 @@ internal fun ControlPanels(
     onAction: (DetailAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val labels = remember(manifest) { tokenLabels.filterKeys { it in manifest.tokens } }
+    val panels = remember(manifest) {
+        tokenLabels.entries
+            .filter { (name, _) -> name in manifest.tokens }
+            .groupBy { (_, label) -> label.panel }
+    }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PanelGap)) {
-        TokenPanel.entries.forEach { panel ->
-            val panelLabels = labels.filterValues { it.panel == panel }
-            if (panelLabels.isNotEmpty()) {
-                Panel(heading = stringResource(panel.heading)) {
-                    panelLabels.forEach { (name, label) ->
-                        ExpandingRow(isVisible = name != "pressDuration" || !recipe.hasSpringPress()) {
-                            TokenRow(
-                                name = name,
-                                label = label,
-                                value = recipe.tokens[name],
-                                isOpen = name == openColor,
-                                onOpenChange = { isOpen -> onOpenColorChange(name.takeIf { isOpen }) },
-                                onValueChange = { onAction(SetToken(name, it)) },
-                            )
-                        }
+        panels.forEach { (panel, tokens) ->
+            Panel(heading = stringResource(panel.heading)) {
+                tokens.forEach { (name, label) ->
+                    val value = recipe.tokens[name]
+                    ExpandingRow(isVisible = name != "pressDuration" || !recipe.hasSpringPress()) {
+                        TokenRow(
+                            name = name,
+                            label = label,
+                            value = value,
+                            isOpen = name == openColor,
+                            onOpenChange = { isOpen -> onOpenColorChange(name.takeIf { isOpen }) },
+                            onValueChange = { onAction(SetToken(name, it)) },
+                        )
                     }
                 }
             }

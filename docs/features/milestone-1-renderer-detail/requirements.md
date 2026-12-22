@@ -23,7 +23,7 @@ Main path:
 5. The user moves a slider. The design and the prompt change while the finger is still down.
 6. The user taps a phrase in the prompt, such as "very rounded corners (28px)". The part of the design that this token affects gets a dashed outline. Tapping the phrase again removes it.
 7. The user taps Copy. The prompt is on the clipboard.
-8. The user picks Phone, Foldable or Tablet in the size switch. The design is laid out at that size and scaled to fit.
+8. The user picks Phone, Foldable or Tablet in the size switch. The design is drawn at the scale that fits that size into the stage, and its background covers the whole stage.
 9. The user taps Expand. The panels hide and the design fills the screen, close to its real size on a phone. Collapse brings the panels back.
 10. Back returns to Feed.
 
@@ -69,10 +69,11 @@ Prompt
 
 Sizes
 
-- **AC-16** Given the size switch, when Phone (360 x 740), Foldable (670 x 840) or Tablet (1280 x 800) is chosen, then the design is laid out at that size and scaled down to fit the space, with its proportions kept. Phone is the default.
+- **AC-16** Given the size switch, when Phone (360 x 740), Foldable (670 x 840) or Tablet (1280 x 800) is chosen, then the design is drawn at the scale that fits that size into the stage, never above 1, and is laid out to cover the whole stage at that scale. Where the stage has the shape of the chosen size, the layout is exactly that size. Phone is the default.
 - **AC-17** Given the Detail pane is at least 600 dp wide or under 480 dp high, then the design and the controls are side by side. Otherwise the design is on top and the controls can be scrolled below it.
 - **AC-18** Given edited values, a chosen size and an outlined phrase, when the phone is rotated, then all three are kept.
 - **AC-28** Given Detail, when Expand is tapped, then the panels are hidden and the stage uses the freed space, so the design is drawn larger. When Collapse or the system Back is used, then the panels return with the edited values, the chosen size and the scroll position kept. A second Back leaves Detail.
+- **AC-35** Given Detail, then the design's own background always reaches every edge of the stage, with the keyboard open or closed, and the component is whole. Given the keyboard is open, then the stage and the panels share the height above the keyboard, and only the component is drawn smaller. Known gap, decision 11: on a phone in landscape the keyboard leaves no height for the stage.
 - **AC-19** Given Detail in light and in dark mode at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, then screenshot baselines exist and nothing is clipped.
 
 Blur
@@ -188,3 +189,6 @@ Decisions 1 to 4 were made by the developer on 22 December 2026, and 5 to 8 on 2
 6. **Expand:** Detail gets an Expand button that hides the panels (AC-28). It is not in the brief, and the developer agreed to add it.
 7. **Git:** one branch per part, stacked, each pushed with a pull request against the previous part, as in Milestone 0. No Claude attribution in commits or pull requests.
 8. **App font:** the developer asked for a plan to add Google Sans fonts to the project. It is part 6 (`plan-part-6.md`, AC-32 and AC-34). The developer approved that plan as written: Google Sans Flex, for the app's own text only, as one file of 3.9 MB inside the app. The recheck that followed found that a template's text takes its line height from the app theme today, which AC-33 now forbids. AC-33 is fixed in part 4, whatever is decided about the font.
+9. **The stage is always filled:** asked after part 5, whether the stage may go under 240 dp while the keyboard is open. The developer: "I think the background should fill, only the actual element shrink down when keyboard is on", and then confirmed the reading that the design's own background fills the whole stage and only the component shrinks. It is AC-35, built in part 7. Later the same day: "When keyboard is closed, make the background full as well". So the stage never shows a frame of the chosen size with bars beside it. The chosen size sets the scale (AC-16). What it costs: in a low stage Phone and Foldable look nearly the same, because both are limited by the height.
+10. **Frame times:** on 23 December 2026 the phone drew 5% to 27% of a drag's frames within 32 ms on the debug build and 51% to 83% on a build that is not debuggable. AC-29 is judged on the build that is not debuggable, as the assumption about the debug build already said. The drag speed fix is in part 7. After the fix of part 7 (the prompt's phrases without link annotations) the phone drew 98% to 100% of the frames within 32 ms in 13 of 14 runs, and 74% in the first drag after an install. The developer first chose to keep the speed work in this milestone, apart from any later change of the app's look, and after these numbers to stop there.
+11. **Phone in landscape with the keyboard open:** found while part 7 was built. The keyboard leaves no height for the stage, so no design is visible and the hex field is cut. The side-by-side layout has had this since part 5. The developer on 23 December 2026: known gap for this milestone.

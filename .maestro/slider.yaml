@@ -1,0 +1,36 @@
+# Drags "Corner radius" and sees the corner phrase of the prompt change.
+# Run with: maestro test .maestro/slider.yaml (needs a phone or an emulator)
+# The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- tapOn: "Tidal Glass"
+- assertVisible: ".*very rounded corners \\(32px\\).*"
+- repeat:
+    times: 8
+    while:
+      notVisible: "Corner radius, .*"
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 70%
+          duration: 600
+- assertVisible: "Corner radius, 32 dp"
+- swipe:
+    from: "Corner radius, .*"
+    direction: LEFT
+    duration: 1500
+- assertVisible: "Corner radius, .*"
+- assertNotVisible: "Corner radius, 32 dp"
+- repeat:
+    times: 8
+    while:
+      notVisible: "Design a music player card.*"
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 90%
+          duration: 600
+- assertVisible: ".*, (sharp corners|slightly rounded corners \\(\\d+px\\)) and .*"
+- assertNotVisible: ".*very rounded corners \\(32px\\).*"

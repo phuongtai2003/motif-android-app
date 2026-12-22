@@ -1,16 +1,36 @@
-# Takes a screenshot of a design with blur 24 and one with blur 0.
-# Run with: maestro test --test-output-dir docs/features/milestone-1-renderer-detail/evidence/part-1/maestro .maestro/blur.yaml
+# Takes a screenshot of "Tidal Glass" at blur 24, drags "Blur" to 0 and takes another.
+# Run with: maestro test --test-output-dir docs/features/milestone-1-renderer-detail/evidence/<folder> .maestro/blur.yaml
 # The images land in <date>_<time>/blur/takeScreenshot/ inside that folder.
+# The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
+# Maestro's swipe stops at 2 dp, so a tap near the left end of the slider finishes the way to 0.
+# The tap is at 3% because Android's back gesture swallows a tap closer to the edge of the screen.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
 - launchApp
 - tapOn: "Tidal Glass"
 - assertVisible: "Play"
+- repeat:
+    times: 8
+    while:
+      notVisible: "Blur, .*"
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 70%
+          duration: 600
+- assertVisible: "Blur, 24 dp"
+- waitForAnimationToEnd
 - takeScreenshot: tidal-glass-blur-24
-- tapOn: "Back"
-- tapOn: "Paper Lantern"
-- assertVisible: "Play"
-- takeScreenshot: paper-lantern-blur-0
+- swipe:
+    from: "Blur, .*"
+    direction: LEFT
+    duration: 1500
+- tapOn:
+    text: "Blur, .*"
+    point: "3%, 50%"
+- assertVisible: "Blur, 0 dp"
+- waitForAnimationToEnd
+- takeScreenshot: tidal-glass-blur-0
 - tapOn: "Back"
 - assertVisible: "Feed"

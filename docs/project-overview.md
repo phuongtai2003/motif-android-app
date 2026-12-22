@@ -6,7 +6,7 @@ Motif is a personal Android app that generates interactive UI components for des
 
 ## Modules
 
-The app has three layers: presentation, domain and data. Presentation and data both depend on domain. `core` holds what is shared inside a layer. The modules that exist today:
+The app has three layers: presentation, domain and data. Presentation and data both depend on domain. `core` holds what is shared inside a layer. The modules that exist today are below. To keep the diagram readable, it leaves out `:core:testing`, `:architecture-tests`, some direct dependencies on `:core:model` and `:domain:design`, and those of `:app` on `:feature:feed:api`, `:core:designsystem` and `:core:navigation`.
 
 ```mermaid
 graph TD
@@ -66,18 +66,19 @@ graph TD
 |---|---|
 | `:app` | Hilt root, `MainActivity`, and `MotifApp`, which lists every feature's entries in one `NavDisplay` |
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
-| `:feature:feed:impl`, `:feature:detail:impl` | Screen, ViewModel, UiState and the entry builder |
+| `:feature:feed:impl` | The list of designs: screen, ViewModel, UiState and the entry builder |
+| `:feature:detail:impl` | The same for one design, plus the stage with the size switch and Expand, the prompt panel, and the control panels with the color editor |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
-| `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe` and `RunModelBenchmark`. Pure Kotlin |
+| `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` |
 | `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), the app font and `MotifTypography`, `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
-| `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which lays a design out at a given size and scales it to fit by changing the density, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
+| `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
-| `:architecture-tests` | Konsist rules for the whole project |
+| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, the renderer and Detail |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
 
 Planned modules are listed in [motif.md](motif.md) section 5. Each one is created when a milestone first needs it.
@@ -167,10 +168,32 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | How a kind of module is built | `build-logic/convention` |
 | An architecture rule | `architecture-tests/src/test/kotlin` and `.claude/rules/` |
 | An end-to-end flow | `.maestro/` |
+| How the frame times of a slider drag are measured | `scripts/slider_frame_times.py` |
+
+## Tests
+
+A full run on 23 December 2026 had 320 tests, all passed. 55 of them are screenshot tests, with one baseline image each.
+
+| Module | Tests | Of these, screenshots |
+|---|---|---|
+| `:domain:design` | 47 | |
+| `:domain:generation` | 57 | |
+| `:data:design` | 23 | |
+| `:data:generation` | 8 | |
+| `:core:designsystem` | 6 | 2 |
+| `:core:render` | 45 | 18 |
+| `:feature:feed:impl` | 6 | 2 |
+| `:feature:detail:impl` | 90 | 31 |
+| `:feature:benchmark:impl` | 21 | 2 |
+| `:architecture-tests` | 17 | |
+
+- `DetailSizesScreenshotTest` draws Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
+- The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur) and `model-benchmark.yaml` (needs the model file).
+- `scripts/slider_frame_times.py` drags a slider on a device for 2 seconds and reads the frame times that Android recorded.
 
 ## Known gaps
 
-- The designs are sample data in memory. Milestone 0 added the model benchmark screen; no other feature from the brief is built yet.
+- The designs are sample data in memory, and edits in Detail are lost when the user leaves it. Of the brief's features, only F3 (interactive design and live prompt) is built. The model benchmark screen is from Milestone 0.
 - Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
 - AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
@@ -180,6 +203,19 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 - In screenshot tests, a design with `glassSource()` and no blur is blank in its first frame, from the second such test in one run on. `TemplateScreenshotTest` draws a second frame before it takes the picture. Not seen on a device.
 - Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it. Only a position near the end of the panels is affected. With a hardware keyboard, Android can also move the focus to another control after a rotation, and the panels scroll to it.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
-- The Maestro flows `smoke.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. They have not been run on the phone yet.
-- The project is not a git repository yet.
+- The release build does not start. R8, as `app/build.gradle.kts` configures it (`packageScope` on `androidx.**`, `kotlin.**` and `kotlinx.**`), leads to `IllegalAccessError: Class kotlin.collections.l extended by class zp is inaccessible` at startup. Not fixed in Milestone 1.
+- Frame times of a 2-second slider drag on the vivo V2352A, "Tidal Glass", measured on a release build with R8 switched off and signed with the debug key. The goal is 90% of the frames within 32 ms:
+
+  | Code | Frames within 32 ms | 90th percentile |
+  |---|---|---|
+  | Before the drag speed fix, "Blur" and "Corner radius" | 46.6% to 56.0% | 44 to 48 ms |
+  | After the fix, "Blur", first drag after the install | 74.0% | 38 ms |
+  | After the fix, every other run of both sliders | 98.3% to 100% | 27 to 29 ms |
+
+  An earlier measurement before the fix gave 51% to 83%. The cause of the one slow run after it is not known. A fresh start of the app did not repeat it. The debug build is several times slower: 5% to 27% before the fix. It was not measured again after it.
+- On a phone in landscape with the keyboard open there is no height left for the stage. No design is visible and the hex field is cut. Decided on 23 December 2026 to leave it as it is in Milestone 1.
+- The stage is always filled with the design's own background. In a low stage, Phone and Foldable look nearly the same, because the height limits both.
+- The phrases of the prompt are not links for a screen reader. It gets one action for each phrase instead. TalkBack was not tested, and neither was reaching a phrase with a hardware keyboard.
+- The Maestro flows `smoke.yaml`, `slider.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 the three flows ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). Every install on the vivo needs a tap on the phone.
+- The filled stage has been seen on the emulator only, not on the phone. The size screenshots are drawn on the computer.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.
