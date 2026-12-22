@@ -1,7 +1,5 @@
 package dev.taiphuong.motif.domain.generation
 
-import dev.taiphuong.motif.domain.design.musicCard03
-
 const val BENCHMARK_CASE_COUNT = 10
 const val BENCHMARK_BATCH_SIZE = 5
 
@@ -18,7 +16,7 @@ val benchmarkCases: List<GenerationRequest> = listOf(
     "vinyl record shop" to ("retro" to "earthy"),
 ).map { (theme, styleAndTone) ->
     GenerationRequest(
-        component = musicCard03.component,
+        component = "music player card",
         styles = listOf(styleAndTone.first),
         theme = theme,
         tone = styleAndTone.second,

@@ -68,15 +68,15 @@ graph TD
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl`, `:feature:detail:impl` | Screen, ViewModel, UiState and the entry builder |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
-| `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, the `music_card_03` manifest, `Recipe.resolved`, the shared tokens, `validateRecipe` and the contrast helpers. Pure Kotlin |
+| `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe` and the contrast helpers. Pure Kotlin |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe` and `RunModelBenchmark`. Pure Kotlin |
-| `:data:design` | `InMemoryDesignRepository` with six sample recipes, `InMemoryTemplateRepository`, and their Hilt bindings |
+| `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` |
 | `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
-| `:core:render` | Draws a recipe: `DesignView`, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/` |
+| `:core:render` | Draws a recipe: `DesignView`, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
-| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
+| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest fixture, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
 
@@ -106,7 +106,7 @@ Versions were the latest stable ones on 21 December 2026.
 | Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
 | Architecture tests | Konsist (needs Java 17, so `:architecture-tests` targets 17) | 0.18.1 |
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
-| End-to-end tests | Maestro | not installed |
+| End-to-end tests | Maestro (from mobile.dev's Homebrew tap) | 2.14.0 |
 
 Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
 
@@ -146,6 +146,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | Where data is stored or loaded | `data/<name>` |
 | App colors, color themes or glass panels | `core/designsystem` |
 | A template, or how a recipe is drawn | `core/render` |
+| A template's default values or prompt, or the wording of a token | `data/design/src/main/assets` |
 | The list of screens in the app | `app/.../MotifApp.kt` |
 | A library version | `gradle/libs.versions.toml` |
 | How a kind of module is built | `build-logic/convention` |
@@ -160,8 +161,9 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
 - The Feed grid uses `GridCells.Fixed(2)`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
-- The `music_card_03` manifest is Kotlin code in `:domain:design`. Milestone 1 part 2 moves the manifests to asset files.
+- The ranges of the shared tokens are in code (`sharedTokens`) and again in `tokens.json`. A test in `:data:design` fails when they differ.
+- In screenshot tests, a design with `glassSource()` and no blur is blank in its first frame, from the second such test in one run on. `TemplateScreenshotTest` draws a second frame before it takes the picture. Not seen on a device.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
-- The Maestro flow has not been run, because Maestro is not installed and no emulator or phone was connected.
+- The Maestro flows `smoke.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. They have not been run on the phone yet.
 - The project is not a git repository yet.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.

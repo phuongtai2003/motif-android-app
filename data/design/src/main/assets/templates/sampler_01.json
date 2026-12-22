@@ -1,0 +1,29 @@
+{
+  "id": "sampler_01",
+  "type": "card",
+  "component": "sample card",
+  "styles": ["minimal", "glassmorphism"],
+  "slots": {
+    "title": { "maxLength": 24, "default": "Weekend Plans" },
+    "body": { "maxLength": 64, "default": "Three friends, two bikes and a ferry that leaves at nine." },
+    "action": { "maxLength": 16, "default": "Count me in" }
+  },
+  "tokens": {
+    "bg": "#EEF1F6",
+    "surface": "#FFFFFF",
+    "surfaceAlpha": 70,
+    "primary": "#3D5AFE",
+    "accent": "#FF7A59",
+    "text": "#1B1F2A",
+    "radius": 20,
+    "blur": 16,
+    "space": 20,
+    "borderWidth": 1,
+    "font": "sans",
+    "pressEase": "spring",
+    "pressDuration": 220
+  },
+  "prompt": "Design a sample card that shows a whole visual style. Put it on a {bg} background with a large {accent} circle behind the card. The card surface is {surface}, {surfaceAlpha}, with {blur}, {radius} and {space}. Give the card {borderWidth}. Start it with a short bar that fades from {primary} to {accent}. Set a bold title and two lines of body text in {text} with {font}. Add three small {accent} dots and a full-width {primary} button with {pressEase}. Borders use the text color.",
+  "responsivePrompt": "Keep the card at most 320px wide and centered on larger screens.",
+  "vaguePrompt": "Design a nice card with a title, some text and a button."
+}

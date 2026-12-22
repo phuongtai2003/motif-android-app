@@ -17,5 +17,5 @@ internal abstract class DesignDataModule {
 
     @Binds
     @Singleton
-    abstract fun bindTemplateRepository(repository: InMemoryTemplateRepository): TemplateRepository
+    abstract fun bindTemplateRepository(repository: AssetTemplateRepository): TemplateRepository
 }

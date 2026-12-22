@@ -8,6 +8,7 @@ import kotlin.test.assertTrue
 class RecipeValidatorTest {
     private val manifest = TemplateManifest(
         id = "music_card_03",
+        type = ComponentType.CARD,
         component = "music player card",
         styles = listOf("glassmorphism", "calm"),
         slots = mapOf(
@@ -23,6 +24,9 @@ class RecipeValidatorTest {
             "radius" to TokenValue.Number(28),
             "font" to TokenValue.Option("sans"),
         ),
+        prompt = "Design a music player card on a {bg} background.",
+        responsivePrompt = "Keep the card at most 320px wide.",
+        vaguePrompt = "Design a music player card.",
     )
 
     private fun raw(

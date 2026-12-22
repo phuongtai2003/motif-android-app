@@ -1,0 +1,27 @@
+{
+  "id": "music_card_03",
+  "type": "card",
+  "component": "music player card",
+  "styles": ["glassmorphism", "calm"],
+  "slots": {
+    "title": { "maxLength": 24, "default": "Midnight Player" },
+    "subtitle": { "maxLength": 32, "default": "Low Tide Radio" }
+  },
+  "tokens": {
+    "bg": "#1B1740",
+    "surface": "#FFFFFF",
+    "surfaceAlpha": 14,
+    "primary": "#6C5CE7",
+    "accent": "#FF8FB1",
+    "text": "#FFFFFF",
+    "radius": 28,
+    "blur": 24,
+    "space": 20,
+    "font": "sans",
+    "pressEase": "spring",
+    "pressDuration": 220
+  },
+  "prompt": "Design a music player card. Put it on a {bg} background with a large {accent} circle behind the card. The card surface is {surface}, {surfaceAlpha}, with {blur}, {radius} and {space}. Use a gradient from {primary} to {accent} for the square album art. Set the title and subtitle in {text} with {font}. Add a round {primary} play button with {pressEase}.",
+  "responsivePrompt": "Keep the card at most 320px wide and centered on larger screens.",
+  "vaguePrompt": "Design a nice modern music player card."
+}

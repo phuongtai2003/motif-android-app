@@ -4,7 +4,6 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.musicCard03
 
 fun sampleDesign(id: Long, title: String): Design = Design(
     id = DesignId(id),
