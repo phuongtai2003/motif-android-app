@@ -146,7 +146,7 @@ adb shell mkdir -p /storage/emulated/0/Android/data/dev.taiphuong.motif/files/mo
 adb push models/gemma-4-E2B-it.litertlm /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/
 ```
 
-The app also looks in `/data/local/tmp/motif/` (development only, removed in Milestone 4). Open Feed, tap "Model benchmark", then Run. Each finished run is saved as `benchmarks/benchmark-<date>-<time>.json` in the app's external files folder. Pull them with:
+The app also looks in `/data/local/tmp/motif/` (development only, removed in Milestone 5). Open Feed, tap "Model benchmark", then Run. Each finished run is saved as `benchmarks/benchmark-<date>-<time>.json` in the app's external files folder. Pull them with:
 
 ```
 adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ docs/features/milestone-0-gemma-test/evidence/

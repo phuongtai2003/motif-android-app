@@ -264,7 +264,7 @@ The script and the flows only read from the phone and send touches. Maestro on t
 | The phone still misses 90% after step 2 | One more round with the last resort of step 2 and a new profile. After two rounds the result goes to the developer as it is |
 | A filled stage is laid out wider or higher than the chosen size (360 x 200 dp at Phone size gives 1,332 x 740 dp), so a template that changes its arrangement with the width shows its wide arrangement, and Phone and Foldable look nearly the same in a low stage | T-16 draws the three templates and the three sizes. If one looks wrong, the builder reports it and does not change the template. The developer sees the images before the part is closed |
 | A tap handler on the text swallows the panels' scroll | It only detects taps. T-11 runs inside the scrolling panels, and the smoke flow scrolls over the prompt on the emulator |
-| A wide size shows a layout problem | Fix the layout with the smallest change. Two panes and the navigation rail stay in Milestone 2 |
+| A wide size shows a layout problem | Fix the layout with the smallest change. Two panes and the navigation rail stay in Milestone 3 |
 | 16 more images make the repository grow | Low densities for the wide ones. The size is written into the pull request |
 
 ## Changes to the plan

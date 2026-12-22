@@ -138,7 +138,7 @@ internal fun ControlPanels(recipe: Recipe, manifest: TemplateManifest, onAction:
 
 - `SetToken` is ignored when the manifest does not have the token, when `sharedTokens` does not know it, or when its rule does not accept the value. Otherwise the recipe is copied with the new value and the prompt is compiled again.
 - A selected phrase stays selected while its token is edited, so the outline follows the change.
-- Nothing is saved. Leaving Detail drops the edits (Milestone 2 adds saving).
+- Nothing is saved. Leaving Detail drops the edits (Milestone 3 adds saving).
 
 ## Steps
 

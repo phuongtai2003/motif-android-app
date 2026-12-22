@@ -89,7 +89,7 @@ Done when: the prompts file reads well for all 10 sample designs, and the compil
 Goal: Detail gets its real layout, and shows the prompt that matches the design.
 
 Build:
-- `DesignFrame` in `:core:render`: lays a design out at a given size and scales it to fit, by changing the density. Milestone 2's grid preview will reuse it.
+- `DesignFrame` in `:core:render`: lays a design out at a given size and scales it to fit, by changing the density. Milestone 3's grid preview will reuse it.
 - Detail's layout: compact (stage pinned on top, panels scroll below) and side by side, chosen from Detail's own size.
 - The size switch (Phone, Foldable, Tablet) and the Expand button with its Back handling.
 - The prompt panel: tappable phrases that outline the matching parts, Copy, and the "Include screen sizes" switch.
@@ -155,7 +155,7 @@ Build:
 - The Maestro flow for "open a design and move a slider" (`.maestro/slider.yaml`), both pictures of the blur flow from "Tidal Glass", and a script that records the frame times of a slider drag (`scripts/slider_frame_times.py`).
 - `docs/motif.md`: the progress line and anything still out of date. `docs/project-overview.md`: module table, tests, known gaps. `.claude/rules/conventions.md`: the commands for the slider flow and the script.
 
-Leave out: two panes, navigation rail and the table-top layout (Milestone 2).
+Leave out: two panes, navigation rail and the table-top layout (Milestone 3).
 
 Touches: `:core:render` (`DesignFrame`), `:feature:detail:impl`, `.maestro/`, `scripts/` (new), `docs/`, `.claude/rules/conventions.md`.
 

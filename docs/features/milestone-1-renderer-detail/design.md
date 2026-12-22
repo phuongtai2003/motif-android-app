@@ -115,7 +115,7 @@ The prompt panel sits above the controls, so the user sees the design and the pr
   - **Expanded:** the panels are hidden and the stage takes their space, in both layouts. The button reads Collapse. On the vivo the Phone size is then drawn at about 87% instead of 49%.
   - **Invalid hex:** the field shows the error state and "Use #RRGGBB". The design keeps the last valid color.
 - Panels only list what the template uses. A panel with no rows is not shown (the button template has no Blur row).
-- The stage keeps the system font size inside the design, so a user with large text sees the design as an app with large text. Grid thumbnails in Milestone 2 use a fixed font size.
+- The stage keeps the system font size inside the design, so a user with large text sees the design as an app with large text. Grid thumbnails in Milestone 3 use a fixed font size.
 - Covers AC-6 to AC-19, and AC-28.
 
 ### Template: `music_card_03` (card)

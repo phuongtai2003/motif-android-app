@@ -10,7 +10,7 @@ Approved by the developer on 21 December 2026, with decision 1 and both extras. 
 - Everything else is pure Kotlin and is tested on the computer with a fake engine: the prompt, the reply parser, the recipe validator, the retry, the timing and the PASS or FAIL gate.
 - Two use cases hold the logic. `GenerateRecipe` makes one recipe, with one retry. `RunModelBenchmark` loads the model, makes 10 recipes, saves the result and closes the model.
 - The screen is a new feature, `:feature:benchmark`, built like Feed and Detail. Feed shows its entry in debug builds only.
-- The prompt, parser and validator are the ones Milestones 4 and 5 will use, so a later run measures the same code.
+- The prompt, parser and validator are the ones Milestones 5 and 6 will use, so a later run measures the same code.
 
 Paths below use `K` for `src/main/kotlin/dev/taiphuong/motif` and `T` for `src/test/kotlin/dev/taiphuong/motif`.
 
@@ -311,11 +311,11 @@ LiteRtLmJniException : RuntimeException
 - Validator (brief 7.6): unknown template is invalid. Unknown tokens and slots are dropped. Numbers are rounded to whole numbers and clamped. A bad color or option falls back to the template's default. Slot text is trimmed, loses its line breaks and is cut to `maxLength`. A missing title falls back to the template's component name. Tags are made lowercase and cut to 4.
 - Contrast: `text` against `surface` blended over `bg` with `surfaceAlpha` must reach 4.5 to 1. If it doesn't, `text` becomes near-black or near-white, whichever reads better.
 - Every change the validator makes is one entry in `repairs`.
-- The duplicate check of brief 7.6 is left out. It needs the database of Milestone 2.
+- The duplicate check of brief 7.6 is left out. It needs the database of Milestone 3.
 
 **Engine**
 - `LiteRtModelEngine` is a singleton. `load` closes any engine that is still open first. A mutex lets one call run at a time, and all calls run on `Dispatchers.IO`.
-- Model file: `<external files>/models/gemma-4-E2B-it.litertlm` first, then `/data/local/tmp/motif/gemma-4-E2B-it.litertlm`. The second place is only for development and goes away in Milestone 4, when the app downloads the file.
+- Model file: `<external files>/models/gemma-4-E2B-it.litertlm` first, then `/data/local/tmp/motif/gemma-4-E2B-it.litertlm`. The second place is only for development and goes away in Milestone 5, when the app downloads the file.
 - GPU first. If `initialize()` throws, close that engine, start the CPU, and keep the GPU error text.
 - Thinking is off (`ThinkingConfig(false, 0)`), `maxOutputToken` is 512, and the sampler uses the settings and the seed.
 - When the coroutine is cancelled during a reply, call `Conversation.cancelProcess()`. Never catch `CancellationException`.
@@ -438,7 +438,7 @@ All were accepted with the approval on 21 December 2026.
 3. **Token numbers are whole numbers.** A decimal from the model is rounded.
 4. **Each request has a fixed seed**, its own number. Runs can be compared, but one run says less about how much the model varies.
 5. **The saved file keeps every raw reply.** The screen doesn't show them. Without a renderer, reading them is the only way to judge the quality of a valid recipe.
-6. **A second place for the model file,** `/data/local/tmp/motif/`, in case `adb push` into the app's folder is refused on this phone. It goes away in Milestone 4.
+6. **A second place for the model file,** `/data/local/tmp/motif/`, in case `adb push` into the app's folder is refused on this phone. It goes away in Milestone 5.
 7. **A missing title or bad tags are repaired,** not rejected. Only an unknown template or unreadable JSON makes a recipe invalid.
 8. **Background cancels the run, rotation doesn't.**
 
@@ -447,7 +447,7 @@ All were accepted with the approval on 21 December 2026.
 Both come from reading the library file. Neither is in the brief or in the docs. The developer said yes to both, and they are part of the steps above (AC-16 and AC-17).
 
 - **Extra 1: token speed in the saved file.** Each row would also record the output token count, tokens a second and time to first token, from `Conversation.getBenchmarkInfo()`. Gain: a slow row can be explained (long reply or slow model), and two models can be compared by speed, not only by total time. Cost: three optional fields, about 20 lines in the engine, one more test. If the call fails on the phone, the fields stay empty.
-- **Extra 2: a "JSON format" switch.** When on, each request carries a JSON schema of the recipe (`ResponseFormat.json`), so the library only lets the model write matching JSON. Gain: Milestone 0 shows whether this removes invalid replies and what it costs in speed, which decides how much Milestones 4 and 5 lean on the retry. Cost: a schema builder with its test, one more switch, one more setting in the file. It is experimental and can't be tried before the phone run. It is off by default, and an error shows as an invalid row.
+- **Extra 2: a "JSON format" switch.** When on, each request carries a JSON schema of the recipe (`ResponseFormat.json`), so the library only lets the model write matching JSON. Gain: Milestone 0 shows whether this removes invalid replies and what it costs in speed, which decides how much Milestones 5 and 6 lean on the retry. Cost: a schema builder with its test, one more switch, one more setting in the file. It is experimental and can't be tried before the phone run. It is off by default, and an error shows as an invalid row.
 
 ## Needs approval
 
@@ -464,6 +464,6 @@ Both come from reading the library file. Neither is in the brief or in the docs.
 - **The engine code only runs on the phone.** The signatures were read from the library file, but how it behaves was not seen. `LiteRtModelEngine` stays small, and everything around it is tested with the fake.
 - **A GPU failure might crash the app instead of throwing.** Then the fallback can't catch it. If that happens on the phone, add a "CPU only" switch and report it.
 - **`adb push` into the app's folder may be refused.** Then push to `/data/local/tmp/motif/` (decision 6).
-- **Release builds:** the library ships no R8 rules. Milestone 0 runs in debug only. Keep rules for a release build belong to Milestone 4.
+- **Release builds:** the library ships no R8 rules. Milestone 0 runs in debug only. Keep rules for a release build belong to Milestone 5.
 - **Lint may warn about 16 KB page alignment** of the native library. If it does, the warning is reported, not hidden.
 - **A warm phone is slower.** Step 10 runs three times and keeps all three files.

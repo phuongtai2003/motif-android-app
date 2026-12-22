@@ -13,13 +13,14 @@ Tick a line when its milestone has been checked (section 11).
 - [ ] Init: project skeleton (built 21 December 2026. `./gradlew check` passes. Not yet started on a phone)
 - [x] Milestone 0: Gemma speed and memory test (built and measured 22 December 2026 on a vivo V2352A, GPU. Gate passed in 5 of 5 runs: 10 of 10 valid, no retry, slowest recipe 12.9 s. Accepted by the developer on 22 December 2026. Open points are in "Still open" and in `docs/features/milestone-0-gemma-test/test-report.md`)
 - [x] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The developer left the final test of the milestone out and ticked this line on 23 December 2026, so there is no final test report. Known gaps are in `docs/project-overview.md`)
-- [ ] Milestone 2: Room, grid, adaptive navigation, Library, lock and shuffle
-- [ ] Milestone 3: presets, onboarding, combo picker, Feed filled by shuffle
-- [ ] Milestone 4: Gemma generator, model download, Create
-- [ ] Milestone 5: Load more with Gemma, daily worker, notification
-- [ ] Milestone 6: more templates and palettes
-- [ ] Milestone 7: Phase 2 (F7, F8, F9, F10, F15)
-- [ ] Milestone 8: Phase 3 (F11, F12, F13, F14)
+- [ ] Milestone 2: the app's look in Material 3 Expressive, color themes and the Appearance picker (F15)
+- [ ] Milestone 3: Room, grid, adaptive navigation, Library, lock and shuffle
+- [ ] Milestone 4: presets, onboarding, combo picker, Feed filled by shuffle
+- [ ] Milestone 5: Gemma generator, model download, Create
+- [ ] Milestone 6: Load more with Gemma, daily worker, notification
+- [ ] Milestone 7: more templates and palettes
+- [ ] Milestone 8: Phase 2 (F7, F8, F9, F10)
+- [ ] Milestone 9: Phase 3 (F11, F12, F13, F14)
 
 ## 1. Decisions
 
@@ -38,22 +39,23 @@ Tick a line when its milestone has been checked (section 11).
 | Architecture | Gradle modules in three layers: presentation, domain and data (section 5) |
 | Dependency injection | Hilt |
 | Navigation | Navigation 3. Each feature's `api` module holds its `NavKey` |
-| App look | Glass style, light and dark mode, and color themes the user can pick (F15) |
+| App look | Material 3 Expressive: colorful, energetic and a little cartoon-like, with light and dark mode and color themes the user can pick (F15) |
 | Tests | Unit tests, Roborazzi screenshots, Maestro end-to-end flows, Konsist architecture rules, and an ABI check on feature `api` modules (section 12) |
 | Package name | `dev.taiphuong.motif` |
 
 **Still open**
 - The test phone is a vivo V2352A (Snapdragon 8s Gen 3, Android 16, 12 GB). It writes about 22 tokens a second on GPU, needs about 4.6 seconds to load the model, and the app uses about 0.9 GB of memory while it runs. The developer first named a Google Pixel, which has not been measured.
 - Speed on that phone, measured again on 22 December 2026 with 10 recipes per run: about 10 seconds for one recipe with the first prompt (214 tokens) and 3.9 seconds with the short prompt (75 tokens, 7.5). The short prompt is the default, so a retry now fits in the 15-second limit.
-- Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 5.
-- The short prompt works with one template. Before Milestone 4 sends up to 3 templates (7.4), the reply needs a `template` key again.
-- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 3.
+- Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 6.
+- The short prompt works with one template. Before Milestone 5 sends up to 3 templates (7.4), the reply needs a `template` key again.
+- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 4.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
-- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. Check the release size in Milestone 4, where R8 rules for the library are also needed.
+- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. Check the release size in Milestone 5, where R8 rules for the library are also needed.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- The color theme lists in F15 are a starting point.
+- The color themes of F15 get their names and seed colors in the design of Milestone 2.
+- Until Milestone 2 is built, the app's code still has the glass style that F15 named first.
 - Maestro 2.14.0 is installed on the development machine. The smoke, slider and blur flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
 - The release build does not start. With R8 as `app/build.gradle.kts` configures it, the app stops at startup with an `IllegalAccessError` on a Kotlin class. Not fixed in Milestone 1.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
@@ -128,12 +130,15 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 - Shows the template's `vaguePrompt` beside the full prompt, and highlights the details that make the difference.
 
 **F15. App appearance (no AI)**
-- The app itself uses a glass style: translucent surfaces with a soft blur over a simple background. It supports light and dark mode.
+- The app itself uses Material 3 Expressive, through `MaterialExpressiveTheme` of Compose Material 3: colorful and energetic, a little cartoon-like, with tonal surfaces, large round shapes, bold type and spring motion. It follows the Material 3 guidance for Compose, so it feels native to Android. It supports light and dark mode. The developer decided this on 23 December 2026. It replaces the glass style that this feature named first.
 - Settings > Appearance has three choices: the mode (System, Light or Dark), a color theme for light mode and a color theme for dark mode. The two theme lists are separate, and each mode remembers its own choice.
-- Keep the colors simple. A theme is a background, a surface tint, one primary color and the text colors.
-- Starting lists: Paper, Mist and Sand for light mode, and Ink, Midnight and Forest for dark mode.
-- Phase 1 already ships the glass style, both modes following the system, and the first theme of each list. Phase 2 adds the picker.
-- The choices are stored in DataStore. Generated designs keep their own colors, because the app theme only changes the app around them.
+- A theme is a full Material color scheme: primary, secondary and tertiary colors with their containers, and the surface levels. It is built from one seed color and stored as fixed values in code.
+- Each list also has "Dynamic", which takes its colors from the phone's wallpaper. It is not the default.
+- The first lists (Paper, Mist and Sand for light mode, and Ink, Midnight and Forest for dark mode) give way to more colorful ones. Their names and seed colors are chosen in the design of Milestone 2.
+- How cartoon-like: the stock expressive components, the rounded letters of Google Sans Flex (its roundness axis) and the Material shape library for decoration. No custom illustrations and no mascot.
+- A design stays the hero. Strong color belongs on bars, buttons, chips and selected states. The surface right around a design preview stays neutral, so the app never competes with a design's own colors.
+- Milestone 2 builds the look, the themes and the picker.
+- The choices are stored in DataStore. Generated designs keep their own colors, because the app theme only changes the app around them. Glassmorphism stays one of the styles a design can have (4.1).
 - Done when: changing the mode or a theme updates the whole app at once, and the choice survives a restart.
 
 ### Phase 3
@@ -349,7 +354,7 @@ data/practice           Room code behind domain/practice
 data/settings           DataStore code behind domain/settings
 
 core/model              Kernel model: small types that several domains share, such as DesignId
-core/designsystem       App theme (glass, light and dark, color themes), shared app components,
+core/designsystem       App theme (Material 3 Expressive, light and dark, color themes), shared app components,
                         GlassBackdrop, glassSource, glassBlur
 core/navigation         Navigator
 core/render             DesignTokens, templates, TemplateRegistry, DesignView, DesignFrame,
@@ -775,7 +780,7 @@ try {
 - Repo: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license.
 - File: `gemma-4-E2B-it.litertlm`, 2,481,831,936 bytes. No login was needed on 21 December 2026.
 - Download on first launch over Wi-Fi, with progress, resume, a free-space check and a file check. Don't package it in the APK.
-- During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 4.
+- During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 5.
 - Published speed on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
 - If results are weak, try Gemma 4 E4B (about 3.65 GB) by changing the model file.
 
@@ -862,7 +867,7 @@ fun Modifier.part(vararg tokens: String): Modifier {
 | `Modifier.glassSource()` | Marks what gets blurred |
 | `Modifier.glassBlur(radius, shape)` | Blurs what is behind the element, clipped to the shape. Does nothing at 0 dp or outside a `GlassBackdrop` |
 
-An element can't blur a source it sits inside. The source and the glass panel must be siblings, as in 6.5. The app's own glass surfaces (F15) and the templates both use these functions.
+An element can't blur a source it sits inside. The source and the glass panel must be siblings, as in 6.5. The templates use these functions. The app's own glass panels use them too until Milestone 2 replaces them (F15).
 
 **App font.** The app's own text is set in Google Sans Flex, one variable font file inside `:core:designsystem`, passed to `MaterialTheme` by `MotifTheme`. Designs never use it: a template's `font` token stays the system's sans, serif or mono family, so the prompt and the exported code stay true.
 
@@ -895,7 +900,7 @@ The three feel sliders, the current onboarding step, the appearance choices (F15
 - All of this lives in `:core:database`. The rest of the app only sees DAOs.
 - If the passphrase can't be decrypted, for example because the Keystore key is gone, the saved designs can't be recovered. Never delete the database silently. Show an error with a "Start fresh" button that deletes the database, the passphrase file and the key.
 - Only the database is encrypted. Thumbnail images and DataStore are not (see "Still open" in section 1).
-- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked on the phone in Milestone 2.
+- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked on the phone in Milestone 3.
 - Check that SQLCipher's native library is aligned for 16 KB pages, which newer phones need.
 
 **Tag weights:** `weight = max(0.1, 1 + (3 if picked) + learned)`. A bookmark adds 1 to `learned` for each of the design's tags, "Not for me" takes away 0.25, and a "this or that" choice adds 0.5. Picks and learned values are stored separately, so onboarding can be redone without losing what the app has learned.
@@ -920,13 +925,16 @@ Stop after each one so it can be checked on the phone.
 | Init | The module skeleton of section 5: convention plugins, the app theme base, one reference slice from Feed to Detail with sample data, Konsist rules, the ABI check, one Roborazzi test and one Maestro flow | `./gradlew check` passes and the app opens Feed, then Detail |
 | 0 | A bare test screen: load Gemma, ask for 10 recipes using one template, show timings | At least 8 of 10 are valid, with one retry allowed, and each takes under 15 seconds. If not, stop and report the numbers |
 | 1 | Tokens, 3 templates including `sampler_01`, renderer, prompt compiler, Detail screen with the size switch (F3) | Sliders update the design and prompt with no AI involved, and background blur works on the phone |
-| 2 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
-| 3 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
-| 4 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0), model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
-| 5 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
-| 6 | More templates, up to 20 to 30, and more palettes | Every template passes validation with 100 random shuffles |
-| 7 | Phase 2: F7, F8, F9, F10, F15 | Each feature's "done when" is met |
-| 8 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
+| 2 | The app's look in Material 3 Expressive (F15): the theme, the color themes for light and dark mode with "Dynamic", Feed, Detail and the test screen of Milestone 0 moved from glass panels to Material components, and Settings > Appearance with its DataStore | No app screen has a glass panel, no template's picture changes, a theme picked in Appearance is still there after a restart, and a slider drag in Detail still draws 90% of its frames within 32 ms on the phone |
+| 3 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
+| 4 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
+| 5 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0), model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
+| 6 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
+| 7 | More templates, up to 20 to 30, and more palettes | Every template passes validation with 100 random shuffles |
+| 8 | Phase 2: F7, F8, F9, F10 | Each feature's "done when" is met |
+| 9 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
+
+**Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
 **Manual check after Milestone 1:** paste 10 compiled prompts into another AI tool and compare the results with the previews. If they don't look alike, improve the phrases in `tokens.json` before going further. The app's main promise depends on this.
 

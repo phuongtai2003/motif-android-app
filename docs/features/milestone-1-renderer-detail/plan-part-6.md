@@ -127,7 +127,7 @@ The font file, read on 23 December 2026:
 
 ## Decisions to check
 
-1. **The font is for the app's own text only.** Designs keep the system's families. A design's prompt says "a clean sans-serif font", and the Compose export of Milestone 7 writes `FontFamily.SansSerif`, so a bundled font inside designs would have to travel with every export. Say so if you also want designs drawn in Google Sans: that changes the templates, the token wording and the brief.
+1. **The font is for the app's own text only.** Designs keep the system's families. A design's prompt says "a clean sans-serif font", and the Compose export of Milestone 8 writes `FontFamily.SansSerif`, so a bundled font inside designs would have to travel with every export. Say so if you also want designs drawn in Google Sans: that changes the templates, the token wording and the brief.
 2. **Google Sans Flex, not Google Sans.** Flex is one file of 3.9 MB. Google Sans is two files of 5 MB each, upright and italic. Flex is the family current Android uses.
 3. **No Google Sans Code.** The app shows hex values and a prompt, but no code. It is two files of 0.13 MB each if you want numbers or the prompt in it.
 4. **The file is inside the app**, not fetched through Google Play services. The app has no `INTERNET` permission.

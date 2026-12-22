@@ -10,7 +10,7 @@ Part 2 of `parts.md`. It completes AC-1, AC-2, AC-3, AC-4, AC-23, AC-26 and AC-3
 
 - A template's manifest lives in one place: a JSON file in the assets of `:data:design`, as the brief says (6.1). `AssetTemplateRepository` parses the files once, off the main thread. The `musicCard03` constant leaves production code. The benchmark asks the repository for `music_card_03`, and a test pins the file to the values Milestone 0 measured.
 - `sharedTokens` in code stays the rule for token names, types and ranges. The validator and Milestone 0's prompt read it without loading a file. `tokens.json` adds the prompt wording, and a test checks that both agree. No Milestone 0 logic changes.
-- Two new templates, `sampler_01` and `cta_button_01`, follow the rules of brief 6.5. Tests read the template source files and the manifest files, so a template that breaks a rule the Compose export needs fails the build now, not in Milestone 7.
+- Two new templates, `sampler_01` and `cta_button_01`, follow the rules of brief 6.5. Tests read the template source files and the manifest files, so a template that breaks a rule the Compose export needs fails the build now, not in Milestone 8.
 - Every manifest prompt names every token of its template. Otherwise a slider would change the design but not the prompt.
 
 Paths below use `K` for `src/main/kotlin/dev/taiphuong/motif` and `T` for `src/test/kotlin/dev/taiphuong/motif`.
