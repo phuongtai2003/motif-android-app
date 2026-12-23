@@ -38,7 +38,9 @@ internal class TemplateFile(manifest: File) {
         slots = json.getValue("slots").jsonObject.mapValues { (_, slot) ->
             slot.jsonObject.getValue("default").jsonPrimitive.content
         },
-        tokens = json.getValue("tokens").jsonObject.mapValues { (name, value) -> tokenValue(name, value.jsonPrimitive) },
+        tokens = json.getValue("tokens").jsonObject.mapValues { (name, value) ->
+            tokenValue(name, value.jsonPrimitive)
+        },
         tags = emptyList(),
     )
 

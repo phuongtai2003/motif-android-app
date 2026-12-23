@@ -4,11 +4,11 @@ import app.cash.turbine.test
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.sampleDesign
-import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
+import org.junit.Test
 
 class FeedViewModelTest {
     @get:Rule

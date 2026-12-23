@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.summarize
+import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -15,14 +16,29 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
-import kotlin.test.assertEquals
 
 class BenchmarkJsonTest {
     private val rows = listOf(
-        BenchmarkRow(1, 4_200, valid = true, usedRetry = false, repairs = 1, error = null, reply = "{}",
-            stats = ReplyStats(outputTokens = 85, tokensPerSecond = 41.5, firstTokenMillis = 320)),
-        BenchmarkRow(2, 9_800, valid = false, usedRetry = true, repairs = 0, error = "cut off", reply = "{",
-            stats = null),
+        BenchmarkRow(
+            1,
+            4_200,
+            valid = true,
+            usedRetry = false,
+            repairs = 1,
+            error = null,
+            reply = "{}",
+            stats = ReplyStats(outputTokens = 85, tokensPerSecond = 41.5, firstTokenMillis = 320),
+        ),
+        BenchmarkRow(
+            2,
+            9_800,
+            valid = false,
+            usedRetry = true,
+            repairs = 0,
+            error = "cut off",
+            reply = "{",
+            stats = null,
+        ),
     )
     private val report = BenchmarkReport(
         modelFile = ModelFileStatus.Found("/x/gemma-4-E2B-it.litertlm", "gemma-4-E2B-it.litertlm", 2_481_831_936),

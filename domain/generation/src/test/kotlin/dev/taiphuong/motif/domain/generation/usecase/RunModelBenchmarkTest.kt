@@ -16,16 +16,16 @@ import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.SaveResult
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.toList
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 
 class RunModelBenchmarkTest {
     private val engine = FakeModelEngine()
@@ -158,7 +158,10 @@ class RunModelBenchmarkTest {
 
         val progress = runBenchmark()(EngineSettings()).toList()
 
-        assertEquals(listOf<BenchmarkProgress>(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "/expected/path")), progress)
+        assertEquals(
+            listOf<BenchmarkProgress>(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "/expected/path")),
+            progress,
+        )
         assertTrue(engine.loadedSettings.isEmpty())
     }
 
@@ -178,7 +181,9 @@ class RunModelBenchmarkTest {
     fun `among several templates the benchmark uses music_card_03`() = runTest {
         val other = musicCard03.copy(id = "sampler_01", component = "sample card")
 
-        runBenchmark(FakeTemplateRepository(listOf(other, musicCard03)))(EngineSettings(replyFormat = ReplyFormat.JSON_SCHEMA))
+        runBenchmark(
+            FakeTemplateRepository(listOf(other, musicCard03)),
+        )(EngineSettings(replyFormat = ReplyFormat.JSON_SCHEMA))
             .toList()
 
         assertTrue(engine.schemas.all { it != null && "music_card_03" in it && "sampler_01" !in it })

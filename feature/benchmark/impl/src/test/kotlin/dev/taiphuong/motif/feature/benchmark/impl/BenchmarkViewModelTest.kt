@@ -14,6 +14,11 @@ import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -21,11 +26,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class BenchmarkViewModelTest {
     @get:Rule
@@ -51,7 +51,10 @@ class BenchmarkViewModelTest {
         engine.modelFileStatus = ModelFileStatus.Missing("/expected/models/gemma-4-E2B-it.litertlm")
         val viewModel = viewModel()
 
-        assertEquals(ModelFileStatus.Missing("/expected/models/gemma-4-E2B-it.litertlm"), viewModel.state.value.modelFile)
+        assertEquals(
+            ModelFileStatus.Missing("/expected/models/gemma-4-E2B-it.litertlm"),
+            viewModel.state.value.modelFile,
+        )
         assertFalse(viewModel.state.value.canRun)
 
         engine.modelFileStatus = FOUND_MODEL_FILE

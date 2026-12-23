@@ -50,7 +50,8 @@ class ColorNamesTest {
     fun `the hue name changes at every hue border`() {
         val hues = listOf(
             0 to "red", 10 to "orange", 40 to "amber", 48 to "yellow", 65 to "lime", 85 to "green", 160 to "teal",
-            180 to "cyan", 190 to "blue", 245 to "violet", 285 to "purple", 300 to "magenta", 330 to "pink", 345 to "red",
+            180 to "cyan", 190 to "blue", 245 to "violet", 285 to "purple", 300 to "magenta", 330 to "pink",
+            345 to "red",
         )
 
         hues.zipWithNext { (_, before), (border, after) ->
@@ -84,8 +85,13 @@ class ColorNamesTest {
     @Test
     fun `a gray is named by its lightness`() {
         val grays = listOf(
-            0.0 to "black", 0.08 to "charcoal", 0.20 to "dark gray", 0.40 to "gray",
-            0.70 to "light gray", 0.90 to "off-white", 0.97 to "white",
+            0.0 to "black",
+            0.08 to "charcoal",
+            0.20 to "dark gray",
+            0.40 to "gray",
+            0.70 to "light gray",
+            0.90 to "off-white",
+            0.97 to "white",
         )
 
         grays.zipWithNext { (_, before), (border, after) ->

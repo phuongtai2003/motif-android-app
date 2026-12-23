@@ -4,11 +4,18 @@ import androidx.annotation.DrawableRes
 
 object MotifIcons {
     @DrawableRes val Back: Int = R.drawable.ic_back
+
     @DrawableRes val Palette: Int = R.drawable.ic_palette
+
     @DrawableRes val Flask: Int = R.drawable.ic_flask
+
     @DrawableRes val Expand: Int = R.drawable.ic_expand
+
     @DrawableRes val Collapse: Int = R.drawable.ic_collapse
+
     @DrawableRes val Check: Int = R.drawable.ic_check
+
     @DrawableRes val ArrowDown: Int = R.drawable.ic_arrow_down
+
     @DrawableRes val Wallpaper: Int = R.drawable.ic_wallpaper
 }

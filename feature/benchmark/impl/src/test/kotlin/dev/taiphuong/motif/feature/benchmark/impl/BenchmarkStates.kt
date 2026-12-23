@@ -27,5 +27,7 @@ internal val finishedState = BenchmarkUiState(
     gpuError = "LiteRtLmJniException: OpenCL not found",
     rows = sampleRows,
     summary = summarize(sampleRows),
-    save = SaveResult.Saved("/storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/benchmark-20261222-094107.json"),
+    save = SaveResult.Saved(
+        "/storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/benchmark-20261222-094107.json",
+    ),
 )

@@ -19,7 +19,9 @@ data class TemplateManifest(
             "Template $id uses tokens that are not shared tokens: ${tokens.keys - sharedTokens.keys}"
         }
         tokens.forEach { (name, value) ->
-            require(sharedTokens.getValue(name).accepts(value)) { "Template $id has a bad value for token $name: $value" }
+            require(sharedTokens.getValue(name).accepts(value)) {
+                "Template $id has a bad value for token $name: $value"
+            }
         }
         val placeholders = placeholder.findAll(prompt).map { it.groupValues[1] }.toSet()
         require(placeholders.all { it in tokens }) {

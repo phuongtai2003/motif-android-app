@@ -44,7 +44,14 @@ class GenerateRecipe @Inject constructor(
         parse: (String) -> ParseResult,
         usedRetry: Boolean,
     ): GenerationResult = when (val reply = engine.reply(prompt, seed, schema)) {
-        is EngineReply.Failed -> GenerationResult.Failure(reply.reason, reply.detail, usedRetry, lastReply = "", lastStats = null)
+        is EngineReply.Failed -> GenerationResult.Failure(
+            reply.reason,
+            reply.detail,
+            usedRetry,
+            lastReply = "",
+            lastStats = null,
+        )
+
         is EngineReply.Text -> checkReply(parse(reply.text), templates, usedRetry, reply.text, reply.stats)
     }
 }

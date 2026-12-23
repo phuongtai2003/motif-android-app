@@ -45,7 +45,16 @@ class TemplateFilesTest {
 
     @Test
     fun `a missing key fails and names the key and the template`() {
-        listOf("type", "component", "styles", "slots", "tokens", "prompt", "responsivePrompt", "vaguePrompt").forEach { key ->
+        listOf(
+            "type",
+            "component",
+            "styles",
+            "slots",
+            "tokens",
+            "prompt",
+            "responsivePrompt",
+            "vaguePrompt",
+        ).forEach { key ->
             assertRejected(validJson.replace("\"$key\":", "\"other\":"), key, "test_date_01")
         }
         assertRejected(validJson.replace("\"id\":", "\"other\":"), "id")

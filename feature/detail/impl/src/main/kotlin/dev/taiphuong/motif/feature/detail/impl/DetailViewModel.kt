@@ -52,13 +52,17 @@ internal class DetailViewModel @AssistedInject constructor(
     fun onAction(action: DetailAction) {
         when (action) {
             is SelectSize -> _state.update { it.copy(size = action.size) }
+
             is SetExpanded -> _state.update { it.copy(isExpanded = action.expanded) }
+
             is TogglePhrase -> _state.update {
                 it.copy(highlightedToken = action.token.takeIf { token -> token != it.highlightedToken })
             }
+
             is SetIncludeScreenSizes -> _state.update {
                 it.copy(includeScreenSizes = action.include).withCompiledPrompt()
             }
+
             is SetToken -> _state.update { it.withToken(action.name, action.value) }
         }
     }

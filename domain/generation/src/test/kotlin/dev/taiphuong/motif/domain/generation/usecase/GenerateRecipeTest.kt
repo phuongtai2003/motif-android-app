@@ -10,7 +10,6 @@ import dev.taiphuong.motif.domain.generation.GenerationResult
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.benchmarkCases
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -18,6 +17,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class GenerateRecipeTest {
     private val engine = FakeModelEngine()
@@ -105,7 +105,10 @@ class GenerateRecipeTest {
         generate(ReplyFormat.JSON_SCHEMA)
 
         assertEquals(2, engine.schemas.size)
-        engine.schemas.forEach { schema -> assertNotNull(schema); assertTrue("music_card_03" in schema) }
+        engine.schemas.forEach { schema ->
+            assertNotNull(schema)
+            assertTrue("music_card_03" in schema)
+        }
     }
 
     @Test

@@ -6,16 +6,16 @@ import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.ValidationResult
 import dev.taiphuong.motif.domain.design.validateRecipe
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.jsonArray
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class RecipePromptTest {
     private val template = TemplateManifest(
@@ -49,7 +49,9 @@ class RecipePromptTest {
     fun `the prompt names the goal, the template, its slots and its token ranges`() {
         val prompt = buildRecipePrompt(request, listOf(template))
 
-        assertTrue("Goal: music player card for the theme \"ocean at dusk\", style: glassmorphism, colors: cool." in prompt)
+        assertTrue(
+            "Goal: music player card for the theme \"ocean at dusk\", style: glassmorphism, colors: cool." in prompt,
+        )
         assertTrue("User request: none" in prompt)
         assertTrue("id: music_card_03" in prompt)
         assertTrue("title (at most 24 characters)" in prompt)
@@ -61,9 +63,13 @@ class RecipePromptTest {
 
     @Test
     fun `the prompt lists the titles to avoid`() {
-        assertTrue("Do not reuse these titles: \"Tidal Glass\", \"Slow Harbor\"" in buildRecipePrompt(request, listOf(template)))
         assertTrue(
-            "Do not reuse these titles: none" in buildRecipePrompt(request.copy(recentTitles = emptyList()), listOf(template)),
+            "Do not reuse these titles: \"Tidal Glass\", \"Slow Harbor\"" in
+                buildRecipePrompt(request, listOf(template)),
+        )
+        assertTrue(
+            "Do not reuse these titles: none" in
+                buildRecipePrompt(request.copy(recentTitles = emptyList()), listOf(template)),
         )
     }
 

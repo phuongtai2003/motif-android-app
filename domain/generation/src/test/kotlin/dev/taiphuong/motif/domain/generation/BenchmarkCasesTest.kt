@@ -10,7 +10,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class BenchmarkCasesTest {
-    private val briefStyles = setOf("glassmorphism", "minimal", "brutalist", "playful", "editorial", "retro", "futuristic")
+    private val briefStyles =
+        setOf("glassmorphism", "minimal", "brutalist", "playful", "editorial", "retro", "futuristic")
     private val briefTones = setOf("warm", "cool", "earthy", "pastel", "neon", "mono", "midnight")
 
     @Test

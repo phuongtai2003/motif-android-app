@@ -17,6 +17,7 @@ internal fun <T> startWithFallback(startGpu: () -> T, startCpu: () -> T): Fallba
     }
     return when (val cpu = tryStart(startCpu)) {
         is StartAttempt.Started -> FallbackResult.Started(cpu.value, Backend.CPU, gpuError.describe())
+
         is StartAttempt.Failed -> FallbackResult.Failed(
             reason = cpu.error.toFailureReason(),
             detail = "GPU: ${gpuError.describe()}. CPU: ${cpu.error.describe()}",

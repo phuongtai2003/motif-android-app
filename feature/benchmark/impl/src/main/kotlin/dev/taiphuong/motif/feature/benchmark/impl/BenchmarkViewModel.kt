@@ -46,7 +46,8 @@ internal class BenchmarkViewModel @Inject constructor(
     fun run() {
         val current = _state.value
         if (!current.canRun || runJob?.isActive == true) return
-        val settings = EngineSettings(multiTokenPrediction = current.multiTokenPrediction, replyFormat = current.replyFormat)
+        val settings =
+            EngineSettings(multiTokenPrediction = current.multiTokenPrediction, replyFormat = current.replyFormat)
         _state.update {
             BenchmarkUiState(
                 modelFile = it.modelFile,
@@ -71,18 +72,22 @@ internal class BenchmarkViewModel @Inject constructor(
         _state.update { state ->
             when (progress) {
                 BenchmarkProgress.LoadingModel -> state.copy(phase = RunPhase.LOADING_MODEL)
+
                 is BenchmarkProgress.ModelLoaded -> state.copy(
                     phase = RunPhase.RUNNING,
                     loadMillis = progress.loadMillis,
                     backend = progress.backend,
                     gpuError = progress.gpuError,
                 )
+
                 is BenchmarkProgress.RowFinished -> state.copy(rows = state.rows + progress.row)
+
                 is BenchmarkProgress.Finished -> state.copy(
                     phase = RunPhase.FINISHED,
                     summary = progress.report.summary,
                     save = progress.save,
                 )
+
                 is BenchmarkProgress.Failed -> state.copy(
                     phase = RunPhase.FAILED,
                     failureReason = progress.reason,

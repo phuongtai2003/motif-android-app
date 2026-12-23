@@ -71,7 +71,10 @@ internal fun CtaButton01(t: DesignTokens, s: Slots) {
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .part("primary", "radius", "space", "borderWidth", "pressEase", "pressDuration")
-                    .graphicsLayer { scaleX = mainScale; scaleY = mainScale }
+                    .graphicsLayer {
+                        scaleX = mainScale
+                        scaleY = mainScale
+                    }
                     .background(t.primary, buttonShape)
                     .then(if (t.borderWidth > 0.dp) Modifier.border(t.borderWidth, t.text, buttonShape) else Modifier)
                     .clickable(
@@ -106,7 +109,10 @@ internal fun CtaButton01(t: DesignTokens, s: Slots) {
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .part("surface", "surfaceAlpha", "radius", "space", "borderWidth", "pressEase", "pressDuration")
-                    .graphicsLayer { scaleX = secondScale; scaleY = secondScale }
+                    .graphicsLayer {
+                        scaleX = secondScale
+                        scaleY = secondScale
+                    }
                     .background(t.surface.copy(alpha = t.surfaceAlpha), buttonShape)
                     .then(if (t.borderWidth > 0.dp) Modifier.border(t.borderWidth, t.text, buttonShape) else Modifier)
                     .clickable(

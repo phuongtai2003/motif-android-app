@@ -17,6 +17,7 @@ sealed interface ParseResult {
 
 fun parseRecipe(reply: String): ParseResult = when (val read = readJsonObjects(reply).first()) {
     is JsonRead.Failed -> ParseResult.Failed(read.error)
+
     is JsonRead.Object -> ParseResult.Parsed(
         RawRecipe(
             template = read.json["template"].asText(),
@@ -43,8 +44,14 @@ internal fun readJsonObjects(reply: String): List<JsonRead> {
                 reads += readJsonObject(search.text)
                 rest = rest.substringAfter(search.text)
             }
-            JsonObjectSearch.CutOff -> return reads + JsonRead.Failed("The JSON object is cut off before its closing brace.")
-            JsonObjectSearch.NoObject -> return reads.ifEmpty { listOf(JsonRead.Failed("The reply has no JSON object.")) }
+
+            JsonObjectSearch.CutOff ->
+                return reads +
+                    JsonRead.Failed("The JSON object is cut off before its closing brace.")
+
+            JsonObjectSearch.NoObject -> return reads.ifEmpty {
+                listOf(JsonRead.Failed("The reply has no JSON object."))
+            }
         }
     }
 }
@@ -73,10 +80,15 @@ private fun firstJsonObject(text: String): JsonObjectSearch {
         val char = text[index]
         when {
             escaped -> escaped = false
+
             inString && char == '\\' -> escaped = true
+
             char == '"' -> inString = !inString
+
             inString -> Unit
+
             char == '{' -> depth++
+
             char == '}' -> {
                 depth--
                 if (depth == 0) return JsonObjectSearch.Found(text.substring(start, index + 1))

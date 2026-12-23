@@ -131,7 +131,10 @@ internal fun Sampler01(t: DesignTokens, s: Slots) {
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .part("primary", "pressEase", "pressDuration")
-                    .graphicsLayer { scaleX = scale; scaleY = scale }
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
                     .background(t.primary, RoundedCornerShape(t.radius * 0.7f))
                     .toggleable(
                         value = checked,

@@ -22,11 +22,14 @@ class GenerateRecipeBatch @Inject constructor(
         is EngineReply.Failed -> requests.map {
             GenerationResult.Failure(reply.reason, reply.detail, usedRetry = false, lastReply = "", lastStats = null)
         }
+
         is EngineReply.Text -> {
             val parsed = parseShortRecipes(reply.text, template)
             requests.indices.map { index ->
                 checkReply(
-                    parsed = parsed.getOrElse(index) { ParseResult.Failed("The reply has no recipe for request ${index + 1}.") },
+                    parsed = parsed.getOrElse(index) {
+                        ParseResult.Failed("The reply has no recipe for request ${index + 1}.")
+                    },
                     templates = listOf(template),
                     usedRetry = false,
                     reply = if (index == 0) reply.text else "",

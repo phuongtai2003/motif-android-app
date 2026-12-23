@@ -72,21 +72,26 @@ internal class LiteRtModelEngine @Inject constructor(
                 if (settings.multiTokenPrediction) SpeculativeDecodingMode.ON else SpeculativeDecodingMode.OFF,
             )
             fun start(backend: Backend) =
-                startEngine(EngineConfig(
-                    modelPath = modelFile.path,
-                    backend = backend,
-                    cacheDir = context.cacheDir.path,
-                    speculativeDecodingConfig = speculativeDecoding,
-                ))
-            when (val result = startWithFallback(
-                startGpu = { start(Backend.GPU()) },
-                startCpu = { start(Backend.CPU()) },
-            )) {
+                startEngine(
+                    EngineConfig(
+                        modelPath = modelFile.path,
+                        backend = backend,
+                        cacheDir = context.cacheDir.path,
+                        speculativeDecodingConfig = speculativeDecoding,
+                    ),
+                )
+            when (
+                val result = startWithFallback(
+                    startGpu = { start(Backend.GPU()) },
+                    startCpu = { start(Backend.CPU()) },
+                )
+            ) {
                 is FallbackResult.Started -> {
                     engine = result.value
                     this@LiteRtModelEngine.settings = settings
                     EngineLoadResult.Loaded(result.backend, result.gpuError)
                 }
+
                 is FallbackResult.Failed -> EngineLoadResult.Failed(result.reason, result.detail)
             }
         }
@@ -95,7 +100,8 @@ internal class LiteRtModelEngine @Inject constructor(
     override suspend fun reply(prompt: String, seed: Int, jsonSchema: String?): EngineReply =
         withContext(Dispatchers.IO) {
             mutex.withLock {
-                val engine = engine ?: return@withLock EngineReply.Failed(FailureReason.UNKNOWN, "The model is not loaded.")
+                val engine =
+                    engine ?: return@withLock EngineReply.Failed(FailureReason.UNKNOWN, "The model is not loaded.")
                 try {
                     engine.createConversation(conversationConfig(seed, jsonSchema != null)).use { conversation ->
                         val message = sendCancellable(conversation, prompt, jsonSchema)

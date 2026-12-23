@@ -28,8 +28,9 @@ class RenderRulesTest {
     @Test
     fun `templates never use the app theme`() {
         files.withPackage("$ROOT.core.render.templates..").assertFalse(
-            additionalMessage = "A template reads its look from DesignTokens only, so the design is the same in every " +
-                "app theme. From the design system it may use glassSource and glassBlur.",
+            additionalMessage =
+                "A template reads its look from DesignTokens only, so the design is the same in every " +
+                    "app theme. From the design system it may use glassSource and glassBlur.",
         ) { file ->
             file.imports.any {
                 it.name == "androidx.compose.material3.MaterialTheme" ||
