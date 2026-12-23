@@ -1,6 +1,6 @@
 # Milestone 1, part 7: drag speed, keyboard stage and proof plan
 
-Status: Built, steps 1 to 6. Step 7 was left out by the developer on 23 December 2026.
+Status: Built, steps 1 to 6. Step 7 runs on the emulator only, by the developer's word of 23 December 2026.
 
 ## Approach
 
@@ -269,7 +269,7 @@ The script and the flows only read from the phone and send touches. Maestro on t
 
 ## Changes to the plan
 
-- **Step 7 was not run.** The developer on 23 December 2026: "You dont need to retest on real device, stop that" and "No more tests, it's already verified". There is no `test-report.md`. What stands in its place: the checks named in the pull requests of parts 1 to 7, and the phone numbers under "After step 2", which are from commit `d5695dd`, before the stage change. One Maestro call on the vivo with the final code had already started: all three flows failed with `DeviceServerDiedException`, because Maestro's helper on the phone stopped answering, as in part 1. That says nothing about the app.
+- **Step 7 runs on the emulator only.** The developer on 23 December 2026 first stopped the tests on the phone ("You dont need to retest on real device, stop that"), and later said that the final test of this milestone may run on the emulator only. So nothing is installed or run on the vivo for step 7. A criterion that names the phone is judged from the phone evidence that already exists, with the commit it was taken on: `evidence/phone-part-5/` (commit `602d410` and a build of part 6) and `evidence/phone-part-7/` (frame times on `602d410` and `d5695dd`, before the stage change). One Maestro call on the vivo with the final code had already run: all three flows failed with `DeviceServerDiedException`, because Maestro's helper on the phone stopped answering, as in part 1. Its output is in `evidence/final/maestro-vivo/`.
 - **Step 2 ended after its two changes.** The builder stopped on a message it took for the developer's. In the main session the developer then decided to keep the speed work in this milestone, and after the phone numbers ("After step 2") to stop there. The last resort, the prompt one frame after the recipe, was measured on the emulator and is not in the code.
 - The last resort (the prompt one frame after the recipe) was tried, measured and taken out again.
 - `DetailScreenTest` runs with native graphics, because Robolectric's default text layout puts every character at the same place, so a touch can't find a phrase.
