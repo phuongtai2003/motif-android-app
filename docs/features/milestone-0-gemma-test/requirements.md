@@ -6,7 +6,7 @@ Status: Clarified
 
 A bare test screen for the developer. It answers one question before anything is built on Gemma: can this phone make valid recipes fast enough? The screen loads Gemma 4 E2B through LiteRT-LM, asks for 10 recipes for one template, checks each reply, and shows and saves the timings.
 
-It is the go or no-go gate for Milestones 4 and 5. The brief says: at least 8 of 10 recipes are valid, with one retry allowed, and each takes under 15 seconds. If not, stop and report the numbers. The saved file is compared again later, when the model or the prompt changes (brief section 12).
+It is the go or no-go gate for Milestones 5 and 6. The brief says: at least 8 of 10 recipes are valid, with one retry allowed, and each takes under 15 seconds. If not, stop and report the numbers. The saved file is compared again later, when the model or the prompt changes (brief section 12).
 
 ## Flow
 
@@ -97,15 +97,15 @@ Rows that name "the library file" were checked on 21 December 2026 by reading th
 
 - Drawing a recipe. Milestone 1 builds the renderer.
 - Loading `tokens.json`, `presets.json` and manifests from assets. Milestone 0 has one template written in code.
-- Downloading the model inside the app (Milestone 4).
-- The generation queue, the feed and the nightly job (Milestone 5).
-- The duplicate check against the last 30 designs, which needs the database (Milestone 2).
+- Downloading the model inside the app (Milestone 5).
+- The generation queue, the feed and the nightly job (Milestone 6).
+- The duplicate check against the last 30 designs, which needs the database (Milestone 3).
 - Gemma 4 E4B, the NPU backend and image input.
 
 ## Assumptions
 
 - A recipe is valid when it parses and names the right template. Repairs don't make it invalid, but they are counted and shown.
-- The token ranges in the prompt are the shared ranges of brief 6.2. Presets narrow them from Milestone 3 on.
+- The token ranges in the prompt are the shared ranges of brief 6.2. Presets narrow them from Milestone 4 on.
 - The test screen stays in debug builds after Milestone 0, so the test can be run again later.
 - The screen stays on during a run, and rotating the phone doesn't stop it.
 - The generic file `gemma-4-E2B-it.litertlm` is used. The repo has no file for this phone's chip (SM8635).

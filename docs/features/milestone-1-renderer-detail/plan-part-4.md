@@ -8,7 +8,7 @@ Part 4 of `parts.md`. It completes AC-13, AC-14, AC-15, AC-16, AC-17, AC-18, AC-
 
 ## Approach
 
-- `DesignFrame` in `:core:render` lays a design out at a given size and scales it to fit by changing the density, not with a graphics layer. Touches, blur and text all follow the scale without extra code, and Milestone 2's grid can reuse it.
+- `DesignFrame` in `:core:render` lays a design out at a given size and scales it to fit by changing the density, not with a graphics layer. Touches, blur and text all follow the scale without extra code, and Milestone 3's grid can reuse it.
 - Detail picks its layout from its own size, not from the window: side by side when it is at least 600 dp wide or under 480 dp high, otherwise the stage on top and the panels scrolling below.
 - The prompt is compiled in the ViewModel with `compilePrompt` of part 3 and kept in the state as segments. The screen turns each phrase into a text link.
 - Detail's ViewModel moves to MVI now. This part has four actions and part 5 adds the edits, which is more than the five the conventions allow for MVVM.
@@ -174,7 +174,7 @@ internal fun DetailScreen(state: DetailUiState, onAction: (DetailAction) -> Unit
 **State**
 
 - The first design the repository gives is the one Detail works on. A later emission of the same design is ignored, so part 5's edits can't be overwritten. A `null` emission shows Not found.
-- Size, expanded, the selected phrase and the switch live in the ViewModel, so they survive rotation. They are lost when the system kills the app, like every edit before Milestone 2.
+- Size, expanded, the selected phrase and the switch live in the ViewModel, so they survive rotation. They are lost when the system kills the app, like every edit before Milestone 3.
 - The ViewModel's KDoc comment goes away. `conventions.md` already explains why the nav key is passed whole.
 
 ## Steps
@@ -230,9 +230,9 @@ internal fun DetailScreen(state: DetailUiState, onAction: (DetailAction) -> Unit
 3. **The selected phrase is marked by a filled background, not by bold text.** `design.md` said semi-bold with a 4 dp corner. Bold text wraps the lines again, and a span background has no corner radius. `design.md` is updated.
 4. **A phrase is as high as a text line, not 48 dp.** Phrases are links inside a paragraph. `design.md` promised 48 dp, which a line height of 24 sp can't give. `design.md` is updated.
 5. **Back while expanded collapses.** It is handled in the screen with `BackHandler`, because it is not navigation.
-6. **The size list lives in Detail.** Milestone 2's grid gives `DesignFrame` its own size.
+6. **The size list lives in Detail.** Milestone 3's grid gives `DesignFrame` its own size.
 7. **Edits and choices are not saved across a process kill.** AC-18 asks for rotation only.
-8. **A later emission of the same design is ignored.** Nothing can change a sample design yet. Milestone 2 decides what a real change from the database should do to an open Detail.
+8. **A later emission of the same design is ignored.** Nothing can change a sample design yet. Milestone 3 decides what a real change from the database should do to an open Detail.
 
 ## Needs approval
 

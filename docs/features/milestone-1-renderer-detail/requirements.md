@@ -34,7 +34,7 @@ Other paths:
 - **"Include screen sizes" is off:** the prompt leaves out the template's sentence about screen sizes.
 - **Wide or low window:** the design and the controls sit side by side. Otherwise the design is on top.
 - **Rotation or resize:** the edited values, the chosen size and the outlined phrase are kept.
-- **Leaving Detail:** edits are dropped. Nothing is saved before Milestone 2.
+- **Leaving Detail:** edits are dropped. Nothing is saved before Milestone 3.
 
 ## Acceptance criteria
 
@@ -98,7 +98,7 @@ App font
 
 - No AI call, no network, no new permission.
 - Rendering is Compose only. Templates read `DesignTokens` and `Slots`, never the app theme.
-- Templates follow the rules of brief 6.5, because the Compose export of Milestone 7 depends on them: `t.name` and `s["name"]` only, each `.part(...)` on its own line, only Foundation, Animation, Material 3 and `glassBlur`.
+- Templates follow the rules of brief 6.5, because the Compose export of Milestone 8 depends on them: `t.name` and `s["name"]` only, each `.part(...)` on its own line, only Foundation, Animation, Material 3 and `glassBlur`.
 - Token names come only from brief 6.2. A template may use a subset.
 - Milestone 0's numbers must stay comparable. The `music_card_03` values the benchmark uses can't change.
 - User-facing text goes in `strings.xml`. The compiled prompt is content, built from `tokens.json` and the manifest.
@@ -144,17 +144,17 @@ Checked on 22 December 2026. "Release page" is developer.android.com/jetpack/and
 | Screenshot widths | Roborazzi with Robolectric device qualifiers | The same | Already set up in Feed's screenshot test |
 | App font family | A: Google Sans Flex, one file of 3.9 MB with every weight. B: Google Sans, two files of 5 MB each, upright and italic | A | One file, and it is the family current Android uses. **New asset, needs the developer's approval** |
 | How the font reaches the app | A: a file in `res/font`. B: downloadable fonts through Google Play services | A | The app has no `INTERNET` permission and must work offline |
-| Where the font is used | A: the app's own text only. B: also for the `sans` option inside designs | A, confirmed by the developer | A design's prompt says "a clean sans-serif font", and the Compose export of Milestone 7 writes `FontFamily.SansSerif`. A bundled font in designs would have to travel with every export |
+| Where the font is used | A: the app's own text only. B: also for the `sans` option inside designs | A, confirmed by the developer | A design's prompt says "a clean sans-serif font", and the Compose export of Milestone 8 writes `FontFamily.SansSerif`. A bundled font in designs would have to travel with every export |
 | End-to-end flow | Maestro | Maestro | Named in the brief. Installed from mobile.dev's Homebrew tap before testing |
 
 ## Out of scope
 
-- Room, saving edits, bookmarks, lock and shuffle (Milestone 2).
-- `DesignGrid`, thumbnails saved as images, and designs drawn inside Feed cells (Milestone 2). Feed keeps its title cells.
-- Two-pane layout, navigation bar or rail, and the foldable table-top layout (Milestone 2). Detail only follows its own size rule.
-- `presets.json`, onboarding and the combo picker (Milestone 3).
+- Room, saving edits, bookmarks, lock and shuffle (Milestone 3).
+- `DesignGrid`, thumbnails saved as images, and designs drawn inside Feed cells (Milestone 3). Feed keeps its title cells.
+- Two-pane layout, navigation bar or rail, and the foldable table-top layout (Milestone 3). Detail only follows its own size rule.
+- `presets.json`, onboarding and the combo picker (Milestone 4).
 - Any call to Gemma, remix and export. Detail gets no Save, Shuffle, Remix or Export button yet.
-- Compose export (Milestone 7). The templates only follow its rules.
+- Compose export (Milestone 8). The templates only follow its rules.
 - Editing slot text in Detail. F3 names sliders and color pickers only.
 - Slot text inside the compiled prompt. The brief's example prompt has none.
 - Pasting 10 prompts into another AI tool. That is the developer's manual check after this milestone.
@@ -171,7 +171,7 @@ Checked on 22 December 2026. "Release page" is developer.android.com/jetpack/and
 - Maestro runs against the vivo. The emulator is the fallback if the vivo blocks Maestro's helper apps.
 - The button template is `cta_button_01`.
 - The frame-time number of AC-29 is taken on the debug build, which is slower than a release build. If the debug build misses it, the report says so and the number is taken again on a release build before the criterion fails.
-- Edits are lost when the system kills the app in the background, because nothing is saved before Milestone 2.
+- Edits are lost when the system kills the app in the background, because nothing is saved before Milestone 3.
 
 ## Open questions
 
