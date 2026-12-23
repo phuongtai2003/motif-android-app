@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 3 of `parts.md`, in four pull requests: 3a, 3b, 3c and 3d. It completes AC-1, AC-2, AC-3, AC-5, AC-28 and AC-34.
+Part 3 of `parts.md`, in four pull requests: 3a, 3b, 3c and 3d. It completes AC-1, AC-2, AC-3, AC-5, AC-28 and AC-34. The gradient behind Feed, pull request 3e, has its own plan: `plan-part-3e.md`.
 
 Written before parts 1 and 2 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
