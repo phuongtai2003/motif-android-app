@@ -119,7 +119,7 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 - [x] 2. Build the top bar, the cards with title and sticker, the columns and the empty state (AC-35)
       Files: `FeedScreen.kt`, `FeedDesignCard.kt` (new), `feature/feed/impl/src/main/res/values/strings.xml`, `FeedScreenTest.kt`
       Check: `./gradlew :feature:feed:impl:test`
-- [ ] 3. Hold Feed in pictures at 360, 412, 600, 840, 1280 and 1600 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-35)
+- [x] 3. Hold Feed in pictures at 360, 412, 600, 840, 1280 and 1600 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-35)
       Files: `feature/feed/impl/T/feature/feed/impl/FeedSizesScreenshotTest.kt` (new), `FeedScreenScreenshotTest.kt`, 16 new pictures
       Check: `./gradlew recordRoborazziDebug`, look at the pictures, `./gradlew check`
 - [x] 4. Run the flows on the emulator. When a flow no longer finds a card by its title, change the selector in this pull request

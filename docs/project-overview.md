@@ -185,7 +185,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 23 December 2026 had 345 tests, all passed. 67 of them are screenshot tests, with one baseline image each.
+A full run on 23 December 2026 had 361 tests, all passed. 83 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -195,12 +195,12 @@ A full run on 23 December 2026 had 345 tests, all passed. 67 of them are screens
 | `:data:generation` | 8 | |
 | `:core:designsystem` | 19 | 12 |
 | `:core:render` | 45 | 18 |
-| `:feature:feed:impl` | 17 | 4 |
+| `:feature:feed:impl` | 33 | 20 |
 | `:feature:detail:impl` | 90 | 31 |
 | `:feature:benchmark:impl` | 21 | 2 |
 | `:architecture-tests` | 18 | |
 
-- `DetailSizesScreenshotTest` draws Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
+- `FeedSizesScreenshotTest` and `DetailSizesScreenshotTest` draw Feed and Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
 - The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur) and `model-benchmark.yaml` (needs the model file).
 - `scripts/slider_frame_times.py` drags a slider on a device for 2 seconds and reads the frame times that Android recorded.
 
