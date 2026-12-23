@@ -128,10 +128,10 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 
 ### PR 3b: `milestone-2/3b-prompt-card`
 
-- [ ] 4. Move the prompt text into its own file, without a change to its behavior
+- [x] 4. Move the prompt text into its own file, without a change to its behavior
       Files: `D/PromptPanel.kt`, `D/PromptText.kt` (new)
       Check: `./gradlew :feature:detail:impl:test verifyRoborazziDebug`. No picture changes
-- [ ] 5. Turn the panel into a card with a sticker, and add the split button with its menu. Remove the switch row (AC-34, AC-28)
+- [x] 5. Turn the panel into a card with a sticker, and add the split button with its menu. Remove the switch row (AC-34, AC-28)
       Files: `D/CopyButton.kt` (new), `D/PromptPanel.kt`, `strings.xml`, `DT/DetailScreenTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
 - [ ] 6. Draw the phrase backgrounds from the text layout, and give each group its color (AC-28)
@@ -211,3 +211,12 @@ Nothing. No library and no permission is added.
 - **3a2, step 2: a group fills the width it gets,** as the 109 dp for each button in Risks says. So "Font" and "Press" now stand above their group and not beside it, as the label of a slider does. In a wide window the size group is as wide as the stage.
 - **3a2, step 2: two more tests than the table.** No choice is cut at 200% font size, at 360 dp and in the side panel at 600 dp, also while it is selected.
 - **3a2, step 2: the pictures of all controls are 120 dp taller,** so that the last slider still fits.
+- **3b is two pull requests.** With all three steps it had more than 400 changed lines, about 100 of them only moved to another file. Steps 4 and 5 are `milestone-2/3b-prompt-card`. Step 6 is now `milestone-2/3b2-phrase-colors`, on top of it. In between, the phrases of the prompt keep their underline.
+- **3b, step 5: the sticker of the prompt card is a cookie,** 24 dp, as on a Feed card. `design.md` gives its color, `primaryContainer`, and no shape. Feed uses the cookie for that color.
+- **3b, step 5: the split button moves to its own line when it does not fit beside the heading.** In the side panel at 600 dp and 200% font size "Prompt" broke in the middle. Everywhere else, also at 360 dp and 200%, both stay on one line. Two tests hold it.
+- **3b, step 5: the arrow is the plain trailing button of Material and not the one that can be checked.** A screen reader would call that one "not checked", which says nothing about a menu.
+- **3b, step 5: the menu has the corners and the color that Material gives a group of such items,** 16 dp and `surfaceContainerLow`. The older defaults of `DropdownMenu` have corners of 4 dp and the color of the card, and the item showed as a paler box in them when it was not checked.
+- **3b, step 5: a screen reader hears the item as a checkbox.** Material gives it that role, and a selected state that Android reports as checked. Seen in the accessibility tree of the emulator, not heard with TalkBack.
+- **3b, step 5: a tap outside closes the menu,** and so does Android's back, while Detail stays open. Both were checked on the emulator and not in a test.
+- **3b, step 5: the parameter is `includeScreenSizes`** and not `includesScreenSizes`, as in `DetailUiState` and `PromptPanel`.
+- **3b, step 5: the two tests of the scroll position scroll to the row "Background",** because the switch row is gone.

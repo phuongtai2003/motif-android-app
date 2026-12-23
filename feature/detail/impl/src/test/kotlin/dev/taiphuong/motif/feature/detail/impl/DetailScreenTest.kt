@@ -307,15 +307,15 @@ class DetailScreenTest {
     fun `the panels are scrolled where they were after Expand and Collapse`() {
         show(musicCard())
         val top = bounds(promptHeading).top
-        composeRule.onNodeWithText("Include screen sizes").performScrollTo()
-        val scrolledTop = bounds(includeScreenSizes).top
+        composeRule.onNode(firstColorRow).performScrollTo()
+        val scrolledTop = bounds(firstColorRow).top
         assertTrue(bounds(promptHeading).top < top)
 
         state = state.copy(isExpanded = true)
         composeRule.waitForIdle()
         state = state.copy(isExpanded = false)
 
-        assertEquals(scrolledTop, bounds(includeScreenSizes).top)
+        assertEquals(scrolledTop, bounds(firstColorRow).top)
     }
 
     @Test
@@ -326,12 +326,12 @@ class DetailScreenTest {
         restoration.setContent {
             MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
         }
-        composeRule.onNodeWithText("Include screen sizes").performScrollTo()
-        val scrolledTop = bounds(includeScreenSizes).top
+        composeRule.onNode(firstColorRow).performScrollTo()
+        val scrolledTop = bounds(firstColorRow).top
 
         restoration.emulateSavedInstanceStateRestore()
 
-        assertEquals(scrolledTop, bounds(includeScreenSizes).top)
+        assertEquals(scrolledTop, bounds(firstColorRow).top)
     }
 
     @Test
@@ -420,14 +420,37 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `a tap anywhere on the screen sizes row flips it`() {
+    fun `Include screen sizes is checked in the menu of Copy, and each tap on it flips it with the menu still open`() {
         show(musicCard())
-        composeRule.onNode(includeScreenSizes).performScrollTo().assertIsOn().performTouchInput { click(centerLeft) }
+        composeRule.onNode(includeScreenSizes).assertDoesNotExist()
 
+        composeRule.onNodeWithContentDescription("More copy options").performClick()
+        composeRule.onNode(includeScreenSizes).assertIsSelected().performClick()
         state = musicCard(includeScreenSizes = false)
-        composeRule.onNode(includeScreenSizes).assertIsOff().performTouchInput { click(centerRight - Offset(1f, 0f)) }
+        composeRule.onNode(includeScreenSizes).assertIsNotSelected().performClick()
 
         assertEquals(listOf<DetailAction>(SetIncludeScreenSizes(false), SetIncludeScreenSizes(true)), actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone the heading and Copy are each on one line at the largest font size`() {
+        assertPromptHeadingFits()
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `in the narrowest side panel the heading and Copy are each on one line at the largest font size`() {
+        assertPromptHeadingFits()
+    }
+
+    private fun assertPromptHeadingFits() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(musicCard())
+
+        listOf(promptHeading, hasText("Copy")).forEach {
+            assertEquals(1, textLayout(it).lineCount)
+        }
     }
 
     @Test
@@ -676,6 +699,7 @@ class DetailScreenTest {
     private val promptHeading = hasText("Prompt")
     private val promptText = hasText("Design a music player card", substring = true)
     private val includeScreenSizes = hasText("Include screen sizes")
+    private val firstColorRow = hasText("Background")
 
     private fun bounds(matcher: SemanticsMatcher): Rect =
         composeRule.onNode(matcher).fetchSemanticsNode().boundsInRoot

@@ -7,6 +7,7 @@
     <string name="detail_collapse">Collapse</string>
     <string name="detail_prompt">Prompt</string>
     <string name="detail_copy">Copy</string>
+    <string name="detail_more_copy_options">More copy options</string>
     <string name="detail_include_screen_sizes">Include screen sizes</string>
     <string name="detail_colors">Colors</string>
     <string name="detail_shape">Shape</string>
