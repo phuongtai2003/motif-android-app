@@ -30,6 +30,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 2a2 | `milestone-2/2a2-feed-size-pictures` | Feed held in pictures at every width, in landscape and at 200% font size. Split from 2a, which grew past 400 lines | 120 |
 | 2b | `milestone-2/2b-feed-previews` | Each card draws its design. The frame-time script learns to scroll Feed | 300 |
 | 2c | `milestone-2/2c-test-screen` | The test screen of Milestone 0 in Material components | 200 |
+| 2d | `milestone-2/2d-expand-animation` | The panels of Detail slide out and in on Expand and Collapse. Added on 23 December 2026, when the developer asked for it | 70 |
 | 3a | `milestone-2/3a-detail-bar-groups` | Detail's top bar with Back and Expand, and button groups for the size and the options | 350 |
 | 3b | `milestone-2/3b-prompt-card` | The prompt card, the Copy split button with its menu, and the phrase colors | 350 |
 | 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills, stock sliders and the color row | 250 |

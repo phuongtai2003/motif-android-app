@@ -73,6 +73,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val FRAMES_INTO_ANIMATION = 8
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
@@ -194,6 +196,44 @@ class DetailScreenTest {
         composeRule.onNode(promptHeading).assertDoesNotExist()
         composeRule.onNodeWithText("Expand").assertDoesNotExist()
         assertTrue(bounds(hasContentDescription("Pause")).height > collapsedHeight)
+    }
+
+    @Test
+    fun `on a phone the panels slide out below the sizes on Expand and back in on Collapse`() {
+        assertMovesSmoothly { bounds(hasText("Phone")).top }
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window the panels slide out at the side on Expand and back in on Collapse`() {
+        assertMovesSmoothly { bounds(hasText("Expand") or hasText("Collapse")).right }
+    }
+
+    private fun assertMovesSmoothly(edgeOfStage: () -> Float) {
+        show(musicCard())
+        val collapsed = edgeOfStage()
+
+        val whileExpanding = duringAnimation(isExpanded = true, edgeOfStage)
+        val expanded = edgeOfStage()
+        val whileCollapsing = duringAnimation(isExpanded = false, edgeOfStage)
+
+        assertTrue(whileExpanding > collapsed && whileExpanding < expanded)
+        assertTrue(whileCollapsing > collapsed && whileCollapsing < expanded)
+        assertEquals(collapsed, edgeOfStage())
+    }
+
+    private fun duringAnimation(isExpanded: Boolean, measure: () -> Float): Float {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread { state = state.copy(isExpanded = isExpanded) }
+        repeat(FRAMES_INTO_ANIMATION) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.waitForIdle()
+        }
+        composeRule.onNode(promptHeading).assertExists()
+        val measured = measure()
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        return measured
     }
 
     @Test

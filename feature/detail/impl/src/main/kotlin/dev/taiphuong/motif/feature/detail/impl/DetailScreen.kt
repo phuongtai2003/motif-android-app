@@ -1,14 +1,19 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -25,8 +30,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.GlassSurface
 import dev.taiphuong.motif.domain.design.Recipe
@@ -94,13 +101,18 @@ private fun SideBySide(
     panelWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(PanelGap)) {
+    val motion = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    Row(modifier = modifier) {
         Column(modifier = Modifier.weight(1f)) {
             Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
             SizeRow(state, onAction)
         }
-        if (!state.isExpanded) {
-            panels(Modifier.width(panelWidth))
+        AnimatedVisibility(
+            visible = !state.isExpanded,
+            enter = expandHorizontally(motion, expandFrom = Alignment.Start),
+            exit = shrinkHorizontally(motion, shrinkTowards = Alignment.Start),
+        ) {
+            panels(Modifier.padding(start = PanelGap).width(panelWidth))
         }
     }
 }
@@ -114,15 +126,31 @@ private fun Stacked(
     stageHeight: Dp,
     modifier: Modifier = Modifier,
 ) {
+    val motion = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+    val panelHeight = if (WindowInsets.isImeVisible) {
+        Modifier.fillMaxHeight(
+            0.5f,
+        )
+    } else {
+        Modifier.heightWithout(stageHeight)
+    }
     Column(modifier = modifier) {
-        val sharesHeight = state.isExpanded || WindowInsets.isImeVisible
-        val stageSize = if (sharesHeight) Modifier.weight(1f) else Modifier.height(stageHeight)
-        Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().then(stageSize))
+        Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
         SizeRow(state, onAction)
-        if (!state.isExpanded) {
-            panels(Modifier.weight(1f))
+        AnimatedVisibility(
+            visible = !state.isExpanded,
+            enter = expandVertically(motion, expandFrom = Alignment.Top),
+            exit = shrinkVertically(motion, shrinkTowards = Alignment.Top),
+        ) {
+            panels(panelHeight)
         }
     }
+}
+
+private fun Modifier.heightWithout(stageHeight: Dp): Modifier = layout { measurable, constraints ->
+    val height = (constraints.maxHeight - stageHeight.roundToPx()).coerceAtLeast(0)
+    val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
+    layout(placeable.width, height) { placeable.place(0, 0) }
 }
 
 @Composable
