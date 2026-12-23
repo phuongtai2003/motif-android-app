@@ -2,18 +2,10 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.render.DesignFrame
@@ -26,41 +18,26 @@ internal fun Stage(
     highlightedToken: String?,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = MaterialTheme.shapes.extraLarge
     DesignFrame(
         recipe = recipe,
         width = size.width.dp,
         height = size.height.dp,
         highlightedToken = highlightedToken,
         modifier = modifier
-            .border(Dp.Hairline, MaterialTheme.colorScheme.outline, shape)
+            .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
             .clip(shape),
     )
 }
 
 @Composable
-internal fun SizeRow(
-    selectedSize: DesignSize,
-    isExpanded: Boolean,
-    onSizeSelect: (DesignSize) -> Unit,
-    onExpandedChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    FlowRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        OptionButtons(
-            options = DesignSize.entries,
-            selected = selectedSize,
-            label = { it.label },
-            onSelect = onSizeSelect,
-        )
-        TextButton(onClick = { onExpandedChange(!isExpanded) }) {
-            Text(text = stringResource(if (isExpanded) R.string.detail_collapse else R.string.detail_expand))
-        }
-    }
+internal fun SizeButtons(selectedSize: DesignSize, onSizeSelect: (DesignSize) -> Unit) {
+    OptionButtons(
+        options = DesignSize.entries,
+        selected = selectedSize,
+        label = { it.label },
+        onSelect = onSizeSelect,
+    )
 }
 
 @get:StringRes

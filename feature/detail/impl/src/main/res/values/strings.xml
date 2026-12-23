@@ -1,5 +1,4 @@
 <resources>
-    <string name="detail_back">Back</string>
     <string name="detail_not_found">This design no longer exists</string>
     <string name="detail_size_phone">Phone</string>
     <string name="detail_size_foldable">Foldable</string>
