@@ -5,7 +5,7 @@ import androidx.navigation3.runtime.NavKey
 /** Moves through the app's back stack. The first key on the stack is the start screen. */
 class Navigator(private val backStack: MutableList<NavKey>) {
     fun navigate(key: NavKey) {
-        backStack.add(key)
+        if (backStack.lastOrNull() != key) backStack.add(key)
     }
 
     fun goBack() {
