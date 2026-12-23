@@ -7,10 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -20,6 +22,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
@@ -28,14 +31,19 @@ import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val FRAMES_UNTIL_OPEN = 60
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
 class ColorEditorTest {
     @get:Rule
@@ -141,6 +149,35 @@ class ColorEditorTest {
         assertEquals(listOf("primary" to "#123456"), sentColors)
     }
 
+    @Test
+    fun `a color row opens with the spring of the theme, which goes a little too far and comes back`() {
+        val positions = whilePrimaryOpens { top("Accent") }
+
+        assertTrue(positions.first() < positions.last())
+        assertTrue(positions.max() > positions.last())
+    }
+
+    @Test
+    fun `the arrow of a color row points down, and turns until it points up while the row opens`() {
+        val closed = arrowTipBelowCenter("Primary")
+
+        val turning = whilePrimaryOpens { arrowTipBelowCenter("Primary") }
+
+        val open = turning.last()
+        assertTrue(closed > 0 && open < 0)
+        assertTrue(turning.any { it != closed && it != open })
+    }
+
+    private fun <T> whilePrimaryOpens(measure: () -> T): List<T> {
+        composeRule.mainClock.autoAdvance = false
+        openColor = "primary"
+        return List(FRAMES_UNTIL_OPEN) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.waitForIdle()
+            measure()
+        }
+    }
+
     private val hexField = hasSetTextAction() and hasText("Hex")
 
     private fun apply(action: DetailAction) {
@@ -159,6 +196,17 @@ class ColorEditorTest {
     private fun moveSlider(label: String, position: Float) {
         slider(label).performSemanticsAction(SemanticsActions.SetProgress) { it(position) }
         composeRule.waitForIdle()
+    }
+
+    private fun top(label: String): Float =
+        composeRule.onNodeWithText(label).fetchSemanticsNode().boundsInRoot.top
+
+    private fun arrowTipBelowCenter(label: String): Double {
+        val row = composeRule.onNodeWithText(label).captureToImage().toPixelMap()
+        val arrowCenter = row.width - with(composeRule.density) { 12.dp.roundToPx() }
+        val background = row[row.width - 1, 0]
+        val arrowPixels = (0..<row.height).filter { y -> row[arrowCenter, y] != background }
+        return arrowPixels.average() - row.height / 2
     }
 
     private fun position(label: String): Float =

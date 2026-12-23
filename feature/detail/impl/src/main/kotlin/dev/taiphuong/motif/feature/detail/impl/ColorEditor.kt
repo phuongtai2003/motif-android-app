@@ -1,9 +1,10 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -26,9 +28,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.collapse
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.domain.design.isHexColor
 import kotlin.math.roundToInt
 
@@ -68,17 +70,19 @@ internal fun ColorRow(
                         }
                     }
                 }
-                .heightIn(min = 48.dp),
+                .heightIn(min = 48.dp)
+                .padding(vertical = 4.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier
-                    .size(24.dp)
+                    .size(32.dp)
                     .background(hexToColor(hex), CircleShape)
                     .border(Dp.Hairline, MaterialTheme.colorScheme.outline, CircleShape),
             )
-            LabeledValue(label, hex, Modifier.padding(start = 12.dp).weight(1f))
-            Chevron(isUp = isOpen)
+            LabeledValue(label, hex, Modifier.weight(1f))
+            OpenArrow(isOpen)
         }
         ExpandingRow(isVisible = isOpen) {
             ColorEditor(hex = hex, onHexChange = onHexChange)
@@ -87,13 +91,17 @@ internal fun ColorRow(
 }
 
 @Composable
-private fun Chevron(isUp: Boolean) {
-    val color = MaterialTheme.colorScheme.onSurfaceVariant
-    Canvas(Modifier.padding(start = 12.dp).size(width = 12.dp, height = 6.dp).rotate(if (isUp) 180f else 0f)) {
-        val tip = Offset(size.width / 2, size.height)
-        drawLine(color, start = Offset.Zero, end = tip, strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
-        drawLine(color, start = tip, end = Offset(size.width, 0f), strokeWidth = 1.5.dp.toPx(), cap = StrokeCap.Round)
-    }
+private fun OpenArrow(isOpen: Boolean) {
+    val rotation by animateFloatAsState(
+        targetValue = if (isOpen) 180f else 0f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+    )
+    Icon(
+        painter = painterResource(MotifIcons.ArrowDown),
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.graphicsLayer { rotationZ = rotation },
+    )
 }
 
 @Composable
