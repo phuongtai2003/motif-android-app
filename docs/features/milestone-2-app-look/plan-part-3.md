@@ -134,7 +134,7 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 - [x] 5. Turn the panel into a card with a sticker, and add the split button with its menu. Remove the switch row (AC-34, AC-28)
       Files: `D/CopyButton.kt` (new), `D/PromptPanel.kt`, `strings.xml`, `DT/DetailScreenTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 6. Draw the phrase backgrounds from the text layout, and give each group its color (AC-28)
+- [x] 6. Draw the phrase backgrounds from the text layout, and give each group its color (AC-28)
       Files: `D/PromptText.kt`, `D/TokenLabels.kt`, `DT/PromptTextTest.kt` (new), `DT/DetailScreenTest.kt`, Detail pictures again
       Check: `./gradlew check`
 
@@ -220,3 +220,16 @@ Nothing. No library and no permission is added.
 - **3b, step 5: a tap outside closes the menu,** and so does Android's back, while Detail stays open. Both were checked on the emulator and not in a test.
 - **3b, step 5: the parameter is `includeScreenSizes`** and not `includesScreenSizes`, as in `DetailUiState` and `PromptPanel`.
 - **3b, step 5: the two tests of the scroll position scroll to the row "Background",** because the switch row is gone.
+- **3b2, step 6: the boxes are worked out when the text is laid out,** from the phrases of that same text. So a box can't come from an older text, and drawing only reads the boxes. A tap looks for the box under the finger, so what the user sees is what can be tapped, and `characterAt` is gone.
+- **3b2, step 6: 2 dp stay free between two lines when the boxes are drawn.** Without them two phrases below each other, such as "(14% opacity)" and "background blur (24px)", looked like one.
+- **3b2, step 6: a screen reader hears "Selected: very rounded corners (32px)" as the state of the prompt** after a phrase is tapped or its action is run. A phrase that stands in the prompt twice is read once. The labels of the actions stay the words of the phrases. Checked in tests, not heard with TalkBack.
+- **3b2, step 6: `TokenPanel` holds the two colors of a group and not yet its sticker shape.** Only the control cards of 3c use the shape, so 3c adds it there.
+- **3b2, step 6: one more test than the table.** A phrase is found at its new place after the prompt became shorter.
+- **3b2, step 6: the slider did not get slower on the emulator,** so the backgrounds stay rounded. "Tidal Glass", release build signed with the debug key, three runs each. It is no proof for AC-24, which is measured on the phone in part 6.
+
+  | Measured | Frames | Within 32 ms | 90% of the frames within |
+  |---|---|---|---|
+  | "Blur", before | 63, 119, 119 | 98.4%, 100%, 100% | 18, 18, 18 ms |
+  | "Blur", after | 119, 96, 119 | 100%, 100%, 100% | 18, 19, 18 ms |
+  | "Corner radius", before | 119, 119, 118 | 100%, 100%, 100% | 18, 18, 18 ms |
+  | "Corner radius", after | 120, 118, 82 | 100%, 100%, 98.8% | 19, 18, 19 ms |

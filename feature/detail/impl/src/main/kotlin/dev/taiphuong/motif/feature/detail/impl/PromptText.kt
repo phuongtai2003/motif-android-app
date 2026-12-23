@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -9,78 +10,118 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.domain.design.CompiledPrompt
-import dev.taiphuong.motif.domain.design.PromptSegment
+import dev.taiphuong.motif.domain.design.PromptSegment.Phrase
+
+private val GapBetweenLines = 2.dp
+
+private data class PhraseBox(val token: String, val bounds: Rect)
 
 @Composable
 internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhraseClick: (String) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val boxShape = MaterialTheme.shapes.small
     val phrases = remember(prompt) { phrasesOf(prompt) }
-    val phraseColor = MaterialTheme.colorScheme.primary
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val selectedPhrase = phrases.map { it.item }
+        .filter { it.token == highlightedToken }
+        .distinct()
+        .joinToString { it.text }
+    val selectedDescription = stringResource(R.string.detail_selected_phrase, selectedPhrase)
+    var boxes by remember { mutableStateOf(emptyList<PhraseBox>()) }
     Text(
-        text = remember(prompt, highlightedToken, phraseColor) {
-            styledPrompt(prompt.text, phrases, highlightedToken, phraseColor)
+        text = remember(prompt, highlightedToken, colors) {
+            styledPrompt(prompt.text, phrases, highlightedToken, colors)
         },
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurface,
-        onTextLayout = { layout = it },
+        color = colors.onSurface,
+        onTextLayout = { boxes = it.boxesOf(phrases) },
         modifier = Modifier
-            .pointerInput(phrases, onPhraseClick) {
+            .drawBehind {
+                boxes.forEach { drawBox(it.bounds, boxShape, colors.phraseContainer(it.token, highlightedToken)) }
+            }
+            .pointerInput(onPhraseClick) {
                 detectTapGestures { position ->
-                    val character = layout?.characterAt(position)
-                    phrases.find { character in it.start..<it.end }?.let { onPhraseClick(it.item) }
+                    boxes.find { position in it.bounds }?.let { onPhraseClick(it.token) }
                 }
             }
             .semantics {
-                customActions = phrases.map { phrase ->
-                    CustomAccessibilityAction(label = prompt.text.substring(phrase.start, phrase.end)) {
-                        onPhraseClick(phrase.item)
-                        true
-                    }
-                }
+                customActions = phrases.map { phraseAction(it.item, onPhraseClick) }
+                if (selectedPhrase.isNotEmpty()) stateDescription = selectedDescription
             },
     )
 }
 
-private fun phrasesOf(prompt: CompiledPrompt): List<AnnotatedString.Range<String>> {
+private fun phrasesOf(prompt: CompiledPrompt): List<AnnotatedString.Range<Phrase>> {
     var end = 0
     return prompt.segments.mapNotNull { segment ->
         val start = end
         end += segment.text.length
-        if (segment is PromptSegment.Phrase) AnnotatedString.Range(segment.token, start, end) else null
+        if (segment is Phrase) AnnotatedString.Range(segment, start, end) else null
     }
 }
 
 private fun styledPrompt(
     promptText: String,
-    phrases: List<AnnotatedString.Range<String>>,
+    phrases: List<AnnotatedString.Range<Phrase>>,
     highlightedToken: String?,
-    phraseColor: Color,
-): AnnotatedString {
-    val phraseStyle = SpanStyle(color = phraseColor, textDecoration = TextDecoration.Underline)
-    val highlightedStyle = phraseStyle.copy(background = phraseColor.copy(alpha = 0.16f))
-    return AnnotatedString(
-        text = promptText,
-        spanStyles = phrases.map { phrase ->
-            val style = if (phrase.item == highlightedToken) highlightedStyle else phraseStyle
-            AnnotatedString.Range(style, phrase.start, phrase.end)
-        },
-    )
+    colors: ColorScheme,
+) = AnnotatedString(
+    text = promptText,
+    spanStyles = phrases.map { phrase ->
+        val style = SpanStyle(color = colors.phraseContent(phrase.item.token, highlightedToken))
+        AnnotatedString.Range(style, phrase.start, phrase.end)
+    },
+)
+
+private fun ColorScheme.phraseContainer(token: String, highlightedToken: String?): Color =
+    if (token == highlightedToken) primary else tokenLabels.getValue(token).panel.containerColor(this)
+
+private fun ColorScheme.phraseContent(token: String, highlightedToken: String?): Color =
+    if (token == highlightedToken) onPrimary else tokenLabels.getValue(token).panel.contentColor(this)
+
+private fun phraseAction(phrase: Phrase, onPhraseClick: (String) -> Unit) =
+    CustomAccessibilityAction(label = phrase.text) {
+        onPhraseClick(phrase.token)
+        true
+    }
+
+private fun DrawScope.drawBox(bounds: Rect, shape: Shape, color: Color) {
+    val gap = GapBetweenLines.toPx()
+    val boxSize = Size(bounds.width, bounds.height - gap)
+    translate(bounds.left, bounds.top + gap / 2) {
+        drawOutline(shape.createOutline(boxSize, layoutDirection, density = this), color)
+    }
 }
 
-private fun TextLayoutResult.characterAt(position: Offset): Int? {
-    val nearestGap = getOffsetForPosition(position)
-    return listOf(nearestGap - 1, nearestGap).firstOrNull { index ->
-        index in layoutInput.text.indices && position in getBoundingBox(index)
+private fun TextLayoutResult.boxesOf(phrases: List<AnnotatedString.Range<Phrase>>): List<PhraseBox> =
+    phrases.flatMap { phrase ->
+        phraseBoxes(TextRange(phrase.start, phrase.end)).map { PhraseBox(phrase.item.token, it) }
+    }
+
+internal fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect> {
+    val lines = getLineForOffset(range.start)..getLineForOffset(range.end - 1)
+    return lines.map { line ->
+        val firstCharacter = maxOf(range.start, getLineStart(line))
+        val lastCharacter = minOf(range.end, getLineEnd(line, visibleEnd = true)) - 1
+        Rect(getBoundingBox(firstCharacter).topLeft, getBoundingBox(lastCharacter).bottomRight)
     }
 }

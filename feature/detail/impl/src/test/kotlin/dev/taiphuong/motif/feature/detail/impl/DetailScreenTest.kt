@@ -3,6 +3,8 @@ package dev.taiphuong.motif.feature.detail.impl
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -38,6 +41,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -49,6 +53,7 @@ import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.domain.design.CompiledPrompt
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.PromptSegment
 import dev.taiphuong.motif.domain.design.Recipe
@@ -90,6 +95,7 @@ class DetailScreenTest {
     private val actions = mutableListOf<DetailAction>()
     private var backTaps = 0
     private var backsOutsideDetail = 0
+    private lateinit var colors: ColorScheme
 
     @Test
     fun `the design is drawn with its texts and its play button toggles`() {
@@ -335,18 +341,30 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `a touch on a phrase selects it, a second touch does not, and another phrase takes over`() {
+    fun `a touched phrase is read as selected, a second touch ends that, and another phrase takes over`() {
         showWithViewModel()
+        assertEquals(null, promptState())
 
         touchPrompt("very rounded corners (32px)")
-        assertEquals(listOf("very rounded corners (32px)"), selectedPhrases())
+        assertEquals("Selected: very rounded corners (32px)", promptState())
 
         touchPrompt("very rounded corners (32px)")
-        assertEquals(emptyList(), selectedPhrases())
+        assertEquals(null, promptState())
 
         touchPrompt("very rounded corners (32px)")
-        touchPrompt("a strong background blur (24px)")
-        assertEquals(listOf("a strong background blur (24px)"), selectedPhrases())
+        touchPrompt("teal (#2FA8A0)")
+        assertEquals("Selected: teal (#2FA8A0)", promptState())
+    }
+
+    @Test
+    fun `a phrase is found at its new place after the prompt became shorter`() {
+        show(musicCard())
+        val segments = state.prompt?.segments.orEmpty()
+
+        state = state.copy(prompt = CompiledPrompt(listOf(segments.first(), phrases().last())))
+        touchPrompt("a springy press animation")
+
+        assertEquals(listOf<DetailAction>(TogglePhrase("pressEase")), actions)
     }
 
     @Test
@@ -387,7 +405,7 @@ class DetailScreenTest {
     @Test
     fun `the prompt has one accessibility action for each phrase, and running one asks for its token`() {
         show(musicCard())
-        val phrases = state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
+        val phrases = phrases()
 
         val phraseActions = composeRule.onNode(promptText).fetchSemanticsNode().config[SemanticsActions.CustomActions]
         assertEquals(phrases.map { it.text }, phraseActions.map { it.label })
@@ -397,12 +415,20 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `every phrase of the highlighted token has a background and no other phrase has one`() {
+    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    fun `a phrase is filled with the color of its group, and each phrase of the highlighted token with primary`() {
         show(musicCard().copy(highlightedToken = "primary"))
 
-        val phrases = state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
-        assertEquals(phrases.filter { it.token == "primary" }.map { it.text }, selectedPhrases())
-        assertEquals(2, selectedPhrases().size)
+        val expected = phrases().map { phrase ->
+            val panel = tokenLabels.getValue(phrase.token).panel
+            if (phrase.token == "primary") {
+                colors.primary to colors.onPrimary
+            } else {
+                panel.containerColor(colors) to panel.contentColor(colors)
+            }
+        }
+        assertEquals(2, expected.count { it.first == colors.primary })
+        assertEquals(expected, phraseColors())
     }
 
     @Test
@@ -749,11 +775,20 @@ class DetailScreenTest {
         composeRule.onNode(promptText).performTouchInput { click(character.position()) }
     }
 
-    private fun selectedPhrases(): List<String> {
-        val text = composeRule.onNode(promptText).fetchSemanticsNode().config[SemanticsProperties.Text].single()
-        return text.spanStyles
-            .filter { it.item.background != Color.Unspecified }
-            .map { text.substring(it.start, it.end) }
+    private fun phrases(): List<PromptSegment.Phrase> =
+        state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
+
+    private fun promptState(): String? =
+        composeRule.onNode(promptText).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+
+    private fun phraseColors(): List<Pair<Color, Color>> {
+        val layout = promptLayout()
+        val pixels = composeRule.onNode(promptText).captureToImage().toPixelMap()
+        return layout.layoutInput.text.spanStyles.map { phrase ->
+            val box = layout.phraseBoxes(TextRange(phrase.start, phrase.end)).first()
+            val aboveLetters = box.topCenter + Offset(0f, 3f)
+            pixels[aboveLetters.x.roundToInt(), aboveLetters.y.roundToInt()] to phrase.item.color
+        }
     }
 
     private fun showWithViewModel() {
@@ -769,7 +804,10 @@ class DetailScreenTest {
         state = shown
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
-            MotifTheme { DetailScreen(state = state, onAction = actions::add, onBack = { backTaps++ }) }
+            MotifTheme {
+                colors = MaterialTheme.colorScheme
+                DetailScreen(state = state, onAction = actions::add, onBack = { backTaps++ })
+            }
         }
     }
 }
