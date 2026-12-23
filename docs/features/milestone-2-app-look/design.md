@@ -33,7 +33,7 @@ Colors. Every value comes from `MaterialTheme.colorScheme`.
 | Thumb of a color slider | `onSurface` |
 | Check mark on a swatch | Black or white, whichever has more contrast on the swatch |
 
-Themes. Each theme has three key colors. The full scheme of each theme, for light and for dark mode, is made from them once and stored as fixed values. The values below are what the drawings used.
+Themes. Each theme has three key colors. The full scheme of each theme, for light and for dark mode, is made from them once and stored as fixed values. The values below are what the drawings used. The final values of all 48 roles are in `colors.md`.
 
 | Theme | Primary, light and dark | Primary container | Secondary container | Tertiary container | Background |
 |---|---|---|---|---|---|
@@ -194,7 +194,7 @@ Phone in landscape with the keyboard open:
 
 | User action | What happens | Animation |
 |---|---|---|
-| Taps a Feed card | Detail opens | The navigation's own transition, unchanged |
+| Taps a Feed card | Detail opens | A fade with the default effects spec of the theme. The navigation library's own fade has a fixed time of 700 ms, which AC-19 does not allow |
 | Scrolls Feed | The large top bar collapses to a small one | The bar's own scroll behavior |
 | Taps a button of a group | It becomes selected and round, and its neighbors give way | The group's own shape change, spatial spring |
 | Taps a theme swatch | The swatch turns from a circle into the sticker with a check. The preview tile of that list takes the new colors. If the list belongs to the mode in use, the app takes the new theme at once | Shape: fast spatial spec. Tile colors: default effects spec. The app itself does not animate its colors |
@@ -246,12 +246,12 @@ All other text stays as it is.
 
 ## Open points
 
-1. **Icons.** The project has no icon library. The look needs about eight icons: back, palette, flask, expand, collapse, check, arrow down and wallpaper. The plan proposes where they come from. Vector drawables of Material Symbols in `:core:designsystem` need no library.
-2. **Final color values.** The plan names the tool that makes the eight schemes from the key colors. The values above are hand-picked.
+1. **Icons.** The project has no icon library. The look needs about eight icons: back, palette, flask, expand, collapse, check, arrow down and wallpaper. **Closed on 23 December 2026:** the developer agreed to vector drawables of the rounded Material Symbols, downloaded from Google's public repository into `:core:designsystem`. No library is needed (PR 1c).
+2. **Final color values. Closed on 23 December 2026:** a small script made them from Material's published color math. They are in `colors.md`, with a contrast of at least 4.99 to 1.
 3. **Rounded letters.** How the `ROND` axis looks at each size was not seen on a device.
-4. **"Remove animations".** Compose animations should follow the system's animator scale. This was not checked.
+4. **"Remove animations".** Compose follows the system's animator scale, as its source shows. It is seen on the emulator in PR 5d.
 5. **Keyboard height in landscape.** In a screenshot of the final test of Milestone 1 on the emulator, the keyboard's top edge is at about 170 dp of the 412 dp. The hex field with its error text needs ~84 dp. Whether the field and the stage both fit is seen when the part is built (AC-29).
 6. **Rounded phrase backgrounds** are kept only if the frame times of AC-24 hold.
-7. **The limit of the gesture exclusion.** Android lets an app keep the back gesture off only a part of each screen edge. The plan of part 4 checks the limit, and what happens when many sliders sit at the same end.
+7. **The limit of the gesture exclusion.** Android lets an app keep the back gesture off only a part of each screen edge. From memory it is 200 dp for each edge, enough for four thumbs. The official pages that were read name no number, so PR 4a measures it on the emulator.
 8. **The thumb on a colored track.** Whether the stock thumb with its gap reads well on every color was not seen.
 9. **The planner's choices for the color picker** are open to the developer's review: one panel and no switch, Hue, Saturation and Brightness and not OKLCH, and swatches from the design and not a list of recent colors (decision 15 in `requirements.md`).
