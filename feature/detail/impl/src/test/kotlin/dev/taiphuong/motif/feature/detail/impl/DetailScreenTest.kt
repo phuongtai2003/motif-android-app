@@ -72,6 +72,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -531,6 +532,45 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone no choice is cut at the largest font size, also while it is selected`() {
+        assertNoChoiceIsCut()
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `in the narrowest side panel no choice is cut at the largest font size, also while it is selected`() {
+        assertNoChoiceIsCut()
+    }
+
+    private fun assertNoChoiceIsCut() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(musicCard())
+
+        mapOf(
+            "Phone" to DesignSize.PHONE,
+            "Foldable" to DesignSize.FOLDABLE,
+            "Tablet" to DesignSize.TABLET,
+        ).forEach { (label, size) ->
+            state = musicCard().copy(size = size)
+            assertNotCut(label)
+        }
+        mapOf("Sans" to "sans", "Serif" to "serif", "Mono" to "mono").forEach { (label, font) ->
+            state = musicCard().withToken("font", TokenValue.Option(font))
+            assertNotCut(label)
+        }
+        mapOf("Spring" to "spring", "Smooth" to "smooth", "Linear" to "linear").forEach { (label, ease) ->
+            state = musicCard().withToken("pressEase", TokenValue.Option(ease))
+            assertNotCut(label)
+        }
+    }
+
+    private fun assertNotCut(label: String) {
+        composeRule.onNodeWithText(label).assertIsSelected()
+        assertFalse(textLayout(hasText(label)).hasVisualOverflow, "$label is cut")
+    }
+
+    @Test
     fun `the open color editor is still open after Expand and Collapse`() {
         show(musicCard())
         composeRule.onNodeWithText("Primary").performScrollTo().performClick()
@@ -669,9 +709,11 @@ class DetailScreenTest {
         show(DetailUiState(design = Design(DesignId(1), recipe), recipe = recipe, isLoading = false))
     }
 
-    private fun promptLayout(): TextLayoutResult {
+    private fun promptLayout(): TextLayoutResult = textLayout(promptText)
+
+    private fun textLayout(matcher: SemanticsMatcher): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        composeRule.onNode(promptText).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        composeRule.onNode(matcher).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
         return layouts.single()
     }
 
