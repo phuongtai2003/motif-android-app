@@ -20,6 +20,8 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MotifTypographyTest {
+    private val roundedStyles = setOf("headlineMediumEmphasized", "titleLargeEmphasized", "titleSmallEmphasized")
+
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -35,14 +37,32 @@ class MotifTypographyTest {
     }
 
     @Test
-    fun `every style uses the app font and keeps the Material size and line height`() {
-        val materialStyles = Typography().styles()
+    fun `every style keeps the Material size, line height and weight`() {
+        val materialStyles = Typography(fontFamily = FontFamily.Default).styles()
 
         MotifTypography.styles().forEach { (name, style) ->
             val material = materialStyles.getValue(name)
-            assertEquals(GoogleSansFlex, style.fontFamily, name)
             assertEquals(material.fontSize, style.fontSize, name)
             assertEquals(material.lineHeight, style.lineHeight, name)
+            assertEquals(material.fontWeight, style.fontWeight, name)
+        }
+    }
+
+    @Test
+    fun `the three emphasized titles use the rounded app font`() {
+        val styles = MotifTypography.styles()
+
+        roundedStyles.forEach { name ->
+            assertEquals(GoogleSansFlexRounded, styles.getValue(name).fontFamily, name)
+        }
+    }
+
+    @Test
+    fun `every other style uses the plain app font`() {
+        val otherStyles = MotifTypography.styles() - roundedStyles
+
+        otherStyles.forEach { (name, style) ->
+            assertEquals(GoogleSansFlex, style.fontFamily, name)
         }
     }
 
@@ -82,5 +102,20 @@ class MotifTypographyTest {
         "labelLarge" to labelLarge,
         "labelMedium" to labelMedium,
         "labelSmall" to labelSmall,
+        "displayLargeEmphasized" to displayLargeEmphasized,
+        "displayMediumEmphasized" to displayMediumEmphasized,
+        "displaySmallEmphasized" to displaySmallEmphasized,
+        "headlineLargeEmphasized" to headlineLargeEmphasized,
+        "headlineMediumEmphasized" to headlineMediumEmphasized,
+        "headlineSmallEmphasized" to headlineSmallEmphasized,
+        "titleLargeEmphasized" to titleLargeEmphasized,
+        "titleMediumEmphasized" to titleMediumEmphasized,
+        "titleSmallEmphasized" to titleSmallEmphasized,
+        "bodyLargeEmphasized" to bodyLargeEmphasized,
+        "bodyMediumEmphasized" to bodyMediumEmphasized,
+        "bodySmallEmphasized" to bodySmallEmphasized,
+        "labelLargeEmphasized" to labelLargeEmphasized,
+        "labelMediumEmphasized" to labelMediumEmphasized,
+        "labelSmallEmphasized" to labelSmallEmphasized,
     )
 }

@@ -120,16 +120,16 @@ object MotifIcons {
 
 ### PR 1b: `milestone-2/1b-expressive-theme`
 
-- [ ] 4. Move `MotifTheme` to `MaterialExpressiveTheme` with `MotionScheme.expressive()` and `ColorTheme`. Delete the old themes and their test (AC-8)
+- [x] 4. Move `MotifTheme` to `MaterialExpressiveTheme` with `MotionScheme.expressive()` and `ColorTheme`. Delete the old themes and their test (AC-8)
       Files: `core/designsystem/K/core/designsystem/MotifTheme.kt`, `MotifColorTheme.kt` (deleted), `core/designsystem/T/core/designsystem/MotifColorThemesTest.kt` (deleted)
       Check: `./gradlew :core:designsystem:test`
-- [ ] 5. Add the rounded family and the three emphasized styles. Extend the type test (part of AC-6)
+- [x] 5. Add the rounded family and the three emphasized styles. Extend the type test (part of AC-6)
       Files: `core/designsystem/K/core/designsystem/Type.kt`, `core/designsystem/T/core/designsystem/MotifTypographyTest.kt`, `TypeSpecimenScreenshotTest.kt`
       Check: `./gradlew :core:designsystem:test`. The picture of the type specimen shows the round letters
-- [ ] 6. Add the theme sheet: one small screen with a title, a card, buttons, a slider and a switch, drawn once for each scheme (AC-23)
+- [x] 6. Add the theme sheet: one small screen with a title, a card, buttons, a slider and a switch, drawn once for each scheme (AC-23)
       Files: `core/designsystem/T/core/designsystem/ColorThemeScreenshotTest.kt` (new), 8 new pictures
       Check: `./gradlew recordRoborazziDebug`, look at the 8 pictures, then `./gradlew verifyRoborazziDebug`
-- [ ] 7. Record the baselines of Feed, Detail and the test screen again. Confirm that no picture in `core/render/src/test/screenshots` changed (AC-3 is completed in part 3)
+- [x] 7. Record the baselines of Feed, Detail and the test screen again. Confirm that no picture in `core/render/src/test/screenshots` changed (AC-3 is completed in part 3)
       Files: pictures only
       Check: `git status` lists no file under `core/render`. `./gradlew check`. Open the app on the emulator in light and in dark mode
 
@@ -179,3 +179,4 @@ Nothing is open. The developer agreed on 23 December 2026 to the download of the
 
 - **1a, T-1 checks a few more pairs than the table says.** It also checks `primary` on `background` and `surfaceContainer`, and `error` on `surfaceContainer`, as `colors.md` does. The text roles on the "fixed" colors are checked on both the normal and the dim one.
 - **1a, T-2 has one gap.** A scheme that leaves out one role does not compile. A scheme that leaves out exactly the 12 "fixed" roles does compile, with a deprecation warning, because Material 1.5.0 still has its older constructors. A script compared the 384 values in the code with `colors.md`, and all of them are there and equal.
+- **1b, step 5: the type test compares with `Typography(fontFamily = FontFamily.Default)`.** Before, it compared with `Typography()`. In Material 1.5.0 that call uses an older constructor, whose emphasized styles have the weight of the normal ones. The test now also checks the weight of every style.

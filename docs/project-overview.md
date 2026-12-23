@@ -47,6 +47,7 @@ graph TD
     detailImpl --> designsystem
     detailImpl --> navigation
     detailImpl --> render
+    designsystem --> model
     render --> designsystem
     render --> domainDesign
     feedApi --> model
@@ -73,8 +74,8 @@ graph TD
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
-| `:core:model` | Kernel model: `DesignId` |
-| `:core:designsystem` | `MotifTheme`, the light and dark color theme lists (`MotifColorThemes`), the app font and `MotifTypography`, `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
+| `:core:model` | Kernel model: `DesignId` and `ColorTheme`, the four color themes of the app |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
@@ -124,7 +125,7 @@ The app's own text is set in Google Sans Flex. Designs drawn by `:core:render` k
 | License | SIL Open Font License 1.1, in `core/designsystem/licenses/GoogleSansFlex-OFL.txt` |
 | SHA-256 | `a9ac770798857d5e8ac593ced42b22e40a7c08cec98319f92b0eccc2783a77ba` |
 
-`Type.kt` sets the weight axis for 400, 500, 600 and 700. The other axes keep the font's defaults.
+`Type.kt` sets the weight axis for 400, 500, 600 and 700. It also sets the `ROND` axis to 100, for round letters, in `headlineMediumEmphasized`, `titleLargeEmphasized` and `titleSmallEmphasized`. The other axes keep the font's defaults.
 
 ## How one feature works
 
@@ -172,7 +173,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 23 December 2026 had 320 tests, all passed. 55 of them are screenshot tests, with one baseline image each.
+A full run on 23 December 2026 had 331 tests, all passed. 63 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -180,7 +181,7 @@ A full run on 23 December 2026 had 320 tests, all passed. 55 of them are screens
 | `:domain:generation` | 57 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:core:designsystem` | 6 | 2 |
+| `:core:designsystem` | 17 | 10 |
 | `:core:render` | 45 | 18 |
 | `:feature:feed:impl` | 6 | 2 |
 | `:feature:detail:impl` | 90 | 31 |

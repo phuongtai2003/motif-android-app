@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -53,6 +54,9 @@ class TypeSpecimenScreenshotTest {
             Line("Medium 500", FontWeight.Medium)
             Line("Semi-bold 600", FontWeight.SemiBold)
             Line("Bold 700", FontWeight.Bold)
+            RoundedLine("Rounded headline medium", MaterialTheme.typography.headlineMediumEmphasized)
+            RoundedLine("Rounded title large", MaterialTheme.typography.titleLargeEmphasized)
+            RoundedLine("Rounded title small", MaterialTheme.typography.titleSmallEmphasized)
         }
     }
 
@@ -64,5 +68,10 @@ class TypeSpecimenScreenshotTest {
             fontWeight = weight,
             color = MaterialTheme.colorScheme.onBackground,
         )
+    }
+
+    @Composable
+    private fun RoundedLine(text: String, style: TextStyle) {
+        Text(text = text, style = style, color = MaterialTheme.colorScheme.onBackground)
     }
 }

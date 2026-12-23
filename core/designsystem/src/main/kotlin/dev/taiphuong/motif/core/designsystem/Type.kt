@@ -6,17 +6,30 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 
-internal val GoogleSansFlex = FontFamily(
-    flexFont(FontWeight.Normal),
-    flexFont(FontWeight.Medium),
-    flexFont(FontWeight.SemiBold),
-    flexFont(FontWeight.Bold),
+internal val GoogleSansFlex = flexFamily(roundness = 0f)
+
+internal val GoogleSansFlexRounded = flexFamily(roundness = 100f)
+
+private val PlainTypography = Typography(fontFamily = GoogleSansFlex)
+
+internal val MotifTypography = PlainTypography.copy(
+    headlineMediumEmphasized = PlainTypography.headlineMediumEmphasized.copy(fontFamily = GoogleSansFlexRounded),
+    titleLargeEmphasized = PlainTypography.titleLargeEmphasized.copy(fontFamily = GoogleSansFlexRounded),
+    titleSmallEmphasized = PlainTypography.titleSmallEmphasized.copy(fontFamily = GoogleSansFlexRounded),
 )
 
-internal val MotifTypography = Typography(fontFamily = GoogleSansFlex)
+private fun flexFamily(roundness: Float) = FontFamily(
+    flexFont(FontWeight.Normal, roundness),
+    flexFont(FontWeight.Medium, roundness),
+    flexFont(FontWeight.SemiBold, roundness),
+    flexFont(FontWeight.Bold, roundness),
+)
 
-private fun flexFont(weight: FontWeight) = Font(
+private fun flexFont(weight: FontWeight, roundness: Float) = Font(
     resId = R.font.google_sans_flex,
     weight = weight,
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
+    variationSettings = FontVariation.Settings(
+        FontVariation.weight(weight.weight),
+        FontVariation.Setting("ROND", roundness),
+    ),
 )
