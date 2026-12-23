@@ -19,7 +19,7 @@ Tick a line when its milestone has been checked (section 11).
 - [ ] Milestone 5: Gemma generator, model download, Create
 - [ ] Milestone 6: Load more with Gemma, daily worker, notification
 - [ ] Milestone 7: more templates and palettes
-- [ ] Milestone 8: Phase 2 (F7, F8, F9, F10)
+- [ ] Milestone 8: Phase 2 (F7, F8, F9, F10, F16)
 - [ ] Milestone 9: Phase 3 (F11, F12, F13, F14)
 
 ## 1. Decisions
@@ -140,6 +140,24 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 - Milestone 2 builds the look, the themes and the picker.
 - The choices are stored in DataStore. Generated designs keep their own colors, because the app theme only changes the app around them. Glassmorphism stays one of the styles a design can have (4.1).
 - Done when: changing the mode or a theme updates the whole app at once, and the choice survives a restart.
+
+**F16. App icon that follows the theme (no AI)**
+- The icon is "Sticker M", a bold M on a `Cookie9Sided` sticker, which the developer picked from five drawings on 24 December 2026. The app has it in the colors of Lime Soda since that day.
+- This feature adds the same shape in the colors of Bubblegum, Tangerine and Blueberry, so there is one version for each own theme of F15. The colors come from the theme:
+
+  | Theme | Sticker | Background | M |
+  |---|---|---|---|
+  | Lime Soda (built) | `#C9F16C` | `#FFB0C9` | `#141F00` |
+  | Bubblegum | `#FFAFD1` | `#BBEDD9` | `#3D0025` |
+  | Tangerine | `#FFB68B` | `#B7EDE5` | `#331200` |
+  | Blueberry | `#B5C4FF` | `#FFB781` | `#00164D` |
+
+- It needs the Appearance picker of F15, so it can't be built before Milestone 2 is done. The developer asked for it on 24 December 2026.
+- Which theme counts: the theme for light mode, or the theme for dark mode when the mode is set to Dark. With the mode on System the icon does not change between day and night. "Dynamic" uses the Lime Soda icon (assumed).
+- Each version also has a monochrome layer. When themed icons are turned on in the phone's settings, Android colors the icon from the wallpaper and the app's choice does not show.
+- Android has no call that recolors an icon. The manifest gets one `activity-alias` for each version, and only one is enabled at a time. `MainActivity` keeps its name.
+- Switch when the user leaves the app, not at the tap on a theme, because turning off the alias that is in use can close the app.
+- Done when: picking another theme and leaving the app shows the new icon in the launcher, there is never a second icon or no icon, the app does not close while it is in use, and an icon placed on the home screen of the test phone still opens the app.
 
 ### Phase 3
 
@@ -931,7 +949,7 @@ Stop after each one so it can be checked on the phone.
 | 5 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0), model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
 | 6 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
 | 7 | More templates, up to 20 to 30, and more palettes | Every template passes validation with 100 random shuffles |
-| 8 | Phase 2: F7, F8, F9, F10 | Each feature's "done when" is met |
+| 8 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
 | 9 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
