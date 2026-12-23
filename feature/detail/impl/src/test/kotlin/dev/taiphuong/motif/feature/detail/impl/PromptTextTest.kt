@@ -10,6 +10,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import dev.taiphuong.motif.core.designsystem.StickerShape
 import kotlin.test.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,6 +63,20 @@ class PromptTextTest {
                 TokenPanel.MOTION to tertiary,
             ),
             TokenPanel.entries.associateWith { it.containerColor(colors) to it.contentColor(colors) },
+        )
+    }
+
+    @Test
+    fun `a color always comes with the same sticker, the cookie, the clover or the burst`() {
+        val colors = lightColorScheme()
+
+        assertEquals(
+            setOf(
+                colors.primaryContainer to StickerShape.COOKIE,
+                colors.secondaryContainer to StickerShape.CLOVER,
+                colors.tertiaryContainer to StickerShape.BURST,
+            ),
+            TokenPanel.entries.map { it.containerColor(colors) to it.sticker }.toSet(),
         )
     }
 

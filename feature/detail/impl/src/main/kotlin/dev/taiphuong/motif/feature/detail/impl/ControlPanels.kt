@@ -8,13 +8,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,12 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
-import dev.taiphuong.motif.core.designsystem.GlassSurface
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenSpec
@@ -39,6 +33,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import kotlin.math.roundToInt
 
 private const val ANIMATION_MILLIS = 150
+private val RowGap = 8.dp
 
 @Composable
 internal fun ControlPanels(
@@ -56,7 +51,7 @@ internal fun ControlPanels(
     }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PanelGap)) {
         panels.forEach { (panel, tokens) ->
-            Panel(heading = stringResource(panel.heading)) {
+            Panel(heading = { TokenPanelHeading(panel) }) {
                 tokens.forEach { (name, label) ->
                     val value = recipe.tokens[name]
                     ExpandingRow(isVisible = name != "pressDuration" || !recipe.hasSpringPress()) {
@@ -78,18 +73,12 @@ internal fun ControlPanels(
 private fun Recipe.hasSpringPress(): Boolean = tokens["pressEase"] == TokenValue.Option("spring")
 
 @Composable
-private fun Panel(heading: String, content: @Composable ColumnScope.() -> Unit) {
-    GlassSurface(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
-            Text(
-                text = heading,
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
-            )
-            content()
-        }
-    }
+private fun TokenPanelHeading(panel: TokenPanel) {
+    PanelHeading(
+        text = stringResource(panel.heading),
+        sticker = panel.sticker,
+        stickerColor = panel.containerColor(MaterialTheme.colorScheme),
+    )
 }
 
 @Composable
@@ -155,16 +144,8 @@ internal fun SliderRow(
         if (sliderState.value.roundToInt() != value) sliderState.value = value.toFloat()
     }
     val description = "$label, $valueText"
-    Column {
-        Row(modifier = Modifier.clearAndSetSemantics { }) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            ValueText(valueText)
-        }
+    Column(modifier = Modifier.padding(top = RowGap)) {
+        LabeledValue(label, valueText, Modifier.clearAndSetSemantics { })
         Slider(
             state = sliderState,
             onValueChange = { position ->
@@ -172,9 +153,6 @@ internal fun SliderRow(
                 sliderState.value = position
                 if (position.roundToInt() != previous) onValueChange(position.roundToInt())
             },
-            colors = SliderDefaults.colors(
-                inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-            ),
             modifier = Modifier.semantics {
                 contentDescription = description
                 stateDescription = valueText
@@ -184,27 +162,14 @@ internal fun SliderRow(
 }
 
 @Composable
-internal fun ValueText(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
 private fun OptionRow(
     label: String,
     options: List<String>,
     selected: String,
     onSelect: (String) -> Unit,
 ) {
-    Column {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+    Column(modifier = Modifier.padding(top = RowGap)) {
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
         ChoiceButtons(
             labels = options.map { stringResource(optionLabels.getValue(it)) },
             selectedIndex = options.indexOf(selected),

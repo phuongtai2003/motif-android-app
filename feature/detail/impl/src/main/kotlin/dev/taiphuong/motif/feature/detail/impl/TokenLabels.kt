@@ -3,16 +3,21 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
+import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.StickerShape.BURST
+import dev.taiphuong.motif.core.designsystem.StickerShape.CLOVER
+import dev.taiphuong.motif.core.designsystem.StickerShape.COOKIE
 
 internal enum class TokenPanel(
     @get:StringRes val heading: Int,
+    val sticker: StickerShape,
     val containerColor: (ColorScheme) -> Color,
     val contentColor: (ColorScheme) -> Color,
 ) {
-    COLORS(R.string.detail_colors, ColorScheme::primaryContainer, ColorScheme::onPrimaryContainer),
-    SHAPE(R.string.detail_shape, ColorScheme::secondaryContainer, ColorScheme::onSecondaryContainer),
-    TYPE(R.string.detail_type, ColorScheme::tertiaryContainer, ColorScheme::onTertiaryContainer),
-    MOTION(R.string.detail_motion, ColorScheme::tertiaryContainer, ColorScheme::onTertiaryContainer),
+    COLORS(R.string.detail_colors, COOKIE, ColorScheme::primaryContainer, ColorScheme::onPrimaryContainer),
+    SHAPE(R.string.detail_shape, CLOVER, ColorScheme::secondaryContainer, ColorScheme::onSecondaryContainer),
+    TYPE(R.string.detail_type, BURST, ColorScheme::tertiaryContainer, ColorScheme::onTertiaryContainer),
+    MOTION(R.string.detail_motion, BURST, ColorScheme::tertiaryContainer, ColorScheme::onTertiaryContainer),
 }
 
 internal data class TokenLabel(

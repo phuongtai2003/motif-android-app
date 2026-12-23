@@ -12,8 +12,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
@@ -30,6 +33,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -42,6 +46,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -235,6 +240,21 @@ class DetailScreenTest {
         composeRule.onNodeWithContentDescription("Collapse").performClick()
 
         assertEquals(listOf<DetailAction>(SetExpanded(true), SetExpanded(false)), actions)
+    }
+
+    @Test
+    fun `a screen reader hears Expand and Collapse as plain buttons with no checked state`() {
+        show(musicCard())
+
+        assertIsPlainButton("Expand")
+        state = state.copy(isExpanded = true)
+        assertIsPlainButton("Collapse")
+    }
+
+    private fun assertIsPlainButton(description: String) {
+        val semantics = composeRule.onNodeWithContentDescription(description).fetchSemanticsNode().config
+        assertEquals(Role.Button, semantics[SemanticsProperties.Role])
+        assertFalse(SemanticsProperties.ToggleableState in semantics)
     }
 
     @Test
@@ -620,6 +640,71 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    fun `each group is an opaque card with a sticker in the color of the group`() {
+        show(musicCard())
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+
+        TokenPanel.entries.forEach { panel ->
+            val heading = bounds(hasText(composeRule.activity.getString(panel.heading)))
+            assertEquals(panel.containerColor(colors), pixels.colorLeftOf(heading, distance = 20.dp))
+            assertEquals(colors.surfaceContainer, pixels.colorLeftOf(heading, distance = 40.dp))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    fun `a number and a hex value stand in a pill of the secondary color`() {
+        show(musicCard())
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+
+        listOf("32 dp", "#0E2A33").forEach { value ->
+            val text = composeRule.onNodeWithText(value, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertEquals(colors.secondaryContainer, pixels.colorLeftOf(text, distance = 4.dp))
+        }
+    }
+
+    private fun PixelMap.colorLeftOf(bounds: Rect, distance: Dp): Color {
+        val pixelsLeft = with(composeRule.density) { distance.toPx() }
+        return this[(bounds.left - pixelsLeft).roundToInt(), bounds.center.y.roundToInt()]
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone no label breaks inside a word and no value breaks at the largest font size`() {
+        assertLabelsAndValuesFit()
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `in the narrowest side panel no label breaks inside a word and no value breaks at the largest font size`() {
+        assertLabelsAndValuesFit()
+    }
+
+    private fun assertLabelsAndValuesFit() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(musicCard().withToken("pressEase", TokenValue.Option("smooth")))
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+
+        val tokens = musicCard03.tokens.keys.map { composeRule.activity.getString(tokenLabels.getValue(it).label) }
+        (tokens + listOf("Hue", "Saturation", "Brightness")).forEach {
+            assertFalse(textLayouts(it).any { layout -> layout.breaksInsideWord() }, "$it breaks inside a word")
+        }
+        listOf("#0E2A33", "#FFFFFF", "#2FA8A0", "#F2C38B", "14%", "32 dp", "24 dp", "20 dp", "220 ms").forEach {
+            assertTrue(textLayouts(it).all { layout -> layout.lineCount == 1 }, "$it breaks")
+        }
+    }
+
+    private fun textLayouts(text: String): List<TextLayoutResult> {
+        val nodes = composeRule.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue(nodes.isNotEmpty(), "$text is not shown")
+        return nodes.map { it.textLayout() }
+    }
+
+    private fun TextLayoutResult.breaksInsideWord(): Boolean =
+        (0..<lineCount - 1).any { line -> !layoutInput.text[getLineEnd(line) - 1].isWhitespace() }
+
+    @Test
     fun `the open color editor is still open after Expand and Collapse`() {
         show(musicCard())
         composeRule.onNodeWithText("Primary").performScrollTo().performClick()
@@ -761,9 +846,12 @@ class DetailScreenTest {
 
     private fun promptLayout(): TextLayoutResult = textLayout(promptText)
 
-    private fun textLayout(matcher: SemanticsMatcher): TextLayoutResult {
+    private fun textLayout(matcher: SemanticsMatcher): TextLayoutResult =
+        composeRule.onNode(matcher).fetchSemanticsNode().textLayout()
+
+    private fun SemanticsNode.textLayout(): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        composeRule.onNode(matcher).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return layouts.single()
     }
 
