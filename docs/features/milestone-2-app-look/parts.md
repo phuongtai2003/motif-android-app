@@ -40,7 +40,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills and stock sliders. Expand is read as a plain button | 340 |
 | 3c2 | `milestone-2/3c2-color-row` | The color row with a larger swatch and an arrow that turns, opened with the motion of the theme. Split from 3c, which grew past 400 lines | 100 |
 | 3d | `milestone-2/3d-remove-glass` | "Not found" becomes a card. `GlassSurface` and `MotifBackground` are deleted, with the rule that keeps blur in `:core:render` | 180 |
-| 3e | `milestone-2/3e-feed-gradient` | Soft clouds in the colors of the theme behind Feed. Added on 24 December 2026, when the developer asked for it | 170 |
+| 3e | `milestone-2/3e-feed-gradient` | Soft clouds in the colors of the theme behind Feed. Added on 24 December 2026, when the developer asked for it | 220 |
 | 4a | `milestone-2/4a-slider-ends` | Android's back gesture stays off the thumb of every slider | 200 |
 | 4b | `milestone-2/4b-color-picker` | The preview next to the hex field, and the three sliders with colored tracks | 350 |
 | 4c | `milestone-2/4c-swatches` | The swatch row with the design's own colors | 250 |

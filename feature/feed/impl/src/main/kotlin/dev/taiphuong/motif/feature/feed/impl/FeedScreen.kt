@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,12 +24,16 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
@@ -45,15 +50,25 @@ internal fun FeedScreen(
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        topBar = { FeedTopBar(scrollBehavior, onModelBenchmarkClick) },
-    ) { barPadding ->
-        if (state.cards.isEmpty() && !state.isLoading) {
-            EmptyFeed(modifier = Modifier.padding(barPadding))
-        } else {
-            FeedGrid(cards = state.cards, onDesignClick = onDesignClick, barPadding = barPadding)
+    Box(modifier) {
+        ColorClouds(Modifier.matchParentSize())
+        Scaffold(
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+            topBar = { FeedTopBar(scrollBehavior, onModelBenchmarkClick) },
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) { barPadding ->
+            FeedContent(state = state, onDesignClick = onDesignClick, barPadding = barPadding)
         }
+    }
+}
+
+@Composable
+private fun FeedContent(state: FeedUiState, onDesignClick: (DesignId) -> Unit, barPadding: PaddingValues) {
+    if (state.cards.isEmpty() && !state.isLoading) {
+        EmptyFeed(modifier = Modifier.padding(barPadding))
+    } else {
+        FeedGrid(cards = state.cards, onDesignClick = onDesignClick, barPadding = barPadding)
     }
 }
 
@@ -71,7 +86,10 @@ private fun FeedTopBar(scrollBehavior: TopAppBarScrollBehavior, onModelBenchmark
                 }
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+        ),
         scrollBehavior = scrollBehavior,
     )
 }
@@ -95,7 +113,7 @@ private fun FeedGrid(cards: List<FeedCard>, onDesignClick: (DesignId) -> Unit, b
     BoxWithConstraints {
         LazyVerticalGrid(
             columns = GridCells.Fixed(feedColumns(maxWidth)),
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().endBelow(barPadding),
             contentPadding = barPadding + PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -104,6 +122,12 @@ private fun FeedGrid(cards: List<FeedCard>, onDesignClick: (DesignId) -> Unit, b
                 FeedDesignCard(card = card, onClick = { onDesignClick(card.id) })
             }
         }
+    }
+}
+
+private fun Modifier.endBelow(barPadding: PaddingValues): Modifier = drawWithContent {
+    clipRect(top = barPadding.calculateTopPadding().toPx()) {
+        this@drawWithContent.drawContent()
     }
 }
 

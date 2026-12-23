@@ -76,7 +76,7 @@ graph TD
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` and `ColorTheme`, the four color themes of the app |
-| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `DisplayOnly`, which shows its content without touch, focus and screen reader, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
@@ -173,7 +173,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | How another feature opens a screen | `feature/<name>/api` (then run `./gradlew updateKotlinAbi`) |
 | A business rule or a domain model | `domain/<name>` |
 | Where data is stored or loaded | `data/<name>` |
-| App colors, color themes, the app font, icons, stickers, the back button, button groups or the blur functions | `core/designsystem` |
+| App colors, color themes, the app font, icons, stickers, the back button, button groups, the clouds behind Feed or the blur functions | `core/designsystem` |
 | A template, or how a recipe is drawn | `core/render` |
 | A template's default values or prompt, or the wording of a token | `data/design/src/main/assets` |
 | The list of screens in the app | `app/.../MotifApp.kt` |
@@ -186,7 +186,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 407 tests, all passed. 89 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 410 tests, all passed. 89 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -194,10 +194,10 @@ A full run on 24 December 2026 had 407 tests, all passed. 89 of them are screens
 | `:domain:generation` | 57 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:core:designsystem` | 26 | 12 |
+| `:core:designsystem` | 28 | 12 |
 | `:core:render` | 45 | 18 |
 | `:core:navigation` | 3 | |
-| `:feature:feed:impl` | 38 | 22 |
+| `:feature:feed:impl` | 39 | 22 |
 | `:feature:detail:impl` | 115 | 33 |
 | `:feature:benchmark:impl` | 26 | 4 |
 | `:architecture-tests` | 19 | |
