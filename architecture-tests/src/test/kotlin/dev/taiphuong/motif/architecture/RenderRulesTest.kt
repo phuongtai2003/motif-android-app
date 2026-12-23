@@ -18,7 +18,8 @@ class RenderRulesTest {
     @Test
     fun `the renderer imports nothing from features or data`() {
         files.withPackage("$ROOT.core.render..").assertFalse(
-            additionalMessage = "The renderer draws a recipe. It must not know which screen shows it or where it is stored.",
+            additionalMessage =
+                "The renderer draws a recipe. It must not know which screen shows it or where it is stored.",
         ) { file ->
             file.imports.any { it.name.startsWith("$ROOT.feature.") || it.name.startsWith("$ROOT.data.") }
         }

@@ -14,7 +14,8 @@ class ModuleRulesTest {
     @Test
     fun `a data module never imports another data module`() {
         files.withPackage("$ROOT.data..").assertFalse(
-            additionalMessage = "Data modules can't depend on each other. Shared storage code belongs in a core module.",
+            additionalMessage =
+                "Data modules can't depend on each other. Shared storage code belongs in a core module.",
         ) { file ->
             val own = "$ROOT.data." + file.packagee!!.name.removePrefix("$ROOT.data.").substringBefore('.')
             file.imports.any { it.name.startsWith("$ROOT.data.") && !it.name.startsWith("$own.") }

@@ -31,7 +31,9 @@ class RunModelBenchmarkTest {
     private val engine = FakeModelEngine()
     private val repository = FakeBenchmarkRepository()
 
-    private fun TestScope.runBenchmark(templates: FakeTemplateRepository = FakeTemplateRepository()) = RunModelBenchmark(
+    private fun TestScope.runBenchmark(
+        templates: FakeTemplateRepository = FakeTemplateRepository(),
+    ) = RunModelBenchmark(
         engine,
         GenerateRecipe(engine),
         GenerateRecipeBatch(engine),
