@@ -135,13 +135,13 @@ object MotifIcons {
 
 ### PR 1c: `milestone-2/1c-stickers-icons`
 
-- [ ] 8. Write the architecture test: `ExperimentalMaterial3ExpressiveApi` appears in one file, `ExperimentalMaterial.kt` (AC-31)
+- [x] 8. Write the architecture test: `ExperimentalMaterial3ExpressiveApi` appears in one file, `ExperimentalMaterial.kt` (AC-31)
       Files: `architecture-tests/T/architecture/ExperimentalRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test`
-- [ ] 9. Add the stickers and the loading indicator (AC-31)
+- [x] 9. Add the stickers and the loading indicator (AC-31)
       Files: `core/designsystem/K/core/designsystem/ExperimentalMaterial.kt` (new)
       Check: `./gradlew :architecture-tests:test`. An opt-in added to another file for a moment makes the test fail
-- [ ] 10. Download the eight icons and add `MotifIcons`. Then draw a sheet with every sticker and every icon
+- [x] 10. Download the eight icons and add `MotifIcons`. Then draw a sheet with every sticker and every icon
       Files: `core/designsystem/src/main/res/drawable/ic_*.xml` (8 new), `core/designsystem/K/core/designsystem/MotifIcons.kt` (new), `core/designsystem/T/core/designsystem/StickerSheetScreenshotTest.kt` (new), 2 new pictures
       Check: `./gradlew check`
 
@@ -180,3 +180,5 @@ Nothing is open. The developer agreed on 23 December 2026 to the download of the
 - **1a, T-1 checks a few more pairs than the table says.** It also checks `primary` on `background` and `surfaceContainer`, and `error` on `surfaceContainer`, as `colors.md` does. The text roles on the "fixed" colors are checked on both the normal and the dim one.
 - **1a, T-2 has one gap.** A scheme that leaves out one role does not compile. A scheme that leaves out exactly the 12 "fixed" roles does compile, with a deprecation warning, because Material 1.5.0 still has its older constructors. A script compared the 384 values in the code with `colors.md`, and all of them are there and equal.
 - **1b, step 5: the type test compares with `Typography(fontFamily = FontFamily.Default)`.** Before, it compared with `Typography()`. In Material 1.5.0 that call uses an older constructor, whose emphasized styles have the weight of the normal ones. The test now also checks the weight of every style.
+- **1c, step 9: a sticker does not use `toShape(startAngle = -12)`.** Material turns a shape until its first point sits at `startAngle`, counted from 3 o'clock. With -12 the ghost lay on its side. The start angle is now the angle of the shape's own first point minus 12, so every sticker stands upright and leans 12 degrees to the left.
+- **1c, step 10: `android:tint="?attr/colorControlNormal"` is removed from the eight icon files.** The app has no such theme attribute. `Icon` sets the color.

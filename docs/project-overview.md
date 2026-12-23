@@ -75,11 +75,11 @@ graph TD
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` and `ColorTheme`, the four color themes of the app |
-| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
-| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, the renderer and Detail |
+| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer and Detail |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
 
 Planned modules are listed in [motif.md](motif.md) section 5. Each one is created when a milestone first needs it.
@@ -127,6 +127,16 @@ The app's own text is set in Google Sans Flex. Designs drawn by `:core:render` k
 
 `Type.kt` sets the weight axis for 400, 500, 600 and 700. It also sets the `ROND` axis to 100, for round letters, in `headlineMediumEmphasized`, `titleLargeEmphasized` and `titleSmallEmphasized`. The other axes keep the font's defaults.
 
+## App icons
+
+The app's icons are eight Material Symbols in the rounded style. Screens take them from `MotifIcons`.
+
+| | |
+|---|---|
+| Files | `core/designsystem/src/main/res/drawable/ic_*.xml`, 0.5 to 1.7 KB each. Renamed, and their `android:tint` attribute is removed, because it needs a theme attribute the app does not have |
+| Source | `symbols/android/<name>/materialsymbolsrounded/<name>_24px.xml` in `github.com/google/material-design-icons`, downloaded on 23 December 2026 |
+| License | Apache License 2.0, in `core/designsystem/licenses/MaterialSymbols-NOTICE.txt`, with Google's name of each icon |
+
 ## How one feature works
 
 The reference feature is Feed, which opens Detail. Paths are shortened: `...` stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`.
@@ -161,7 +171,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | How another feature opens a screen | `feature/<name>/api` (then run `./gradlew updateKotlinAbi`) |
 | A business rule or a domain model | `domain/<name>` |
 | Where data is stored or loaded | `data/<name>` |
-| App colors, color themes, the app font or glass panels | `core/designsystem` |
+| App colors, color themes, the app font, icons, stickers or glass panels | `core/designsystem` |
 | A template, or how a recipe is drawn | `core/render` |
 | A template's default values or prompt, or the wording of a token | `data/design/src/main/assets` |
 | The list of screens in the app | `app/.../MotifApp.kt` |
@@ -173,7 +183,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 23 December 2026 had 331 tests, all passed. 63 of them are screenshot tests, with one baseline image each.
+A full run on 23 December 2026 had 334 tests, all passed. 65 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -181,12 +191,12 @@ A full run on 23 December 2026 had 331 tests, all passed. 63 of them are screens
 | `:domain:generation` | 57 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:core:designsystem` | 17 | 10 |
+| `:core:designsystem` | 19 | 12 |
 | `:core:render` | 45 | 18 |
 | `:feature:feed:impl` | 6 | 2 |
 | `:feature:detail:impl` | 90 | 31 |
 | `:feature:benchmark:impl` | 21 | 2 |
-| `:architecture-tests` | 17 | |
+| `:architecture-tests` | 18 | |
 
 - `DetailSizesScreenshotTest` draws Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
 - The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur) and `model-benchmark.yaml` (needs the model file).
