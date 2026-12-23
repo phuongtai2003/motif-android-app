@@ -1,26 +1,71 @@
 # Milestone 2 parts
 
-Status: Proposed, waiting for the developer's yes. Changed on 23 December 2026: the color picker and the slider ends are a new part 4, so Appearance is now part 5 and the proof part 6.
+Status: Approved by the developer on 23 December 2026, together with the six plans. Part 1 is built first.
+
+Changed on 23 December 2026: the color picker and the slider ends are a new part 4, so Appearance is part 5 and the proof part 6. Later the same day each part was cut into small pull requests, because the developer asked to split a part when it is large. The six parts and their order did not change.
 
 ## Overview
 
-| Part | Goal | Depends on | Size | Status |
-|---|---|---|---|---|
-| 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | To do |
-| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | To do |
-| 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | To do |
-| 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | To do |
-| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | To do |
-| 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | To do |
+| Part | Goal | Depends on | Size | Pull requests | Plan | Status |
+|---|---|---|---|---|---|---|
+| 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | To do |
+| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 3 | `plan-part-2.md` | To do |
+| 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | 4 | `plan-part-3.md` | To do |
+| 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 4 | `plan-part-4.md` | To do |
+| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |
+| 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
 
-The parts are built one after the other. Part 4 changes the files that part 3 rebuilds. Parts 3 and 5 both change `MotifApp.kt` and the design system. So no two parts run at the same time. As in Milestone 1, each part is one branch and one pull request on top of the part before.
+The parts are built one after the other. Part 4 changes the files that part 3 rebuilds. Parts 3 and 5 both change `MotifApp.kt` and the design system. So no two parts run at the same time.
+
+## Pull requests
+
+"Lines" is an estimate of changed code and test lines. Pictures and docs are not counted.
+
+| PR | Branch | What it does | Lines |
+|---|---|---|---|
+| 1a | `milestone-2/1a-color-schemes` | The eight color schemes as values, with the contrast test. Nothing on screen changes | 500, of which 400 are color values |
+| 1b | `milestone-2/1b-expressive-theme` | `MotifTheme` uses the expressive theme, Lime Soda and rounded titles. The old themes are deleted | 250 |
+| 1c | `milestone-2/1c-stickers-icons` | Stickers, the loading indicator and the icons, with the rule for the experimental opt-in | 250 |
+| 2a | `milestone-2/2a-feed-cards` | Feed's top bar, cards with a title and a type sticker, 2, 3 or 4 columns, the empty state | 350 |
+| 2b | `milestone-2/2b-feed-previews` | Each card draws its design. The frame-time script learns to scroll Feed | 300 |
+| 2c | `milestone-2/2c-test-screen` | The test screen of Milestone 0 in Material components | 200 |
+| 3a | `milestone-2/3a-detail-bar-groups` | Detail's top bar with Back and Expand, and button groups for the size and the options | 350 |
+| 3b | `milestone-2/3b-prompt-card` | The prompt card, the Copy split button with its menu, and the phrase colors | 350 |
+| 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills, stock sliders and the color row | 250 |
+| 3d | `milestone-2/3d-remove-glass` | `GlassSurface` and `MotifBackground` are deleted, with the rule that keeps blur in `:core:render` | 150 |
+| 4a | `milestone-2/4a-slider-ends` | Android's back gesture stays off the thumb of every slider | 200 |
+| 4b | `milestone-2/4b-color-picker` | The preview next to the hex field, and the three sliders with colored tracks | 350 |
+| 4c | `milestone-2/4c-swatches` | The swatch row with the design's own colors | 250 |
+| 4d | `milestone-2/4d-landscape-keyboard` | The layout for a phone in landscape with the keyboard open | 150 |
+| 5a | `milestone-2/5a-appearance-storage` | `:domain:settings` and `:data:settings` with DataStore. Nothing on screen changes | 300 |
+| 5b | `milestone-2/5b-app-appearance` | The app takes the stored choices from its first frame, and "Dynamic" exists | 300 |
+| 5c | `milestone-2/5c-appearance-screen` | The Appearance screen with the mode and the two theme lists, and its button in Feed | 400 |
+| 5d | `milestone-2/5d-appearance-preview` | The two preview tiles, the wide layout, the size pictures and the Appearance flow | 300 |
+| 6a | `milestone-2/6a-docs` | The project docs describe the new look | docs |
+| 6b | `milestone-2/6b-final-test` | The final test report | docs |
+
+Decided by the developer on 23 December 2026, for all parts:
+
+- 20 small pull requests, and not about 12 medium ones.
+- The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
+- `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
+- The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.
+
+Rules for every pull request:
+
+- **Size:** at most about 400 changed lines, without pictures, docs and color values. When a pull request grows past that while it is built, split it again before opening it.
+- **Order:** each branch starts from the one before it, so the pull requests are stacked. They are merged from top to bottom.
+- **Whole:** `./gradlew check` passes, the app works, and no control is shown that does nothing yet.
+- **Code:** `.claude/rules/clean-code.md`, `conventions.md` and `preferences.md`. The builder rereads the diff once against them before the pull request is opened: names that need no comment, functions that do one thing, at most 2 levels of nesting, no dead code.
+- **Pictures:** a pull request that changes a screen records its baselines again and says which ones changed.
+- **Stop:** after each part the developer reviews before the next part starts.
 
 ## Part 1: Theme base
 
 Goal: the new theme exists, and the app already opens in Lime Soda.
-Build: `MotifTheme` on `MaterialExpressiveTheme` with the expressive motion scheme. The four themes as full color schemes for light and dark, as fixed values. The type scale with rounded emphasized styles. The shape tokens. One file with the stickers and the wrapped loading indicator, the only place with the experimental opt-in, and the architecture test for it. The icons. A unit test for contrast, and one screenshot for each scheme.
+Build: `MotifTheme` on `MaterialExpressiveTheme` with the expressive motion scheme. The four themes as full color schemes for light and dark, as fixed values from `colors.md`. The type scale with rounded emphasized styles. One file with the stickers and the wrapped loading indicator, the only place with the experimental opt-in, and the architecture test for it. The icons. A unit test for contrast, and one screenshot for each scheme.
 Leave out: any change to a screen's layout. The screens keep their glass panels and only take the new colors and type. The picker, "Dynamic" and storage.
-Touches: `:core:designsystem`, `:architecture-tests`, the screenshot baselines of the app screens.
+Touches: `:core:model`, `:core:designsystem`, `:architecture-tests`, the screenshot baselines of the app screens.
 Completes: AC-8, AC-23, AC-31
 Hidden by: nothing to hide. The old lists (Paper, Ink and the others) are removed, and nothing let the user pick them.
 Done when: the screenshot sheet shows eight schemes, the contrast test passes, and the app opens in Lime Soda in light and in dark mode.
@@ -28,9 +73,9 @@ Done when: the screenshot sheet shows eight schemes, the contrast test passes, a
 ## Part 2: Feed and test screen
 
 Goal: Feed shows its designs in the new look.
-Build: Feed's large top bar with the title badge, cards with a live preview, the type stickers, 2, 3 or 4 columns, the empty state. The test screen with cards and the loading indicator.
+Build: Feed's large top bar with the title badge, cards with a live preview, the type stickers, 2, 3 or 4 columns, the empty state. The test screen with cards and the loading indicator. The frame-time script learns to scroll Feed, so the speed of the previews is known now and not only in part 6.
 Leave out: the Appearance button, which comes with part 5. Detail.
-Touches: `:feature:feed:impl` (now also uses `:core:render`), `:feature:benchmark:impl`.
+Touches: `:feature:feed:impl` (now also uses `:core:render`), `:feature:benchmark:impl`, `:core:designsystem`, `.maestro/`, `scripts/`.
 Completes: AC-32, AC-35
 Hidden by: nothing to hide.
 Done when: Feed shows ten previews on the emulator, the smoke flow passes, and the new baselines of Feed exist at every width of AC-22.
@@ -40,7 +85,7 @@ Done when: Feed shows ten previews on the emulator, the smoke flow passes, and t
 Goal: Detail is in the new look, and no screen has a glass panel.
 Build: the top bar with Back and the Expand toggle, button groups in place of segmented buttons, cards for the prompt and the controls, the Copy split button with its menu, phrase backgrounds, value pills, the color row with the color editor of Milestone 1 inside it. `GlassSurface` and `MotifBackground` are deleted, and an architecture test keeps the blur functions inside `:core:render`.
 Leave out: the color picker, the layout for a phone in landscape with the keyboard open and the back gesture at the ends of a slider, which are part 4. Any change to `:core:render`, the templates or the prompt.
-Touches: `:feature:detail:impl`, `:core:designsystem`, `:app`, `:architecture-tests`, `.maestro/`.
+Touches: `:feature:detail:impl`, `:core:designsystem`, `:app`, `:architecture-tests`, `.claude/rules/conventions.md` (the Theme rule).
 Completes: AC-1, AC-2, AC-3, AC-5, AC-28, AC-34
 Hidden by: nothing to hide.
 Done when: the three flows pass on the emulator, and no template baseline changed.
@@ -48,9 +93,9 @@ Done when: the three flows pass on the emulator, and no template baseline change
 ## Part 4: Color picker and slider ends
 
 Goal: a color can be picked or typed with the design in view, and a slider at its end no longer leaves Detail.
-Build: the color picker inside the color row: the preview next to the hex field, the three sliders with colored tracks, and the swatch row with the design's own colors. The layout for a phone in landscape with the keyboard open. The system's back gesture kept off the thumb of every slider. A flow that drags a slider back from its end. Screenshots of the open picker.
+Build: the system's back gesture kept off the thumb of every slider, with a flow that drags a slider back from its end. The color picker inside the color row: the preview next to the hex field, the three sliders with colored tracks, and the swatch row with the design's own colors. The layout for a phone in landscape with the keyboard open. Screenshots of the open picker.
 Leave out: other color models, opacity, a stored list of recent colors, and a tool that takes a color from the screen.
-Touches: `:feature:detail:impl`, `.maestro/`.
+Touches: `:feature:detail:impl`, `:core:designsystem` (the swatch, which part 5 uses too), `.maestro/`.
 Completes: AC-29, AC-36, AC-37, AC-38, AC-39
 Hidden by: nothing to hide.
 Done when: on the emulator with gesture navigation, a drag from the thumb of a slider at its lowest and at its highest value changes the value and Detail stays open. A color changes by slider, by swatch and by hex value. In landscape with the keyboard open, the hex field and the design are both visible.
@@ -60,17 +105,17 @@ Done when: on the emulator with gesture navigation, a drag from the thumb of a s
 Goal: the user picks the mode and the themes, and the choice survives a restart.
 Build: `:domain:settings`, `:data:settings` with DataStore, the settings feature with its `api` and `impl`, the Appearance screen with its two preview tiles, the Appearance button in Feed, "Dynamic", the app taking the stored choices, and the start waiting for them behind the splash screen.
 Leave out: the rest of Settings.
-Touches: three new modules, `:app`, `:feature:feed:impl`, `:core:designsystem`, `:core:testing`, `docs/project-overview.md`.
+Touches: four new modules, `:app`, `:core:model`, `:feature:feed:impl`, `:core:designsystem`, `:core:testing`, `gradle/libs.versions.toml`, `settings.gradle.kts`, `docs/project-overview.md`, `.maestro/`.
 Completes: AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26, AC-30
-Hidden by: nothing to hide.
+Hidden by: until 5c no button leads to Appearance, and the app shows its defaults.
 Done when: a picked mode and two picked themes are still there after the app is removed from memory, and a new flow for Appearance passes on the emulator.
 
 ## Part 6: Proof and docs
 
 Goal: the numbers and the docs match the new look.
-Build: the frame times of a slider drag and of a Feed scroll on the phone. The script learns to scroll Feed. The three old flows and the two new ones. `.claude/rules/conventions.md`, `docs/project-overview.md` and `docs/motif.md` describe the new look. Then the final test of the milestone.
+Build: the frame times of a slider drag and of a Feed scroll on the phone. The three old flows and the two new ones. `.claude/rules/conventions.md`, `docs/project-overview.md` and `docs/motif.md` describe the new look. Then the final test of the milestone.
 Leave out: new features.
-Touches: `scripts/`, `docs/`, `.claude/rules/`.
+Touches: `docs/`, `.claude/rules/`.
 Completes: AC-24, AC-25, AC-27, AC-33
 Hidden by: nothing to hide.
 Done when: the test report has a result for all 39 criteria. The frame times need the phone, so they need the developer's word at that time.

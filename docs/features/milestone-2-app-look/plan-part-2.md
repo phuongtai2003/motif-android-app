@@ -1,0 +1,186 @@
+# Milestone 2, part 2: Feed and test screen plan
+
+Status: Approved
+
+Approved by the developer on 23 December 2026.
+
+Part 2 of `parts.md`, in three pull requests: 2a, 2b and 2c. It completes AC-32 and AC-35.
+
+Written before part 1 was built. The builder reads the built code first and follows it where a name differs from this plan.
+
+## Approach
+
+- Feed gets a small model of its own for a card: id, title, type and the finished recipe. The type of a design is in the template's manifest and not in the design, so the ViewModel joins the two.
+- The recipe of a card is completed with `Recipe.resolved(manifest)`, the same function Detail uses. A stored recipe may leave tokens out. The renderer would then fall back to its own values, and a design would look different in Feed than in Detail.
+- A preview is the real `DesignFrame` at 360 x 300 dp. It is wrapped so that it takes no touch, no focus and no screen reader. Templates contain real buttons, and without the wrapper a tap on "Play" would not open the design.
+- The previews are the risk of this part. So the frame-time script learns to scroll Feed in the same pull request, and the scroll is measured on the phone before Detail is built.
+
+Paths below use `K` for `src/main/kotlin/dev/taiphuong/motif` and `T` for `src/test/kotlin/dev/taiphuong/motif`.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    vm["FeedViewModel<br/>CHANGED: joins designs and manifests"]
+    state["FeedUiState<br/>CHANGED: cards"]
+    screen["FeedScreen.kt<br/>CHANGED: top bar, grid, empty state"]
+    card["FeedDesignCard.kt<br/>NEW: preview, title, type sticker"]
+    displayOnly["DisplayOnly.kt in :core:designsystem<br/>NEW"]
+    back["BackButton.kt in :core:designsystem<br/>NEW"]
+    render[":core:render DesignFrame<br/>unchanged"]
+    domain[":domain:design<br/>unchanged"]
+    bench["BenchmarkScreen.kt<br/>CHANGED: cards, top bar"]
+    script["scripts/frame_times.py<br/>RENAMED: slider and feed"]
+
+    vm --> domain
+    vm --> state
+    screen --> state
+    screen --> card
+    card --> displayOnly
+    card --> render
+    bench --> back
+    script -. "measures" .-> screen
+```
+
+`:feature:feed:impl` gets a new dependency on `:core:render`, which the module table allows.
+
+## Main flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Screen as FeedScreen
+    participant VM as FeedViewModel
+    participant Templates as TemplateRepository
+    participant Designs as DesignRepository
+    participant Nav as Navigator
+
+    VM->>Templates: templates()
+    Templates-->>VM: manifests
+    VM->>Designs: observeDesigns()
+    Designs-->>VM: designs
+    loop each design
+        alt its template exists
+            VM->>VM: FeedCard(id, title, type, resolved recipe)
+        else template is missing
+            VM->>VM: leave the design out
+        end
+    end
+    VM-->>Screen: FeedUiState(cards, isLoading = false)
+    alt no cards
+        Screen-->>User: "No designs yet"
+    else
+        Screen-->>User: grid with previews
+        User->>Screen: taps a card, also on its Play button
+        Screen->>Nav: DetailNavKey(id)
+    end
+```
+
+## Data and API
+
+```kotlin
+// :feature:feed:impl
+internal data class FeedCard(
+    val id: DesignId,
+    val title: String,
+    val type: ComponentType,
+    val recipe: Recipe,          // added in 2b
+)
+
+internal data class FeedUiState(val cards: List<FeedCard> = emptyList(), val isLoading: Boolean = true)
+
+internal fun feedColumns(width: Dp): Int
+
+// :core:designsystem
+@Composable
+fun DisplayOnly(modifier: Modifier = Modifier, content: @Composable () -> Unit)
+
+@Composable
+fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
+```
+
+## Behavior
+
+- **Top bar:** `LargeFlexibleTopAppBar` with `exitUntilCollapsedScrollBehavior()`. The title is "Feed" on a `primaryContainer` badge, turned 3 degrees. The button for the test screen is a plain `IconButton` with the flask, shown only with developer tools. The Appearance button comes with PR 5c, so no button is shown that does nothing.
+- **Card:** a stock `Card` with a click, in `surfaceContainer`. The preview has corners of 16 dp and a side ratio of 6 to 5. Under it stand the title and the type sticker.
+- **Sticker:** card is a clover in `secondaryContainer`, button is a burst in `tertiaryContainer`, every other type is a cookie in `primaryContainer`.
+- **Screen reader:** the card is one node with the content description "Tidal Glass, card". Its title text stays in the node, so the flows and the frame-time script can still find "Tidal Glass".
+- **Columns:** 2 below 600 dp, 3 from 600 dp, 4 from 840 dp.
+- **States:** loading shows the bar only. Empty shows a ghost sticker and "No designs yet". A design whose template is missing is left out, because a tap would only lead to "This design no longer exists".
+- **Test screen:** `TopAppBar` with `BackButton`, one `Card` for each old panel, `MotifLoadingIndicator` for the progress circle, and a check icon in the thumb of each switch that is on. Its behavior does not change.
+
+## Steps
+
+### PR 2a: `milestone-2/2a-feed-cards`
+
+- [ ] 1. `FeedViewModel` takes `TemplateRepository` and builds cards with id, title and type. Tests first (AC-32)
+      Files: `feature/feed/impl/K/feature/feed/impl/FeedCard.kt` (new), `FeedUiState.kt`, `FeedViewModel.kt`, `feature/feed/impl/T/feature/feed/impl/FeedViewModelTest.kt`
+      Check: `./gradlew :feature:feed:impl:test`
+- [ ] 2. Build the top bar, the cards with title and sticker, the columns and the empty state (AC-35)
+      Files: `FeedScreen.kt`, `FeedDesignCard.kt` (new), `feature/feed/impl/src/main/res/values/strings.xml`, `FeedScreenTest.kt`
+      Check: `./gradlew :feature:feed:impl:test`
+- [ ] 3. Hold Feed in pictures at 360, 412, 600, 840, 1280 and 1600 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-35)
+      Files: `feature/feed/impl/T/feature/feed/impl/FeedSizesScreenshotTest.kt` (new), `FeedScreenScreenshotTest.kt`, 16 new pictures
+      Check: `./gradlew recordRoborazziDebug`, look at the pictures, `./gradlew check`
+- [ ] 4. Run the flows on the emulator. When a flow no longer finds a card by its title, change the selector in this pull request
+      Files: `.maestro/smoke.yaml`, `slider.yaml`, `blur.yaml`, only if needed
+      Check: the three flows pass
+
+### PR 2b: `milestone-2/2b-feed-previews`
+
+- [ ] 5. Add `DisplayOnly`, with a test that a button inside it gets no click and is not in the semantics tree (AC-32)
+      Files: `core/designsystem/K/core/designsystem/DisplayOnly.kt` (new), `core/designsystem/T/core/designsystem/DisplayOnlyTest.kt` (new)
+      Check: `./gradlew :core:designsystem:test`
+- [ ] 6. Put the resolved recipe into `FeedCard` and draw the preview above the title (AC-32)
+      Files: `feature/feed/impl/build.gradle.kts`, `FeedCard.kt`, `FeedViewModel.kt`, `FeedDesignCard.kt`, `FeedViewModelTest.kt`, `FeedScreenTest.kt`, all pictures of Feed again
+      Check: `./gradlew check`. In the pictures each design reaches every edge of its preview
+- [ ] 7. Teach the script to scroll Feed for 2 seconds. It gets two subcommands, `slider` and `feed`, and a new name that fits both (part of AC-33)
+      Files: `scripts/slider_frame_times.py` renamed to `scripts/frame_times.py`, `.claude/rules/conventions.md` (command table)
+      Check: both subcommands run on the emulator and print their frame counts
+- [ ] 8. Measure Feed and the slider on the vivo with the release build. **Needs the developer's word at that time**
+      Files: evidence folder only
+      Check: at least 90% of the frames within 32 ms, three runs. The numbers go into the pull request
+
+### PR 2c: `milestone-2/2c-test-screen`
+
+- [ ] 9. Add `BackButton` (AC-1 is completed in part 3)
+      Files: `core/designsystem/K/core/designsystem/BackButton.kt` (new), `core/designsystem/src/main/res/values/strings.xml` (new)
+      Check: `./gradlew :core:designsystem:assembleDebug`
+- [ ] 10. Move the test screen to `Scaffold`, `TopAppBar`, `Card` and `MotifLoadingIndicator`
+      Files: `feature/benchmark/impl/K/feature/benchmark/impl/BenchmarkScreen.kt`, `feature/benchmark/impl/T/feature/benchmark/impl/BenchmarkScreenTest.kt`, `BenchmarkScreenScreenshotTest.kt`, 2 pictures again
+      Check: `./gradlew check`. Open the test screen on the emulator and go back
+
+## Test cases
+
+| ID | Covers | Level | Given / when / then | Test file |
+|---|---|---|---|---|
+| T-1 | AC-32 | Unit | Given a design whose recipe leaves out `surfaceAlpha`, then its card holds the value of the manifest | `FeedViewModelTest` |
+| T-2 | AC-32 | Unit | Given a design whose template does not exist, then it has no card and the others do | `FeedViewModelTest` |
+| T-3 | AC-32 | Unit | Given a card template and a button template, then the cards hold the types card and button | `FeedViewModelTest` |
+| T-4 | AC-35 | Unit | Given widths of 599, 600, 839 and 840 dp, then the columns are 2, 3, 3 and 4 | `FeedScreenTest` |
+| T-5 | AC-32 | UI | Given a preview with a Play button, when the user taps the button's place, then the design opens and nothing plays | `FeedScreenTest` |
+| T-6 | AC-32 | UI | Given a card, then a screen reader finds one node "Tidal Glass, card" and no "Play" | `FeedScreenTest` |
+| T-7 | AC-32 | UI | Given a button inside `DisplayOnly`, when it is tapped, then its click is not called | `DisplayOnlyTest` |
+| T-8 | AC-32, AC-35 | Screenshot | Given each size of AC-22 in both modes, then Feed looks like its baseline | `FeedSizesScreenshotTest` |
+| T-9 | Kept from Milestone 0 | UI | Given no developer tools, then the flask button is not there | `FeedScreenTest` |
+| T-10 | States | UI | Given loading, then no "No designs yet". Given no designs, then it shows | `FeedScreenTest` |
+| T-11 | AC-25, part | End to end | Given the emulator, then the smoke, slider and blur flows pass | `.maestro/` |
+| T-12 | AC-33, early | Manual, phone | Given Feed scrolled for 2 seconds on the release build, then at least 90% of the frames are drawn within 32 ms | `scripts/frame_times.py` |
+| T-13 | Test screen | UI, screenshot | Given a finished run, then the test screen shows the same texts as before, in cards | `BenchmarkScreenTest`, `BenchmarkScreenScreenshotTest` |
+
+## Decisions to check
+
+- **A design without its template is left out of Feed.** The other choice is a card without a preview.
+- **The frame times use the release build of the repository.** Milestone 1 needed a hand-made build, because R8 broke the app. Since that is fixed, `./gradlew assembleRelease` is already not debuggable. A copy of the file is signed again with the debug key by `apksigner`, outside the repository. Then it installs over the debug app and the 2.5 GB model file on the phone stays. So no `benchmark` build type is needed, and that open question of Milestone 1 can be closed.
+- **The numbers are not comparable one to one with Milestone 1,** because R8 is now on. The limit of 90% within 32 ms stays the same.
+- **The script gets a new name.** It is named only in `conventions.md` and in finished documents. The finished ones are not changed.
+
+## Needs approval
+
+- **The phone** for step 8. The developer agreed on 23 December 2026 to a check right after PR 2b. The builder still asks before it starts.
+
+## Risks
+
+- **Live previews may scroll too slowly.** 4 of the 10 designs blur. If step 8 is under 90%, the fallback is to draw each preview once into a picture in memory and to show that picture while scrolling. That is its own small pull request before part 3.
+- **A design with a blur of 0 is empty in the first frame of a screenshot.** `TemplateScreenshotTest` in `:core:render` already has a way around it, which draws a second frame. The Feed pictures use the same.
+- **Glass and cards live side by side for a while.** `MotifBackground` stays until part 3. Feed and the test screen cover it with their own background.

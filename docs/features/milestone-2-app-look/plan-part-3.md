@@ -1,0 +1,196 @@
+# Milestone 2, part 3: Detail plan
+
+Status: Approved
+
+Approved by the developer on 23 December 2026.
+
+Part 3 of `parts.md`, in four pull requests: 3a, 3b, 3c and 3d. It completes AC-1, AC-2, AC-3, AC-5, AC-28 and AC-34.
+
+Written before parts 1 and 2 were built. The builder reads the built code first and follows it where a name differs from this plan.
+
+## Approach
+
+- Detail is rebuilt from top to bottom, one area in each pull request. After each one the screen is whole and works, even if a glass panel still sits next to a new card.
+- `DetailViewModel`, `DetailAction` and `DetailUiState` do not change. Every control sends the same action as today, so the tests of the ViewModel prove that nothing was lost.
+- The button group is shared with Appearance in part 5, so it goes into `:core:designsystem`. Everything else stays in `:feature:detail:impl`.
+- Glass is deleted last, in its own pull request, together with the rule that keeps it from coming back.
+
+Paths below use `K` for `src/main/kotlin/dev/taiphuong/motif` and `T` for `src/test/kotlin/dev/taiphuong/motif`. `D` is `feature/detail/impl/K/feature/detail/impl` and `DT` is `feature/detail/impl/T/feature/detail/impl`.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    screen["DetailScreen.kt<br/>CHANGED: Scaffold and top bar"]
+    bar["DetailTopBar.kt<br/>NEW: Back, title, Expand"]
+    stage["Stage.kt<br/>CHANGED: corners, no Expand button"]
+    choice["ChoiceButtons.kt in :core:designsystem<br/>NEW: connected button group"]
+    prompt["PromptPanel.kt<br/>CHANGED: card and copy button"]
+    text["PromptText.kt<br/>NEW: moved out of PromptPanel, phrase backgrounds"]
+    copy["CopyButton.kt<br/>NEW: split button with menu"]
+    controls["ControlPanels.kt<br/>CHANGED: cards, stickers, value pills"]
+    color["ColorEditor.kt<br/>CHANGED: icon arrow, larger swatch"]
+    vm["DetailViewModel<br/>unchanged"]
+    app["MotifApp.kt<br/>CHANGED: Surface"]
+    gone["GlassSurface.kt, MotifBackground.kt<br/>DELETED"]
+    rules["GlassRulesTest<br/>CHANGED"]
+
+    screen --> bar
+    screen --> stage
+    screen --> prompt
+    screen --> controls
+    stage --> choice
+    controls --> choice
+    controls --> color
+    prompt --> text
+    prompt --> copy
+    screen -- "DetailAction" --> vm
+    rules -. "checks" .-> gone
+    app -. "used" .-> gone
+```
+
+## Main flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Copy as CopyButton
+    participant Screen as DetailScreen
+    participant VM as DetailViewModel
+    participant Clipboard
+
+    User->>Copy: taps the arrow
+    Copy-->>User: menu with "Include screen sizes", checked
+    User->>Copy: taps the item
+    Copy->>Screen: SetIncludeScreenSizes(false)
+    Screen->>VM: onAction
+    VM-->>Screen: prompt without the screen sizes
+    User->>Copy: taps Copy
+    Copy->>Clipboard: the prompt as plain text
+    opt the design no longer exists
+        VM-->>Screen: recipe = null
+        Screen-->>User: card with a ghost sticker and "This design no longer exists"
+    end
+```
+
+## Data and API
+
+```kotlin
+// :core:designsystem
+@Composable
+fun ChoiceButtons(
+    labels: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+)
+
+// :feature:detail:impl, all internal
+@Composable
+fun DetailTopBar(title: String, isExpanded: Boolean, onBack: () -> Unit, onExpandedChange: (Boolean) -> Unit)
+
+@Composable
+fun CopyButton(prompt: String, includesScreenSizes: Boolean, onIncludeScreenSizesChange: (Boolean) -> Unit)
+
+@Composable
+fun ValuePill(text: String)
+
+fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
+```
+
+`TokenPanel` gets its sticker shape and its color role next to its heading, so the color of a group is written in one place and used by the sticker, the pill and the phrases.
+
+## Behavior
+
+- **Top bar:** `TopAppBar` with `BackButton`, the title in `titleLargeEmphasized`, and `FilledTonalIconToggleButton` in `tertiaryContainer` with a sticker shape. It reads "Expand" or "Collapse". Android's back still collapses first.
+- **Button group:** a row of stock `ToggleButton` with the connected shapes of `ButtonGroupDefaults`, each with the role of a radio button. The selected one is round, filled with `primary` and has a check icon. Labels shrink at 200% font size, as today. It replaces the segmented buttons for size, font and press.
+- **Stage:** 28 dp corners, outline in `outlineVariant`, on the neutral screen background.
+- **Prompt card:** a sticker, "Prompt" and the split button. Copy copies. The arrow opens a menu with "Include screen sizes" as a `CheckableDropdownMenuItem`. The menu stays open after a tap, so the check mark is seen to change.
+- **Phrases:** still one text with one tap handler and the same accessibility actions. Each phrase has the container color of its group: Colors is primary, Shape is secondary, Type and Motion are tertiary. The selected phrase is filled with `primary`. The background is drawn behind the text with corners of 8 dp, one box for each line the phrase covers.
+- **Control cards:** one card for each group with its sticker. Numbers sit in a `ValuePill` in `secondaryContainer`, with figures of equal width. Sliders take the stock expressive look.
+- **Color row:** a swatch of 32 dp and an arrow icon that turns. The editor inside stays as in Milestone 1 until part 4.
+- **Motion:** a row that opens takes the fast spatial and the fast effects spec of the theme, in place of the fixed 150 ms.
+- **Not found:** a card with a ghost sticker and the same words as today.
+
+## Steps
+
+### PR 3a: `milestone-2/3a-detail-bar-groups`
+
+- [ ] 1. Add `ChoiceButtons` with a test for its roles, its selection and the check icon
+      Files: `core/designsystem/K/core/designsystem/ChoiceButtons.kt` (new), `core/designsystem/T/core/designsystem/ChoiceButtonsTest.kt` (new)
+      Check: `./gradlew :core:designsystem:test`
+- [ ] 2. Use it for size, font and press, and delete `OptionButtons.kt`
+      Files: `D/Stage.kt`, `D/ControlPanels.kt`, `D/OptionButtons.kt` (deleted), `DT/DetailScreenTest.kt`
+      Check: `./gradlew :feature:detail:impl:test`
+- [ ] 3. Add the top bar with Back and Expand, and take "Expand" out of the size row (AC-34)
+      Files: `D/DetailTopBar.kt` (new), `D/DetailScreen.kt`, `D/Stage.kt`, `feature/detail/impl/src/main/res/values/strings.xml`, `DT/DetailScreenTest.kt`, `.maestro/*.yaml` if a selector changes, all Detail pictures again
+      Check: `./gradlew check`, the three flows on the emulator
+
+### PR 3b: `milestone-2/3b-prompt-card`
+
+- [ ] 4. Move the prompt text into its own file, without a change to its behavior
+      Files: `D/PromptPanel.kt`, `D/PromptText.kt` (new)
+      Check: `./gradlew :feature:detail:impl:test verifyRoborazziDebug`. No picture changes
+- [ ] 5. Turn the panel into a card with a sticker, and add the split button with its menu. Remove the switch row (AC-34, AC-28)
+      Files: `D/CopyButton.kt` (new), `D/PromptPanel.kt`, `strings.xml`, `DT/DetailScreenTest.kt`
+      Check: `./gradlew :feature:detail:impl:test`
+- [ ] 6. Draw the phrase backgrounds from the text layout, and give each group its color (AC-28)
+      Files: `D/PromptText.kt`, `D/TokenLabels.kt`, `DT/PromptTextTest.kt` (new), `DT/DetailScreenTest.kt`, Detail pictures again
+      Check: `./gradlew check`
+
+### PR 3c: `milestone-2/3c-control-cards`
+
+- [ ] 7. Cards, stickers and value pills for the four groups (AC-1, AC-28)
+      Files: `D/ControlPanels.kt`, `D/ValuePill.kt` (new)
+      Check: `./gradlew :feature:detail:impl:test`
+- [ ] 8. The color row with the larger swatch and the arrow icon. The row opens with the motion of the theme (part of AC-19)
+      Files: `D/ColorEditor.kt`, `D/ControlPanels.kt`, `DT/ColorEditorTest.kt`, Detail pictures again
+      Check: `./gradlew check`
+
+### PR 3d: `milestone-2/3d-remove-glass`
+
+- [ ] 9. Move "not found" to a card and `MotifApp` to a `Surface` in the background color. Delete `GlassSurface` and `MotifBackground` (AC-1)
+      Files: `D/DetailScreen.kt`, `app/K/MotifApp.kt`, `core/designsystem/K/core/designsystem/GlassSurface.kt` (deleted), `MotifBackground.kt` (deleted), the screenshot tests that wrap a screen in `MotifBackground`
+      Check: `./gradlew assembleDebug`
+- [ ] 10. Extend the glass rule: only `:core:render` uses `GlassBackdrop`, `glassSource` and `glassBlur`. Then correct the Theme rule (AC-2)
+      Files: `architecture-tests/T/architecture/GlassRulesTest.kt`, `.claude/rules/conventions.md`
+      Check: `./gradlew check`. A `glassBlur` added to Feed for a moment makes the test fail
+- [ ] 11. Confirm that no picture under `core/render` changed since `main` before part 1 (AC-3). Look through the pictures of Feed and Detail for a colored surface next to a design (AC-5). Run the three flows
+      Files: none
+      Check: `git diff --stat e97dc00 -- core/render` is empty
+
+## Test cases
+
+| ID | Covers | Level | Given / when / then | Test file |
+|---|---|---|---|---|
+| T-1 | AC-7, part | UI | Given three choices, then the selected one is read as selected and shows a check icon. When another is tapped, then its index is sent | `ChoiceButtonsTest` |
+| T-2 | AC-34 | UI | Given Detail, when "Expand" in the top bar is tapped, then the cards go and the button reads "Collapse". Back brings the cards again | `DetailScreenTest` |
+| T-3 | AC-34 | UI | Given the menu of Copy, then "Include screen sizes" is checked. When it is tapped, then `SetIncludeScreenSizes(false)` is sent | `DetailScreenTest` |
+| T-4 | AC-34 | UI | Given Copy is tapped, then the clipboard holds the prompt, as in Milestone 1 | `DetailScreenTest` |
+| T-5 | AC-28 | Unit | Given a phrase that covers two lines, then it has two boxes and neither reaches past its words | `PromptTextTest` |
+| T-6 | AC-28 | UI | Given a tapped phrase, then it is read as selected, and a second tap ends that | `DetailScreenTest` |
+| T-7 | AC-28 | Unit | Given the four groups, then their colors cover primary, secondary and tertiary | `PromptTextTest` |
+| T-8 | AC-1, AC-5 | Screenshot | Given Detail in both modes, then no panel is translucent, and the surface around the stage is neutral | `DetailScreenScreenshotTest`, `DetailSizesScreenshotTest` |
+| T-9 | AC-1, AC-5 | Review | Given the pictures of Feed, Detail and the test screen, then the same holds for each. Appearance follows in part 5 | Pull request 3d |
+| T-10 | AC-2 | Architecture | Given all Kotlin files, then the blur functions are used only in `:core:render` | `GlassRulesTest` |
+| T-11 | AC-3 | Screenshot | Given every template baseline, then it is the same file as before this milestone | `TemplateScreenshotTest`, `git diff` |
+| T-12 | AC-25, part | End to end | Given the emulator, then the smoke, slider and blur flows pass | `.maestro/` |
+
+`DetailViewModelTest` stays as it is and must pass without a change.
+
+## Decisions to check
+
+- **The menu of Copy stays open after a tap on its item.** A tap outside closes it.
+- **The button group is a row of toggle buttons** and not the composable named `ButtonGroup`. Google's own sample for a connected group is built the same way.
+- **Phrase backgrounds are drawn by hand behind the text.** Compose has no rounded background for a part of a text.
+- **The Theme rule in `conventions.md` changes in 3d** and not in part 6, because it would tell the next builder to use a deleted component.
+
+## Needs approval
+
+Nothing. No library and no permission is added.
+
+## Risks
+
+- **Phrase backgrounds may cost frames**, because they are worked out again when the prompt changes during a slider drag. The slider is measured on the emulator before and after 3b. If it gets clearly slower, the background becomes the square one of a text span.
+- **Three size buttons in 360 dp** leave about 109 dp for each, with a check icon in one of them. The pictures at 360 dp and at 200% font size show if a word is cut. If one is, the padding inside the buttons gets smaller before the text does.
+- **Many tests name "Expand", "Include screen sizes" or the switch row.** They are changed in the pull request that moves the control, and the change must keep what each test proves.

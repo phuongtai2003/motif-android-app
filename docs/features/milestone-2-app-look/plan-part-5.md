@@ -1,0 +1,230 @@
+# Milestone 2, part 5: Appearance plan
+
+Status: Approved
+
+Approved by the developer on 23 December 2026.
+
+Part 5 of `parts.md`, in four pull requests: 5a, 5b, 5c and 5d. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
+
+Written before parts 1 to 4 were built. The builder reads the built code first and follows it where a name differs from this plan.
+
+## Approach
+
+- The choices are three small values: the mode, the theme for light mode and the theme for dark mode. A new domain module names them, a new data module stores them in Preferences DataStore, and nothing else knows about DataStore.
+- `:app` reads the choices once at the top and gives them to `MotifTheme`. Every screen below only knows the theme it is drawn in. So a change shows at once, with no restart.
+- The start waits for the choices. The system's splash screen stays until they are read, so no frame in a wrong theme is drawn.
+- `:core:datastore` from the brief is not created yet. It would hold nothing but one function with one user. It comes when a second module stores settings.
+
+Paths below use `K` for `src/main/kotlin/dev/taiphuong/motif` and `T` for `src/test/kotlin/dev/taiphuong/motif`. `S` is `feature/settings/impl/K/feature/settings/impl` and `ST` is `feature/settings/impl/T/feature/settings/impl`.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    app[":app<br/>CHANGED: MainViewModel, splash, system bars"]
+    impl[":feature:settings:impl<br/>NEW: Appearance screen"]
+    api[":feature:settings:api<br/>NEW: AppearanceNavKey"]
+    feed[":feature:feed:impl<br/>CHANGED: Appearance button"]
+    domain[":domain:settings<br/>NEW: Appearance, AppearanceRepository"]
+    data[":data:settings<br/>NEW: DataStoreAppearanceRepository"]
+    model[":core:model<br/>CHANGED: ThemeMode, DYNAMIC"]
+    design[":core:designsystem<br/>CHANGED: wallpaper colors"]
+    store[("DataStore file<br/>three names")]
+
+    app --> impl
+    app --> data
+    app --> domain
+    app --> design
+    feed --> api
+    impl --> api
+    impl --> domain
+    impl --> design
+    data --> domain
+    data --> store
+    domain --> model
+    design --> model
+```
+
+## Main flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant Activity as MainActivity
+    participant VM as MainViewModel
+    participant Repo as AppearanceRepository
+    participant Store as DataStore
+    participant Screen as AppearanceScreen
+
+    Activity->>VM: opens
+    VM->>Repo: observeAppearance()
+    Repo->>Store: read
+    Note over Activity: the splash screen stays
+    alt a stored theme name is unknown, or nothing is stored
+        Store-->>Repo: unknown or empty
+        Repo-->>VM: Lime Soda for that list
+    else
+        Store-->>Repo: names
+        Repo-->>VM: Appearance
+    end
+    VM-->>Activity: first frame in the stored theme
+    User->>Screen: picks Blueberry in the dark list
+    Screen->>Repo: setDarkTheme(BLUEBERRY)
+    Repo->>Store: write
+    Store-->>VM: new Appearance
+    VM-->>User: the app changes at once, if dark mode is in use
+```
+
+## Data and API
+
+```kotlin
+// :core:model
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ColorTheme { LIME_SODA, BUBBLEGUM, TANGERINE, BLUEBERRY, DYNAMIC }
+
+// :domain:settings
+data class Appearance(
+    val mode: ThemeMode = ThemeMode.SYSTEM,
+    val lightTheme: ColorTheme = ColorTheme.LIME_SODA,
+    val darkTheme: ColorTheme = ColorTheme.LIME_SODA,
+)
+
+interface AppearanceRepository {
+    fun observeAppearance(): Flow<Appearance>
+    suspend fun setMode(mode: ThemeMode)
+    suspend fun setLightTheme(theme: ColorTheme)
+    suspend fun setDarkTheme(theme: ColorTheme)
+}
+
+// :data:settings
+internal class DataStoreAppearanceRepository @Inject constructor(dataStore: DataStore<Preferences>) : AppearanceRepository
+
+// :feature:settings:api
+@Serializable
+data object AppearanceNavKey : NavKey
+
+// :feature:settings:impl
+fun EntryProviderScope<NavKey>.appearanceEntry(navigator: Navigator)
+internal data class AppearanceUiState(val appearance: Appearance = Appearance())
+
+// :app
+internal data class MainUiState(val appearance: Appearance? = null)
+```
+
+The three values are stored under the keys `mode`, `light_theme` and `dark_theme`, each as the name of its enum. The names of the enums are therefore part of the stored data and must not be changed later.
+
+## Behavior
+
+- **First start:** mode System, and Lime Soda in both lists.
+- **Unknown or damaged data:** an unknown name counts as the default of its list. A file that cannot be read is replaced by an empty one, so the app starts with its defaults.
+- **Start:** until the choices are read, the content is empty and a listener stops the first frame, which keeps the system's splash screen. The splash screen itself still follows the phone's mode and not the app's.
+- **System bars:** their icons follow the mode of the app and not of the phone. They are set again when the mode changes.
+- **Dynamic:** `dynamicLightColorScheme` and `dynamicDarkColorScheme` of Material 3. They need Android 12, which is the lowest version the app supports. A new wallpaper rebuilds the activity, and the colors follow.
+- **Opening a screen:** the navigation library fades for a fixed 700 ms. AC-19 wants the timing of the theme, so `NavDisplay` gets a fade with the effects spec of the motion scheme.
+- **Appearance screen:** top bar with Back, two preview tiles, the mode as `ChoiceButtons`, and two rows of `SwatchButton`: the four own themes and then Dynamic, with a wallpaper icon. The name of the picked theme stands next to the heading of its list. From 600 dp the tiles are on the left and the groups on the right.
+- **Preview tile:** drawn in its own `MotifTheme`, for light mode or dark mode, whatever the app shows. It holds three stickers, a chip, a button and a slider inside `DisplayOnly`. When a pick changes, the colors the tile uses move with the default effects spec. The app itself changes at once.
+- **"Remove animations":** Compose reads the animator scale of the system, so all of the above ends at once. This was read in the source of Compose UI and is seen on the emulator in 5d.
+
+## Steps
+
+### PR 5a: `milestone-2/5a-appearance-storage`
+
+- [ ] 1. Add `:domain:settings` with `Appearance` and the repository interface, `ThemeMode`, and `FakeAppearanceRepository` (AC-11)
+      Files: `settings.gradle.kts`, `domain/settings/build.gradle.kts` (new), `domain/settings/K/domain/settings/Appearance.kt` (new), `AppearanceRepository.kt` (new), `core/model/K/core/model/ThemeMode.kt` (new), `core/testing/build.gradle.kts`, `core/testing/K/core/testing/FakeAppearanceRepository.kt` (new)
+      Check: `./gradlew :domain:settings:assemble :core:testing:assembleDebug`
+- [ ] 2. Add `:data:settings` with DataStore. Tests first, on a real file in a temporary folder (AC-11, AC-14, AC-16)
+      Files: `gradle/libs.versions.toml`, `data/settings/build.gradle.kts` (new), `data/settings/K/data/settings/DataStoreAppearanceRepository.kt` (new), `SettingsDataModule.kt` (new), `data/settings/T/data/settings/DataStoreAppearanceRepositoryTest.kt` (new)
+      Check: `./gradlew :data:settings:test`
+- [ ] 3. Add both modules to the module map
+      Files: `docs/project-overview.md`
+      Check: `./gradlew check`
+
+### PR 5b: `milestone-2/5b-app-appearance`
+
+- [ ] 4. Add `DYNAMIC` to `ColorTheme` and its wallpaper colors to `MotifTheme` (AC-10)
+      Files: `core/model/K/core/model/ColorTheme.kt`, `core/designsystem/K/core/designsystem/MotifTheme.kt`, `ColorSchemes.kt`, `ColorSchemesTest.kt`
+      Check: `./gradlew :core:designsystem:test`
+- [ ] 5. Add `MainViewModel`, and give the stored choices to `MotifTheme` (AC-12, AC-13)
+      Files: `app/build.gradle.kts`, `app/K/MainViewModel.kt` (new), `MainUiState.kt` (new), `MainActivity.kt`, `MotifApp.kt`, `app/T/MainViewModelTest.kt` (new)
+      Check: `./gradlew :app:test`
+- [ ] 6. Hold the splash screen until the choices are read, and set the icons of the system bars from the app's mode (AC-15, AC-21)
+      Files: `app/K/MainActivity.kt`
+      Check: on the emulator with the phone in light mode and "Dark" stored, a screen recording of the start shows no light frame of the app
+- [ ] 7. Take the timing of the screen change from the motion scheme (AC-19)
+      Files: `app/K/MotifApp.kt`
+      Check: `./gradlew check`
+
+### PR 5c: `milestone-2/5c-appearance-screen`
+
+- [ ] 8. Add `:feature:settings:api` with its key and its ABI dump
+      Files: `settings.gradle.kts`, `feature/settings/api/build.gradle.kts` (new), `feature/settings/api/K/feature/settings/api/AppearanceNavKey.kt` (new), `feature/settings/api/api/api.api` (new, made by `./gradlew updateKotlinAbi`)
+      Check: `./gradlew checkKotlinAbi`
+- [ ] 9. Add the ViewModel with one function for each choice. Tests first (AC-12, AC-13)
+      Files: `feature/settings/impl/build.gradle.kts` (new), `S/AppearanceUiState.kt` (new), `S/AppearanceViewModel.kt` (new), `ST/AppearanceViewModelTest.kt` (new)
+      Check: `./gradlew :feature:settings:impl:test`
+- [ ] 10. Build the screen with the three groups. The preview tiles come in 5d (AC-7, AC-9, AC-18)
+      Files: `S/AppearanceScreen.kt` (new), `S/ThemeList.kt` (new), `S/AppearanceEntry.kt` (new), `feature/settings/impl/src/main/res/values/strings.xml` (new), `ST/AppearanceScreenTest.kt` (new)
+      Check: `./gradlew :feature:settings:impl:test`
+- [ ] 11. Open it from Feed (AC-17)
+      Files: `feature/feed/impl/build.gradle.kts`, `FeedEntry.kt`, `FeedScreen.kt`, `strings.xml` and `FeedScreenTest.kt` of Feed, `app/build.gradle.kts`, `app/K/MotifApp.kt`, `docs/project-overview.md`, Feed pictures again
+      Check: `./gradlew check`. On the emulator, pick each mode and each theme
+
+### PR 5d: `milestone-2/5d-appearance-preview`
+
+- [ ] 12. Add the two preview tiles and the wide layout (AC-30)
+      Files: `S/PreviewTile.kt` (new), `S/AppearanceScreen.kt`, `ST/AppearanceScreenTest.kt`
+      Check: `./gradlew :feature:settings:impl:test`
+- [ ] 13. Hold Appearance in pictures at every size of AC-22, in light and in dark mode. Look through the pictures of all three screens for text that is cut (AC-22)
+      Files: `ST/AppearanceSizesScreenshotTest.kt` (new), 16 new pictures
+      Check: `./gradlew check`
+- [ ] 14. Add touch target tests for the three screens (AC-20)
+      Files: `ST/AppearanceScreenTest.kt`, `FeedScreenTest.kt`, `DetailScreenTest.kt`
+      Check: `./gradlew test`
+- [ ] 15. Add the flow: pick Dark and Blueberry, stop the app, open it again, see both picks, then set the defaults again (AC-14, AC-17, AC-18)
+      Files: `.maestro/appearance.yaml` (new), `.claude/rules/conventions.md` (command table)
+      Check: the flow passes on the emulator
+- [ ] 16. Compare every control of the four screens with the component `design.md` names, and the three titles with their styles. Read the permissions of the release build (AC-4, AC-6, AC-26)
+      Files: none, or a fix in this pull request
+      Check: `./gradlew :app:processReleaseMainManifest` shows no new permission and no `INTERNET`
+
+## Test cases
+
+| ID | Covers | Level | Given / when / then | Test file |
+|---|---|---|---|---|
+| T-1 | AC-11 | Unit | Given nothing stored, then the mode is System and both lists are on Lime Soda | `DataStoreAppearanceRepositoryTest` |
+| T-2 | AC-14 | Unit | Given three stored picks, when the file is opened by a new repository, then it gives the same three | `DataStoreAppearanceRepositoryTest` |
+| T-3 | AC-16 | Unit | Given a stored light theme "PAPER" and a stored dark theme "BLUEBERRY", then light is Lime Soda and dark is Blueberry. Given a damaged file, then the defaults | `DataStoreAppearanceRepositoryTest` |
+| T-4 | AC-12, AC-13 | Unit | Given light on Tangerine and dark on Blueberry, when the mode changes, then the state holds both, and the theme in use is the one of the mode | `MainViewModelTest` |
+| T-5 | AC-15 | Unit | Given a repository that has not answered, then the state has no appearance | `MainViewModelTest` |
+| T-6 | AC-15 | Manual, emulator | Given "Dark" stored and the phone in light mode, when the app starts, then the recording has no light frame of the app after the splash screen. Ten starts | Evidence folder |
+| T-7 | AC-10 | Manual, emulator | Given Dynamic, when the wallpaper changes, then the app's colors change. An own theme does not | Evidence folder |
+| T-8 | AC-9, AC-18 | UI | Given Appearance, then each list shows Lime Soda, Bubblegum, Tangerine, Blueberry and Dynamic in this order, with its own pick selected | `AppearanceScreenTest` |
+| T-9 | AC-7 | UI | Given a picked theme and a picked mode, then each has a check icon and is read as selected | `AppearanceScreenTest` |
+| T-10 | AC-12, AC-13 | Unit | Given Appearance, when a dark theme is picked, then only the dark theme is stored | `AppearanceViewModelTest` |
+| T-11 | AC-17 | UI | Given Feed, when Appearance is tapped, then its click is called | `FeedScreenTest` |
+| T-12 | AC-14, AC-17, AC-18 | End to end | Given picks, when the app is stopped and opened again, then they are still selected. Back returns to Feed | `.maestro/appearance.yaml` |
+| T-13 | AC-30 | UI | Given a new pick in the list of the mode that is not in use, then the tile of that list reaches the new colors and the other tile does not change | `AppearanceScreenTest` |
+| T-14 | AC-19, AC-30 | Manual, emulator | Given "Remove animations", then a color row, a swatch, a tile and a screen change with no steps in between | Evidence folder |
+| T-15 | AC-19 | Review | Given a search for `tween(` and `spring(` in the app and the features, then nothing is found | Pull request 5d |
+| T-16 | AC-20 | UI | Given Feed, Detail and Appearance, then every node that can be tapped is at least 48 x 48 dp to the touch, and each slider reads its label and value | The three screen tests |
+| T-17 | AC-21 | Manual, emulator | Given light and dark mode against a phone in the other mode, then the icons of both bars can be read and no control lies under them, with gestures and with three buttons | Evidence folder |
+| T-18 | AC-22 | Screenshot | Given each size and both modes, then the three screens look like their baselines and nothing is cut | `AppearanceSizesScreenshotTest`, `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` |
+| T-19 | AC-4, AC-6 | Review | Given `design.md`, then each control is the component it names, and the three titles use the rounded styles | Pull request 5d |
+| T-20 | AC-26 | Build | Given the merged manifest of the release build, then it has no new permission and no `INTERNET` | `./gradlew :app:processReleaseMainManifest` |
+
+## Decisions to check
+
+- **`:core:datastore` is left out for now**, although the brief lists it. One function with one user would be a module with no value.
+- **The fade between screens changes** from the library's 700 ms to the timing of the theme. `design.md` said the transition stays unchanged, but AC-19 asks for this. The line in `design.md` is corrected.
+- **The splash screen follows the phone's mode.** With the phone in light mode and the app on "Dark", a light splash screen is followed by a dark app. The requirements already accept the splash screen as it is.
+- **The preview tile moves only the colors it uses**, about ten of the 48.
+
+## Needs approval
+
+Nothing is open. The developer agreed on 23 December 2026 to the new library `androidx.datastore:datastore-preferences:1.3.0`. No permission is added.
+
+## Risks
+
+- **Holding the splash screen without a library** is done with a listener that stops the first frame. The official page that was read shows only the version with a library. If the platform way does not hold on the emulator, the choice goes back to the developer: the library `core-splashscreen`, or a short wait in `onCreate`.
+- **This is the part with the most new modules**, four at once. That is why storage (5a) and the screen (5c) are apart: each brings two.
+- **"Dynamic" can have weak contrast.** Its colors come from Android and are not checked by a test, as `design.md` says.
