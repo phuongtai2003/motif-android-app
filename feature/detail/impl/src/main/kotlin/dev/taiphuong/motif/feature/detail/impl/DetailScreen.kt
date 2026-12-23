@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -34,10 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.GlassSurface
+import dev.taiphuong.motif.core.designsystem.Sticker
+import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
@@ -180,12 +183,18 @@ private fun Panels(
 
 @Composable
 private fun NotFound(modifier: Modifier = Modifier) {
-    GlassSurface(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = stringResource(R.string.detail_not_found),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(24.dp),
-        )
+    PanelCard(modifier) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
+            Text(
+                text = stringResource(R.string.detail_not_found),
+                style = MaterialTheme.typography.bodyLarge,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }

@@ -26,15 +26,22 @@ internal fun Panel(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    PanelCard(modifier) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            heading()
+            Column { content() }
+        }
+    }
+}
+
+@Composable
+internal fun PanelCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            heading()
-            Column { content() }
-        }
+        content()
     }
 }
 

@@ -150,6 +150,16 @@ class DetailScreenTest {
     }
 
     @Test
+    fun `the not found text stands on an opaque card under a sticker`() {
+        show(DetailUiState(isLoading = false))
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+        val text = bounds(hasText("This design no longer exists"))
+
+        assertEquals(colors.surfaceContainer, pixels.colorLeftOf(text, distance = 8.dp))
+        assertEquals(colors.primaryContainer, pixels.colorAbove(text, distance = 64.dp))
+    }
+
+    @Test
     fun `the top bar has Back, the title and Expand above the design`() {
         show(musicCard())
 
@@ -667,6 +677,11 @@ class DetailScreenTest {
     private fun PixelMap.colorLeftOf(bounds: Rect, distance: Dp): Color {
         val pixelsLeft = with(composeRule.density) { distance.toPx() }
         return this[(bounds.left - pixelsLeft).roundToInt(), bounds.center.y.roundToInt()]
+    }
+
+    private fun PixelMap.colorAbove(bounds: Rect, distance: Dp): Color {
+        val pixelsAbove = with(composeRule.density) { distance.toPx() }
+        return this[bounds.center.x.roundToInt(), (bounds.top - pixelsAbove).roundToInt()]
     }
 
     @Test

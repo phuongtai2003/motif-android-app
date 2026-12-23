@@ -1,9 +1,10 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
@@ -100,7 +101,7 @@ class DetailSizesScreenshotTest {
         )
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
-                MotifBackground {
+                Surface(color = MaterialTheme.colorScheme.background) {
                     DetailScreen(state = state, onAction = {}, onBack = {})
                 }
             }

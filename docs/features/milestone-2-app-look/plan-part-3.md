@@ -149,13 +149,13 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 
 ### PR 3d: `milestone-2/3d-remove-glass`
 
-- [ ] 9. Move "not found" to a card and `MotifApp` to a `Surface` in the background color. Delete `GlassSurface` and `MotifBackground` (AC-1)
+- [x] 9. Move "not found" to a card and `MotifApp` to a `Surface` in the background color. Delete `GlassSurface` and `MotifBackground` (AC-1)
       Files: `D/DetailScreen.kt`, `app/K/MotifApp.kt`, `core/designsystem/K/core/designsystem/GlassSurface.kt` (deleted), `MotifBackground.kt` (deleted), the screenshot tests that wrap a screen in `MotifBackground`
       Check: `./gradlew assembleDebug`
-- [ ] 10. Extend the glass rule: only `:core:render` uses `GlassBackdrop`, `glassSource` and `glassBlur`. Then correct the Theme rule (AC-2)
+- [x] 10. Extend the glass rule: only `:core:render` uses `GlassBackdrop`, `glassSource` and `glassBlur`. Then correct the Theme rule (AC-2)
       Files: `architecture-tests/T/architecture/GlassRulesTest.kt`, `.claude/rules/conventions.md`
       Check: `./gradlew check`. A `glassBlur` added to Feed for a moment makes the test fail
-- [ ] 11. Confirm that no picture under `core/render` changed since `main` before part 1 (AC-3). Look through the pictures of Feed and Detail for a colored surface next to a design (AC-5). Run the three flows
+- [x] 11. Confirm that no picture under `core/render` changed since `main` before part 1 (AC-3). Look through the pictures of Feed and Detail for a colored surface next to a design (AC-5). Run the three flows
       Files: none
       Check: `git diff --stat e97dc00 -- core/render` is empty
 
@@ -248,3 +248,12 @@ Nothing. No library and no permission is added.
 - **3c2, step 8: two more tests than the table.** A color row opens with the spring of the theme. The arrow points down, and turns until it points up.
 - **3c2, step 8: "Remove animations" was checked on the emulator** and not in a test. With all three animator scales at 0, the first screenshot after the tap shows the row fully open, and the same for closing.
 - **3c2, step 8: the slider did not get slower on the emulator.** "Tidal Glass", release build signed with the debug key: 98.9% to 100% of the frames within 32 ms, and 90% of them within 18 or 19 ms, for "Blur" and for "Corner radius". Five runs count. In the first one after the install the script did not find "Blur", and that did not happen again.
+- **3d, step 9: "not found" uses `PanelCard`,** the card of `Panel` without its heading. `Panel` itself is built on it, so the shape and the color of a card are still written once.
+- **3d, step 9: the ghost has the size and the color it has in Feed,** 96 dp and `primaryContainer`, and stands above the centered words. `design.md` names only its shape.
+- **3d, step 9: one more test and two more pictures than the table.** The words stand on an opaque card under a sticker, and "not found" is held in light and in dark mode. No picture showed it before.
+- **3d, step 9: four more pictures changed,** `stageSizes` and `stageTemplates` in both modes. They draw the stage without the screen, so the old green background showed around it. The stage in them is the same, and no picture of a whole screen changed.
+- **3d, step 9: `MotifApp` has no test,** because it needs Hilt and `:app` has no tests. The color behind the screens was checked on the emulator, in both modes: while Detail opens, while it closes with Back, and while the back gesture is held.
+- **3d, step 10: the rule searches the text of each file for the three names,** and not its imports. So an import with a star or with another name is found too. All three ways were tried in Feed and in `:app`, and the test named each file.
+- **3d, step 11: the check covers `core/render/src/test/screenshots`** and not all of `core/render`, because four Kotlin files there were formatted since `e97dc00`. All 18 pictures are the same files.
+- **3d, step 11: what is around a design (AC-5).** In Feed it is the card, `surfaceContainer`, 12 dp or more on every side. In Detail it is the screen, `background`. The nearest color is the selected size button, in `primary`, 4 dp below the stage. The test screen shows no design, and its cards are `surfaceContainer`.
+- **3d: `docs/motif.md` still names the old glass in three places,** and `preferences.md` in one. Part 6 corrects them.
