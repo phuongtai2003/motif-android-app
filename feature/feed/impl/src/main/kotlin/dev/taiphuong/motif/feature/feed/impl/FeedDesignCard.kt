@@ -3,8 +3,9 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
@@ -12,17 +13,25 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.DisplayOnly
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.domain.design.ComponentType
+import dev.taiphuong.motif.domain.design.Recipe
 
-private val TwoLineRowHeight = 72.dp
+private val PreviewSize = DpSize(528.dp, 440.dp)
 
 @Composable
 internal fun FeedDesignCard(card: FeedCard, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -33,10 +42,10 @@ internal fun FeedDesignCard(card: FeedCard, onClick: () -> Unit, modifier: Modif
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
+        DesignPreview(recipe = card.recipe, modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = TwoLineRowHeight)
                 .padding(horizontal = 12.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -47,6 +56,26 @@ internal fun FeedDesignCard(card: FeedCard, onClick: () -> Unit, modifier: Modif
                 modifier = Modifier.weight(1f).semantics { contentDescription = description },
             )
             TypeSticker(type = card.type, modifier = Modifier.size(24.dp))
+        }
+    }
+}
+
+@Composable
+private fun DesignPreview(recipe: Recipe, modifier: Modifier) {
+    val densityWithNormalFontSize = Density(LocalDensity.current.density, fontScale = 1f)
+    DisplayOnly(
+        modifier = modifier
+            .aspectRatio(PreviewSize.width / PreviewSize.height)
+            .clip(MaterialTheme.shapes.large),
+    ) {
+        CompositionLocalProvider(LocalDensity provides densityWithNormalFontSize) {
+            DesignFrame(
+                recipe = recipe,
+                width = PreviewSize.width,
+                height = PreviewSize.height,
+                highlightedToken = null,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }

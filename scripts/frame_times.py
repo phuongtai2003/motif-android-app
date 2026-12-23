@@ -8,7 +8,9 @@ from pathlib import Path
 
 PACKAGE = "dev.taiphuong.motif"
 DUMP_FILE = "/data/local/tmp/motif-ui.xml"
-DRAG_MILLIS = 2000
+GESTURE_MILLIS = 2000
+FEED_SWIPES = 5
+REQUIRED_SCROLL_PERCENT = 25
 FRAME_LIMIT_MILLIS = 32
 REQUIRED_PERCENT = 90
 MINIMUM_FRAMES = 30
@@ -48,7 +50,7 @@ class Device:
     def find(self, matches):
         for node in self.nodes():
             if matches(node):
-                return tuple(int(number) for number in re.findall(r"-?\d+", node.get("bounds")))
+                return bounds_of(node)
         return None
 
     def tap(self, bounds):
@@ -56,12 +58,24 @@ class Device:
         self.adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
     def swipe(self, start, end, millis):
-        self.adb("shell", "input", "swipe", *(str(int(number)) for number in (*start, *end, millis)))
+        self.adb("shell", swipe_command(start, end, millis))
+
+
+def bounds_of(node):
+    return tuple(int(number) for number in re.findall(r"-?\d+", node.get("bounds")))
+
+
+def swipe_command(start, end, millis):
+    return " ".join(["input swipe", *(str(int(number)) for number in (*start, *end, millis))])
+
+
+def open_app(device):
+    device.adb("shell", "am", "force-stop", PACKAGE)
+    device.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
 
 
 def open_design(device, title):
-    device.adb("shell", "am", "force-stop", PACKAGE)
-    device.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    open_app(device)
     for _ in range(ATTEMPTS):
         bounds = device.find(lambda node: node.get("text") == title)
         if bounds:
@@ -88,7 +102,41 @@ def drag(device, bounds):
     middle = (top + bottom) // 2
     start = left + (right - left) * 0.15
     end = left + (right - left) * 0.85
-    device.swipe((start, middle), (end, middle), DRAG_MILLIS)
+    device.swipe((start, middle), (end, middle), GESTURE_MILLIS)
+
+
+def is_card_title(node):
+    title = node.get("text")
+    return bool(title) and node.get("content-desc", "").startswith(f"{title}, ")
+
+
+def find_card_tops(device):
+    for _ in range(ATTEMPTS):
+        tops = {node.get("text"): bounds_of(node)[1] for node in device.nodes() if is_card_title(node)}
+        if tops:
+            return tops
+        time.sleep(1)
+    raise CannotRun("Feed shows no designs")
+
+
+def scrolled_percent(tops_before, tops_after, screen_height):
+    titles = tops_before.keys() & tops_after.keys()
+    distances = [abs(tops_after[title] - tops_before[title]) for title in titles]
+    return 100 * max(distances, default=screen_height) / screen_height
+
+
+def scroll_down_and_up(device, screen_size):
+    width, height = screen_size
+    low, high = (width // 2, height * 0.8), (width // 2, height * 0.35)
+    millis = GESTURE_MILLIS // FEED_SWIPES
+    down, up = swipe_command(low, high, millis), swipe_command(high, low, millis)
+    device.adb("shell", " && ".join(down if index % 2 == 0 else up for index in range(FEED_SWIPES)))
+
+
+def record_frames(device, gesture):
+    device.adb("shell", "dumpsys", "gfxinfo", PACKAGE, "reset")
+    gesture()
+    return device.adb("shell", "dumpsys", "gfxinfo", PACKAGE)
 
 
 def frame_times(info):
@@ -104,17 +152,9 @@ def frame_times(info):
     return frames, 100 * within / frames, int(percentile.group(1))
 
 
-def measure(options):
-    device = Device(options.serial)
-    device.adb("get-state")
-    open_design(device, options.design)
-    slider = find_slider(device, options.slider)
-    device.adb("shell", "dumpsys", "gfxinfo", PACKAGE, "reset")
-    drag(device, slider)
-    info = device.adb("shell", "dumpsys", "gfxinfo", PACKAGE)
-    folder = Path(options.out)
+def report(info, folder, name):
     folder.mkdir(parents=True, exist_ok=True)
-    raw_file = folder / f"gfxinfo-{options.slider}.txt"
+    raw_file = folder / f"gfxinfo-{name}.txt"
     raw_file.write_text(info)
     print(f"raw file: {raw_file}")
     frames, percent, percentile = frame_times(info)
@@ -124,22 +164,50 @@ def measure(options):
     return 0 if passed else 1
 
 
+def measure_slider(device, options):
+    open_design(device, options.design)
+    slider = find_slider(device, options.slider)
+    info = record_frames(device, lambda: drag(device, slider))
+    return report(info, Path(options.out), options.slider)
+
+
+def measure_feed(device, options):
+    open_app(device)
+    screen_size = device.screen_size()
+    tops_before = find_card_tops(device)
+    info = record_frames(device, lambda: scroll_down_and_up(device, screen_size))
+    scrolled = scrolled_percent(tops_before, find_card_tops(device), screen_size[1])
+    print(f"scrolled={scrolled:.0f}% of the screen height")
+    if scrolled < REQUIRED_SCROLL_PERCENT:
+        raise CannotRun(f"Feed did not scroll by {REQUIRED_SCROLL_PERCENT}% of the screen height")
+    return report(info, Path(options.out), "feed")
+
+
 def parse_options():
+    shared = argparse.ArgumentParser(add_help=False)
+    shared.add_argument("--serial", required=True, help="serial from adb devices")
+    shared.add_argument("--out", required=True, help="folder for the raw gfxinfo text")
     parser = argparse.ArgumentParser(
-        description="Drags a slider of a design for 2 seconds and reads the frame times that Android recorded.",
+        description="Moves Motif for 2 seconds and reads the frame times that Android recorded.",
         epilog="Exit code 0: at least 90% of the frames within 32 ms. 1: fewer. 2: could not run. "
-        "Measure a build that is not debuggable. Motif stays open on Detail.",
+        "Measure a build that is not debuggable. Motif stays open.",
     )
-    parser.add_argument("--serial", required=True, help="serial from adb devices")
-    parser.add_argument("--design", required=True, help='title in the feed, for example "Tidal Glass"')
-    parser.add_argument("--slider", required=True, help='label of the slider, for example "Blur"')
-    parser.add_argument("--out", required=True, help="folder for the raw gfxinfo text")
+    commands = parser.add_subparsers(required=True, metavar="{slider,feed}")
+    slider = commands.add_parser("slider", parents=[shared], help="drags a slider of a design")
+    slider.add_argument("--design", required=True, help='title in the feed, for example "Tidal Glass"')
+    slider.add_argument("--slider", required=True, help='label of the slider, for example "Blur"')
+    slider.set_defaults(measure=measure_slider)
+    feed = commands.add_parser("feed", parents=[shared], help="scrolls Feed down and up again")
+    feed.set_defaults(measure=measure_feed)
     return parser.parse_args()
 
 
 def main():
+    options = parse_options()
     try:
-        return measure(parse_options())
+        device = Device(options.serial)
+        device.adb("get-state")
+        return options.measure(device, options)
     except CannotRun as problem:
         print(problem, file=sys.stderr)
         return 2

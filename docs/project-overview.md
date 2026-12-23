@@ -42,6 +42,7 @@ graph TD
     feedImpl --> domainDesign
     feedImpl --> designsystem
     feedImpl --> navigation
+    feedImpl --> render
     detailImpl --> detailApi
     detailImpl --> domainDesign
     detailImpl --> designsystem
@@ -67,7 +68,7 @@ graph TD
 |---|---|
 | `:app` | Hilt root, `MainActivity`, and `MotifApp`, which lists every feature's entries in one `NavDisplay` |
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
-| `:feature:feed:impl` | The list of designs: screen, ViewModel, UiState and the entry builder |
+| `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the stage with the size switch and Expand, the prompt panel, and the control panels with the color editor |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
@@ -75,7 +76,7 @@ graph TD
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` and `ColorTheme`, the four color themes of the app |
-| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `MotifBackground`, `GlassSurface`, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `MotifBackground`, `GlassSurface`, `DisplayOnly`, which shows its content without touch, focus and screen reader, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
@@ -144,7 +145,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 
 1. `app/.../MotifApp.kt` creates the back stack with `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator)` and `detailEntry(navigator)` inside `entryProvider { }`.
 2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Hilt, collects its state and calls `FeedScreen`.
-3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card.
+3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template and its recipe filled by `Recipe.resolved`, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card. `FeedDesignCard.kt` draws the recipe with `DesignFrame` from `:core:render` inside `DisplayOnly`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
 6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt. `ControlPanels.kt` shows one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`, and `ColorEditor.kt` edits a color. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
@@ -181,11 +182,11 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | The format rules of the code | `.editorconfig`, and `motif.spotless.gradle.kts` in `build-logic/convention` for which files they cover |
 | An architecture rule | `architecture-tests/src/test/kotlin` and `.claude/rules/` |
 | An end-to-end flow | `.maestro/` |
-| How the frame times of a slider drag are measured | `scripts/slider_frame_times.py` |
+| How the frame times of a slider drag and of a Feed scroll are measured | `scripts/frame_times.py` |
 
 ## Tests
 
-A full run on 23 December 2026 had 361 tests, all passed. 83 of them are screenshot tests, with one baseline image each.
+A full run on 23 December 2026 had 369 tests, all passed. 85 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -193,16 +194,16 @@ A full run on 23 December 2026 had 361 tests, all passed. 83 of them are screens
 | `:domain:generation` | 57 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:core:designsystem` | 19 | 12 |
+| `:core:designsystem` | 22 | 12 |
 | `:core:render` | 45 | 18 |
-| `:feature:feed:impl` | 33 | 20 |
+| `:feature:feed:impl` | 38 | 22 |
 | `:feature:detail:impl` | 90 | 31 |
 | `:feature:benchmark:impl` | 21 | 2 |
 | `:architecture-tests` | 18 | |
 
 - `FeedSizesScreenshotTest` and `DetailSizesScreenshotTest` draw Feed and Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
 - The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur) and `model-benchmark.yaml` (needs the model file).
-- `scripts/slider_frame_times.py` drags a slider on a device for 2 seconds and reads the frame times that Android recorded.
+- `scripts/frame_times.py` drags a slider or scrolls Feed on a device for 2 seconds and reads the frame times that Android recorded.
 
 ## Known gaps
 
@@ -214,7 +215,7 @@ A full run on 23 December 2026 had 361 tests, all passed. 83 of them are screens
 - The Feed grid uses `GridCells.Fixed` with 2, 3 or 4 columns, picked from the window's width by `feedColumns`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
 - The ranges of the shared tokens are in code (`sharedTokens`) and again in `tokens.json`. A test in `:data:design` fails when they differ.
-- In screenshot tests, a design with `glassSource()` and no blur is blank in its first frame, from the second such test in one run on. `TemplateScreenshotTest` draws a second frame before it takes the picture. Not seen on a device.
+- In screenshot tests, the first frame is sometimes blank, and mostly so after a design with `glassSource()` and no blur was drawn in the same run. `TemplateScreenshotTest` and the pictures of Feed draw a second frame before they take the picture. Not seen on a device.
 - Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it. Only a position near the end of the panels is affected. With a hardware keyboard, Android can also move the focus to another control after a rotation, and the panels scroll to it.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
 - The release build is signed with a fake key, `app/keystore/fake-release.jks`. The key and its password are in the repository, which is public, so anyone can sign with it. Never publish the app with it. A build signed with it can't be installed over a debug build: the app must be uninstalled first, which deletes the model file and the saved results in its files folder.
