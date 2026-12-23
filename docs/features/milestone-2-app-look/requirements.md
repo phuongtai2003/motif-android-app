@@ -10,6 +10,8 @@ It is for the developer, who is the app's only user. The developer decided it on
 
 The designs that the app shows keep their own look. Glassmorphism stays one of the styles a design can have.
 
+Detail also gets a color picker, so that a color can be picked or typed. Two faults that the final test of Milestone 1 found in Detail are fixed here: a drag from the end of a slider that left the screen, and the phone in landscape with the keyboard open.
+
 ## Flow
 
 Main path:
@@ -30,6 +32,9 @@ Other paths:
 - **"Remove animations" is on in the system settings:** the app's own animations end at once.
 - **Rotation, or the system kills the app** while Appearance is open: the choices are kept, because each pick is stored at once.
 - **Font size at 200%:** nothing is cut on Feed, Detail and Appearance.
+- **Changing a color:** the user opens a color row in Detail. The color picker opens inside the card, with the design still in view. The user drags a slider, taps a swatch or types a hex value. Each way changes the design and the prompt at once.
+- **A slider at its lowest or highest value:** the user drags the thumb back toward the middle. The value changes and Detail stays open.
+- **A phone in landscape:** the user changes a color with the sliders or the swatches, and no keyboard opens. When the user types a hex value instead, the hex field and the design both stay visible above the keyboard.
 
 ## Acceptance criteria
 
@@ -42,13 +47,20 @@ Look:
 - **AC-5** Given a design preview in Feed or in Detail's stage, then the surface right around it has a neutral surface color and not a primary, secondary or tertiary one.
 - **AC-6** Given the titles of Feed, Detail and Appearance, then they are set in an emphasized type style with rounded letters, from the font file the app already ships. No font file is added.
 - **AC-7** Given a selected item in a button group or in a theme list, then it differs by its fill or its shape and a check mark, never by color alone.
-- **AC-29** Given Detail on a phone in landscape (915 x 412 dp) with the keyboard open for the hex field, then the hex field is whole and visible above the keyboard, and the design is visible in the stage. This closes the known gap of Milestone 1, decision 11.
+- **AC-29** Given Detail on a phone in landscape (915 x 412 dp) with the keyboard open for the hex field, then the hex field is whole and visible above the keyboard, and the design is visible in the stage. The hex field is the first control of the color picker. This closes the known gap of Milestone 1, decision 11.
 - **AC-30** Given Appearance, then a preview area shows a sticker, a chip, a button and a slider in the picked theme of each list. When a pick changes, the preview's colors move to the new theme with the theme's motion, or at once when "Remove animations" is on.
 - **AC-31** Given the code, then `ExperimentalMaterial3ExpressiveApi` is opted into in one file of `:core:designsystem` and nowhere else. An architecture test checks it.
 - **AC-32** Given Feed, then each card draws its design above the design's title, with the design's own background reaching every edge of the preview.
 - **AC-34** Given Detail, then Copy is a split button whose menu holds "Include screen sizes" with its check mark, and Expand is an icon toggle button in the top bar. Both do what the switch row and the text button did in Milestone 1.
 - **AC-35** Given Feed, then the grid has 2 columns below 600 dp wide, 3 from 600 dp and 4 from 840 dp.
 - **AC-28** Given the direction "Sticker pop", then Feed and Detail carry the shape stickers that `design.md` names, drawn from the Material shape library and not from image files, and the three accent roles (primary, secondary and tertiary) all appear on each of the two screens.
+
+Color picker and sliders in Detail:
+
+- **AC-36** Given Detail on a device with gesture navigation, in portrait or in landscape, and a slider at its lowest or its highest value, when the user puts a finger on the thumb and drags it toward the middle, then the value changes and Detail stays open. This holds for every slider of Detail, the three color sliders included. A swipe from the screen edge that does not start on a thumb still goes back. This closes P-1 of the final test of Milestone 1.
+- **AC-37** Given an open color row in Detail, then the color picker shows, from the top: a preview of the color next to the hex field, three sliders (Hue, Saturation and Brightness) whose tracks show the colors they lead to, and a row of swatches. The picker opens inside its card and not as a dialog or a sheet, so the design stays visible. Screenshot tests hold the open picker at 412 dp wide, at 915 x 412 landscape and at 200% font size, in light and in dark mode.
+- **AC-38** Given the color picker, when the user drags a slider or taps a swatch, then the preview, the hex field, the design and the prompt change at once, and no keyboard opens. When the user types a valid hex value, then the preview, the sliders, the design and the prompt follow. A value that is not valid shows "Use #RRGGBB" and changes nothing, as in Milestone 1.
+- **AC-39** Given the swatch row, then it holds the different colors the design had when Detail opened, each once, in the order of its color rows. A tap sets the open color to that swatch. The swatch equal to the open color carries a check mark. A screen reader reads each swatch with the name of its color and its hex value.
 
 Themes:
 
@@ -91,6 +103,8 @@ Docs:
 - The project rules in `.claude/rules/`: simple code, no comments, strings in `strings.xml`, colors and text styles only from the theme, features split into `api` and `impl`, pure Kotlin domain modules.
 - Only the stable parts of Compose Material 3 1.5.0, with one exception the developer allowed: `LoadingIndicator` and the shape helpers (`RoundedPolygon.toShape()`, `Morph.toPath()`), wrapped in one file of `:core:designsystem` (AC-31).
 - `:core:render` and the templates are not touched. Haze stays, for the templates.
+- A color stays `#RRGGBB`, as `:domain:design` checks it. The color picker adds no opacity.
+- The color picker is built from stock components (AC-4): `Slider` with its own track, `OutlinedTextField` and buttons.
 - The settings go in DataStore, as `docs/motif.md` section 9 says. DataStore is not encrypted.
 - Navigation with a bar or a rail, panes and Library belong to Milestone 3 and are not started here.
 - New libraries need the developer's yes. DataStore is named in the brief but is not yet in the version catalog.
@@ -117,6 +131,12 @@ Verdict: **feasible**.
 | Frame times | Milestone 1 reached 98% to 100% on the vivo with glass panels. In its profile the blur of the app's panels took 6.5% to 11% of the main thread, which goes away. Spring motion adds work. Not measured | OK, to be measured |
 | Screenshot tests of "Dynamic" | Whether Robolectric gives wallpaper colors was not checked | Risk, small: "Dynamic" can be checked on the emulator |
 | Edge to edge | `MainActivity` already calls `enableEdgeToEdge()` | OK |
+| Keeping the back gesture off a slider's thumb | `Modifier.systemGestureExclusion()` and `Modifier.systemGestureExclusion(exclusion: (LayoutCoordinates) -> Rect)` are in the Compose Foundation 1.13.1 sources in the Gradle cache. The Material 3 1.5.0 sources do not use them, so `Slider` does not protect its thumb by itself. Android lets an app exclude only a part of each screen edge: 200 dp, from memory and not checked. Detail can show more than four sliders at once | Risk: the plan of the part checks the limit, and excludes only the thumb |
+| Slider tracks that show colors | `Slider(state, onValueChange, ..., thumb, track)` has a `track` slot, with no opt-in in the 1.5.0 sources | OK |
+| The color math | `ColorMath.kt` in `:feature:detail:impl` already converts between a hex value and hue, saturation and brightness, with `ColorMathTest` | OK |
+| Swatches from the design's own colors | `DetailUiState.design` holds the design as it was loaded, and `DetailUiState.recipe` the edited one. Detail has five color rows at most: Background, Surface, Primary, Accent and Text | OK: no new state and no storage |
+| Names of colors for a screen reader | `colorName(hex)` in `ColorNames.kt` of `:domain:design`, which the prompt already uses | OK |
+| Room above the keyboard in landscape | In a screenshot of the final test of Milestone 1 on the `Pixel_10_Pro_XL` emulator, the keyboard's top edge is at about 170 dp of the 412 dp. The status bar and the screen's padding take a part of that | Risk: less than 170 dp is left for the hex field and the stage. AC-29 is checked on the emulator |
 
 ## Tech choices
 
@@ -128,6 +148,10 @@ Verdict: **feasible**.
 | The theme at the first frame | Hold the system splash screen until the choice is read, with the platform's own way on Android 12. Or read the choice in a blocking way. Or accept one wrong frame | Hold the splash screen | No library needed with `minSdk` 31, and no blocked main thread |
 | Experimental parts | None. Or `LoadingIndicator` and the shape helpers, wrapped in one file of `:core:designsystem` | Allow them, in one file. Decided, decision 8 | They carry much of the cartoon-like feel, and one file limits a later API change |
 | The move of a Feed card into Detail | A shared element now. Or later, with the navigation of Milestone 3 | Later. Decided, decision 10 | Milestone 3 rebuilds navigation with panes, so it would be built twice |
+| The back gesture at the ends of a slider | A: keep the system's back gesture off the thumb with `Modifier.systemGestureExclusion`. B: move every slider further in from the screen edge than the gesture zone. C: ask before Detail closes with edits | A | B takes width from every slider on a phone, and the width of the zone is a system setting. C does not stop the wrong gesture |
+| The form of the color picker | A: one panel inside the card, with the preview, the hex field, the sliders and the swatches all in view. B: a switch between "Pick" and "Hex". C: a dialog or a sheet | A. Proposed, decision 15 | It is what the reference picture shows, and it needs no extra tap. C would cover the design |
+| The sliders of the color picker | Hue, Saturation and Brightness, as Milestone 1 built them. Or lightness, chroma and hue (OKLCH), as in the reference picture | Hue, Saturation and Brightness. Proposed, decision 15 | The math and its tests exist. OKLCH can name colors that a `#RRGGBB` value can't hold, so it needs more math |
+| The swatches | A: the design's own colors when Detail opened. B: a list of recently picked colors, kept between visits. C: both | A. Proposed, decision 15 | No storage is needed, and it brings back a color that was changed by mistake. B needs the database of Milestone 3 |
 
 ## Out of scope
 
@@ -137,6 +161,9 @@ Verdict: **feasible**.
 - Custom illustrations, a mascot and a new app icon.
 - A color the user mixes freely, and Android's contrast levels (medium and high).
 - Any change to templates, designs, the prompt or `:core:render`.
+- Other color models in the color picker, such as OKLCH, an opacity slider, and a tool that takes a color from the screen.
+- A list of recently picked colors that is kept between visits. It needs storage.
+- Keeping the edits of a design after the user leaves Detail.
 - The release build that does not start with R8.
 - The rest of the Settings screen: tastes, daily drop, model status and storage.
 
@@ -149,6 +176,8 @@ Verdict: **feasible**.
 - "Remove animations" in the system settings is the only switch for reduced motion.
 - Every screenshot baseline of an app screen is recorded again.
 - The app icon and the splash screen color stay as they are.
+- The picture of the macOS color picker that the developer sent is a reference for the layout of the color picker, not for its color model.
+- AC-36 is checked on the emulator with gesture navigation. The phone is used only when the developer asks.
 - Frame times are measured as in Milestone 1, with a build change that is not kept in the repository. The question of a `benchmark` build type is still unanswered and goes to the plan's "Needs approval".
 
 ## Open questions
@@ -171,3 +200,6 @@ Made by the developer on 23 December 2026, before this file:
 10. **Hero moment:** the theme picker with a live preview (AC-30). The move of a Feed card into Detail waits for the navigation of Milestone 3.
 11. **Design previews in Feed:** each Feed card draws its design in this milestone (AC-32). The scroll speed with live previews is a criterion of its own (AC-33), added by the planner because 4 of the 10 sample designs blur.
 12. **From the design:** "Include screen sizes" moves into the menu of the Copy split button, Expand becomes an icon toggle button in Detail's top bar (AC-34), Feed gets 2, 3 or 4 columns by width (AC-35), and Appearance shows two preview tiles, one for each list (AC-30). Proposed in `design.md` and open to the developer's review.
+13. **The back gesture at the ends of a slider** (P-1 of the final test of Milestone 1) is fixed in this milestone (AC-36). Decided by the developer on 23 December 2026, after that test.
+14. **A color picker in Detail.** The developer asked for it on 23 December 2026 as the answer to the landscape keyboard gap, so that the user has two ways to set a color: type it or pick it. The developer sent a picture of the macOS color picker as the reference: a preview, the hex value, sliders with colored tracks and a grid of recent colors (AC-37 to AC-39). Decision 9 stays: the layout with the keyboard open is fixed too (AC-29).
+15. **From the planner, for the color picker:** both ways sit in one panel and not behind a switch. The sliders stay Hue, Saturation and Brightness, which the developer chose in Milestone 1, and do not become OKLCH as in the picture. The swatches are the design's own colors and not a stored list of recent colors. There is no opacity slider, because a color of a design is `#RRGGBB`. The work is a new part 4 in `parts.md`. Proposed and open to the developer's review.
