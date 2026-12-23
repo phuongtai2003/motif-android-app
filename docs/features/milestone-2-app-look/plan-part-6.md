@@ -72,7 +72,7 @@ sequenceDiagram
 - [ ] 7. Measure the two sliders and the scroll of Feed on the vivo. **Needs the developer's word at that time** (AC-24, AC-33)
       Files: evidence folder
       Check: at least 90% of the frames within 32 ms in every run
-- [ ] 8. Write the test report with a result for each of the 39 criteria, and copy the numbers that matter into it
+- [ ] 8. Write the test report with a result for each of the 40 criteria, and copy the numbers that matter into it
       Files: `docs/features/milestone-2-app-look/test-report.md` (new), `parts.md` (status)
       Check: 39 rows, each with its proof
 

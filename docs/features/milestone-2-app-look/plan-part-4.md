@@ -4,7 +4,9 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 4 of `parts.md`, in four pull requests: 4a, 4b, 4c and 4d. It completes AC-29, AC-36, AC-37, AC-38 and AC-39.
+Part 4 of `parts.md`, in four pull requests: 4a, 4b, 4c and 4d. It completes AC-29, AC-36, AC-37, AC-38, AC-39 and AC-40.
+
+AC-40 was added on 24 December 2026, by a decision of the developer (decision 17 in `requirements.md`). Step 5a and T-15 build and test it.
 
 Written before parts 1 to 3 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
@@ -102,6 +104,7 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 - **Swatches:** the different colors of the finished recipe when Detail opened, in the order of the color rows, five at most. Two colors that differ only in capital letters are one color. They do not change while the user edits.
 - **The swatch equal to the open color** is a cookie with a check icon, in black or white, whichever has more contrast. A swatch is read as "deep teal, #0E3A4A" with whether it is selected.
 - **Phone in landscape with the keyboard open** (window under 480 dp high): the top bar and the size group hide, the picker scrolls the hex field to the top of the right half, and the stage keeps the left half. All of it comes back when the keyboard closes.
+- **A row that opens** keeps its heading in view. When another row above it closes at the same time, the panels scroll along, so that the heading is whole and visible at the end. A heading that is in view already stays where it is.
 - **Stays from Milestone 1:** capital letters in the hex field, "Use #RRGGBB", one open row at a time, and no keyboard until the hex field is tapped.
 
 ## Steps
@@ -126,6 +129,9 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 - [ ] 5. Build the picker: preview and hex field first, then the three sliders with their tracks. The row in `ColorEditor.kt` keeps its behavior, and the file is renamed to `ColorRow.kt` (AC-37, AC-38)
       Files: `D/ColorPicker.kt` (new), `D/ColorEditor.kt` renamed to `D/ColorRow.kt`, `D/EdgeSafeSlider.kt`, `DT/ColorEditorTest.kt` renamed to `DT/ColorPickerTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
+- [ ] 5a. Keep the heading of a color row in view when the row opens, test first (AC-40)
+      Files: `D/ColorRow.kt`, `DT/ColorPickerTest.kt`
+      Check: `./gradlew :feature:detail:impl:test`. On the emulator, in portrait, open "Background" and then "Surface", and see the heading of "Surface"
 - [ ] 6. Hold the open picker in pictures at 412 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-37)
       Files: `DT/ColorPickerScreenshotTest.kt` (new), 6 new pictures, the pictures of the open editor in `DetailScreenScreenshotTest` again
       Check: `./gradlew check`
@@ -169,6 +175,7 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 | T-12 | AC-39 | UI | Given the swatch row, when a swatch is tapped, then its color is sent and it is selected. It is read with its color name and hex value | `ColorPickerTest` |
 | T-13 | AC-29 | UI | Given 915 x 412 with the keyboard open on the hex field, then the field is whole above the keyboard, the stage is visible, and Back and the size group are gone. When the keyboard closes, then they are back | `DetailScreenTest` |
 | T-14 | AC-29 | Manual, emulator | The same with the real keyboard, also with the error text | Evidence folder |
+| T-15 | AC-40 | UI | Given one open row, when the row below it opens, then the heading of the new row is whole and visible after the motion. Given a heading that is in view and nothing above it closes, then it does not move | `ColorPickerTest` |
 
 ## Decisions to check
 

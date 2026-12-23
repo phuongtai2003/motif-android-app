@@ -37,7 +37,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 3b2 | `milestone-2/3b2-phrase-colors` | The phrase colors. Split from 3b, which grew past 400 lines | 280 |
 | 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills and stock sliders. Expand is read as a plain button | 340 |
 | 3c2 | `milestone-2/3c2-color-row` | The color row with a larger swatch and an arrow that turns, opened with the motion of the theme. Split from 3c, which grew past 400 lines | 100 |
-| 3d | `milestone-2/3d-remove-glass` | `GlassSurface` and `MotifBackground` are deleted, with the rule that keeps blur in `:core:render` | 150 |
+| 3d | `milestone-2/3d-remove-glass` | "Not found" becomes a card. `GlassSurface` and `MotifBackground` are deleted, with the rule that keeps blur in `:core:render` | 180 |
 | 4a | `milestone-2/4a-slider-ends` | Android's back gesture stays off the thumb of every slider | 200 |
 | 4b | `milestone-2/4b-color-picker` | The preview next to the hex field, and the three sliders with colored tracks | 350 |
 | 4c | `milestone-2/4c-swatches` | The swatch row with the design's own colors | 250 |
@@ -101,7 +101,7 @@ Goal: a color can be picked or typed with the design in view, and a slider at it
 Build: the system's back gesture kept off the thumb of every slider, with a flow that drags a slider back from its end. The color picker inside the color row: the preview next to the hex field, the three sliders with colored tracks, and the swatch row with the design's own colors. The layout for a phone in landscape with the keyboard open. Screenshots of the open picker.
 Leave out: other color models, opacity, a stored list of recent colors, and a tool that takes a color from the screen.
 Touches: `:feature:detail:impl`, `:core:designsystem` (the swatch, which part 5 uses too), `.maestro/`.
-Completes: AC-29, AC-36, AC-37, AC-38, AC-39
+Completes: AC-29, AC-36, AC-37, AC-38, AC-39, AC-40
 Hidden by: nothing to hide.
 Done when: on the emulator with gesture navigation, a drag from the thumb of a slider at its lowest and at its highest value changes the value and Detail stays open. A color changes by slider, by swatch and by hex value. In landscape with the keyboard open, the hex field and the design are both visible.
 
@@ -123,4 +123,4 @@ Leave out: new features.
 Touches: `docs/`, `.claude/rules/`.
 Completes: AC-24, AC-25, AC-27, AC-33
 Hidden by: nothing to hide.
-Done when: the test report has a result for all 39 criteria. The frame times need the phone, so they need the developer's word at that time.
+Done when: the test report has a result for all 40 criteria. The frame times need the phone, so they need the developer's word at that time.

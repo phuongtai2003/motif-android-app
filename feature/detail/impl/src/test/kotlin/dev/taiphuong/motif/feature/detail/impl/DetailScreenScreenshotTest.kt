@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
@@ -16,7 +18,6 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifBackground
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
@@ -41,6 +42,7 @@ class DetailScreenScreenshotTest {
 
     private val design = sampleDesign(1, "Tidal Glass")
     private val state = stateOf(design.recipe)
+    private val notFound = DetailUiState(isLoading = false)
     private val smoothPress = stateOf(
         design.recipe.copy(tokens = design.recipe.tokens + ("pressEase" to TokenValue.Option("smooth"))),
     )
@@ -50,6 +52,12 @@ class DetailScreenScreenshotTest {
 
     @Test
     fun detailDark() = capture(state, darkTheme = true)
+
+    @Test
+    fun notFoundLight() = capture(notFound, darkTheme = false)
+
+    @Test
+    fun notFoundDark() = capture(notFound, darkTheme = true)
 
     @Test
     @Config(qualifiers = "w840dp-h600dp-xhdpi")
@@ -117,7 +125,7 @@ class DetailScreenScreenshotTest {
     private fun capture(state: DetailUiState, darkTheme: Boolean, prepare: () -> Unit = {}) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
-                MotifBackground {
+                Surface(color = MaterialTheme.colorScheme.background) {
                     DetailScreen(state = state, onAction = {}, onBack = {})
                 }
             }
@@ -129,7 +137,7 @@ class DetailScreenScreenshotTest {
     private fun captureStages(darkTheme: Boolean, stages: @Composable ColumnScope.() -> Unit) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
-                MotifBackground {
+                Surface(color = MaterialTheme.colorScheme.background) {
                     Column(
                         modifier = Modifier.padding(26.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp),
