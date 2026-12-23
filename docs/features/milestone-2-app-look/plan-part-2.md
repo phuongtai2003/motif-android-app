@@ -128,13 +128,13 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 
 ### PR 2b: `milestone-2/2b-feed-previews`
 
-- [ ] 5. Add `DisplayOnly`, with a test that a button inside it gets no click and is not in the semantics tree (AC-32)
+- [x] 5. Add `DisplayOnly`, with a test that a button inside it gets no click and is not in the semantics tree (AC-32)
       Files: `core/designsystem/K/core/designsystem/DisplayOnly.kt` (new), `core/designsystem/T/core/designsystem/DisplayOnlyTest.kt` (new)
       Check: `./gradlew :core:designsystem:test`
-- [ ] 6. Put the resolved recipe into `FeedCard` and draw the preview above the title (AC-32)
+- [x] 6. Put the resolved recipe into `FeedCard` and draw the preview above the title (AC-32)
       Files: `feature/feed/impl/build.gradle.kts`, `FeedCard.kt`, `FeedViewModel.kt`, `FeedDesignCard.kt`, `FeedViewModelTest.kt`, `FeedScreenTest.kt`, all pictures of Feed again
       Check: `./gradlew check`. In the pictures each design reaches every edge of its preview
-- [ ] 7. Teach the script to scroll Feed for 2 seconds. It gets two subcommands, `slider` and `feed`, and a new name that fits both (part of AC-33)
+- [x] 7. Teach the script to scroll Feed for 2 seconds. It gets two subcommands, `slider` and `feed`, and a new name that fits both (part of AC-33)
       Files: `scripts/slider_frame_times.py` renamed to `scripts/frame_times.py`, `.claude/rules/conventions.md` (command table)
       Check: both subcommands run on the emulator and print their frame counts
 - [ ] 8. Measure Feed and the slider on the vivo with the release build. **Needs the developer's word at that time**
@@ -197,3 +197,12 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 - **2a, step 4: no flow had to change.**
 - **2a: `docs/project-overview.md` is updated,** because its lines on the Feed ViewModel, the columns and the test counts were no longer true.
 - **2a: the pictures of Feed draw a second frame, in `ShowFeed.kt`,** and leave out `MotifBackground`, which Feed covers. The picture of the empty state was blank in some runs, because the first frame of a test is not always drawn. `TemplateScreenshotTest` in `:core:render` does the same.
+- **2b, step 5: the test looks for the button in the tree that a screen reader gets.** Compose keeps hidden content in its unmerged tree, which only tests can see, so a test there can never pass. On the emulator the accessibility tree of Feed holds no "Play" and no text of a design.
+- **2b, step 5: `DisplayOnly` refuses the focus for everything inside it,** also for a button inside another element that takes the focus. With a keyboard, Tab goes from card to card.
+- **2b, step 6: a design is drawn at 528 x 440 dp and not at 360 x 300.** The ratio is still 6 to 5. The music card is up to 400 dp high, so at 300 dp its title, subtitle and Play button were missing, in 4 of the 10 designs. Decided by the developer on 23 December 2026.
+- **2b, step 6: the text inside a preview keeps its size when the user's font is larger.** At 200% font size the subtitles of "Paper Lantern" and "Velvet Signal" were cut. A preview is a small picture of the design, and the title under it still grows.
+- **2b, step 6: the row under the preview has no minimum height any more.** It evened out one row, "Concrete Hour" next to "Sunday Market" at 360 dp, and added 16 dp of empty space to every other card with a title of one line. That pair now differs by one line.
+- **2b, step 6: the collapsed top bar keeps the color of the open one,** `surface`, and not Material's `surfaceContainer`. That is the color of the cards, so a card under the bar looked attached to it. Decided by the developer on 23 December 2026. Two new pictures hold the scrolled Feed.
+- **2b, step 6: the second frame of 2a is also needed for the previews.** In a test made for this, the first frame was blank in 68 of 80 tries once a design without blur was drawn in the same run, also on a screen without a design. With a second frame all 80 were right.
+- **2b, step 7: `feed` swipes five times for 400 ms, down and up in turn,** because ten designs are shorter than a scroll of 2 seconds. It fails with exit code 2 when the cards end less than 25% of the screen height away from where they started. The top bar alone moves them by less.
+- **2b, step 7: `docs/project-overview.md` is updated too,** with the script, `DisplayOnly`, the new dependency and the test counts.

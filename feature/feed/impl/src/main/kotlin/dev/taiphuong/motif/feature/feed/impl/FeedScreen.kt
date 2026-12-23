@@ -71,6 +71,7 @@ private fun FeedTopBar(scrollBehavior: TopAppBarScrollBehavior, onModelBenchmark
                 }
             }
         },
+        colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface),
         scrollBehavior = scrollBehavior,
     )
 }

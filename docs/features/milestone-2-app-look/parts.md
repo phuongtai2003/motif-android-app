@@ -9,7 +9,7 @@ Changed on 23 December 2026: the color picker and the slider ends are a new part
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
 |---|---|---|---|---|---|---|
 | 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | Built and merged |
-| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 4 | `plan-part-2.md` | In progress: 2a built |
+| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 4 | `plan-part-2.md` | In progress: 2a, 2a2 and 2b built |
 | 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | 4 | `plan-part-3.md` | To do |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 4 | `plan-part-4.md` | To do |
 | 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |

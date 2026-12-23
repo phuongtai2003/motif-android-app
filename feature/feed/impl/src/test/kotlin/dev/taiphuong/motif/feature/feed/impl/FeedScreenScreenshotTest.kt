@@ -2,8 +2,9 @@ package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.ComponentType
 import org.junit.Rule
 import org.junit.Test
@@ -20,9 +21,9 @@ class FeedScreenScreenshotTest {
     val composeRule = createComposeRule()
 
     private val cards = listOf(
-        FeedCard(DesignId(1), "Tidal Glass", ComponentType.CARD),
-        FeedCard(DesignId(2), "Lemon Press", ComponentType.BUTTON),
-        FeedCard(DesignId(3), "Rising Tide", ComponentType.CHART),
+        cardDesign(1, "Tidal Glass"),
+        buttonDesign(2, "Lemon Press"),
+        cardDesign(3, "Rising Tide").withoutBlur().copy(type = ComponentType.CHART),
     )
 
     @Test
@@ -36,6 +37,18 @@ class FeedScreenScreenshotTest {
 
     @Test
     fun emptyDark() = capture(emptyList(), darkTheme = true)
+
+    @Test
+    fun scrolledLight() = captureScrolled(darkTheme = false)
+
+    @Test
+    fun scrolledDark() = captureScrolled(darkTheme = true)
+
+    private fun captureScrolled(darkTheme: Boolean) {
+        composeRule.showFeedWithSecondFrame(List(10) { index -> cardDesign(index + 1L, "Tidal Glass") }, darkTheme)
+        composeRule.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f) }
+        composeRule.onRoot().captureRoboImage()
+    }
 
     private fun capture(cards: List<FeedCard>, darkTheme: Boolean) {
         composeRule.showFeedWithSecondFrame(cards, darkTheme)

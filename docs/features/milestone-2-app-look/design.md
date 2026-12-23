@@ -80,8 +80,8 @@ Shapes, type and motion.
 +------------------------------------------+
 ```
 
-- **Components:** `LargeFlexibleTopAppBar` whose title is the word on a `primaryContainer` badge, turned 3 degrees. It collapses when the grid scrolls. `FilledTonalIconButton` for Appearance, in `tertiaryContainer` with a sticker shape. `IconButton` for the test screen, only when developer tools are on. `Card` with a click for each design. `DesignFrame` of `:core:render` for the preview. Sticker: new.
-- **Preview:** the design is drawn at 360 x 300 dp and scaled to the card's width. It takes no touch and is hidden from screen readers, so a tap anywhere on the card opens the design. The card is read as "Tidal Glass, card".
+- **Components:** `LargeFlexibleTopAppBar` whose title is the word on a `primaryContainer` badge, turned 3 degrees. It collapses when the grid scrolls and keeps the color `surface`, so that it differs from the cards. `FilledTonalIconButton` for Appearance, in `tertiaryContainer` with a sticker shape. `IconButton` for the test screen, only when developer tools are on. `Card` with a click for each design. `DesignFrame` of `:core:render` for the preview. Sticker: new.
+- **Preview:** the design is drawn at 528 x 440 dp and scaled to the card's width. It takes no touch and is hidden from screen readers, so a tap anywhere on the card opens the design. The card is read as "Tidal Glass, card".
 - **Type sticker:** card is `Clover4Leaf` in `secondaryContainer`, button is `SoftBurst` in `tertiaryContainer`. A type without its own sticker gets `Cookie9Sided` in `primaryContainer`.
 - **Columns:** 2 below 600 dp, 3 from 600 dp, 4 from 840 dp. The real grid of Milestone 3 replaces this.
 - **States:** loading shows the bar and no cards. Empty shows a `Ghostish` sticker and "No designs yet". Content as drawn.

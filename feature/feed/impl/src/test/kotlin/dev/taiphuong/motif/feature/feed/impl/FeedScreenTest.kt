@@ -1,10 +1,12 @@
 package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
@@ -14,13 +16,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.ComponentType
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -35,8 +37,8 @@ class FeedScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val tidalGlass = FeedCard(DesignId(1), "Tidal Glass", ComponentType.CARD)
-    private val lemonPress = FeedCard(DesignId(2), "Lemon Press", ComponentType.BUTTON)
+    private val tidalGlass = cardDesign(1, "Tidal Glass")
+    private val lemonPress = buttonDesign(2, "Lemon Press")
     private val clickedDesigns = mutableListOf<DesignId>()
 
     @Test
@@ -74,6 +76,25 @@ class FeedScreenTest {
         composeRule.onNodeWithText("Lemon Press").performClick()
 
         assertEquals(listOf(lemonPress.id), clickedDesigns)
+    }
+
+    @Test
+    fun `a tap anywhere on a card opens its design, also on the buttons of the preview`() {
+        val heights = listOf(0.1f, 0.2f, 0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f)
+        show(lemonPress)
+
+        composeRule.onNodeWithContentDescription("Lemon Press, button").performTouchInput {
+            heights.forEach { click(Offset(centerX, height * it)) }
+        }
+
+        assertEquals(heights.map { lemonPress.id }, clickedDesigns)
+    }
+
+    @Test
+    fun `a screen reader does not find the play button of a preview`() {
+        show(tidalGlass)
+
+        composeRule.onNodeWithContentDescription("Play").assertDoesNotExist()
     }
 
     @Test

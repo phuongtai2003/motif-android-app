@@ -9,6 +9,8 @@ import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.resolved
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlinx.coroutines.test.runTest
@@ -24,8 +26,10 @@ class FeedViewModelTest {
 
     private val tidalGlass = sampleDesign(1, "Tidal Glass")
     private val lemonPress = sampleDesign(2, "Lemon Press").withTemplate(buttonTemplate.id)
-    private val tidalGlassCard = FeedCard(DesignId(1), "Tidal Glass", ComponentType.CARD)
-    private val lemonPressCard = FeedCard(DesignId(2), "Lemon Press", ComponentType.BUTTON)
+    private val tidalGlassCard =
+        FeedCard(DesignId(1), "Tidal Glass", ComponentType.CARD, tidalGlass.recipe.resolved(musicCard03))
+    private val lemonPressCard =
+        FeedCard(DesignId(2), "Lemon Press", ComponentType.BUTTON, lemonPress.recipe.resolved(buttonTemplate))
 
     @Test
     fun `each design becomes a card with the type of its template`() = runTest {
@@ -34,6 +38,14 @@ class FeedViewModelTest {
         val state = viewModel.state.value
         assertEquals(listOf(tidalGlassCard, lemonPressCard), state.cards)
         assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun `a token that a design leaves out has the value of its template`() = runTest {
+        val viewModel = FeedViewModel(FakeDesignRepository(listOf(tidalGlass)), templates)
+
+        assertFalse("surfaceAlpha" in tidalGlass.recipe.tokens)
+        assertEquals(TokenValue.Number(14), viewModel.state.value.cards.single().recipe.tokens["surfaceAlpha"])
     }
 
     @Test

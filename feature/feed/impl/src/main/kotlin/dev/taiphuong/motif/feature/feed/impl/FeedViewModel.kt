@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TemplateRepository
+import dev.taiphuong.motif.domain.design.resolved
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -33,6 +34,8 @@ internal class FeedViewModel @Inject constructor(
 
     private fun List<Design>.toCards(templates: Map<String, TemplateManifest>): List<FeedCard> =
         mapNotNull { design ->
-            templates[design.recipe.template]?.let { template -> FeedCard(design.id, design.title, template.type) }
+            templates[design.recipe.template]?.let { template ->
+                FeedCard(design.id, design.title, template.type, design.recipe.resolved(template))
+            }
         }
 }

@@ -3,9 +3,6 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.ComponentType.BUTTON
-import dev.taiphuong.motif.domain.design.ComponentType.CARD
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,17 +18,17 @@ class FeedSizesScreenshotTest {
     val composeRule = createComposeRule()
 
     private val cards = listOf(
-        "Tidal Glass" to CARD,
-        "Slow Harbor" to CARD,
-        "Midnight Aquarium Lounge Sessions" to CARD,
-        "Velvet Signal" to CARD,
-        "Quiet Orchard" to CARD,
-        "Amber Static" to CARD,
-        "Concrete Hour" to CARD,
-        "Sunday Market" to BUTTON,
-        "Night Shift" to BUTTON,
-        "Lemon Press" to BUTTON,
-    ).mapIndexed { index, (title, type) -> FeedCard(DesignId(index + 1L), title, type) }
+        cardDesign(1, "Tidal Glass"),
+        cardDesign(2, "Slow Harbor").withoutBlur(),
+        cardDesign(3, "Midnight Aquarium Lounge Sessions"),
+        buttonDesign(4, "Lemon Press"),
+        cardDesign(5, "Velvet Signal"),
+        cardDesign(6, "Quiet Orchard"),
+        cardDesign(7, "Concrete Hour"),
+        buttonDesign(8, "Sunday Market"),
+        buttonDesign(9, "Night Shift"),
+        cardDesign(10, "Amber Static"),
+    )
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
