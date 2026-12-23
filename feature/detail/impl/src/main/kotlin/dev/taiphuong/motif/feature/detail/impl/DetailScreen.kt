@@ -9,6 +9,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -16,13 +17,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.plus
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +55,26 @@ internal fun DetailScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            DetailTopBar(
+                title = state.design?.title.orEmpty(),
+                canExpand = state.recipe != null,
+                isExpanded = state.isExpanded,
+                onBack = onBack,
+                onExpandedChange = { onAction(SetExpanded(it)) },
+            )
+        },
+        contentWindowInsets = WindowInsets.safeDrawing,
+    ) { barPadding ->
+        DetailContent(state, onAction, contentPadding = barPadding + PaddingValues(ScreenPadding))
+    }
+}
+
+@Composable
+private fun DetailContent(state: DetailUiState, onAction: (DetailAction) -> Unit, contentPadding: PaddingValues) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isSideBySide = maxWidth >= 600.dp || maxHeight < 480.dp
         val stageHeight = maxOf(maxHeight * 0.45f, 240.dp)
         val panelWidth = minOf((maxWidth - ScreenPadding * 2 - PanelGap) / 2, 480.dp)
@@ -62,33 +83,13 @@ internal fun DetailScreen(
         val panels: @Composable (Modifier) -> Unit = { panelModifier ->
             Panels(state, openColor, { openColor = it }, onAction, panelModifier.verticalScroll(panelScroll))
         }
-        Column(
-            modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(ScreenPadding),
-            verticalArrangement = Arrangement.spacedBy(PanelGap),
-        ) {
-            TopRow(title = state.design?.title.orEmpty(), onBack = onBack)
-            when {
-                state.isLoading -> Unit
-                state.recipe == null -> NotFound()
-                isSideBySide -> SideBySide(state, state.recipe, onAction, panels, panelWidth, Modifier.weight(1f))
-                else -> Stacked(state, state.recipe, onAction, panels, stageHeight, Modifier.weight(1f))
-            }
+        val contentModifier = Modifier.padding(contentPadding)
+        when {
+            state.isLoading -> Unit
+            state.recipe == null -> NotFound(contentModifier)
+            isSideBySide -> SideBySide(state, state.recipe, onAction, panels, panelWidth, contentModifier)
+            else -> Stacked(state, state.recipe, onAction, panels, stageHeight, contentModifier)
         }
-    }
-}
-
-@Composable
-private fun TopRow(title: String, onBack: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = onBack) {
-            Text(text = stringResource(R.string.detail_back))
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 8.dp).weight(1f),
-        )
     }
 }
 
@@ -105,7 +106,7 @@ private fun SideBySide(
     Row(modifier = modifier) {
         Column(modifier = Modifier.weight(1f)) {
             Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-            SizeRow(state, onAction)
+            SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
         }
         AnimatedVisibility(
             visible = !state.isExpanded,
@@ -136,7 +137,7 @@ private fun Stacked(
     }
     Column(modifier = modifier) {
         Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-        SizeRow(state, onAction)
+        SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
         AnimatedVisibility(
             visible = !state.isExpanded,
             enter = expandVertically(motion, expandFrom = Alignment.Top),
@@ -151,16 +152,6 @@ private fun Modifier.heightWithout(stageHeight: Dp): Modifier = layout { measura
     val height = (constraints.maxHeight - stageHeight.roundToPx()).coerceAtLeast(0)
     val placeable = measurable.measure(constraints.copy(minHeight = height, maxHeight = height))
     layout(placeable.width, height) { placeable.place(0, 0) }
-}
-
-@Composable
-private fun SizeRow(state: DetailUiState, onAction: (DetailAction) -> Unit) {
-    SizeRow(
-        selectedSize = state.size,
-        isExpanded = state.isExpanded,
-        onSizeSelect = { onAction(SelectSize(it)) },
-        onExpandedChange = { onAction(SetExpanded(it)) },
-    )
 }
 
 @Composable
@@ -188,8 +179,8 @@ private fun Panels(
 }
 
 @Composable
-private fun NotFound() {
-    GlassSurface(modifier = Modifier.fillMaxWidth()) {
+private fun NotFound(modifier: Modifier = Modifier) {
+    GlassSurface(modifier = modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.detail_not_found),
             style = MaterialTheme.typography.bodyLarge,

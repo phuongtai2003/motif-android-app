@@ -122,7 +122,7 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 - [ ] 2. Use it for size, font and press, and delete `OptionButtons.kt`
       Files: `D/Stage.kt`, `D/ControlPanels.kt`, `D/OptionButtons.kt` (deleted), `DT/DetailScreenTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 3. Add the top bar with Back and Expand, and take "Expand" out of the size row (AC-34)
+- [x] 3. Add the top bar with Back and Expand, and take "Expand" out of the size row (AC-34)
       Files: `D/DetailTopBar.kt` (new), `D/DetailScreen.kt`, `D/Stage.kt`, `feature/detail/impl/src/main/res/values/strings.xml`, `DT/DetailScreenTest.kt`, `.maestro/*.yaml` if a selector changes, all Detail pictures again
       Check: `./gradlew check`, the three flows on the emulator
 
@@ -194,3 +194,14 @@ Nothing. No library and no permission is added.
 - **Phrase backgrounds may cost frames**, because they are worked out again when the prompt changes during a slider drag. The slider is measured on the emulator before and after 3b. If it gets clearly slower, the background becomes the square one of a text span.
 - **Three size buttons in 360 dp** leave about 109 dp for each, with a check icon in one of them. The pictures at 360 dp and at 200% font size show if a word is cut. If one is, the padding inside the buttons gets smaller before the text does.
 - **Many tests name "Expand", "Include screen sizes" or the switch row.** They are changed in the pull request that moves the control, and the change must keep what each test proves.
+
+## Changes to the plan
+
+- **3a is two pull requests.** With all three steps it had 562 changed lines, over the limit of 400. Step 3 comes first, as `milestone-2/3a-detail-bar-groups`. Steps 1 and 2 are now `milestone-2/3a2-button-groups`, on top of it. In between, the segmented buttons stand alone in the row where Expand was.
+- **3a, step 3: Expand shows only when there is a design.** While Detail loads and for a design that no longer exists, the bar has Back alone, as in Milestone 1. An Expand button there would do nothing, and Back would then have to be pressed twice. So `DetailTopBar` has one more parameter, `canExpand`.
+- **3a, step 3: Expand has the `Cookie9Sided` shape.** `design.md` asks for a sticker shape and names none. The icon has the most room in this one.
+- **3a, step 3: the remaining glass panels still blur the old background,** which the screen now covers. So they show a soft green tint that is nowhere else on the screen, until 3b and 3c turn them into cards.
+- **3a, step 3: `Scaffold` takes the insets of the keyboard too** (`WindowInsets.safeDrawing`). Its own default leaves the keyboard out, and the hex field would lie under it. The test for the hex field did not notice that, so it now also checks that the field ends above the keyboard.
+- **3a, step 3: the test for the slide in a wide window follows the Play button,** because Expand no longer moves with the edge of the stage.
+- **3a, step 3: four more tests than the table.** The bar has Back, the title and Expand above the design. A tap on Back goes back. Without a design there is nothing to expand. The bar, the sizes and the prompt stay clear of a cutout at the side (AC-21).
+- **3a, step 3: no flow had to change.** Maestro finds "Back" by its content description.

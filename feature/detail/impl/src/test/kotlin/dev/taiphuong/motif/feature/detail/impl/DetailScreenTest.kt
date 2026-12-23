@@ -24,8 +24,10 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -74,6 +76,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val FRAMES_INTO_ANIMATION = 8
+private const val CUTOUT_WIDTH = 100
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -84,6 +87,7 @@ class DetailScreenTest {
 
     private var state by mutableStateOf(DetailUiState())
     private val actions = mutableListOf<DetailAction>()
+    private var backTaps = 0
     private var backsOutsideDetail = 0
 
     @Test
@@ -134,6 +138,47 @@ class DetailScreenTest {
     }
 
     @Test
+    fun `the top bar has Back, the title and Expand above the design`() {
+        show(musicCard())
+
+        listOf(hasContentDescription("Back"), hasText("Tidal Glass"), hasContentDescription("Expand")).forEach {
+            composeRule.onNode(it).assertIsDisplayed()
+            assertTrue(bounds(it).bottom <= bounds(hasText("Phone")).top)
+        }
+        assertTrue(bounds(hasContentDescription("Expand")).left >= bounds(hasText("Tidal Glass")).right)
+    }
+
+    @Test
+    fun `a tap on Back goes back`() {
+        show(musicCard())
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(1, backTaps)
+    }
+
+    @Test
+    fun `without a design there is Back and nothing to expand`() {
+        show(DetailUiState(isLoading = false))
+
+        composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun `the bar, the sizes and the prompt stay clear of a cutout at the side`() {
+        show(musicCard())
+        setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(CUTOUT_WIDTH, 0, CUTOUT_WIDTH, 0))
+        composeRule.waitForIdle()
+
+        assertTrue(bounds(hasContentDescription("Back")).left >= CUTOUT_WIDTH)
+        assertTrue(bounds(hasText("Phone")).left >= CUTOUT_WIDTH)
+        assertTrue(bounds(hasContentDescription("Expand")).right <= screen().right - CUTOUT_WIDTH)
+        assertTrue(bounds(promptText).right <= screen().right - CUTOUT_WIDTH)
+    }
+
+    @Test
     fun `on a phone the design is above the prompt`() {
         show(musicCard())
 
@@ -178,9 +223,9 @@ class DetailScreenTest {
     fun `a tap on Expand asks to expand, and a tap on Collapse asks to collapse`() {
         show(musicCard())
 
-        composeRule.onNodeWithText("Expand").performClick()
+        composeRule.onNodeWithContentDescription("Expand").performClick()
         state = state.copy(isExpanded = true)
-        composeRule.onNodeWithText("Collapse").performClick()
+        composeRule.onNodeWithContentDescription("Collapse").performClick()
 
         assertEquals(listOf<DetailAction>(SetExpanded(true), SetExpanded(false)), actions)
     }
@@ -194,7 +239,7 @@ class DetailScreenTest {
         state = state.copy(isExpanded = true)
 
         composeRule.onNode(promptHeading).assertDoesNotExist()
-        composeRule.onNodeWithText("Expand").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
         assertTrue(bounds(hasContentDescription("Pause")).height > collapsedHeight)
     }
 
@@ -206,20 +251,20 @@ class DetailScreenTest {
     @Test
     @Config(qualifiers = "w840dp-h600dp-xhdpi")
     fun `in a wide window the panels slide out at the side on Expand and back in on Collapse`() {
-        assertMovesSmoothly { bounds(hasText("Expand") or hasText("Collapse")).right }
+        assertMovesSmoothly { bounds(play).center.x }
     }
 
-    private fun assertMovesSmoothly(edgeOfStage: () -> Float) {
+    private fun assertMovesSmoothly(stagePosition: () -> Float) {
         show(musicCard())
-        val collapsed = edgeOfStage()
+        val collapsed = stagePosition()
 
-        val whileExpanding = duringAnimation(isExpanded = true, edgeOfStage)
-        val expanded = edgeOfStage()
-        val whileCollapsing = duringAnimation(isExpanded = false, edgeOfStage)
+        val whileExpanding = duringAnimation(isExpanded = true, stagePosition)
+        val expanded = stagePosition()
+        val whileCollapsing = duringAnimation(isExpanded = false, stagePosition)
 
         assertTrue(whileExpanding > collapsed && whileExpanding < expanded)
         assertTrue(whileCollapsing > collapsed && whileCollapsing < expanded)
-        assertEquals(collapsed, edgeOfStage())
+        assertEquals(collapsed, stagePosition())
     }
 
     private fun duringAnimation(isExpanded: Boolean, measure: () -> Float): Float {
@@ -517,12 +562,14 @@ class DetailScreenTest {
         show(musicCard())
         composeRule.onNodeWithText("Primary").performScrollTo().performClick()
         composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        val keyboardHeight = 600
 
-        openKeyboard(height = 600)
+        openKeyboard(keyboardHeight)
 
         composeRule.waitForIdle()
         val field = composeRule.onNodeWithText("Hex").fetchSemanticsNode()
         assertEquals(field.size.height.toFloat(), field.boundsInRoot.height)
+        assertTrue(field.boundsInRoot.bottom <= screen().bottom - keyboardHeight)
     }
 
     @Test
@@ -564,11 +611,10 @@ class DetailScreenTest {
         return composeRule.onRoot().captureToImage().toPixelMap()[edge, bounds(play).center.y.roundToInt()]
     }
 
-    private fun openKeyboard(height: Int) = composeRule.runOnUiThread {
-        val insets = WindowInsetsCompat.Builder()
-            .setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
-            .setVisible(WindowInsetsCompat.Type.ime(), true)
-            .build()
+    private fun openKeyboard(height: Int) = setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
+
+    private fun setInsets(type: Int, size: Insets) = composeRule.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder().setInsets(type, size).setVisible(type, true).build()
         ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
     }
 
@@ -593,6 +639,8 @@ class DetailScreenTest {
 
     private fun bounds(matcher: SemanticsMatcher): Rect =
         composeRule.onNode(matcher).fetchSemanticsNode().boundsInRoot
+
+    private fun screen(): Rect = composeRule.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
 
     private fun pressBack() = composeRule.runOnUiThread {
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
@@ -655,7 +703,7 @@ class DetailScreenTest {
         state = shown
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
-            MotifTheme { DetailScreen(state = state, onAction = actions::add, onBack = {}) }
+            MotifTheme { DetailScreen(state = state, onAction = actions::add, onBack = { backTaps++ }) }
         }
     }
 }
