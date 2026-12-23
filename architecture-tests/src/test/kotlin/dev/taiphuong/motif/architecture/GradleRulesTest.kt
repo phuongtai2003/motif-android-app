@@ -16,7 +16,9 @@ class GradleRulesTest {
         val buildFiles = projectRoot.walkTopDown()
             .onEnter { it.name !in setOf("build", ".gradle", ".kotlin", ".idea") }
             .filter { it.isFile }
-            .filter { it.name == "build.gradle.kts" || it.path.contains("${File.separator}build-logic${File.separator}") }
+            .filter {
+                it.name == "build.gradle.kts" || it.path.contains("${File.separator}build-logic${File.separator}")
+            }
             .toList()
 
         val offenders = buildFiles.filter { apiDependency.containsMatchIn(it.readText()) }

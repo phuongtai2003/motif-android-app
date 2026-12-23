@@ -45,10 +45,12 @@ private fun repairSlots(
         val cleaned = value.replace(Regex("\\s*[\\r\\n]+\\s*"), " ").trim().take(spec.maxLength).trimEnd()
         when {
             cleaned.isEmpty() -> repairs += "slot \"$name\" was empty, used the default"
+
             cleaned != value -> {
                 repairs += "slot \"$name\" trimmed to \"$cleaned\""
                 put(name, cleaned)
             }
+
             else -> put(name, cleaned)
         }
     }
@@ -72,7 +74,9 @@ private fun repairTokens(
             repairs += "token \"$name\" had a bad value \"$value\", used the default"
             tokens[name] = default
         } else {
-            if (repaired.asText() != value) repairs += "token \"$name\" changed from \"$value\" to \"${repaired.asText()}\""
+            if (repaired.asText() != value) {
+                repairs += "token \"$name\" changed from \"$value\" to \"${repaired.asText()}\""
+            }
             tokens[name] = repaired
         }
     }
@@ -81,8 +85,10 @@ private fun repairTokens(
 
 private fun repairToken(spec: TokenSpec, value: String): TokenValue? = when (spec) {
     TokenSpec.Color -> if (isHexColor(value)) TokenValue.Color(value) else null
+
     is TokenSpec.Number -> value.toDoubleOrNull()?.takeIf { it.isFinite() }
         ?.let { TokenValue.Number(it.roundToInt().coerceIn(spec.min, spec.max)) }
+
     is TokenSpec.Option -> if (value in spec.options) TokenValue.Option(value) else null
 }
 

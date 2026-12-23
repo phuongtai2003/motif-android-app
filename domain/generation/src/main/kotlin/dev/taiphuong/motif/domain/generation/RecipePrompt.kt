@@ -107,11 +107,13 @@ private fun tokenSchema(spec: TokenSpec): JsonObject = buildJsonObject {
             put("type", "string")
             put("pattern", HEX_COLOR_PATTERN)
         }
+
         is TokenSpec.Number -> {
             put("type", "integer")
             put("minimum", spec.min)
             put("maximum", spec.max)
         }
+
         is TokenSpec.Option -> {
             put("type", "string")
             put("enum", JsonArray(spec.options.map(::JsonPrimitive)))

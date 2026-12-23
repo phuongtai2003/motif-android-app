@@ -24,7 +24,10 @@ class LayerRulesTest {
             file.imports.any { import ->
                 val name = import.name
                 (name.startsWith("$ROOT.") && allowed.none { name.startsWith(it) }) ||
-                    ((name.startsWith("android.") || name.startsWith("androidx.")) && !name.startsWith("androidx.paging."))
+                    (
+                        (name.startsWith("android.") || name.startsWith("androidx.")) &&
+                            !name.startsWith("androidx.paging.")
+                        )
             }
         }
     }

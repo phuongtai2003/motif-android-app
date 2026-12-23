@@ -59,7 +59,8 @@ class RecipeValidatorTest {
 
     @Test
     fun `an unknown template is invalid and the error names the allowed ids`() {
-        val result = assertIs<ValidationResult.Invalid>(validateRecipe(raw(template = "music_card_99"), listOf(manifest)))
+        val result =
+            assertIs<ValidationResult.Invalid>(validateRecipe(raw(template = "music_card_99"), listOf(manifest)))
         assertTrue("music_card_99" in result.error)
         assertTrue("music_card_03" in result.error)
     }

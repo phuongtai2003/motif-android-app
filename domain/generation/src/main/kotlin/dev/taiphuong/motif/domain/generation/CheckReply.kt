@@ -14,9 +14,17 @@ internal fun checkReply(
     fun invalid(error: String) = GenerationResult.Failure(FailureReason.INVALID_OUTPUT, error, usedRetry, reply, stats)
     return when (parsed) {
         is ParseResult.Failed -> invalid(parsed.error)
+
         is ParseResult.Parsed -> when (val validation = validateRecipe(parsed.raw, templates)) {
             is ValidationResult.Invalid -> invalid(validation.error)
-            is ValidationResult.Valid -> GenerationResult.Success(validation.recipe, usedRetry, validation.repairs, reply, stats)
+
+            is ValidationResult.Valid -> GenerationResult.Success(
+                validation.recipe,
+                usedRetry,
+                validation.repairs,
+                reply,
+                stats,
+            )
         }
     }
 }

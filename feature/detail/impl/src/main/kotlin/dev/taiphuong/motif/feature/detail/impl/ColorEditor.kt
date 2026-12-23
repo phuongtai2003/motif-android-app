@@ -57,9 +57,15 @@ internal fun ColorRow(
                 .clickable(role = Role.Button) { onOpenChange(!isOpen) }
                 .semantics {
                     if (isOpen) {
-                        collapse { onOpenChange(false); true }
+                        collapse {
+                            onOpenChange(false)
+                            true
+                        }
                     } else {
-                        expand { onOpenChange(true); true }
+                        expand {
+                            onOpenChange(true)
+                            true
+                        }
                     }
                 }
                 .heightIn(min = 48.dp),

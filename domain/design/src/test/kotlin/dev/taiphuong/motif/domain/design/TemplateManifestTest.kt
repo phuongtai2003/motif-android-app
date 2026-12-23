@@ -37,8 +37,14 @@ class TemplateManifestTest {
 
     @Test
     fun `values at the ends of a range are allowed`() {
-        assertEquals(TokenValue.Number(0), manifest(mapOf("radius" to TokenValue.Number(0)), "{radius}").tokens["radius"])
-        assertEquals(TokenValue.Number(40), manifest(mapOf("radius" to TokenValue.Number(40)), "{radius}").tokens["radius"])
+        assertEquals(
+            TokenValue.Number(0),
+            manifest(mapOf("radius" to TokenValue.Number(0)), "{radius}").tokens["radius"],
+        )
+        assertEquals(
+            TokenValue.Number(40),
+            manifest(mapOf("radius" to TokenValue.Number(40)), "{radius}").tokens["radius"],
+        )
     }
 
     @Test

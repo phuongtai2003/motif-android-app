@@ -123,6 +123,7 @@ private fun TokenRow(
             onOpenChange = onOpenChange,
             onHexChange = { onValueChange(TokenValue.Color(it)) },
         )
+
         value is TokenValue.Number && spec is TokenSpec.Number && label.unit != null -> SliderRow(
             label = labelText,
             value = value.value,
@@ -130,6 +131,7 @@ private fun TokenRow(
             range = spec.min..spec.max,
             onValueChange = { onValueChange(TokenValue.Number(it)) },
         )
+
         value is TokenValue.Option && spec is TokenSpec.Option -> OptionRow(
             label = labelText,
             options = spec.options,

@@ -16,7 +16,8 @@ class DetailRulesTest {
     @Test
     fun `Detail imports nothing from generation`() {
         Konsist.scopeFromProject().files.withPackage("$ROOT.feature.detail.impl..").assertFalse(
-            additionalMessage = "Editing a design never calls the model. The design and the prompt come from the recipe.",
+            additionalMessage =
+                "Editing a design never calls the model. The design and the prompt come from the recipe.",
         ) { file -> file.imports.any { it.name.startsWith("$ROOT.domain.generation.") } }
     }
 

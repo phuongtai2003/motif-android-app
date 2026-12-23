@@ -21,7 +21,9 @@ class UseCaseRulesTest {
             .assertTrue(strict = false, additionalMessage = message) { false }
         scope.classes().withPackage("..domain..usecase..")
             .assertTrue(strict = false, additionalMessage = message) { useCase ->
-                useCase.functions().any { it.name == "invoke" && it.hasOperatorModifier && it.hasPublicOrDefaultModifier }
+                useCase.functions().any {
+                    it.name == "invoke" && it.hasOperatorModifier && it.hasPublicOrDefaultModifier
+                }
             }
     }
 }

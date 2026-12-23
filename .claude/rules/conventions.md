@@ -10,7 +10,9 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Release build, with R8 and signed with the fake key in `app/keystore/` | `./gradlew assembleRelease` |
 | Unit, screenshot and architecture tests (debug variant only, each test runs once) | `./gradlew test` |
 | Lint | `./gradlew lint` |
+| Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |
 | All of the above plus the ABI check | `./gradlew check` |
+| Fix the format of all Kotlin and Gradle files | `./gradlew spotlessApply` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
 | Check the ABI of feature `api` modules | `./gradlew checkKotlinAbi` |
@@ -39,7 +41,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - Reference feature: Feed opens Detail. `...` below stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`. Copy its shape for a new feature:
   `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../InMemoryDesignRepository.kt`.
 - Create a module only when a milestone needs it. Apply a convention plugin from `build-logic/convention/src/main/kotlin/`, add the module to `settings.gradle.kts`, and add it to `docs/project-overview.md`.
-- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.hilt`, `motif.jvm.library` (includes the serialization plugin), `motif.feature.api`, `motif.feature.impl`.
+- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.hilt`, `motif.jvm.library` (includes the serialization plugin), `motif.feature.api`, `motif.feature.impl`. `motif.spotless` goes on the root build only and covers every module.
 
 ## Code
 
@@ -59,6 +61,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Theme:** app screens take colors from `MaterialTheme.colorScheme` and text styles from `MaterialTheme.typography` (`MotifTypography`, in Google Sans Flex), both set by `MotifTheme`, and never name a font family. They use `GlassSurface` for glass panels. Blur goes through `GlassBackdrop`, `glassSource()` and `glassBlur(radius, shape)` in `:core:designsystem`, the only module that imports Haze. The glass panel is a sibling of its source, never inside it. Templates in `:core:render` only read `DesignTokens` and never the app theme.
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`.
+- **Format:** when a feature is complete, run `./gradlew spotlessApply`, read what it changed, then run the final `./gradlew check`, which includes `spotlessCheck`. The style is ktlint's `android_studio` with lines up to 120 characters, set in `.editorconfig`. When ktlint can't fix a line, change it by hand instead of switching a rule off.
 
 ## Tests
 

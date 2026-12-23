@@ -36,7 +36,12 @@ class InMemoryDesignRepositoryTest {
     fun `there are 4 music cards, 3 samplers and 3 buttons`() = runTest {
         val templates = repository.observeDesigns().first().map { it.recipe.template }
 
-        assertEquals(mapOf("music_card_03" to 4, "sampler_01" to 3, "cta_button_01" to 3), templates.groupingBy { it }.eachCount())
+        assertEquals(
+            mapOf("music_card_03" to 4, "sampler_01" to 3, "cta_button_01" to 3),
+            templates.groupingBy {
+                it
+            }.eachCount(),
+        )
     }
 
     @Test

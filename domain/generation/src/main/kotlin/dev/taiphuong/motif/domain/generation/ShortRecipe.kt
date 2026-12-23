@@ -62,7 +62,9 @@ private fun describeLook(request: GenerationRequest): String =
     "theme \"${request.theme}\", style ${request.styles.joinToString()}, colors ${request.tone}"
 
 private fun StringBuilder.appendRules(template: TemplateManifest, recentNames: List<String>) {
-    val lengths = template.slots.entries.joinToString { (name, spec) -> "\"$name\" at most ${spec.maxLength} characters" }
+    val lengths = template.slots.entries.joinToString { (name, spec) ->
+        "\"$name\" at most ${spec.maxLength} characters"
+    }
     appendLine("\"$NAME\" is the name of the design. $lengths.")
     appendLine("Colors are #RRGGBB. Text must be easy to read on its background.")
     if (recentNames.isNotEmpty()) appendLine("Do not reuse these names: ${recentNames.joinToString { "\"$it\"" }}")

@@ -118,7 +118,10 @@ internal fun MusicCard03(t: DesignTokens, s: Slots) {
                     modifier = Modifier
                         .size(56.dp)
                         .part("primary", "pressEase", "pressDuration")
-                        .graphicsLayer { scaleX = scale; scaleY = scale }
+                        .graphicsLayer {
+                            scaleX = scale
+                            scaleY = scale
+                        }
                         .background(t.primary, CircleShape)
                         .clickable(
                             interactionSource = interaction,

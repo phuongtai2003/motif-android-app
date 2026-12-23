@@ -3,17 +3,20 @@ package dev.taiphuong.motif.data.generation
 import com.google.ai.edge.litertlm.LiteRtLmJniException
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.FailureReason
-import org.junit.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import org.junit.Test
 
 class BackendFallbackTest {
     @Test
     fun `the GPU is used when it starts, and the CPU is not tried`() {
         var cpuTried = false
 
-        val result = startWithFallback(startGpu = { "gpu engine" }, startCpu = { cpuTried = true; "cpu engine" })
+        val result = startWithFallback(startGpu = { "gpu engine" }, startCpu = {
+            cpuTried = true
+            "cpu engine"
+        })
 
         assertEquals(FallbackResult.Started("gpu engine", Backend.GPU, gpuError = null), result)
         assertEquals(false, cpuTried)

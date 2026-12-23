@@ -31,10 +31,12 @@ class TokenWordingFileTest {
             val token = value.jsonObject
             when (token.getValue("type").jsonPrimitive.content) {
                 "color" -> TokenSpec.Color
+
                 "number" -> TokenSpec.Number(
                     min = token.getValue("min").jsonPrimitive.int,
                     max = token.getValue("max").jsonPrimitive.int,
                 )
+
                 else -> TokenSpec.Option(token.getValue("options").jsonArray.map { it.jsonPrimitive.content })
             }
         }
@@ -48,11 +50,13 @@ class TokenWordingFileTest {
             val phrases = wording.getValue(name).phrases
             when (spec) {
                 TokenSpec.Color -> assertEquals(1, phrases.size, name)
+
                 is TokenSpec.Number -> {
                     val limits = phrases.map { checkNotNull(it.max) { name } }
                     assertEquals(limits.distinct().sorted(), limits, name)
                     assertEquals(spec.max, limits.last(), name)
                 }
+
                 is TokenSpec.Option -> assertEquals(spec.options, phrases.map { it.option }, name)
             }
         }

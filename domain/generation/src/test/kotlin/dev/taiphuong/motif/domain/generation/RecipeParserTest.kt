@@ -43,7 +43,10 @@ class RecipeParserTest {
 
     @Test
     fun `braces inside strings do not end the object`() {
-        val raw = parsed("""{"template": "music_card_03", "title": "Curly } {Braces\" }", "slots": {}, "tokens": {}, "tags": []}""")
+        val raw =
+            parsed(
+                """{"template": "music_card_03", "title": "Curly } {Braces\" }", "slots": {}, "tokens": {}, "tags": []}""",
+            )
         assertEquals("Curly } {Braces\" }", raw.title)
     }
 

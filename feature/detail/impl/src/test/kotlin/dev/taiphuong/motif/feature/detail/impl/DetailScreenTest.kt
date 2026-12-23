@@ -100,7 +100,14 @@ class DetailScreenTest {
 
     @Test
     fun `a sampler_01 design shows its texts and its button can be checked`() {
-        showRecipe("sampler_01", mapOf("title" to "Weekend Plans", "body" to "Two bikes and a ferry.", "action" to "Count me in"))
+        showRecipe(
+            "sampler_01",
+            mapOf(
+                "title" to "Weekend Plans",
+                "body" to "Two bikes and a ferry.",
+                "action" to "Count me in",
+            ),
+        )
 
         composeRule.onNodeWithText("Weekend Plans").assertIsDisplayed()
         composeRule.onNodeWithText("Two bikes and a ferry.").assertIsDisplayed()
@@ -353,7 +360,9 @@ class DetailScreenTest {
         templates.forEach { (manifest, sliders) ->
             state = musicCard().withManifest(manifest)
 
-            colors.forEach { composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed().assertHasClickAction() }
+            colors.forEach {
+                composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed().assertHasClickAction()
+            }
             assertEquals(sliders, sliderDescriptions())
             composeRule.onNodeWithText("Font").performScrollTo().assertIsDisplayed()
             composeRule.onNodeWithText("Press").performScrollTo().assertIsDisplayed()

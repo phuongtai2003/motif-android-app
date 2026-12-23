@@ -63,7 +63,7 @@ In the paths, `K` stands for `src/main/kotlin/dev/taiphuong/motif` and `T` for `
       - section 14: the model link
 
       `docs/project-overview.md`: the first paragraph and "Model benchmark". The documents of Milestone 0 stay as they are, because they describe what was measured then.
-      Check: read both files once from top to bottom. `./gradlew check` passes on the final commit
+      Check: read both files once from top to bottom. Run `./gradlew spotlessApply` and read what it changed. Then `./gradlew check` passes on the final commit
 
 - [ ] 8. After the merge, delete the E2B file from the phone and from `models/`. **Needs the developer's word**
       Check: the test screen still finds E4B

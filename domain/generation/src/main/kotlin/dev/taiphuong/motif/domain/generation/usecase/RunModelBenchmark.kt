@@ -74,6 +74,7 @@ class RunModelBenchmark(
                 emit(BenchmarkProgress.Failed(load.reason, load.detail))
                 return
             }
+
             is EngineLoadResult.Loaded -> load
         }
         val loadMillis = loadStart.elapsedNow().inWholeMilliseconds

@@ -25,8 +25,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.GlassSurface
-import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
+import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
@@ -98,9 +98,11 @@ private fun BodyText(text: String, muted: Boolean = false) {
 private fun ModelFilePanel(modelFile: ModelFileStatus?) {
     when (modelFile) {
         null -> Unit
+
         is ModelFileStatus.Found -> Panel {
             BodyText(stringResource(R.string.benchmark_model_found, modelFile.name, modelFile.sizeBytes / BYTES_PER_GB))
         }
+
         is ModelFileStatus.Missing -> Panel {
             BodyText(stringResource(R.string.benchmark_model_missing))
             BodyText(stringResource(R.string.benchmark_model_expected, modelFile.expectedPath), muted = true)
@@ -123,7 +125,12 @@ private fun SettingsPanel(
     onCancel: () -> Unit,
 ) {
     Panel {
-        SwitchRow(stringResource(R.string.benchmark_multi_token), state.multiTokenPrediction, !state.isRunning, onMultiTokenPredictionChange)
+        SwitchRow(
+            stringResource(R.string.benchmark_multi_token),
+            state.multiTokenPrediction,
+            !state.isRunning,
+            onMultiTokenPredictionChange,
+        )
         listOf(
             ReplyFormat.FULL to stringResource(R.string.benchmark_full_reply),
             ReplyFormat.JSON_SCHEMA to stringResource(R.string.benchmark_json_format),
@@ -169,7 +176,9 @@ private fun StatusPanel(state: BenchmarkUiState) {
             }
         }
         if (state.loadMillis != null && state.backend != null) {
-            BodyText(stringResource(R.string.benchmark_loaded, state.loadMillis / MILLIS_PER_SECOND, state.backend.name))
+            BodyText(
+                stringResource(R.string.benchmark_loaded, state.loadMillis / MILLIS_PER_SECOND, state.backend.name),
+            )
         }
         state.gpuError?.let { BodyText(stringResource(R.string.benchmark_gpu_error, it), muted = true) }
         if (state.phase == RunPhase.RUNNING) {
@@ -196,7 +205,14 @@ private fun RowPanel(row: BenchmarkRow) {
         add(pluralStringResource(R.plurals.benchmark_repairs, row.repairs, row.repairs))
     }
     Panel {
-        BodyText(stringResource(R.string.benchmark_row, row.number, row.millis / MILLIS_PER_SECOND, parts.joinToString(" · ")))
+        BodyText(
+            stringResource(
+                R.string.benchmark_row,
+                row.number,
+                row.millis / MILLIS_PER_SECOND,
+                parts.joinToString(" · "),
+            ),
+        )
         row.error?.let { BodyText(it, muted = true) }
     }
 }

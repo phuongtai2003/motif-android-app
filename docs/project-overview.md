@@ -80,13 +80,13 @@ graph TD
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer and Detail |
-| `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin` |
+| `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin`. `motif.spotless` is applied once, in the root build, and formats every module |
 
 Planned modules are listed in [motif.md](motif.md) section 5. Each one is created when a milestone first needs it.
 
 ## Tech stack
 
-Versions were the latest stable ones on 21 December 2026.
+Versions were the latest stable ones on 21 December 2026, and on 23 December 2026 for Spotless and ktlint. Kotlin and ktlint are older on purpose, see Known gaps.
 
 | Area | Library | Version |
 |---|---|---|
@@ -107,6 +107,7 @@ Versions were the latest stable ones on 21 December 2026.
 | `@Inject` in pure Kotlin modules | javax.inject | 1 |
 | Unit tests | JUnit 4, kotlinx-coroutines-test, Turbine | 4.13.2, 1.11.0, 1.2.1 |
 | Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
+| Formatting | Spotless with ktlint (`android_studio` style, set in `.editorconfig`) | 8.12.0, 1.8.0 |
 | Architecture tests | Konsist (needs Java 17, so `:architecture-tests` targets 17) | 0.18.1 |
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
 | End-to-end tests | Maestro (from mobile.dev's Homebrew tap) | 2.14.0 |
@@ -177,6 +178,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | The list of screens in the app | `app/.../MotifApp.kt` |
 | A library version | `gradle/libs.versions.toml` |
 | How a kind of module is built | `build-logic/convention` |
+| The format rules of the code | `.editorconfig`, and `motif.spotless.gradle.kts` in `build-logic/convention` for which files they cover |
 | An architecture rule | `architecture-tests/src/test/kotlin` and `.claude/rules/` |
 | An end-to-end flow | `.maestro/` |
 | How the frame times of a slider drag are measured | `scripts/slider_frame_times.py` |
@@ -204,6 +206,7 @@ A full run on 23 December 2026 had 334 tests, all passed. 65 of them are screens
 
 ## Known gaps
 
+- ktlint is 1.8.0, not 2.0.0. ktlint 2 moved to new Maven coordinates, and Spotless 8.12.0 only knows the old ones (Spotless issue 3156). Move to 2.0.0 when a Spotless release supports it.
 - The designs are sample data in memory, and edits in Detail are lost when the user leaves it. Of the brief's features, only F3 (interactive design and live prompt) is built. The model benchmark screen is from Milestone 0.
 - Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
 - AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
