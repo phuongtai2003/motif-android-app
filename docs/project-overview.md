@@ -76,7 +76,7 @@ graph TD
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:core:model` | Kernel model: `DesignId` and `ColorTheme`, the four color themes of the app |
-| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `MotifBackground`, `GlassSurface`, `DisplayOnly`, which shows its content without touch, focus and screen reader, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `MotifBackground`, `GlassSurface`, `BackButton`, `DisplayOnly`, which shows its content without touch, focus and screen reader, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
@@ -173,7 +173,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 | How another feature opens a screen | `feature/<name>/api` (then run `./gradlew updateKotlinAbi`) |
 | A business rule or a domain model | `domain/<name>` |
 | Where data is stored or loaded | `data/<name>` |
-| App colors, color themes, the app font, icons, stickers or glass panels | `core/designsystem` |
+| App colors, color themes, the app font, icons, stickers, the back button or glass panels | `core/designsystem` |
 | A template, or how a recipe is drawn | `core/render` |
 | A template's default values or prompt, or the wording of a token | `data/design/src/main/assets` |
 | The list of screens in the app | `app/.../MotifApp.kt` |
@@ -186,7 +186,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 23 December 2026 had 369 tests, all passed. 85 of them are screenshot tests, with one baseline image each.
+A full run on 23 December 2026 had 375 tests, all passed. 87 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -194,11 +194,11 @@ A full run on 23 December 2026 had 369 tests, all passed. 85 of them are screens
 | `:domain:generation` | 57 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:core:designsystem` | 22 | 12 |
+| `:core:designsystem` | 23 | 12 |
 | `:core:render` | 45 | 18 |
 | `:feature:feed:impl` | 38 | 22 |
 | `:feature:detail:impl` | 90 | 31 |
-| `:feature:benchmark:impl` | 21 | 2 |
+| `:feature:benchmark:impl` | 26 | 4 |
 | `:architecture-tests` | 18 | |
 
 - `FeedSizesScreenshotTest` and `DetailSizesScreenshotTest` draw Feed and Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
@@ -215,7 +215,7 @@ A full run on 23 December 2026 had 369 tests, all passed. 85 of them are screens
 - The Feed grid uses `GridCells.Fixed` with 2, 3 or 4 columns, picked from the window's width by `feedColumns`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
 - The ranges of the shared tokens are in code (`sharedTokens`) and again in `tokens.json`. A test in `:data:design` fails when they differ.
-- In screenshot tests, the first frame is sometimes blank, and mostly so after a design with `glassSource()` and no blur was drawn in the same run. `TemplateScreenshotTest` and the pictures of Feed draw a second frame before they take the picture. Not seen on a device.
+- In screenshot tests, the first frame is sometimes blank, and mostly so after a design with `glassSource()` and no blur was drawn in the same run. `TemplateScreenshotTest` and the pictures of Feed and of the model benchmark screen draw a second frame before they take the picture. Not seen on a device.
 - Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it. Only a position near the end of the panels is affected. With a hardware keyboard, Android can also move the focus to another control after a rotation, and the panels scroll to it.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
 - The release build is signed with a fake key, `app/keystore/fake-release.jks`. The key and its password are in the repository, which is public, so anyone can sign with it. Never publish the app with it. A build signed with it can't be installed over a debug build: the app must be uninstalled first, which deletes the model file and the saved results in its files folder.

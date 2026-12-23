@@ -1,8 +1,10 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
+import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -12,10 +14,17 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
 import dev.taiphuong.motif.domain.generation.Backend
@@ -24,18 +33,22 @@ import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val BAR_SIZE = 300
+
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
 class BenchmarkScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+    private var backClicks = 0
     private var runClicks = 0
 
     private fun show(state: BenchmarkUiState) {
@@ -43,7 +56,7 @@ class BenchmarkScreenTest {
             MotifTheme(darkTheme = false) {
                 BenchmarkScreen(
                     state = state,
-                    onBack = {},
+                    onBack = { backClicks++ },
                     onMultiTokenPredictionChange = {},
                     onReplyFormatChange = {},
                     onRun = { runClicks++ },
@@ -56,6 +69,46 @@ class BenchmarkScreenTest {
     private fun shown(text: String): SemanticsNodeInteraction {
         composeRule.onNode(hasScrollAction()).performScrollToNode(hasText(text))
         return composeRule.onNodeWithText(text)
+    }
+
+    private fun setSystemBars(type: Int, size: Insets) = composeRule.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder().setInsets(type, size).build()
+        ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+    }
+
+    private fun screen(): Rect = composeRule.onRoot().bounds()
+
+    private fun SemanticsNodeInteraction.bounds(): Rect = fetchSemanticsNode().boundsInRoot
+
+    @Test
+    fun `a tap on Back goes back`() {
+        show(BenchmarkUiState())
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(1, backClicks)
+    }
+
+    @Test
+    fun `the last card ends above the navigation bar`() {
+        show(finishedState)
+        setSystemBars(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, BAR_SIZE))
+
+        composeRule.onNode(hasScrollAction()).performTouchInput { swipeUp() }
+
+        assertTrue(
+            composeRule.onNodeWithText("Saved to:", substring = true).bounds().bottom <= screen().bottom - BAR_SIZE,
+        )
+    }
+
+    @Test
+    fun `Back, the texts and the switches stay clear of a cutout at the side`() {
+        show(BenchmarkUiState(modelFile = FOUND_MODEL_FILE))
+        setSystemBars(WindowInsetsCompat.Type.displayCutout(), Insets.of(BAR_SIZE, 0, BAR_SIZE, 0))
+
+        assertTrue(composeRule.onNodeWithContentDescription("Back").bounds().left >= BAR_SIZE)
+        assertTrue(composeRule.onNodeWithText("Model file", substring = true).bounds().left >= BAR_SIZE)
+        assertTrue(composeRule.onAllNodes(isToggleable())[0].bounds().right <= screen().right - BAR_SIZE)
     }
 
     @Test

@@ -1,6 +1,5 @@
 <resources>
     <string name="benchmark_title">Model benchmark</string>
-    <string name="benchmark_back">Back</string>
     <string name="benchmark_model_found">Model file: %1$s (%2$.2f GB)</string>
     <string name="benchmark_model_missing">Model file not found</string>
     <string name="benchmark_model_expected">Expected at: %1$s</string>

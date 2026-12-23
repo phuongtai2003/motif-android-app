@@ -7,24 +7,31 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.GlassSurface
+import dev.taiphuong.motif.core.designsystem.BackButton
+import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
@@ -47,40 +54,49 @@ internal fun BenchmarkScreen(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize().safeDrawingPadding(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        item {
-            Column {
-                TextButton(onClick = onBack) { Text(stringResource(R.string.benchmark_back)) }
-                Text(
-                    text = stringResource(R.string.benchmark_title),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
+    Scaffold(modifier = modifier, topBar = { BenchmarkTopBar(onBack) }) { barPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = barPadding + PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { ModelFilePanel(state.modelFile) }
+            item {
+                SettingsPanel(
+                    state = state,
+                    onMultiTokenPredictionChange = onMultiTokenPredictionChange,
+                    onReplyFormatChange = onReplyFormatChange,
+                    onRun = onRun,
+                    onCancel = onCancel,
                 )
             }
+            item { StatusPanel(state) }
+            items(state.rows, key = { it.number }) { row -> RowPanel(row) }
+            state.summary?.let { summary -> item { SummaryPanel(summary, state.rows.size, state.save) } }
         }
-        item { ModelFilePanel(state.modelFile) }
-        item {
-            SettingsPanel(
-                state = state,
-                onMultiTokenPredictionChange = onMultiTokenPredictionChange,
-                onReplyFormatChange = onReplyFormatChange,
-                onRun = onRun,
-                onCancel = onCancel,
-            )
-        }
-        item { StatusPanel(state) }
-        items(state.rows, key = { it.number }) { row -> RowPanel(row) }
-        state.summary?.let { summary -> item { SummaryPanel(summary, state.rows.size, state.save) } }
     }
 }
 
 @Composable
+private fun BenchmarkTopBar(onBack: () -> Unit) {
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.benchmark_title),
+                style = MaterialTheme.typography.titleLargeEmphasized,
+            )
+        },
+        navigationIcon = { BackButton(onClick = onBack) },
+    )
+}
+
+@Composable
 private fun Panel(content: @Composable () -> Unit) {
-    GlassSurface(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
     }
 }
@@ -161,8 +177,26 @@ private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, onChang
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.weight(1f),
         )
-        Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
+        Switch(
+            checked = checked,
+            onCheckedChange = onChange,
+            thumbContent = if (checked) {
+                { CheckIcon() }
+            } else {
+                null
+            },
+            enabled = enabled,
+        )
     }
+}
+
+@Composable
+private fun CheckIcon() {
+    Icon(
+        painter = painterResource(MotifIcons.Check),
+        contentDescription = null,
+        modifier = Modifier.size(SwitchDefaults.IconSize),
+    )
 }
 
 @Composable
@@ -171,7 +205,7 @@ private fun StatusPanel(state: BenchmarkUiState) {
     Panel {
         if (state.phase == RunPhase.LOADING_MODEL) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                MotifLoadingIndicator()
                 BodyText(stringResource(R.string.benchmark_loading))
             }
         }
