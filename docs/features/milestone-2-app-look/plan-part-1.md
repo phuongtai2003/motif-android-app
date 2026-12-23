@@ -108,13 +108,13 @@ object MotifIcons {
 
 ### PR 1a: `milestone-2/1a-color-schemes`
 
-- [ ] 1. Add `ColorTheme` (AC-8)
+- [x] 1. Add `ColorTheme` (AC-8)
       Files: `core/model/K/core/model/ColorTheme.kt` (new), `core/designsystem/build.gradle.kts`
       Check: `./gradlew :core:designsystem:assembleDebug`
-- [ ] 2. Write the contrast test first. It walks through every theme, both modes and each pair of a text role and its background, and names the pair that fails (AC-8)
+- [x] 2. Write the contrast test first. It walks through every theme, both modes and each pair of a text role and its background, and names the pair that fails (AC-8)
       Files: `core/designsystem/T/core/designsystem/ColorSchemesTest.kt` (new)
       Check: it does not compile yet
-- [ ] 3. Add the eight schemes from `colors.md` and the two lookup functions (AC-8)
+- [x] 3. Add the eight schemes from `colors.md` and the two lookup functions (AC-8)
       Files: `LimeSodaColors.kt`, `BubblegumColors.kt`, `TangerineColors.kt`, `BlueberryColors.kt`, `ColorSchemes.kt` in `core/designsystem/K/core/designsystem/` (new)
       Check: `./gradlew :core:designsystem:test`, then `./gradlew check`. No baseline changes
 
@@ -174,3 +174,8 @@ Nothing is open. The developer agreed on 23 December 2026 to the download of the
 
 - **Rounded letters were never seen on a device** (open point 3 of `design.md`). Step 5 shows them in a screenshot and step 7 on the emulator. If a size looks bad, that style goes back to the plain family.
 - **Expressive components may change their size** under the new theme, for example a taller slider. The pictures of step 7 show it. A cut text on a screen that part 2 or 3 rebuilds is noted in the pull request and not fixed twice.
+
+## Changes to the plan
+
+- **1a, T-1 checks a few more pairs than the table says.** It also checks `primary` on `background` and `surfaceContainer`, and `error` on `surfaceContainer`, as `colors.md` does. The text roles on the "fixed" colors are checked on both the normal and the dim one.
+- **1a, T-2 has one gap.** A scheme that leaves out one role does not compile. A scheme that leaves out exactly the 12 "fixed" roles does compile, with a deprecation warning, because Material 1.5.0 still has its older constructors. A script compared the 384 values in the code with `colors.md`, and all of them are there and equal.

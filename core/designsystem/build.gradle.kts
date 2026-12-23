@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.model)
     implementation(libs.haze)
     implementation(libs.haze.blur)
 
