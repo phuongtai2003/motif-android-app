@@ -113,16 +113,16 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 
 ### PR 2a: `milestone-2/2a-feed-cards`
 
-- [ ] 1. `FeedViewModel` takes `TemplateRepository` and builds cards with id, title and type. Tests first (AC-32)
+- [x] 1. `FeedViewModel` takes `TemplateRepository` and builds cards with id, title and type. Tests first (AC-32)
       Files: `feature/feed/impl/K/feature/feed/impl/FeedCard.kt` (new), `FeedUiState.kt`, `FeedViewModel.kt`, `feature/feed/impl/T/feature/feed/impl/FeedViewModelTest.kt`
       Check: `./gradlew :feature:feed:impl:test`
-- [ ] 2. Build the top bar, the cards with title and sticker, the columns and the empty state (AC-35)
+- [x] 2. Build the top bar, the cards with title and sticker, the columns and the empty state (AC-35)
       Files: `FeedScreen.kt`, `FeedDesignCard.kt` (new), `feature/feed/impl/src/main/res/values/strings.xml`, `FeedScreenTest.kt`
       Check: `./gradlew :feature:feed:impl:test`
 - [ ] 3. Hold Feed in pictures at 360, 412, 600, 840, 1280 and 1600 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-35)
       Files: `feature/feed/impl/T/feature/feed/impl/FeedSizesScreenshotTest.kt` (new), `FeedScreenScreenshotTest.kt`, 16 new pictures
       Check: `./gradlew recordRoborazziDebug`, look at the pictures, `./gradlew check`
-- [ ] 4. Run the flows on the emulator. When a flow no longer finds a card by its title, change the selector in this pull request
+- [x] 4. Run the flows on the emulator. When a flow no longer finds a card by its title, change the selector in this pull request
       Files: `.maestro/smoke.yaml`, `slider.yaml`, `blur.yaml`, only if needed
       Check: the three flows pass
 
@@ -184,3 +184,16 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 - **Live previews may scroll too slowly.** 4 of the 10 designs blur. If step 8 is under 90%, the fallback is to draw each preview once into a picture in memory and to show that picture while scrolling. That is its own small pull request before part 3.
 - **A design with a blur of 0 is empty in the first frame of a screenshot.** `TemplateScreenshotTest` in `:core:render` already has a way around it, which draws a second frame. The Feed pictures use the same.
 - **Glass and cards live side by side for a while.** `MotifBackground` stays until part 3. Feed and the test screen cover it with their own background.
+
+## Changes to the plan
+
+- **2a is two pull requests.** With step 3 it had 489 new lines, over the limit of 400. The size pictures of step 3 are now `milestone-2/2a2-feed-size-pictures`, on top of 2a.
+- **2a, step 2: the description "Tidal Glass, card" sits on the title text and not on the card.** On the card, Compose added a second element for the description next to the title, so TalkBack would read the title twice. Now one element has both the description and the text, and the card still merges it into one node. A test holds this. It was seen in the accessibility tree of the emulator and not heard with TalkBack.
+- **2a, step 2: every one of the ten component types has its own words for a screen reader,** such as "%1$s, date picker". The `when` is complete without `else`, so a new type does not compile without its words.
+- **2a, step 2: measures that `design.md` leaves open.** The row in a card has 12 dp at its sides, a sticker of 24 dp and a height of at least 72 dp. With 16 dp and 28 dp, "Concrete" broke in the middle at 200% font size. The minimum height has room for two lines, so "Sunday Market" at 360 dp is as tall as its neighbor. A title of three lines or more still makes its card taller than the one next to it.
+- **2a, step 2: the title badge is turned 3 degrees to the left,** as the stickers are, with corners of 16 dp. `design.md` names no direction and no corner.
+- **2a, step 2: two more tests than the table.** The last card ends above the navigation bar, and cards and flask stay clear of a cutout at the side (AC-21).
+- **2a, step 3: 18 new pictures and not 16.** `FeedScreenScreenshotTest` now also holds the empty state in both modes, and its cards show all three stickers.
+- **2a, step 4: no flow had to change.**
+- **2a: `docs/project-overview.md` is updated,** because its lines on the Feed ViewModel, the columns and the test counts were no longer true.
+- **2a: the pictures of Feed draw a second frame, in `ShowFeed.kt`,** and leave out `MotifBackground`, which Feed covers. The picture of the empty state was blank in some runs, because the first frame of a test is not always drawn. `TemplateScreenshotTest` in `:core:render` does the same.

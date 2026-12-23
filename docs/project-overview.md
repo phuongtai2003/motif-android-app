@@ -144,7 +144,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 
 1. `app/.../MotifApp.kt` creates the back stack with `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator)` and `detailEntry(navigator)` inside `entryProvider { }`.
 2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Hilt, collects its state and calls `FeedScreen`.
-3. `feature/feed/impl/.../FeedViewModel.kt` collects `DesignRepository.observeDesigns()` and writes the result into `FeedUiState` with `_state.update { }`.
+3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
 6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt. `ControlPanels.kt` shows one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`, and `ColorEditor.kt` edits a color. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
@@ -185,7 +185,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 23 December 2026 had 334 tests, all passed. 65 of them are screenshot tests, with one baseline image each.
+A full run on 23 December 2026 had 345 tests, all passed. 67 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -195,7 +195,7 @@ A full run on 23 December 2026 had 334 tests, all passed. 65 of them are screens
 | `:data:generation` | 8 | |
 | `:core:designsystem` | 19 | 12 |
 | `:core:render` | 45 | 18 |
-| `:feature:feed:impl` | 6 | 2 |
+| `:feature:feed:impl` | 17 | 4 |
 | `:feature:detail:impl` | 90 | 31 |
 | `:feature:benchmark:impl` | 21 | 2 |
 | `:architecture-tests` | 18 | |
@@ -211,7 +211,7 @@ A full run on 23 December 2026 had 334 tests, all passed. 65 of them are screens
 - Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
 - AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
-- The Feed grid uses `GridCells.Fixed(2)`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
+- The Feed grid uses `GridCells.Fixed` with 2, 3 or 4 columns, picked from the window's width by `feedColumns`. `AtLeastColumns` from motif.md 4.2 comes with the paged Feed.
 - Hilt's KSP processor once deadlocked when two modules ran it at the same moment in one daemon. `motif.hilt` now runs KSP tasks one at a time. Remove that when Hilt fixes it.
 - The ranges of the shared tokens are in code (`sharedTokens`) and again in `tokens.json`. A test in `:data:design` fails when they differ.
 - In screenshot tests, a design with `glassSource()` and no blur is blank in its first frame, from the second such test in one run on. `TemplateScreenshotTest` draws a second frame before it takes the picture. Not seen on a device.

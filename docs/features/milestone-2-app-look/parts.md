@@ -8,8 +8,8 @@ Changed on 23 December 2026: the color picker and the slider ends are a new part
 
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
 |---|---|---|---|---|---|---|
-| 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | Built, waiting for review |
-| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 3 | `plan-part-2.md` | To do |
+| 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | Built and merged |
+| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 4 | `plan-part-2.md` | In progress: 2a built |
 | 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | 4 | `plan-part-3.md` | To do |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 4 | `plan-part-4.md` | To do |
 | 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |
@@ -27,6 +27,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 1b | `milestone-2/1b-expressive-theme` | `MotifTheme` uses the expressive theme, Lime Soda and rounded titles. The old themes are deleted | 250 |
 | 1c | `milestone-2/1c-stickers-icons` | Stickers, the loading indicator and the icons, with the rule for the experimental opt-in | 250 |
 | 2a | `milestone-2/2a-feed-cards` | Feed's top bar, cards with a title and a type sticker, 2, 3 or 4 columns, the empty state | 350 |
+| 2a2 | `milestone-2/2a2-feed-size-pictures` | Feed held in pictures at every width, in landscape and at 200% font size. Split from 2a, which grew past 400 lines | 120 |
 | 2b | `milestone-2/2b-feed-previews` | Each card draws its design. The frame-time script learns to scroll Feed | 300 |
 | 2c | `milestone-2/2c-test-screen` | The test screen of Milestone 0 in Material components | 200 |
 | 3a | `milestone-2/3a-detail-bar-groups` | Detail's top bar with Back and Expand, and button groups for the size and the options | 350 |
@@ -46,7 +47,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones.
+- 20 small pull requests, and not about 12 medium ones. They are 21 since 2a was split in two.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.
