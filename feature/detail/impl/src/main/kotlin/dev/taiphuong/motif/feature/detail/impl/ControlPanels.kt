@@ -9,7 +9,6 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -30,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.GlassSurface
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TemplateManifest
@@ -200,22 +199,16 @@ private fun OptionRow(
     selected: String,
     onSelect: (String) -> Unit,
 ) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
+    Column {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(end = 16.dp),
         )
-        OptionButtons(
-            options = options,
-            selected = selected,
-            label = { optionLabels.getValue(it) },
-            onSelect = onSelect,
+        ChoiceButtons(
+            labels = options.map { stringResource(optionLabels.getValue(it)) },
+            selectedIndex = options.indexOf(selected),
+            onSelect = { onSelect(options[it]) },
         )
     }
 }

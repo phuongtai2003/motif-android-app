@@ -116,10 +116,10 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 
 ### PR 3a: `milestone-2/3a-detail-bar-groups`
 
-- [ ] 1. Add `ChoiceButtons` with a test for its roles, its selection and the check icon
+- [x] 1. Add `ChoiceButtons` with a test for its roles, its selection and the check icon
       Files: `core/designsystem/K/core/designsystem/ChoiceButtons.kt` (new), `core/designsystem/T/core/designsystem/ChoiceButtonsTest.kt` (new)
       Check: `./gradlew :core:designsystem:test`
-- [ ] 2. Use it for size, font and press, and delete `OptionButtons.kt`
+- [x] 2. Use it for size, font and press, and delete `OptionButtons.kt`
       Files: `D/Stage.kt`, `D/ControlPanels.kt`, `D/OptionButtons.kt` (deleted), `DT/DetailScreenTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
 - [x] 3. Add the top bar with Back and Expand, and take "Expand" out of the size row (AC-34)
@@ -205,3 +205,9 @@ Nothing. No library and no permission is added.
 - **3a, step 3: the test for the slide in a wide window follows the Play button,** because Expand no longer moves with the edge of the stage.
 - **3a, step 3: four more tests than the table.** The bar has Back, the title and Expand above the design. A tap on Back goes back. Without a design there is nothing to expand. The bar, the sizes and the prompt stay clear of a cutout at the side (AC-21).
 - **3a, step 3: no flow had to change.** Maestro finds "Back" by its content description.
+- **3a2, step 1: `ToggleButton` calls itself a checkbox.** A role and a `selected` set from outside win over its own, so each choice is read as a radio button and as selected or not. `ChoiceButtonsTest` holds this.
+- **3a2, step 1: the selected button is 1.3 times as wide as the others,** and the widths change with the fast spatial spec. With equal widths "Smooth" was cut at 360 dp and 200% font size, because the check icon takes 28 dp of the button. It is also what `design.md` says: the neighbors give way.
+- **3a2, step 1: labels shrink to 8 sp and not to 10 sp,** with 4 dp of padding at their sides. At 200% font size that is still larger than the normal label. It is needed in the narrowest side panel, at 600 dp.
+- **3a2, step 2: a group fills the width it gets,** as the 109 dp for each button in Risks says. So "Font" and "Press" now stand above their group and not beside it, as the label of a slider does. In a wide window the size group is as wide as the stage.
+- **3a2, step 2: two more tests than the table.** No choice is cut at 200% font size, at 360 dp and in the side panel at 600 dp, also while it is selected.
+- **3a2, step 2: the pictures of all controls are 120 dp taller,** so that the last slider still fits.

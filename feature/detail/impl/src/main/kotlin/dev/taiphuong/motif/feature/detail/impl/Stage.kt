@@ -6,8 +6,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.domain.design.Recipe
 
@@ -32,11 +34,10 @@ internal fun Stage(
 
 @Composable
 internal fun SizeButtons(selectedSize: DesignSize, onSizeSelect: (DesignSize) -> Unit) {
-    OptionButtons(
-        options = DesignSize.entries,
-        selected = selectedSize,
-        label = { it.label },
-        onSelect = onSizeSelect,
+    ChoiceButtons(
+        labels = DesignSize.entries.map { stringResource(it.label) },
+        selectedIndex = selectedSize.ordinal,
+        onSelect = { onSizeSelect(DesignSize.entries[it]) },
     )
 }
 
