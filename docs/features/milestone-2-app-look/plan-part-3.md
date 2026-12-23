@@ -140,7 +140,7 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 
 ### PR 3c: `milestone-2/3c-control-cards`
 
-- [ ] 7. Cards, stickers and value pills for the four groups (AC-1, AC-28)
+- [x] 7. Cards, stickers and value pills for the four groups (AC-1, AC-28)
       Files: `D/ControlPanels.kt`, `D/ValuePill.kt` (new)
       Check: `./gradlew :feature:detail:impl:test`
 - [ ] 8. The color row with the larger swatch and the arrow icon. The row opens with the motion of the theme (part of AC-19)
@@ -233,3 +233,13 @@ Nothing. No library and no permission is added.
   | "Blur", after | 119, 96, 119 | 100%, 100%, 100% | 18, 19, 18 ms |
   | "Corner radius", before | 119, 119, 118 | 100%, 100%, 100% | 18, 18, 18 ms |
   | "Corner radius", after | 120, 118, 82 | 100%, 100%, 98.8% | 19, 18, 19 ms |
+- **3c is two pull requests.** With both steps it had more than 400 changed lines. Step 7 is `milestone-2/3c-control-cards`. Step 8 is now `milestone-2/3c2-color-row`, on top of it. In between, the color row has its new pill, and still the small swatch, the hand-drawn arrow and the fixed 150 ms.
+- **3c: Expand is a plain `FilledTonalIconButton`** and not a toggle button. The developer decided it on 24 December 2026 (decision 16 in `requirements.md`): a screen reader read "Collapse, checked". Its look is the same, and no picture changed with it. A test holds the role and that there is no checked state.
+- **3c, step 7: the card and its heading are in `Panel.kt`,** used by the prompt card and by the four groups. The plan names no file for them.
+- **3c, step 7: a color always comes with the same sticker,** as on Feed: primary with the cookie, secondary with the clover, tertiary with the burst. So Type and Motion have the same sticker. `TokenPanel` holds the shape next to the colors.
+- **3c, step 7: the pill is in `LabeledValue.kt`** and not in `ValuePill.kt`, together with the label it stands beside. A slider and a color row both use the pair, so the hex value has the same pill as a number.
+- **3c, step 7: the pill moves under its label when the longest word of the label does not fit beside it.** Before, "Background" broke in the middle at 200% font size, at 360 dp and in the side panel at 600 dp. Two tests hold every label and every value there, those of the open color editor too.
+- **3c, step 7: 8 dp stand above each slider and each option row.** Without them a label was as close to the slider above it as to its own.
+- **3c, step 7: the track of a slider keeps Material's own colors.** The rest of the track is `secondaryContainer`, light blue on the cream card and deep blue on the dark one. Both are easy to see in the pictures.
+- **3c, step 7: six more tests than the table,** counting the one for Expand: each group is an opaque card with its sticker, a number and a hex value stand in a pill, the pairing of color and sticker, and the two for 200% font size.
+- **3c, step 7: the pictures of all controls are 200 dp taller,** so that the last slider still fits.

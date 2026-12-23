@@ -10,7 +10,7 @@ Changed on 23 December 2026: the color picker and the slider ends are a new part
 |---|---|---|---|---|---|---|
 | 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | Built and merged |
 | 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 4 | `plan-part-2.md` | Built and merged |
-| 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | 6 | `plan-part-3.md` | In progress |
+| 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | 7 | `plan-part-3.md` | In progress |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 4 | `plan-part-4.md` | To do |
 | 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |
 | 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
@@ -35,7 +35,8 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 3a2 | `milestone-2/3a2-button-groups` | Button groups for the size and the options. Split from 3a, which grew past 400 lines | 320 |
 | 3b | `milestone-2/3b-prompt-card` | The prompt card and the Copy split button with its menu | 370 |
 | 3b2 | `milestone-2/3b2-phrase-colors` | The phrase colors. Split from 3b, which grew past 400 lines | 280 |
-| 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills, stock sliders and the color row | 250 |
+| 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills and stock sliders. Expand is read as a plain button | 340 |
+| 3c2 | `milestone-2/3c2-color-row` | The color row with a larger swatch and an arrow that turns, opened with the motion of the theme. Split from 3c, which grew past 400 lines | 100 |
 | 3d | `milestone-2/3d-remove-glass` | `GlassSurface` and `MotifBackground` are deleted, with the rule that keeps blur in `:core:render` | 150 |
 | 4a | `milestone-2/4a-slider-ends` | Android's back gesture stays off the thumb of every slider | 200 |
 | 4b | `milestone-2/4b-color-picker` | The preview next to the hex field, and the three sliders with colored tracks | 350 |
@@ -50,7 +51,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones. They are 24 since 2a, 3a and 3b were split in two and 2d was added.
+- 20 small pull requests, and not about 12 medium ones. They are 25 since 2a, 3a, 3b and 3c were split in two and 2d was added.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.
@@ -87,7 +88,7 @@ Done when: Feed shows ten previews on the emulator, the smoke flow passes, and t
 ## Part 3: Detail
 
 Goal: Detail is in the new look, and no screen has a glass panel.
-Build: the top bar with Back and the Expand toggle, button groups in place of segmented buttons, cards for the prompt and the controls, the Copy split button with its menu, phrase backgrounds, value pills, the color row with the color editor of Milestone 1 inside it. `GlassSurface` and `MotifBackground` are deleted, and an architecture test keeps the blur functions inside `:core:render`.
+Build: the top bar with Back and Expand, button groups in place of segmented buttons, cards for the prompt and the controls, the Copy split button with its menu, phrase backgrounds, value pills, the color row with the color editor of Milestone 1 inside it. `GlassSurface` and `MotifBackground` are deleted, and an architecture test keeps the blur functions inside `:core:render`.
 Leave out: the color picker, the layout for a phone in landscape with the keyboard open and the back gesture at the ends of a slider, which are part 4. Any change to `:core:render`, the templates or the prompt.
 Touches: `:feature:detail:impl`, `:core:designsystem`, `:app`, `:architecture-tests`, `.claude/rules/conventions.md` (the Theme rule).
 Completes: AC-1, AC-2, AC-3, AC-5, AC-28, AC-34

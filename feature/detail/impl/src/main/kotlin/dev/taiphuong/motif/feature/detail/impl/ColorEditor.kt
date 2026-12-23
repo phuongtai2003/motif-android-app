@@ -77,13 +77,7 @@ internal fun ColorRow(
                     .background(hexToColor(hex), CircleShape)
                     .border(Dp.Hairline, MaterialTheme.colorScheme.outline, CircleShape),
             )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 12.dp).weight(1f),
-            )
-            ValueText(hex)
+            LabeledValue(label, hex, Modifier.padding(start = 12.dp).weight(1f))
             Chevron(isUp = isOpen)
         }
         ExpandingRow(isVisible = isOpen) {

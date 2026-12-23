@@ -23,7 +23,7 @@ Colors. Every value comes from `MaterialTheme.colorScheme`.
 | Unselected toggle button, plain icon button | `surfaceContainerHighest` with `onSurfaceVariant` |
 | Main action (Copy, Run), selected toggle button, slider | `primary` with `onPrimary` |
 | Title badge on Feed, sticker of the Prompt and Colors cards, phrases of color tokens | `primaryContainer` with `onPrimaryContainer` |
-| Back button, sticker of the Shape card, card type sticker, phrases of shape tokens, value pill of a number | `secondaryContainer` with `onSecondaryContainer` |
+| Back button, sticker of the Shape card, card type sticker, phrases of shape tokens, value pill of a number or a hex value | `secondaryContainer` with `onSecondaryContainer` |
 | Appearance and Expand buttons, sticker of the Type and Motion cards, button type sticker, phrases of type and motion tokens | `tertiaryContainer` with `onTertiaryContainer` |
 | Body text, muted text | `onSurface`, `onSurfaceVariant` |
 | Outline of the stage | `outlineVariant` |
@@ -52,7 +52,7 @@ Shapes, type and motion.
 | Value pill, phrase background | `shapes.small` | 8 dp |
 | Preview of the color picker | `shapes.large` | 16 dp, on a square of 56 dp |
 | Swatch of the color picker | circle, and `Cookie9Sided` for the open color | 40 dp, in a touch target of 48 dp |
-| Sticker shapes | new: one file in `:core:designsystem` | `Cookie9Sided`, `Clover4Leaf`, `SoftBurst` and `Ghostish` of `MaterialShapes`, turned 12 degrees to the left |
+| Sticker shapes | new: one file in `:core:designsystem` | `Cookie9Sided`, `Clover4Leaf`, `SoftBurst` and `Ghostish` of `MaterialShapes`, turned 12 degrees to the left. On a card of Feed or Detail a color always comes with the same shape: primary with the cookie, secondary with the clover, tertiary with the burst |
 | Screen title | `headlineMediumEmphasized`, rounded | new: the emphasized styles use the font's `ROND` axis at 100 |
 | Title of Detail and Appearance | `titleLargeEmphasized`, rounded | |
 | Card heading, design title on a Feed card | `titleSmallEmphasized`, rounded | |
@@ -145,7 +145,7 @@ Phone in landscape with the keyboard open:
 +--------------------------------------------------------+
 ```
 
-- **Components:** `TopAppBar`. `FilledTonalIconButton` for Back, in `secondaryContainer`. `FilledTonalIconToggleButton` for Expand and Collapse, in `tertiaryContainer` with a sticker shape. It replaces the text button next to the size switch. Connected `ButtonGroup` of `ToggleButton` for the size switch and for every option row (font, press), in place of the segmented buttons. `Card` for the prompt and for each control group. `SplitButtonLayout` for Copy: the leading button copies, the trailing button opens a menu with one checkable item, "Include screen sizes", which replaces the switch row. `Slider` with its stock expressive look. `OutlinedTextField` for the hex value.
+- **Components:** `TopAppBar`. `FilledTonalIconButton` for Back, in `secondaryContainer`. `FilledTonalIconButton` for Expand and Collapse, in `tertiaryContainer` with a sticker shape. Its icon and its name change, and it has no checked state. It replaces the text button next to the size switch. Connected `ButtonGroup` of `ToggleButton` for the size switch and for every option row (font, press), in place of the segmented buttons. The size switch is as wide as the stage, and "Font" and "Press" stand above their group. `Card` for the prompt and for each control group. `SplitButtonLayout` for Copy: the leading button copies, the trailing button opens a menu with one checkable item, "Include screen sizes", which replaces the switch row. `Slider` with its stock expressive look. `OutlinedTextField` for the hex value.
 - **Phrases of the prompt:** still one text with span styles and one tap handler, as Milestone 1 built it for speed. Each phrase gets the container color of its control group as background: Colors is primary, Shape is secondary, Type and Motion are tertiary. The selected phrase is filled with `primary`. The rounded corners of the background are drawn behind the text from the text layout. If that costs frames, the background stays square.
 - **Stage:** not changed, except its corners (28 dp) and its outline color.
 - **Color row:** the swatch grows to 32 dp. The hand-drawn arrow becomes an icon that turns when the row opens. Only one row is open at a time, as today.
@@ -234,6 +234,7 @@ All other text stays as it is.
 ## Accessibility
 
 - Every button, swatch and toggle has a touch target of at least 48 dp.
+- Expand and Collapse are read as a plain button and not as a checkbox (decision 16 in `requirements.md`).
 - An icon button has a content description. A sticker that only decorates has none.
 - The mode group and each theme list are selectable groups. Each item is read with its name and whether it is selected.
 - A selected item differs by its shape and a check icon, never by color alone.

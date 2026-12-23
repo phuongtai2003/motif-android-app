@@ -65,11 +65,11 @@ class DetailScreenScreenshotTest {
     fun tabletSize() = capture(state.copy(size = DesignSize.TABLET), darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    @Config(qualifiers = "w412dp-h3120dp-xhdpi")
     fun controlsLight() = capture(smoothPress, darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    @Config(qualifiers = "w412dp-h3120dp-xhdpi")
     fun controlsDark() = capture(smoothPress, darkTheme = true)
 
     @Test

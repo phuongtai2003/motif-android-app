@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import androidx.compose.material3.FilledTonalIconToggleButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,13 +31,11 @@ internal fun DetailTopBar(
 
 @Composable
 private fun ExpandButton(isExpanded: Boolean, onExpandedChange: (Boolean) -> Unit) {
-    FilledTonalIconToggleButton(
-        checked = isExpanded,
-        onCheckedChange = onExpandedChange,
+    FilledTonalIconButton(
+        onClick = { onExpandedChange(!isExpanded) },
         shape = stickerShape(StickerShape.COOKIE),
-        colors = IconButtonDefaults.filledTonalIconToggleButtonColors(
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-            checkedContainerColor = MaterialTheme.colorScheme.tertiaryContainer,
         ),
     ) {
         Icon(
