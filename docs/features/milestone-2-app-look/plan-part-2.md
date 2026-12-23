@@ -137,16 +137,16 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 - [x] 7. Teach the script to scroll Feed for 2 seconds. It gets two subcommands, `slider` and `feed`, and a new name that fits both (part of AC-33)
       Files: `scripts/slider_frame_times.py` renamed to `scripts/frame_times.py`, `.claude/rules/conventions.md` (command table)
       Check: both subcommands run on the emulator and print their frame counts
-- [ ] 8. Measure Feed and the slider on the vivo with the release build. **Needs the developer's word at that time**
+- [x] 8. Measure Feed and the slider on the vivo with the release build. **Needs the developer's word at that time**
       Files: evidence folder only
       Check: at least 90% of the frames within 32 ms, three runs. The numbers go into the pull request
 
 ### PR 2c: `milestone-2/2c-test-screen`
 
-- [ ] 9. Add `BackButton` (AC-1 is completed in part 3)
+- [x] 9. Add `BackButton` (AC-1 is completed in part 3)
       Files: `core/designsystem/K/core/designsystem/BackButton.kt` (new), `core/designsystem/src/main/res/values/strings.xml` (new)
       Check: `./gradlew :core:designsystem:assembleDebug`
-- [ ] 10. Move the test screen to `Scaffold`, `TopAppBar`, `Card` and `MotifLoadingIndicator`
+- [x] 10. Move the test screen to `Scaffold`, `TopAppBar`, `Card` and `MotifLoadingIndicator`
       Files: `feature/benchmark/impl/K/feature/benchmark/impl/BenchmarkScreen.kt`, `feature/benchmark/impl/T/feature/benchmark/impl/BenchmarkScreenTest.kt`, `BenchmarkScreenScreenshotTest.kt`, 2 pictures again
       Check: `./gradlew check`. Open the test screen on the emulator and go back
 
@@ -206,3 +206,19 @@ fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier)
 - **2b, step 6: the second frame of 2a is also needed for the previews.** In a test made for this, the first frame was blank in 68 of 80 tries once a design without blur was drawn in the same run, also on a screen without a design. With a second frame all 80 were right.
 - **2b, step 7: `feed` swipes five times for 400 ms, down and up in turn,** because ten designs are shorter than a scroll of 2 seconds. It fails with exit code 2 when the cards end less than 25% of the screen height away from where they started. The top bar alone moves them by less.
 - **2b, step 7: `docs/project-overview.md` is updated too,** with the script, `DisplayOnly`, the new dependency and the test counts.
+- **Step 8 was done after 2c and with its code,** on 23 December 2026, as the developer chose. Three runs each on the vivo V2352A, with the release build signed with the debug key. Every frame was drawn within 32 ms, so previews stay live and no picture of them is kept in memory.
+
+  | Measured | Frames | Within 32 ms | 90% of the frames within |
+  |---|---|---|---|
+  | Feed scroll | 134, 133, 136 | 100%, 100%, 100% | 14, 9, 10 ms |
+  | "Blur" | 120, 120, 120 | 100%, 100%, 100% | 22, 27, 23 ms |
+  | "Corner radius" | 120, 120, 120 | 100%, 100%, 100% | 19, 21, 22 ms |
+
+- **2c, step 9: `BackButton` has a test of its own,** `BackButtonTest`: it is found as "Back" and a tap calls its click. The plan named only a build as the check.
+- **2c, step 10: the small top bar has no scroll behavior.** Without one it stays in place and always has the color `surface`, so it never takes the color of the cards. That is what the developer decided for Feed, with less code than `scrolledContainerColor`. Before, the title and Back scrolled away with the content.
+- **2c, step 10: two more pictures than planned,** the scrolled screen in both modes. They hold the color of the bar over a cut card, and the result card, which no picture showed before. In all four pictures "Multi-token prediction" is on, so the check icon is held too.
+- **2c, step 10: three more tests than the table.** A tap on Back goes back, the last card ends above the navigation bar, and nothing lies under a cutout at the side (AC-21).
+- **2c, step 10: the loading indicator has Material's own size of 48 dp.** The old circle had 20 dp.
+- **2c, step 10: the pictures draw a second frame and leave out `MotifBackground`,** as those of Feed do. They were the same in 8 of 8 runs.
+- **2c, step 10: no run was seen on a device.** The emulator has no model file, so Run is disabled there. The states of a run are covered by tests, and the loading state was looked at in a picture drawn on the computer.
+- **2c: `docs/project-overview.md` is updated,** with `BackButton`, the second frame and the test counts.
