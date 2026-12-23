@@ -148,7 +148,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template and its recipe filled by `Recipe.resolved`, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card. `FeedDesignCard.kt` draws the recipe with `DesignFrame` from `:core:render` inside `DisplayOnly`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
-6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `DetailTopBar.kt` holds Back, the title and Expand, which shows only when there is a design. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt in a card: `PromptText.kt` holds the text and draws each phrase on the color of its control group, which `TokenPanel` in `TokenLabels.kt` names together with the sticker of the group, and `CopyButton.kt` the split button, whose menu holds "Include screen sizes". `ControlPanels.kt` shows one card per group, built from the same `Panel.kt` as the prompt card, with one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`. `LabeledValue.kt` puts a label beside the pill with its value, and `ColorEditor.kt` edits a color. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
+6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `DetailTopBar.kt` holds Back, the title and Expand, which shows only when there is a design. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt in a card: `PromptText.kt` holds the text and draws each phrase on the color of its control group, which `TokenPanel` in `TokenLabels.kt` names together with the sticker of the group, and `CopyButton.kt` the split button, whose menu holds "Include screen sizes". `ControlPanels.kt` shows one card per group, built from the same `Panel.kt` as the prompt card, with one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`. `LabeledValue.kt` puts a label beside the pill with its value, and `ColorEditor.kt` holds a color row and the editor that opens under it. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
 
 ## Model benchmark (Milestone 0)
 
@@ -186,7 +186,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 401 tests, all passed. 87 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 403 tests, all passed. 87 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -198,7 +198,7 @@ A full run on 24 December 2026 had 401 tests, all passed. 87 of them are screens
 | `:core:render` | 45 | 18 |
 | `:core:navigation` | 3 | |
 | `:feature:feed:impl` | 38 | 22 |
-| `:feature:detail:impl` | 110 | 31 |
+| `:feature:detail:impl` | 112 | 31 |
 | `:feature:benchmark:impl` | 26 | 4 |
 | `:architecture-tests` | 18 | |
 

@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,6 +21,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.domain.design.Recipe
@@ -32,7 +32,6 @@ import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import kotlin.math.roundToInt
 
-private const val ANIMATION_MILLIS = 150
 private val RowGap = 8.dp
 
 @Composable
@@ -83,10 +82,12 @@ private fun TokenPanelHeading(panel: TokenPanel) {
 
 @Composable
 internal fun ExpandingRow(isVisible: Boolean, content: @Composable () -> Unit) {
+    val sizeMotion = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+    val opacityMotion = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     AnimatedVisibility(
         visible = isVisible,
-        enter = fadeIn(tween(ANIMATION_MILLIS)) + expandVertically(tween(ANIMATION_MILLIS)),
-        exit = fadeOut(tween(ANIMATION_MILLIS)) + shrinkVertically(tween(ANIMATION_MILLIS)),
+        enter = fadeIn(opacityMotion) + expandVertically(sizeMotion),
+        exit = fadeOut(opacityMotion) + shrinkVertically(sizeMotion),
     ) {
         content()
     }

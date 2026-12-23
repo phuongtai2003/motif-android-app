@@ -143,7 +143,7 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 - [x] 7. Cards, stickers and value pills for the four groups (AC-1, AC-28)
       Files: `D/ControlPanels.kt`, `D/ValuePill.kt` (new)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 8. The color row with the larger swatch and the arrow icon. The row opens with the motion of the theme (part of AC-19)
+- [x] 8. The color row with the larger swatch and the arrow icon. The row opens with the motion of the theme (part of AC-19)
       Files: `D/ColorEditor.kt`, `D/ControlPanels.kt`, `DT/ColorEditorTest.kt`, Detail pictures again
       Check: `./gradlew check`
 
@@ -243,3 +243,8 @@ Nothing. No library and no permission is added.
 - **3c, step 7: the track of a slider keeps Material's own colors.** The rest of the track is `secondaryContainer`, light blue on the cream card and deep blue on the dark one. Both are easy to see in the pictures.
 - **3c, step 7: six more tests than the table,** counting the one for Expand: each group is an opaque card with its sticker, a number and a hex value stand in a pill, the pairing of color and sticker, and the two for 200% font size.
 - **3c, step 7: the pictures of all controls are 200 dp taller,** so that the last slider still fits.
+- **3c2, step 8: the parts of a color row stand 8 dp apart** and not 12 dp. At 600 dp the larger swatch and the pill left 2 dp too little for "Background", and its pill alone moved to a second line. The row also has 4 dp above and below, so that two rows do not touch at 200% font size.
+- **3c2, step 8: a row that opens goes a little too far and comes back.** That is the fast spatial spec of the expressive theme. The color editor goes about 30 dp too far. "Press duration" opens in the same way, because it uses the same `ExpandingRow`.
+- **3c2, step 8: two more tests than the table.** A color row opens with the spring of the theme. The arrow points down, and turns until it points up.
+- **3c2, step 8: "Remove animations" was checked on the emulator** and not in a test. With all three animator scales at 0, the first screenshot after the tap shows the row fully open, and the same for closing.
+- **3c2, step 8: the slider did not get slower on the emulator.** "Tidal Glass", release build signed with the debug key: 98.9% to 100% of the frames within 32 ms, and 90% of them within 18 or 19 ms, for "Blur" and for "Corner radius". Five runs count. In the first one after the install the script did not find "Blur", and that did not happen again.
