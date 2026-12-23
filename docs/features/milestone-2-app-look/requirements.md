@@ -164,7 +164,7 @@ Verdict: **feasible**.
 - Other color models in the color picker, such as OKLCH, an opacity slider, and a tool that takes a color from the screen.
 - A list of recently picked colors that is kept between visits. It needs storage.
 - Keeping the edits of a design after the user leaves Detail.
-- The release build that does not start with R8.
+- The R8 setup of the release build. The crash at startup was fixed outside this milestone on 23 December 2026.
 - The rest of the Settings screen: tastes, daily drop, model status and storage.
 
 ## Assumptions
