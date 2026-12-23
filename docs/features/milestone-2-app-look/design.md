@@ -197,6 +197,7 @@ Phone in landscape with the keyboard open:
 | Taps a Feed card | Detail opens | A fade with the default effects spec of the theme. The navigation library's own fade has a fixed time of 700 ms, which AC-19 does not allow |
 | Scrolls Feed | The large top bar collapses to a small one | The bar's own scroll behavior |
 | Taps a button of a group | It becomes selected and round, and its neighbors give way | The group's own shape change, spatial spring |
+| Taps Expand or Collapse, or goes back while expanded | On Expand the cards slide out of view, downward on a phone and to the side in a wide window, and the stage grows into their place. Collapse is the same in reverse | Default spatial spec |
 | Taps a theme swatch | The swatch turns from a circle into the sticker with a check. The preview tile of that list takes the new colors. If the list belongs to the mode in use, the app takes the new theme at once | Shape: fast spatial spec. Tile colors: default effects spec. The app itself does not animate its colors |
 | Taps a mode | The app changes at once | None |
 | Opens or closes a color row | The color picker grows or shrinks, and the arrow turns | Fast spatial spec for the size, fast effects spec for the opacity, in place of the fixed 200 ms |

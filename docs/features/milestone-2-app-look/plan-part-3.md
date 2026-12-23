@@ -102,7 +102,7 @@ fun TextLayoutResult.phraseBoxes(range: TextRange): List<Rect>
 
 ## Behavior
 
-- **Top bar:** `TopAppBar` with `BackButton`, the title in `titleLargeEmphasized`, and `FilledTonalIconToggleButton` in `tertiaryContainer` with a sticker shape. It reads "Expand" or "Collapse". Android's back still collapses first.
+- **Top bar:** `TopAppBar` with `BackButton`, the title in `titleLargeEmphasized`, and `FilledTonalIconToggleButton` in `tertiaryContainer` with a sticker shape. It reads "Expand" or "Collapse". Android's back still collapses first. The slide of the cards from PR 2d stays.
 - **Button group:** a row of stock `ToggleButton` with the connected shapes of `ButtonGroupDefaults`, each with the role of a radio button. The selected one is round, filled with `primary` and has a check icon. Labels shrink at 200% font size, as today. It replaces the segmented buttons for size, font and press.
 - **Stage:** 28 dp corners, outline in `outlineVariant`, on the neutral screen background.
 - **Prompt card:** a sticker, "Prompt" and the split button. Copy copies. The arrow opens a menu with "Include screen sizes" as a `CheckableDropdownMenuItem`. The menu stays open after a tap, so the check mark is seen to change.
