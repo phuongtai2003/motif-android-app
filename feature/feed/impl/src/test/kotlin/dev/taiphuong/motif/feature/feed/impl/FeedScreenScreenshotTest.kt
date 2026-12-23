@@ -3,9 +3,8 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifBackground
-import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.domain.design.ComponentType
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,26 +19,26 @@ class FeedScreenScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val state = FeedUiState(
-        designs = listOf("Tidal Glass", "Slow Harbor", "Paper Lantern", "Quiet Orchard")
-            .mapIndexed { index, title -> sampleDesign(index + 1L, title) },
-        isLoading = false,
+    private val cards = listOf(
+        FeedCard(DesignId(1), "Tidal Glass", ComponentType.CARD),
+        FeedCard(DesignId(2), "Lemon Press", ComponentType.BUTTON),
+        FeedCard(DesignId(3), "Rising Tide", ComponentType.CHART),
     )
 
     @Test
-    fun feedLight() = capture(darkTheme = false)
+    fun feedLight() = capture(cards, darkTheme = false)
 
     @Test
-    fun feedDark() = capture(darkTheme = true)
+    fun feedDark() = capture(cards, darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
-        composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                MotifBackground {
-                    FeedScreen(state = state, onDesignClick = {}, onModelBenchmarkClick = null)
-                }
-            }
-        }
+    @Test
+    fun emptyLight() = capture(emptyList(), darkTheme = false)
+
+    @Test
+    fun emptyDark() = capture(emptyList(), darkTheme = true)
+
+    private fun capture(cards: List<FeedCard>, darkTheme: Boolean) {
+        composeRule.showFeedWithSecondFrame(cards, darkTheme)
         composeRule.onRoot().captureRoboImage()
     }
 }

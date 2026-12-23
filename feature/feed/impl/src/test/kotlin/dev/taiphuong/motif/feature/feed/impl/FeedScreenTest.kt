@@ -1,40 +1,155 @@
 package dev.taiphuong.motif.feature.feed.impl
 
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.domain.design.ComponentType
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+private const val BAR_SIZE = 100
+
 @RunWith(RobolectricTestRunner::class)
 class FeedScreenTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val state = FeedUiState(designs = emptyList(), isLoading = false)
+    private val tidalGlass = FeedCard(DesignId(1), "Tidal Glass", ComponentType.CARD)
+    private val lemonPress = FeedCard(DesignId(2), "Lemon Press", ComponentType.BUTTON)
+    private val clickedDesigns = mutableListOf<DesignId>()
 
     @Test
-    fun `without a click handler the model benchmark entry is hidden`() {
-        composeRule.setContent {
-            MotifTheme { FeedScreen(state = state, onDesignClick = {}, onModelBenchmarkClick = null) }
-        }
-
-        composeRule.onNodeWithText("Model benchmark").assertDoesNotExist()
+    fun `the columns grow with the width of the window`() {
+        assertEquals(listOf(2, 3, 3, 4), listOf(599.dp, 600.dp, 839.dp, 840.dp).map(::feedColumns))
     }
 
     @Test
-    fun `with a click handler the model benchmark entry is shown and a tap calls it`() {
-        var clicks = 0
-        composeRule.setContent {
-            MotifTheme { FeedScreen(state = state, onDesignClick = {}, onModelBenchmarkClick = { clicks++ }) }
-        }
+    fun `a screen reader finds each card as one node with its title and type`() {
+        show(tidalGlass, lemonPress)
 
-        composeRule.onNodeWithText("Model benchmark").performClick()
+        composeRule.onNodeWithContentDescription("Tidal Glass, card")
+            .assertTextEquals("Tidal Glass")
+            .assertHasClickAction()
+        composeRule.onNodeWithContentDescription("Lemon Press, button")
+            .assertTextEquals("Lemon Press")
+            .assertHasClickAction()
+    }
+
+    @Test
+    fun `the description of a card replaces its title, so the title is not read twice`() {
+        show(tidalGlass)
+
+        composeRule.onNode(
+            hasContentDescription("Tidal Glass, card") and hasText("Tidal Glass"),
+            useUnmergedTree = true,
+        )
+            .assertExists()
+    }
+
+    @Test
+    fun `a tap on a card opens its design`() {
+        show(tidalGlass, lemonPress)
+
+        composeRule.onNodeWithText("Lemon Press").performClick()
+
+        assertEquals(listOf(lemonPress.id), clickedDesigns)
+    }
+
+    @Test
+    fun `without designs the feed says so`() {
+        show()
+
+        composeRule.onNodeWithText("No designs yet").assertIsDisplayed()
+    }
+
+    @Test
+    fun `while loading the feed does not say that there are no designs`() {
+        show(FeedUiState(isLoading = true))
+
+        composeRule.onNodeWithText("Feed").assertIsDisplayed()
+        composeRule.onNodeWithText("No designs yet").assertDoesNotExist()
+    }
+
+    @Test
+    fun `without a click handler the model benchmark button is hidden`() {
+        show()
+
+        composeRule.onNodeWithContentDescription("Model benchmark").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with a click handler a tap on the model benchmark button calls it`() {
+        var clicks = 0
+        show(FeedUiState(isLoading = false), onModelBenchmarkClick = { clicks++ })
+
+        composeRule.onNodeWithContentDescription("Model benchmark").performClick()
 
         assertEquals(1, clicks)
     }
+
+    @Test
+    fun `the last card ends above the navigation bar`() {
+        val cards = List(30) { index -> tidalGlass.copy(id = DesignId(index + 1L), title = "Design $index") }
+        show(*cards.toTypedArray())
+        setSystemBars(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, BAR_SIZE))
+
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(cards.lastIndex)
+
+        assertTrue(boundsOf("Design ${cards.lastIndex}, card").bottom <= screen().bottom - BAR_SIZE)
+    }
+
+    @Test
+    fun `the cards and the model benchmark button stay clear of a cutout at the side`() {
+        show(FeedUiState(cards = listOf(tidalGlass, lemonPress), isLoading = false), onModelBenchmarkClick = {})
+        setSystemBars(WindowInsetsCompat.Type.displayCutout(), Insets.of(BAR_SIZE, 0, BAR_SIZE, 0))
+
+        assertTrue(boundsOf("Tidal Glass, card").left >= BAR_SIZE)
+        assertTrue(boundsOf("Lemon Press, button").right <= screen().right - BAR_SIZE)
+        assertTrue(boundsOf("Model benchmark").right <= screen().right - BAR_SIZE)
+    }
+
+    private fun show(vararg cards: FeedCard) = show(FeedUiState(cards = cards.toList(), isLoading = false))
+
+    private fun show(state: FeedUiState, onModelBenchmarkClick: (() -> Unit)? = null) {
+        composeRule.setContent {
+            MotifTheme {
+                FeedScreen(
+                    state = state,
+                    onDesignClick = { clickedDesigns += it },
+                    onModelBenchmarkClick = onModelBenchmarkClick,
+                )
+            }
+        }
+    }
+
+    private fun setSystemBars(type: Int, size: Insets) = composeRule.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder().setInsets(type, size).build()
+        ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+    }
+
+    private fun screen(): Rect = composeRule.onRoot().fetchSemanticsNode().boundsInRoot
+
+    private fun boundsOf(description: String): Rect =
+        composeRule.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
 }
