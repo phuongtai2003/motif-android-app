@@ -1,12 +1,18 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.annotation.StringRes
+import androidx.compose.material3.ColorScheme
+import androidx.compose.ui.graphics.Color
 
-internal enum class TokenPanel(@get:StringRes val heading: Int) {
-    COLORS(R.string.detail_colors),
-    SHAPE(R.string.detail_shape),
-    TYPE(R.string.detail_type),
-    MOTION(R.string.detail_motion),
+internal enum class TokenPanel(
+    @get:StringRes val heading: Int,
+    val containerColor: (ColorScheme) -> Color,
+    val contentColor: (ColorScheme) -> Color,
+) {
+    COLORS(R.string.detail_colors, ColorScheme::primaryContainer, ColorScheme::onPrimaryContainer),
+    SHAPE(R.string.detail_shape, ColorScheme::secondaryContainer, ColorScheme::onSecondaryContainer),
+    TYPE(R.string.detail_type, ColorScheme::tertiaryContainer, ColorScheme::onTertiaryContainer),
+    MOTION(R.string.detail_motion, ColorScheme::tertiaryContainer, ColorScheme::onTertiaryContainer),
 }
 
 internal data class TokenLabel(

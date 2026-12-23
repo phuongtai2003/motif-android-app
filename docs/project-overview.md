@@ -148,7 +148,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template and its recipe filled by `Recipe.resolved`, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card. `FeedDesignCard.kt` draws the recipe with `DesignFrame` from `:core:render` inside `DisplayOnly`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
-6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `DetailTopBar.kt` holds Back, the title and Expand, which shows only when there is a design. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt in a card: `PromptText.kt` holds the text with its phrases, and `CopyButton.kt` the split button, whose menu holds "Include screen sizes". `ControlPanels.kt` shows one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`, and `ColorEditor.kt` edits a color. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
+6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `DetailTopBar.kt` holds Back, the title and Expand, which shows only when there is a design. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt in a card: `PromptText.kt` holds the text and draws each phrase on the color of its control group, which `TokenPanel` in `TokenLabels.kt` names, and `CopyButton.kt` the split button, whose menu holds "Include screen sizes". `ControlPanels.kt` shows one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`, and `ColorEditor.kt` edits a color. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
 
 ## Model benchmark (Milestone 0)
 
@@ -186,7 +186,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 391 tests, all passed. 87 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 395 tests, all passed. 87 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -198,7 +198,7 @@ A full run on 24 December 2026 had 391 tests, all passed. 87 of them are screens
 | `:core:render` | 45 | 18 |
 | `:core:navigation` | 3 | |
 | `:feature:feed:impl` | 38 | 22 |
-| `:feature:detail:impl` | 100 | 31 |
+| `:feature:detail:impl` | 104 | 31 |
 | `:feature:benchmark:impl` | 26 | 4 |
 | `:architecture-tests` | 18 | |
 
@@ -233,7 +233,7 @@ A full run on 24 December 2026 had 391 tests, all passed. 87 of them are screens
   An earlier measurement before the fix gave 51% to 83%. The cause of the one slow run after it is not known. A fresh start of the app did not repeat it. The debug build is several times slower: 5% to 27% before the fix. It was not measured again after it.
 - On a phone in landscape with the keyboard open there is no height left for the stage. No design is visible and the hex field is cut. Decided on 23 December 2026 to leave it as it is in Milestone 1. Milestone 2 closes it and adds a color picker, so that a color can also be changed with no keyboard (AC-29 and AC-37 to AC-39 in `docs/features/milestone-2-app-look/requirements.md`).
 - The stage is always filled with the design's own background. In a low stage, Phone and Foldable look nearly the same, because the height limits both.
-- The phrases of the prompt are not links for a screen reader. It gets one action for each phrase instead. TalkBack was not tested, and neither was reaching a phrase with a hardware keyboard.
+- The phrases of the prompt are not links for a screen reader. It gets one action for each phrase instead, and hears the selected phrase as the state of the prompt. TalkBack was not tested, and neither was reaching a phrase with a hardware keyboard.
 - The Maestro flows `smoke.yaml`, `slider.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 the three flows ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). Every install on the vivo needs a tap on the phone.
 - With gesture navigation, a drag that starts on the thumb of a Detail slider at its lowest or highest value is taken as Android's back gesture: Feed opens and the edits are lost. Seen on the emulator in 3 of 3 tries in the final test of Milestone 1 (P-1 in `docs/features/milestone-1-renderer-detail/test-report.md`). Not tried on the vivo. Decided on 23 December 2026 to fix it in Milestone 2 (AC-36 in `docs/features/milestone-2-app-look/requirements.md`).
 - The final test of Milestone 1 ran on the emulator only. Its verdict is "not ready" by the rule that every criterion must pass: AC-25 (Maestro on the phone) is FAIL and AC-29 (frame times on the phone, measured before the last stage change) is INCONCLUSIVE. The milestone was ticked in the brief by the developer before that test.
