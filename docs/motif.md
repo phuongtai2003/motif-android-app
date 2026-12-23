@@ -50,14 +50,14 @@ Tick a line when its milestone has been checked (section 11).
 - The short prompt works with one template. Before Milestone 5 sends up to 3 templates (7.4), the reply needs a `template` key again.
 - With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 4.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
-- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. Check the release size in Milestone 5, where R8 rules for the library are also needed.
+- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. One rule in `app/src/main/keepRules/rules.keep` keeps LiteRT-LM as it is, because its native code finds classes by name. With it, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. The GPU was not tried with R8.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - The color themes of F15 get their final color values in the design of Milestone 2.
 - Until Milestone 2 is built, the app's code still has the glass style that F15 named first.
 - Maestro 2.14.0 is installed on the development machine. The smoke, slider and blur flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
-- The release build does not start. With R8 as `app/build.gradle.kts` configures it, the app stops at startup with an `IllegalAccessError` on a Kotlin class. Not fixed in Milestone 1.
+- The release build starts since 23 December 2026, with one R8 rule and a fake signing key. It needs a real key before the app is given to anyone. See Known gaps in `docs/project-overview.md`.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
 - With backup off, uninstalling the app or changing phones loses everything. An "export to file" and "import from file" option would fix this without a server. Ask before building it. An exported file would sit outside the encrypted database, so decide then how to protect it.

@@ -10,11 +10,19 @@ android {
         versionCode = 1
         versionName = "1.0"
     }
+    signingConfigs {
+        create("fakeRelease") {
+            storeFile = file("keystore/fake-release.jks")
+            storePassword = "fake-release"
+            keyAlias = "fake-release"
+            keyPassword = "fake-release"
+        }
+    }
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("fakeRelease")
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
             }
         }
     }

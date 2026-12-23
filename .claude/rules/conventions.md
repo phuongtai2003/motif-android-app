@@ -7,6 +7,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | What | Command |
 |---|---|
 | Build | `./gradlew assembleDebug` |
+| Release build, with R8 and signed with the fake key in `app/keystore/` | `./gradlew assembleRelease` |
 | Unit, screenshot and architecture tests (debug variant only, each test runs once) | `./gradlew test` |
 | Lint | `./gradlew lint` |
 | All of the above plus the ABI check | `./gradlew check` |
