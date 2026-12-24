@@ -1128,7 +1128,7 @@ The milestone comes this early for two reasons. The download offer at the end of
 | Size | 2,481,831,936 bytes | 3,486,040,064 bytes |
 | SHA-256 | `3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415` | `5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d` |
 | Phone memory that the Gallery asks for | 8 GB | 12 GB |
-| Speed on the vivo V2352A | About 3.9 seconds for a recipe | Not measured. About 9 seconds is the estimate |
+| Speed on the vivo V2352A | About 3.9 seconds for a recipe | About 8.5 seconds for a recipe, measured on 24 and 25 December 2026 |
 
 **Flow**
 1. The user opens "AI models" in Settings and sees the list. Each model shows its name, its size, its state and a short line about what it is good for. One is marked as recommended. Nothing is downloaded before a tap on Download.

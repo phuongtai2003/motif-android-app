@@ -196,26 +196,26 @@ python3 scripts/blind_comparison.py count --key <folder>/comparison-key.json --p
 
 No pull request. Every file goes into `E`. The commands that were typed are saved there too.
 
-- [ ] 6. The files
+- [x] 6. The files
       The E4B file is downloaded into `models/` and its size and SHA-256 are compared with the list. The release build is removed from the vivo, `./gradlew assembleDebug`, install (the developer taps), the app is opened once, `models/` is made and both files are pushed.
       Check: the test screen shows "Model: Gemma 4 E2B (2.48 GB)" and a picker with both names
-- [ ] 7. E2B, one run (AC-38)
+- [x] 7. E2B, one run (AC-38)
       Check: `E/e2b-run-1.json` exists, with the cache size after the load
-- [ ] 8. E4B, three runs: M1, M3 and M4 (AC-38)
+- [x] 8. E4B, three runs: M1, M3 and M4 (AC-38)
       Check: `E/e4b-run-1.json` to `e4b-run-3.json`, the two `meminfo` files, the `gfxinfo` file, the exit info and the cache size
-- [ ] 9. E4B with multi-token prediction: M5 (AC-38)
+- [x] 9. E4B with multi-token prediction: M5 (AC-38)
       Check: `E/e4b-mtp.json`
-- [ ] 10. The text of the runs: M2 (AC-38)
+- [x] 10. The text of the runs: M2 (AC-38)
       Check: `python3 scripts/check_runs.py E/*.json`, its output saved, and every name and text read once
-- [ ] 11. The comparison: M6 (AC-38)
+- [x] 11. The comparison: M6 (AC-38)
       Check: the page is shown to the developer, the line of picks is saved, and `count` prints the picks for each model
 
 ### Pull request 2c: `milestone-3/2c-e4b-result`
 
-- [ ] 12. The list follows the result (AC-39)
+- [x] 12. The list follows the result (AC-39)
       Files: `G/src/main/assets/models.json` (change), `G/src/test/kotlin/dev/taiphuong/motif/data/generation/ModelCatalogTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 13. The docs say what was measured
+- [x] 13. The docs say what was measured
       Files: `docs/motif.md` (change: the row "Speed on the vivo V2352A" of the table in section 11), `parts.md` (change: the status of part 2, and a note for part 3 if the cache is large)
       Check: `./gradlew spotlessApply`, then `./gradlew check`
 - [ ] 14. The test report
@@ -314,3 +314,18 @@ Pull request 2b2:
 - **The commands table gets a second row,** for `count`. The plan had one row for both commands.
 - **The size:** 136 changed lines of code and tests.
 - **`./gradlew check` ran on clean copies** of the commits of 2b and of 2b2 and passed both times. No Kotlin file changed, so the Kotlin tests came from the cache. The main session looked at the page of each of the two once, at 1100 px and at 375 px.
+
+On the phone:
+
+- **The test screen was stale at the start.** It was open from before the push and showed "Model file not found". Leaving the screen and opening it again showed both models.
+- **`dumpsys gfxinfo` ran every second,** not once: during the whole E2B run and for the first 26 seconds of the first E4B run. It can have slowed those requests a little.
+- **The cache was read after the run,** not right after the load. The times of its files are from the load.
+- **No round of changes was made.** Every recipe took under 15,000 ms on the GPU, and nothing ran out of memory.
+- **The main session made the comparison page and counted the picks,** not the tester.
+
+Pull request 2c:
+
+- **E4B stays in the list, although M2 failed.** The table "From the result to the list" removes the entry of E4B when M2 fails. The developer decided on 25 December 2026: "Keep E4B, no mark". A color in another notation, which the app replaces with the default color of the template, is not "wrong text", and parts 4 and 6 keep two real models for their checks on the phone. This is decision 14 of `requirements.md`.
+- **The list follows the row "Only M6 fails":** no mark and no note, E2B stays first and recommended, and the line about E4B is "Larger model, slower". T-18 is checked against this row.
+- **`requirements.md` and `design.md` changed too** (not in step 13): decision 14, a clause in AC-39, and the new line about E4B.
+- **No note for part 3.** The cache of E4B is about 17 MB, far below 400 MB, so the margin of 500 MB stays.

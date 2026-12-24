@@ -27,7 +27,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
 |---|---|---|---|---|---|---|
 | 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: pull requests #61 to #66 are merged. The reports and a stronger test for T-13 came after the merge, in their own pull request |
-| 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | To do |
+| 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | Measured on 24 and 25 December 2026: E4B stays in the list with no mark (decision 14). Pull requests #68 (2a), #69 (2b) and #70 (2b2) are open, and 2c follows from its branch `milestone-3/2c-e4b-result` |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 9 | Written before it is built | To do |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 11 | Written before it is built | To do |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
@@ -52,7 +52,7 @@ Each part is planned just before it is built, because the parts before it change
 | 2a | `milestone-3/2a-run-check` | A script that reads the result files of the test screen and says for each run whether it passes the speed gate and the text rules, with its tests. The `chmod` line for a pushed model file in the docs | 260 |
 | 2b | `milestone-3/2b-blind-comparison` | A script that makes the page for the blind comparison, with the texts and the color swatches of each recipe and buttons for the picks, with its tests | 378 |
 | 2b2 | `milestone-3/2b2-card-and-count` | A small card for each recipe on that page, and the count of the picks, with their tests | 136 |
-| 2c | `milestone-3/2c-e4b-result` | The list gets the result of the measurement. `test-report-part-2.md` | 20 |
+| 2c | `milestone-3/2c-e4b-result` | The result of the measurement: the new line about E4B in the list, with its test, decision 14 and the measured speed in the docs, and `test-report-part-2.md` | 4 |
 | 3a | `milestone-3/3a-download-checks` | The download states and failures, the file check (size and SHA-256), the free-space rule and the memory of the phone | 330 |
 | 3b | `milestone-3/3b-transfer` | The transfer with `HttpURLConnection`: a new download, a resume, a server that ignores the range. A small test server in the test code | 350 |
 | 3c | `milestone-3/3c-transfer-errors` | A connection that ends early, timeouts, 401, 403, another error, and a partial file that is already complete | 220 |
@@ -132,8 +132,8 @@ Build:
 - A script that reads the saved replies: every color is `#RRGGBB`, and no run has more than 2 repairs. It also checks the speed gate of each run.
 - A script that makes one page for the blind comparison: the E2B and the E4B recipe of each of the 10 requests side by side, with their texts, their colors as swatches and a small card drawn with these colors, in a random order and without the model names. The developer picks in the page and pastes one line of picks. The key is in a second file, and the script counts the picks with it.
 - The `chmod 2775` line for a `models` folder made with `adb`, in `docs/project-overview.md` (the question of part 1, answered by the developer on 24 December 2026). The app makes the folder itself in part 3.
-- The result in the list, by decision 2: recommended, or "Slow on this phone", or off the list.
-- The size of the engine's cache, for the free-space margin of decision 5.
+- The result in the list, by decision 2: recommended, or "Slow on this phone", or off the list. The result is decision 14: E4B stays second, with no mark and the line "Larger model, slower".
+- The size of the engine's cache, for the free-space margin of decision 5. The cache of E4B is about 17 MB, far below 400 MB, so the margin of 500 MB stays.
 - `test-report-part-2.md` with every number.
 
 Leave out: a change to the prompt, the parser or the 10 requests. One round of changes is allowed if a run is too slow or runs out of memory: first multi-token prediction, then `maxNumTokens` at 2048.
