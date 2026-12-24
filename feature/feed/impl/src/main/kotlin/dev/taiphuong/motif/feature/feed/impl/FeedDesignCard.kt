@@ -40,7 +40,7 @@ internal fun FeedDesignCard(card: FeedCard, onClick: () -> Unit, modifier: Modif
         onClick = onClick,
         modifier = modifier,
         shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
     ) {
         DesignPreview(recipe = card.recipe, modifier = Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp))
         Row(

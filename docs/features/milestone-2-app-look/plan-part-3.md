@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 3 of `parts.md`, in four pull requests: 3a, 3b, 3c and 3d. It completes AC-1, AC-2, AC-3, AC-5, AC-28 and AC-34.
+Part 3 of `parts.md`, in four pull requests: 3a, 3b, 3c and 3d. It completes AC-1, AC-2, AC-3, AC-5, AC-28 and AC-34. The gradient behind Feed, pull request 3e, has its own plan: `plan-part-3e.md`.
 
 Written before parts 1 and 2 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
@@ -215,7 +215,8 @@ Nothing. No library and no permission is added.
 - **3b, step 5: the sticker of the prompt card is a cookie,** 24 dp, as on a Feed card. `design.md` gives its color, `primaryContainer`, and no shape. Feed uses the cookie for that color.
 - **3b, step 5: the split button moves to its own line when it does not fit beside the heading.** In the side panel at 600 dp and 200% font size "Prompt" broke in the middle. Everywhere else, also at 360 dp and 200%, both stay on one line. Two tests hold it.
 - **3b, step 5: the arrow is the plain trailing button of Material and not the one that can be checked.** A screen reader would call that one "not checked", which says nothing about a menu.
-- **3b, step 5: the menu has the corners and the color that Material gives a group of such items,** 16 dp and `surfaceContainerLow`. The older defaults of `DropdownMenu` have corners of 4 dp and the color of the card, and the item showed as a paler box in them when it was not checked.
+- **3b, step 5: the menu has the corners and the color that Material gives a group of such items,** 16 dp and `surfaceContainerLow`. The older defaults of `DropdownMenu` have corners of 4 dp and the color of the card, and the item showed as a paler box in them when it was not checked. The color was changed after the test, see the next line.
+- **After the test of part 3: the menu has Material's vibrant colors** (`groupVibrantContainerColor` and `selectableItemVibrantColors`), as the developer asked for O-1 of the test report. `surfaceContainerLow` has only 1.05 to 1 on the prompt card, and in dark mode the shadow does not show either. `tertiaryContainer` has 1.76 to 1 in all four dark schemes, and another hue. In the light schemes it has 1.11 to 1, another hue and the shadow. The menu of Copy is the only menu of the app, so it does not compete with another one.
 - **3b, step 5: a screen reader hears the item as a checkbox.** Material gives it that role, and a selected state that Android reports as checked. Seen in the accessibility tree of the emulator, not heard with TalkBack.
 - **3b, step 5: a tap outside closes the menu,** and so does Android's back, while Detail stays open. Both were checked on the emulator and not in a test.
 - **3b, step 5: the parameter is `includeScreenSizes`** and not `includesScreenSizes`, as in `DetailUiState` and `PromptPanel`.

@@ -40,7 +40,7 @@ internal fun CopyButton(
             expanded = isMenuOpen,
             onDismissRequest = { isMenuOpen = false },
             shape = MenuDefaults.standaloneGroupShape,
-            containerColor = MenuDefaults.groupStandardContainerColor,
+            containerColor = MenuDefaults.groupVibrantContainerColor,
         ) {
             ScreenSizesItem(checked = includeScreenSizes, onCheckedChange = onIncludeScreenSizesChange)
         }
@@ -79,6 +79,7 @@ private fun ScreenSizesItem(checked: Boolean, onCheckedChange: (Boolean) -> Unit
         onCheckedChange = onCheckedChange,
         text = { Text(text = stringResource(R.string.detail_include_screen_sizes)) },
         shapes = MenuDefaults.itemShapes(),
+        colors = MenuDefaults.selectableItemVibrantColors(),
         checkedLeadingIcon = { Icon(painter = painterResource(MotifIcons.Check), contentDescription = null) },
     )
 }

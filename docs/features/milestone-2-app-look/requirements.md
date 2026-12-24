@@ -16,7 +16,7 @@ Detail also gets a color picker, so that a color can be picked or typed. Two fau
 
 Main path:
 
-1. The user opens the app. Feed shows in the new look: opaque tonal surfaces, large round shapes, bold titles, in the theme of the current mode. Each card shows its design.
+1. The user opens the app. Feed shows in the new look: opaque tonal surfaces, large round shapes, bold titles, in the theme of the current mode. Soft clouds in the colors of the theme lie behind the cards. Each card shows its design.
 2. The user opens a design. Detail shows the stage, the size switch, the prompt and the controls as Material components. The design in the stage looks exactly as before.
 3. From Feed the user opens Appearance.
 4. The user picks the mode: System, Light or Dark. The app changes at once.
@@ -54,6 +54,14 @@ Look:
 - **AC-34** Given Detail, then Copy is a split button whose menu holds "Include screen sizes" with its check mark, and Expand is an icon button in the top bar, which turns into Collapse and back. Both do what the switch row and the text button did in Milestone 1.
 - **AC-35** Given Feed, then the grid has 2 columns below 600 dp wide, 3 from 600 dp and 4 from 840 dp.
 - **AC-28** Given the direction "Sticker pop", then Feed and Detail carry the shape stickers that `design.md` names, drawn from the Material shape library and not from image files, and the three accent roles (primary, secondary and tertiary) all appear on each of the two screens.
+
+Background of Feed:
+
+- **AC-41** Given Feed while it loads, with designs or without any, then soft clouds in the three accent colors of the theme lie behind its content and fade into the background color. They take the colors of the theme in use, in every own theme and in "Dynamic", in light and in dark mode. No other screen has them.
+- **AC-42** Given text or an icon that stands directly on the background of Feed, then its contrast is at least 4.5 to 1 for text and 3 to 1 for an icon, on every spot of the clouds, in all eight schemes. A unit test computes it.
+- **AC-43** Given Feed is scrolled, then no card shows behind the title, the actions or the status bar, and the clouds go on behind the top bar with no edge.
+- **AC-44** Given Feed at each size of AC-22, then the clouds reach every part of the window, and the edge of every card can be seen in light and in dark mode.
+- **AC-45** Given Feed is open and nobody touches the phone, then the clouds stand still and no frame is drawn.
 
 Color picker and sliders in Detail:
 
@@ -137,6 +145,11 @@ Verdict: **feasible**.
 | The color math | `ColorMath.kt` in `:feature:detail:impl` already converts between a hex value and hue, saturation and brightness, with `ColorMathTest` | OK |
 | Swatches from the design's own colors | `DetailUiState.design` holds the design as it was loaded, and `DetailUiState.recipe` the edited one. Detail has five color rows at most: Background, Surface, Primary, Accent and Text | OK: no new state and no storage |
 | Names of colors for a screen reader | `colorName(hex)` in `ColorNames.kt` of `:domain:design`, which the prompt already uses | OK |
+| Soft clouds behind Feed | `Brush.radialGradient` with a color that fades to transparent, drawn on a canvas. No blur, no opt-in, no library. Tried in a prototype on 24 December 2026, in all eight schemes | OK |
+| Text on the clouds | In the prototype `onSurfaceVariant` has at least 5.43 to 1 on every measured pixel, in all eight schemes, with the container colors at full strength | OK |
+| Clouds that are not drawn again on each scrolled frame | `CompositingStrategy.Offscreen` keeps a layer as a finished picture (sources of Compose UI 1.13.1). How the scroll behaves with it was not measured | Risk, small: PR 3e measures it on the emulator before and after |
+| Clouds behind the top bar | `LargeFlexibleTopAppBar` takes a transparent color for both of its states (`topAppBarColors`, sources of Material 3 1.5.0). The cards must then end at the lower edge of the bar | OK, tried in the prototype |
+| Steps in a soft, dark gradient | Compose's `Paint` sets `DITHER_FLAG`. In the prototype's pictures the clouds differ from a smooth curve by less than one of 255 color levels | OK in pictures. Not seen on a device |
 | Room above the keyboard in landscape | In a screenshot of the final test of Milestone 1 on the `Pixel_10_Pro_XL` emulator, the keyboard's top edge is at about 170 dp of the 412 dp. The status bar and the screen's padding take a part of that | Risk: less than 170 dp is left for the hex field and the stage. AC-29 is checked on the emulator |
 
 ## Tech choices
@@ -153,10 +166,13 @@ Verdict: **feasible**.
 | The form of the color picker | A: one panel inside the card, with the preview, the hex field, the sliders and the swatches all in view. B: a switch between "Pick" and "Hex". C: a dialog or a sheet | A. Proposed, decision 15 | It is what the reference picture shows, and it needs no extra tap. C would cover the design |
 | The sliders of the color picker | Hue, Saturation and Brightness, as Milestone 1 built them. Or lightness, chroma and hue (OKLCH), as in the reference picture | Hue, Saturation and Brightness. Proposed, decision 15 | The math and its tests exist. OKLCH can name colors that a `#RRGGBB` value can't hold, so it needs more math |
 | The swatches | A: the design's own colors when Detail opened. B: a list of recently picked colors, kept between visits. C: both | A. Proposed, decision 15 | No storage is needed, and it brings back a color that was changed by mistake. B needs the database of Milestone 3 |
+| How the clouds of Feed are drawn | A: radial gradients in one layer that is kept as a picture. B: circles with a blur. C: an image file. D: a shader (`RuntimeShader`) | A | B breaks AC-2 and costs more. C can't take the colors of a theme. D needs Android 13, and the app starts at 12 |
+| Whether the clouds move | A: they stand still. B: they move a little with the scroll. C: they drift all the time | A, decision 18 | They are drawn once. C draws all the time while Feed is open and must stop with "Remove animations" (AC-19) |
 
 ## Out of scope
 
 - A navigation bar or rail, panes and Library (Milestone 3), and onboarding (Milestone 4).
+- Clouds behind Detail, Appearance and the test screen. The developer asked for Feed. In Detail the color around the design must stay neutral (AC-5).
 - Feed's component type bar and Load more (Milestones 4 and 6). The first drawings showed them only to judge the look.
 - The shared-element move of a Feed card into Detail (Milestone 3).
 - Custom illustrations, a mascot and a new app icon.
@@ -180,6 +196,8 @@ Verdict: **feasible**.
 - The picture of the macOS color picker that the developer sent is a reference for the layout of the color picker, not for its color model.
 - AC-36 is checked on the emulator with gesture navigation. The phone is used only when the developer asks.
 - Frame times are measured as in Milestone 1, with a build change that is not kept in the repository. The question of a `benchmark` build type is still unanswered and goes to the plan's "Needs approval".
+- The clouds of Feed are decoration. They have no setting to turn them off, and a screen reader does not read them.
+- The picture of another app that the developer sent on 24 December 2026 is a reference for the mood of Feed's background, not for its colors or its content.
 
 ## Open questions
 
@@ -206,3 +224,4 @@ Made by the developer on 23 December 2026, before this file:
 15. **From the planner, for the color picker:** both ways sit in one panel and not behind a switch. The sliders stay Hue, Saturation and Brightness, which the developer chose in Milestone 1, and do not become OKLCH as in the picture. The swatches are the design's own colors and not a stored list of recent colors. There is no opacity slider, because a color of a design is `#RRGGBB`. The work is a new part 4 in `parts.md`. Proposed and open to the developer's review.
 16. **Three answers for Detail,** given by the developer on 24 December 2026, after the pull requests 3a to 3b2 were built. A screen reader hears Expand as a plain button, "Expand" or "Collapse", and not as a checkbox that is checked. The group for the size stays as wide as the stage, also in a wide window. The labels "Font" and "Press" stay above their button group.
 17. **A color row that opens keeps its heading in view** (AC-40). Decided by the developer on 24 December 2026, after the color row of part 3 was built: with one row open, opening another one below it moved the new heading out of view, so the sliders did not say which color they change. It is built in part 4, with the color picker.
+18. **A gradient behind Feed.** Asked for by the developer on 24 December 2026, while part 3 was built: "can we add some kind of gradient in the feed screen, so that the app feels more lively?", based on the theme, with a picture of another app as the reference. It is a new pull request 3e at the end of part 3 (AC-41 to AC-45). The developer chose from pictures in the real theme: clouds of all three accent colors over the whole screen, clouds that stand still, and cards that are white in light mode and near black in dark mode (`surfaceContainerLowest`). Not chosen were a glow behind the title only, two large clouds, clouds that move with the scroll or drift all the time, and cards in the color of today. The developer also approved that this changes one earlier decision: on 23 December 2026 the developer chose that the collapsed top bar of Feed keeps the color `surface`. On clouds that would be a hard edge, so the bar gets no color of its own, and the cards end below it.

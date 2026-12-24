@@ -39,6 +39,7 @@ class FeedScreenTest {
 
     private val tidalGlass = cardDesign(1, "Tidal Glass")
     private val lemonPress = buttonDesign(2, "Lemon Press")
+    private val manyDesigns = Array(30) { index -> cardDesign(index + 1L, "Design $index") }
     private val clickedDesigns = mutableListOf<DesignId>()
 
     @Test
@@ -91,6 +92,16 @@ class FeedScreenTest {
     }
 
     @Test
+    fun `a tap on the title does not open the card hidden behind it`() {
+        show(*manyDesigns)
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(manyDesigns.lastIndex)
+
+        composeRule.onNodeWithText("Feed").performClick()
+
+        assertEquals(emptyList(), clickedDesigns)
+    }
+
+    @Test
     fun `a screen reader does not find the play button of a preview`() {
         show(tidalGlass)
 
@@ -131,13 +142,12 @@ class FeedScreenTest {
 
     @Test
     fun `the last card ends above the navigation bar`() {
-        val cards = List(30) { index -> tidalGlass.copy(id = DesignId(index + 1L), title = "Design $index") }
-        show(*cards.toTypedArray())
+        show(*manyDesigns)
         setSystemBars(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, BAR_SIZE))
 
-        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(cards.lastIndex)
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(manyDesigns.lastIndex)
 
-        assertTrue(boundsOf("Design ${cards.lastIndex}, card").bottom <= screen().bottom - BAR_SIZE)
+        assertTrue(boundsOf("Design ${manyDesigns.lastIndex}, card").bottom <= screen().bottom - BAR_SIZE)
     }
 
     @Test

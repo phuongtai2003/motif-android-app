@@ -4,13 +4,15 @@ Status: Approved by the developer on 23 December 2026, together with the six pla
 
 Changed on 23 December 2026: the color picker and the slider ends are a new part 4, so Appearance is part 5 and the proof part 6. Later the same day each part was cut into small pull requests, because the developer asked to split a part when it is large. The six parts and their order did not change.
 
+Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient behind Feed that the developer asked for on that day. Its plan is `plan-part-3e.md`, approved on the same day.
+
 ## Overview
 
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
 |---|---|---|---|---|---|---|
 | 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | Built and merged |
-| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 4 | `plan-part-2.md` | Built and merged |
-| 3. Detail | Detail is built from Material components, and glass leaves the app | 2 | L | 7 | `plan-part-3.md` | In progress |
+| 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 5 | `plan-part-2.md` | Built and merged |
+| 3. Detail | Detail is built from Material components, and glass leaves the app. Feed gets a gradient behind its cards | 2 | L | 8 | `plan-part-3.md`, `plan-part-3e.md` | Built and tested, see `test-report-part-3.md` |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 4 | `plan-part-4.md` | To do |
 | 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |
 | 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
@@ -38,6 +40,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 3c | `milestone-2/3c-control-cards` | The control cards with stickers, value pills and stock sliders. Expand is read as a plain button | 340 |
 | 3c2 | `milestone-2/3c2-color-row` | The color row with a larger swatch and an arrow that turns, opened with the motion of the theme. Split from 3c, which grew past 400 lines | 100 |
 | 3d | `milestone-2/3d-remove-glass` | "Not found" becomes a card. `GlassSurface` and `MotifBackground` are deleted, with the rule that keeps blur in `:core:render` | 180 |
+| 3e | `milestone-2/3e-feed-gradient` | Soft clouds in the colors of the theme behind Feed. Added on 24 December 2026, when the developer asked for it | 220 |
 | 4a | `milestone-2/4a-slider-ends` | Android's back gesture stays off the thumb of every slider | 200 |
 | 4b | `milestone-2/4b-color-picker` | The preview next to the hex field, and the three sliders with colored tracks | 350 |
 | 4c | `milestone-2/4c-swatches` | The swatch row with the design's own colors | 250 |
@@ -51,7 +54,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones. They are 25 since 2a, 3a, 3b and 3c were split in two and 2d was added.
+- 20 small pull requests, and not about 12 medium ones. They are 26 since 2a, 3a, 3b and 3c were split in two and 2d and 3e were added.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.
@@ -87,13 +90,13 @@ Done when: Feed shows ten previews on the emulator, the smoke flow passes, and t
 
 ## Part 3: Detail
 
-Goal: Detail is in the new look, and no screen has a glass panel.
-Build: the top bar with Back and Expand, button groups in place of segmented buttons, cards for the prompt and the controls, the Copy split button with its menu, phrase backgrounds, value pills, the color row with the color editor of Milestone 1 inside it. `GlassSurface` and `MotifBackground` are deleted, and an architecture test keeps the blur functions inside `:core:render`.
-Leave out: the color picker, the layout for a phone in landscape with the keyboard open and the back gesture at the ends of a slider, which are part 4. Any change to `:core:render`, the templates or the prompt.
-Touches: `:feature:detail:impl`, `:core:designsystem`, `:app`, `:architecture-tests`, `.claude/rules/conventions.md` (the Theme rule).
-Completes: AC-1, AC-2, AC-3, AC-5, AC-28, AC-34
+Goal: Detail is in the new look, no screen has a glass panel, and Feed looks more lively.
+Build: the top bar with Back and Expand, button groups in place of segmented buttons, cards for the prompt and the controls, the Copy split button with its menu, phrase backgrounds, value pills, the color row with the color editor of Milestone 1 inside it. `GlassSurface` and `MotifBackground` are deleted, and an architecture test keeps the blur functions inside `:core:render`. Last, in 3e, soft clouds in the colors of the theme lie behind the cards of Feed.
+Leave out: clouds on any other screen than Feed, the color picker, the layout for a phone in landscape with the keyboard open and the back gesture at the ends of a slider, which are part 4. Any change to `:core:render`, the templates or the prompt.
+Touches: `:feature:detail:impl`, `:core:designsystem`, `:app`, `:architecture-tests`, `.claude/rules/conventions.md` (the Theme rule). 3e: `:feature:feed:impl`, `:core:designsystem`, `docs/project-overview.md`.
+Completes: AC-1, AC-2, AC-3, AC-5, AC-28, AC-34, and with 3e AC-41 to AC-45
 Hidden by: nothing to hide.
-Done when: the three flows pass on the emulator, and no template baseline changed.
+Done when: the three flows pass on the emulator, no template baseline changed, and Feed scrolls on the emulator as smoothly with the clouds as without them.
 
 ## Part 4: Color picker and slider ends
 
@@ -123,4 +126,4 @@ Leave out: new features.
 Touches: `docs/`, `.claude/rules/`.
 Completes: AC-24, AC-25, AC-27, AC-33
 Hidden by: nothing to hide.
-Done when: the test report has a result for all 40 criteria. The frame times need the phone, so they need the developer's word at that time.
+Done when: the test report has a result for all 45 criteria. The frame times need the phone, so they need the developer's word at that time.

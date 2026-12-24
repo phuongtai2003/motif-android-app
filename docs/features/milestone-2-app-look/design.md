@@ -1,6 +1,6 @@
 # Milestone 2 design: the app's look
 
-Source: conversation and drawings in the chat on 23 December 2026. There is no Figma file. The developer picked the direction "Sticker pop" from three drawings, and the four themes from a sheet of candidates. Color values read from the drawings are marked `~`. The color picker of Detail follows a picture of the macOS color picker that the developer sent on the same day.
+Source: conversation and drawings in the chat on 23 December 2026. There is no Figma file. The developer picked the direction "Sticker pop" from three drawings, and the four themes from a sheet of candidates. Color values read from the drawings are marked `~`. The color picker of Detail follows a picture of the macOS color picker that the developer sent on the same day. The background of Feed follows a picture of another app that the developer sent on 24 December 2026, for its mood only.
 
 ## Feel
 
@@ -10,7 +10,8 @@ Source: conversation and drawings in the chat on 23 December 2026. There is no F
 | Energetic | Motion comes from the theme's expressive motion scheme, which uses springs. A thing that becomes selected changes its shape, not only its color |
 | A little cartoon-like | Shape stickers from the Material shape library, turned 12 degrees to the left. Rounded letters on titles. Corners of 20 to 28 dp. No outlines around cards, no illustrations, no mascot |
 | Native | Stock Material components, used the way Material describes them. System back, edge to edge, 48 dp touch targets. No hand-made copy of a component |
-| The design stays the hero | A design preview sits on a neutral surface. The stage keeps the design's own background from edge to edge. Accent color never touches a preview |
+| The design stays the hero | A design preview sits on a neutral surface. The stage keeps the design's own background from edge to edge. Accent color never touches a preview: in Feed the clouds end at the edge of an opaque, neutral card, and Detail has no clouds |
+| Lively | Soft clouds in the three container colors lie behind Feed and stand still. The secondary cloud always lies between the other two, because primary and tertiary mix to brown or gray |
 
 ## Styles
 
@@ -18,8 +19,11 @@ Colors. Every value comes from `MaterialTheme.colorScheme`.
 
 | Use | Theme token |
 |---|---|
-| Screen background | `background` |
-| Card around a preview, prompt card, control cards, preview tiles | `surfaceContainer` |
+| Screen background of Detail, Appearance and the test screen | `background` |
+| Screen background of Feed | `background`, with clouds in `primaryContainer`, `secondaryContainer` and `tertiaryContainer` (new: `ColorClouds`) |
+| Top bar of Feed | no color of its own, the clouds go on behind it |
+| Card around a preview in Feed | `surfaceContainerLowest`, white in light mode and near black in dark mode |
+| Prompt card, control cards, preview tiles | `surfaceContainer` |
 | Unselected toggle button, plain icon button | `surfaceContainerHighest` with `onSurfaceVariant` |
 | Main action (Copy, Run), selected toggle button, slider | `primary` with `onPrimary` |
 | Title badge on Feed, sticker of the Prompt and Colors cards, phrases of color tokens | `primaryContainer` with `onPrimaryContainer` |
@@ -80,12 +84,31 @@ Shapes, type and motion.
 +------------------------------------------+
 ```
 
-- **Components:** `LargeFlexibleTopAppBar` whose title is the word on a `primaryContainer` badge, turned 3 degrees. It collapses when the grid scrolls and keeps the color `surface`, so that it differs from the cards. `FilledTonalIconButton` for Appearance, in `tertiaryContainer` with a sticker shape. `IconButton` for the test screen, only when developer tools are on. `Card` with a click for each design. `DesignFrame` of `:core:render` for the preview. Sticker: new.
+- **Components:** `LargeFlexibleTopAppBar` whose title is the word on a `primaryContainer` badge, turned 3 degrees. It collapses when the grid scrolls and has no color of its own. `FilledTonalIconButton` for Appearance, in `tertiaryContainer` with a sticker shape. `IconButton` for the test screen, only when developer tools are on. `Card` with a click for each design. `DesignFrame` of `:core:render` for the preview. Sticker: new. `ColorClouds`: new, in `:core:designsystem`.
+- **Background:** soft clouds behind the bar and the grid (decision 18 in `requirements.md`). They stand still while the cards move over them.
+- **Scrolled:** the cards end at the lower edge of the bar, on a straight line, as today. Nothing shows behind the title, the actions or the status bar, and the clouds go on up to the top edge of the screen.
 - **Preview:** the design is drawn at 528 x 440 dp and scaled to the card's width. It takes no touch and is hidden from screen readers, so a tap anywhere on the card opens the design. The card is read as "Tidal Glass, card".
 - **Type sticker:** card is `Clover4Leaf` in `secondaryContainer`, button is `SoftBurst` in `tertiaryContainer`. A type without its own sticker gets `Cookie9Sided` in `primaryContainer`.
 - **Columns:** 2 below 600 dp, 3 from 600 dp, 4 from 840 dp. The real grid of Milestone 3 replaces this.
-- **States:** loading shows the bar and no cards. Empty shows a `Ghostish` sticker and "No designs yet". Content as drawn.
-- **Covers:** AC-1, AC-4, AC-5, AC-6, AC-17, AC-28, AC-32, AC-33.
+- **States:** loading shows the bar and the clouds, and no cards. Empty shows a `Ghostish` sticker and "No designs yet" on the clouds. Content as drawn. The clouds are the same in every state, so nothing jumps when the designs arrive.
+- **Covers:** AC-1, AC-4, AC-5, AC-6, AC-17, AC-28, AC-32, AC-33, AC-41 to AC-45.
+
+The clouds, from a prototype in the real theme on 24 December 2026. They are placed on a grid of 9 x 20 units, the shape of a phone, and this grid is stretched to the window. So a phone, a phone in landscape and a window of 1600 dp all show the same picture, and no part of a window stays empty.
+
+| Cloud | Center (x, y) | Radius |
+|---|---|---|
+| tertiary, behind the title | 0, 2.5 | 8.5 |
+| tertiary, bottom left | 1, 20 | 8.5 |
+| primary, right | 9.5, 9 | 7 |
+| secondary, top right | 9, 1 | 8.5 |
+| secondary, left | 0, 11 | 8.5 |
+| secondary, bottom right | 9, 18 | 8.5 |
+
+- **Order:** drawn from the top of the table to the bottom, over `background`.
+- **Strength:** the same in light and in dark mode. The center has the full container color. From there to the edge it fades in five even steps: 100%, 87%, 47%, 12% and 0%. No separate values are needed, because Material's container colors are already light in light mode and dark in dark mode.
+- **Not stronger:** the dark containers are the brightest that still leave 4.5 to 1 for text. With them the lowest measured contrast is 5.43 to 1.
+- **What stands on a cloud keeps its own color:** no primary cloud behind the title badge or the ghost sticker, and no tertiary cloud behind the Appearance button, which comes at the top right in part 5.
+- **Not offered:** a glow at the bottom of the screen, as in the reference picture. The cards cover it almost completely.
 
 ### Detail
 
@@ -145,7 +168,7 @@ Phone in landscape with the keyboard open:
 +--------------------------------------------------------+
 ```
 
-- **Components:** `TopAppBar`. `FilledTonalIconButton` for Back, in `secondaryContainer`. `FilledTonalIconButton` for Expand and Collapse, in `tertiaryContainer` with a sticker shape. Its icon and its name change, and it has no checked state. It replaces the text button next to the size switch. Connected `ButtonGroup` of `ToggleButton` for the size switch and for every option row (font, press), in place of the segmented buttons. The size switch is as wide as the stage, and "Font" and "Press" stand above their group. `Card` for the prompt and for each control group. `SplitButtonLayout` for Copy: the leading button copies, the trailing button opens a menu with one checkable item, "Include screen sizes", which replaces the switch row. `Slider` with its stock expressive look. `OutlinedTextField` for the hex value.
+- **Components:** `TopAppBar`. `FilledTonalIconButton` for Back, in `secondaryContainer`. `FilledTonalIconButton` for Expand and Collapse, in `tertiaryContainer` with a sticker shape. Its icon and its name change, and it has no checked state. It replaces the text button next to the size switch. Connected `ButtonGroup` of `ToggleButton` for the size switch and for every option row (font, press), in place of the segmented buttons. The size switch is as wide as the stage, and "Font" and "Press" stand above their group. `Card` for the prompt and for each control group. `SplitButtonLayout` for Copy: the leading button copies, the trailing button opens a menu with one checkable item, "Include screen sizes", which replaces the switch row. The menu has Material's vibrant colors, `tertiaryContainer` with a checked item in `tertiary`, because a menu in a surface color can't be told from the prompt card in dark mode. `Slider` with its stock expressive look. `OutlinedTextField` for the hex value.
 - **Phrases of the prompt:** still one text with span styles and one tap handler, as Milestone 1 built it for speed. Each phrase gets the container color of its control group as background: Colors is primary, Shape is secondary, Type and Motion are tertiary. The selected phrase is filled with `primary`. The rounded corners of the background are drawn behind the text from the text layout. If that costs frames, the background stays square.
 - **Stage:** not changed, except its corners (28 dp) and its outline color.
 - **Color row:** the swatch grows to 32 dp. The hand-drawn arrow becomes an icon that turns when the row opens. Only one row is open at a time, as today. The heading of the row that opens stays in view, also when an open row above it closes (AC-40, built in part 4).
@@ -195,7 +218,7 @@ Phone in landscape with the keyboard open:
 | User action | What happens | Animation |
 |---|---|---|
 | Taps a Feed card | Detail opens | A fade with the default effects spec of the theme. The navigation library's own fade has a fixed time of 700 ms, which AC-19 does not allow |
-| Scrolls Feed | The large top bar collapses to a small one | The bar's own scroll behavior |
+| Scrolls Feed | The large top bar collapses to a small one. The cards move over the clouds, which stand still, and end below the bar | The bar's own scroll behavior |
 | Taps a button of a group | It becomes selected and round, and its neighbors give way | The group's own shape change, spatial spring |
 | Taps Expand or Collapse, or goes back while expanded | On Expand the cards slide out of view, downward on a phone and to the side in a wide window, and the stage grows into their place. Collapse is the same in reverse | Default spatial spec |
 | Taps a theme swatch | The swatch turns from a circle into the sticker with a check. The preview tile of that list takes the new colors. If the list belongs to the mode in use, the app takes the new theme at once | Shape: fast spatial spec. Tile colors: default effects spec. The app itself does not animate its colors |
@@ -240,6 +263,7 @@ All other text stays as it is.
 - A selected item differs by its shape and a check icon, never by color alone.
 - A slider still reads its label and value, as Milestone 1 built it. The phrases keep their accessibility actions.
 - Each text role has a contrast of at least 4.5 to 1 on its own background, checked by a unit test for all eight schemes. "Dynamic" comes from the system and is not checked.
+- Text and icons on the clouds of Feed: at least 4.5 to 1 on every spot, checked by a unit test for all eight schemes (AC-42). The lowest value in the prototype was 5.43 to 1, in Lime Soda dark. A screen reader does not find the clouds.
 - At 200% font size the labels of a button group shrink as today, and the theme name next to a group heading moves to its own line.
 - A Feed preview is hidden from screen readers, so its Play button is not read twice.
 - A swatch of the color picker is a button with a touch target of 48 dp. It is read with the color's name and hex value, and with whether it is the open color. The swatch row is a selectable group.
@@ -257,3 +281,4 @@ All other text stays as it is.
 7. **The limit of the gesture exclusion.** Android lets an app keep the back gesture off only a part of each screen edge. From memory it is 200 dp for each edge, enough for four thumbs. The official pages that were read name no number, so PR 4a measures it on the emulator.
 8. **The thumb on a colored track.** Whether the stock thumb with its gap reads well on every color was not seen.
 9. **The planner's choices for the color picker** are open to the developer's review: one panel and no switch, Hue, Saturation and Brightness and not OKLCH, and swatches from the design and not a list of recent colors (decision 15 in `requirements.md`).
+10. **Dark mode on a real screen.** The clouds were only seen in pictures drawn on the computer. There they show no steps. Tangerine is the weakest theme in dark mode: its yellow becomes olive and its orange brown, as on its stickers.
