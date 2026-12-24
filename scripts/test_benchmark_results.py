@@ -30,10 +30,10 @@ def saved_row(number, reply):
     }
 
 
-def write_result_file(folder, reply=json.dumps(RECIPE), backend="GPU"):
-    path = Path(folder) / f"{backend}.json"
+def write_result_file(folder, reply=json.dumps(RECIPE), backend="GPU", model_file="small.model"):
+    path = Path(folder) / f"{model_file}-{backend}.json"
     path.write_text(json.dumps({
-        "modelFile": {"name": "small.model"},
+        "modelFile": {"name": model_file},
         "backend": backend,
         "settings": {"multiTokenPrediction": False},
         "loadMillis": 4562,

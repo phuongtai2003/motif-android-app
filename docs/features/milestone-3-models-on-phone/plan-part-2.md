@@ -179,8 +179,14 @@ python3 scripts/blind_comparison.py count --key <folder>/comparison-key.json --p
 
 ### Pull request 2b: `milestone-3/2b-blind-comparison`
 
-- [ ] 4. The page and its key (AC-38)
+- [x] 4. The page and its key, without the card: the texts, the tags, the swatches and the picks (AC-38)
       Files: `S/blind_comparison.py` (new: `page`), `S/blind_comparison.html` (new: the page with its CSS and its script, and a place for the pairs), `S/test_blind_comparison.py` (new)
+      Check: the unittest command. Then make the page once from two result files of Milestone 0 and look at it once in a browser, in a narrow and in a wide window
+
+### Pull request 2b2: `milestone-3/2b2-card-and-count`
+
+- [ ] 4b. The card preview on the page (AC-38)
+      Files: `S/blind_comparison.py` (change: the card of a recipe), `S/blind_comparison.html` (change: the CSS of the card), `S/benchmark_results.py` (change: the numbers of the template), `S/test_blind_comparison.py` (change)
       Check: the unittest command. Then make the page once from two result files of Milestone 0 and look at it once in a browser, in a narrow and in a wide window
 - [ ] 5. The count of the picks (AC-38)
       Files: `S/blind_comparison.py` (change: `count`), `S/test_blind_comparison.py` (change), `.claude/rules/conventions.md` (change: one row)
@@ -290,3 +296,12 @@ Pull request 2a:
 - **`./gradlew check` ran on a clean copy of the commit,** as in part 1: in the developer's checkout it fails on a file that git ignores, `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`. It passed there: 626 tasks, 295 run and 331 from the cache. No Kotlin file changed, so the Kotlin tests came from the cache. The 18 tests of the scripts ran again in the main session.
 - **Review by the main session,** three changes: `check` works out the verdict of a run and `print_verdict` prints it, where one function did both. A missing color key got its test. The tests name a made-up model file, `small.model`.
 - **The size:** 416 lines of code and tests, more than the 260 that were expected. Nothing was added to the scope.
+
+Pull request 2b:
+
+- **2b was cut in two,** because step 4 alone had 447 lines. 2b holds the page without the card, with 378 lines of code and tests. 2b2 holds the card preview and `count`. Part 2 now has four pull requests, where the head of this file and decision 1 name three.
+- **`write_result_file` of the tests takes a model file name,** so a test can compare two different runs.
+- **The rows of a run must be numbered 1 to the number of requests,** not only be as many. The recipe of a row would stand under a wrong request otherwise.
+- **A key that is missing in a recipe** is shown as `null`, as `check_runs.py` prints it.
+- **The button that copies the picks** works only when every request has a pick, because `count` will need all of them. Below the line the page says how many are picked.
+- **The commands table gets a row for `page` here.** The row for `count` comes with 2b2.
