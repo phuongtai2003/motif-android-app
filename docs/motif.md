@@ -1,6 +1,6 @@
 # Motif
 
-A personal Android app that generates interactive UI components, and from Milestone 7 whole screens, for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
+A personal Android app that generates interactive UI components, and from Milestone 8 whole screens, for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
 
 This file is the full brief for an AI coding session. Build one milestone at a time, in order (section 11).
 
@@ -14,13 +14,14 @@ Tick a line when its milestone has been checked (section 11).
 - [x] Milestone 0: Gemma speed and memory test (built and measured 22 December 2026 on a vivo V2352A, GPU. Gate passed in 5 of 5 runs: 10 of 10 valid, no retry, slowest recipe 12.9 s. Accepted by the developer on 22 December 2026. Open points are in "Still open" and in `docs/features/milestone-0-gemma-test/test-report.md`)
 - [x] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The developer left the final test of the milestone out and ticked this line on 23 December 2026, so there is no final test report. Known gaps are in `docs/project-overview.md`)
 - [x] Milestone 2: the app's look in Material 3 Expressive, color themes and the Appearance picker (F15) (built 23 and 24 December 2026 in 6 parts: the expressive theme with four own themes and "Dynamic", Feed, Detail and the test screen in Material components, the color picker, the slider ends and the Appearance screen. The final test on 24 December 2026 passed all 48 criteria: 497 tests, 121 screenshots and five flows on the emulator. On the vivo V2352A, a drag of "Blur", a drag of "Corner radius" and a scroll of Feed draw 98.6% to 100% of their frames within 32 ms on the release build with R8. The reports are `test-report.md` and `security-report-part-6.md` in `docs/features/milestone-2-app-look/`. Known gaps are in `docs/project-overview.md`)
-- [ ] Milestone 3: Room, grid, adaptive navigation, Library, lock and shuffle
-- [ ] Milestone 4: presets, onboarding, combo picker, Feed filled by shuffle
-- [ ] Milestone 5: Gemma generator, model download, Create
-- [ ] Milestone 6: Load more with Gemma, daily worker, notification
-- [ ] Milestone 7: more templates, whole screens built from sections (F17) and more palettes
-- [ ] Milestone 8: Phase 2 (F7, F8, F9, F10, F16)
-- [ ] Milestone 9: Phase 3 (F11, F12, F13, F14)
+- [ ] Milestone 3: the models on the phone: a list of models to pick from, download inside the app, file check, engine lifetime and the AI models screen (overview and plan in section 11)
+- [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle
+- [ ] Milestone 5: presets, onboarding, combo picker, Feed filled by shuffle
+- [ ] Milestone 6: Gemma generator in the app's flow, Create
+- [ ] Milestone 7: Load more with Gemma, daily worker, notification
+- [ ] Milestone 8: more templates, whole screens built from sections (F17) and more palettes
+- [ ] Milestone 9: Phase 2 (F7, F8, F9, F10, F16)
+- [ ] Milestone 10: Phase 3 (F11, F12, F13, F14)
 
 ## 1. Decisions
 
@@ -29,7 +30,7 @@ Tick a line when its milestone has been checked (section 11).
 | Platform | Android only, Kotlin, Jetpack Compose |
 | Audience | Personal use, not published to a store |
 | Backend | None. No accounts, sync, analytics or community feed |
-| AI | Gemma 4 E2B on the phone, through LiteRT-LM |
+| AI | Gemma 4 on the phone, through LiteRT-LM. Today it is always E2B. From Milestone 3 on, the user picks from a list of models (section 11) |
 | Rendering | Handwritten Jetpack Compose templates. No WebView, HTML or CSS |
 | What the AI does | Picks a template and fills in values. It never writes code |
 | Main list | Paging 3 with Room, 20 designs per page, grid with at least 2 columns, a component type bar on top, and a Load more button. Scrolling never starts generation (4.2) |
@@ -46,13 +47,14 @@ Tick a line when its milestone has been checked (section 11).
 **Still open**
 - The test phone is a vivo V2352A (Snapdragon 8s Gen 3, Android 16, 12 GB). It writes about 22 tokens a second on GPU, needs about 4.6 seconds to load the model, and the app uses about 0.9 GB of memory while it runs. The developer first named a Google Pixel, which has not been measured.
 - Speed on that phone, measured again on 22 December 2026 with 10 recipes per run: about 10 seconds for one recipe with the first prompt (214 tokens) and 3.9 seconds with the short prompt (75 tokens, 7.5). The short prompt is the default, so a retry now fits in the 15-second limit.
-- Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 6.
-- The short prompt works with one template. Before Milestone 5 sends up to 3 templates (7.4), the reply needs a `template` key again.
-- A screen (F17) has more text than a component, so Gemma needs longer for its recipe. The time has not been measured. The limit of 6 slots (6.9), and how long their texts may be, stay a guess until Milestone 7 measures a screen on the test phone against the 15-second limit.
+- Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 7.
+- The model download of Milestone 3 runs in WorkManager, as in Google's AI Edge Gallery. Android 16 gives such a job a limited running time, also while its notification shows. How often the test phone stops a download of this size has not been measured. See "To decide" under Milestone 3 in section 11.
+- The short prompt works with one template. Before Milestone 6 sends up to 3 templates (7.4), the reply needs a `template` key again.
+- A screen (F17) has more text than a component, so Gemma needs longer for its recipe. The time has not been measured. The limit of 6 slots (6.9), and how long their texts may be, stay a guess until Milestone 8 measures a screen on the test phone against the 15-second limit.
 - A screen built from sections (F17) can look more generic than one written by hand as a whole. Three things limit this: each kind fixes its own order, sections have variants, and the sections carry the expressive shapes and motion (6.9). Look at the first kinds on the phone before writing more.
-- How a section gets its expressive parts, such as shapes that morph, wavy progress and connected buttons. One way is to draw them with stable APIs: Foundation, Animation and `androidx.graphics.shapes`, which the rules in 6.5 would then have to allow. The other way is to wrap the experimental Material 3 parts in `:core:designsystem`, as `glassBlur` is wrapped, and let the export add the helper. The plan of Milestone 7 decides.
+- How a section gets its expressive parts, such as shapes that morph, wavy progress and connected buttons. One way is to draw them with stable APIs: Foundation, Animation and `androidx.graphics.shapes`, which the rules in 6.5 would then have to allow. The other way is to wrap the experimental Material 3 parts in `:core:designsystem`, as `glassBlur` is wrapped, and let the export add the helper. The plan of Milestone 8 decides.
 - "Expressive" is not a design style in onboarding (4.1). The developer said "Not now" on 24 December 2026. As a preset it would be nearly the same as "playful".
-- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 4.
+- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 5.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. One rule in `app/src/main/keepRules/rules.keep` keeps LiteRT-LM as it is, because its native code finds classes by name. With it, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. The GPU was not tried with R8.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
@@ -68,7 +70,7 @@ Tick a line when its milestone has been checked (section 11).
 
 ## 2. How it works
 
-1. The app ships with handwritten **templates**. Each one is a composable plus a small manifest file. From Milestone 7, a whole screen is put together from handwritten sections instead (F17).
+1. The app ships with handwritten **templates**. Each one is a composable plus a small manifest file. From Milestone 8, a whole screen is put together from handwritten sections instead (F17).
 2. All templates use the same set of **tokens**, such as `radius`, `primary` and `blur`.
 3. Code picks a combination of theme, style, color tone and component from the user's tastes.
 4. Gemma returns a **recipe**: a template id, token values, text and tags.
@@ -114,10 +116,10 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 - Done when: locked values never change and every shuffle passes validation.
 
 **F17. Screens built from sections (AI)**
-- Some designs are a whole app screen, such as a login screen or a chat, instead of one component. The developer asked for it on 24 December 2026, and wants the app to generate many types of screens. Milestone 7 builds it.
+- Some designs are a whole app screen, such as a login screen or a chat, instead of one component. The developer asked for it on 24 December 2026, and wants the app to generate many types of screens. Milestone 8 builds it.
 - A screen is put together from **sections**. A section is a handwritten composable for one part of a screen, such as a top bar, a hero picture or a list. A **screen kind** is a small JSON file that lists sections in order. A new kind needs no new composable. The developer chose this on 24 December 2026.
 - Code picks the kind, its optional sections and their variants. Gemma fills in text and colors, as for a component. It doesn't pick sections and never writes code. The rules are in 6.9.
-- Milestone 7 builds 15 sections. The developer agreed to that number on 24 December 2026. The first list is a proposal (assumed): top bar, large title, hero picture, picture row, picture grid, facts, button group, list, chart, body text, messages, player controls, progress ring, form and bottom bar.
+- Milestone 8 builds 15 sections. The developer agreed to that number on 24 December 2026. The first list is a proposal (assumed): top bar, large title, hero picture, picture row, picture grid, facts, button group, list, chart, body text, messages, player controls, progress ring, form and bottom bar.
 - It starts with 8 kinds, which the developer picked on 24 December 2026. What each one shows is a first proposal (assumed):
 
   | Screen kind | What it shows |
@@ -209,7 +211,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 | Create | Prompt box and recent requests |
 | Library | Bookmarks, collections, history and tag filters |
 | Practice | Guess the prompt, vague vs specific, glossary |
-| Settings | Tastes, appearance (F15), daily drop on/off, model status and storage |
+| Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete) and storage |
 
 Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3).
 
@@ -232,7 +234,7 @@ The user chooses by looking at real designs, not by reading a form. One sample c
 - Save after every step, so closing the app and returning continues at the same step.
 - If the user skips, all tags keep the same weight and the sliders stay in the middle.
 - The first 5 designs come from the presets and shuffle (6.8), so they appear at once and don't need the model.
-- Ask about the model download only on step 7: "Turn on AI designs. 2.6 GB, over Wi-Fi." Buttons: Download, Later. If the user picks Later, the app still works using shuffled designs, and the offer stays in Create and Settings.
+- Ask about the model download only on step 7: "Turn on AI designs. 2.6 GB, over Wi-Fi." Buttons: Download, Later. If the user picks Later, the app still works using shuffled designs, and the offer stays in Create and Settings. The offer is for the recommended model of the list (section 11), and its size comes from the list.
 - Each option has a text label, and the selected state isn't shown by color alone. If the user has turned system animations off, skip the transitions.
 
 **This or that.** Each pair uses the same template and differs in only one thing: style, color tone or one feel slider. That way each answer has a clear meaning. Compare the user's picks with each other, and include one style or tone they didn't pick. The preferred tag gets +0.5 learned weight. For a feel pair, move that slider 0.1 towards the preferred side.
@@ -260,7 +262,7 @@ enum class OnboardingStep { WELCOME, THEMES, STYLE, TONE, FEEL, THIS_OR_THAT, RE
 
 The Feed is a grid that grows when the user asks. Room holds the designs, Paging 3 reads them 20 at a time, and Gemma makes more when the user taps Load more.
 
-**Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers, empty states and, from Milestone 7, screens). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
+**Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers, empty states and, from Milestone 8, screens). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
 
 **Timing.** One design takes about 5 to 15 seconds, so 20 take roughly 2 to 5 minutes. The grid must never wait for a whole page:
 - Save each design to Room as soon as it's ready. It then appears in the grid by itself.
@@ -388,7 +390,7 @@ domain/design           Recipe, Design, template manifests, tokens, presets, val
                         prompt compiler, shuffle, collections
 domain/taste            TasteProfile, tag weights, ComboPicker, onboarding progress
 domain/generation       ModelEngine, prompt builder, JSON parser, GenerateRecipe, RunModelBenchmark,
-                        the generation queue, FillFeedPage, model status
+                        the generation queue, FillFeedPage, model list and status
 domain/practice         Guess scoring (Phase 2)
 domain/settings         Appearance and daily drop settings
 
@@ -431,7 +433,7 @@ data/design    assets/presets.json                    what each style, color ton
 data/design    assets/templates/music_card_03.json    the template's manifest
 ```
 
-`TemplateRegistry` maps each template id to its composable. Screens don't need an entry (6.9). From Milestone 7, sections have the same pair of files as a template: a composable and a manifest. A screen kind is a JSON file beside the template manifests.
+`TemplateRegistry` maps each template id to its composable. Screens don't need an entry (6.9). From Milestone 8, sections have the same pair of files as a template: a composable and a manifest. A screen kind is a JSON file beside the template manifests.
 
 Aim for 3 templates in Milestone 1 and 20 to 30 by the end of Phase 1. Cover cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states. The 20 to 30 counts what is written by hand, so the 15 sections of F17 are part of it. The 3 component templates of Milestone 1 cover two types, and each of the other 8 types needs at least one, which makes at least 11 component templates. So the aim is the upper end: 15 sections and 11 to 15 component templates, 26 to 30 in total. Screen kinds don't count, because they are only JSON. The developer agreed to this size on 24 December 2026.
 
@@ -558,7 +560,7 @@ class Slots(private val values: Map<String, String>) {
 
 The prompt names every token of the template except `pressDuration`, so each control in Detail changes the prompt. `pressDuration` reaches it through the phrase of `pressEase`.
 
-`type` is one of `card`, `button`, `input`, `toggle`, `navigation`, `list`, `chart`, `loader`, `date_picker` and `empty_state`. Milestone 7 adds `screen` (6.9). The Feed's component type bar uses it (4.2).
+`type` is one of `card`, `button`, `input`, `toggle`, `navigation`, `list`, `chart`, `loader`, `date_picker` and `empty_state`. Milestone 8 adds `screen` (6.9). The Feed's component type bar uses it (4.2).
 
 ### 6.5 Example template
 
@@ -770,7 +772,7 @@ A screen (F17) is built from sections. This section says only what is different 
 - Sections that don't fit scroll up and down, and the bars stay in place. At 200% font size the content gets longer and nothing is cut off.
 - From 280 to 1200 dp wide, the background and the bars always fill the width. On a wide screen the list of sections keeps a maximum width in the middle, and a grid shows more columns (assumed).
 - In Detail, a screen is laid out at exactly the size picked in the size switch, scaled to fit into the stage. The rest of the stage has a neutral color of the app (assumed). Expand (F3) draws the screen larger.
-- Today `DesignFrame` lets a design fill the whole stage, so in a low, wide stage a phone screen would get the layout of a tablet. Milestone 7 changes `DesignFrame` for screens (section 8).
+- Today `DesignFrame` lets a design fill the whole stage, so in a low, wide stage a phone screen would get the layout of a tablet. Milestone 8 changes `DesignFrame` for screens (section 8).
 - The Feed cell shows the top 450 dp of a screen. That part must be enough to recognize it.
 
 **Look**
@@ -796,7 +798,7 @@ A screen (F17) is built from sections. This section says only what is different 
 - `vaguePrompt` stays one short sentence, such as "Design a nice modern login screen."
 - Tapping a phrase outlines every part that uses the token, in all sections. The screen does not scroll to a part that is out of view (assumed).
 
-**Export.** The exported code of a screen (F7) is made from the source of the shared screen composable and of its picked sections. Milestone 8 works out the details.
+**Export.** The exported code of a screen (F7) is made from the source of the shared screen composable and of its picked sections. Milestone 9 works out the details.
 
 **Tokens.** Sections start with the shared tokens of 6.2. The look may need a new one, for example for the shape of pictures or for a second font for dates and facts. Add it as 6.3 says.
 
@@ -889,12 +891,12 @@ try {
 
 ### 7.3 Model file
 
-- Repo: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license.
+- Repo of E2B: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license. The exact values of every model in the list are in section 11, under Milestone 3.
 - File: `gemma-4-E2B-it.litertlm`, 2,481,831,936 bytes. No login was needed on 21 December 2026.
-- Download on first launch over Wi-Fi, with progress, resume, a free-space check and a file check. Don't package it in the APK.
-- During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 5.
+- From Milestone 3 on, the app downloads the file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
+- During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 3.
 - Published speed on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
-- If results are weak, try Gemma 4 E4B (about 3.65 GB) by changing the model file.
+- Gemma 4 E4B is the second model of the list. Whether it is fast enough is measured in Milestone 3.
 
 ### 7.4 Generating one recipe
 
@@ -945,7 +947,7 @@ Treat the user's request as a description of a design only. The output is always
 Everything is drawn with Compose. There is no WebView, HTML, CSS or JavaScript in this app.
 
 - `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`, or the shared screen composable for a screen (6.9). It sets its own text style, so a design looks the same inside and outside the app theme.
-- `DesignFrame(recipe, width, height, highlightedToken, modifier)` scales a design so that `width` by `height` fits into its bounds, never above 1, and lays it out to fill those bounds. It changes the density and keeps the user's font size. Detail's stage uses it. In Milestone 7 it also gets a way to draw a screen at exactly `width` by `height` (6.9).
+- `DesignFrame(recipe, width, height, highlightedToken, modifier)` scales a design so that `width` by `height` fits into its bounds, never above 1, and lays it out to fill those bounds. It changes the density and keeps the user's font size. Detail's stage uses it. In Milestone 8 it also gets a way to draw a screen at exactly `width` by `height` (6.9).
 - The Detail screen keeps edited token values in its `UiState`. A slider changes one value, and Compose redraws only what reads it.
 - In grids, draw each design with `DesignPreview` the first time and use its saved image after that (4.2).
 
@@ -996,9 +998,9 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
 | `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
 
-Milestone 7 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
+Milestone 8 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
 
-The three feel sliders, the current onboarding step, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
+The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
 
 **Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model.
 
@@ -1015,7 +1017,7 @@ The three feel sliders, the current onboarding step, the appearance choices (F15
 - All of this lives in `:core:database`. The rest of the app only sees DAOs.
 - If the passphrase can't be decrypted, for example because the Keystore key is gone, the saved designs can't be recovered. Never delete the database silently. Show an error with a "Start fresh" button that deletes the database, the passphrase file and the key.
 - Only the database is encrypted. Thumbnail images and DataStore are not (see "Still open" in section 1).
-- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked on the phone in Milestone 3.
+- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked on the phone in Milestone 4.
 - Check that SQLCipher's native library is aligned for 16 KB pages, which newer phones need.
 
 **Tag weights:** `weight = max(0.1, 1 + (3 if picked) + learned)`. A bookmark adds 1 to `learned` for each of the design's tags, "Not for me" takes away 0.25, and a "this or that" choice adds 0.5. Picks and learned values are stored separately, so onboarding can be redone without losing what the app has learned.
@@ -1041,17 +1043,152 @@ Stop after each one so it can be checked on the phone.
 | 0 | A bare test screen: load Gemma, ask for 10 recipes using one template, show timings | At least 8 of 10 are valid, with one retry allowed, and each takes under 15 seconds. If not, stop and report the numbers |
 | 1 | Tokens, 3 templates including `sampler_01`, renderer, prompt compiler, Detail screen with the size switch (F3) | Sliders update the design and prompt with no AI involved, and background blur works on the phone |
 | 2 | The app's look in Material 3 Expressive (F15): the theme, the color themes for light and dark mode with "Dynamic", Feed, Detail and the test screen of Milestone 0 moved from glass panels to Material components, a color picker in Detail, the two faults the final test of Milestone 1 found in Detail (the back gesture at the ends of a slider, and landscape with the keyboard open), and Settings > Appearance with its DataStore | No app screen has a glass panel, a drag from the end of a slider no longer leaves Detail, no template's picture changes, a theme picked in Appearance is still there after a restart, and a slider drag in Detail still draws 90% of its frames within 32 ms on the phone |
-| 3 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
-| 4 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
-| 5 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0), model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
-| 6 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
-| 7 | More templates, 26 to 30 written by hand in total: 15 sections and 11 to 15 component templates (6.1); 8 screen kinds built from the sections (F17) with the Screens chip; and more palettes | Every template and every screen kind passes validation with 100 random shuffles, F17's "done when" is met, a test adds a screen kind as a JSON file and it is drawn with no new composable, and on the test phone Gemma makes a valid recipe for each of the 8 kinds within the 15-second limit |
-| 8 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
-| 9 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
+| 3 | The models on the phone, the way Google's AI Edge Gallery does it: a list of models to pick from in place of the one fixed file name, the download inside the app with resume and a file check, the engine's lifetime, and an AI models screen in Settings. Overview and plan are below this table | On a new install with no file pushed by `adb`, a tap on Download brings a model onto the phone over Wi-Fi. A download that was stopped halfway goes on from the same place, and a damaged file is never used. With two models on the phone, the next recipe comes from the picked one, and the pick is still there after a restart. In airplane mode, the benchmark passes the gate of Milestone 0 with the recommended model, and the engine closes after 60 seconds without a request |
+| 4 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
+| 5 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
+| 6 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0, the model download since Milestone 3), Create screen (F4) | With the model installed, a typed request produces a saved design in airplane mode |
+| 7 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
+| 8 | More templates, 26 to 30 written by hand in total: 15 sections and 11 to 15 component templates (6.1); 8 screen kinds built from the sections (F17) with the Screens chip; and more palettes | Every template and every screen kind passes validation with 100 random shuffles, F17's "done when" is met, a test adds a screen kind as a JSON file and it is drawn with no new composable, and on the test phone Gemma makes a valid recipe for each of the 8 kinds within the 15-second limit |
+| 9 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
+| 10 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
+**Milestone 3 was put in on 24 December 2026**, at the developer's request. Every milestone after it moved up by one, so the old Milestone 3 is now 4, and the old 9 is now 10. Only this file was renumbered. The documents in `docs/features/` and one line in `docs/project-overview.md` still use the old numbers. Two things are different from "one higher": the model download was part of the old Milestone 5 and is now in Milestone 3, and Gemma 4 E4B is measured in pull request 3b of Milestone 3.
+
 **Manual check after Milestone 1:** paste 10 compiled prompts into another AI tool and compare the results with the previews. If they don't look alike, improve the phrases in `tokens.json` before going further. The app's main promise depends on this.
+
+### Milestone 3: the models on the phone
+
+**Overview.** Today the model file gets onto the phone with `adb`, its name is fixed in the code, and only the test screen loads it. After this milestone, the app does all of it itself. It shows a list of models, and the user downloads one or more of them and picks the one to use. The app downloads a file once from Hugging Face, checks it, and runs it inside the app with LiteRT-LM. No server is involved, and the app is offline again after the download.
+
+The way of working comes from Google's AI Edge Gallery, an open source Android app that runs the same kind of model file with the same library. It was read at commit `8f9a716` (version 1.0.25) on 24 December 2026. The Gallery is built around a chat. Motif needs one short reply at a time, so it takes the model list, the download and the engine, and leaves out the rest.
+
+**One fixed model or a list:** a list. The developer chose it on 24 December 2026. It replaces the plan of 23 December 2026 to swap the fixed Gemma 4 E2B for Gemma 4 E4B, and that plan was removed on 24 December 2026 (its last version is in commit `cf55ae6`). Its measurements are still needed, and they are below under "Measuring E4B".
+
+The milestone comes this early for two reasons. The download offer at the end of onboarding (4.1, Milestone 5) then has something to start, and Create (Milestone 6) finds a model that is already there.
+
+**The first list** (values read from Hugging Face on 24 December 2026)
+
+| | Gemma 4 E2B | Gemma 4 E4B |
+|---|---|---|
+| Repository | `litert-community/gemma-4-E2B-it-litert-lm` | `litert-community/gemma-4-E4B-it-litert-lm` |
+| Revision | `c6a1202a829ddd234650c1adaebfa7215c935c8b` | `b36a48015f01c40eb6f973fc4dd3b7e67d1f734e` |
+| File | `gemma-4-E2B-it.litertlm` | `gemma-4-E4B-it.litertlm` |
+| Size | 2,481,831,936 bytes | 3,486,040,064 bytes |
+| SHA-256 | `3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415` | `5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d` |
+| Phone memory that the Gallery asks for | 8 GB | 12 GB |
+| Speed on the vivo V2352A | About 3.9 seconds for a recipe | Not measured. About 9 seconds is the estimate |
+
+**Flow**
+1. The user opens "AI models" in Settings and sees the list. Each model shows its name, its size, its state and a short line about what it is good for. One is marked as recommended. Nothing is downloaded before a tap on Download.
+2. The app checks the free space and the phone's memory. If there is too little space, it says how much is missing and doesn't start. If the phone has less memory than the model asks for, it warns, and the user can still go on.
+3. A background job downloads the file over Wi-Fi. The screen and a notification show the progress, and the user can leave the app.
+4. If the connection drops, the app is closed or Android stops the job, the next run goes on from the bytes that are already saved.
+5. The app checks the size and the SHA-256 of the file. Only then does the file get its final name, and the state becomes Ready.
+6. The first model that is ready is picked by itself. With more than one, the user picks in the list.
+7. The first request loads the engine with the picked model, the next ones use it again, and it closes when nobody needs it (7.2).
+
+**What Motif takes from the Gallery**
+
+| Step | AI Edge Gallery | Motif |
+|---|---|---|
+| Which models | A list in a JSON file on GitHub, with a saved copy for offline use | A list inside the app, with the same kind of values. A new model comes with a new version of the app, so the app needs no network to show the list |
+| Address | `https://huggingface.co/{repo}/resolve/{revision}/{file}?download=true`, with the revision pinned | The same |
+| Access | Sign-in to Hugging Face and a license step for models that need them | None. The list only has models that need no login, which is true for both Gemma 4 files. A 401 or 403 is shown as an error |
+| Job | One unique WorkManager job for each model, with a `dataSync` foreground notification | The same, but only over Wi-Fi (`NetworkType.UNMETERED`) and one download at a time |
+| Transfer | `HttpURLConnection`, a temporary file, a `Range` header to resume, and a new name at the end | The same, so no network library is needed |
+| Slow connection | Measures the speed and connects again | Left out. A read timeout and the resume are enough |
+| File check | The number of bytes. No checksum was found in its download code | The number of bytes and the SHA-256, so a damaged file is found before the engine loads it |
+| Place | The app's external files folder, with a folder for each model and revision | `models/{file}` in the same folder, as today. Every model in the list has its own file name |
+| Engine | One LiteRT-LM engine for the open model, loaded off the main thread, on the backend the user picked | One engine for the picked model, GPU first and then CPU, as `LiteRtModelEngine` does today |
+| Conversation | One for the whole chat, and the reply appears word by word | A new one for each recipe, and the whole reply at once, because a recipe can only be used when it is complete and valid |
+| Second way | Gemini Nano through Android's AICore, where the system owns the model | Left out |
+
+**Rules**
+- `MODEL_FILE_NAME` goes away. No code outside the list names a model, a file or a size. The prompt, the parser and the validation are the same for every model.
+- Only a model that is ready can be picked. The pick is kept in DataStore.
+- Only one engine is open at a time, because two models don't fit into memory together. After a new pick, the current recipe is finished first. Then the engine closes, and the next request loads the new model.
+- While one model downloads, Download is off for the others.
+- If the picked model is deleted, another one that is ready is picked. If there is none, the app works as it does without a model (4.2).
+- The tap on Download is the only thing that starts network use. The app has no internet permission today. This milestone adds `INTERNET`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, and nothing else in the app may use the network.
+- Ask for the notification permission at the tap on Download. If the user says no, the download still runs, and only the screen shows the progress.
+- Android can refuse the foreground notification when the job starts while the app is in the background. The job then goes on without it and doesn't fail.
+- Ask the server for the file without compression (`Accept-Encoding: identity`), so the saved bytes match the range that is asked for. Add to the partial file only after a reply 206 with the right range. After a reply 200, start again from the first byte.
+- Stop keeps the partial file, and the screen then offers Continue and Delete. Delete asks first, closes the engine if it uses this model, and removes both the file and the partial file.
+- If the file check fails, delete the file and show an error with Retry. Never load an unchecked file.
+- Expected failures are part of the state, not exceptions: no space, no access, a failed check, and a network error.
+
+```kotlin
+data class ModelInfo(                         // :domain:generation, the values of the table above
+    val id: ModelId,
+    val name: String,
+    val repository: String,
+    val revision: String,
+    val fileName: String,
+    val sizeBytes: Long,
+    val sha256: String,
+    val memoryGb: Int,
+    val isRecommended: Boolean,
+)
+
+data class ModelItem(val info: ModelInfo, val state: ModelState, val isPicked: Boolean)
+
+interface ModelRepository {                   // :domain:generation, HuggingFaceModelRepository in :data:generation
+    val models: Flow<List<ModelItem>>
+    suspend fun pick(id: ModelId)
+    suspend fun download(id: ModelId)         // also continues a stopped download
+    suspend fun stop(id: ModelId)
+    suspend fun delete(id: ModelId)
+}
+
+sealed interface ModelState {
+    data class NotInstalled(val savedBytes: Long) : ModelState
+    data object WaitingForWifi : ModelState
+    data class Downloading(val savedBytes: Long) : ModelState
+    data object Checking : ModelState
+    data object Ready : ModelState
+    data class Failed(val reason: DownloadFailure) : ModelState
+}
+```
+
+No new module is needed. The list, the download and `ModelDownloadWorker` go in `:data:generation`, and the screen goes in `:feature:settings`. New libraries: `androidx.work:work-runtime-ktx`, which this brief already names, and `androidx.hilt:hilt-work`, so that Hilt can build the worker (assumed, needs the developer's OK).
+
+**Plan.** One pull request for each row, in this order. The full documents (`requirements.md`, `design.md`, `parts.md` and the plans) are written in `docs/features/milestone-3-models-on-phone/` when the milestone starts.
+
+| PR | Build | Checked by |
+|---|---|---|
+| 3a | The list with both models, `ModelRepository` with the pick, and the engine that loads the picked model. `MODEL_FILE_NAME` is gone. The test screen lets the developer pick the model. Files still come with `adb` | Unit tests: the pick is kept, only a ready model can be picked, a new pick closes the engine first, a deleted model loses the pick |
+| 3b | Gemma 4 E4B measured on the test phone against E2B. The result decides which model is recommended | The measurements below, under "Measuring E4B" |
+| 3c | The states of a download, the check of free space and memory, the file check, and a `FakeModelRepository` in `:core:testing`. Nothing on screen changes | Unit tests: too little space, too little memory, a wrong size, a wrong SHA-256 |
+| 3d | The transfer: temporary file, resume, timeouts and the new name at the end | Unit tests against a small local server: a new download, a resume, a server that ignores the range, a connection that ends early, 401 and 403 |
+| 3e | `ModelDownloadWorker`: a unique job, Wi-Fi only, notification with progress, and the permissions | Unit tests of the job, and one run on the emulator with a small test file: the app is closed halfway, and the download goes on |
+| 3f | The "AI models" screen in Settings: the list, the pick, Download, progress, Stop, Continue, Delete and the errors | Unit tests of the ViewModel, and Roborazzi pictures of each state in light and dark |
+| 3g | The engine's lifetime: load at the first request, use it again, close it after 60 seconds without a request or when the app goes to the background. The test screen uses the same way. `/data/local/tmp/motif/` is no longer read | Unit tests with `FakeModelEngine` and virtual time |
+| 3h | The project docs, all tests again, and the final test on the phone: a real download with the screen off, one stop halfway, a change to the other model, then the benchmark in airplane mode | The test report and the security report |
+
+**Measuring E4B (3b).** The prompt, the parser and the 10 requests of the benchmark stay as they are, so the results can be compared with the E2B runs of Milestone 0. The emulator has too little memory for E4B, so this needs the vivo V2352A. The download of 3.49 GB and each use of the phone need the developer's OK.
+
+| What | How | Passes when |
+|---|---|---|
+| Speed and valid recipes | Three runs with the default settings | Every run uses the GPU, has at least 8 of 10 valid recipes, and every recipe takes under 15 seconds, including its retry |
+| Correct text | A script and a person read the saved replies of these runs | Every color is written as `#RRGGBB`, no word is garbled, and no run has more than 2 repairs |
+| Memory | `dumpsys meminfo` during one run and 30 seconds after it | Android doesn't kill the app, and it is back under 400 MB |
+| Loading | The load time, the longest time the screen stands still, and the size of the engine's cache | No limit. The numbers go into the test report |
+| Multi-token prediction | One more run with it turned on | It becomes the default for E4B only if it is at least 20% faster and that run passes too |
+| Better recipes | The developer sees the E2B and the E4B recipe of each request, without the model names | E4B is picked in at least 6 of 10 |
+
+- E4B is recommended when it passes all of them. Otherwise E2B stays the recommended model.
+- If a run is too slow or runs out of memory, there is one round of changes: first multi-token prediction, then `maxNumTokens` set to 2048. Then the result stands.
+- Known risks: E4B can drop or repeat digits on Adreno GPUs with long prompts (LiteRT-LM issues 3012, 4001 and 4749), and loading it froze the screen of a Galaxy S25 for about 2 seconds (issue 4996). The vivo has exactly the 12 GB of memory that the Gallery asks for.
+
+**Not in this milestone:** the Create screen, the order of requests in the queue (7.2), a list that is loaded from the internet, adding a model file by hand, a download over mobile data, updating an installed model, and AICore.
+
+**To decide** when the requirements are written. Each line has a proposal (assumed):
+- **A model that misses the gate.** E4B may need more than 15 seconds on the test phone. Proposal: it is taken off the list, because Create would feel broken with it. The list then starts with one model, and the next one that passes is one more entry. The other way is to keep it with the note "Slow on this phone".
+- **WorkManager or a user-initiated data transfer job.** From Android 16, a WorkManager job has a limited running time, even while its foreground notification shows, and Android's docs point to user-initiated data transfer jobs for downloads like this one. Those exist only from Android 14, and Motif starts at Android 12. Proposal: WorkManager, as in the Gallery. The resume covers a job that Android stops. If the final test shows that the phone stops the download again and again, change the job.
+- **The way into the "AI models" screen.** There is no navigation bar before Milestone 4. Proposal: the button that opens Appearance today opens a short Settings list with two rows, Appearance and AI models.
+- **Free space.** Proposal: the bytes still missing plus 500 MB, for the files the engine writes to its cache. 3b measures how large that cache is.
 
 ## 12. Tests
 
@@ -1070,6 +1207,8 @@ Stop after each one so it can be checked on the phone.
 - **Presets:** every style range fits inside the token ranges, and every palette passes the contrast check with every style.
 - **Onboarding:** step limits, skip, resume after the app is closed, and "Start over" keeping learned weights.
 - **Database:** DAO tests use an in-memory Room database with `BundledSQLiteDriver`. On the phone, check that the database opens after a restart and that its file does not start with the plain `SQLite format 3` header.
+- **Model download:** against a small local server, never against Hugging Face: a new download, a resume, a server that ignores the range, a connection that ends early, a wrong SHA-256 and too little space.
+- **Model list:** the pick survives a restart, only a ready model can be picked, a new pick closes the old engine before the new one loads, and deleting the picked model moves the pick.
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
 - **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
@@ -1089,12 +1228,16 @@ Stop after each one so it can be checked on the phone.
 
 - LiteRT-LM for Android: https://developers.google.com/edge/litert-lm/android
 - Gemma 4 on LiteRT-LM: https://developers.google.com/edge/litert-lm/models/gemma-4
+- Google AI Edge Gallery, the example for Milestone 3: https://github.com/google-ai-edge/gallery/tree/8f9a716bf518fd67a0dc288293e71fbc55cdb625
+- Long-running workers: https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
+- User-initiated data transfer: https://developer.android.com/develop/background-work/background-tasks/uidt
+- Job limits in Android 16: https://developer.android.com/about/versions/16/behavior-changes-all
 - Paging with a local database: https://developer.android.com/topic/libraries/architecture/paging/v3-network-db
 - Window size classes: https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
 - List and detail panes: https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail
 - Compose UI releases (backdrop blur): https://developer.android.com/jetpack/androidx/releases/compose-ui
 - Haze: https://chrisbanes.github.io/haze
-- Model files: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+- Model files: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm and https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm
 - Navigation 3: https://developer.android.com/guide/navigation/navigation-3
 - Navigation 3 in modules: https://developer.android.com/guide/navigation/navigation-3/modularize
 - Kotlin ABI validation: https://kotlinlang.org/docs/gradle-binary-compatibility-validation.html
