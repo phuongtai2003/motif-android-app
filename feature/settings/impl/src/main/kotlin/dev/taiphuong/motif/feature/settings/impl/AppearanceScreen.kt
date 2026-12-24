@@ -1,8 +1,11 @@
 package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -12,8 +15,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -23,6 +28,9 @@ import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
+
+private val WideScreenMinWidth = 600.dp
+private val SectionGap = 24.dp
 
 @Composable
 internal fun AppearanceScreen(
@@ -39,11 +47,19 @@ internal fun AppearanceScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         if (state.appearance != null) {
-            AppearanceGroups(
-                appearance = state.appearance,
-                onModePick = onModePick,
-                onLightThemePick = onLightThemePick,
-                onDarkThemePick = onDarkThemePick,
+            TilesAndGroups(
+                tiles = { tilesModifier ->
+                    PreviewTiles(state.appearance.lightTheme, state.appearance.darkTheme, tilesModifier)
+                },
+                groups = { groupsModifier ->
+                    AppearanceGroups(
+                        appearance = state.appearance,
+                        onModePick = onModePick,
+                        onLightThemePick = onLightThemePick,
+                        onDarkThemePick = onDarkThemePick,
+                        modifier = groupsModifier,
+                    )
+                },
                 modifier = Modifier
                     .verticalScroll(rememberScrollState())
                     .padding(contentPadding)
@@ -62,8 +78,34 @@ private fun AppearanceTopBar(onBack: () -> Unit) {
                 style = MaterialTheme.typography.titleLargeEmphasized,
             )
         },
+        modifier = Modifier.background(MaterialTheme.colorScheme.background),
         navigationIcon = { BackButton(onClick = onBack) },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+        ),
     )
+}
+
+@Composable
+private fun TilesAndGroups(
+    tiles: @Composable (Modifier) -> Unit,
+    groups: @Composable (Modifier) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints {
+        if (maxWidth >= WideScreenMinWidth) {
+            Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(SectionGap)) {
+                tiles(Modifier.weight(1f))
+                groups(Modifier.weight(1f))
+            }
+        } else {
+            Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(SectionGap)) {
+                tiles(Modifier)
+                groups(Modifier)
+            }
+        }
+    }
 }
 
 @Composable
@@ -74,7 +116,7 @@ private fun AppearanceGroups(
     onDarkThemePick: (ColorTheme) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(24.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(SectionGap)) {
         ModeGroup(pickedMode = appearance.mode, onModePick = onModePick)
         ThemeList(
             heading = stringResource(R.string.settings_light_theme),
