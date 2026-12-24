@@ -104,4 +104,15 @@ class ModelFilesTest {
         assertFalse(partialFile.exists())
         assertEquals(file, files.readyFile(model))
     }
+
+    @Test
+    fun `a deleted model has no file with the final name and no partial file`() {
+        val file = writeModelFile(sizeBytes = 10)
+        val partialFile = files.partialFile(model)!!.apply { writeBytes(ByteArray(7)) }
+
+        files.delete(model)
+
+        assertFalse(file.exists())
+        assertFalse(partialFile.exists())
+    }
 }

@@ -29,6 +29,11 @@ internal class ModelFiles(private val externalFilesFolder: () -> File?) {
         modelsFolder()?.resolve(info.partialFileName)?.delete()
     }
 
+    fun delete(info: ModelInfo) {
+        deletePartial(info)
+        modelsFolder()?.resolve(info.fileName)?.delete()
+    }
+
     private fun modelsFolder(): File? = externalFilesFolder()?.resolve(MODELS_FOLDER)
 
     private val ModelInfo.partialFileName get() = fileName + PARTIAL_FILE_ENDING

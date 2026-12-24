@@ -324,13 +324,13 @@ The project:
 
 ### Pull request 3i: `milestone-3/3i-delete-model`
 
-- [ ] 20. `delete` in the repository (AC-6, data half of AC-24)
+- [x] 20. `delete` in the repository (AC-6, data half of AC-24)
       Files: `D/ModelRepository.kt` (change), `G/ModelFiles.kt` (change: `delete`), `G/HuggingFaceModelRepository.kt` (change), `CT/FakeModelRepository.kt` (change), `GT/HuggingFaceModelRepositoryDownloadTest.kt`, `GT/ModelFilesTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 21. `DeleteModel` (data half of AC-24)
+- [x] 21. `DeleteModel` (data half of AC-24)
       Files: `D/usecase/DeleteModel.kt` (new), `DT/usecase/DeleteModelTest.kt` (new)
       Check: `./gradlew :domain:generation:test`
-- [ ] 22. A rule: only the transfer opens a network connection (AC-8)
+- [x] 22. A rule: only the transfer opens a network connection (AC-8)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/NetworkRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test`, then `./gradlew spotlessApply` and `./gradlew check`
 - [ ] 23. The end of the part
@@ -462,3 +462,10 @@ Pull request 3h:
 - Two downloads that are asked for at the same moment are handled one after the other, so that two models can't both start.
 - T-43 is two tests: the failure until the next download, and the restart. One more test, which is not in the test table, shows that an open list of models follows a download, a stop and a failure.
 - `HuggingFaceModelRepositoryTest` now runs with Robolectric, because the repository needs `DownloadJobs` and so a `WorkManager`. Its test cases are the same.
+
+Pull request 3i:
+
+- `ModelFiles.delete` removes the partial file first and the file with the final name after it. A job that gives the file its final name at that moment then leaves no file behind.
+- A delete and a start of a download are handled one after the other, with the lock of 3h.
+- The test of 3h with an open list of models also follows a delete.
+- `NetworkRulesTest` expects exactly one file, `ModelTransfer.kt`. It also fails when that file moves or gets another name, so the rule can't pass by reading nothing.
