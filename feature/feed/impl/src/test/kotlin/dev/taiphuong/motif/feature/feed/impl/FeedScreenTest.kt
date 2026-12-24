@@ -41,6 +41,7 @@ class FeedScreenTest {
     private val lemonPress = buttonDesign(2, "Lemon Press")
     private val manyDesigns = Array(30) { index -> cardDesign(index + 1L, "Design $index") }
     private val clickedDesigns = mutableListOf<DesignId>()
+    private var appearanceClicks = 0
 
     @Test
     fun `the columns grow with the width of the window`() {
@@ -124,6 +125,15 @@ class FeedScreenTest {
     }
 
     @Test
+    fun `a tap on the appearance button calls its click`() {
+        show()
+
+        composeRule.onNodeWithContentDescription("Appearance").performClick()
+
+        assertEquals(1, appearanceClicks)
+    }
+
+    @Test
     fun `without a click handler the model benchmark button is hidden`() {
         show()
 
@@ -151,13 +161,13 @@ class FeedScreenTest {
     }
 
     @Test
-    fun `the cards and the model benchmark button stay clear of a cutout at the side`() {
-        show(FeedUiState(cards = listOf(tidalGlass, lemonPress), isLoading = false), onModelBenchmarkClick = {})
+    fun `the cards and the appearance button stay clear of a cutout at the side`() {
+        show(tidalGlass, lemonPress)
         setSystemBars(WindowInsetsCompat.Type.displayCutout(), Insets.of(BAR_SIZE, 0, BAR_SIZE, 0))
 
         assertTrue(boundsOf("Tidal Glass, card").left >= BAR_SIZE)
         assertTrue(boundsOf("Lemon Press, button").right <= screen().right - BAR_SIZE)
-        assertTrue(boundsOf("Model benchmark").right <= screen().right - BAR_SIZE)
+        assertTrue(boundsOf("Appearance").right <= screen().right - BAR_SIZE)
     }
 
     private fun show(vararg cards: FeedCard) = show(FeedUiState(cards = cards.toList(), isLoading = false))
@@ -168,6 +178,7 @@ class FeedScreenTest {
                 FeedScreen(
                     state = state,
                     onDesignClick = { clickedDesigns += it },
+                    onAppearanceClick = { appearanceClicks++ },
                     onModelBenchmarkClick = onModelBenchmarkClick,
                 )
             }

@@ -46,6 +46,7 @@ graph TD
     feedImpl --> feedApi
     feedImpl --> detailApi
     feedImpl --> benchmarkApi
+    feedImpl --> settingsApi
     feedImpl --> domainDesign
     feedImpl --> designsystem
     feedImpl --> navigation
@@ -85,7 +86,7 @@ graph TD
 | `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
-| `:feature:settings:impl` | The Appearance screen: the mode in a button group, and one list of theme swatches for light mode and one for dark mode. No button leads to it yet |
+| `:feature:settings:impl` | The Appearance screen: the mode in a button group, and one list of theme swatches for light mode and one for dark mode. The palette button in Feed opens it |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
 | `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, and `AppearanceRepository`. Pure Kotlin |
