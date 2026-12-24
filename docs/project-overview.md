@@ -202,29 +202,38 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 488 tests, all passed. 119 of them are screenshot tests, with one baseline image each.
+The final test of Milestone 2 ran every test again from scratch on 24 December 2026: 497 tests, all passed. 121 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
-| `:app` | 2 | |
+| `:app` | 4 | |
 | `:domain:design` | 47 | |
 | `:domain:generation` | 57 | |
 | `:domain:settings` | 2 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:data:settings` | 5 | |
+| `:data:settings` | 8 | |
 | `:core:designsystem` | 30 | 12 |
 | `:core:render` | 47 | 18 |
 | `:core:navigation` | 3 | |
 | `:feature:feed:impl` | 41 | 22 |
 | `:feature:detail:impl` | 152 | 45 |
 | `:feature:benchmark:impl` | 26 | 4 |
-| `:feature:settings:impl` | 26 | 18 |
+| `:feature:settings:impl` | 30 | 20 |
 | `:architecture-tests` | 19 | |
 
 - `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw Feed, Detail and Appearance at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
 - The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur), `slider-ends.yaml` (a drag from the end of a slider does not leave Detail, needs gesture navigation), `appearance.yaml` (the picks are still selected after a restart) and `model-benchmark.yaml` (needs the model file).
 - `scripts/frame_times.py` drags a slider or scrolls Feed on a device for 2 seconds and reads the frame times that Android recorded.
+- Frame times of the final test of Milestone 2, measured on 24 December 2026 on the vivo V2352A (Android 16, 120 Hz) with the build of `./gradlew assembleRelease`, with R8. One run of 2 seconds each. The goal is 90% of the frames within 32 ms:
+
+  | Measured | Frames | Within 32 ms | 90th percentile |
+  |---|---|---|---|
+  | "Blur" of "Tidal Glass" | 119 | 99.2% | 26 ms |
+  | "Corner radius" of "Tidal Glass" | 120 | 100% | 23 ms |
+  | Scroll of Feed | 140 | 98.6% | 22 ms |
+
+  The phone already had a release build with the fake key, so the new build went over it with `adb install -r` and the data of the app stayed.
 
 ## Known gaps
 
@@ -242,7 +251,7 @@ A full run on 24 December 2026 had 488 tests, all passed. 119 of them are screen
 - The release build is signed with a fake key, `app/keystore/fake-release.jks`. The key and its password are in the repository, which is public, so anyone can sign with it. Never publish the app with it. A build signed with it can't be installed over a debug build: the app must be uninstalled first, which deletes the model file and the saved results in its files folder.
 - R8 works on the whole app in a release build. `app/src/main/keepRules/rules.keep` holds one rule, which keeps LiteRT-LM as it is: its native code finds Java classes by name, and the library ships no rules. A new library that finds classes by name may need a rule too. Such a crash shows only in a release build, so run the Maestro flows on one after adding a library. Crash logs of a release build need `app/build/outputs/mapping/release/mapping.txt` of the same build to be readable.
 - Do not set `packageScope` in `app/build.gradle.kts` again. With `androidx.**`, `kotlin.**` and `kotlinx.**` in it, R8 left the classes that other code uses in their package and moved the rest away, and the app stopped at startup with `IllegalAccessError: Class kotlin.collections.l extended by class gq is inaccessible`.
-- Frame times of a 2-second slider drag on the vivo V2352A, "Tidal Glass", measured on a release build with R8 switched off and signed with the debug key. The goal is 90% of the frames within 32 ms:
+- Frame times of Milestone 1: a 2-second slider drag on the vivo V2352A, "Tidal Glass", measured on a release build with R8 switched off and signed with the debug key. The numbers of Milestone 2, with R8, are in "Tests". The goal is 90% of the frames within 32 ms:
 
   | Code | Frames within 32 ms | 90th percentile |
   |---|---|---|
@@ -257,6 +266,7 @@ A full run on 24 December 2026 had 488 tests, all passed. 119 of them are screen
 - The final test of Milestone 1 ran on the emulator only. Its verdict is "not ready" by the rule that every criterion must pass: AC-25 (Maestro on the phone) is FAIL and AC-29 (frame times on the phone, measured before the last stage change) is INCONCLUSIVE. The milestone was ticked in the brief by the developer before that test.
 - The filled stage has been seen on the emulator only, not on the phone. The size screenshots are drawn on the computer.
 - The color picker and Appearance have been tried on the emulator only, not on the phone.
+- For one frame after a pick of the mode on Appearance, the Wi-Fi, battery and shield icons of the status bar keep their old color. The final test of Milestone 2 saw it on the emulator in three of three changes. The likely cause is that Android draws these icons one frame later. Not checked.
 - TalkBack was not used on any screen. Tests check only the texts, roles and states that it reads. The switches of the model benchmark screen have no name for a screen reader, because their label is a separate text.
 - The contrast of "Dynamic" is not checked, because its colors come from the wallpaper. `ColorSchemesTest` and `ColorCloudsTest` cover the four own themes.
 - An app may keep only 200 dp of each screen edge free of Android's back gesture. When more than four sliders sit at the same end by the same edge, for example in a tall window on a tablet, a drag from the upper ones can still leave Detail. The developer accepted this rare case.

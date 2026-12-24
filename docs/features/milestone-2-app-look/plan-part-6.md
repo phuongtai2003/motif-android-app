@@ -168,19 +168,19 @@ fun dismissSaveFailure()
 
 ### PR 6e: `milestone-2/6e-final-test`
 
-- [ ] 12. Run every automatic check from scratch, and the five flows once on the emulator: smoke, slider, blur, slider-ends and appearance (AC-25)
+- [x] 12. Run every automatic check from scratch, and the five flows once on the emulator: smoke, slider, blur, slider-ends and appearance (AC-25)
       Files: evidence folder
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `maestro test` for each flow
-- [ ] 13. Test AC-46 to AC-48 and AC-12, AC-14 and AC-15 on the code of 6a to 6c, and give every other criterion its result by the carry-over rule
+- [x] 13. Test AC-46 to AC-48 and AC-12, AC-14 and AC-15 on the code of 6a to 6c, and give every other criterion its result by the carry-over rule
       Files: evidence folder
       Check: T-1 to T-7, T-12
-- [ ] 14. Measure the two sliders and the scroll of Feed on the vivo. **The coordinating session asks the developer to connect the phone at that time** (AC-24, AC-33)
+- [x] 14. Measure the two sliders and the scroll of Feed on the vivo. **The coordinating session asks the developer to connect the phone at that time** (AC-24, AC-33)
       Files: evidence folder
       Check: T-8, T-9
-- [ ] 15. Write the test report with a result for each of the 48 criteria, and the security report of the three fixes
+- [x] 15. Write the test report with a result for each of the 48 criteria, and the security report of the three fixes
       Files: `docs/features/milestone-2-app-look/test-report.md` (new), `security-report-part-6.md` (new)
       Check: 48 rows, each with its proof, or with the report and the reason it is carried over from
-- [ ] 16. Put the numbers into the docs: the frame times and the test counts in `docs/project-overview.md`, the status in `parts.md`, and the tick of Milestone 2 in `docs/motif.md`. **The tick only when the verdict is "Ready". Otherwise the developer decides**
+- [x] 16. Put the numbers into the docs: the frame times and the test counts in `docs/project-overview.md`, the status in `parts.md`, and the tick of Milestone 2 in `docs/motif.md`. **The tick only when the verdict is "Ready". Otherwise the developer decides**
       Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-2-app-look/parts.md`
       Check: the numbers in the docs are the numbers of the test report
 
@@ -239,3 +239,7 @@ fun dismissSaveFailure()
 - **6d, step 11:** nothing was found to delete, so no code changes and `./gradlew check` was not run.
 - **6d, step 8:** the row of `:app` and the known gap about the stored mode were written by the coordinating session after 6c, because 6c and 6d were built at the same time. `requirements.md` changes too: its assumption about the splash screen was no longer true after 6c.
 - **6d, testing budget:** on 24 December 2026, while part 6 was built, the developer added a rule to `preferences.md`: at the last pull request of a part, all tests of the project run again from scratch. Step 12 does this already.
+- **6e, steps 12 to 15:** the testers worked on commit `90a6da6`, the top of 6d, before the four pull requests were merged. The merged `main` (`5003857`) has the same files: `git diff 90a6da6 origin/main` is empty.
+- **6e, step 14:** the APK was not signed again with the debug key. The vivo already had a release build with the fake release key, so the APK of `./gradlew assembleRelease` went over it with `adb install -r`, and the data of the app stayed. The release build of `90a6da6` stays on the phone, and no debug build was installed there. All three measurements passed on the first run.
+- **6e, step 15:** the security tester worked in its own worktree and could not write into the main folder. The coordinating session copied its report from there.
+- **6e, step 16:** the known gaps of `docs/project-overview.md` get one more bullet, for the one frame with old icon colors that the final test saw (P-1 of the test report).
