@@ -48,6 +48,55 @@ button:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
   vertical-align: middle;
 }
 .swatch:not([style]) { border-style: dashed; }
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 3rem 1.5rem;
+  border-radius: 0.5rem;
+  background: var(--bg);
+}
+.preview::before {
+  content: "";
+  position: absolute;
+  top: -1rem;
+  right: -1rem;
+  width: 16rem;
+  height: 16rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 20rem;
+  padding: calc(var(--space) * 1px);
+  border-radius: calc(var(--radius) * 1px);
+  background: color-mix(in srgb, var(--surface) calc(var(--surfaceAlpha) * 1%), transparent);
+  -webkit-backdrop-filter: blur(calc(var(--blur) * 1px));
+  backdrop-filter: blur(calc(var(--blur) * 1px));
+  color: var(--text);
+}
+.card p { margin: 0; }
+.album {
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius) * 0.7px);
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+}
+.player { display: flex; align-items: center; gap: 1rem; margin-top: calc(var(--space) * 1px); }
+.slots { flex: 1; min-width: 0; }
+.title { font-size: 1.25rem; font-weight: 700; }
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--bg);
+}
 #picks {
   min-height: 3rem;
   padding: 0.75rem;

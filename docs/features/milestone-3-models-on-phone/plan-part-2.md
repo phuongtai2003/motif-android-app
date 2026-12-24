@@ -185,10 +185,10 @@ python3 scripts/blind_comparison.py count --key <folder>/comparison-key.json --p
 
 ### Pull request 2b2: `milestone-3/2b2-card-and-count`
 
-- [ ] 4b. The card preview on the page (AC-38)
+- [x] 4b. The card preview on the page (AC-38)
       Files: `S/blind_comparison.py` (change: the card of a recipe), `S/blind_comparison.html` (change: the CSS of the card), `S/benchmark_results.py` (change: the numbers of the template), `S/test_blind_comparison.py` (change)
       Check: the unittest command. Then make the page once from two result files of Milestone 0 and look at it once in a browser, in a narrow and in a wide window
-- [ ] 5. The count of the picks (AC-38)
+- [x] 5. The count of the picks (AC-38)
       Files: `S/blind_comparison.py` (change: `count`), `S/test_blind_comparison.py` (change), `.claude/rules/conventions.md` (change: one row)
       Check: the unittest command, then `./gradlew check`
 
@@ -305,3 +305,12 @@ Pull request 2b:
 - **A key that is missing in a recipe** is shown as `null`, as `check_runs.py` prints it.
 - **The button that copies the picks** works only when every request has a pick, because `count` will need all of them. Below the line the page says how many are picked.
 - **The commands table gets a row for `page` here.** The row for `count` comes with 2b2.
+
+Pull request 2b2:
+
+- **`Template` also holds `numbers`,** the tokens with a whole number as value (`surfaceAlpha`, `radius`, `blur`, `space` and `pressDuration`). The card on the page uses the first four, so no number of the template is written a second time.
+- **The accent circle is drawn at full strength,** as the prompt of the template says. The app draws it at 55%.
+- **The play symbol has the `bg` color.** The prompt names no color for it.
+- **The commands table gets a second row,** for `count`. The plan had one row for both commands.
+- **The size:** 136 changed lines of code and tests.
+- **`./gradlew check` ran on clean copies** of the commits of 2b and of 2b2 and passed both times. No Kotlin file changed, so the Kotlin tests came from the cache. The main session looked at the page of each of the two once, at 1100 px and at 375 px.

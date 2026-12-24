@@ -38,6 +38,7 @@ class Run:
 class Template:
     slots: List[str]
     colors: Dict[str, str]
+    numbers: Dict[str, int]
 
 
 def is_color(value):
@@ -95,4 +96,5 @@ def read_template():
     return Template(
         slots=list(manifest["slots"]),
         colors={key: value for key, value in manifest["tokens"].items() if str(value).startswith("#")},
+        numbers={key: value for key, value in manifest["tokens"].items() if isinstance(value, int)},
     )

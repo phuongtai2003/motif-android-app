@@ -51,7 +51,7 @@ Each part is planned just before it is built, because the parts before it change
 | 1f | `milestone-3/1f-test-screen-pick` | `PickModel`, and a picker on the test screen for the ready models. A new pick closes the engine | 300 |
 | 2a | `milestone-3/2a-run-check` | A script that reads the result files of the test screen and says for each run whether it passes the speed gate and the text rules, with its tests. The `chmod` line for a pushed model file in the docs | 260 |
 | 2b | `milestone-3/2b-blind-comparison` | A script that makes the page for the blind comparison, with the texts and the color swatches of each recipe and buttons for the picks, with its tests | 378 |
-| 2b2 | `milestone-3/2b2-card-and-count` | A small card for each recipe on that page, and the count of the picks, with their tests | 130 |
+| 2b2 | `milestone-3/2b2-card-and-count` | A small card for each recipe on that page, and the count of the picks, with their tests | 136 |
 | 2c | `milestone-3/2c-e4b-result` | The list gets the result of the measurement. `test-report-part-2.md` | 20 |
 | 3a | `milestone-3/3a-download-checks` | The download states and failures, the file check (size and SHA-256), the free-space rule and the memory of the phone | 330 |
 | 3b | `milestone-3/3b-transfer` | The transfer with `HttpURLConnection`: a new download, a resume, a server that ignores the range. A small test server in the test code | 350 |

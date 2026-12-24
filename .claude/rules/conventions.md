@@ -27,6 +27,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Frame times of a Feed scroll | `python3 scripts/frame_times.py feed --serial <serial> --out <folder>` (the same needs and exit codes) |
 | Check saved runs of the model benchmark for speed and text | `python3 scripts/check_runs.py <result file>...` (`--help` explains the exit codes) |
 | Compare two saved runs of the model benchmark without the names of their models | `python3 scripts/blind_comparison.py page --first <result file> --second <result file> --out <folder>` (writes `comparison.html`, to open in a browser, and `comparison-key.json`) |
+| Count the picks of that comparison | `python3 scripts/blind_comparison.py count --key <folder>/comparison-key.json --picks "1A 2B 3A ..."` (one pick for each request) |
 | Tests of the Python scripts (`./gradlew check` does not run them) | `python3 -m unittest discover -s scripts -p "test_*.py"` |
 
 ## Architecture
