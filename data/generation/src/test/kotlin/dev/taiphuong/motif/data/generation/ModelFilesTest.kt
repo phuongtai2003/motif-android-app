@@ -3,6 +3,7 @@ package dev.taiphuong.motif.data.generation
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -75,5 +76,32 @@ class ModelFilesTest {
         files.partialFile(model)!!.writeBytes(ByteArray(7))
 
         assertEquals(7, files.partialBytes(model))
+    }
+
+    @Test
+    fun `an installed partial file replaces the file with the final name`() {
+        val oldFile = writeModelFile(sizeBytes = 9)
+        val partialFile = files.partialFile(model)!!.apply { writeBytes(ByteArray(10)) }
+
+        assertTrue(files.install(model))
+
+        assertEquals(oldFile, files.readyFile(model))
+        assertFalse(partialFile.exists())
+    }
+
+    @Test
+    fun `a partial file that does not exist cannot be installed`() {
+        assertFalse(files.install(model))
+    }
+
+    @Test
+    fun `a deleted partial file is gone and the file with the final name stays`() {
+        val file = writeModelFile(sizeBytes = 10)
+        val partialFile = files.partialFile(model)!!.apply { writeBytes(ByteArray(7)) }
+
+        files.deletePartial(model)
+
+        assertFalse(partialFile.exists())
+        assertEquals(file, files.readyFile(model))
     }
 }

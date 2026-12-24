@@ -285,13 +285,13 @@ The project:
 
 ### Pull request 3e: `milestone-3/3e-download-worker`
 
-- [ ] 11. Robolectric for the tests of `:data:generation`
+- [x] 11. Robolectric for the tests of `:data:generation`
       Files: `data/generation/build.gradle.kts` (change: `work-runtime`, `hilt-work`, the KSP processor of `androidx.hilt`, `work-testing` and `robolectric` for tests, Android resources in unit tests), `data/generation/src/test/resources/robolectric.properties` (new, `sdk=37`)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 12. The progress of a job as WorkManager data, and the failures in memory
+- [x] 12. The progress of a job as WorkManager data, and the failures in memory
       Files: `G/DownloadWorkData.kt` (new: `DownloadProgress`, and both ways between it and `Data`), `G/DownloadFailures.kt` (new), `GT/DownloadWorkDataTest.kt` (new), `GT/DownloadFailuresTest.kt` (new)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 13. `ModelDownloadWorker` (AC-18, AC-19, data half of AC-20 and AC-21)
+- [x] 13. `ModelDownloadWorker` (AC-18, AC-19, data half of AC-20 and AC-21)
       Files: `G/ModelDownloadWorker.kt` (new), `G/ModelFiles.kt` (change: `install`, `deletePartial`), `GT/ModelDownloadWorkerTest.kt` (new, with `TestListenableWorkerBuilder` and the server of step 5), `GT/ModelFilesTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -437,3 +437,9 @@ Pull request 3c:
 
 - `TestFileServer` takes a `ServerAnswer`, a small sealed type that says how it answers, instead of one flag for each case. It replaces the flag `ignoresRange` of 3b.
 - A transfer that ends with an `IOException` gives no last progress report. The saved bytes are the size of the partial file.
+
+Pull request 3e:
+
+- `DownloadWorkData.kt` also holds the model id of a job, as the input data of the worker.
+- `ModelFilesTest` got three tests that are not in the test table: `install` replaces the file with the final name, `install` without a partial file gives `false`, and `deletePartial` leaves the file with the final name.
+- The worker tries again when the partial file can't be made, when the rename fails, and when the file can't be read during the check. The plan did not name these cases.
