@@ -4,6 +4,7 @@ import json
 import random
 import re
 import sys
+from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Dict
@@ -72,6 +73,21 @@ def escaped(value):
     return html.escape(text)
 
 
+def card_style(recipe, template):
+    colors = {
+        key: recipe[key] if is_color(recipe.get(key)) else default for key, default in template.colors.items()
+    }
+    return "; ".join(f"--{key}: {value}" for key, value in {**template.numbers, **colors}.items())
+
+
+def preview_html(recipe, template):
+    slots = "".join(f'<p class="{slot}">{escaped(recipe.get(slot))}</p>' for slot in template.slots)
+    return (
+        f'<div class="preview" style="{card_style(recipe, template)}"><div class="card"><div class="album"></div>'
+        f'<div class="player"><div class="slots">{slots}</div><div class="play">▶&#xFE0E;</div></div></div></div>'
+    )
+
+
 def texts_html(recipe, slots):
     texts = "".join(f"<dt>{key}</dt><dd>{escaped(recipe.get(key))}</dd>" for key in ("name", *slots))
     return f"<dl>{texts}</dl>"
@@ -92,6 +108,7 @@ def recipe_html(recipe, template):
         return "<p>No valid recipe</p>"
     swatches = "".join(swatch_html(key, recipe.get(key)) for key in template.colors)
     return "\n".join([
+        preview_html(recipe, template),
         texts_html(recipe, template.slots),
         tags_html(recipe.get("tags")),
         f"<ul>{swatches}</ul>",
@@ -133,17 +150,50 @@ def write_page(options):
     print(f"page: {page_file}\nkey, not to be opened before the picks are in: {key_file}")
 
 
+def read_key(path):
+    try:
+        return Key(**json.loads(Path(path).read_text(encoding="utf-8")))
+    except OSError as error:
+        raise CannotRun(f"{path} can't be read: {error.strerror}")
+    except (ValueError, TypeError):
+        raise CannotRun(f"{path} is not a key of the comparison")
+
+
+def read_picks(line, numbers):
+    words = line.split()
+    picks = {word[:-1]: word[-1] for word in words}
+    if len(words) != len(numbers) or set(picks) != set(numbers) or not set(picks.values()) <= set(LETTERS):
+        raise CannotRun(f"The line needs one pick, A or B, for each of the {len(numbers)} requests, like 1A 2B 3A")
+    return picks
+
+
+def count_picks(key, picks):
+    counts = Counter(key.pairs[number][letter] for number, letter in picks.items())
+    return {file: counts[file] for file in key.models}
+
+
+def print_counts(options):
+    key = read_key(options.key)
+    counts = count_picks(key, read_picks(options.picks, key.pairs))
+    for file, count in counts.items():
+        print(f"{file} model={key.models[file]} picked={count}/{len(key.pairs)}")
+
+
 def parse_options():
     parser = argparse.ArgumentParser(
         description="Compares the recipes of two benchmark runs without the names of their models.",
         epilog="Exit code 0: done. 2: could not run.",
     )
-    commands = parser.add_subparsers(required=True, metavar="{page}")
+    commands = parser.add_subparsers(required=True, metavar="{page,count}")
     page = commands.add_parser("page", help="writes the page with the pairs, and its key")
     page.add_argument("--first", required=True, help="JSON file that the benchmark saved")
     page.add_argument("--second", required=True, help="JSON file of the other run")
     page.add_argument("--out", required=True, help="folder for comparison.html and comparison-key.json")
     page.set_defaults(run_command=write_page)
+    count = commands.add_parser("count", help="counts the picks for each result file and its model")
+    count.add_argument("--key", required=True, help="comparison-key.json that page wrote")
+    count.add_argument("--picks", required=True, help='one pick for each request, for example "1A 2B 3A ..."')
+    count.set_defaults(run_command=print_counts)
     return parser.parse_args()
 
 

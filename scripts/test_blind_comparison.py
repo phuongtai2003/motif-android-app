@@ -70,6 +70,10 @@ class PageTest(ComparisonTest):
         self.assertIn('<span class="swatch"></span>primary #A0522<', page)
         self.assertFalse([style for style in re.findall(r'style="([^"]*)"', page) if re.search(r"#A0522\b", style)])
 
+    def test_a_wrong_color_gives_the_card_the_default_of_the_template(self):
+        style = blind_comparison.card_style({**RECIPE, "primary": "#A0522"}, read_template())
+        self.assertIn(f"--primary: {read_template().colors['primary']}", style)
+
     def test_a_row_with_no_recipe_says_so(self):
         self.assertEqual(10, self.page(second_reply="Sorry, no.").count("No valid recipe"))
 
@@ -100,4 +104,33 @@ class PageCommandTest(ComparisonTest):
         shorter = Path(self.folder) / "shorter.json"
         shorter.write_text(json.dumps({**saved_run, "rows": saved_run["rows"][:9]}))
         exit_code, _ = run_script("page", "--first", self.first, "--second", shorter, "--out", self.folder)
+        self.assertEqual(2, exit_code)
+
+
+class CountCommandTest(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.key_file = Path(folder.name) / "comparison-key.json"
+        odd, even = {"A": "run-1.json", "B": "run-2.json"}, {"A": "run-2.json", "B": "run-1.json"}
+        self.key_file.write_text(json.dumps({
+            "models": {"run-1.json": "small.model", "run-2.json": "large.model"},
+            "pairs": {str(number): odd if number % 2 else even for number in range(1, 11)},
+        }))
+
+    def test_each_result_file_gets_its_model_and_its_picks(self):
+        result = run_script("count", "--key", self.key_file, "--picks", "1A 2A 3B 4A 5B 6A 7B 8B 9A 10A")
+        lines = "run-1.json model=small.model picked=3/10\nrun-2.json model=large.model picked=7/10\n"
+        self.assertEqual((0, lines), result)
+
+    def test_a_wrong_line_of_picks_gives_2(self):
+        nine_picks = "1A 2A 3A 4A 5A 6A 7A 8A 9A"
+        for picks in (nine_picks, f"{nine_picks} 9B", f"{nine_picks} 10A 10B", f"{nine_picks} 10C"):
+            with self.subTest(picks=picks):
+                exit_code, message = run_script("count", "--key", self.key_file, "--picks", picks)
+                self.assertEqual(2, exit_code)
+                self.assertIn("one pick, A or B, for each of the 10 requests", message)
+
+    def test_a_missing_key_gives_2(self):
+        exit_code, _ = run_script("count", "--key", self.key_file.with_name("missing.json"), "--picks", "1A")
         self.assertEqual(2, exit_code)
