@@ -2,11 +2,15 @@ appId: dev.taiphuong.motif
 ---
 - launchApp
 - tapOn: "Model benchmark"
-- assertVisible: "Model file: gemma-4-E2B-it.litertlm.*"
+- assertVisible: "Model: Gemma 4 E2B.*"
 - tapOn: "Run"
+- assertVisible: "Cancel"
 - extendedWaitUntil:
-    visible: "PASS|FAIL"
+    visible: "Run"
     timeout: 300000
+- scrollUntilVisible:
+    element: "PASS|FAIL"
+    direction: DOWN
 - scrollUntilVisible:
     element: "Saved to: .*"
     direction: DOWN

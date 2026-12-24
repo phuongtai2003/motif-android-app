@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
@@ -62,6 +63,16 @@ class ChoiceButtonsTest {
     }
 
     @Test
+    fun `disabled choices are read as disabled, and a tap selects nothing`() {
+        show(enabled = false)
+
+        labels.forEach { composeRule.onNodeWithText(it).assertIsNotEnabled() }
+        composeRule.onNodeWithText("Tablet").performClick()
+
+        assertTrue(selections.isEmpty())
+    }
+
+    @Test
     fun `only the selected choice shows a check icon before its label`() {
         show()
 
@@ -85,10 +96,10 @@ class ChoiceButtonsTest {
         return (0..<widthBeforeLabel).any { x -> pixels[x, pixels.height / 2] == checkColor }
     }
 
-    private fun show() = composeRule.setContent {
+    private fun show(enabled: Boolean = true) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             checkColor = MaterialTheme.colorScheme.onPrimary
-            ChoiceButtons(labels, selectedIndex, onSelect = selections::add, Modifier.width(328.dp))
+            ChoiceButtons(labels, selectedIndex, onSelect = selections::add, Modifier.width(328.dp), enabled)
         }
     }
 }

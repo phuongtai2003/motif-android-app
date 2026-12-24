@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.EngineSettings
+import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ReplyFormat
+import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -20,21 +22,29 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 internal class BenchmarkViewModel @Inject constructor(
     private val modelRepository: ModelRepository,
+    private val pickModel: PickModel,
     private val runModelBenchmark: RunModelBenchmark,
 ) : ViewModel() {
     private val _state = MutableStateFlow(BenchmarkUiState())
     val state: StateFlow<BenchmarkUiState> = _state.asStateFlow()
 
     private var runJob: Job? = null
+    private var pickJob: Job? = null
 
     init {
         refreshModels()
     }
 
     fun refreshModels() {
-        viewModelScope.launch {
-            val models = modelRepository.models.first()
-            _state.update { it.copy(models = models) }
+        viewModelScope.launch { readModels() }
+    }
+
+    fun pick(id: ModelId) {
+        val current = _state.value
+        if (current.isRunning || current.pickedModel?.id == id || pickJob?.isActive == true) return
+        pickJob = viewModelScope.launch {
+            pickModel(id)
+            readModels()
         }
     }
 
@@ -62,6 +72,7 @@ internal class BenchmarkViewModel @Inject constructor(
         val previousRun = runJob
         runJob = viewModelScope.launch {
             previousRun?.join()
+            pickJob?.join()
             runModelBenchmark(settings).collect(::onProgress)
         }
     }
@@ -69,6 +80,11 @@ internal class BenchmarkViewModel @Inject constructor(
     fun cancel() {
         runJob?.cancel()
         _state.update { if (it.isRunning) it.copy(phase = RunPhase.CANCELLED) else it }
+    }
+
+    private suspend fun readModels() {
+        val models = modelRepository.models.first()
+        _state.update { it.copy(models = models) }
     }
 
     private fun onProgress(progress: BenchmarkProgress) {

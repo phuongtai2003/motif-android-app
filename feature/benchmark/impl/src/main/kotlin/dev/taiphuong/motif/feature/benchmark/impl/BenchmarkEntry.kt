@@ -38,6 +38,7 @@ fun EntryProviderScope<NavKey>.benchmarkEntry(navigator: Navigator) {
                 viewModel.cancel()
                 navigator.goBack()
             },
+            onModelPick = viewModel::pick,
             onMultiTokenPredictionChange = viewModel::setMultiTokenPrediction,
             onReplyFormatChange = viewModel::setReplyFormat,
             onRun = viewModel::run,

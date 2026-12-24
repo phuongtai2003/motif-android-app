@@ -19,6 +19,11 @@ internal val oneReadyModel = listOf(
     ModelItem(largeModel, ModelState.NotInstalled, isPicked = false),
 )
 
+internal val twoReadyModels = listOf(
+    ModelItem(smallModel, ModelState.Ready, isPicked = true),
+    ModelItem(largeModel, ModelState.Ready, isPicked = false),
+)
+
 internal val sampleRows: List<BenchmarkRow> = (1..10).map { number ->
     BenchmarkRow(
         number = number,
