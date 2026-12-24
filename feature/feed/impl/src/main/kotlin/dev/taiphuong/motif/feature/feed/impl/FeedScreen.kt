@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,6 +39,7 @@ import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
 
 private const val TITLE_TILT_DEGREES = -3f
@@ -46,6 +49,7 @@ private val TitleTiltRoom = 4.dp
 internal fun FeedScreen(
     state: FeedUiState,
     onDesignClick: (DesignId) -> Unit,
+    onAppearanceClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -54,7 +58,7 @@ internal fun FeedScreen(
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            topBar = { FeedTopBar(scrollBehavior, onModelBenchmarkClick) },
+            topBar = { FeedTopBar(scrollBehavior, onAppearanceClick, onModelBenchmarkClick) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
@@ -73,7 +77,11 @@ private fun FeedContent(state: FeedUiState, onDesignClick: (DesignId) -> Unit, b
 }
 
 @Composable
-private fun FeedTopBar(scrollBehavior: TopAppBarScrollBehavior, onModelBenchmarkClick: (() -> Unit)?) {
+private fun FeedTopBar(
+    scrollBehavior: TopAppBarScrollBehavior,
+    onAppearanceClick: () -> Unit,
+    onModelBenchmarkClick: (() -> Unit)?,
+) {
     LargeFlexibleTopAppBar(
         title = { TitleBadge() },
         actions = {
@@ -85,6 +93,7 @@ private fun FeedTopBar(scrollBehavior: TopAppBarScrollBehavior, onModelBenchmark
                     )
                 }
             }
+            AppearanceButton(onAppearanceClick)
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
@@ -92,6 +101,22 @@ private fun FeedTopBar(scrollBehavior: TopAppBarScrollBehavior, onModelBenchmark
         ),
         scrollBehavior = scrollBehavior,
     )
+}
+
+@Composable
+private fun AppearanceButton(onClick: () -> Unit) {
+    FilledTonalIconButton(
+        onClick = onClick,
+        shape = stickerShape(StickerShape.COOKIE),
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+        ),
+    ) {
+        Icon(
+            painter = painterResource(MotifIcons.Palette),
+            contentDescription = stringResource(R.string.feed_appearance),
+        )
+    }
 }
 
 @Composable

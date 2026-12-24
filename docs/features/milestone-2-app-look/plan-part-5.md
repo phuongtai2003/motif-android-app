@@ -184,7 +184,7 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 
 ### PR 5c3: `milestone-2/5c3-feed-opens-appearance`
 
-- [ ] 11. Open it from Feed (AC-17)
+- [x] 11. Open it from Feed (AC-17)
       Files: `feature/feed/impl/build.gradle.kts`, `FeedEntry.kt`, `FeedScreen.kt`, `strings.xml` and `FeedScreenTest.kt` of Feed, Feed pictures again
       Check: `./gradlew check`. On the emulator, pick each mode and each theme
 
@@ -219,6 +219,8 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5c, step 9:** `AppearanceUiState` holds `appearance: Appearance? = null`, as `MainUiState` does, and not the defaults. Until the stored picks are read the screen shows only its top bar, so it never opens on the default picks and then moves to the stored ones.
 - **5c2, step 10:** the public way to a theme's colors is `ColorTheme.colorScheme(darkTheme)` in `ColorSchemes.kt`. `MotifTheme` had the same choice between the light and the dark scheme in it and now calls this function.
 - **5c2, step 10:** `SwatchButton` gets an optional `unselectedIcon`. The theme swatches are 48 dp, as `design.md` says, set from outside with a size modifier. The swatches of the color picker stay at 40 dp.
+- **5c3, step 11:** the test with a cutout at the side now measures the Appearance button and not "Model benchmark", because Appearance is the action nearest to the edge.
+- **5c3, step 11, known:** when the mode changes on Appearance, the background of the top bar follows about 0.2 s after the rest of the screen. Material's `TopAppBar` animates its own container color. `design.md` says the app does not animate its colors and AC-12 says "at once", so 5d fixes it: it changes `AppearanceScreen.kt` anyway.
 
 ## Test cases
 
