@@ -315,10 +315,10 @@ The project:
 
 ### Pull request 3h: `milestone-3/3h-repository-download`
 
-- [ ] 18. The contract: `download`, `stop`, the memory of the phone
+- [x] 18. The contract: `download`, `stop`, the memory of the phone
       Files: `D/ModelRepository.kt` (change: three functions, new `ModelDownloadResult`), `CT/FakeModelRepository.kt` (change)
       Check: `./gradlew :domain:generation:test :core:testing:assemble`
-- [ ] 19. The repository starts and stops a download and shows its state (data half of AC-10, AC-12, AC-22, AC-23)
+- [x] 19. The repository starts and stops a download and shows its state (data half of AC-10, AC-12, AC-22, AC-23)
       Files: `G/HuggingFaceModelRepository.kt` (change), `GT/HuggingFaceModelRepositoryTest.kt` (change), `GT/HuggingFaceModelRepositoryDownloadTest.kt` (new, with Robolectric and `WorkManagerTestInitHelper`)
       Check: `./gradlew :data:generation:testDebugUnitTest :feature:benchmark:impl:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -455,3 +455,10 @@ Pull request 3f:
 Pull request 3g:
 
 - `start` and `stop` of `DownloadJobs` are `suspend` functions. They end when WorkManager has saved the change, so the state that is read next is the new one.
+
+Pull request 3h:
+
+- `Downloading` carries the larger of the bytes that the job reported and the bytes of the partial file. A run that has not reported yet then does not show 0. It has its own test, which is not in the test table.
+- Two downloads that are asked for at the same moment are handled one after the other, so that two models can't both start.
+- T-43 is two tests: the failure until the next download, and the restart. One more test, which is not in the test table, shows that an open list of models follows a download, a stop and a failure.
+- `HuggingFaceModelRepositoryTest` now runs with Robolectric, because the repository needs `DownloadJobs` and so a `WorkManager`. Its test cases are the same.

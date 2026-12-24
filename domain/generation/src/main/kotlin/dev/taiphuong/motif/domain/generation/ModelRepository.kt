@@ -8,6 +8,12 @@ interface ModelRepository {
     suspend fun pick(id: ModelId): ModelPickResult
 
     suspend fun pickedFile(): ModelFile?
+
+    suspend fun download(id: ModelId): ModelDownloadResult
+
+    suspend fun stop(id: ModelId)
+
+    fun phoneMemoryGb(): Int
 }
 
 data class ModelItem(val info: ModelInfo, val state: ModelState, val isPicked: Boolean)
@@ -42,4 +48,14 @@ sealed interface ModelPickResult {
     data object NotReady : ModelPickResult
 
     data object NotSaved : ModelPickResult
+}
+
+sealed interface ModelDownloadResult {
+    data object Started : ModelDownloadResult
+
+    data object NoSpace : ModelDownloadResult
+
+    data object OtherDownloadActive : ModelDownloadResult
+
+    data object NotNeeded : ModelDownloadResult
 }

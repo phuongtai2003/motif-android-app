@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.core.testing
 
+import dev.taiphuong.motif.domain.generation.ModelDownloadResult
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelInfo
@@ -16,10 +17,14 @@ class FakeModelRepository(
     var readyModels: List<ModelInfo> = listOf(smallModel),
     pickedModel: ModelInfo? = readyModels.firstOrNull(),
     var pickResult: ModelPickResult = ModelPickResult.Picked,
+    var downloadResult: ModelDownloadResult = ModelDownloadResult.Started,
+    var memoryGb: Int = 12,
 ) : ModelRepository {
     private val pickedId = MutableStateFlow(pickedModel?.id)
 
     val requestedPicks = mutableListOf<ModelId>()
+    val requestedDownloads = mutableListOf<ModelId>()
+    val requestedStops = mutableListOf<ModelId>()
 
     override val models: Flow<List<ModelItem>> = pickedId.map { listOf(smallModel, largeModel).map(::modelItem) }
 
@@ -31,6 +36,17 @@ class FakeModelRepository(
 
     override suspend fun pickedFile(): ModelFile? =
         pickedReadyModel()?.let { ModelFile(it, path = "/models/${it.fileName}") }
+
+    override suspend fun download(id: ModelId): ModelDownloadResult {
+        requestedDownloads += id
+        return downloadResult
+    }
+
+    override suspend fun stop(id: ModelId) {
+        requestedStops += id
+    }
+
+    override fun phoneMemoryGb(): Int = memoryGb
 
     private fun modelItem(info: ModelInfo) = ModelItem(
         info = info,
