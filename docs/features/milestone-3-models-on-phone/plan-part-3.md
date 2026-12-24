@@ -333,7 +333,7 @@ The project:
 - [x] 22. A rule: only the transfer opens a network connection (AC-8)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/NetworkRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test`, then `./gradlew spotlessApply` and `./gradlew check`
-- [ ] 23. The end of the part
+- [x] 23. The end of the part
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, every flow once on the emulator with the debug build, and `smoke.yaml` once with the release build
 
 ## Test cases
@@ -476,3 +476,9 @@ Pull request 3j (not in the plan):
 - `ModelInfo` checks the repository (`owner/name`), the revision (40 lowercase hex characters) and the file names `.` and `..`. This closes points 3 and 4 of "For part 3" in the security report of part 1, which the plan had missed.
 - The transfer stops at the listed size and is then `Complete`, so a server that sends more can't fill the storage, and the file check decides. This closes point 5 of the same section, which the plan had missed.
 - `ModelFiles.delete` also removes the files that the engine keeps for this model in the cache folder of the app. This closes point 7 of the same section, which the plan had missed.
+
+The end of the part (step 23):
+
+- The tester ran it twice: at `8ecba1c` (3i) and, for what 3j changed, at `f964cef`. The numbers are in `test-report-part-3.md`.
+- `smoke.yaml` with the release build ran on the release code with another signature. The emulator holds the real model file and a build with the debug key, Android refuses an update with another key, and an uninstall would delete the model file. So the tester signed a copy of `app-release.apk` with the debug key of the computer. The APK with the fake key was built and not installed.
+- The security test found no must-fix problem. Its one should-fix problem, a broken server that makes the app load the same file again without end, and its three questions wait for the developer. They are in `security-report-part-3.md`.
