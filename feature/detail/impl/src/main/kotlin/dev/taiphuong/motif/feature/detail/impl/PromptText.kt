@@ -11,8 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
@@ -29,12 +31,14 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import dev.taiphuong.motif.domain.design.CompiledPrompt
 import dev.taiphuong.motif.domain.design.PromptSegment.Phrase
 
 private val GapBetweenLines = 2.dp
+private val SmallestPhraseTarget = 48.dp
 
-private data class PhraseBox(val token: String, val bounds: Rect)
+internal data class PhraseBox(val token: String, val bounds: Rect)
 
 @Composable
 internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhraseClick: (String) -> Unit) {
@@ -60,7 +64,8 @@ internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhr
             }
             .pointerInput(onPhraseClick) {
                 detectTapGestures { position ->
-                    boxes.find { position in it.bounds }?.let { onPhraseClick(it.token) }
+                    boxes.touchedAt(position, SmallestPhraseTarget.toPx(), size.toSize())
+                        ?.let { onPhraseClick(it.token) }
                 }
             }
             .semantics {
@@ -110,6 +115,30 @@ private fun DrawScope.drawBox(bounds: Rect, shape: Shape, color: Color) {
     translate(bounds.left, bounds.top + gap / 2) {
         drawOutline(shape.createOutline(boxSize, layoutDirection, density = this), color)
     }
+}
+
+internal fun List<PhraseBox>.touchedAt(position: Offset, smallestTarget: Float, textSize: Size): PhraseBox? =
+    find { position in it.bounds }
+        ?: filter { position in it.bounds.grownTo(smallestTarget).movedInto(textSize) }
+            .minByOrNull { it.bounds.distanceTo(position) }
+
+private fun Rect.grownTo(smallestSide: Float): Rect {
+    val grownSize = Size(maxOf(width, smallestSide), maxOf(height, smallestSide))
+    return Rect(center - grownSize.center, grownSize)
+}
+
+private fun Rect.movedInto(textSize: Size): Rect {
+    val fittingSize = Size(minOf(width, textSize.width), minOf(height, textSize.height))
+    val insideText = Offset(
+        x = left.coerceIn(0f, textSize.width - fittingSize.width),
+        y = top.coerceIn(0f, textSize.height - fittingSize.height),
+    )
+    return Rect(insideText, fittingSize)
+}
+
+private fun Rect.distanceTo(position: Offset): Float {
+    val nearestPoint = Offset(position.x.coerceIn(left, right), position.y.coerceIn(top, bottom))
+    return (position - nearestPoint).getDistance()
 }
 
 private fun TextLayoutResult.boxesOf(phrases: List<AnnotatedString.Range<Phrase>>): List<PhraseBox> =
