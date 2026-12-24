@@ -28,8 +28,11 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -830,6 +833,25 @@ class DetailScreenTest {
     private fun setInsets(type: Int, size: Insets, isVisible: Boolean = true) = composeRule.runOnUiThread {
         val insets = WindowInsetsCompat.Builder().setInsets(type, size).setVisible(type, isVisible).build()
         ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        val musicCard = musicCard()
+        show(musicCard.copy(swatches = musicCard.recipe!!.distinctColors()))
+        composeRule.onNodeWithText("Primary").performClick()
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    fun `the item in the menu of Copy has a touch target of at least 48 dp`() {
+        show(musicCard())
+
+        composeRule.onNodeWithContentDescription("More copy options").performClick()
+
+        composeRule.assertControlsHaveRoomForAFinger(hasClickAction() and hasAnyAncestor(isPopup()))
     }
 
     private val borderWidth = "borderWidth" to TokenValue.Number(2)

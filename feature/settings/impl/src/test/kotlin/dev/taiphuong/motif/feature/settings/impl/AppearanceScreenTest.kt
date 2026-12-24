@@ -94,6 +94,13 @@ class AppearanceScreenTest {
         assertEquals(setOf(TangerineLightPrimary, BlueberryDarkPrimary), screenColors() intersect tilePrimaries)
     }
 
+    @Test
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        composeRule.showAppearance(appearance, darkTheme = false)
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
     private fun screenColors(): Set<Color> {
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
         return (0..<pixels.height).flatMapTo(mutableSetOf()) { y -> (0..<pixels.width).map { x -> pixels[x, y] } }

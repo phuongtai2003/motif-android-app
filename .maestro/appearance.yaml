@@ -1,0 +1,52 @@
+# Picks Dark, and Blueberry for dark mode, stops the app and sees both picks still selected after it opens again.
+# Run with: maestro test .maestro/appearance.yaml (needs a phone or an emulator)
+# "Light" and "Dark" are also the labels of the preview tiles, so the mode is tapped below the heading "Mode".
+# A mode's label is a child of its button, and only the button is marked as checked.
+# Both theme lists have the same names, so a theme for dark mode is looked for below the heading "Dark theme".
+# The flow ends with the default picks, which it needs at its start to show that a pick changes something.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- tapOn: "Appearance"
+- assertVisible:
+    checked: true
+    containsChild: "System"
+- assertVisible:
+    text: "Lime Soda"
+    below: "Dark theme"
+    checked: true
+- tapOn:
+    text: "Dark"
+    below: "Mode"
+- tapOn:
+    text: "Blueberry"
+    below: "Dark theme"
+
+- stopApp
+- launchApp
+- tapOn: "Appearance"
+- assertVisible:
+    checked: true
+    containsChild: "Dark"
+- assertVisible:
+    text: "Blueberry"
+    below: "Dark theme"
+    checked: true
+- tapOn: "Back"
+- assertVisible: "Feed"
+
+- tapOn: "Appearance"
+- tapOn: "System"
+- tapOn:
+    text: "Lime Soda"
+    below: "Dark theme"
+- assertVisible:
+    checked: true
+    containsChild: "System"
+- assertVisible:
+    text: "Lime Soda"
+    below: "Dark theme"
+    checked: true
+- tapOn: "Back"
+- assertVisible: "Feed"

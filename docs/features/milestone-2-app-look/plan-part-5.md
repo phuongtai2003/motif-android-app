@@ -199,13 +199,13 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
       Check: `./gradlew check`
 ### PR 5d2: `milestone-2/5d2-appearance-proof`
 
-- [ ] 14. Add touch target tests for the three screens (AC-20)
+- [x] 14. Add touch target tests for the three screens (AC-20)
       Files: `ST/AppearanceScreenTest.kt`, `FeedScreenTest.kt`, `DetailScreenTest.kt`
       Check: `./gradlew test`
-- [ ] 15. Add the flow: pick Dark and Blueberry, stop the app, open it again, see both picks, then set the defaults again (AC-14, AC-17, AC-18)
+- [x] 15. Add the flow: pick Dark and Blueberry, stop the app, open it again, see both picks, then set the defaults again (AC-14, AC-17, AC-18)
       Files: `.maestro/appearance.yaml` (new), `.claude/rules/conventions.md` (command table)
       Check: the flow passes on the emulator
-- [ ] 16. Compare every control of the four screens with the component `design.md` names, and the three titles with their styles. Read the permissions of the release build (AC-4, AC-6, AC-26)
+- [x] 16. Compare every control of the four screens with the component `design.md` names, and the three titles with their styles. Read the permissions of the release build (AC-4, AC-6, AC-26)
       Files: none, or a fix in this pull request
       Check: `./gradlew :app:processReleaseMainManifest` shows no new permission and no `INTERNET`
 
@@ -228,6 +228,53 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5d, step 12:** a tile is drawn in a `MaterialTheme` with the scheme of its theme and not in a `MotifTheme`, because the tile needs a scheme whose colors move. It takes the motion, the shapes and the text styles from the `MotifTheme` around it. It moves eight colors: all that its parts use.
 - **5d, step 12:** the words "Cards" on the chip and "Copy" on the button come from the drawing in `design.md`. The table of words there names only "Light" and "Dark". At 360 and 600 dp wide and at 200% font size the button stands under the chip, because a tile is too narrow for both.
 - **5d, step 12:** "Light" and "Dark" are now on the screen twice, as a tile's label and as a mode. So the test of the picked mode, and the flow of step 15, must ask for the one that can be selected.
+- **5d2, step 14:** the test also checks that no two controls share a part of their touch targets. Compose reports at least 48 dp for everything that can be clicked, so the size alone would prove little.
+- **5d2, step 14:** the sliders are proven by touch, in `EdgeSafeSliderTest`. A slider is 44 dp high as laid out, and Compose reports that size for it, but it takes a finger up to 24 dp above and below its middle. Every slider of Detail is an `EdgeSafeSlider`.
+- **5d2, step 14:** the label and value of the token sliders were already held by "every token of the template has one labeled control and no other token has one" in `DetailScreenTest`. The three color sliders are new, in `ColorPickerTest`. Feed has no slider, and the ones in the preview tiles take no touch and are not read.
+- **5d2, step 14:** the check is a small file `TouchTargets.kt` in each of the three modules, because `:core:testing` is pure Kotlin and can't use Compose.
+- **5d2, step 15:** in Maestro a mode is marked as checked on its button and not on its label, so the flow asks for the checked element that contains "Dark".
+
+## Review of step 16
+
+On 24 December 2026, by reading the code. Every control is the component `design.md` names. Paths are inside the module of the screen, or in `:core:designsystem` where marked (ds).
+
+| Screen | Control | Component in `design.md` | Component in code | Same |
+|---|---|---|---|---|
+| Feed | Top bar | `LargeFlexibleTopAppBar` | `LargeFlexibleTopAppBar`, `FeedScreen.kt` | Yes |
+| Feed | Title | `headlineMediumEmphasized`, rounded | The same, `FeedScreen.kt`; rounded in `Type.kt` (ds) | Yes |
+| Feed | Appearance | `FilledTonalIconButton` in `tertiaryContainer`, sticker shape | The same, `FeedScreen.kt` | Yes |
+| Feed | Model benchmark | `IconButton` | `IconButton`, `FeedScreen.kt` | Yes, see note 1 |
+| Feed | Design | `Card` with a click, `DesignFrame` | The same, `FeedDesignCard.kt` | Yes |
+| Detail | Top bar | `TopAppBar` | `TopAppBar`, `DetailTopBar.kt` | Yes |
+| Detail | Title | `titleLargeEmphasized`, rounded | The same, `DetailTopBar.kt`; rounded in `Type.kt` (ds) | Yes |
+| Detail | Back | `FilledTonalIconButton` in `secondaryContainer` | The same, its default color, `BackButton.kt` (ds) | Yes |
+| Detail | Expand, Collapse | `FilledTonalIconButton` in `tertiaryContainer`, sticker shape | The same, `DetailTopBar.kt` | Yes |
+| Detail | Size, Font, Press | Connected `ButtonGroup` of `ToggleButton` | `ToggleButton` in a `Row` with `ButtonGroupDefaults`, `ChoiceButtons.kt` (ds) | Yes, see note 2 |
+| Detail | Prompt and control cards | `Card` | `Card`, `Panel.kt` | Yes |
+| Detail | Copy | `SplitButtonLayout` | `SplitButtonLayout`, `CopyButton.kt` | Yes |
+| Detail | Include screen sizes | A menu with a checkable item, vibrant colors | `DropdownMenu` with `CheckableDropdownMenuItem`, `CopyButton.kt` | Yes |
+| Detail | Phrases | One text with span styles and one tap handler | The same, `PromptText.kt` | Yes |
+| Detail | Color row | No component named: swatch, value pill and an arrow icon that turns | A clickable `Row` with an `Icon`, `ColorRow.kt` | Yes |
+| Detail | Token and color sliders | `Slider`, for a color with its own track | `Slider` with the stock thumb and `SliderDefaults.Track`, `EdgeSafeSlider.kt` | Yes |
+| Detail | Hex | `OutlinedTextField` | `OutlinedTextField`, `ColorPicker.kt` | Yes |
+| Detail | Swatches | Round button, `Cookie9Sided` and a check when it is the open color | Selectable `Surface`, `SwatchButton.kt` (ds) | Yes |
+| Appearance | Top bar | `TopAppBar` | `TopAppBar`, `AppearanceScreen.kt` | Yes |
+| Appearance | Title | `titleLargeEmphasized`, rounded | The same, `AppearanceScreen.kt`; rounded in `Type.kt` (ds) | Yes |
+| Appearance | Back | Back, as on Detail | `BackButton.kt` (ds) | Yes |
+| Appearance | Preview tiles | `Card` with stickers, a chip, a filled button and a slider | `Card`, `Sticker`, `AssistChip`, `Button`, `Slider`, `PreviewTile.kt` | Yes |
+| Appearance | Mode | Connected `ButtonGroup` of three `ToggleButton` | As Size on Detail, `ChoiceButtons.kt` (ds) | Yes, see note 2 |
+| Appearance | Themes | New swatch, 48 dp | Selectable `Surface` of 48 dp, `ThemeList.kt` and `SwatchButton.kt` (ds) | Yes |
+| Test screen | Top bar, Back | `TopAppBar` with Back | `TopAppBar` with `BackButton`, `BenchmarkScreen.kt` | Yes |
+| Test screen | Panels | `Card` | `Card`, `BenchmarkScreen.kt` | Yes |
+| Test screen | Run, Cancel | `Button`, `OutlinedButton` | The same, `BenchmarkScreen.kt` | Yes |
+| Test screen | Progress | Wrapped `LoadingIndicator` | `MotifLoadingIndicator`, `ExperimentalMaterial.kt` (ds) | Yes |
+| Test screen | Settings | `Switch` with a check icon in its thumb | The same, `BenchmarkScreen.kt` | Yes |
+
+1. The component is the one named. The color table of `design.md` gives a plain icon button a `surfaceContainerHighest` background, and the stock `IconButton` has none. It was built and tested this way in part 2, and only developers see it. Not changed.
+2. The group is a `Row` and not the composable `ButtonGroup`, as `plan-part-3.md` decided under "Decisions to check". The buttons, their shapes and the gap are Material's.
+
+- **Permissions (T-20):** `app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml` asks for one permission, `dev.taiphuong.motif.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. It is the app's own, with protection level `signature`, and comes from `androidx.core`. There is no `INTERNET`.
+- **Animations (T-15):** `tween(` and `spring(` are not in the main code of `:app` or of a feature.
 
 ## Test cases
 

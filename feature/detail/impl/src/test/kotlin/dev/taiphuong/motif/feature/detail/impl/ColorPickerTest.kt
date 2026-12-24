@@ -113,6 +113,15 @@ class ColorPickerTest {
     }
 
     @Test
+    fun `a screen reader hears the label and the value of each color slider`() {
+        open("Primary")
+
+        listOf("Hue, 176°", "Saturation, 72%", "Brightness, 66%").forEach {
+            composeRule.onNodeWithContentDescription(it).assertExists()
+        }
+    }
+
+    @Test
     fun `moving Brightness sends the new color and the hex field shows it without taking the focus`() {
         open("Primary")
 
