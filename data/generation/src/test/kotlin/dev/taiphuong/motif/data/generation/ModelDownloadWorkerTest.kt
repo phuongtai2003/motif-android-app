@@ -1,21 +1,28 @@
 package dev.taiphuong.motif.data.generation
 
 import android.content.Context
+import androidx.work.ForegroundUpdater
 import androidx.work.ListenableWorker
 import androidx.work.ListenableWorker.Result
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
+import androidx.work.testing.TestForegroundUpdater
 import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import com.google.common.util.concurrent.ListenableFuture
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelId
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.Executor
+import java.util.concurrent.FutureTask
 import kotlin.random.Random
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -36,9 +43,13 @@ class ModelDownloadWorkerTest {
 
     private val modelBytes = Random(seed = 1).nextBytes(MODEL_BYTES)
     private val modelSha256 = MessageDigest.getInstance("SHA-256").digest(modelBytes).toHexString()
+    private val context = RuntimeEnvironment.getApplication()
     private val failures = DownloadFailures()
     private val modelFile by lazy { File(folder.root, "models/small.model") }
     private val partialFile by lazy { File(folder.root, "models/small.model.part") }
+
+    @Before
+    fun startWorkManager() = WorkManagerTestInitHelper.initializeTestWorkManager(context)
 
     @Test
     fun `a file that matches the list gets its final name`() = runTest {
@@ -87,14 +98,62 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
-    fun `too little free space fails with the missing bytes and without a request`() = runTest {
+    fun `too little free space fails with the missing bytes and without a notification or a request`() = runTest {
         TestFileServer(modelBytes).use { server ->
-            val result = workerFor(server, freeBytes = NEEDED_BYTES - 1).doWork()
+            val requestsAtNotifications = mutableListOf<Int>()
+            val recordingUpdater = recordingUpdater(server, requestsAtNotifications)
+
+            val result = workerFor(server, freeBytes = NEEDED_BYTES - 1, foregroundUpdater = recordingUpdater).doWork()
 
             assertFailedWith(DownloadFailure.NoSpace(missingBytes = 1), result)
+            assertTrue(requestsAtNotifications.isEmpty())
             assertTrue(server.requests.isEmpty())
         }
     }
+
+    @Test
+    fun `a file that is already there is a success without a request`() = runTest {
+        modelFile.parentFile?.mkdirs()
+        modelFile.writeBytes(modelBytes)
+
+        TestFileServer(modelBytes).use { server ->
+            val result = workerFor(server).doWork()
+
+            assertEquals(Result.success(), result)
+            assertTrue(server.requests.isEmpty())
+        }
+    }
+
+    @Test
+    fun `the notification is asked for before the first byte`() = runTest {
+        TestFileServer(modelBytes).use { server ->
+            val requestsAtNotifications = mutableListOf<Int>()
+            val recordingUpdater = recordingUpdater(server, requestsAtNotifications)
+
+            workerFor(server, foregroundUpdater = recordingUpdater).doWork()
+
+            assertEquals(0, requestsAtNotifications.first())
+            assertEquals(1, server.requests.size)
+        }
+    }
+
+    @Test
+    fun `a refused notification does not stop the download`() = runTest {
+        val refusingUpdater = ForegroundUpdater { _, _, _ -> EndedFuture { error("Not allowed") } }
+
+        TestFileServer(modelBytes).use { server ->
+            val result = workerFor(server, foregroundUpdater = refusingUpdater).doWork()
+
+            assertEquals(Result.success(), result)
+            assertContentEquals(modelBytes, modelFile.readBytes())
+        }
+    }
+
+    private fun recordingUpdater(server: TestFileServer, requestsAtNotifications: MutableList<Int>) =
+        ForegroundUpdater { _, _, _ ->
+            requestsAtNotifications += server.requests.size
+            EndedFuture { null }
+        }
 
     private fun writePartialFile() {
         partialFile.parentFile?.mkdirs()
@@ -115,6 +174,7 @@ class ModelDownloadWorkerTest {
         server: TestFileServer,
         sha256: String = modelSha256,
         freeBytes: Long = NEEDED_BYTES,
+        foregroundUpdater: ForegroundUpdater = TestForegroundUpdater(),
     ): ModelDownloadWorker {
         val factory = workerFactory { context, parameters ->
             ModelDownloadWorker(
@@ -125,11 +185,13 @@ class ModelDownloadWorkerTest {
                 space = DownloadSpace { freeBytes },
                 transfer = ModelTransfer(server.address),
                 failures = failures,
+                notification = DownloadNotification(context),
             )
         }
-        return TestListenableWorkerBuilder<ModelDownloadWorker>(RuntimeEnvironment.getApplication())
+        return TestListenableWorkerBuilder<ModelDownloadWorker>(context)
             .setInputData(MODEL_ID.toData())
             .setWorkerFactory(factory)
+            .setForegroundUpdater(foregroundUpdater)
             .build()
     }
 
@@ -157,4 +219,14 @@ class ModelDownloadWorkerTest {
           ]
         }
     """
+}
+
+private class EndedFuture(result: () -> Void?) :
+    FutureTask<Void>(result),
+    ListenableFuture<Void> {
+    init {
+        run()
+    }
+
+    override fun addListener(listener: Runnable, executor: Executor) = executor.execute(listener)
 }
