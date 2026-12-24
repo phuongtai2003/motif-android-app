@@ -56,10 +56,12 @@ class ColorPickerScreenshotTest {
     private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
         RuntimeEnvironment.setFontScale(fontScale)
         val design = sampleDesign(1, "Tidal Glass")
+        val recipe = design.recipe.resolved(musicCard03)
         val state = DetailUiState(
             design = design,
-            recipe = design.recipe.resolved(musicCard03),
+            recipe = recipe,
             manifest = musicCard03,
+            swatches = recipe.distinctColors(),
             prompt = compilePrompt(design.recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
             isLoading = false,
         )

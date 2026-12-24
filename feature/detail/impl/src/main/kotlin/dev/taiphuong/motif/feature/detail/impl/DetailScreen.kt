@@ -176,7 +176,7 @@ private fun Panels(
             )
         }
         if (state.recipe != null && state.manifest != null) {
-            ControlPanels(state.recipe, state.manifest, openColor, onOpenColorChange, onAction)
+            ControlPanels(state.recipe, state.manifest, state.swatches, openColor, onOpenColorChange, onAction)
         }
     }
 }

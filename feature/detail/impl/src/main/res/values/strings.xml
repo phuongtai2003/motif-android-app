@@ -42,4 +42,6 @@
     <string name="detail_brightness">Brightness</string>
     <string name="detail_hex">Hex</string>
     <string name="detail_hex_error">Use #RRGGBB</string>
+    <string name="detail_swatches">From this design</string>
+    <string name="detail_swatch">%1$s, %2$s</string>
 </resources>
