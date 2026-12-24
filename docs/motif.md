@@ -14,7 +14,7 @@ Tick a line when its milestone has been checked (section 11).
 - [x] Milestone 0: Gemma speed and memory test (built and measured 22 December 2026 on a vivo V2352A, GPU. Gate passed in 5 of 5 runs: 10 of 10 valid, no retry, slowest recipe 12.9 s. Accepted by the developer on 22 December 2026. Open points are in "Still open" and in `docs/features/milestone-0-gemma-test/test-report.md`)
 - [x] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The developer left the final test of the milestone out and ticked this line on 23 December 2026, so there is no final test report. Known gaps are in `docs/project-overview.md`)
 - [x] Milestone 2: the app's look in Material 3 Expressive, color themes and the Appearance picker (F15) (built 23 and 24 December 2026 in 6 parts: the expressive theme with four own themes and "Dynamic", Feed, Detail and the test screen in Material components, the color picker, the slider ends and the Appearance screen. The final test on 24 December 2026 passed all 48 criteria: 497 tests, 121 screenshots and five flows on the emulator. On the vivo V2352A, a drag of "Blur", a drag of "Corner radius" and a scroll of Feed draw 98.6% to 100% of their frames within 32 ms on the release build with R8. The reports are `test-report.md` and `security-report-part-6.md` in `docs/features/milestone-2-app-look/`. Known gaps are in `docs/project-overview.md`)
-- [ ] Milestone 3: the model on the phone: download inside the app, file check, engine lifetime and the AI model screen (overview and plan in section 11)
+- [ ] Milestone 3: the models on the phone: a list of models to pick from, download inside the app, file check, engine lifetime and the AI models screen (overview and plan in section 11)
 - [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle
 - [ ] Milestone 5: presets, onboarding, combo picker, Feed filled by shuffle
 - [ ] Milestone 6: Gemma generator in the app's flow, Create
@@ -30,7 +30,7 @@ Tick a line when its milestone has been checked (section 11).
 | Platform | Android only, Kotlin, Jetpack Compose |
 | Audience | Personal use, not published to a store |
 | Backend | None. No accounts, sync, analytics or community feed |
-| AI | Gemma 4 E2B on the phone, through LiteRT-LM |
+| AI | Gemma 4 on the phone, through LiteRT-LM. Today it is always E2B. From Milestone 3 on, the user picks from a list of models (section 11) |
 | Rendering | Handwritten Jetpack Compose templates. No WebView, HTML or CSS |
 | What the AI does | Picks a template and fills in values. It never writes code |
 | Main list | Paging 3 with Room, 20 designs per page, grid with at least 2 columns, a component type bar on top, and a Load more button. Scrolling never starts generation (4.2) |
@@ -211,7 +211,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 | Create | Prompt box and recent requests |
 | Library | Bookmarks, collections, history and tag filters |
 | Practice | Guess the prompt, vague vs specific, glossary |
-| Settings | Tastes, appearance (F15), daily drop on/off, model status and storage |
+| Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete) and storage |
 
 Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3).
 
@@ -234,7 +234,7 @@ The user chooses by looking at real designs, not by reading a form. One sample c
 - Save after every step, so closing the app and returning continues at the same step.
 - If the user skips, all tags keep the same weight and the sliders stay in the middle.
 - The first 5 designs come from the presets and shuffle (6.8), so they appear at once and don't need the model.
-- Ask about the model download only on step 7: "Turn on AI designs. 2.6 GB, over Wi-Fi." Buttons: Download, Later. If the user picks Later, the app still works using shuffled designs, and the offer stays in Create and Settings.
+- Ask about the model download only on step 7: "Turn on AI designs. 2.6 GB, over Wi-Fi." Buttons: Download, Later. If the user picks Later, the app still works using shuffled designs, and the offer stays in Create and Settings. The offer is for the recommended model of the list (section 11), and its size comes from the list.
 - Each option has a text label, and the selected state isn't shown by color alone. If the user has turned system animations off, skip the transitions.
 
 **This or that.** Each pair uses the same template and differs in only one thing: style, color tone or one feel slider. That way each answer has a clear meaning. Compare the user's picks with each other, and include one style or tone they didn't pick. The preferred tag gets +0.5 learned weight. For a feel pair, move that slider 0.1 towards the preferred side.
@@ -390,7 +390,7 @@ domain/design           Recipe, Design, template manifests, tokens, presets, val
                         prompt compiler, shuffle, collections
 domain/taste            TasteProfile, tag weights, ComboPicker, onboarding progress
 domain/generation       ModelEngine, prompt builder, JSON parser, GenerateRecipe, RunModelBenchmark,
-                        the generation queue, FillFeedPage, model status
+                        the generation queue, FillFeedPage, model list and status
 domain/practice         Guess scoring (Phase 2)
 domain/settings         Appearance and daily drop settings
 
@@ -891,12 +891,12 @@ try {
 
 ### 7.3 Model file
 
-- Repo: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license.
+- Repo of E2B: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license. The exact values of every model in the list are in section 11, under Milestone 3.
 - File: `gemma-4-E2B-it.litertlm`, 2,481,831,936 bytes. No login was needed on 21 December 2026.
 - From Milestone 3 on, the app downloads the file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
 - During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 3.
 - Published speed on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
-- If results are weak, try Gemma 4 E4B (about 3.65 GB) by changing the model file.
+- Gemma 4 E4B is the second model of the list. Whether it is fast enough is measured in Milestone 3.
 
 ### 7.4 Generating one recipe
 
@@ -1000,7 +1000,7 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 
 Milestone 8 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
 
-The three feel sliders, the current onboarding step, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
+The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
 
 **Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model.
 
@@ -1043,7 +1043,7 @@ Stop after each one so it can be checked on the phone.
 | 0 | A bare test screen: load Gemma, ask for 10 recipes using one template, show timings | At least 8 of 10 are valid, with one retry allowed, and each takes under 15 seconds. If not, stop and report the numbers |
 | 1 | Tokens, 3 templates including `sampler_01`, renderer, prompt compiler, Detail screen with the size switch (F3) | Sliders update the design and prompt with no AI involved, and background blur works on the phone |
 | 2 | The app's look in Material 3 Expressive (F15): the theme, the color themes for light and dark mode with "Dynamic", Feed, Detail and the test screen of Milestone 0 moved from glass panels to Material components, a color picker in Detail, the two faults the final test of Milestone 1 found in Detail (the back gesture at the ends of a slider, and landscape with the keyboard open), and Settings > Appearance with its DataStore | No app screen has a glass panel, a drag from the end of a slider no longer leaves Detail, no template's picture changes, a theme picked in Appearance is still there after a restart, and a slider drag in Detail still draws 90% of its frames within 32 ms on the phone |
-| 3 | The model on the phone, the way Google's AI Edge Gallery does it: the download inside the app with resume and a file check, the engine's lifetime, and an AI model screen in Settings. Overview and plan are below this table | On a new install with no file pushed by `adb`, a tap on Download brings the model onto the phone over Wi-Fi. A download that was stopped halfway goes on from the same place, and a damaged file is never used. After that, in airplane mode, the benchmark passes the gate of Milestone 0 with the downloaded file, and the engine closes after 60 seconds without a request |
+| 3 | The models on the phone, the way Google's AI Edge Gallery does it: a list of models to pick from in place of the one fixed file name, the download inside the app with resume and a file check, the engine's lifetime, and an AI models screen in Settings. Overview and plan are below this table | On a new install with no file pushed by `adb`, a tap on Download brings a model onto the phone over Wi-Fi. A download that was stopped halfway goes on from the same place, and a damaged file is never used. With two models on the phone, the next recipe comes from the picked one, and the pick is still there after a restart. In airplane mode, the benchmark passes the gate of Milestone 0 with the recommended model, and the engine closes after 60 seconds without a request |
 | 4 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
 | 5 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
 | 6 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0, the model download since Milestone 3), Create screen (F4) | With the model installed, a typed request produces a saved design in airplane mode |
@@ -1054,89 +1054,126 @@ Stop after each one so it can be checked on the phone.
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
-**Milestone 3 was put in on 24 December 2026**, at the developer's request. Every milestone after it moved up by one, so the old Milestone 3 is now 4, and the old 9 is now 10. Only this file was renumbered. The documents in `docs/features/` and one line in `docs/project-overview.md` still use the old numbers. Two things are different from "one higher": the model download was part of the old Milestone 5 and is now in Milestone 3, and the change to Gemma 4 E4B stays the first pull request of Milestone 3.
+**Milestone 3 was put in on 24 December 2026**, at the developer's request. Every milestone after it moved up by one, so the old Milestone 3 is now 4, and the old 9 is now 10. Only this file was renumbered. The documents in `docs/features/` and one line in `docs/project-overview.md` still use the old numbers. Two things are different from "one higher": the model download was part of the old Milestone 5 and is now in Milestone 3, and Gemma 4 E4B is measured in pull request 3b of Milestone 3.
 
 **Manual check after Milestone 1:** paste 10 compiled prompts into another AI tool and compare the results with the previews. If they don't look alike, improve the phrases in `tokens.json` before going further. The app's main promise depends on this.
 
-### Milestone 3: the model on the phone
+### Milestone 3: the models on the phone
 
-**Overview.** Today the model file gets onto the phone with `adb`, and only the test screen loads it. After this milestone, the app does both itself. It downloads the file once from Hugging Face, checks it, and runs it inside the app with LiteRT-LM. No server is involved, and the app is offline again after the download.
+**Overview.** Today the model file gets onto the phone with `adb`, its name is fixed in the code, and only the test screen loads it. After this milestone, the app does all of it itself. It shows a list of models, and the user downloads one or more of them and picks the one to use. The app downloads a file once from Hugging Face, checks it, and runs it inside the app with LiteRT-LM. No server is involved, and the app is offline again after the download.
 
-The way of working comes from Google's AI Edge Gallery, an open source Android app that runs the same kind of model file with the same library. It was read at commit `8f9a716` (version 1.0.25) on 24 December 2026. The Gallery offers many models and a chat. Motif has one model and needs one short reply at a time, so it takes the process and leaves out the rest.
+The way of working comes from Google's AI Edge Gallery, an open source Android app that runs the same kind of model file with the same library. It was read at commit `8f9a716` (version 1.0.25) on 24 December 2026. The Gallery is built around a chat. Motif needs one short reply at a time, so it takes the model list, the download and the engine, and leaves out the rest.
+
+**One fixed model or a list:** a list. The developer chose it on 24 December 2026. This changes a decision in the plan for Gemma 4 E4B (`docs/features/milestone-3-gemma-e4b/`), which was approved on 23 December 2026 and says that E4B replaces E2B and that there is no picker. The measurements in that plan are still needed. Its steps that rename the file in the code and delete E2B are not. Change that plan before 3b starts.
 
 The milestone comes this early for two reasons. The download offer at the end of onboarding (4.1, Milestone 5) then has something to start, and Create (Milestone 6) finds a model that is already there.
 
+**The first list** (values read from Hugging Face on 24 December 2026)
+
+| | Gemma 4 E2B | Gemma 4 E4B |
+|---|---|---|
+| Repository | `litert-community/gemma-4-E2B-it-litert-lm` | `litert-community/gemma-4-E4B-it-litert-lm` |
+| Revision | `c6a1202a829ddd234650c1adaebfa7215c935c8b` | `b36a48015f01c40eb6f973fc4dd3b7e67d1f734e` |
+| File | `gemma-4-E2B-it.litertlm` | `gemma-4-E4B-it.litertlm` |
+| Size | 2,481,831,936 bytes | 3,486,040,064 bytes |
+| SHA-256 | `3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415` | `5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d` |
+| Phone memory that the Gallery asks for | 8 GB | 12 GB |
+| Speed on the vivo V2352A | About 3.9 seconds for a recipe | Not measured. About 9 seconds is the estimate |
+
 **Flow**
-1. The user opens "AI model" in Settings and sees the model's name, its size and its state. Nothing is downloaded before the tap on Download.
-2. The app checks the free space. If there is too little, it says how much is missing and doesn't start.
+1. The user opens "AI models" in Settings and sees the list. Each model shows its name, its size, its state and a short line about what it is good for. One is marked as recommended. Nothing is downloaded before a tap on Download.
+2. The app checks the free space and the phone's memory. If there is too little space, it says how much is missing and doesn't start. If the phone has less memory than the model asks for, it warns, and the user can still go on.
 3. A background job downloads the file over Wi-Fi. The screen and a notification show the progress, and the user can leave the app.
 4. If the connection drops, the app is closed or Android stops the job, the next run goes on from the bytes that are already saved.
 5. The app checks the size and the SHA-256 of the file. Only then does the file get its final name, and the state becomes Ready.
-6. The first request loads the engine, the next ones use it again, and it closes when nobody needs it (7.2).
+6. The first model that is ready is picked by itself. With more than one, the user picks in the list.
+7. The first request loads the engine with the picked model, the next ones use it again, and it closes when nobody needs it (7.2).
 
 **What Motif takes from the Gallery**
 
 | Step | AI Edge Gallery | Motif |
 |---|---|---|
-| Which model | A list of models in a JSON file on GitHub, with a saved copy for offline use | One model with fixed values in code: repository, revision, file name, size and SHA-256. No list to fetch |
+| Which models | A list in a JSON file on GitHub, with a saved copy for offline use | A list inside the app, with the same kind of values. A new model comes with a new version of the app, so the app needs no network to show the list |
 | Address | `https://huggingface.co/{repo}/resolve/{revision}/{file}?download=true`, with the revision pinned | The same |
-| Access | Sign-in to Hugging Face and a license step for models that need them | None, because the Gemma 4 files need no login. A 401 or 403 is shown as an error |
-| Job | One unique WorkManager job with a `dataSync` foreground notification | The same, but only over Wi-Fi (`NetworkType.UNMETERED`) |
+| Access | Sign-in to Hugging Face and a license step for models that need them | None. The list only has models that need no login, which is true for both Gemma 4 files. A 401 or 403 is shown as an error |
+| Job | One unique WorkManager job for each model, with a `dataSync` foreground notification | The same, but only over Wi-Fi (`NetworkType.UNMETERED`) and one download at a time |
 | Transfer | `HttpURLConnection`, a temporary file, a `Range` header to resume, and a new name at the end | The same, so no network library is needed |
 | Slow connection | Measures the speed and connects again | Left out. A read timeout and the resume are enough |
 | File check | The number of bytes. No checksum was found in its download code | The number of bytes and the SHA-256, so a damaged file is found before the engine loads it |
-| Place | The app's external files folder, with a folder for each model and revision | `models/{file}` in the same folder, as today. One model needs no more |
-| Engine | One LiteRT-LM engine for the open model, loaded off the main thread, on the backend the user picked | One engine, GPU first and then CPU, as `LiteRtModelEngine` does today |
+| Place | The app's external files folder, with a folder for each model and revision | `models/{file}` in the same folder, as today. Every model in the list has its own file name |
+| Engine | One LiteRT-LM engine for the open model, loaded off the main thread, on the backend the user picked | One engine for the picked model, GPU first and then CPU, as `LiteRtModelEngine` does today |
 | Conversation | One for the whole chat, and the reply appears word by word | A new one for each recipe, and the whole reply at once, because a recipe can only be used when it is complete and valid |
 | Second way | Gemini Nano through Android's AICore, where the system owns the model | Left out |
 
 **Rules**
+- `MODEL_FILE_NAME` goes away. No code outside the list names a model, a file or a size. The prompt, the parser and the validation are the same for every model.
+- Only a model that is ready can be picked. The pick is kept in DataStore.
+- Only one engine is open at a time, because two models don't fit into memory together. After a new pick, the current recipe is finished first. Then the engine closes, and the next request loads the new model.
+- While one model downloads, Download is off for the others.
+- If the picked model is deleted, another one that is ready is picked. If there is none, the app works as it does without a model (4.2).
 - The tap on Download is the only thing that starts network use. The app has no internet permission today. This milestone adds `INTERNET`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, and nothing else in the app may use the network.
 - Ask for the notification permission at the tap on Download. If the user says no, the download still runs, and only the screen shows the progress.
 - Android can refuse the foreground notification when the job starts while the app is in the background. The job then goes on without it and doesn't fail.
 - Ask the server for the file without compression (`Accept-Encoding: identity`), so the saved bytes match the range that is asked for. Add to the partial file only after a reply 206 with the right range. After a reply 200, start again from the first byte.
-- Stop keeps the partial file, and the screen then offers Continue and Delete. Delete asks first, closes the engine, and removes both the file and the partial file.
+- Stop keeps the partial file, and the screen then offers Continue and Delete. Delete asks first, closes the engine if it uses this model, and removes both the file and the partial file.
 - If the file check fails, delete the file and show an error with Retry. Never load an unchecked file.
 - Expected failures are part of the state, not exceptions: no space, no access, a failed check, and a network error.
 
 ```kotlin
+data class ModelInfo(                         // :domain:generation, the values of the table above
+    val id: ModelId,
+    val name: String,
+    val repository: String,
+    val revision: String,
+    val fileName: String,
+    val sizeBytes: Long,
+    val sha256: String,
+    val memoryGb: Int,
+    val isRecommended: Boolean,
+)
+
+data class ModelItem(val info: ModelInfo, val state: ModelState, val isPicked: Boolean)
+
 interface ModelRepository {                   // :domain:generation, HuggingFaceModelRepository in :data:generation
-    val state: Flow<ModelState>
-    suspend fun download()                    // also continues a stopped download
-    suspend fun stop()
-    suspend fun delete()
+    val models: Flow<List<ModelItem>>
+    suspend fun pick(id: ModelId)
+    suspend fun download(id: ModelId)         // also continues a stopped download
+    suspend fun stop(id: ModelId)
+    suspend fun delete(id: ModelId)
 }
 
 sealed interface ModelState {
     data class NotInstalled(val savedBytes: Long) : ModelState
     data object WaitingForWifi : ModelState
-    data class Downloading(val savedBytes: Long, val totalBytes: Long) : ModelState
+    data class Downloading(val savedBytes: Long) : ModelState
     data object Checking : ModelState
-    data class Ready(val sizeBytes: Long) : ModelState
+    data object Ready : ModelState
     data class Failed(val reason: DownloadFailure) : ModelState
 }
 ```
 
-No new module is needed. The download and `ModelDownloadWorker` go in `:data:generation`, and the screen goes in `:feature:settings`. New libraries: `androidx.work:work-runtime-ktx`, which this brief already names, and `androidx.hilt:hilt-work`, so that Hilt can build the worker (assumed, needs the developer's OK).
+No new module is needed. The list, the download and `ModelDownloadWorker` go in `:data:generation`, and the screen goes in `:feature:settings`. New libraries: `androidx.work:work-runtime-ktx`, which this brief already names, and `androidx.hilt:hilt-work`, so that Hilt can build the worker (assumed, needs the developer's OK).
 
-**Plan.** One pull request for each row, in this order. The full documents (`requirements.md`, `design.md`, `parts.md` and the plans) are written in `docs/features/milestone-3-model-on-phone/` when the milestone starts.
+**Plan.** One pull request for each row, in this order. The full documents (`requirements.md`, `design.md`, `parts.md` and the plans) are written in `docs/features/milestone-3-models-on-phone/` when the milestone starts.
 
 | PR | Build | Checked by |
 |---|---|---|
-| 3a | Gemma 4 E4B in place of E2B. The plan is approved and has its own folder, `docs/features/milestone-3-gemma-e4b/`. It comes first, because the result decides which file 3b names. If E4B fails its gate, E2B stays and the milestone goes on | The benchmark on the test phone, as that plan says |
-| 3b | The fixed values of the model, `ModelRepository` with its states, the free-space check and the file check, and a `FakeModelRepository` in `:core:testing`. Nothing on screen changes | Unit tests: too little space, a wrong size, a wrong SHA-256 |
-| 3c | The transfer: temporary file, resume, timeouts and the new name at the end | Unit tests against a small local server: a new download, a resume, a server that ignores the range, a connection that ends early, 401 and 403 |
-| 3d | `ModelDownloadWorker`: one unique job, Wi-Fi only, notification with progress, and the permissions | Unit tests of the job, and one run on the emulator with a small test file: the app is closed halfway, and the download goes on |
-| 3e | The "AI model" screen in Settings: Download, progress, Stop, Continue, Delete and the errors | Unit tests of the ViewModel, and Roborazzi pictures of each state in light and dark |
-| 3f | The engine's lifetime: load at the first request, use it again, close it after 60 seconds without a request or when the app goes to the background. The test screen uses the same way. `/data/local/tmp/motif/` is no longer read | Unit tests with `FakeModelEngine` and virtual time |
-| 3g | The project docs, all tests again, and the final test on the phone: the real download with the screen off, one stop halfway, then the benchmark in airplane mode | The test report and the security report |
+| 3a | The list with both models, `ModelRepository` with the pick, and the engine that loads the picked model. `MODEL_FILE_NAME` is gone. The test screen lets the developer pick the model. Files still come with `adb` | Unit tests: the pick is kept, only a ready model can be picked, a new pick closes the engine first, a deleted model loses the pick |
+| 3b | Gemma 4 E4B measured on the test phone against E2B, with the gate and the blind comparison of its own plan. The result decides which model is recommended | The benchmark on the phone, as that plan says |
+| 3c | The states of a download, the check of free space and memory, the file check, and a `FakeModelRepository` in `:core:testing`. Nothing on screen changes | Unit tests: too little space, too little memory, a wrong size, a wrong SHA-256 |
+| 3d | The transfer: temporary file, resume, timeouts and the new name at the end | Unit tests against a small local server: a new download, a resume, a server that ignores the range, a connection that ends early, 401 and 403 |
+| 3e | `ModelDownloadWorker`: a unique job, Wi-Fi only, notification with progress, and the permissions | Unit tests of the job, and one run on the emulator with a small test file: the app is closed halfway, and the download goes on |
+| 3f | The "AI models" screen in Settings: the list, the pick, Download, progress, Stop, Continue, Delete and the errors | Unit tests of the ViewModel, and Roborazzi pictures of each state in light and dark |
+| 3g | The engine's lifetime: load at the first request, use it again, close it after 60 seconds without a request or when the app goes to the background. The test screen uses the same way. `/data/local/tmp/motif/` is no longer read | Unit tests with `FakeModelEngine` and virtual time |
+| 3h | The project docs, all tests again, and the final test on the phone: a real download with the screen off, one stop halfway, a change to the other model, then the benchmark in airplane mode | The test report and the security report |
 
-**Not in this milestone:** the Create screen, the order of requests in the queue (7.2), a list of models to pick from, a download over mobile data, updating an installed model, and AICore.
+**Not in this milestone:** the Create screen, the order of requests in the queue (7.2), a list that is loaded from the internet, adding a model file by hand, a download over mobile data, updating an installed model, and AICore.
 
 **To decide** when the requirements are written. Each line has a proposal (assumed):
+- **A model that misses the gate.** E4B may need more than 15 seconds on the test phone. Proposal: it is taken off the list, because Create would feel broken with it. The list then starts with one model, and the next one that passes is one more entry. The other way is to keep it with the note "Slow on this phone".
 - **WorkManager or a user-initiated data transfer job.** From Android 16, a WorkManager job has a limited running time, even while its foreground notification shows, and Android's docs point to user-initiated data transfer jobs for downloads like this one. Those exist only from Android 14, and Motif starts at Android 12. Proposal: WorkManager, as in the Gallery. The resume covers a job that Android stops. If the final test shows that the phone stops the download again and again, change the job.
-- **The way into the "AI model" screen.** There is no navigation bar before Milestone 4. Proposal: the button that opens Appearance today opens a short Settings list with two rows, Appearance and AI model.
-- **Free space.** Proposal: the bytes still missing plus 500 MB, for the files the engine writes to its cache. 3a measures how large that cache is.
+- **The way into the "AI models" screen.** There is no navigation bar before Milestone 4. Proposal: the button that opens Appearance today opens a short Settings list with two rows, Appearance and AI models.
+- **Free space.** Proposal: the bytes still missing plus 500 MB, for the files the engine writes to its cache. 3b measures how large that cache is.
 
 ## 12. Tests
 
@@ -1156,6 +1193,7 @@ No new module is needed. The download and `ModelDownloadWorker` go in `:data:gen
 - **Onboarding:** step limits, skip, resume after the app is closed, and "Start over" keeping learned weights.
 - **Database:** DAO tests use an in-memory Room database with `BundledSQLiteDriver`. On the phone, check that the database opens after a restart and that its file does not start with the plain `SQLite format 3` header.
 - **Model download:** against a small local server, never against Hugging Face: a new download, a resume, a server that ignores the range, a connection that ends early, a wrong SHA-256 and too little space.
+- **Model list:** the pick survives a restart, only a ready model can be picked, a new pick closes the old engine before the new one loads, and deleting the picked model moves the pick.
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
 - **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
@@ -1184,7 +1222,7 @@ No new module is needed. The download and `ModelDownloadWorker` go in `:data:gen
 - List and detail panes: https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail
 - Compose UI releases (backdrop blur): https://developer.android.com/jetpack/androidx/releases/compose-ui
 - Haze: https://chrisbanes.github.io/haze
-- Model files: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm
+- Model files: https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm and https://huggingface.co/litert-community/gemma-4-E4B-it-litert-lm
 - Navigation 3: https://developer.android.com/guide/navigation/navigation-3
 - Navigation 3 in modules: https://developer.android.com/guide/navigation/navigation-3/modularize
 - Kotlin ABI validation: https://kotlinlang.org/docs/gradle-binary-compatibility-validation.html
