@@ -59,18 +59,15 @@ graph TD
     designsystem --> model
     render --> designsystem
     render --> domainDesign
-    feedApi --> model
     detailApi --> model
     benchmarkImpl --> benchmarkApi
     benchmarkImpl --> domainGeneration
     benchmarkImpl --> designsystem
     benchmarkImpl --> navigation
-    benchmarkApi --> model
     settingsImpl --> settingsApi
     settingsImpl --> domainSettings
     settingsImpl --> designsystem
     settingsImpl --> navigation
-    settingsApi --> model
     dataDesign --> domainDesign
     dataGeneration --> domainGeneration
     dataSettings --> domainSettings
@@ -81,18 +78,18 @@ graph TD
 
 | Module | What it holds |
 |---|---|
-| `:app` | Hilt root, `MainActivity`, which keeps the splash screen until `MainViewModel` has read the stored `Appearance` and sets the icons of the system bars from the app's mode, and `MotifApp`, which draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
+| `:app` | Hilt root, `MainActivity`, which keeps the splash screen until `MainViewModel` has read the stored `Appearance`, sets the icons of the system bars from the app's mode and tells Android the stored mode (`ApplicationNightMode.kt`), so that Android draws the splash screen of the next start in it, and `MotifApp`, which draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api`, `:feature:settings:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
-| `:feature:settings:impl` | The Appearance screen: two preview tiles, each in the picked theme of its list, the mode in a button group, and one list of theme swatches for light mode and one for dark mode. The palette button in Feed opens it |
+| `:feature:settings:impl` | The Appearance screen: two preview tiles, each in the picked theme of its list, the mode in a button group, and one list of theme swatches for light mode and one for dark mode. A pick that cannot be saved shows a message in a snackbar. The palette button in Feed opens it |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
-| `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, and `AppearanceRepository`. Pure Kotlin |
+| `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, `AppearanceRepository`, and `AppearanceSaveResult`, which says whether a pick was saved. Pure Kotlin |
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
-| `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. |
+| `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. After a read error, the next saved pick shows without a restart. A pick that cannot be written gives `AppearanceSaveResult.Failed` |
 | `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app and `DYNAMIC`, the colors of the wallpaper, and `ThemeMode` (System, Light or Dark) |
 | `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `SwatchButton`, a round color button that turns into a sticker with a check when it is picked, `ColorTheme.colorScheme(darkTheme)`, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
@@ -162,7 +159,7 @@ The app's icons are eight Material Symbols in the rounded style. Screens take th
 
 The reference feature is Feed, which opens Detail. Paths are shortened: `...` stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`.
 
-1. `app/.../MotifApp.kt` creates the back stack with `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator)` and `detailEntry(navigator)` inside `entryProvider { }`.
+1. `app/.../MotifApp.kt` creates the back stack with `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator, showModelBenchmark)` and `detailEntry(navigator)` inside `entryProvider { }`.
 2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Hilt, collects its state and calls `FeedScreen`.
 3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template and its recipe filled by `Recipe.resolved`, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card. `FeedDesignCard.kt` draws the recipe with `DesignFrame` from `:core:render` inside `DisplayOnly`.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
@@ -226,13 +223,13 @@ A full run on 24 December 2026 had 488 tests, all passed. 119 of them are screen
 | `:architecture-tests` | 19 | |
 
 - `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw Feed, Detail and Appearance at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
-- The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur) and `model-benchmark.yaml` (needs the model file).
+- The Maestro flows in `.maestro/` are `smoke.yaml` (Feed to Detail and back), `slider.yaml` (a slider changes the prompt), `blur.yaml` (two pictures, with and without blur), `slider-ends.yaml` (a drag from the end of a slider does not leave Detail, needs gesture navigation), `appearance.yaml` (the picks are still selected after a restart) and `model-benchmark.yaml` (needs the model file).
 - `scripts/frame_times.py` drags a slider or scrolls Feed on a device for 2 seconds and reads the frame times that Android recorded.
 
 ## Known gaps
 
 - ktlint is 1.8.0, not 2.0.0. ktlint 2 moved to new Maven coordinates, and Spotless 8.12.0 only knows the old ones (Spotless issue 3156). Move to 2.0.0 when a Spotless release supports it.
-- The designs are sample data in memory, and edits in Detail are lost when the user leaves it. Of the brief's features, only F3 (interactive design and live prompt) is built. The model benchmark screen is from Milestone 0.
+- The designs are sample data in memory, and edits in Detail are lost when the user leaves it. Of the brief's features, F3 (interactive design and live prompt) and F15 (the app's look and the Appearance screen) are built. The model benchmark screen is from Milestone 0.
 - Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
 - AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
@@ -256,7 +253,17 @@ A full run on 24 December 2026 had 488 tests, all passed. 119 of them are screen
   An earlier measurement before the fix gave 51% to 83%. The cause of the one slow run after it is not known. A fresh start of the app did not repeat it. The debug build is several times slower: 5% to 27% before the fix. It was not measured again after it.
 - The stage is always filled with the design's own background. In a low stage, Phone and Foldable look nearly the same, because the height limits both.
 - The phrases of the prompt are not links for a screen reader. It gets one action for each phrase instead, and hears the selected phrase as the state of the prompt. TalkBack was not tested, and neither was reaching a phrase with a hardware keyboard.
-- The Maestro flows `smoke.yaml`, `slider.yaml` and `blur.yaml` pass on the `Pixel_10_Pro_XL` emulator. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 the three flows ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). Every install on the vivo needs a tap on the phone.
+- The Maestro flows `smoke.yaml`, `slider.yaml`, `blur.yaml`, `slider-ends.yaml` and `appearance.yaml` pass on the `Pixel_10_Pro_XL` emulator. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 `smoke.yaml`, `slider.yaml` and `blur.yaml` ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). Every install on the vivo needs a tap on the phone.
 - The final test of Milestone 1 ran on the emulator only. Its verdict is "not ready" by the rule that every criterion must pass: AC-25 (Maestro on the phone) is FAIL and AC-29 (frame times on the phone, measured before the last stage change) is INCONCLUSIVE. The milestone was ticked in the brief by the developer before that test.
 - The filled stage has been seen on the emulator only, not on the phone. The size screenshots are drawn on the computer.
+- The color picker and Appearance have been tried on the emulator only, not on the phone.
+- TalkBack was not used on any screen. Tests check only the texts, roles and states that it reads. The switches of the model benchmark screen have no name for a screen reader, because their label is a separate text.
+- The contrast of "Dynamic" is not checked, because its colors come from the wallpaper. `ColorSchemesTest` and `ColorCloudsTest` cover the four own themes.
+- An app may keep only 200 dp of each screen edge free of Android's back gesture. When more than four sliders sit at the same end by the same edge, for example in a tall window on a tablet, a drag from the upper ones can still leave Detail. The developer accepted this rare case.
+- At 360 dp wide and 200% font size, some titles in Feed break inside a word. The 200% pictures are drawn at 412 dp, so no test notices it.
+- With a hardware keyboard, the focused card in Feed can sit half behind the top bar. The grid scrolls the card to the edge of the screen and does not count the bar.
+- Feed can go back to its top when the phone is turned to landscape and back. The likely cause is the change of the number of columns.
+- `GlassRulesTest` finds the blur functions of `:core:designsystem` and Haze. It does not notice Compose's own `Modifier.blur`, and it does not check `:core:designsystem` itself.
+- DataStore 1.3.0 and the libraries it brings in, Okio and atomicfu, were not looked up in a vulnerability database.
+- The app tells Android its stored mode with `UiModeManager.setApplicationNightMode`. So `isSystemInDarkTheme()` gives the mode of the app, which is the mode of the phone only when System is picked. `MainActivity` takes a change of the mode itself (`android:configChanges="uiMode"`) and is not created again for it. The first start after an update from a build without this still shows the splash screen in the mode of the phone. Seen on the emulator only.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.

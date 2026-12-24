@@ -18,7 +18,7 @@ What the developer wants. These win when they disagree with `conventions.md`.
 - In `build.gradle.kts` use `implementation`, not `api`, for faster compiles and builds.
 - Libraries: start from the ones named in `docs/motif.md`. Add another only when it is needed.
 - Local database: Room, encrypted, with its key protected by the Android Keystore.
-- App UI: Material 3 Expressive, colorful and energetic, a little cartoon-like, following the Material 3 guidance for Compose so it feels native to Android, with dark and light mode. The user picks a color theme from one list for dark mode and a separate list for light mode. The code keeps its glass style until Milestone 2 replaces it.
+- App UI: Material 3 Expressive, colorful and energetic, a little cartoon-like, following the Material 3 guidance for Compose so it feels native to Android, with dark and light mode. The user picks a color theme from one list for dark mode and a separate list for light mode.
 - Feed: a bar of component types to choose from, and a Load more button instead of automatic loading, to save computing power.
 - `DesignTokens` may change when a template needs it.
 - Tests: unit tests, Maestro for end-to-end tests and Roborazzi for screenshot tests.
@@ -30,4 +30,5 @@ What the developer wants. These win when they disagree with `conventions.md`.
   - Fail-first: only for a bug fix.
   - Performance: one measurement, only when the change draws during a drag or scroll.
   - Flows: a changed flow once in its pull request, all flows once at the end of a part.
+  - Last pull request of a part: run all tests of the project again from scratch, not only the new ones: every unit, screenshot and architecture test, and every flow.
   - Device time: at most 15 minutes per pull request.

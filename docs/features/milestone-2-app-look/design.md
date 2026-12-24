@@ -204,7 +204,7 @@ Phone in landscape with the keyboard open:
 - **Components:** `TopAppBar` with Back. Two preview tiles, each a `Card` drawn in the picked scheme of its list, with three stickers, a chip, a filled button and a slider that takes no touch. Connected `ButtonGroup` of three `ToggleButton` for the mode, the picked one with a check icon. Swatch: new, a round button of 48 dp in the theme's `primaryContainer`. The picked swatch has the `Cookie9Sided` shape and a check icon. "Dynamic" shows a wallpaper icon on `surfaceContainerHighest`.
 - **Why two tiles:** the drawing had one. With one, a pick in the list of the mode that is not in use would change nothing the user can see.
 - **Wide screens, from 600 dp:** the tiles on the left, the three groups on the right.
-- **States:** there is no loading state, because the app waits for the stored choices before its first frame. There is no error state.
+- **States:** there is no loading state, because the app waits for the stored choices before its first frame. A pick that cannot be saved shows a `Snackbar` with "Couldn't save your choice. Try again." and no action. The pick on screen stays the stored one.
 - **Covers:** AC-4, AC-6, AC-7, AC-9 to AC-14, AC-17, AC-18, AC-30.
 
 ### Test screen of Milestone 0
@@ -251,6 +251,7 @@ Phone in landscape with the keyboard open:
 | Modes | System, Light, Dark |
 | Themes | Lime Soda, Bubblegum, Tangerine, Blueberry, Dynamic |
 | Preview tiles | Light, Dark |
+| Appearance, when a pick cannot be saved | Couldn't save your choice. Try again. |
 
 All other text stays as it is.
 
