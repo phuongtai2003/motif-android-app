@@ -229,16 +229,16 @@ Each has an `@Inject` constructor for the app and a plain one for tests, as `Run
 
 ### Pull request 1f: `milestone-3/1f-test-screen-pick`
 
-- [ ] 13. `PickModel` (first half of AC-7)
+- [x] 13. `PickModel` (first half of AC-7)
       Files: `D/usecase/PickModel.kt` (new), `DT/usecase/PickModelTest.kt` (new)
       Check: `./gradlew :domain:generation:test`
-- [ ] 14. `ChoiceButtons` can be disabled
+- [x] 14. `ChoiceButtons` can be disabled
       Files: `core/designsystem/K/core/designsystem/ChoiceButtons.kt` (change: `enabled: Boolean = true`), `core/designsystem/T/core/designsystem/ChoiceButtonsTest.kt` (change)
       Check: `./gradlew :core:designsystem:testDebugUnitTest`
-- [ ] 15. The picker on the test screen (first half of AC-36)
+- [x] 15. The picker on the test screen (first half of AC-36)
       Files: `B/BenchmarkViewModel.kt`, `B/BenchmarkUiState.kt`, `B/BenchmarkScreen.kt`, `B/BenchmarkEntry.kt`, `strings.xml` (change), `BT/BenchmarkViewModelTest.kt`, `BT/BenchmarkScreenTest.kt`, `BT/BenchmarkScreenScreenshotTest.kt`, `BT/BenchmarkStates.kt` (change), two new baselines
       Check: `./gradlew :feature:benchmark:impl:testDebugUnitTest`, record, look at the two new pictures once
-- [ ] 16. The flow names the picked model
+- [x] 16. The flow names the picked model
       Files: `.maestro/model-benchmark.yaml` (change)
       Check: push `models/gemma-4-E2B-it.litertlm` to the emulator's `models/` folder, then `maestro test --device emulator-5554 .maestro/model-benchmark.yaml`, once. Then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -320,3 +320,8 @@ AC-6, AC-7 and AC-36 are completed in parts 3 and 5. This part tests the half it
 - **1e, the engine no longer reports a missing file by itself:** `load` does not look at the path before it starts. `RunModelBenchmark` still fails with `MODEL_MISSING` when no model is ready. A file that is removed between that check and the load gives `UNKNOWN` with the error of the library.
 - **1e, `LiteRtModelEngine.load` is split in two:** `load` holds the lock and closes the old engine, and the new private function `openEngine` starts the new one. With the path as a parameter the old one-line signature was too long.
 - **1e, the rule of T-17 leaves out the package of the library:** `com.google.ai.edge.litertlm` is in the imports of `LiteRtModelEngine` and is not a model file. Every other `.litertlm` breaks the rule. The rule walks the files itself, as `GradleRulesTest` does, because Konsist also reads `docs/` and does not read `strings.xml`.
+- **1f, `strings.xml` did not change:** the picker shows only the names of the models, which come from `models.json`, so step 15 needed no new text.
+- **1f, a pick and a run wait for each other:** a run that starts while a pick is still being stored waits for it, because the pick closes the engine and would stop the run. A second pick before the first one ends is ignored. The plan names only the pick during a run. No test covers this wait.
+- **1f, the flow waited for a text below the screen edge:** `model-benchmark.yaml` waited for "PASS|FAIL", but the summary is the last item of a lazy list and does not exist until the list is scrolled to it. The flow never ran before this part: Maestro was missing in Milestone 0, and the emulator had no model file in Milestone 2. The flow now checks that the button reads "Cancel", waits until it reads "Run" again, and then scrolls to the summary and to "Saved to".
+- **1f, a `models` folder made with `adb shell mkdir` can't be read by the app on the emulator (Android 17):** the folder gets the owner `shell` and the mode `drwxrws---`, and the app is not in its group, so the pushed file was not ready. `adb shell chmod 2775` on the folder fixed it. Before 1e, `/data/local/tmp/motif/` was the way around this. `docs/project-overview.md` gives the commands without `chmod`. Open for the developer: add the `chmod` line to the docs, or let the app make `models/` itself. It matters for part 3 too, where the download writes into `models/`.
+- **1f, three runs of the flow, not one:** the first run failed on the folder above, the second on the wait of the flow, and the third, with the changed flow, passed in 49 seconds. About 7 of the 15 minutes of device time were used.

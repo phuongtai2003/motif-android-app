@@ -30,6 +30,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.BackButton
+import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
@@ -37,6 +38,7 @@ import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
@@ -48,6 +50,7 @@ private const val MILLIS_PER_SECOND = 1000.0
 internal fun BenchmarkScreen(
     state: BenchmarkUiState,
     onBack: () -> Unit,
+    onModelPick: (ModelId) -> Unit,
     onMultiTokenPredictionChange: (Boolean) -> Unit,
     onReplyFormatChange: (ReplyFormat) -> Unit,
     onRun: () -> Unit,
@@ -60,7 +63,9 @@ internal fun BenchmarkScreen(
             contentPadding = barPadding + PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            state.pickedModel?.let { model -> item { PickedModelPanel(model) } }
+            state.pickedModel?.let { model ->
+                item { PickedModelPanel(model, state.readyModels, !state.isRunning, onModelPick) }
+            }
             if (state.isModelMissing) item { MissingModelPanel() }
             item {
                 SettingsPanel(
@@ -112,8 +117,23 @@ private fun BodyText(text: String, muted: Boolean = false) {
 }
 
 @Composable
-private fun PickedModelPanel(model: ModelInfo) {
-    Panel { BodyText(stringResource(R.string.benchmark_model_picked, model.name, model.sizeBytes / BYTES_PER_GB)) }
+private fun PickedModelPanel(
+    model: ModelInfo,
+    readyModels: List<ModelInfo>,
+    enabled: Boolean,
+    onModelPick: (ModelId) -> Unit,
+) {
+    Panel {
+        BodyText(stringResource(R.string.benchmark_model_picked, model.name, model.sizeBytes / BYTES_PER_GB))
+        if (readyModels.size > 1) {
+            ChoiceButtons(
+                labels = readyModels.map { it.name },
+                selectedIndex = readyModels.indexOf(model),
+                onSelect = { onModelPick(readyModels[it].id) },
+                enabled = enabled,
+            )
+        }
+    }
 }
 
 @Composable

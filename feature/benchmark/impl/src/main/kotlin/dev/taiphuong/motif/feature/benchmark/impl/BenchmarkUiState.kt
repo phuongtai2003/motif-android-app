@@ -6,6 +6,7 @@ import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 
@@ -26,6 +27,7 @@ internal data class BenchmarkUiState(
     val failureDetail: String? = null,
 ) {
     val pickedModel: ModelInfo? get() = models.find { it.isPicked }?.info
+    val readyModels: List<ModelInfo> get() = models.filter { it.state == ModelState.Ready }.map { it.info }
     val isModelMissing: Boolean get() = models.isNotEmpty() && pickedModel == null
     val isRunning: Boolean get() = phase == RunPhase.LOADING_MODEL || phase == RunPhase.RUNNING
     val canRun: Boolean get() = pickedModel != null && !isRunning

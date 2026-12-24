@@ -9,8 +9,10 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -26,8 +28,10 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import kotlin.test.assertEquals
@@ -48,6 +52,7 @@ class BenchmarkScreenTest {
 
     private var backClicks = 0
     private var runClicks = 0
+    private val pickedIds = mutableListOf<ModelId>()
 
     private fun show(state: BenchmarkUiState) {
         composeRule.setContent {
@@ -55,6 +60,7 @@ class BenchmarkScreenTest {
                 BenchmarkScreen(
                     state = state,
                     onBack = { backClicks++ },
+                    onModelPick = pickedIds::add,
                     onMultiTokenPredictionChange = {},
                     onReplyFormatChange = {},
                     onRun = { runClicks++ },
@@ -123,8 +129,27 @@ class BenchmarkScreenTest {
         show(BenchmarkUiState(models = oneReadyModel))
 
         shown("Model: Small model (2.48 GB)").assertIsDisplayed()
+        composeRule.onNodeWithText("Small model").assertDoesNotExist()
         shown("Run").assertIsEnabled().performClick()
         assertEquals(1, runClicks)
+    }
+
+    @Test
+    fun `two ready models show a picker with the picked one selected, and a tap picks the other`() {
+        show(BenchmarkUiState(models = twoReadyModels))
+
+        shown("Small model").assertIsSelected()
+        shown("Large model").assertIsNotSelected().performClick()
+
+        assertEquals(listOf(largeModel.id), pickedIds)
+    }
+
+    @Test
+    fun `during a run the picker is disabled`() {
+        show(BenchmarkUiState(models = twoReadyModels, phase = RunPhase.RUNNING))
+
+        shown("Small model").assertIsNotEnabled()
+        shown("Large model").assertIsNotEnabled()
     }
 
     @Test
@@ -136,6 +161,7 @@ class BenchmarkScreenTest {
                 BenchmarkScreen(
                     state = state,
                     onBack = {},
+                    onModelPick = {},
                     onMultiTokenPredictionChange = {},
                     onReplyFormatChange = {
                         formats += it

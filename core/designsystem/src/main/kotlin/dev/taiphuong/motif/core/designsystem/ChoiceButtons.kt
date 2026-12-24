@@ -32,6 +32,7 @@ fun ChoiceButtons(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) {
     Row(
         modifier = modifier.selectableGroup(),
@@ -46,6 +47,7 @@ fun ChoiceButtons(
             ChoiceButton(
                 label = label,
                 isSelected = isSelected,
+                enabled = enabled,
                 shapes = connectedShapes(index, labels.lastIndex),
                 onClick = { onSelect(index) },
                 modifier = Modifier.weight(weight),
@@ -58,6 +60,7 @@ fun ChoiceButtons(
 private fun ChoiceButton(
     label: String,
     isSelected: Boolean,
+    enabled: Boolean,
     shapes: ToggleButtonShapes,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -69,6 +72,7 @@ private fun ChoiceButton(
             role = Role.RadioButton
             selected = isSelected
         },
+        enabled = enabled,
         icon = if (isSelected) {
             { CheckIcon() }
         } else {

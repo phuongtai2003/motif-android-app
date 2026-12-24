@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.EngineLoadResult
@@ -13,6 +14,7 @@ import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
+import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -37,6 +39,7 @@ class BenchmarkViewModelTest {
 
     private fun TestScope.viewModel() = BenchmarkViewModel(
         models,
+        PickModel(models, engine),
         RunModelBenchmark(
             engine,
             models,
@@ -73,6 +76,41 @@ class BenchmarkViewModelTest {
 
         assertEquals(RunPhase.IDLE, viewModel.state.value.phase)
         assertTrue(engine.loadedSettings.isEmpty())
+    }
+
+    @Test
+    fun `a picked model is shown as the new pick`() = runTest {
+        models.readyModels = listOf(smallModel, largeModel)
+        val viewModel = viewModel()
+
+        viewModel.pick(largeModel.id)
+
+        assertEquals(largeModel, viewModel.state.value.pickedModel)
+    }
+
+    @Test
+    fun `a pick during a run is ignored`() = runTest {
+        models.readyModels = listOf(smallModel, largeModel)
+        engine.replyMillis = 1_000
+        val viewModel = viewModel()
+
+        viewModel.run()
+        runCurrent()
+        viewModel.pick(largeModel.id)
+        advanceUntilIdle()
+
+        assertTrue(models.requestedPicks.isEmpty())
+        assertEquals(smallModel, viewModel.state.value.pickedModel)
+    }
+
+    @Test
+    fun `a pick of the model that is picked already is ignored`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.pick(smallModel.id)
+
+        assertTrue(models.requestedPicks.isEmpty())
+        assertTrue(engine.events.isEmpty())
     }
 
     @Test
