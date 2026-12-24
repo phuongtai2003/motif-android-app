@@ -1,11 +1,14 @@
 package dev.taiphuong.motif.data.generation
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
 import java.io.File
+import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.CoroutineScope
@@ -136,14 +139,18 @@ class HuggingFaceModelRepositoryTest {
     fun `a pick that cannot be written keeps the old pick`() = runTest {
         firstFile.writeModel(sizeBytes = 10)
         secondFile.writeModel(sizeBytes = 20)
-        storeFile.mkdir()
-        val repository = openRepository()
-        assertEquals(first.id, repository.pickedId())
+        val dataStore = FakeFailingDataStore(openDataStore())
+        val store = ModelChoiceStore(dataStore)
+        val repository = openRepository(store)
+        assertEquals(ModelPickResult.Picked, repository.pick(second.id))
+        assertEquals(second.id, store.readPick())
+        dataStore.failsToWrite = true
 
-        val result = repository.pick(second.id)
+        val result = repository.pick(first.id)
 
         assertEquals(ModelPickResult.NotSaved, result)
-        assertEquals(first.id, repository.pickedId())
+        assertEquals(second.id, repository.pickedId())
+        assertEquals(ModelFile(second, secondFile.path), repository.pickedFile())
     }
 
     private fun File.writeModel(sizeBytes: Int) {
@@ -156,7 +163,19 @@ class HuggingFaceModelRepositoryTest {
     private fun TestScope.openRepository(store: ModelChoiceStore = openStore()) =
         HuggingFaceModelRepository(catalog, ModelFiles { folder.root }, store)
 
-    private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) = ModelChoiceStore(
-        createModelChoiceDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { storeFile },
-    )
+    private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) =
+        ModelChoiceStore(openDataStore(job))
+
+    private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job) =
+        createModelChoiceDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { storeFile }
+}
+
+private class FakeFailingDataStore(private val dataStore: DataStore<Preferences>) :
+    DataStore<Preferences> by dataStore {
+    var failsToWrite = false
+
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences {
+        if (failsToWrite) throw IOException("The store cannot be written")
+        return dataStore.updateData(transform)
+    }
 }
