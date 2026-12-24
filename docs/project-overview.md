@@ -15,9 +15,11 @@ graph TD
         feedImpl[":feature:feed:impl"]
         detailImpl[":feature:detail:impl"]
         benchmarkImpl[":feature:benchmark:impl"]
+        settingsImpl[":feature:settings:impl"]
         feedApi[":feature:feed:api"]
         detailApi[":feature:detail:api"]
         benchmarkApi[":feature:benchmark:api"]
+        settingsApi[":feature:settings:api"]
         designsystem[":core:designsystem"]
         navigation[":core:navigation"]
         render[":core:render"]
@@ -62,6 +64,11 @@ graph TD
     benchmarkImpl --> designsystem
     benchmarkImpl --> navigation
     benchmarkApi --> model
+    settingsImpl --> settingsApi
+    settingsImpl --> domainSettings
+    settingsImpl --> designsystem
+    settingsImpl --> navigation
+    settingsApi --> model
     dataDesign --> domainDesign
     dataGeneration --> domainGeneration
     dataSettings --> domainSettings
@@ -73,10 +80,11 @@ graph TD
 | Module | What it holds |
 |---|---|
 | `:app` | Hilt root, `MainActivity`, which keeps the splash screen until `MainViewModel` has read the stored `Appearance` and sets the icons of the system bars from the app's mode, and `MotifApp`, which draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
-| `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
+| `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api`, `:feature:settings:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
+| `:feature:settings:impl` | `AppearanceViewModel`, which reads the stored `Appearance` and stores a picked mode or theme. Its screen is not built yet, and `:app` does not use the module |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
 | `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, and `AppearanceRepository`. Pure Kotlin |
@@ -195,7 +203,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 449 tests, all passed. 101 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 452 tests, all passed. 101 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -212,6 +220,7 @@ A full run on 24 December 2026 had 449 tests, all passed. 101 of them are screen
 | `:feature:feed:impl` | 39 | 22 |
 | `:feature:detail:impl` | 143 | 45 |
 | `:feature:benchmark:impl` | 26 | 4 |
+| `:feature:settings:impl` | 3 | |
 | `:architecture-tests` | 19 | |
 
 - `FeedSizesScreenshotTest` and `DetailSizesScreenshotTest` draw Feed and Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.

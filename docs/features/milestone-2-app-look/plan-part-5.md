@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 5 of `parts.md`, in five pull requests: 5a, 5b, 5c, 5c2 and 5d. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
+Part 5 of `parts.md`, in six pull requests: 5a, 5b, 5c, 5c2, 5c3 and 5d. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
 
 Written before parts 1 to 4 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
@@ -12,7 +12,7 @@ Written before parts 1 to 4 were built. The builder reads the built code first a
 
 On 24 December 2026, after part 4 was merged, the plan was compared with the code. The approach holds. These points changed:
 
-- **5c is cut in two.** Its estimate was at the limit of 400 lines. 5c builds the screen and adds it to the app with no button that leads to it. 5c2 adds the button in Feed.
+- **5c is cut in two.** Its estimate was at the limit of 400 lines. The screen is built and added to the app with no button that leads to it. The button in Feed is its own pull request. When the screen was built it had 511 lines, so it was cut once more: 5c is the key and the ViewModel, 5c2 the screen, 5c3 the button in Feed.
 - **`:core:testing` is a pure Kotlin module**, so the check of step 1 is `:core:testing:assemble`.
 - **`ColorCloudsTest` also runs over every `ColorTheme`**, as `ColorSchemesTest` does. Both run over the four own themes only, because "Dynamic" has no fixed colors (step 4).
 - **`lightScheme()` and `darkScheme()` are `internal`** in `:core:designsystem`. The swatch of a theme needs that theme's `primaryContainer`, so step 10 adds one public way to get it.
@@ -167,19 +167,22 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
       Files: `app/K/MotifApp.kt`
       Check: `./gradlew check`
 
-### PR 5c: `milestone-2/5c-appearance-screen`
+### PR 5c: `milestone-2/5c-appearance-viewmodel`
 
-- [ ] 8. Add `:feature:settings:api` with its key and its ABI dump
+- [x] 8. Add `:feature:settings:api` with its key and its ABI dump
       Files: `settings.gradle.kts`, `feature/settings/api/build.gradle.kts` (new), `feature/settings/api/K/feature/settings/api/AppearanceNavKey.kt` (new), `feature/settings/api/api/api.api` (new, made by `./gradlew updateKotlinAbi`)
       Check: `./gradlew checkKotlinAbi`
-- [ ] 9. Add the ViewModel with one function for each choice. Tests first (AC-12, AC-13)
+- [x] 9. Add the ViewModel with one function for each choice. Tests first (AC-12, AC-13)
       Files: `feature/settings/impl/build.gradle.kts` (new), `S/AppearanceUiState.kt` (new), `S/AppearanceViewModel.kt` (new), `ST/AppearanceViewModelTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:test`
+
+### PR 5c2: `milestone-2/5c2-appearance-screen`
+
 - [ ] 10. Build the screen with the three groups, and add it to the app. No button leads to it yet. The preview tiles come in 5d (AC-7, AC-9, AC-18)
       Files: `S/AppearanceScreen.kt` (new), `S/ThemeList.kt` (new), `S/AppearanceEntry.kt` (new), `feature/settings/impl/src/main/res/values/strings.xml` (new), `ST/AppearanceScreenTest.kt` (new), `ST/AppearanceScreenScreenshotTest.kt` (new, 2 pictures), `core/designsystem/K/core/designsystem/SwatchButton.kt`, `ColorSchemes.kt`, `app/build.gradle.kts`, `app/K/MotifApp.kt`, `docs/project-overview.md`
       Check: `./gradlew check`
 
-### PR 5c2: `milestone-2/5c2-feed-opens-appearance`
+### PR 5c3: `milestone-2/5c3-feed-opens-appearance`
 
 - [ ] 11. Open it from Feed (AC-17)
       Files: `feature/feed/impl/build.gradle.kts`, `FeedEntry.kt`, `FeedScreen.kt`, `strings.xml` and `FeedScreenTest.kt` of Feed, Feed pictures again
@@ -213,6 +216,7 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5b, step 6, known:** in the recording the status bar icons stay dark for about 0.2 to 0.3 s while the system's splash screen leaves, and then turn white. The call in `onCreate` follows the phone, and the call with the app's mode comes with the first composition of the app, before its first frame is drawn. So the order of the code explains why they start dark, but not the whole delay. The rest is probably the system's own handover from the splash screen, which was not checked.
 - **5b, step 6:** the listener that stops the first frame is a small composable in `MainActivity.kt`, on screen only while there is no appearance. It leaves in the same frame in which the app's screens arrive, so no empty frame can come between.
 - **5b, step 7:** the fade is set for opening a screen and for Back. The back swipe keeps the library's own animation, as `design.md` says ("The system's own").
+- **5c, step 9:** `AppearanceUiState` holds `appearance: Appearance? = null`, as `MainUiState` does, and not the defaults. Until the stored picks are read the screen shows only its top bar, so it never opens on the default picks and then moves to the stored ones.
 
 ## Test cases
 
@@ -253,5 +257,5 @@ Nothing is open. The developer agreed on 23 December 2026 to the new library `an
 ## Risks
 
 - **Holding the splash screen without a library** is done with a listener that stops the first frame. The official page that was read shows only the version with a library. If the platform way does not hold on the emulator, the choice goes back to the developer: the library `core-splashscreen`, or a short wait in `onCreate`.
-- **This is the part with the most new modules**, four at once. That is why storage (5a) and the screen (5c) are apart: each brings two.
+- **This is the part with the most new modules**, four at once. That is why storage (5a) and the screen (5c and 5c2) are apart: each brings two.
 - **"Dynamic" can have weak contrast.** Its colors come from Android and are not checked by a test, as `design.md` says.
