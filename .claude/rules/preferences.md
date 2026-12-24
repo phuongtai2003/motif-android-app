@@ -22,3 +22,12 @@ What the developer wants. These win when they disagree with `conventions.md`.
 - Feed: a bar of component types to choose from, and a Load more button instead of automatic loading, to save computing power.
 - `DesignTokens` may change when a template needs it.
 - Tests: unit tests, Maestro for end-to-end tests and Roborazzi for screenshot tests.
+- Testing budget. Test what is necessary, show that it works within the performance limit, keep the proof, and stop:
+  - Cases: only the plan's test table and the acceptance criteria. Report other risks under "Not verified"; do not test them.
+  - Proof: one artifact per criterion. Logic: unit test. Look: Roborazzi picture. Device behavior: one emulator run.
+  - Screenshots: the pictures match their baselines, and each new or changed picture is looked at once.
+  - Runs: each check once. A failed run: one retry, then stop and report.
+  - Fail-first: only for a bug fix.
+  - Performance: one measurement, only when the change draws during a drag or scroll.
+  - Flows: a changed flow once in its pull request, all flows once at the end of a part.
+  - Device time: at most 15 minutes per pull request.

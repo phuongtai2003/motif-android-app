@@ -23,7 +23,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -147,6 +151,11 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
     LaunchedEffect(isValid) {
         if (!isValid) bringIntoView.bringIntoView()
     }
+    val belongsAtTop = isKeyboardOpenInLowWindow()
+    val windowHeight = LocalWindowInfo.current.containerSize.height
+    LaunchedEffect(belongsAtTop) {
+        if (belongsAtTop) bringIntoView.bringToTop(windowHeight)
+    }
     OutlinedTextField(
         value = text,
         onValueChange = onTextChange,
@@ -162,4 +171,10 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
         ),
         modifier = modifier.bringIntoViewRequester(bringIntoView),
     )
+}
+
+private suspend fun BringIntoViewRequester.bringToTop(windowHeight: Int) {
+    bringIntoView()
+    val areaTallerThanPanels = Rect(Offset.Zero, Size(width = 1f, height = windowHeight.toFloat()))
+    bringIntoView(areaTallerThanPanels)
 }

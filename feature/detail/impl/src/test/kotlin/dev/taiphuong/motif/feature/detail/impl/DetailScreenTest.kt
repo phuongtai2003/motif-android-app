@@ -775,6 +775,29 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `on a phone in landscape only the design and the hex field stay above the keyboard`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        val keyboardHeight = with(composeRule.density) { 242.dp.roundToPx() }
+        val barAndSizes = listOf(hasContentDescription("Back"), hasText("Phone"))
+
+        openKeyboard(keyboardHeight)
+
+        composeRule.waitForIdle()
+        val field = composeRule.onNodeWithText("Hex").fetchSemanticsNode()
+        assertEquals(field.size.height.toFloat(), field.boundsInRoot.height)
+        assertTrue(field.boundsInRoot.bottom <= screen().bottom - keyboardHeight)
+        composeRule.onNode(play).assertIsDisplayed()
+        barAndSizes.forEach { composeRule.onNode(it).assertDoesNotExist() }
+
+        closeKeyboard()
+
+        barAndSizes.forEach { composeRule.onNode(it).assertIsDisplayed() }
+    }
+
+    @Test
     fun `on a phone the design fills the stage with the keyboard closed and open`() {
         assertDesignFillsStage()
     }
@@ -802,8 +825,10 @@ class DetailScreenTest {
 
     private fun openKeyboard(height: Int) = setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
 
-    private fun setInsets(type: Int, size: Insets) = composeRule.runOnUiThread {
-        val insets = WindowInsetsCompat.Builder().setInsets(type, size).setVisible(type, true).build()
+    private fun closeKeyboard() = setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE, isVisible = false)
+
+    private fun setInsets(type: Int, size: Insets, isVisible: Boolean = true) = composeRule.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder().setInsets(type, size).setVisible(type, isVisible).build()
         ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
     }
 
