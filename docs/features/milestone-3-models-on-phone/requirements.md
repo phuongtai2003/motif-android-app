@@ -1,0 +1,263 @@
+# Milestone 3: the models on the phone
+
+Status: Clarified
+
+## Summary
+
+Today the model file gets onto the phone with `adb`, its name is fixed in the code, and only the test screen of Milestone 0 loads it. After this milestone the app does all of it itself. A new install has no model: none is in the APK, and none is picked. When the app starts and no model is ready, a "Choose a model" screen asks the user to choose one. Settings gets an "AI models" screen with the same list of models. The user downloads one or more of them over Wi-Fi and picks the one to use. The app checks each download before it uses it, loads the picked model at the first request, and closes it when nobody needs it.
+
+It is for the developer, who is the app's only user. The developer asked for it on 24 December 2026 and chose a list of models over one fixed model. The way of working comes from Google's AI Edge Gallery (commit `8f9a716`). The brief is `docs/motif.md` section 11, "Milestone 3".
+
+The milestone comes this early so that onboarding (Milestone 5) and Create (Milestone 6) find it done. Onboarding will end with the "Choose a model" screen of this milestone (decision 10). No screen of this milestone generates a design. Only the test screen asks the model for recipes.
+
+## Flow
+
+Main path:
+
+1. The user opens the app after a new install. No model is ready, so the first screen is "Choose a model", in place of Feed. It shows each model with its name, its size, its state and one line about what it is good for. One model is marked as recommended. Nothing has been downloaded, and nothing is chosen for the user.
+2. The user taps Download on a model. On Android 13 and later the app asks for the notification permission, if it does not have it.
+3. The app checks the free space and the memory of the phone, then starts a background job. The row shows the progress, and so does a notification. The button at the bottom of the screen changes from "Not now" to "Open Motif". The user can stay, go on to Feed, or leave the app.
+4. When all bytes are there, the row shows "Checking". The app compares the size and the SHA-256 of the file with the list. Then the file gets its final name and the row shows "Ready".
+5. The first model that is ready is picked by itself. With two ready models, the user taps the other one to pick it.
+6. Later the user reaches the same list from Feed, through Settings and "AI models". There the user downloads a second model, stops and continues a download, picks and deletes.
+7. On the test screen, the first run loads the picked model. Later runs use the loaded model again. After 60 seconds without a request, or when the app goes to the background, the model leaves the memory.
+
+Other paths:
+
+- **Not now:** the user taps "Not now" on "Choose a model". Feed opens, and the app works without a model. The screen does not show again by itself. The offer stays in Settings, under "AI models".
+- **The app is closed on "Choose a model" with no answer:** the next start shows the screen again. The back button of Android leaves the app and is no answer.
+- **A model is ready when the app starts:** "Choose a model" does not show.
+- **Too little free space:** the row says how much is missing, and no download starts. On "Choose a model" this is no answer, and the screen stays.
+- **Less memory than the model asks for:** the app warns, and the user can go on or cancel.
+- **No Wi-Fi:** the row shows "Waiting for Wi-Fi". The download starts when an unmetered network is there. It never uses mobile data.
+- **The connection drops, the app is closed, or Android stops the job:** the next run goes on from the bytes that are already saved.
+- **Stop:** the user taps Stop. The partial file stays. The row offers Continue and Delete.
+- **The file check fails:** the app deletes the file and shows an error with Retry.
+- **The server refuses (401 or 403) or answers with another error:** the row shows the error with Retry.
+- **The notification permission is denied:** the download runs, and only the screen shows the progress.
+- **Another model while one downloads:** its Download button is off.
+- **Delete:** the app asks first. Then it closes the model if it is loaded, and removes the file and any partial file. If it was the picked model, another ready model is picked. With none left, the app has no model again.
+- **A new pick while a recipe is written:** the recipe is finished with the old model. Then the old model closes, and the next request loads the new one.
+- **No model is ready:** the test screen says so and points to "AI models".
+- **Restart:** the pick, the ready files and the partial files are found again. A download that was running goes on.
+- **A file pushed with `adb`:** a file in `models/` with a name and the exact size of the list shows as Ready, with no download.
+- **A model that is slow on the test phone:** its row carries the note "Slow on this phone". It can still be downloaded and picked.
+
+## Acceptance criteria
+
+The list and the pick:
+
+- **AC-1** Given the app, then the list holds Gemma 4 E2B and Gemma 4 E4B with the repository, revision, file name, size, SHA-256 and memory of the table in `docs/motif.md` section 11, and exactly one model is recommended. A unit test pins the values. Decision 2 can take E4B off the list.
+- **AC-2** Given the code, then `MODEL_FILE_NAME` is gone, and no production code outside the list names a model, a model file or a model size.
+- **AC-3** Given no model is picked, when a model becomes ready, then it is picked.
+- **AC-4** Given a model that is not ready, when the app is asked to pick it, then the pick does not change.
+- **AC-5** Given a pick, when the app is closed and opened again, then the same model is picked.
+- **AC-6** Given the picked model is deleted and another model is ready, then that one is picked. Given none is ready, then no model is picked.
+- **AC-7** Given two ready models and a loaded engine, when the user picks the other model, then a reply in progress ends with the old model, the engine closes, and the next request loads the new model. At no time are two engines open.
+- **AC-48** Given a file in `models/` that was not downloaded by the app, with a file name of the list, then it is Ready when its size is exactly the size of the list. With another size it is never given to the engine.
+
+The download:
+
+- **AC-8** Given a start of the app and any use of it without a tap on Download or Continue, then the app opens no network connection. Only the download code can open one, and only to `https://huggingface.co` and the hosts it redirects to.
+- **AC-9** Given the merged manifest of the release build, then the permissions this milestone adds are `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, plus those that WorkManager declares for itself. The security report lists every permission.
+- **AC-10** Given less free space than the missing bytes of the file plus 500 MB, when the user taps Download, then no job starts and the row says how much space is missing.
+- **AC-11** Given a phone with less memory than the model asks for, when the user taps Download, then a warning names both numbers, and the download starts only after the user confirms.
+- **AC-12** Given the user taps Download with enough space, then one unique background job for this model starts, and the row shows the saved bytes of the total and a progress bar. A second tap starts no second job.
+- **AC-13** Given no unmetered network, then the row shows "Waiting for Wi-Fi", no byte is loaded over a metered network, and the download starts by itself when an unmetered network is there.
+- **AC-14** Given a download in progress, then a notification shows its progress, and the download goes on when the user leaves the app or the screen turns off.
+- **AC-15** Given the app runs on Android 13 or later without the notification permission, when the user taps Download, then it asks for it. Given the user says no, then the download still runs and the row shows the progress.
+- **AC-16** Given Android refuses the foreground notification because the job starts in the background, then the job goes on without it and does not fail.
+- **AC-17** Given a partial file of N bytes, when the download runs again, then the request asks for the bytes from N on, with `Accept-Encoding: identity`. Given the reply is 206 with a range that starts at N, then the new bytes are added to the partial file. Given the reply is 200, then the file is written again from its first byte.
+- **AC-18** Given the connection ends before the last byte, then the saved bytes stay, and the job tries again by itself from them.
+- **AC-19** Given a download has saved all bytes, then the app compares the size and the SHA-256 with the list. Only when both match does the file get its final name and the state Ready.
+- **AC-20** Given the size or the SHA-256 of a download does not match, then the app deletes the file, the state is "Check failed" with Retry, and the engine is never given this file.
+- **AC-21** Given the server replies 401 or 403, then the state is "No access" with Retry, and the partial file stays.
+- **AC-22** Given one model is downloading, waiting for Wi-Fi or being checked, then Download and Continue are off for every other model.
+- **AC-23** Given a download in progress, when the user taps Stop, then the job ends, the partial file stays, and the row offers Continue and Delete with the saved bytes.
+- **AC-24** Given a model with a file or a partial file, when the user taps Delete and confirms, then both files are removed and the engine is closed first if it has this model loaded. Given the user cancels, then nothing changes.
+- **AC-25** Given the app was closed while a download ran, when it is opened again, then the row shows the true state of that download, and a stopped or failed download can go on from its saved bytes.
+- **AC-50** Given the emulator and the real E2B file from Hugging Face, when the app is closed after about 300 MB, then the download goes on from the saved bytes. The run ends with Stop and Delete. Evidence: the size of the partial file before and after.
+- **AC-49** Given the app can start a download, then one real download of E2B runs on the vivo V2352A with the screen off, before the rest of the "AI models" screen is built. The report says whether it finished, how long it took, and how often and why Android stopped the job. If the download cannot finish with the screen off, work stops and the developer decides about another kind of job.
+
+Choose a model:
+
+- **AC-51** Given a start of the app with no ready model and no answer yet, then the first screen is "Choose a model", and Feed does not show before it. Given the app is closed on it with no answer, then it shows again at the next start.
+- **AC-52** Given "Choose a model", then it shows every model of the list with the card of "AI models": the same texts, states, buttons and questions. No model is chosen for the user, and AC-8 holds: no connection opens before a tap on Download.
+- **AC-53** Given the user taps "Not now", then Feed opens in place of the screen, and Back from Feed does not lead to it. At every later start the first screen is Feed, also with no ready model.
+- **AC-54** Given the user taps Download on a card and the download runs or waits for Wi-Fi, then the question counts as answered, and the button at the bottom reads "Open Motif". A tap on it opens Feed, and the download goes on. Given the download does not start, because of too little space or a Cancel in the memory question, then the question is not answered.
+- **AC-55** Given a start of the app with at least one ready model, then "Choose a model" does not show.
+- **AC-56** Given "Choose a model" at 412 dp wide in light and in dark mode, at 360 dp wide, at 915 x 412 landscape and at 200% font size, then no text or control is cut, and the button at the bottom stays in view. Every control has at least 48 x 48 dp to the touch, and a test reads the title as a heading and the name and the role of the button at the bottom.
+- **AC-57** Given the emulator with a new install and no model, when the new flow runs, then "Choose a model" shows, "Not now" opens Feed, and after a restart Feed is the first screen. Every other flow answers the screen when it shows, and passes with and without a model on the device.
+
+The screens:
+
+- **AC-26** Given Feed, when the user taps the Settings button, then a Settings screen opens with two rows, Appearance and AI models, and each row opens its screen. Back leads from each screen to the one before.
+- **AC-27** Given the "AI models" screen, then each model shows its name, its size in GB, its state and one line about what it is good for. The recommended model carries a "Recommended" mark, a slow model carries the note "Slow on this phone", and the picked model is marked by more than color.
+- **AC-28** Given each state of a model (not installed, partial file, waiting for Wi-Fi, downloading, checking, ready, ready and picked, each of the four errors, and a model with the note), then a screenshot test holds the row in light and in dark mode.
+- **AC-29** Given the "AI models" screen at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, in light and in dark mode, then no text or control is cut. Given Settings at 412 dp and at 200% font size, then the same holds.
+- **AC-30** Given Settings and "AI models", then every control has at least 48 x 48 dp to the touch, and a test reads the name, the role and the state of each control as a screen reader gets them.
+- **AC-31** Given both screens, then they are built from Material components and the shared components of `:core:designsystem`, take every color from the theme and every text from string resources, and `design.md` names the component of each control.
+
+The engine:
+
+- **AC-32** Given a ready and picked model and no loaded engine, when a request comes, then the engine loads this model and answers. Given a second request within 60 seconds, then no second load happens.
+- **AC-33** Given a loaded engine, when 60 seconds pass without a request, then the engine closes. A unit test with virtual time shows it.
+- **AC-34** Given a loaded engine, when the app goes to the background, then the engine closes after the reply in progress, if there is one.
+- **AC-35** Given no model is ready, when a request comes, then it fails with "model missing" and nothing is loaded.
+- **AC-36** Given the test screen, then it shows the name of the picked model, lets the developer pick among the ready models, and loads the engine the same way as every other request. Its result file names the model that ran.
+- **AC-37** Given the code, then `/data/local/tmp/motif/` is no longer read. A model file is only looked for in `models/` of the app's external files folder.
+
+Gemma 4 E4B:
+
+- **AC-38** Given the vivo V2352A with the E4B file, then the six measurements of "Measuring E4B" in `docs/motif.md` section 11 are made, and their numbers are in the test report.
+- **AC-39** Given the result of AC-38, then the list follows decision 2. E4B passes all six: E4B is recommended. E4B is only too slow: it stays with the note "Slow on this phone", and E2B is recommended. E4B writes wrong text or Android kills the app for memory: E4B leaves the list. E4B is only not better than E2B: it stays without a note, and E2B is recommended.
+
+The milestone on the phone:
+
+- **AC-40** Given a new install on the vivo V2352A with no file pushed by `adb`, then the app opens on "Choose a model". When the user taps Download there on Wi-Fi and turns the screen off, then the model becomes ready.
+- **AC-41** Given that download is stopped once halfway, by Stop or by closing the app, then it goes on from the saved bytes and the file still passes the check.
+- **AC-42** Given two ready models on the phone, when the other one is picked, then the next run of the test screen names the new model, and the pick is still there after a restart.
+- **AC-43** Given airplane mode and the recommended model, then the benchmark passes the gate of Milestone 0: at least 8 of 10 valid recipes, each under 15 seconds.
+- **AC-44** Given that run has ended, when 60 seconds pass without a request, then the engine is closed. The log of the app and the memory of the app show it.
+- **AC-45** Given the release build with R8, then the download, "Choose a model", the "AI models" screen and the test screen work as in the debug build.
+
+The project:
+
+- **AC-46** Given the end of each pull request, then `./gradlew check` passes. No module is added. The ABI dump of `:feature:settings:api` changes only by the new nav keys.
+- **AC-47** Given the end of the milestone, then `docs/project-overview.md`, `docs/motif.md` and `.claude/rules/conventions.md` describe the model list, the download, the engine's lifetime and the new screens. `docs/motif.md` 4.1 says that onboarding ends with "Choose a model", in place of the offer for one model (decision 10).
+
+## Constraints
+
+- **Network:** the tap on Download or Continue is the only thing that starts network use. HTTPS only. No login, no token, no analytics. The app is offline again after the download.
+- **Wi-Fi only:** `NetworkType.UNMETERED`. A download over mobile data is not offered.
+- **No model in a new install:** no model file is in the APK, and no model is picked or downloaded before the user chooses one. The list in the app holds names, addresses, sizes and checksums only (decision 9).
+- **The app works without a model:** "Choose a model" can be left with "Not now". Feed, Detail and Appearance never need a model.
+- **One at a time:** one download at a time, and one engine at a time, because two models don't fit into memory together.
+- **Files:** `models/{file}` in the app's external files folder, as today. The file names come from the list only. Android backup stays off.
+- **Never load an unchecked download:** a downloaded file gets its final name only after the size and the SHA-256 match. A file pushed with `adb` is checked by its size only (decision 6).
+- **Errors:** no space, no access, a failed check and a server error are states of a model, not exceptions.
+- **Same prompt for every model:** the prompt, the parser, the validation and the 10 requests of the benchmark do not change, so the numbers stay comparable with Milestone 0.
+- **Later load settings:** a loaded engine is known by its model and its load settings, and a request with other settings loads it again. The test screen needs this today for multi-token prediction. Picture input (`docs/motif.md` 7.7, Milestone 10) is then one more setting, not a new design. The brief got 7.7 on 24 December 2026, after this file was drafted. Nothing else in this file changes by it.
+- **Architecture:** no new module. The list, the download and the job are in `:data:generation`, their contract in `:domain:generation`, the screens in `:feature:settings`. Data modules don't depend on each other, so the pick has its own DataStore file. The answer to "Choose a model" is a second value in that file. `:app` decides which screen is first.
+- **Code rules:** `.claude/rules/preferences.md`, `conventions.md` and `clean-code.md`.
+- **Pull requests:** small ones. A part that grows past about 400 changed lines of code and tests is split.
+- **Device:** E4B can only be measured on the vivo V2352A. Its download of 3.49 GB and each use of the phone need the developer's OK. Device time is at most 15 minutes for each pull request, apart from the real downloads of AC-49 and AC-40.
+- **Android limits:** a foreground service of type `dataSync` may run 6 hours in 24 hours. From Android 16 a WorkManager job keeps to the job quota also while its notification shows.
+
+## Feasibility
+
+**Verdict: feasible if** the download job survives the screen-off time of a real download on the test phone (Android 16). AC-49 measures it early. Everything else was checked and is OK. If the phone stops the job again and again, the job has to change to a user-initiated data transfer job, which is a second code path.
+
+| Need | What we found | OK, risk or blocked |
+|---|---|---|
+| Both files without a login | Asked on 24 December 2026 with `curl`: `huggingface.co/.../resolve/{revision}/{file}?download=true` answers 302 to `us.aws.cdn.hf.co` with no login | OK |
+| Size and SHA-256 of the list | The same reply carries `x-linked-size` 2481831936 and 3486040064 and `x-linked-etag` `3bbd6af6…7415` and `5fe10535…bd1d`. They match the brief | OK |
+| Resume | A request with `Range: bytes=100-199` and `Accept-Encoding: identity` got 206, `content-range: bytes 100-199/2481831936` and 100 bytes, for both files. The redirect address is signed, so each run must ask `huggingface.co` again | OK |
+| Redirect with `HttpURLConnection` | The Gallery downloads the same files with `HttpURLConnection` (`worker/DownloadWorker.kt`). Not checked on a device by us | OK |
+| WorkManager | 2.12.0 is the stable release (23 September 2026). `work-runtime-ktx` is empty since 2.9.0, so the app depends on `work-runtime`. It needs compileSdk 33 and minSdk 24 | OK |
+| Hilt builds the worker | `androidx.hilt:hilt-work` 1.4.0 (1 July 2026) with KSP. `MotifApplication` must give WorkManager its worker factory, and the manifest must remove WorkManager's default start. The XML of that removal was not read | OK, one detail not checked |
+| Foreground notification | The manifest must declare `SystemForegroundService` with `foregroundServiceType="dataSync"`, as the Gallery does. From Android 12 the service can't start while the app is in the background, so a job that Android restarts later can lose its notification (AC-16) | OK |
+| 6-hour limit of `dataSync` | For apps that target Android 15 or later. At 1 MB a second, 3.49 GB needs about one hour | OK |
+| Job quota of Android 16 | The Android 16 page: jobs that run with a foreground service "adhere to the job runtime quota", for all apps, and "This change impacts tasks scheduled using WorkManager". The page on long-running workers points to user-initiated data transfer jobs. How long the vivo lets the job run was not measured | Risk, measured by AC-49 |
+| User-initiated data transfer | From Android 14, through `JobScheduler` only. "There is currently no Jetpack library that supports UIDT jobs." Motif starts at Android 12, so it would be a second path beside WorkManager | Risk if needed |
+| Notification permission | "Apps don't need to request the POST_NOTIFICATIONS permission" to run a foreground service. Without it the user sees the job in the Task Manager only | OK |
+| Free space and memory | `StatFs.availableBytes` and `ActivityManager.MemoryInfo`, as the Gallery does (`DownloadStorageManager.kt`, `MemoryWarning.kt`). The Gallery reads `advertisedMem` from Android 14 and `totalMem` before it, with no rounding. On Android 12 and 13 a "12 GB" phone reports a little less and would get the warning | OK |
+| The engine loads a given file | `LiteRtModelEngine` finds its one file itself (`MODEL_FILE_NAME`, `DEVELOPMENT_MODEL_DIR`), and `RunModelBenchmark` loads and closes the engine itself. Both change. `EngineConfig` takes any path | OK |
+| The pick in DataStore | `:data:settings` owns the `settings` file, and a data module can't use another one. `:data:generation` gets its own Preferences file with the library that is already in the catalog | OK |
+| Screens in `:feature:settings` | It has one screen and one nav key today. It needs `:domain:generation`. Feed opens `AppearanceNavKey` today, and will open the new Settings key | OK |
+| Tests of the transfer | Unit tests of an Android module run on the computer's Java, so `HttpURLConnection` talks to a small server on `ServerSocket` in the test code. No library is needed | OK |
+| A device run before the screen exists | The worker has no button until the first pull request of the screen. So the two device runs of the worker (AC-50 and AC-49) come right after that pull request | OK |
+| The first screen depends on stored data | `MainActivity` already keeps the splash screen until the appearance is read (`KeepSplashScreen`), and `MotifApp` gives the back stack its first key (`rememberNavBackStack(FeedNavKey)`). The same wait can cover the answer and the model files. `Navigator` has no way to put one screen in place of another, so it gets one | OK |
+| The flows with a new first screen | All six flows start with `launchApp` and expect Feed. `scripts/frame_times.py` starts `MainActivity` and looks for a design. On a device with no model each one meets "Choose a model" first, so each one must answer it | OK, known work |
+| The Gallery's list and picker | Read again at commit `8f9a716` on 24 December 2026 (`data/ModelAllowlist.kt`, `ui/modelmanager/ModelManagerViewModel.kt`, `ui/common/ModelPicker.kt`, `model_allowlists/1_0_25.json`). The file is `{"models": [...]}`. An entry needs `name`, `modelId`, `modelFile`, `commitHash`, `description` and `sizeInBytes`, and can have `minDeviceMemoryInGb`. The address is `https://huggingface.co/$modelId/resolve/$commitHash/$modelFile?download=true`. The Gallery loads the file from GitHub, with a saved copy, and has no checksum. Its picker shows name, state and size, marks the selected model with a check, warns about low memory, and keeps the last model in DataStore. Its list names a newer revision of both Gemma 4 files than the brief | OK |
+| R8 | A release build keeps only what it can see is used. WorkManager and Hilt ship their own rules (not checked). The flows run once on a release build (AC-45) | Risk |
+| Robolectric with SDK 37 and WorkManager's test library | Not checked | Risk |
+| The emulator | It has too little memory for E4B. Whether its network counts as unmetered, and whether it has room for 3 GB, was not checked | Risk |
+
+## Tech choices
+
+| Decision | Options | Chosen | Why |
+|---|---|---|---|
+| The job | WorkManager; a user-initiated data transfer job from Android 14 with WorkManager below; an own foreground service | WorkManager (decision 1) | One path for Android 12 to 16, the Gallery does the same, and the resume covers a job that Android stops. **New library, approved: `androidx.work:work-runtime` 2.12.0** |
+| How the worker gets its parts | `androidx.hilt:hilt-work`; a Hilt entry point inside the worker | `hilt-work` (decision 3) | Constructor injection as everywhere else, and the daily worker of Milestone 7 needs it too. **New libraries, approved: `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler` 1.4.0** |
+| Tests of the worker | `androidx.work:work-testing`; no test of the worker class | `work-testing` (decision 3) | The job's results (done, try again, failed) are logic. **New test library, approved: `androidx.work:work-testing` 2.12.0** |
+| The transfer | `HttpURLConnection`; OkHttp | `HttpURLConnection` | No library, and the Gallery shows that it is enough |
+| The test server | A small server on `ServerSocket` in the test code; OkHttp's MockWebServer | The small server | No library. It needs about 70 lines |
+| The list | Values in Kotlin; a JSON file in the assets, in the format of the Gallery's list | The JSON file (decisions 12 and 13) | The developer's choice. A model is added or changed with no change to Kotlin code, an entry of the Gallery's list can be copied, and `:data:design` reads its templates the same way. A test pins the values |
+| The pick | An own Preferences file in `:data:generation`; a new `:core:datastore` module | The own file | No new module |
+| The answer to "Choose a model" | A stored yes or no; worked out from the files at each start | A stored yes or no, in the file of the pick | "Not now" leaves no file behind, so only a stored value can remember it |
+| Where "Choose a model" lives | `:feature:settings:impl`, with the cards of "AI models"; a new onboarding module | `:feature:settings:impl` | The cards and their ViewModel are there. Onboarding (Milestone 5) opens it by its nav key |
+| The list on "Choose a model" | The list in the app; a JSON file from a server | The list in the app (decision 9) | No network before a tap on Download, and a list that can't be changed from outside |
+| "The app went to the background" | `MainActivity.onStop`; `ProcessLifecycleOwner` | `MainActivity.onStop` | The app has one activity, so no library is needed |
+| The notification icon | Android's own `stat_sys_download`; a new icon file | Android's own | `:data:generation` can't use the icons of `:core:designsystem` |
+| SHA-256 | `java.security.MessageDigest`, read in blocks | The same | Part of Java |
+
+## Out of scope
+
+- The Create screen, and any generation outside the test screen.
+- Reading a typed request or a picture (`docs/motif.md` 7.7, Milestones 6 and 10), and a field in the list that says whether a model reads pictures.
+- The order of requests in the queue (`docs/motif.md` 7.2).
+- A list that is loaded from the internet (decision 9), the Gallery's test list in `/data/local/tmp/`, and adding a model file by hand in the app.
+- The other keys of the Gallery's list: default settings, task types, picture and audio input, files for single chips, updates of a model.
+- A download over mobile data.
+- Updating an installed model to a new revision.
+- AICore and Gemini Nano.
+- A sign-in to Hugging Face.
+- Onboarding itself (Milestone 5). This milestone builds the screen that onboarding will end with, and shows it at the start of the app until then.
+- A way to bring "Choose a model" back after it was answered. The same list is in Settings.
+- A navigation bar (Milestone 4). Settings is reached from Feed.
+- Measuring a slow connection and connecting again, as the Gallery does.
+- A user-initiated data transfer job, unless AC-49 fails and the developer asks for it.
+- A SHA-256 check of a file that was pushed with `adb` (decision 6).
+- A test server address or any other test-only switch in the app (decision 7).
+- A note for a model other than "Slow on this phone" (decision 2).
+
+## Assumptions
+
+- The recommended model is E2B until the measurement of E4B is done.
+- A size is shown in GB with one decimal place, counted with 1000: 2.5 GB and 3.5 GB.
+- The line about a model is the `description` of its entry in `models.json`, as in the Gallery. The first texts are ours: "Fast, for most phones" and "Better designs, slower".
+- The note "Slow on this phone" is a value of the list, set from the measurement on the vivo. The app does not measure the speed itself.
+- The notification has the model's name, a progress bar and a Stop action. A tap on it opens the app.
+- The memory of the phone is read as the Gallery reads it. The warning compares whole GB.
+- The app asks for the notification permission at each tap on Download while it does not have it. Android itself stops showing the question after the second no.
+- A failed state is not kept over a restart of the app. After a restart the row shows what the files say: not installed, a partial file, or ready.
+- While the job waits to try again after a lost connection, the row shows the same waiting state as without Wi-Fi.
+- While a model downloads or is checked, its own row offers Stop only. Delete comes after Stop.
+- A file with a name of the list and a wrong size counts as not installed. A download replaces it, and Delete removes it.
+- A stored pick whose model is no longer in the list counts as no pick.
+- A run of the test screen that is still going when the app goes to the background ends as cancelled, and the test screen keeps the screen on while it runs.
+- The Maestro flow `model-benchmark.yaml` is changed to the picked model. It still needs a model file on the device.
+- New icons for the screens, if `MotifIcons` lacks them, come from Google's Material Symbols, as in Milestone 2.
+- The measurement of E4B can be done at any time before the final test, because the other pull requests do not need its result.
+- A download counts as an answer to "Choose a model" as soon as its job is accepted: it runs or it waits for Wi-Fi. A tap on Download in "AI models" counts the same way.
+- The answer stays when the last model is deleted later. The app then has no model and does not ask again.
+- The button at the bottom reads "Open Motif" after a download has started, not "Continue" as in the drawing that the developer picked. A card with a paused download already has a Continue button, and one word must not mean two things on one screen.
+- The "Recommended" mark is a hint on a card. It does not choose a model.
+- Until the app knows whether to show "Choose a model", the splash screen stays, as it does today until the appearance is read.
+- While "Choose a model" shows, the test screen can't be reached, because its button is in Feed.
+- The flows answer the screen through one shared sub-flow that taps "Not now" when it is there. `scripts/frame_times.py` does the same.
+
+## Open questions
+
+None.
+
+## Decisions
+
+All by the developer on 24 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
+
+1. **The job is a WorkManager job, and it is tested early.** One real download with the screen off runs on the vivo as soon as the app can start a download, not only in the final test (AC-49). The worker has no button before the first pull request of the screen, so "as soon as" means right after that pull request. This reading is ours and is shown again with the plan.
+2. **A model that misses the gate stays only when it is just slow.** Too slow: it stays with the note "Slow on this phone" and is never recommended. Wrong text or a memory kill: it leaves the list. Not better than E2B: it stays without a note. This replaces the proposal of the brief to take a slow model off the list.
+3. **New libraries are approved:** `androidx.work:work-runtime` 2.12.0, `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler` 1.4.0, and `androidx.work:work-testing` 2.12.0 for tests. The brief names `work-runtime-ktx`, which is empty since WorkManager 2.9.0.
+4. **The way into "AI models" is a Settings screen.** Feed's Appearance button becomes a Settings button. Settings has two rows: Appearance and AI models.
+5. **Free space:** the missing bytes plus 500 MB. The measurement of E4B also measures the engine's cache, and the number changes if it is far off.
+6. **A file pushed with `adb` is still used** when its name and its exact size are in the list (AC-48). Only downloads get the SHA-256 check.
+7. **The device run of the worker uses the real E2B file** from Hugging Face on the emulator, closed after about 300 MB (AC-50). No test server and no test-only code in the app. This replaces "a small test file" of the brief.
+8. **A new install has no model, and the user chooses.** When the app starts and no model is ready, it opens on "Choose a model". The screen shows at each start until the user taps Download on a model or taps "Not now". After that it never shows by itself again, and the offer stays in Settings under "AI models". The app works without a model.
+9. **The list of models stays in the app.** The name, address, size and SHA-256 of Gemma 4 E2B and E4B are in one file inside the app (decision 12). No model file is in the APK. A list from a server was turned down: it needs a hosted file, a network at the first start and a check that nobody changed it.
+10. **Onboarding (Milestone 5) will end with the same screen,** in place of the offer "Turn on AI designs" for the recommended model only. The brief (`docs/motif.md` 4.1) is changed in the docs pull request of this milestone.
+11. **"Choose a model" uses the model cards of "AI models",** each with its own Download button, and one button at the bottom. The other drawing, one selected card and one large Download button, was turned down.
+12. **The list is a JSON file,** `models.json` in the assets of `:data:generation`, not Kotlin values. The developer asked for it on 24 December 2026, while pull request 1a was built. The file is part of the app. It is not loaded from a server (decision 9). No Kotlin code names a model.
+13. **The list and the picking work as in the Gallery.** The developer said on 24 December 2026: "just do the model picking same as Google AI Edge Gallery, and that's good".
+    - The same: the format of the file (`{"models": [...]}` with the keys `name`, `modelId`, `modelFile`, `commitHash`, `description`, `sizeInBytes` and `minDeviceMemoryInGb`), so an entry of the Gallery's list can be copied. The name of a model is also its id. The address is built from `modelId`, `commitHash` and `modelFile`. The list shows each model with its name, its size and its state, the best model is first, the picked one has a check, a phone with too little memory gets a warning, and the pick is kept in DataStore.
+    - Different, and why: the file is inside the app and is not loaded from GitHub (decision 9 and AC-8). Three keys are ours: `sha256`, which is needed for the check of a download (AC-19), and `recommended` and `slow` for the mark and the note (decision 2). The model is picked with a Use button and not with a tap on the row (the drawing that the developer picked). The warning about memory comes at Download and not at the pick, so it comes before 3.5 GB are loaded. The values stay those of the brief, because the numbers of Milestone 0 were measured with that file.

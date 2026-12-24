@@ -1,0 +1,238 @@
+# Milestone 3 parts
+
+Status: Agreed with the developer on 24 December 2026, together with `plan-part-1.md`.
+
+The brief (`docs/motif.md` section 11) lists eight rows, 3a to 3h. This file keeps their order and cuts them into small pull requests, because the developer asked on 24 December 2026 to split a part when it is large. A pull request stays under about 400 changed lines of code and tests. When one grows past that while it is built, it is cut again and gets a name such as 1b2.
+
+After the first plan was shown, the developer asked on the same day that no model is fixed in the app and that the user chooses one at the start (decisions 8 to 11 of `requirements.md`). That added the "Choose a model" screen: three pull requests in part 4 (4g to 4i), and more work in its last two.
+
+The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
+
+| Row of the brief | Part | Pull requests |
+|---|---|---|
+| 3a, the list and the pick | 1 | 1a to 1f |
+| 3b, E4B measured | 2 | 2a |
+| 3c, states and checks | 3 | 3a |
+| 3d, the transfer | 3 | 3b, 3c |
+| 3e, the worker | 3 | 3d to 3i |
+| 3f, the screen | 4 | 4a to 4f, 4j, 4k |
+| Not in the brief: "Choose a model" | 4 | 4g to 4i |
+| 3g, the engine's lifetime | 5 | 5a to 5c |
+| 3h, docs and final test | 6 | 6a, 6b |
+
+## Overview
+
+| Part | Goal | Depends on | Size | Pull requests | Plan | Status |
+|---|---|---|---|---|---|---|
+| 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | In progress |
+| 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 1 | Written before it is built | To do |
+| 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 9 | Written before it is built | To do |
+| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 11 | Written before it is built | To do |
+| 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
+| 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
+
+The parts are built one after the other, in this order: 1, 3, 4, 5, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
+
+Each part is planned just before it is built, because the parts before it change the code it builds on. Only part 1 has a plan today.
+
+## Pull requests
+
+"Lines" is an estimate of changed code and test lines. Pictures and docs are not counted.
+
+| PR | Branch | What it does | Lines |
+|---|---|---|---|
+| 1a | `milestone-3/1a-model-list` | The model types, the list with both models as `models.json` in the assets, in the format of the Gallery's list, the code that reads it, a test that pins its values, and the code that finds a model file in `models/`. Nothing uses them yet | 330 |
+| 1b | `milestone-3/1b-pick-store` | The contract of the model repository, its fake for tests, and the pick stored in its own DataStore file | 260 |
+| 1c | `milestone-3/1c-model-repository` | The repository: the models with their state, the pick, the first ready model picked by itself, a pick that moves when its file is gone | 290 |
+| 1d | `milestone-3/1d-benchmark-runs-pick` | The benchmark and the test screen ask the repository for the picked model. The test screen shows its name, and the result file names it | 330 |
+| 1e | `milestone-3/1e-engine-loads-path` | The engine loads the path it is given. `MODEL_FILE_NAME`, `/data/local/tmp/motif/` and `ModelFileStatus` are gone. An architecture rule keeps model names inside the list | 220 |
+| 1f | `milestone-3/1f-test-screen-pick` | `PickModel`, and a picker on the test screen for the ready models. A new pick closes the engine | 300 |
+| 2a | `milestone-3/2a-e4b-result` | Two scripts for the measurement: one reads the saved replies, one makes the page for the blind comparison. The list gets the result. `test-report-part-2.md` | 220 |
+| 3a | `milestone-3/3a-download-checks` | The download states and failures, the file check (size and SHA-256), the free-space rule and the memory of the phone | 330 |
+| 3b | `milestone-3/3b-transfer` | The transfer with `HttpURLConnection`: a new download, a resume, a server that ignores the range. A small test server in the test code | 350 |
+| 3c | `milestone-3/3c-transfer-errors` | A connection that ends early, timeouts, 401, 403, another error, and a partial file that is already complete | 220 |
+| 3d | `milestone-3/3d-workmanager-setup` | WorkManager and `hilt-work` in the build. `MotifApplication` gives WorkManager its worker factory. The release build still starts | 80 |
+| 3e | `milestone-3/3e-download-worker` | `ModelDownloadWorker`: transfer, check, final name, and its results: done, try again, failed with a reason | 350 |
+| 3f | `milestone-3/3f-download-notification` | The notification with progress and Stop, the three permissions, the service type, and a job that goes on when Android refuses the notification | 230 |
+| 3g | `milestone-3/3g-download-jobs` | One unique job for each model, only on an unmetered network, with its state as a flow | 280 |
+| 3h | `milestone-3/3h-repository-download` | The repository starts and stops a download and shows its state. One download at a time | 300 |
+| 3i | `milestone-3/3i-delete-model` | Delete: the engine closes first, both files go, the pick moves. An architecture rule: only the transfer opens a connection | 220 |
+| 4a | `milestone-3/4a-progress-bar-icons` | `MotifProgressBar` and two icons in `:core:designsystem` | 160 |
+| 4b | `milestone-3/4b-settings-screen` | The two nav keys and the Settings screen with its two sticker cards. No button leads to it yet | 280 |
+| 4c | `milestone-3/4c-ai-models-viewmodel` | The ViewModel of "AI models" with its state. Nothing on screen changes | 330 |
+| 4d | `milestone-3/4d-ai-models-screen` | The "AI models" screen: a card for each model with its state text and Download, Stop, Continue, Retry and Use. No button leads to it yet | 330 |
+| 4e | `milestone-3/4e-feed-opens-settings` | Feed's button opens Settings. The question about notifications at Download. The flows | 170 |
+| 4f | `milestone-3/4f-delete-memory-questions` | Delete with its question, the memory question, and buttons that are off while another model is busy | 280 |
+| 4g | `milestone-3/4g-choose-model-rule` | The answer to "Choose a model", stored in the file of the pick, and the rule that says whether the screen shows: no ready model and no answer yet. No screen yet | 220 |
+| 4h | `milestone-3/4h-choose-model-screen` | `ChooseModelNavKey` and the screen: the title, the cards of "AI models", "Not now" and "Open Motif". A started download and a tap on the button store the answer. Nothing opens the screen yet | 300 |
+| 4i | `milestone-3/4i-start-with-choice` | The app opens on "Choose a model" when the rule says so, and the splash screen stays until it knows. `Navigator` can put one screen in place of another. Every flow and `scripts/frame_times.py` answer the screen, and a new flow shows it once | 250 |
+| 4j | `milestone-3/4j-state-pictures` | A picture of every state of a model card in light and dark, the size pictures of "AI models" and Settings, and the pictures of "Choose a model" | 260 |
+| 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, and the review of the components | 170 |
+| 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
+| 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
+| 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |
+| 6a | `milestone-3/6a-docs` | The project docs describe the list, the download, the engine's lifetime and the new screens | docs |
+| 6b | `milestone-3/6b-final-test` | All tests again, all flows, the final test on the phone, the test report and the security report | docs |
+
+## Work on a device
+
+| When | Device | What | Needs |
+|---|---|---|---|
+| 1f | Emulator | The changed flow `model-benchmark.yaml`, once | The E2B file pushed to the emulator with `adb`. It is in `models/` on the computer |
+| Part 2 | vivo V2352A | The six measurements of E4B | The developer's OK for the download of 3.49 GB to the computer, the phone, and the developer's eyes for the comparison of 10 pairs |
+| After 4e | Emulator | AC-50: the real E2B file, the app closed after about 300 MB | About 300 MB of traffic. The device time is longer than 15 minutes if the network is slow |
+| After 4e | vivo V2352A | AC-49: one real download of E2B with the screen off | The developer's OK, the phone, 2.48 GB of traffic. Every install on the vivo needs a tap on the phone |
+| 4i | Emulator | AC-57: the new flow `choose-model.yaml` and the five changed flows, each once | An emulator with no model file, so the screen shows. `model-benchmark.yaml` is not changed: with a model on the device the screen does not show |
+| 6b | vivo V2352A and emulator | AC-40 to AC-45, and every flow | The developer's OK and the phone |
+
+If AC-49 shows that the vivo stops the job so often that the download cannot finish with the screen off, work stops there, and the developer decides about a user-initiated data transfer job. Only `:data:generation` would change, because the screens talk to the repository and not to the job.
+
+## Part 1: The list and the pick
+
+Goal: the app knows a list of models, remembers the picked one, and the engine loads the file of the picked model.
+
+Build:
+- The types `ModelId`, `ModelInfo`, `ModelState` (not installed, ready), `ModelItem` and `ModelFile`, and the contract `ModelRepository` in `:domain:generation`.
+- The list with Gemma 4 E2B and Gemma 4 E4B as `models.json` in the assets of `:data:generation`, with a test that pins every value.
+- The file lookup: a file in `models/` with a name of the list and the exact size of the list is ready.
+- The pick in its own Preferences DataStore file. The first ready model is picked by itself. Only a ready model can be picked. A pick whose file is gone moves to another ready model.
+- `ModelEngine.load` takes the path of the file. `MODEL_FILE_NAME`, `DEVELOPMENT_MODEL_DIR` and `ModelFileStatus` go away.
+- `RunModelBenchmark` runs the picked model and names it in its result file.
+- `PickModel`: the pick changes, then the engine closes. Part 5 proves that a reply in progress ends first.
+- The test screen shows the picked model and a picker for the ready ones. `FakeModelRepository` in `:core:testing`.
+- An architecture rule: only the list names a model or a model file.
+
+Leave out:
+- Every download state and Delete (part 3).
+- The "AI models" screen and "Choose a model" (part 4). The test screen keeps its `adb push` text until part 5.
+- Loading at the first request and the 60 seconds (part 5). The benchmark still loads the engine itself and closes it at the end of a run.
+
+Touches: `:domain:generation`, `:data:generation`, `:core:testing`, `:core:designsystem` (`ChoiceButtons`), `:feature:benchmark:impl`, `:architecture-tests`, `.maestro/model-benchmark.yaml`.
+
+Completes: AC-1, AC-2, AC-3, AC-4, AC-5, AC-37, AC-48. It builds the first half of AC-6 (the pick moves when its file is gone), AC-7 (a new pick closes the engine) and AC-36 (the test screen names and picks the model).
+
+Hidden by: nothing to hide. The test screen shows in debug builds only.
+
+Done when: `./gradlew check` passes. On the emulator with the E2B file pushed, the test screen names "Gemma 4 E2B" and a run passes.
+
+Different from the brief: `/data/local/tmp/motif/` goes away here and not with the engine's lifetime. The new file lookup would otherwise carry a second folder through 20 pull requests.
+
+## Part 2: Gemma 4 E4B measured
+
+Goal: E4B is measured on the vivo against E2B, and the list says what the result means.
+
+Build:
+- The E4B file on the vivo, pushed with `adb`.
+- The six measurements of "Measuring E4B" in the brief: speed and valid recipes, correct text, memory, loading, multi-token prediction, better recipes.
+- A script that reads the saved replies: every color is `#RRGGBB`, and no run has more than 2 repairs.
+- A script that makes one page for the blind comparison: the E2B and the E4B recipe of each of the 10 requests side by side, with their texts and their colors as swatches, in a random order and without the model names. The key is in a second file.
+- The result in the list, by decision 2: recommended, or "Slow on this phone", or off the list.
+- The size of the engine's cache, for the free-space margin of decision 5.
+- `test-report-part-2.md` with every number.
+
+Leave out: a change to the prompt, the parser or the 10 requests. One round of changes is allowed if a run is too slow or runs out of memory: first multi-token prediction, then `maxNumTokens` at 2048.
+
+Touches: `scripts/`, the list in `:data:generation`, `docs/`.
+
+Completes: AC-38, AC-39.
+
+Hidden by: nothing to hide.
+
+Done when: the test report holds the six results, and the list and its test match them.
+
+## Part 3: The download
+
+Goal: a background job brings a model file onto the phone over Wi-Fi, goes on after a stop, and checks the file before it gets its final name. No screen uses it yet.
+
+Build:
+- The states waiting for Wi-Fi, downloading, checking and failed, and the failures no space, no access, check failed and server error.
+- The file check: size, then SHA-256. The free-space rule: the missing bytes plus 500 MB. The memory of the phone.
+- The transfer with `HttpURLConnection`: a partial file, `Range`, `Accept-Encoding: identity`, 206 and 200, timeouts. Tests against a small server in the test code, never against Hugging Face.
+- WorkManager and `hilt-work`. `ModelDownloadWorker`: transfer, check, final name. A lost connection means "try again", a refusal or a failed check means "failed".
+- The notification with progress and Stop, the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, and the service type `dataSync`.
+- One unique job for each model, on an unmetered network only. One download at a time.
+- `ModelRepository` gets `download`, `stop` and `delete`. `DeleteModel` closes the engine first.
+- An architecture rule: only the transfer opens a network connection.
+
+Leave out:
+- Every screen, the question about notifications and the memory question (part 4).
+- A run on a device. No button starts a download before part 4.
+
+Touches: `:domain:generation`, `:data:generation`, `:core:testing`, `:app` (`MotifApplication`, the manifest), `gradle/libs.versions.toml`, `build-logic`, `:architecture-tests`.
+
+Completes: AC-6, AC-8, AC-9, AC-14, AC-16, AC-17, AC-18, AC-19. Until part 4, only tests show AC-14 and AC-16.
+
+Hidden by: no screen and no button calls the download.
+
+Done when: `./gradlew check` and `./gradlew assembleRelease` pass, and the release build starts on the emulator.
+
+## Part 4: The screens
+
+Goal: the user is asked to choose a model when the app starts with none, reaches the list of models from Feed, and downloads, stops, continues, picks and deletes a model.
+
+Build:
+- `MotifProgressBar` and the icons `Settings` and `Model` in `:core:designsystem`.
+- `SettingsNavKey` and `AiModelsNavKey`. The Settings screen with two sticker cards.
+- The "AI models" screen of `design.md`: a card for each model, every state, the mark and the note, the two questions.
+- Feed's button opens Settings. The flow `appearance.yaml` goes through Settings, and a new flow opens "AI models".
+- The question about notifications at the tap on Download.
+- After 4e, the two runs on a device: AC-50 on the emulator and AC-49 on the vivo.
+- "Choose a model" (`design.md`): the answer stored in the file of the pick, the rule that says whether the screen shows, `ChooseModelNavKey`, and the screen with the cards of "AI models" and one button at the bottom.
+- The start of the app: `:app` waits with the splash screen until it knows the first screen, then opens on "Choose a model" or on Feed. "Not now" and "Open Motif" put Feed in its place.
+- A shared sub-flow that taps "Not now" when it is there, used by the five flows that start in Feed, and the same step in `scripts/frame_times.py`. A new flow `choose-model.yaml`.
+- Pictures of every state in light and dark, the size pictures, the tests of touch targets and of what a screen reader gets, for all three screens.
+
+Leave out:
+- The text of the test screen that points to "AI models" (part 5).
+- Onboarding (Milestone 5), which will open "Choose a model" as its last step.
+
+Touches: `:core:designsystem`, `:core:navigation`, `:feature:settings:api` and `impl`, `:feature:feed:impl`, `:domain:generation`, `:data:generation`, `:core:testing`, `:app` (`MotifApp.kt`, `MainActivity`, `MainViewModel`), `.maestro/`, `scripts/frame_times.py`.
+
+Completes: AC-10, AC-11, AC-12, AC-13, AC-15, AC-20 to AC-31, AC-49, AC-50, AC-51 to AC-57.
+
+Hidden by: Settings and "AI models" are not linked from Feed until 4e. From 4e on, every button that shows also works. Delete and the memory question come with 4f. Nothing opens "Choose a model" until 4i.
+
+Done when: `./gradlew check` passes, the flows pass on the emulator, a new install on the emulator opens on "Choose a model", and the two runs of AC-49 and AC-50 are in the test report of the part.
+
+## Part 5: The engine's lifetime
+
+Goal: the engine loads at the first request, is used again for the next ones, and closes when nobody needs it.
+
+Build:
+- `ModelSession` in `:domain:generation`: it loads the picked model at the first request, uses the loaded engine again, loads again when the picked model or the load settings differ, and closes after 60 seconds without a request.
+- `GenerateRecipe`, `GenerateRecipeBatch`, `RunModelBenchmark`, `PickModel` and `DeleteModel` use the session and no longer the engine itself.
+- `MainActivity` tells the session when the app goes to the background.
+- A request with no ready model fails with "model missing". The test screen then points to "AI models".
+- One log line when the engine loads and one when it closes, with the name of the model and nothing else.
+
+Leave out: the order of requests in a queue, and picture input (later milestones).
+
+Touches: `:domain:generation`, `:data:generation` (the Hilt module), `:core:testing`, `:feature:benchmark:impl`, `:app` (`MainActivity`).
+
+Completes: AC-7, AC-32, AC-33, AC-34, AC-35, AC-36. AC-7 is here because only the session can show in a unit test that a reply in progress ends before the engine closes.
+
+Hidden by: nothing to hide.
+
+Done when: `./gradlew check` passes. On the emulator, two runs of the test screen within 60 seconds load the model once, and the log shows the close 60 seconds after the second run.
+
+## Part 6: Docs and final test
+
+Goal: the project docs are right, and the milestone passes its final test on the phone.
+
+Build:
+- `docs/project-overview.md`, `docs/motif.md` and `.claude/rules/conventions.md` describe what was built.
+- `docs/motif.md` 4.1: onboarding ends with "Choose a model", in place of the offer "Turn on AI designs" for one model (decision 10).
+- `docs/motif.md` section 11: the list is `models.json` in the format of the Gallery's list (decisions 12 and 13).
+- Every unit, screenshot and architecture test again from scratch, and every flow on the emulator.
+- On the vivo: a new install with no pushed file, which opens on "Choose a model", a real download from there with the screen off, one stop halfway, a second model, the pick after a restart, the benchmark in airplane mode, and the engine closed after 60 seconds. The same on the release build with R8.
+- `test-report.md` and `security-report.md`.
+
+Leave out: Milestone 4.
+
+Touches: `docs/`, `.claude/rules/conventions.md`.
+
+Completes: AC-40 to AC-47.
+
+Hidden by: nothing to hide.
+
+Done when: the test report has a result for every acceptance criterion, and the security report has no open must-fix problem.
