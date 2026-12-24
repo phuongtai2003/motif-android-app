@@ -173,7 +173,7 @@ python3 scripts/blind_comparison.py count --key <folder>/comparison-key.json --p
 - [x] 2. The check of the runs (AC-38)
       Files: `S/check_runs.py` (new), `S/test_check_runs.py` (new)
       Check: the same command, then once on a real file of Milestone 0: `python3 scripts/check_runs.py docs/features/milestone-0-gemma-test/evidence/short-test-round2/short-test-1-short-benchmark-20261222-232750.json`
-- [ ] 3. The commands in the docs
+- [x] 3. The commands in the docs
       Files: `.claude/rules/conventions.md` (change: rows for `check_runs.py` and for the tests of the scripts), `docs/project-overview.md` (change: the `chmod 2775` line after `mkdir`, with one sentence that says why)
       Check: `./gradlew check`
 
@@ -287,4 +287,6 @@ Pull request 2a:
 - **A color key that is missing in a recipe is a problem of the text,** like a color with a wrong value. A recipe without its colors would pass otherwise.
 - **A result file with no rows** ends with exit code 2.
 - **`.gitignore`** (change, not in the plan): `__pycache__/`, which Python makes when the tests run.
+- **`./gradlew check` ran on a clean copy of the commit,** as in part 1: in the developer's checkout it fails on a file that git ignores, `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`. It passed there: 626 tasks, 295 run and 331 from the cache. No Kotlin file changed, so the Kotlin tests came from the cache. The 18 tests of the scripts ran again in the main session.
+- **Review by the main session,** three changes: `check` works out the verdict of a run and `print_verdict` prints it, where one function did both. A missing color key got its test. The tests name a made-up model file, `small.model`.
 - **The size:** 416 lines of code and tests, more than the 260 that were expected. Nothing was added to the scope.

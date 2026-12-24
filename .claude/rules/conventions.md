@@ -25,6 +25,8 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Starts from the default picks and sets them again at the end) |
 | Frame times of a slider drag | `python3 scripts/frame_times.py slider --serial <serial> --design "Tidal Glass" --slider "Blur" --out <folder>` (needs a device and a build that is not debuggable. `--help` explains the exit codes) |
 | Frame times of a Feed scroll | `python3 scripts/frame_times.py feed --serial <serial> --out <folder>` (the same needs and exit codes) |
+| Check saved runs of the model benchmark for speed and text | `python3 scripts/check_runs.py <result file>...` (`--help` explains the exit codes) |
+| Tests of the Python scripts (`./gradlew check` does not run them) | `python3 -m unittest discover -s scripts -p "test_*.py"` |
 
 ## Architecture
 

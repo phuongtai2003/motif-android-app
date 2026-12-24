@@ -172,8 +172,11 @@ The model file is not in the APK or in git. Download `gemma-4-E2B-it.litertlm` f
 
 ```
 adb shell mkdir -p /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
+adb shell chmod 2775 /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
 adb push models/gemma-4-E2B-it.litertlm /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/
 ```
+
+The `chmod` line is needed because a `models` folder made with `adb shell mkdir` belongs to `shell`, and on Android 17 the app can't read it until its mode is 2775.
 
 The app also looks in `/data/local/tmp/motif/` (development only, removed in Milestone 5). Open Feed, tap "Model benchmark", then Run. Each finished run is saved as `benchmarks/benchmark-<date>-<time>.json` in the app's external files folder. Pull them with:
 
