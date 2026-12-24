@@ -24,7 +24,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
 |---|---|---|---|---|---|---|
-| 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: built and tested, pull requests #61 to #66 wait for the developer's review |
+| 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: pull requests #61 to #66 are merged. The reports and a stronger test for T-13 came after the merge, in their own pull request |
 | 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 1 | Written before it is built | To do |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 9 | Written before it is built | To do |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 11 | Written before it is built | To do |
