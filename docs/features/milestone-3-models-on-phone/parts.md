@@ -6,7 +6,7 @@ The brief (`docs/motif.md` section 11) lists eight rows, 3a to 3h. This file kee
 
 After the first plan was shown, the developer asked on the same day that no model is fixed in the app and that the user chooses one at the start (decisions 8 to 11 of `requirements.md`). That added the "Choose a model" screen: three pull requests in part 4 (4g to 4i), and more work in its last two.
 
-Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines.
+Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -27,7 +27,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
 |---|---|---|---|---|---|---|
 | 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: pull requests #61 to #66 are merged. The reports and a stronger test for T-13 came after the merge, in their own pull request |
-| 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 3 | `plan-part-2.md` | To do |
+| 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | To do |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 9 | Written before it is built | To do |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 11 | Written before it is built | To do |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
@@ -50,7 +50,8 @@ Each part is planned just before it is built, because the parts before it change
 | 1e | `milestone-3/1e-engine-loads-path` | The engine loads the path it is given. `MODEL_FILE_NAME`, `/data/local/tmp/motif/` and `ModelFileStatus` are gone. An architecture rule keeps model names inside the list | 220 |
 | 1f | `milestone-3/1f-test-screen-pick` | `PickModel`, and a picker on the test screen for the ready models. A new pick closes the engine | 300 |
 | 2a | `milestone-3/2a-run-check` | A script that reads the result files of the test screen and says for each run whether it passes the speed gate and the text rules, with its tests. The `chmod` line for a pushed model file in the docs | 260 |
-| 2b | `milestone-3/2b-blind-comparison` | A script that makes the page for the blind comparison, with a small card for each recipe and buttons for the picks, and that counts the picks, with its tests | 300 |
+| 2b | `milestone-3/2b-blind-comparison` | A script that makes the page for the blind comparison, with the texts and the color swatches of each recipe and buttons for the picks, with its tests | 378 |
+| 2b2 | `milestone-3/2b2-card-and-count` | A small card for each recipe on that page, and the count of the picks, with their tests | 130 |
 | 2c | `milestone-3/2c-e4b-result` | The list gets the result of the measurement. `test-report-part-2.md` | 20 |
 | 3a | `milestone-3/3a-download-checks` | The download states and failures, the file check (size and SHA-256), the free-space rule and the memory of the phone | 330 |
 | 3b | `milestone-3/3b-transfer` | The transfer with `HttpURLConnection`: a new download, a resume, a server that ignores the range. A small test server in the test code | 350 |

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which recipe is better?</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: #F4F4F5;
+  color: #18181B;
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin: 0; padding: 0; list-style: none; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin: 0; }
+dt { color: #52525B; }
+dd { margin: 0; }
+button {
+  padding: 0.75rem 1rem;
+  border: 2px solid #3F3F46;
+  border-radius: 0.5rem;
+  background: #FFFFFF;
+  color: #18181B;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+.pair { margin: 2rem 0 3rem; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.side { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; border-radius: 1rem; background: #FFFFFF; }
+.side button { margin-top: auto; }
+.side button[aria-pressed="true"] { background: #18181B; color: #FFFFFF; }
+.side button[aria-pressed="true"]::before { content: "✓ Picked: "; }
+.tags li { padding: 0 0.75rem; border-radius: 1rem; background: #E4E4E7; }
+.swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-right: 0.5rem;
+  border: 1px solid #71717A;
+  border-radius: 0.25rem;
+  vertical-align: middle;
+}
+.swatch:not([style]) { border-style: dashed; }
+#picks {
+  min-height: 3rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #FFFFFF;
+  font-family: monospace;
+  -webkit-user-select: all;
+  user-select: all;
+}
+</style>
+</head>
+<body>
+<h1>Which recipe is better?</h1>
+<p>Pick A or B for each request. Then copy the line at the end of the page and paste it into the chat.</p>
+<main>
+{{pairs}}
+</main>
+<h2>Your picks</h2>
+<p id="picks"></p>
+<button type="button" id="copy" disabled>Copy the picks</button>
+<p id="status" role="status">Nothing is picked yet.</p>
+<script>
+const pickButtons = [...document.querySelectorAll("[data-pick]")];
+const pairCount = document.querySelectorAll(".pair").length;
+const picksLine = document.getElementById("picks");
+const copyButton = document.getElementById("copy");
+const statusLine = document.getElementById("status");
+
+function markPicked(button) {
+  const pairButtons = button.closest(".pair").querySelectorAll("[data-pick]");
+  pairButtons.forEach((other) => other.setAttribute("aria-pressed", other === button));
+}
+
+function showPicks() {
+  const picked = pickButtons.filter((button) => button.getAttribute("aria-pressed") === "true");
+  picksLine.textContent = picked.map((button) => button.dataset.pick).join(" ");
+  statusLine.textContent = `${picked.length} of ${pairCount} are picked.`;
+  copyButton.disabled = picked.length < pairCount;
+}
+
+async function copyPicks() {
+  try {
+    await navigator.clipboard.writeText(picksLine.textContent);
+    statusLine.textContent = "Copied.";
+  } catch {
+    getSelection().selectAllChildren(picksLine);
+    statusLine.textContent = "The browser refused to copy. The line is selected: copy it with the keyboard.";
+  }
+}
+
+pickButtons.forEach((button) => button.addEventListener("click", () => {
+  markPicked(button);
+  showPicks();
+}));
+copyButton.addEventListener("click", copyPicks);
+</script>
+</body>
+</html>
