@@ -134,7 +134,7 @@ fun dismissSaveFailure()
 
 ### PR 6b: `milestone-2/6b-read-error`
 
-- [ ] 4. After a read error the flow gives the defaults, waits for the next stored pick and reads again (AC-47). A bug fix, so its test fails first
+- [x] 4. After a read error the flow gives the defaults, waits for the next stored pick and reads again (AC-47). A bug fix, so its test fails first
       Files: `data/settings/.../DataStoreAppearanceRepository.kt` (change), `data/settings/src/test/.../DataStoreAppearanceRepositoryTest.kt` (change)
       Check: T-4, `./gradlew check`
 
@@ -232,3 +232,4 @@ fun dismissSaveFailure()
 ## Changes to the plan
 
 - **6a, step 3:** the screen calls `dismissSaveFailure()` as soon as it has handed the message to the snackbar, not when the snackbar is gone. Otherwise a second failed pick within the few seconds of the first message would show nothing new, and "Behavior" asks for the message twice.
+- **6b, step 4:** `data/settings/build.gradle.kts` changes too. T-4 reads the flow with Turbine, which this module did not have among its test libraries yet.

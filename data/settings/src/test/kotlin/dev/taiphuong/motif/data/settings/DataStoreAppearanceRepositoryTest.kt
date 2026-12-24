@@ -4,6 +4,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.cash.turbine.test
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -85,6 +86,21 @@ class DataStoreAppearanceRepositoryTest {
         val repository = DataStoreAppearanceRepository(openDataStore())
 
         assertEquals(Appearance(), repository.observeAppearance().first())
+    }
+
+    @Test
+    fun `a mode stored after a read error shows in the same flow`() = runTest {
+        file.mkdir()
+        val repository = DataStoreAppearanceRepository(openDataStore())
+
+        repository.observeAppearance().test {
+            assertEquals(Appearance(), awaitItem())
+
+            file.delete()
+            repository.setMode(ThemeMode.DARK)
+
+            assertEquals(Appearance(mode = ThemeMode.DARK), awaitItem())
+        }
     }
 
     @Test

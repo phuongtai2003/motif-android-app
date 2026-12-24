@@ -13,8 +13,14 @@ import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.update
 
 private val modeKey = stringPreferencesKey("mode")
 private val lightThemeKey = stringPreferencesKey("light_theme")
@@ -22,9 +28,9 @@ private val darkThemeKey = stringPreferencesKey("dark_theme")
 
 internal class DataStoreAppearanceRepository @Inject constructor(private val dataStore: DataStore<Preferences>) :
     AppearanceRepository {
-    override fun observeAppearance(): Flow<Appearance> = dataStore.data
-        .catch { error -> if (error is IOException) emit(emptyPreferences()) else throw error }
-        .map { it.toAppearance() }
+    private val savedPickCount = MutableStateFlow(0)
+
+    override fun observeAppearance(): Flow<Appearance> = observePreferences().map { it.toAppearance() }
 
     override suspend fun setMode(mode: ThemeMode) = store(modeKey, mode)
 
@@ -32,8 +38,22 @@ internal class DataStoreAppearanceRepository @Inject constructor(private val dat
 
     override suspend fun setDarkTheme(theme: ColorTheme) = store(darkThemeKey, theme)
 
+    private fun observePreferences(): Flow<Preferences> = flow {
+        var countBeforeRead = 0
+        val preferences = dataStore.data
+            .onStart { countBeforeRead = savedPickCount.value }
+            .retryWhen { error, _ ->
+                if (error !is IOException) return@retryWhen false
+                emit(emptyPreferences())
+                savedPickCount.first { it != countBeforeRead }
+                true
+            }
+        emitAll(preferences)
+    }
+
     private suspend fun store(key: Preferences.Key<String>, choice: Enum<*>): AppearanceSaveResult = try {
         dataStore.edit { it[key] = choice.name }
+        savedPickCount.update { it + 1 }
         AppearanceSaveResult.Saved
     } catch (_: IOException) {
         AppearanceSaveResult.Failed
