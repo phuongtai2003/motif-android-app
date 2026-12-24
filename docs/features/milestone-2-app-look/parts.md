@@ -6,6 +6,8 @@ Changed on 23 December 2026: the color picker and the slider ends are a new part
 
 Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient behind Feed that the developer asked for on that day. Its plan is `plan-part-3e.md`, approved on the same day.
 
+Changed on 24 December 2026, before part 6 was built: part 6 gets three pull requests in front of its docs, 6a to 6c, for the three faults that the reports of part 5 left open and that the developer decided to fix (decision 21 in `requirements.md`). The docs are now 6d and the final test 6e. `plan-part-6.md` was written again for it.
+
 ## Overview
 
 | Part | Goal | Depends on | Size | Pull requests | Plan | Status |
@@ -15,7 +17,7 @@ Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient
 | 3. Detail | Detail is built from Material components, and glass leaves the app. Feed gets a gradient behind its cards | 2 | L | 8 | `plan-part-3.md`, `plan-part-3e.md` | Built and tested, see `test-report-part-3.md` |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 5 | `plan-part-4.md` | Built and tested, see `test-report-part-4.md` |
 | 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 9 | `plan-part-5.md` | Built and tested, see `test-report-part-5.md` and `security-report-part-5.md` |
-| 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
+| 6. Fixes, proof and docs | Three faults of part 5 are fixed. Frame times, flows, docs and the final test of the milestone | 5 | M | 5 | `plan-part-6.md` | To do |
 
 The parts are built one after the other. Part 4 changes the files that part 3 rebuilds. Parts 3 and 5 both change `MotifApp.kt` and the design system. So no two parts run at the same time.
 
@@ -55,12 +57,15 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 5d2 | `milestone-2/5d2-appearance-proof` | Touch target tests for the three screens, the Appearance flow and the review of the components. Split from 5d on 24 December 2026, before it was built | 150 |
 | 5e | `milestone-2/5e-stage-touch-targets` | Every control of a design on the stage has 48 dp to the touch. Added on 24 December 2026, after the test of part 5 | 60 |
 | 5f | `milestone-2/5f-phrase-touch-targets` | Every phrase of the prompt has 48 x 48 dp to the touch, with the look as it is. Added on 24 December 2026, after the test of part 5 | 90 |
-| 6a | `milestone-2/6a-docs` | The project docs describe the new look | docs |
-| 6b | `milestone-2/6b-final-test` | The final test report | docs |
+| 6a | `milestone-2/6a-save-failure` | A pick that cannot be saved shows a message and no longer closes the app. Added on 24 December 2026, before part 6 was built | 200 |
+| 6b | `milestone-2/6b-read-error` | After a read error of the settings file, the next stored pick shows at once. Added on the same day | 60 |
+| 6c | `milestone-2/6c-start-status-bar` | The icons of the status bar can be read from the first frame after a start. Added on the same day | 60 |
+| 6d | `milestone-2/6d-docs` | The project docs describe the new look | docs |
+| 6e | `milestone-2/6e-final-test` | The final test report and the security report of part 6 | docs |
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones. They are 32 since 2a, 3a, 3b, 3c, 4b and 5d were split in two, 5c in three, and 2d, 3e, 5e and 5f were added.
+- 20 small pull requests, and not about 12 medium ones. They are 35 since 2a, 3a, 3b, 3c, 4b and 5d were split in two, 5c in three, and 2d, 3e, 5e, 5f, 6a, 6b and 6c were added.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.
@@ -124,12 +129,12 @@ Completes: AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26, AC-30
 Hidden by: until 5c3 no button leads to Appearance, and the app shows its defaults.
 Done when: a picked mode and two picked themes are still there after the app is removed from memory, and a new flow for Appearance passes on the emulator.
 
-## Part 6: Proof and docs
+## Part 6: Fixes, proof and docs
 
-Goal: the numbers and the docs match the new look.
-Build: the frame times of a slider drag and of a Feed scroll on the phone. The three old flows and the two new ones. `.claude/rules/conventions.md`, `docs/project-overview.md` and `docs/motif.md` describe the new look. Then the final test of the milestone.
-Leave out: new features.
-Touches: `docs/`, `.claude/rules/`.
-Completes: AC-24, AC-25, AC-27, AC-33
+Goal: the three faults that part 5 left open are fixed, and the numbers and the docs match the new look.
+Build: a pick that cannot be saved shows a message and no longer closes the app. After a read error of the settings file, the next stored pick shows at once. The icons of the status bar can be read from the first frame after a start. Then `.claude/rules/conventions.md`, `docs/project-overview.md` and `docs/motif.md` describe the new look. Last the final test of the milestone: every automatic check again, the five flows, the frame times of a slider drag and of a Feed scroll on the phone, and the results that parts 2 to 5 proved by hand, carried over by the rule in the plan.
+Leave out: new features, and any other fault. What the reports name and nobody decided to fix goes into the known gaps of `docs/project-overview.md`.
+Touches: `:domain:settings`, `:data:settings`, `:feature:settings:impl`, `:core:testing`, `:app`, `docs/`, `.claude/rules/`.
+Completes: AC-24, AC-25, AC-27, AC-33, AC-46, AC-47, AC-48
 Hidden by: nothing to hide.
-Done when: the test report has a result for all 45 criteria. The frame times need the phone, so they need the developer's word at that time.
+Done when: the test report has a result for all 48 criteria. The frame times need the phone, so they need the developer's word at that time.
