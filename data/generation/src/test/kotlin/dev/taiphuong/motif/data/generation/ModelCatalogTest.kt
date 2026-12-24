@@ -15,7 +15,7 @@ private const val COPIED_ENTRY = """
           "name": "Small model",
           "description": "For tests",
           "modelId": "motif/small",
-          "commitHash": "main",
+          "commitHash": "cccccccccccccccccccccccccccccccccccccccc",
           "modelFile": "small.litertlm",
           "sizeInBytes": 10,
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
