@@ -154,16 +154,16 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 
 ### PR 5b: `milestone-2/5b-app-appearance`
 
-- [ ] 4. Add `DYNAMIC` to `ColorTheme` and its wallpaper colors to `MotifTheme` (AC-10)
+- [x] 4. Add `DYNAMIC` to `ColorTheme` and its wallpaper colors to `MotifTheme` (AC-10)
       Files: `core/model/K/core/model/ColorTheme.kt`, `core/designsystem/K/core/designsystem/MotifTheme.kt`, `ColorSchemes.kt`, `ColorSchemesTest.kt`, `ColorCloudsTest.kt`
       Check: `./gradlew :core:designsystem:test`
-- [ ] 5. Add `MainViewModel`, and give the stored choices to `MotifTheme` (AC-12, AC-13)
+- [x] 5. Add `MainViewModel`, and give the stored choices to `MotifTheme` (AC-12, AC-13)
       Files: `app/build.gradle.kts`, `app/K/MainViewModel.kt` (new), `MainUiState.kt` (new), `MainActivity.kt`, `MotifApp.kt`, `app/T/MainViewModelTest.kt` (new)
       Check: `./gradlew :app:test`
-- [ ] 6. Hold the splash screen until the choices are read, and set the icons of the system bars from the app's mode (AC-15, AC-21)
+- [x] 6. Hold the splash screen until the choices are read, and set the icons of the system bars from the app's mode (AC-15, AC-21)
       Files: `app/K/MainActivity.kt`
       Check: on the emulator with the phone in light mode and "Dark" stored, a screen recording of the start shows no light frame of the app
-- [ ] 7. Take the timing of the screen change from the motion scheme (AC-19)
+- [x] 7. Take the timing of the screen change from the motion scheme (AC-19)
       Files: `app/K/MotifApp.kt`
       Check: `./gradlew check`
 
@@ -207,6 +207,12 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 
 - **5a, step 2:** the function that opens the DataStore file is in its own file, `SettingsDataStore.kt`. The Hilt module and the tests both call it, so the test with a damaged file runs the code the app uses.
 - **5a, step 2:** a read error of the disk (`IOException`) also gives the defaults, with one more test under T-3. From 5b the app's start waits for this value, so the error would stop every start.
+- **5b, step 4:** `lightScheme()` and `darkScheme()` take a `Context`, because the wallpaper colors need one. So `ColorSchemesTest` now runs with Robolectric. The four own themes of both tests are in one new test file, `OwnColorSchemes.kt`.
+- **5b, step 5:** the rule "the theme in use is the one of the mode" is in `Appearance` in `:domain:settings`, as `usesDarkMode` and `themeInUse`. Its half of T-4 is in the new `AppearanceTest`.
+- **5b, step 6:** `MainActivity` reads the phone's mode in the composition. So a change of the phone's settings that does not rebuild the activity also sets the icons of the system bars again.
+- **5b, step 6, known:** in the recording the status bar icons stay dark for about 0.2 to 0.3 s while the system's splash screen leaves, and then turn white. The call in `onCreate` follows the phone, and the call with the app's mode comes with the first composition of the app, before its first frame is drawn. So the order of the code explains why they start dark, but not the whole delay. The rest is probably the system's own handover from the splash screen, which was not checked.
+- **5b, step 6:** the listener that stops the first frame is a small composable in `MainActivity.kt`, on screen only while there is no appearance. It leaves in the same frame in which the app's screens arrive, so no empty frame can come between.
+- **5b, step 7:** the fade is set for opening a screen and for Back. The back swipe keeps the library's own animation, as `design.md` says ("The system's own").
 
 ## Test cases
 
@@ -215,7 +221,7 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 | T-1 | AC-11 | Unit | Given nothing stored, then the mode is System and both lists are on Lime Soda | `DataStoreAppearanceRepositoryTest` |
 | T-2 | AC-14 | Unit | Given three stored picks, when the file is opened by a new repository, then it gives the same three | `DataStoreAppearanceRepositoryTest` |
 | T-3 | AC-16 | Unit | Given a stored light theme "PAPER" and a stored dark theme "BLUEBERRY", then light is Lime Soda and dark is Blueberry. Given a damaged file, then the defaults. Given a file that cannot be read, then the defaults | `DataStoreAppearanceRepositoryTest` |
-| T-4 | AC-12, AC-13 | Unit | Given light on Tangerine and dark on Blueberry, when the mode changes, then the state holds both, and the theme in use is the one of the mode | `MainViewModelTest` |
+| T-4 | AC-12, AC-13 | Unit | Given light on Tangerine and dark on Blueberry, when the mode changes, then the state holds both, and the theme in use is the one of the mode | `MainViewModelTest`, `AppearanceTest` |
 | T-5 | AC-15 | Unit | Given a repository that has not answered, then the state has no appearance | `MainViewModelTest` |
 | T-6 | AC-15 | Manual, emulator | Given "Dark" stored and the phone in light mode, when the app starts, then the recording has no light frame of the app after the splash screen. One start | Evidence folder |
 | T-7 | AC-10 | Manual, emulator | Given Dynamic, when the wallpaper changes, then the app's colors change. An own theme does not | Evidence folder |

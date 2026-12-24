@@ -2,13 +2,16 @@ package dev.taiphuong.motif.core.designsystem
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import dev.taiphuong.motif.core.model.ColorTheme
 import kotlin.reflect.KProperty1
 import kotlin.test.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 private typealias ColorRole = KProperty1<ColorScheme, Color>
 
+@RunWith(RobolectricTestRunner::class)
 class ColorSchemesTest {
     private val surfaceRoles: List<ColorRole> = listOf(
         ColorScheme::background,
@@ -49,16 +52,12 @@ class ColorSchemesTest {
 
     @Test
     fun `text has at least 4_5 to 1 contrast in every light scheme`() {
-        ColorTheme.entries.forEach { theme ->
-            assertTextIsReadable("$theme light", theme.lightScheme())
-        }
+        ownLightSchemes(RuntimeEnvironment.getApplication()).forEach(::assertTextIsReadable)
     }
 
     @Test
     fun `text has at least 4_5 to 1 contrast in every dark scheme`() {
-        ColorTheme.entries.forEach { theme ->
-            assertTextIsReadable("$theme dark", theme.darkScheme())
-        }
+        ownDarkSchemes(RuntimeEnvironment.getApplication()).forEach(::assertTextIsReadable)
     }
 
     private fun assertTextIsReadable(schemeName: String, scheme: ColorScheme) {
