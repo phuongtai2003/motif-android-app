@@ -3,15 +3,18 @@ package dev.taiphuong.motif.core.render
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.render.templates.musicCard03PreviewRecipe
@@ -44,15 +47,7 @@ class DesignFrameTest {
 
     @Test
     fun `a design in a box of half its size is drawn at half its size and still reacts to touch`() {
-        composeRule.setContent {
-            DesignFrame(
-                recipe = musicCard03PreviewRecipe,
-                width = 360.dp,
-                height = 740.dp,
-                highlightedToken = null,
-                modifier = Modifier.size(180.dp, 370.dp).testTag("box"),
-            )
-        }
+        setContentAtHalfSize()
 
         val box = composeRule.onNodeWithTag("box").fetchSemanticsNode().boundsInRoot
         val play = composeRule.onNodeWithContentDescription("Play").fetchSemanticsNode().boundsInRoot
@@ -63,6 +58,27 @@ class DesignFrameTest {
         assertEquals(halfOfPlayButton, play.height, absoluteTolerance = 1f)
 
         composeRule.onNodeWithContentDescription("Play").performClick()
+
+        composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a button of a design at half its size is at least 48 dp of the screen to the touch`() {
+        setContentAtHalfSize()
+
+        val touchBounds = composeRule.onNodeWithContentDescription("Play").fetchSemanticsNode().touchBoundsInRoot
+
+        val smallestTouchTarget = with(composeRule.density) { 48.dp.toPx() }
+        assertTrue(touchBounds.width >= smallestTouchTarget, "$touchBounds is narrower than $smallestTouchTarget")
+        assertTrue(touchBounds.height >= smallestTouchTarget, "$touchBounds is lower than $smallestTouchTarget")
+    }
+
+    @Test
+    fun `a touch 22 dp of the screen beside the middle of a button at half its size presses it`() {
+        setContentAtHalfSize()
+        val besideTheMiddle = with(composeRule.density) { Offset(22.dp.toPx(), 0f) }
+
+        composeRule.onNodeWithContentDescription("Play").performTouchInput { click(center + besideTheMiddle) }
 
         composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed()
     }
@@ -80,6 +96,18 @@ class DesignFrameTest {
     @Test
     fun `a tablet design in a narrow stage is laid out as wide as the tablet`() {
         assertLayout(stage = DpSize(360.dp, 300.dp), design = DpSize(1280.dp, 800.dp), scale = 360f / 1280f)
+    }
+
+    private fun setContentAtHalfSize() {
+        composeRule.setContent {
+            DesignFrame(
+                recipe = musicCard03PreviewRecipe,
+                width = 360.dp,
+                height = 740.dp,
+                highlightedToken = null,
+                modifier = Modifier.size(180.dp, 370.dp).testTag("box"),
+            )
+        }
     }
 
     private fun assertLayout(stage: DpSize, design: DpSize, scale: Float) {
