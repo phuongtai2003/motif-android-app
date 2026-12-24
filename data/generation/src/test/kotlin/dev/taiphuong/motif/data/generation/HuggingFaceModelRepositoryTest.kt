@@ -1,0 +1,162 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.domain.generation.ModelFile
+import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.ModelPickResult
+import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.ModelState
+import java.io.File
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+private const val TWO_MODELS = """
+    {
+      "models": [
+        {
+          "name": "First model",
+          "description": "For tests",
+          "modelId": "motif/first",
+          "commitHash": "main",
+          "modelFile": "first.model",
+          "sizeInBytes": 10,
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "minDeviceMemoryInGb": 8
+        },
+        {
+          "name": "Second model",
+          "description": "For tests",
+          "modelId": "motif/second",
+          "commitHash": "main",
+          "modelFile": "second.model",
+          "sizeInBytes": 20,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minDeviceMemoryInGb": 12
+        }
+      ]
+    }
+"""
+
+class HuggingFaceModelRepositoryTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val catalog = ModelCatalog { TWO_MODELS }
+    private val first = catalog.models.first()
+    private val second = catalog.models.last()
+    private val firstFile by lazy { File(folder.root, "models/first.model") }
+    private val secondFile by lazy { File(folder.root, "models/second.model") }
+    private val storeFile by lazy { File(folder.root, "models.preferences_pb") }
+
+    @Test
+    fun `the only ready model is picked and stored, and stays when an earlier one becomes ready`() = runTest {
+        val store = openStore()
+        val repository = openRepository(store)
+        secondFile.writeModel(sizeBytes = 20)
+
+        assertEquals(second.id, repository.pickedId())
+        assertEquals(second.id, store.readPick())
+
+        firstFile.writeModel(sizeBytes = 10)
+
+        assertEquals(second.id, repository.pickedId())
+    }
+
+    @Test
+    fun `a model that is not ready cannot be picked`() = runTest {
+        val repository = openRepository()
+        firstFile.writeModel(sizeBytes = 10)
+        val modelsBefore = repository.models.first()
+
+        val result = repository.pick(second.id)
+
+        assertEquals(ModelPickResult.NotReady, result)
+        assertEquals(modelsBefore, repository.models.first())
+        assertEquals(listOf(ModelState.Ready, ModelState.NotInstalled), modelsBefore.map { it.state })
+    }
+
+    @Test
+    fun `a new repository on the same store and folder has the same pick`() = runTest {
+        firstFile.writeModel(sizeBytes = 10)
+        secondFile.writeModel(sizeBytes = 20)
+        val firstOpening = Job()
+        assertEquals(ModelPickResult.Picked, openRepository(openStore(firstOpening)).pick(second.id))
+        firstOpening.cancelAndJoin()
+
+        val reopened = openRepository()
+
+        assertEquals(second.id, reopened.pickedId())
+        assertEquals(ModelFile(second, secondFile.path), reopened.pickedFile())
+    }
+
+    @Test
+    fun `another ready model is picked when the file of the picked one is gone`() = runTest {
+        firstFile.writeModel(sizeBytes = 10)
+        secondFile.writeModel(sizeBytes = 20)
+        val repository = openRepository()
+        repository.pick(second.id)
+
+        secondFile.delete()
+
+        assertEquals(first.id, repository.pickedId())
+    }
+
+    @Test
+    fun `no model is picked when none is ready`() = runTest {
+        firstFile.writeModel(sizeBytes = 10)
+        val repository = openRepository()
+        repository.pick(first.id)
+
+        firstFile.delete()
+
+        assertNull(repository.pickedId())
+        assertNull(repository.pickedFile())
+    }
+
+    @Test
+    fun `the first ready model is picked when the stored one is not in the list`() = runTest {
+        firstFile.writeModel(sizeBytes = 10)
+        secondFile.writeModel(sizeBytes = 20)
+        val store = openStore()
+        store.savePick(ModelId("Removed model"))
+
+        assertEquals(first.id, openRepository(store).pickedId())
+    }
+
+    @Test
+    fun `a pick that cannot be written keeps the old pick`() = runTest {
+        firstFile.writeModel(sizeBytes = 10)
+        secondFile.writeModel(sizeBytes = 20)
+        storeFile.mkdir()
+        val repository = openRepository()
+        assertEquals(first.id, repository.pickedId())
+
+        val result = repository.pick(second.id)
+
+        assertEquals(ModelPickResult.NotSaved, result)
+        assertEquals(first.id, repository.pickedId())
+    }
+
+    private fun File.writeModel(sizeBytes: Int) {
+        parentFile?.mkdirs()
+        writeBytes(ByteArray(sizeBytes))
+    }
+
+    private suspend fun ModelRepository.pickedId(): ModelId? = models.first().singleOrNull { it.isPicked }?.info?.id
+
+    private fun TestScope.openRepository(store: ModelChoiceStore = openStore()) =
+        HuggingFaceModelRepository(catalog, ModelFiles { folder.root }, store)
+
+    private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) = ModelChoiceStore(
+        createModelChoiceDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { storeFile },
+    )
+}

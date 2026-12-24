@@ -202,10 +202,10 @@ Each has an `@Inject` constructor for the app and a plain one for tests, as `Run
 
 ### Pull request 1c: `milestone-3/1c-model-repository`
 
-- [ ] 7. The repository (AC-3, AC-4, AC-5, first half of AC-6)
+- [x] 7. The repository (AC-3, AC-4, AC-5, first half of AC-6)
       Files: `G/HuggingFaceModelRepository.kt` (new), `GT/HuggingFaceModelRepositoryTest.kt` (new, with small files and a list of two small models)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 8. Hilt binds the repository
+- [x] 8. Hilt binds the repository
       Files: `G/GenerationDataModule.kt` (change)
       Check: `./gradlew :app:assembleDebug`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -313,3 +313,5 @@ AC-6, AC-7 and AC-36 are completed in parts 3 and 5. This part tests the half it
 - **1a, `ModelFiles`:** the constructor parameter is `externalFilesFolder`, not `folder`. The class adds `models/` itself, so the tests cover that part of the path too.
 - **1a, `./gradlew check` ran on a clean copy of the commit:** in the developer's checkout `spotlessApply` and `check` fail because of a file that git ignores, `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`. ktlint and `VisibilityRulesTest` read it. The files of the pull request were formatted one at a time with `-PspotlessIdeHook`, and `check` passed on a clean copy, which does not have that file.
 - **1b, the fixtures name no real model:** `ModelFixtures.kt` has `smallModel`, `largeModel` and `smallModelFile`, with file names that end in `.model`. `:core:testing` keeps its code in `src/main`, so the rule of T-17 in 1e may read it.
+- **1c, a pick that the app makes by itself and can't write:** the first ready model still counts as picked, but the repository doesn't keep it in memory, because its copy changes only after a save. It tries to store the pick again at the next read. Until a save works, the pick can move when an earlier model becomes ready.
+- **1c, step 8 proves less than planned:** the app builds, but nothing injects `ModelRepository` yet, so Dagger leaves it out of the graph. The build of 1d is the first that makes the whole chain of list, files and store.
