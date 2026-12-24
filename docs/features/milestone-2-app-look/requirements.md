@@ -198,7 +198,7 @@ Verdict: **feasible**.
 - The test screen of Milestone 0 gets the new surfaces and components, but no design work of its own.
 - "Remove animations" in the system settings is the only switch for reduced motion.
 - Every screenshot baseline of an app screen is recorded again.
-- The app icon and the splash screen color stay as they are.
+- The app icon stays as it is. The splash screen keeps its colors. Since PR 6c Android draws it in the stored mode of the app and not always in the mode of the phone (AC-48, approved by the developer on 24 December 2026).
 - The picture of the macOS color picker that the developer sent is a reference for the layout of the color picker, not for its color model.
 - AC-36 is checked on the emulator with gesture navigation. The phone is used only when the developer asks.
 - Frame times are measured as in Milestone 1, with a build change that is not kept in the repository. The question of a `benchmark` build type is still unanswered and goes to the plan's "Needs approval".

@@ -58,9 +58,7 @@ Tick a line when its milestone has been checked (section 11).
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- The color themes of F15 get their final color values in the design of Milestone 2.
-- Until Milestone 2 is built, the app's code still has the glass style that F15 named first.
-- Maestro 2.14.0 is installed on the development machine. The smoke, slider and blur flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
+- Maestro 2.14.0 is installed on the development machine. The smoke, slider, blur, slider-ends and appearance flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with one R8 rule and a fake signing key. It needs a real key before the app is given to anyone. See Known gaps in `docs/project-overview.md`.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
@@ -165,7 +163,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 - The first lists (Paper, Mist and Sand for light mode, and Ink, Midnight and Forest for dark mode) give way to four more colorful ones, the same in both lists: Lime Soda, Bubblegum, Tangerine and Blueberry (decided 23 December 2026).
 - How cartoon-like: the stock expressive components, the rounded letters of Google Sans Flex (its roundness axis) and the Material shape library for decoration. No custom illustrations and no mascot.
 - A design stays the hero. Strong color belongs on bars, buttons, chips and selected states. The surface right around a design preview stays neutral, so the app never competes with a design's own colors.
-- Milestone 2 builds the look, the themes and the picker.
+- Milestone 2 built the look, the themes and the picker.
 - The choices are stored in DataStore. Generated designs keep their own colors, because the app theme only changes the app around them. Glassmorphism stays one of the styles a design can have (4.1).
 - Done when: changing the mode or a theme updates the whole app at once, and the choice survives a restart.
 
@@ -978,11 +976,11 @@ fun Modifier.part(vararg tokens: String): Modifier {
 
 | Name | What it does |
 |---|---|
-| `GlassBackdrop { }` | Opens one blur scope. `MotifBackground` opens the app's, and `DesignView` opens one for each design |
+| `GlassBackdrop { }` | Opens one blur scope. `DesignView` opens one for each design |
 | `Modifier.glassSource()` | Marks what gets blurred |
 | `Modifier.glassBlur(radius, shape)` | Blurs what is behind the element, clipped to the shape. Does nothing at 0 dp or outside a `GlassBackdrop` |
 
-An element can't blur a source it sits inside. The source and the glass panel must be siblings, as in 6.5. The templates use these functions. The app's own glass panels use them too until Milestone 2 replaces them (F15).
+An element can't blur a source it sits inside. The source and the glass panel must be siblings, as in 6.5. Only `:core:render` uses these functions, for its templates. The app's own screens have no glass panels (F15).
 
 **App font.** The app's own text is set in Google Sans Flex, one variable font file inside `:core:designsystem`, passed to `MaterialTheme` by `MotifTheme`. Designs never use it: a template's `font` token stays the system's sans, serif or mono family, so the prompt and the exported code stay true.
 
@@ -1073,7 +1071,7 @@ Stop after each one so it can be checked on the phone.
 - **Onboarding:** step limits, skip, resume after the app is closed, and "Start over" keeping learned weights.
 - **Database:** DAO tests use an in-memory Room database with `BundledSQLiteDriver`. On the phone, check that the database opens after a restart and that its file does not start with the plain `SQLite format 3` header.
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
-- **Screen sizes (Roborazzi):** screenshots of Feed, Detail and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
+- **Screen sizes (Roborazzi):** screenshots of Feed, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
 - **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
 - **On device:** Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 
