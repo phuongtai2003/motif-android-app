@@ -211,10 +211,10 @@ Each has an `@Inject` constructor for the app and a plain one for tests, as `Run
 
 ### Pull request 1d: `milestone-3/1d-benchmark-runs-pick`
 
-- [ ] 9. The benchmark and the test screen ask the repository for the picked model (first half of AC-36)
+- [x] 9. The benchmark and the test screen ask the repository for the picked model (first half of AC-36)
       Files: `D/Benchmark.kt` (change: `modelFile: ModelFile`), `D/usecase/RunModelBenchmark.kt` (change), `G/BenchmarkJson.kt` (change), `B/BenchmarkViewModel.kt`, `B/BenchmarkUiState.kt`, `B/BenchmarkScreen.kt`, `B/BenchmarkEntry.kt` (change), `feature/benchmark/impl/src/main/res/values/strings.xml` (change: "Model: %1$s (%2$.2f GB)", the fixed `adb` line, two strings removed), `DT/usecase/RunModelBenchmarkTest.kt`, `GT/BenchmarkJsonTest.kt`, `BT/BenchmarkViewModelTest.kt`, `BT/BenchmarkScreenTest.kt`, `BT/BenchmarkStates.kt` (change)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest :feature:benchmark:impl:testDebugUnitTest`
-- [ ] 10. The pictures of the test screen with the new model line
+- [x] 10. The pictures of the test screen with the new model line
       Files: the changed baselines in `feature/benchmark/impl/src/test/screenshots/`
       Check: `./gradlew :feature:benchmark:impl:recordRoborazziDebug`, look at each changed picture once, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -315,3 +315,5 @@ AC-6, AC-7 and AC-36 are completed in parts 3 and 5. This part tests the half it
 - **1b, the fixtures name no real model:** `ModelFixtures.kt` has `smallModel`, `largeModel` and `smallModelFile`, with file names that end in `.model`. `:core:testing` keeps its code in `src/main`, so the rule of T-17 in 1e may read it.
 - **1c, a pick that the app makes by itself and can't write:** the first ready model still counts as picked, but the repository doesn't keep it in memory, because its copy changes only after a save. It tries to store the pick again at the next read. Until a save works, the pick can move when an earlier model becomes ready.
 - **1c, step 8 proves less than planned:** the app builds, but nothing injects `ModelRepository` yet, so Dagger leaves it out of the graph. The build of 1d is the first that makes the whole chain of list, files and store.
+- **1d, the engine still finds its file by itself:** `ModelEngine.load` takes no path until 1e, so the benchmark asks the repository for the picked model, but can't give its path to the engine. T-14 is tested for the report only. Its other half, the engine loads the path of the picked model, belongs to step 11. Until then the report names the picked model, and the engine always loads Gemma 4 E2B.
+- **1d, `data/generation/build.gradle.kts`:** the tests of `:data:generation` use `:core:testing` now, for `smallModelFile` in `BenchmarkJsonTest`.

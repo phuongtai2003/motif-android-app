@@ -2,8 +2,10 @@ package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
+import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
@@ -12,7 +14,7 @@ import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.SaveResult
@@ -33,8 +35,10 @@ class RunModelBenchmarkTest {
 
     private fun TestScope.runBenchmark(
         templates: FakeTemplateRepository = FakeTemplateRepository(),
+        models: FakeModelRepository = FakeModelRepository(),
     ) = RunModelBenchmark(
         engine,
+        models,
         GenerateRecipe(engine),
         GenerateRecipeBatch(engine),
         repository,
@@ -153,15 +157,23 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `a missing model file fails without loading`() = runTest {
-        engine.modelFileStatus = ModelFileStatus.Missing("/expected/path")
+    fun `the report holds the file of the picked model`() = runTest {
+        val models = FakeModelRepository(readyModels = listOf(largeModel))
 
-        val progress = runBenchmark()(EngineSettings()).toList()
+        val finished =
+            assertIs<BenchmarkProgress.Finished>(runBenchmark(models = models)(EngineSettings()).toList().last())
 
-        assertEquals(
-            listOf<BenchmarkProgress>(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "/expected/path")),
-            progress,
-        )
+        assertEquals(ModelFile(largeModel, path = "/models/large.model"), finished.report.modelFile)
+    }
+
+    @Test
+    fun `no ready model fails without loading`() = runTest {
+        val models = FakeModelRepository(readyModels = emptyList())
+
+        val progress = runBenchmark(models = models)(EngineSettings()).toList()
+
+        val failed = assertIs<BenchmarkProgress.Failed>(progress.single())
+        assertEquals(FailureReason.MODEL_MISSING, failed.reason)
         assertTrue(engine.loadedSettings.isEmpty())
     }
 

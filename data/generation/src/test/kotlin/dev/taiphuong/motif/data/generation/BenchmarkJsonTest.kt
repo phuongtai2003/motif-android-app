@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.data.generation
 
+import dev.taiphuong.motif.core.testing.smallModelFile
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkReport
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.EngineSettings
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.summarize
@@ -41,7 +41,7 @@ class BenchmarkJsonTest {
         ),
     )
     private val report = BenchmarkReport(
-        modelFile = ModelFileStatus.Found("/x/gemma-4-E2B-it.litertlm", "gemma-4-E2B-it.litertlm", 2_481_831_936),
+        modelFile = smallModelFile,
         backend = Backend.CPU,
         gpuError = "LiteRtLmJniException: no OpenCL",
         settings = EngineSettings(multiTokenPrediction = true, replyFormat = ReplyFormat.SHORT),
@@ -64,8 +64,8 @@ class BenchmarkJsonTest {
         assertEquals("V2352A", json.child("device").text("model"))
         assertEquals("16", json.child("device").text("android"))
         assertEquals("36", json.child("device").text("sdk"))
-        assertEquals("gemma-4-E2B-it.litertlm", json.child("modelFile").text("name"))
-        assertEquals("2481831936", json.child("modelFile").text("bytes"))
+        assertEquals("small.model", json.child("modelFile").text("name"))
+        assertEquals("2480000000", json.child("modelFile").text("bytes"))
     }
 
     @Test

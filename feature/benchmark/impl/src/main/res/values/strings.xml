@@ -1,10 +1,8 @@
 <resources>
     <string name="benchmark_title">Model benchmark</string>
-    <string name="benchmark_model_found">Model file: %1$s (%2$.2f GB)</string>
+    <string name="benchmark_model_picked">Model: %1$s (%2$.2f GB)</string>
     <string name="benchmark_model_missing">Model file not found</string>
-    <string name="benchmark_model_expected">Expected at: %1$s</string>
-    <string name="benchmark_model_push">Push it with:</string>
-    <string name="benchmark_model_push_command">adb push models/gemma-4-E2B-it.litertlm %1$s</string>
+    <string name="benchmark_model_push">Push a model file with adb into the models folder of the app\'s external files.</string>
     <string name="benchmark_multi_token">Multi-token prediction</string>
     <string name="benchmark_full_reply">Full reply</string>
     <string name="benchmark_json_format">Full reply, JSON format</string>

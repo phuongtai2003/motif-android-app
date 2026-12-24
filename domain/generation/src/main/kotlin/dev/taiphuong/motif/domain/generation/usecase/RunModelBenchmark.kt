@@ -12,7 +12,8 @@ import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.GenerationResult
 import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ModelFile
+import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.benchmarkCases
 import dev.taiphuong.motif.domain.generation.summarize
@@ -28,6 +29,7 @@ private const val BENCHMARK_TEMPLATE = "music_card_03"
 
 class RunModelBenchmark(
     private val engine: ModelEngine,
+    private val modelRepository: ModelRepository,
     private val generateRecipe: GenerateRecipe,
     private val generateRecipeBatch: GenerateRecipeBatch,
     private val repository: BenchmarkRepository,
@@ -37,19 +39,27 @@ class RunModelBenchmark(
     @Inject
     constructor(
         engine: ModelEngine,
+        modelRepository: ModelRepository,
         generateRecipe: GenerateRecipe,
         generateRecipeBatch: GenerateRecipeBatch,
         repository: BenchmarkRepository,
         templateRepository: TemplateRepository,
-    ) : this(engine, generateRecipe, generateRecipeBatch, repository, templateRepository, TimeSource.Monotonic)
+    ) : this(
+        engine,
+        modelRepository,
+        generateRecipe,
+        generateRecipeBatch,
+        repository,
+        templateRepository,
+        TimeSource.Monotonic,
+    )
 
     operator fun invoke(settings: EngineSettings): Flow<BenchmarkProgress> = flow {
-        val modelFile = engine.modelFile()
-        if (modelFile is ModelFileStatus.Missing) {
-            emit(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, modelFile.expectedPath))
+        val modelFile = modelRepository.pickedFile()
+        if (modelFile == null) {
+            emit(BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "No model is ready."))
             return@flow
         }
-        modelFile as ModelFileStatus.Found
         val template = templateRepository.template(BENCHMARK_TEMPLATE)
         if (template == null) {
             emit(BenchmarkProgress.Failed(FailureReason.UNKNOWN, "The template $BENCHMARK_TEMPLATE is missing."))
@@ -65,7 +75,7 @@ class RunModelBenchmark(
 
     private suspend fun FlowCollector<BenchmarkProgress>.runLoaded(
         settings: EngineSettings,
-        modelFile: ModelFileStatus.Found,
+        modelFile: ModelFile,
         template: TemplateManifest,
     ) {
         val loadStart = timeSource.markNow()

@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.EngineSettings
-import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import javax.inject.Inject
@@ -13,12 +13,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 @HiltViewModel
 internal class BenchmarkViewModel @Inject constructor(
-    private val engine: ModelEngine,
+    private val modelRepository: ModelRepository,
     private val runModelBenchmark: RunModelBenchmark,
 ) : ViewModel() {
     private val _state = MutableStateFlow(BenchmarkUiState())
@@ -27,12 +28,14 @@ internal class BenchmarkViewModel @Inject constructor(
     private var runJob: Job? = null
 
     init {
-        refreshModelFile()
+        refreshModels()
     }
 
-    fun refreshModelFile() {
-        val modelFile = engine.modelFile()
-        _state.update { it.copy(modelFile = modelFile) }
+    fun refreshModels() {
+        viewModelScope.launch {
+            val models = modelRepository.models.first()
+            _state.update { it.copy(models = models) }
+        }
     }
 
     fun setMultiTokenPrediction(on: Boolean) {
@@ -50,7 +53,7 @@ internal class BenchmarkViewModel @Inject constructor(
             EngineSettings(multiTokenPrediction = current.multiTokenPrediction, replyFormat = current.replyFormat)
         _state.update {
             BenchmarkUiState(
-                modelFile = it.modelFile,
+                models = it.models,
                 multiTokenPrediction = it.multiTokenPrediction,
                 replyFormat = it.replyFormat,
                 phase = RunPhase.LOADING_MODEL,

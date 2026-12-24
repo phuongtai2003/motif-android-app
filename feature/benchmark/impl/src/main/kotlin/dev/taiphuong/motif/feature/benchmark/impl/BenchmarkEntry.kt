@@ -23,7 +23,7 @@ fun EntryProviderScope<NavKey>.benchmarkEntry(navigator: Navigator) {
         val context = LocalContext.current
         val view = LocalView.current
 
-        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshModelFile() }
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshModels() }
         LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
             if (context.findActivity()?.isChangingConfigurations != true) viewModel.cancel()
         }

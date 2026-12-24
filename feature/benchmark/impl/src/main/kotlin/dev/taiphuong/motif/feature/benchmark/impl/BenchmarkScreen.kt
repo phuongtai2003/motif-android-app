@@ -37,7 +37,7 @@ import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 
@@ -60,7 +60,8 @@ internal fun BenchmarkScreen(
             contentPadding = barPadding + PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { ModelFilePanel(state.modelFile) }
+            state.pickedModel?.let { model -> item { PickedModelPanel(model) } }
+            if (state.isModelMissing) item { MissingModelPanel() }
             item {
                 SettingsPanel(
                     state = state,
@@ -111,24 +112,15 @@ private fun BodyText(text: String, muted: Boolean = false) {
 }
 
 @Composable
-private fun ModelFilePanel(modelFile: ModelFileStatus?) {
-    when (modelFile) {
-        null -> Unit
+private fun PickedModelPanel(model: ModelInfo) {
+    Panel { BodyText(stringResource(R.string.benchmark_model_picked, model.name, model.sizeBytes / BYTES_PER_GB)) }
+}
 
-        is ModelFileStatus.Found -> Panel {
-            BodyText(stringResource(R.string.benchmark_model_found, modelFile.name, modelFile.sizeBytes / BYTES_PER_GB))
-        }
-
-        is ModelFileStatus.Missing -> Panel {
-            BodyText(stringResource(R.string.benchmark_model_missing))
-            BodyText(stringResource(R.string.benchmark_model_expected, modelFile.expectedPath), muted = true)
-            BodyText(stringResource(R.string.benchmark_model_push), muted = true)
-            Text(
-                text = stringResource(R.string.benchmark_model_push_command, modelFile.expectedPath),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-        }
+@Composable
+private fun MissingModelPanel() {
+    Panel {
+        BodyText(stringResource(R.string.benchmark_model_missing))
+        BodyText(stringResource(R.string.benchmark_model_push), muted = true)
     }
 }
 
