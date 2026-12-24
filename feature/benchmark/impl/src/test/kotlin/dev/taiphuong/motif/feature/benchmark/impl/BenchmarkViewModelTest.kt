@@ -1,14 +1,14 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
-import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
 import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
@@ -32,12 +32,14 @@ class BenchmarkViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val engine = FakeModelEngine()
+    private val models = FakeModelRepository()
     private val repository = FakeBenchmarkRepository()
 
     private fun TestScope.viewModel() = BenchmarkViewModel(
-        engine,
+        models,
         RunModelBenchmark(
             engine,
+            models,
             GenerateRecipe(engine),
             GenerateRecipeBatch(engine),
             repository,
@@ -47,25 +49,23 @@ class BenchmarkViewModelTest {
     )
 
     @Test
-    fun `a missing model file shows the expected path and Run is not allowed, then a found file allows it`() = runTest {
-        engine.modelFileStatus = ModelFileStatus.Missing("/expected/models/gemma-4-E2B-it.litertlm")
+    fun `with no ready model Run is not allowed, then a model that became ready allows it`() = runTest {
+        models.readyModels = emptyList()
         val viewModel = viewModel()
 
-        assertEquals(
-            ModelFileStatus.Missing("/expected/models/gemma-4-E2B-it.litertlm"),
-            viewModel.state.value.modelFile,
-        )
+        assertTrue(viewModel.state.value.isModelMissing)
         assertFalse(viewModel.state.value.canRun)
 
-        engine.modelFileStatus = FOUND_MODEL_FILE
-        viewModel.refreshModelFile()
+        models.readyModels = listOf(smallModel)
+        viewModel.refreshModels()
 
+        assertEquals(smallModel, viewModel.state.value.pickedModel)
         assertTrue(viewModel.state.value.canRun)
     }
 
     @Test
-    fun `run without a model file does nothing`() = runTest {
-        engine.modelFileStatus = ModelFileStatus.Missing("/x")
+    fun `run without a ready model does nothing`() = runTest {
+        models.readyModels = emptyList()
         val viewModel = viewModel()
 
         viewModel.run()

@@ -26,10 +26,8 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import kotlin.test.assertEquals
@@ -103,29 +101,28 @@ class BenchmarkScreenTest {
 
     @Test
     fun `Back, the texts and the switches stay clear of a cutout at the side`() {
-        show(BenchmarkUiState(modelFile = FOUND_MODEL_FILE))
+        show(BenchmarkUiState(models = oneReadyModel))
         setSystemBars(WindowInsetsCompat.Type.displayCutout(), Insets.of(BAR_SIZE, 0, BAR_SIZE, 0))
 
         assertTrue(composeRule.onNodeWithContentDescription("Back").bounds().left >= BAR_SIZE)
-        assertTrue(composeRule.onNodeWithText("Model file", substring = true).bounds().left >= BAR_SIZE)
+        assertTrue(composeRule.onNodeWithText("Model:", substring = true).bounds().left >= BAR_SIZE)
         assertTrue(composeRule.onAllNodes(isToggleable())[0].bounds().right <= screen().right - BAR_SIZE)
     }
 
     @Test
-    fun `a missing model file shows the expected path and the adb push command, and Run is disabled`() {
-        val path = "/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/gemma-4-E2B-it.litertlm"
-        show(BenchmarkUiState(modelFile = ModelFileStatus.Missing(path)))
+    fun `no ready model shows that a model file must be pushed with adb, and Run is disabled`() {
+        show(BenchmarkUiState(models = noReadyModel))
 
-        shown("Expected at: $path").assertIsDisplayed()
-        shown("adb push models/gemma-4-E2B-it.litertlm $path").assertIsDisplayed()
+        shown("Model file not found").assertIsDisplayed()
+        shown("Push a model file with adb into the models folder of the app's external files.").assertIsDisplayed()
         shown("Run").assertIsNotEnabled()
     }
 
     @Test
-    fun `a found model file shows its name and size, and Run can be tapped`() {
-        show(BenchmarkUiState(modelFile = FOUND_MODEL_FILE))
+    fun `a picked model shows its name and size, and Run can be tapped`() {
+        show(BenchmarkUiState(models = oneReadyModel))
 
-        shown("Model file: gemma-4-E2B-it.litertlm (2.48 GB)").assertIsDisplayed()
+        shown("Model: Small model (2.48 GB)").assertIsDisplayed()
         shown("Run").assertIsEnabled().performClick()
         assertEquals(1, runClicks)
     }
@@ -133,7 +130,7 @@ class BenchmarkScreenTest {
     @Test
     fun `no reply format switch is on at first, and turning one on and off goes back to the short reply`() {
         val formats = mutableListOf<ReplyFormat>()
-        var state by mutableStateOf(BenchmarkUiState(modelFile = FOUND_MODEL_FILE))
+        var state by mutableStateOf(BenchmarkUiState(models = oneReadyModel))
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
                 BenchmarkScreen(
@@ -161,7 +158,7 @@ class BenchmarkScreenTest {
     @Test
     fun `the loading state shows a progress indicator text and Cancel`() {
         composeRule.mainClock.autoAdvance = false
-        show(BenchmarkUiState(modelFile = FOUND_MODEL_FILE, phase = RunPhase.LOADING_MODEL))
+        show(BenchmarkUiState(models = oneReadyModel, phase = RunPhase.LOADING_MODEL))
         composeRule.mainClock.advanceTimeByFrame()
 
         composeRule.onNodeWithText("Loading model").assertExists()
@@ -173,7 +170,7 @@ class BenchmarkScreenTest {
     fun `a loaded state shows the load time, the backend and the GPU error`() {
         show(
             BenchmarkUiState(
-                modelFile = FOUND_MODEL_FILE,
+                models = oneReadyModel,
                 phase = RunPhase.RUNNING,
                 loadMillis = 8_100,
                 backend = Backend.CPU,
@@ -208,7 +205,7 @@ class BenchmarkScreenTest {
     fun `a failed load shows the reason and Run is enabled again`() {
         show(
             BenchmarkUiState(
-                modelFile = FOUND_MODEL_FILE,
+                models = oneReadyModel,
                 phase = RunPhase.FAILED,
                 failureReason = FailureReason.OUT_OF_MEMORY,
                 failureDetail = "GPU: out of memory. CPU: out of memory",

@@ -1,10 +1,23 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
-import dev.taiphuong.motif.core.testing.FOUND_MODEL_FILE
+import dev.taiphuong.motif.core.testing.largeModel
+import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
+import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.summarize
+
+internal val noReadyModel = listOf(
+    ModelItem(smallModel, ModelState.NotInstalled, isPicked = false),
+    ModelItem(largeModel, ModelState.NotInstalled, isPicked = false),
+)
+
+internal val oneReadyModel = listOf(
+    ModelItem(smallModel, ModelState.Ready, isPicked = true),
+    ModelItem(largeModel, ModelState.NotInstalled, isPicked = false),
+)
 
 internal val sampleRows: List<BenchmarkRow> = (1..10).map { number ->
     BenchmarkRow(
@@ -20,7 +33,7 @@ internal val sampleRows: List<BenchmarkRow> = (1..10).map { number ->
 }
 
 internal val finishedState = BenchmarkUiState(
-    modelFile = FOUND_MODEL_FILE,
+    models = oneReadyModel,
     phase = RunPhase.FINISHED,
     loadMillis = 8_100,
     backend = Backend.CPU,

@@ -26,8 +26,8 @@ internal fun benchmarkJsonObject(report: BenchmarkReport, savedAt: String, devic
             put("sdk", device.sdk)
         }
         putJsonObject("modelFile") {
-            put("name", report.modelFile.name)
-            put("bytes", report.modelFile.sizeBytes)
+            put("name", report.modelFile.info.fileName)
+            put("bytes", report.modelFile.info.sizeBytes)
         }
         put("backend", report.backend.name)
         put("gpuError", report.gpuError)

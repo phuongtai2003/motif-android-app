@@ -4,14 +4,15 @@ import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
+import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 
 internal enum class RunPhase { IDLE, LOADING_MODEL, RUNNING, FINISHED, CANCELLED, FAILED }
 
 internal data class BenchmarkUiState(
-    val modelFile: ModelFileStatus? = null,
+    val models: List<ModelItem> = emptyList(),
     val multiTokenPrediction: Boolean = false,
     val replyFormat: ReplyFormat = ReplyFormat.SHORT,
     val phase: RunPhase = RunPhase.IDLE,
@@ -24,6 +25,8 @@ internal data class BenchmarkUiState(
     val failureReason: FailureReason? = null,
     val failureDetail: String? = null,
 ) {
+    val pickedModel: ModelInfo? get() = models.find { it.isPicked }?.info
+    val isModelMissing: Boolean get() = models.isNotEmpty() && pickedModel == null
     val isRunning: Boolean get() = phase == RunPhase.LOADING_MODEL || phase == RunPhase.RUNNING
-    val canRun: Boolean get() = modelFile is ModelFileStatus.Found && !isRunning
+    val canRun: Boolean get() = pickedModel != null && !isRunning
 }

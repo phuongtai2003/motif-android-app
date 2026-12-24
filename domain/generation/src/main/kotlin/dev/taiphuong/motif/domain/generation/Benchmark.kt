@@ -23,7 +23,7 @@ data class BenchmarkSummary(
 )
 
 data class BenchmarkReport(
-    val modelFile: ModelFileStatus.Found,
+    val modelFile: ModelFile,
     val backend: Backend,
     val gpuError: String?,
     val settings: EngineSettings,
