@@ -8,10 +8,15 @@ import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasParent
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -27,6 +32,9 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val LIGHT_LIST = 1
 private const val DARK_LIST = 2
+private val TangerineLightPrimary = Color(0xFF994700)
+private val LimeSodaDarkPrimary = Color(0xFFADD453)
+private val BlueberryDarkPrimary = Color(0xFFB5C4FF)
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -65,11 +73,30 @@ class AppearanceScreenTest {
     @Test
     fun `the picked mode is read as selected and has a check icon before its label`() {
         composeRule.showAppearance(appearance, darkTheme = false)
-        val button = composeRule.onNodeWithText("Dark")
-        val label = composeRule.onNodeWithText("Dark", useUnmergedTree = true)
+        val button = composeRule.onNode(hasText("Dark") and isSelectable())
+        val label = composeRule.onNode(hasText("Dark") and hasParent(isSelectable()), useUnmergedTree = true)
 
         button.assertIsSelected()
         assertTrue(button.showsColor(Color.White, untilX = label.bounds().left - button.bounds().left))
+    }
+
+    @Test
+    fun `a pick in the list of the mode that is not in use changes the colors of its own tile only`() {
+        composeRule.showAppearance(
+            Appearance(lightTheme = ColorTheme.TANGERINE, darkTheme = ColorTheme.LIME_SODA),
+            darkTheme = false,
+        )
+        val tilePrimaries = setOf(TangerineLightPrimary, LimeSodaDarkPrimary, BlueberryDarkPrimary)
+        assertEquals(setOf(TangerineLightPrimary, LimeSodaDarkPrimary), screenColors() intersect tilePrimaries)
+
+        composeRule.onAllNodesWithContentDescription("Blueberry")[1].performClick()
+
+        assertEquals(setOf(TangerineLightPrimary, BlueberryDarkPrimary), screenColors() intersect tilePrimaries)
+    }
+
+    private fun screenColors(): Set<Color> {
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+        return (0..<pixels.height).flatMapTo(mutableSetOf()) { y -> (0..<pixels.width).map { x -> pixels[x, y] } }
     }
 
     private fun themesOf(list: Int): List<Pair<String, Boolean>> =

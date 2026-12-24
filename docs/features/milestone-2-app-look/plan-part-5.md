@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 5 of `parts.md`, in six pull requests: 5a, 5b, 5c, 5c2, 5c3 and 5d. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
+Part 5 of `parts.md`, in seven pull requests: 5a, 5b, 5c, 5c2, 5c3, 5d and 5d2. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
 
 Written before parts 1 to 4 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
@@ -13,6 +13,7 @@ Written before parts 1 to 4 were built. The builder reads the built code first a
 On 24 December 2026, after part 4 was merged, the plan was compared with the code. The approach holds. These points changed:
 
 - **5c is cut in two.** Its estimate was at the limit of 400 lines. The screen is built and added to the app with no button that leads to it. The button in Feed is its own pull request. When the screen was built it had 511 lines, so it was cut once more: 5c is the key and the ViewModel, 5c2 the screen, 5c3 the button in Feed.
+- **5d is cut in two before it is built**, because 5c showed that the estimates of this part are too low. 5d holds the preview tiles, the wide layout and the size pictures. 5d2 holds the touch target tests, the flow and the review.
 - **`:core:testing` is a pure Kotlin module**, so the check of step 1 is `:core:testing:assemble`.
 - **`ColorCloudsTest` also runs over every `ColorTheme`**, as `ColorSchemesTest` does. Both run over the four own themes only, because "Dynamic" has no fixed colors (step 4).
 - **`lightScheme()` and `darkScheme()` are `internal`** in `:core:designsystem`. The swatch of a theme needs that theme's `primaryContainer`, so step 10 adds one public way to get it.
@@ -190,12 +191,14 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 
 ### PR 5d: `milestone-2/5d-appearance-preview`
 
-- [ ] 12. Add the two preview tiles and the wide layout (AC-30)
+- [x] 12. Add the two preview tiles and the wide layout (AC-30)
       Files: `S/PreviewTile.kt` (new), `S/AppearanceScreen.kt`, `ST/AppearanceScreenTest.kt`
       Check: `./gradlew :feature:settings:impl:test`
-- [ ] 13. Hold Appearance in pictures at every size of AC-22, in light and in dark mode. Look through the pictures of all three screens for text that is cut (AC-22)
+- [x] 13. Hold Appearance in pictures at every size of AC-22, in light and in dark mode. Look through the pictures of all three screens for text that is cut (AC-22)
       Files: `ST/AppearanceSizesScreenshotTest.kt` (new), 16 new pictures
       Check: `./gradlew check`
+### PR 5d2: `milestone-2/5d2-appearance-proof`
+
 - [ ] 14. Add touch target tests for the three screens (AC-20)
       Files: `ST/AppearanceScreenTest.kt`, `FeedScreenTest.kt`, `DetailScreenTest.kt`
       Check: `./gradlew test`
@@ -221,6 +224,10 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5c2, step 10:** `SwatchButton` gets an optional `unselectedIcon`. The theme swatches are 48 dp, as `design.md` says, set from outside with a size modifier. The swatches of the color picker stay at 40 dp.
 - **5c3, step 11:** the test with a cutout at the side now measures the Appearance button and not "Model benchmark", because Appearance is the action nearest to the edge.
 - **5c3, step 11, known:** when the mode changes on Appearance, the background of the top bar follows about 0.2 s after the rest of the screen. Material's `TopAppBar` animates its own container color. `design.md` says the app does not animate its colors and AC-12 says "at once", so 5d fixes it: it changes `AppearanceScreen.kt` anyway.
+- **5d, fix of the top bar:** the bar's own container is transparent, and the bar gets the theme's `background` with a background modifier. Material has no color to animate, and the content still ends at the bar when it scrolls.
+- **5d, step 12:** a tile is drawn in a `MaterialTheme` with the scheme of its theme and not in a `MotifTheme`, because the tile needs a scheme whose colors move. It takes the motion, the shapes and the text styles from the `MotifTheme` around it. It moves eight colors: all that its parts use.
+- **5d, step 12:** the words "Cards" on the chip and "Copy" on the button come from the drawing in `design.md`. The table of words there names only "Light" and "Dark". At 360 and 600 dp wide and at 200% font size the button stands under the chip, because a tile is too narrow for both.
+- **5d, step 12:** "Light" and "Dark" are now on the screen twice, as a tile's label and as a mode. So the test of the picked mode, and the flow of step 15, must ask for the one that can be selected.
 
 ## Test cases
 

@@ -11,4 +11,8 @@
     <string name="settings_theme_tangerine">Tangerine</string>
     <string name="settings_theme_blueberry">Blueberry</string>
     <string name="settings_theme_dynamic">Dynamic</string>
+    <string name="settings_preview_light">Light</string>
+    <string name="settings_preview_dark">Dark</string>
+    <string name="settings_preview_chip">Cards</string>
+    <string name="settings_preview_button">Copy</string>
 </resources>
