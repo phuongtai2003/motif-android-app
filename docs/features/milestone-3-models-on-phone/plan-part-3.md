@@ -267,10 +267,10 @@ The project:
 
 ### Pull request 3c: `milestone-3/3c-transfer-errors`
 
-- [ ] 7. A connection that ends early and the two timeouts (AC-18)
+- [x] 7. A connection that ends early and the two timeouts (AC-18)
       Files: `G/ModelTransfer.kt`, `GT/TestFileServer.kt` (change: can cut a reply and can stand still), `GT/ModelTransferTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 8. 401, 403, another status, a wrong range, and a partial file that is complete (data half of AC-21)
+- [x] 8. 401, 403, another status, a wrong range, and a partial file that is complete (data half of AC-21)
       Files: `G/ModelTransfer.kt`, `GT/TestFileServer.kt` (change: can answer with a fixed status), `GT/ModelTransferTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -432,3 +432,8 @@ Pull request 3b:
 - `ModelTransfer` also takes a clock (`TimeSource`) as a constructor value, so that the tests of the progress don't sleep. The two timeouts come in 3c.
 - T-9 is two tests: one with a clock that moves a second between two blocks, and one with a clock that stands still. The second one shows that progress is reported at most once a second.
 - A 206 whose range starts at another byte already gives `ServerError` and writes nothing, because the bytes are added only when the range fits. Its test (T-13) comes in 3c.
+
+Pull request 3c:
+
+- `TestFileServer` takes a `ServerAnswer`, a small sealed type that says how it answers, instead of one flag for each case. It replaces the flag `ignoresRange` of 3b.
+- A transfer that ends with an `IOException` gives no last progress report. The saved bytes are the size of the partial file.
