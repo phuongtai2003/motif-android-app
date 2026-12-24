@@ -30,9 +30,12 @@ android {
 
 dependencies {
     implementation(projects.core.designsystem)
+    implementation(projects.core.model)
     implementation(projects.core.navigation)
     implementation(projects.data.design)
     implementation(projects.data.generation)
+    implementation(projects.data.settings)
+    implementation(projects.domain.settings)
     implementation(projects.feature.feed.api)
     implementation(projects.feature.feed.impl)
     implementation(projects.feature.detail.impl)
@@ -42,5 +45,12 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(projects.core.testing)
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -7,4 +7,13 @@ data class Appearance(
     val mode: ThemeMode = ThemeMode.SYSTEM,
     val lightTheme: ColorTheme = ColorTheme.LIME_SODA,
     val darkTheme: ColorTheme = ColorTheme.LIME_SODA,
-)
+) {
+    fun usesDarkMode(phoneUsesDarkMode: Boolean): Boolean = when (mode) {
+        ThemeMode.SYSTEM -> phoneUsesDarkMode
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK -> true
+    }
+
+    fun themeInUse(phoneUsesDarkMode: Boolean): ColorTheme =
+        if (usesDarkMode(phoneUsesDarkMode)) darkTheme else lightTheme
+}

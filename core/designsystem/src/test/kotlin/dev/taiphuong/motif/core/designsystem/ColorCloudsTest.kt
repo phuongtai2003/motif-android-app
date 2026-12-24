@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
-import dev.taiphuong.motif.core.model.ColorTheme
 import kotlin.math.abs
 import kotlin.test.assertTrue
 import org.junit.Before
@@ -20,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -32,8 +32,7 @@ class ColorCloudsTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val schemes = ColorTheme.entries.associate { "$it light" to it.lightScheme() } +
-        ColorTheme.entries.associate { "$it dark" to it.darkScheme() }
+    private val schemes = RuntimeEnvironment.getApplication().let { ownLightSchemes(it) + ownDarkSchemes(it) }
 
     private var shownScheme by mutableStateOf(schemes.values.first())
 

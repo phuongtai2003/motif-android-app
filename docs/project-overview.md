@@ -38,6 +38,8 @@ graph TD
     app --> dataDesign
     app --> benchmarkImpl
     app --> dataGeneration
+    app --> dataSettings
+    app --> domainSettings
     feedImpl --> feedApi
     feedImpl --> detailApi
     feedImpl --> benchmarkApi
@@ -70,19 +72,19 @@ graph TD
 
 | Module | What it holds |
 |---|---|
-| `:app` | Hilt root, `MainActivity`, and `MotifApp`, which lists every feature's entries in one `NavDisplay` |
+| `:app` | Hilt root, `MainActivity`, which keeps the splash screen until `MainViewModel` has read the stored `Appearance` and sets the icons of the system bars from the app's mode, and `MotifApp`, which draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api` | The feature's `NavKey`. Other features navigate with it. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
-| `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults, and `AppearanceRepository`. Pure Kotlin |
+| `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, and `AppearanceRepository`. Pure Kotlin |
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
-| `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. `:app` does not use it yet |
-| `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app, and `ThemeMode` (System, Light or Dark) |
-| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
+| `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. |
+| `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app and `DYNAMIC`, the colors of the wallpaper, and `ThemeMode` (System, Light or Dark) |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
@@ -193,12 +195,14 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 445 tests, all passed. 101 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 449 tests, all passed. 101 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
+| `:app` | 2 | |
 | `:domain:design` | 47 | |
 | `:domain:generation` | 57 | |
+| `:domain:settings` | 2 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
 | `:data:settings` | 5 | |

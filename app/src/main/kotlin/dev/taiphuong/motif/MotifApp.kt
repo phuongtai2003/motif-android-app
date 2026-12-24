@@ -1,5 +1,11 @@
 package dev.taiphuong.motif
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -13,32 +19,47 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.navigation.Navigator
+import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
 
-/** The app's screens. Add a feature's entry builder here to make its screen reachable. */
 @Composable
-fun MotifApp(showDeveloperTools: Boolean) {
-    val backStack = rememberNavBackStack(FeedNavKey)
-    val navigator = remember(backStack) { Navigator(backStack) }
+fun MotifApp(appearance: Appearance, showDeveloperTools: Boolean) {
+    val phoneUsesDarkMode = isSystemInDarkTheme()
 
-    MotifTheme {
+    MotifTheme(
+        darkTheme = appearance.usesDarkMode(phoneUsesDarkMode),
+        colorTheme = appearance.themeInUse(phoneUsesDarkMode),
+    ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            NavDisplay(
-                backStack = backStack,
-                onBack = navigator::goBack,
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                ),
-                entryProvider = entryProvider {
-                    feedEntry(navigator, showModelBenchmark = showDeveloperTools)
-                    detailEntry(navigator)
-                    benchmarkEntry(navigator)
-                },
-            )
+            MotifScreens(showDeveloperTools)
         }
     }
 }
+
+@Composable
+private fun MotifScreens(showDeveloperTools: Boolean) {
+    val backStack = rememberNavBackStack(FeedNavKey)
+    val navigator = remember(backStack) { Navigator(backStack) }
+    val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = navigator::goBack,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        transitionSpec = { fade(fadeMotion) },
+        popTransitionSpec = { fade(fadeMotion) },
+        entryProvider = entryProvider {
+            feedEntry(navigator, showModelBenchmark = showDeveloperTools)
+            detailEntry(navigator)
+            benchmarkEntry(navigator)
+        },
+    )
+}
+
+private fun fade(motion: FiniteAnimationSpec<Float>): ContentTransform = fadeIn(motion) togetherWith fadeOut(motion)

@@ -1,19 +1,58 @@
 package dev.taiphuong.motif
 
 import android.content.pm.ApplicationInfo
+import android.graphics.Color
 import android.os.Bundle
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val viewModel by viewModels<MainViewModel>()
+
+    private val showsDeveloperTools: Boolean
+        get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            MotifApp(showDeveloperTools = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+            val phoneUsesDarkMode = isSystemInDarkTheme()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val appearance = state.appearance
+            if (appearance == null) {
+                KeepSplashScreen()
+            } else {
+                SideEffect { drawBehindSystemBars(appearance.usesDarkMode(phoneUsesDarkMode)) }
+                MotifApp(appearance, showsDeveloperTools)
+            }
         }
+    }
+
+    private fun drawBehindSystemBars(usesDarkMode: Boolean) {
+        val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { usesDarkMode }
+        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+    }
+}
+
+@Composable
+private fun KeepSplashScreen() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val stopFrame = ViewTreeObserver.OnPreDrawListener { false }
+        view.viewTreeObserver.addOnPreDrawListener(stopFrame)
+        onDispose { view.viewTreeObserver.removeOnPreDrawListener(stopFrame) }
     }
 }
