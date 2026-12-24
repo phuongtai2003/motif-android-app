@@ -190,13 +190,13 @@ Each has an `@Inject` constructor for the app and a plain one for tests, as `Run
 
 ### Pull request 1b: `milestone-3/1b-pick-store`
 
-- [ ] 4. The contract of the repository
+- [x] 4. The contract of the repository
       Files: `D/ModelRepository.kt` (new: `ModelState`, `ModelItem`, `ModelPickResult`, `ModelRepository`)
       Check: `./gradlew :domain:generation:assemble`
-- [ ] 5. The fake and the fixtures for tests
+- [x] 5. The fake and the fixtures for tests
       Files: `core/testing/K/core/testing/FakeModelRepository.kt` (new), `core/testing/K/core/testing/ModelFixtures.kt` (new: two `ModelInfo` values and a `ModelFile`)
       Check: `./gradlew :core:testing:assemble`
-- [ ] 6. The stored pick (AC-5)
+- [x] 6. The stored pick (AC-5)
       Files: `data/generation/build.gradle.kts` (change: `datastore-preferences`, and `kotlinx-coroutines-test` for tests), `G/ModelChoiceStore.kt` (new), `GT/ModelChoiceStoreTest.kt` (new, built like `DataStoreAppearanceRepositoryTest`)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -312,3 +312,4 @@ AC-6, AC-7 and AC-36 are completed in parts 3 and 5. This part tests the half it
 - **1a, the list is a JSON file in the Gallery's format:** the developer asked for it while 1a was built (decisions 12 and 13 of `requirements.md`). The first version of 1a had the list as Kotlin values, an id of its own for each model and an enum for the line about a model. Steps 1 and 2 were done again.
 - **1a, `ModelFiles`:** the constructor parameter is `externalFilesFolder`, not `folder`. The class adds `models/` itself, so the tests cover that part of the path too.
 - **1a, `./gradlew check` ran on a clean copy of the commit:** in the developer's checkout `spotlessApply` and `check` fail because of a file that git ignores, `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`. ktlint and `VisibilityRulesTest` read it. The files of the pull request were formatted one at a time with `-PspotlessIdeHook`, and `check` passed on a clean copy, which does not have that file.
+- **1b, the fixtures name no real model:** `ModelFixtures.kt` has `smallModel`, `largeModel` and `smallModelFile`, with file names that end in `.model`. `:core:testing` keeps its code in `src/main`, so the rule of T-17 in 1e may read it.
