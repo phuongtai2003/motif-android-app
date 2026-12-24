@@ -1,0 +1,112 @@
+# Needs an emulator with gesture navigation (the positions fit the Pixel_10_Pro_XL).
+# Drags sliders away from their lowest and highest value and sees that Detail stays open, in portrait and in landscape.
+# Run with: maestro test .maestro/slider-ends.yaml
+# A finger at 5%, 95% or, in landscape, 97% of the width is within the 48 dp around the thumb,
+# and is inside the area of Android's back gesture.
+# In landscape only the right end of a slider is near the edge of the screen, and only with this orientation:
+# in the other one the camera is on that side.
+# The swipes that scroll are slow, so that the panels do not fling and every slider ends up at the same height.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- setOrientation: PORTRAIT
+- launchApp
+- tapOn: "Tidal Glass"
+- repeat:
+    times: 8
+    while:
+      notVisible: "Corner radius, .*"
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 70%
+          duration: 5000
+- swipe:
+    start: 50%, 90%
+    end: 50%, 70%
+    duration: 5000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 79%
+    end: 1%, 79%
+    duration: 1500
+- assertVisible: "Corner radius, 0 dp"
+- swipe:
+    start: 5%, 79%
+    end: 50%, 79%
+    duration: 1000
+- assertVisible: "Corner radius, (1|2)\\d dp"
+- swipe:
+    start: 50%, 79%
+    end: 99%, 79%
+    duration: 1500
+- assertVisible: "Corner radius, 40 dp"
+- swipe:
+    start: 95%, 79%
+    end: 50%, 79%
+    duration: 1000
+- assertVisible: "Corner radius, (1|2)\\d dp"
+
+- launchApp
+- tapOn: "Tidal Glass"
+- repeat:
+    times: 8
+    while:
+      notVisible: "Primary"
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 70%
+          duration: 5000
+- tapOn: "Primary"
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 92%
+    end: 1%, 92%
+    duration: 1500
+- assertVisible: "Hue, 0°"
+- swipe:
+    start: 5%, 92%
+    end: 50%, 92%
+    duration: 1000
+- assertVisible: "Hue, (1|2)\\d\\d°"
+- swipe:
+    start: 50%, 92%
+    end: 99%, 92%
+    duration: 1500
+- assertVisible: "Hue, 360°"
+- swipe:
+    start: 95%, 92%
+    end: 50%, 92%
+    duration: 1000
+- assertVisible: "Hue, (1|2)\\d\\d°"
+
+- launchApp
+- setOrientation: LANDSCAPE_LEFT
+- tapOn: "Tidal Glass"
+- repeat:
+    times: 12
+    while:
+      notVisible: "Corner radius, .*"
+    commands:
+      - swipe:
+          start: 75%, 80%
+          end: 75%, 50%
+          duration: 4000
+- swipe:
+    start: 75%, 80%
+    end: 75%, 50%
+    duration: 4000
+- waitForAnimationToEnd
+- swipe:
+    start: 75%, 60%
+    end: 99%, 60%
+    duration: 1500
+- assertVisible: "Corner radius, 40 dp"
+- swipe:
+    start: 97%, 60%
+    end: 75%, 60%
+    duration: 1000
+- assertVisible: "Corner radius, (1|2)\\d dp"

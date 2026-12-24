@@ -9,11 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -30,7 +27,6 @@ import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
-import kotlin.math.roundToInt
 
 private val RowGap = 8.dp
 
@@ -138,22 +134,13 @@ internal fun SliderRow(
     range: IntRange,
     onValueChange: (Int) -> Unit,
 ) {
-    val sliderState = remember(range) {
-        SliderState(value = value.toFloat(), trackRange = range.first.toFloat()..range.last.toFloat())
-    }
-    LaunchedEffect(sliderState, value) {
-        if (sliderState.value.roundToInt() != value) sliderState.value = value.toFloat()
-    }
     val description = "$label, $valueText"
     Column(modifier = Modifier.padding(top = RowGap)) {
         LabeledValue(label, valueText, Modifier.clearAndSetSemantics { })
-        Slider(
-            state = sliderState,
-            onValueChange = { position ->
-                val previous = sliderState.value.roundToInt()
-                sliderState.value = position
-                if (position.roundToInt() != previous) onValueChange(position.roundToInt())
-            },
+        EdgeSafeSlider(
+            value = value,
+            range = range,
+            onValueChange = onValueChange,
             modifier = Modifier.semantics {
                 contentDescription = description
                 stateDescription = valueText
