@@ -1,6 +1,6 @@
 # Motif
 
-A personal Android app that generates interactive UI components for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
+A personal Android app that generates interactive UI components, and from Milestone 7 whole screens, for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
 
 This file is the full brief for an AI coding session. Build one milestone at a time, in order (section 11).
 
@@ -18,7 +18,7 @@ Tick a line when its milestone has been checked (section 11).
 - [ ] Milestone 4: presets, onboarding, combo picker, Feed filled by shuffle
 - [ ] Milestone 5: Gemma generator, model download, Create
 - [ ] Milestone 6: Load more with Gemma, daily worker, notification
-- [ ] Milestone 7: more templates and palettes
+- [ ] Milestone 7: more templates, whole screens built from sections (F17) and more palettes
 - [ ] Milestone 8: Phase 2 (F7, F8, F9, F10, F16)
 - [ ] Milestone 9: Phase 3 (F11, F12, F13, F14)
 
@@ -48,6 +48,10 @@ Tick a line when its milestone has been checked (section 11).
 - Speed on that phone, measured again on 22 December 2026 with 10 recipes per run: about 10 seconds for one recipe with the first prompt (214 tokens) and 3.9 seconds with the short prompt (75 tokens, 7.5). The short prompt is the default, so a retry now fits in the 15-second limit.
 - Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 6.
 - The short prompt works with one template. Before Milestone 5 sends up to 3 templates (7.4), the reply needs a `template` key again.
+- A screen (F17) has more text than a component, so Gemma needs longer for its recipe. The time has not been measured. The limit of 6 slots (6.9), and how long their texts may be, stay a guess until Milestone 7 measures a screen on the test phone against the 15-second limit.
+- A screen built from sections (F17) can look more generic than one written by hand as a whole. Three things limit this: each kind fixes its own order, sections have variants, and the sections carry the expressive shapes and motion (6.9). Look at the first kinds on the phone before writing more.
+- How a section gets its expressive parts, such as shapes that morph, wavy progress and connected buttons. One way is to draw them with stable APIs: Foundation, Animation and `androidx.graphics.shapes`, which the rules in 6.5 would then have to allow. The other way is to wrap the experimental Material 3 parts in `:core:designsystem`, as `glassBlur` is wrapped, and let the export add the helper. The plan of Milestone 7 decides.
+- "Expressive" is not a design style in onboarding (4.1). The developer said "Not now" on 24 December 2026. As a preset it would be nearly the same as "playful".
 - With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 4.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. One rule in `app/src/main/keepRules/rules.keep` keeps LiteRT-LM as it is, because its native code finds classes by name. With it, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. The GPU was not tried with R8.
@@ -66,7 +70,7 @@ Tick a line when its milestone has been checked (section 11).
 
 ## 2. How it works
 
-1. The app ships with handwritten **templates**. Each one is a composable plus a small manifest file.
+1. The app ships with handwritten **templates**. Each one is a composable plus a small manifest file. From Milestone 7, a whole screen is put together from handwritten sections instead (F17).
 2. All templates use the same set of **tokens**, such as `radius`, `primary` and `blur`.
 3. Code picks a combination of theme, style, color tone and component from the user's tastes.
 4. Gemma returns a **recipe**: a template id, token values, text and tags.
@@ -110,6 +114,30 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 **F6. Lock and shuffle (no AI)**
 - Lock any tokens or the template, then randomize the rest within valid ranges.
 - Done when: locked values never change and every shuffle passes validation.
+
+**F17. Screens built from sections (AI)**
+- Some designs are a whole app screen, such as a login screen or a chat, instead of one component. The developer asked for it on 24 December 2026, and wants the app to generate many types of screens. Milestone 7 builds it.
+- A screen is put together from **sections**. A section is a handwritten composable for one part of a screen, such as a top bar, a hero picture or a list. A **screen kind** is a small JSON file that lists sections in order. A new kind needs no new composable. The developer chose this on 24 December 2026.
+- Code picks the kind, its optional sections and their variants. Gemma fills in text and colors, as for a component. It doesn't pick sections and never writes code. The rules are in 6.9.
+- Milestone 7 builds 15 sections. The developer agreed to that number on 24 December 2026. The first list is a proposal (assumed): top bar, large title, hero picture, picture row, picture grid, facts, button group, list, chart, body text, messages, player controls, progress ring, form and bottom bar.
+- It starts with 8 kinds, which the developer picked on 24 December 2026. What each one shows is a first proposal (assumed):
+
+  | Screen kind | What it shows |
+  |---|---|
+  | Login | A large title, a form with two fields and a main button |
+  | Product details | A hero picture, name and price, facts, a button group for the options and a buy button in the bottom bar |
+  | Home screen | The first screen of an app: a greeting, a featured picture, a list, sometimes a chart, and a navigation bar. It is not the phone's launcher |
+  | Chat | A top bar with a name, messages from two people and a message field in the bottom bar |
+  | Music player | A cover, title, player controls with a wavy progress line, and sometimes the next songs |
+  | Gallery | A grid of pictures in different shapes and sizes |
+  | Timer | A large progress ring with a wavy active part and a pause button in the middle |
+  | Journal entry | A large title, a date, a row of pictures that scrolls sideways and body text |
+
+- More kinds are added later as JSON files. The same sections could also make event details, a profile, a checkout, an article or a search screen.
+- The look follows a picture from the Material 3 Expressive guidance that the developer sent: unusual shapes, large round corners, very large titles and springy motion (6.9). The open source projects in section 14 are only a source of ideas for kinds and small parts. No real app's layout is copied, and no kind or section names one.
+- The user finds the screens under one new chip, Screens, in the component type bar of the Feed (4.2). In All, each kind counts as one template and is mixed with the components, so more kinds mean more screens there (assumed). Load more, Quick mix and Create need no new control.
+- A screen is a picture of an app that the user can press, not a working app. The login screen signs no one in, and the chat does not talk to Gemma or send anything.
+- Done when: the 8 kinds can be found with the Screens chip, two designs of the same kind can differ in their sections or variants, each kind looks right at the three sizes in Detail, its sliders update the design and the prompt, nothing in it opens another screen, and a new kind added only as a JSON file appears in the Feed.
 
 ### Phase 2
 
@@ -234,7 +262,7 @@ enum class OnboardingStep { WELCOME, THEMES, STYLE, TONE, FEEL, THIS_OR_THAT, RE
 
 The Feed is a grid that grows when the user asks. Room holds the designs, Paging 3 reads them 20 at a time, and Gemma makes more when the user taps Load more.
 
-**Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
+**Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers, empty states and, from Milestone 7, screens). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
 
 **Timing.** One design takes about 5 to 15 seconds, so 20 take roughly 2 to 5 minutes. The grid must never wait for a whole page:
 - Save each design to Room as soon as it's ready. It then appears in the grid by itself.
@@ -262,7 +290,7 @@ There is no `RemoteMediator`. Paging only reads what is saved. Room refreshes th
 **Load more.** The last row of the grid is a footer (see Grid below). Tapping Load more makes the ViewModel call `FillFeedPage(feedId, count = 20, type)`. It reports progress after each saved design, and the footer shows a Cancel button while it runs.
 
 **`FillFeedPage`**
-1. `ComboPicker` plans all 20 combinations first, so the page is varied. If a component type is chosen, it plans only templates of that type. With 10 or more templates to choose from, use each at most twice per page and never put the same one next to itself.
+1. `ComboPicker` plans all 20 combinations first, so the page is varied. If a component type is chosen, it plans only templates of that type. With 10 or more templates to choose from, use each at most twice per page and never put the same one next to itself. A screen kind (F17) counts as one template. With the Screens chip and the first 8 kinds there are fewer than 10, so a kind can come more than twice per page, but still never next to itself (assumed).
 2. Generate them one at a time, and insert each at the end of the feed when it passes validation.
 3. Use shuffled designs for the rest of the page if the model isn't installed, battery saver is on, or the phone's thermal status is `SEVERE` or higher.
 4. Pause while the app is in the background, and continue when it returns.
@@ -316,6 +344,8 @@ fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier) {
 
 Draw a cell this way the first time, save it as an image, and show the image from then on. Cells don't respond to touches inside the design.
 
+A screen (F17) is taller than the cell. It is laid out at 360 x 740 dp and scaled by the same amount, and the cell shows its top part (assumed). A component keeps the layout above.
+
 ### 4.3 Screen sizes
 
 Motif must work on phones, foldables, tablets, desktop windows and split screen. Don't lock the orientation. Choose layouts from the window or pane size, never from the device type.
@@ -339,7 +369,7 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 **The designs adapt too.** Every template must look right from 280 to 1200 dp wide and at 200% font size:
 - Use `widthIn`, `fillMaxWidth` and weights. Don't use a fixed page width.
 - If the layout should change on wide screens, use `BoxWithConstraints` inside the template.
-- Detail has a size switch: Phone (360 x 740), Foldable (670 x 840) and Tablet (1280 x 800). `DesignFrame` (section 8) scales the design so that the chosen size fits into the stage, so it works on any screen. The design's own background always fills the whole stage. While the keyboard is open, the stage and the panels share the height that is left, and only the component gets smaller.
+- Detail has a size switch: Phone (360 x 740), Foldable (670 x 840) and Tablet (1280 x 800). `DesignFrame` (section 8) scales the design so that the chosen size fits into the stage, so it works on any screen. The background of a component always fills the whole stage. A screen (F17) is drawn at exactly the chosen size instead (6.9). While the keyboard is open, the stage and the panels share the height that is left, and only the design gets smaller.
 - Each manifest has a `responsivePrompt`, which is one sentence about how the design adapts. It's added to the prompt when "Include screen sizes" is on, which is the default.
 
 ## 5. Project structure
@@ -375,7 +405,7 @@ core/model              Kernel model: small types that several domains share, su
 core/designsystem       App theme (Material 3 Expressive, light and dark, color themes), shared app components,
                         GlassBackdrop, glassSource, glassBlur
 core/navigation         Navigator
-core/render             DesignTokens, templates, TemplateRegistry, DesignView, DesignFrame,
+core/render             DesignTokens, templates, sections (F17), TemplateRegistry, DesignView, DesignFrame,
                         DesignPreview, part(), Compose exporter, thumbnail capture
 core/ui                 Shared composables that show domain models, such as DesignGrid
 core/database           Encrypted Room database, entities, DAOs and the Keystore-protected
@@ -403,9 +433,9 @@ data/design    assets/presets.json                    what each style, color ton
 data/design    assets/templates/music_card_03.json    the template's manifest
 ```
 
-`TemplateRegistry` maps each template id to its composable.
+`TemplateRegistry` maps each template id to its composable. Screens don't need an entry (6.9). From Milestone 7, sections have the same pair of files as a template: a composable and a manifest. A screen kind is a JSON file beside the template manifests.
 
-Aim for 3 templates in Milestone 1 and 20 to 30 by the end of Phase 1. Cover cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states.
+Aim for 3 templates in Milestone 1 and 20 to 30 by the end of Phase 1. Cover cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states. The 20 to 30 counts what is written by hand, so the 15 sections of F17 are part of it. The 3 component templates of Milestone 1 cover two types, and each of the other 8 types needs at least one, which makes at least 11 component templates. So the aim is the upper end: 15 sections and 11 to 15 component templates, 26 to 30 in total. Screen kinds don't count, because they are only JSON. The developer agreed to this size on 24 December 2026.
 
 ### 6.2 Shared tokens
 
@@ -530,7 +560,7 @@ class Slots(private val values: Map<String, String>) {
 
 The prompt names every token of the template except `pressDuration`, so each control in Detail changes the prompt. `pressDuration` reaches it through the phrase of `pressEase`.
 
-`type` is one of `card`, `button`, `input`, `toggle`, `navigation`, `list`, `chart`, `loader`, `date_picker` and `empty_state`. The Feed's component type bar uses it (4.2).
+`type` is one of `card`, `button`, `input`, `toggle`, `navigation`, `list`, `chart`, `loader`, `date_picker` and `empty_state`. Milestone 7 adds `screen` (6.9). The Feed's component type bar uses it (4.2).
 
 ### 6.5 Example template
 
@@ -667,6 +697,16 @@ The template file is also the export source, so the two can't drift apart. A Gra
 
 Missing tokens use the template's defaults.
 
+The recipe of a screen (F17) has one more field, `sections`. Gemma doesn't return it. Code picks the sections before it asks Gemma, and adds them to the recipe:
+
+```json
+"sections": [
+  { "id": "top_bar", "variant": "plain" },
+  { "id": "hero_picture", "variant": "blob" },
+  { "id": "player_controls", "variant": "wavy" }
+]
+```
+
 ### 6.8 Taste presets
 
 `assets/presets.json` turns taste picks into token values. Onboarding, shuffle and the Gemma prompt all use it, so they agree on what "brutalist" or "earthy" means.
@@ -707,6 +747,62 @@ Add 3 to 5 palettes per tone before the end of Phase 1, so designs don't all loo
 | `energy` | Below 0.35: `smooth`, 400 to 600 ms. From 0.35 to 0.65: `smooth`, 200 to 350 ms. Above 0.65: `spring` |
 
 Shuffle may move `radius` and `space` up to 15% of the range away from the slider position, for variety.
+
+### 6.9 Screens and sections
+
+A screen (F17) is built from sections. This section says only what is different from a component.
+
+**Section.** A section is one composable plus a small manifest: its slots, the tokens it reads, its variants and a sentence for the prompt for each variant. It follows the rules for every template in 6.5, because the export depends on them. One difference: a section doesn't draw the background of the screen.
+
+**Screen kind.** A kind is one JSON file. It has what a template manifest has: `id`, `type`, `component` such as "login screen", `styles`, default tokens, `prompt`, `responsivePrompt` and `vaguePrompt`. Instead of slots of its own, it lists its sections in order, says which ones are optional and which variants are allowed, and gives the default texts. To Gemma, `ComboPicker`, the validator and the database, a kind is a template like any other.
+
+**Type.** All kinds share one `type`, `screen`, so there is one chip. The type is saved with each design, so the filter of the Feed works as before.
+
+**Drawing.** One shared screen composable draws every kind. `DesignView` uses it for each recipe that has `sections`, so a new kind needs no entry in `TemplateRegistry`. It draws the background, then the picked sections in order. A second small registry maps each section id to its composable.
+
+**Keep it flat.** A screen is a top bar, one list of sections that scrolls, and a bottom bar. A kind can leave out either bar. A section never contains another section, and there is no layout tree. A kind uses a section at most once, and no two sections share a slot name, so Gemma's reply stays flat (assumed).
+
+**What code picks**
+- Code picks the kind, then which optional sections are in, then one variant for each section. The picks are at random within what the kind allows (assumed). They are stored in the recipe (6.7), which stays the single source of truth.
+- Shuffle (F6) may change the kind, the optional sections and the variants. Locking the template locks all three. There is no separate lock for sections (assumed).
+- Remix (F8) leaves the sections as they are. In a mix (F12), they come with the template.
+
+**Layout**
+- A component sits in the middle of its background. A screen fills the whole frame, with its bars at the edges.
+- Sections that don't fit scroll up and down, and the bars stay in place. At 200% font size the content gets longer and nothing is cut off.
+- From 280 to 1200 dp wide, the background and the bars always fill the width. On a wide screen the list of sections keeps a maximum width in the middle, and a grid shows more columns (assumed).
+- In Detail, a screen is laid out at exactly the size picked in the size switch, scaled to fit into the stage. The rest of the stage has a neutral color of the app (assumed). Expand (F3) draws the screen larger.
+- Today `DesignFrame` lets a design fill the whole stage, so in a low, wide stage a phone screen would get the layout of a tablet. Milestone 7 changes `DesignFrame` for screens (section 8).
+- The Feed cell shows the top 450 dp of a screen. That part must be enough to recognize it.
+
+**Look**
+- The sections carry the expressive look: pictures and avatars in shapes other than rounded rectangles, a shape that morphs on press or when it is selected, wavy progress, connected buttons, very large titles and small animations.
+- The look is in the shapes and the motion. Colors, corners and fonts still come from the tokens and never from the app theme. Buttons become pills when `radius` is large. Paler and darker tones are made from the five colors.
+- Presses and morphs use `press`. With `pressEase` on `spring` they bounce, and with `smooth` or `linear` they stay calm.
+- Pictures are drawn art: gradients, blobs and shapes in the design's own colors, clipped to a shape. A color picker changes the picture too. There are no image files, so the export stays one piece of code. The developer decided this on 24 December 2026.
+
+**What reacts**
+- Buttons play their press animation. Toggles, options, tabs and play buttons change their state. The list of sections can be scrolled.
+- A tab or navigation bar item only shows that it is selected. The content of the screen stays the same (assumed).
+- Text fields show sample text and don't open the keyboard (assumed).
+- Nothing opens another screen, uses the network or calls Gemma.
+
+**Text**
+- Slots belong to sections. Gemma writes every slot of the picked sections, so each one adds time. A kind has at most 6 slots for Gemma, counted with all its optional sections (assumed).
+- Short labels, such as "Password", are fixed texts in the JSON of the kind, because the same form section needs other labels in another kind. A section reads them like slots. Gemma doesn't write them, and they don't count towards the 6 (assumed).
+
+**Prompt**
+- The compiled prompt starts with the `prompt` of the kind, which names the screen and its background (`{bg}`). Then comes the sentence of each picked section, from top to bottom, and at the end the `responsivePrompt` of the kind.
+- The sentence of a section names every token the section reads except `pressDuration`, as in 6.4. Detail shows only controls for `bg` and the tokens of the picked sections, so every control still changes the prompt.
+- A token that several sections read is named in each of their sentences (assumed). The prompt is longer than that of a component. It holds no slot text, as today.
+- `vaguePrompt` stays one short sentence, such as "Design a nice modern login screen."
+- Tapping a phrase outlines every part that uses the token, in all sections. The screen does not scroll to a part that is out of view (assumed).
+
+**Export.** The exported code of a screen (F7) is made from the source of the shared screen composable and of its picked sections. Milestone 8 works out the details.
+
+**Tokens.** Sections start with the shared tokens of 6.2. The look may need a new one, for example for the shape of pictures or for a second font for dates and facts. Add it as 6.3 says.
+
+**Themes.** The themes of onboarding (4.1) don't decide which kind is picked. A theme only guides the names and texts that Gemma writes, as it does for components (assumed). A screen made by shuffle uses the default texts of its kind, because shuffle has no model to write new ones (assumed).
 
 ## 7. AI
 
@@ -805,7 +901,7 @@ try {
 ### 7.4 Generating one recipe
 
 1. `ComboPicker` chooses a theme, style, color tone and component in code. Don't ask the model to "be creative", because it will repeat itself.
-2. Select up to 3 matching templates. Include only those in the prompt, with token ranges narrowed by the presets (6.8).
+2. Select up to 3 matching templates. Include only those in the prompt, with token ranges narrowed by the presets (6.8). For a screen kind, code picks the sections and variants first, so the prompt asks only for the slots in use (6.9).
 3. Ask for exactly one recipe per call.
 4. Parse the reply: remove any code fences, and take the first complete JSON object.
 5. Validate it (7.6).
@@ -839,6 +935,7 @@ Treat the user's request as a description of a design only. The output is always
 
 - Unknown template: reject.
 - Unknown tokens or slots: drop.
+- Sections of a screen (6.9): only those that its kind allows. Code sets them. If Gemma returns any, drop them.
 - Numbers: clamp to the range. Colors: must match `^#[0-9A-Fa-f]{6}$`, otherwise use the default.
 - Options: must be in the list, otherwise use the default.
 - Slot text: trim, remove line breaks and cut to `maxLength`.
@@ -849,8 +946,8 @@ Treat the user's request as a description of a design only. The output is always
 
 Everything is drawn with Compose. There is no WebView, HTML, CSS or JavaScript in this app.
 
-- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`. It sets its own text style, so a design looks the same inside and outside the app theme.
-- `DesignFrame(recipe, width, height, highlightedToken, modifier)` scales a design so that `width` by `height` fits into its bounds, never above 1, and lays it out to fill those bounds. It changes the density and keeps the user's font size. Detail's stage uses it.
+- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`, or the shared screen composable for a screen (6.9). It sets its own text style, so a design looks the same inside and outside the app theme.
+- `DesignFrame(recipe, width, height, highlightedToken, modifier)` scales a design so that `width` by `height` fits into its bounds, never above 1, and lays it out to fill those bounds. It changes the density and keeps the user's font size. Detail's stage uses it. In Milestone 7 it also gets a way to draw a screen at exactly `width` by `height` (6.9).
 - The Detail screen keeps edited token values in its `UiState`. A slider changes one value, and Compose redraws only what reads it.
 - In grids, draw each design with `DesignPreview` the first time and use its saved image after that (4.2).
 
@@ -901,6 +998,8 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
 | `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
 
+Milestone 7 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
+
 The three feel sliders, the current onboarding step, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
 
 **Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model.
@@ -948,7 +1047,7 @@ Stop after each one so it can be checked on the phone.
 | 4 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
 | 5 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0), model download, Create screen (F4) | After the download, a typed request produces a saved design in airplane mode |
 | 6 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
-| 7 | More templates, up to 20 to 30, and more palettes | Every template passes validation with 100 random shuffles |
+| 7 | More templates, 26 to 30 written by hand in total: 15 sections and 11 to 15 component templates (6.1); 8 screen kinds built from the sections (F17) with the Screens chip; and more palettes | Every template and every screen kind passes validation with 100 random shuffles, F17's "done when" is met, a test adds a screen kind as a JSON file and it is drawn with no new composable, and on the test phone Gemma makes a valid recipe for each of the 8 kinds within the 15-second limit |
 | 8 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
 | 9 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
 
@@ -967,13 +1066,14 @@ Stop after each one so it can be checked on the phone.
 
 **What to test**
 - **Unit:** validator, JSON parser (fences, extra text, cut-off JSON), prompt compiler, combo picker weights, contrast fix, shuffle with locks, and each ViewModel.
-- **Every template:** the manifest parses and has a matching `TemplateRegistry` entry, all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
+- **Every template:** the manifest parses and has a matching `TemplateRegistry` entry (a screen kind needs none, but all its sections must exist), all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
+- **Sections (F17):** a screenshot of every variant of every section, and every pick stays within what its kind allows.
 - **Export:** export every template with its default values into a separate source set that the build compiles. Also check that no `t.`, `s[` or `.part(` is left over.
 - **Presets:** every style range fits inside the token ranges, and every palette passes the contrast check with every style.
 - **Onboarding:** step limits, skip, resume after the app is closed, and "Start over" keeping learned weights.
 - **Database:** DAO tests use an in-memory Room database with `BundledSQLiteDriver`. On the phone, check that the database opens after a restart and that its file does not start with the plain `SQLite format 3` header.
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
-- **Screen sizes (Roborazzi):** screenshots of Feed, Detail and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. App screens in light and dark mode.
+- **Screen sizes (Roborazzi):** screenshots of Feed, Detail and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
 - **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
 - **On device:** Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 
@@ -1006,3 +1106,5 @@ Stop after each one so it can be checked on the phone.
 - Room 3: https://developer.android.com/jetpack/androidx/releases/room3
 - SQLCipher for Android: https://github.com/sqlcipher/sqlcipher-android
 - Android Keystore: https://developer.android.com/privacy-and-security/keystore
+- Material 3 guidance (the expressive look of F17): https://m3.material.io
+- Open source Material 3 Expressive projects (ideas for the screen kinds and small parts of F17 only): https://github.com/topics/material-3-expressive
