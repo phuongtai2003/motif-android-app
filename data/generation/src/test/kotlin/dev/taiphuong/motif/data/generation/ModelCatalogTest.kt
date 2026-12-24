@@ -45,7 +45,7 @@ class ModelCatalogTest {
         )
         val e4b = ModelInfo(
             name = "Gemma 4 E4B",
-            description = "Better designs, slower",
+            description = "Larger model, slower",
             repository = "litert-community/gemma-4-E4B-it-litert-lm",
             revision = "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
             fileName = "gemma-4-E4B-it.litertlm",

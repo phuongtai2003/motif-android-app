@@ -104,7 +104,7 @@ The Appearance button of Feed becomes the Settings button. Same place, same size
 | +--------------------------------------+ |
 | +--------------------------------------+ |
 | | (*) Gemma 4 E4B  [Slow on this phone]| |   not picked: neutral card
-| | Better designs, slower               | |
+| | Larger model, slower                 | |
 | | 3.5 GB · needs 12 GB of memory       | |
 | | ~~~~~~~~~~~~~~~~~~----------------   | |   wavy progress bar
 | | Downloading · 1.9 of 3.5 GB          | |
@@ -177,7 +177,7 @@ The first screen of the app when no model is ready and the user has not answered
 | +--------------------------------------+ |
 | +--------------------------------------+ |
 | | (*) Gemma 4 E4B                      | |
-| | Better designs, slower               | |
+| | Larger model, slower                 | |
 | | 3.5 GB · needs 12 GB of memory       | |
 | | Not installed          [ Download ]  | |
 | +--------------------------------------+ |
@@ -278,7 +278,7 @@ AI models (`:feature:settings:impl`). The names of the models come from the list
 |---|---|
 | Title | AI models |
 | Intro | Models run on this phone. A download starts only when you tap Download, and only over Wi-Fi. |
-| Line about a model | Not a string resource: the `description` of the model in `models.json`, as its name. "Fast, for most phones" for Gemma 4 E2B, "Better designs, slower" for Gemma 4 E4B |
+| Line about a model | Not a string resource: the `description` of the model in `models.json`, as its name. "Fast, for most phones" for Gemma 4 E2B, "Larger model, slower" for Gemma 4 E4B |
 | Size and memory | %1$s · needs %2$d GB of memory |
 | Mark | Recommended |
 | Note | Slow on this phone |

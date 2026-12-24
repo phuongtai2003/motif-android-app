@@ -110,7 +110,7 @@ The engine:
 Gemma 4 E4B:
 
 - **AC-38** Given the vivo V2352A with the E4B file, then the six measurements of "Measuring E4B" in `docs/motif.md` section 11 are made, and their numbers are in the test report.
-- **AC-39** Given the result of AC-38, then the list follows decision 2. E4B passes all six: E4B is recommended. E4B is only too slow: it stays with the note "Slow on this phone", and E2B is recommended. E4B writes wrong text or Android kills the app for memory: E4B leaves the list. E4B is only not better than E2B: it stays without a note, and E2B is recommended.
+- **AC-39** Given the result of AC-38, then the list follows decision 2. E4B passes all six: E4B is recommended. E4B is only too slow: it stays with the note "Slow on this phone", and E2B is recommended. E4B writes wrong text or Android kills the app for memory: E4B leaves the list. E4B is only not better than E2B: it stays without a note, and E2B is recommended. Decision 14 says how the result was read: a color in another notation, which the app replaces with the default color of the template, is not "wrong text".
 
 The milestone on the phone:
 
@@ -214,9 +214,9 @@ The project:
 
 ## Assumptions
 
-- The recommended model is E2B until the measurement of E4B is done.
+- The recommended model is E2B. It stayed so after E4B was measured (decision 14).
 - A size is shown in GB with one decimal place, counted with 1000: 2.5 GB and 3.5 GB.
-- The line about a model is the `description` of its entry in `models.json`, as in the Gallery. The first texts are ours: "Fast, for most phones" and "Better designs, slower".
+- The line about a model is the `description` of its entry in `models.json`, as in the Gallery. The texts are ours: "Fast, for most phones" for E2B and "Larger model, slower" for E4B. The line of E4B was "Better designs, slower" until it was measured (decision 14).
 - The note "Slow on this phone" is a value of the list, set from the measurement on the vivo. The app does not measure the speed itself.
 - The notification has the model's name, a progress bar and a Stop action. A tap on it opens the app.
 - The memory of the phone is read as the Gallery reads it. The warning compares whole GB.
@@ -244,7 +244,7 @@ None.
 
 ## Decisions
 
-All by the developer on 24 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
+All by the developer on 24 December 2026, except decision 14, which is from 25 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
 
 1. **The job is a WorkManager job, and it is tested early.** One real download with the screen off runs on the vivo as soon as the app can start a download, not only in the final test (AC-49). The worker has no button before the first pull request of the screen, so "as soon as" means right after that pull request. This reading is ours and is shown again with the plan.
 2. **A model that misses the gate stays only when it is just slow.** Too slow: it stays with the note "Slow on this phone" and is never recommended. Wrong text or a memory kill: it leaves the list. Not better than E2B: it stays without a note. This replaces the proposal of the brief to take a slow model off the list.
@@ -261,3 +261,8 @@ All by the developer on 24 December 2026. Decisions 1 to 7 come from the clarifi
 13. **The list and the picking work as in the Gallery.** The developer said on 24 December 2026: "just do the model picking same as Google AI Edge Gallery, and that's good".
     - The same: the format of the file (`{"models": [...]}` with the keys `name`, `modelId`, `modelFile`, `commitHash`, `description`, `sizeInBytes` and `minDeviceMemoryInGb`), so an entry of the Gallery's list can be copied. The name of a model is also its id. The address is built from `modelId`, `commitHash` and `modelFile`. The list shows each model with its name, its size and its state, the best model is first, the picked one has a check, a phone with too little memory gets a warning, and the pick is kept in DataStore.
     - Different, and why: the file is inside the app and is not loaded from GitHub (decision 9 and AC-8). The developer saw this difference and said "Keep in app" on 24 December 2026. Three keys are ours: `sha256`, which is needed for the check of a download (AC-19), and `recommended` and `slow` for the mark and the note (decision 2). The model is picked with a Use button and not with a tap on the row (the drawing that the developer picked). The warning about memory comes at Download and not at the pick, so it comes before 3.5 GB are loaded. The values stay those of the brief, because the numbers of Milestone 0 were measured with that file.
+14. **E4B stays in the list, with no mark and no note.** Decided on 25 December 2026, after E4B was measured on the vivo.
+    - Measured: E4B passed speed (medians of 8.0 to 9.1 seconds for a recipe, E2B 4.0 seconds) and memory. It failed the text rules, because `surface` was written as `rgba(...)` and not as `#RRGGBB` in 2 of 10 recipes and each run had 4 repairs, where 2 are allowed. No word was garbled, and all 10 recipes were valid after the repairs of the app. In the blind comparison the developer picked E4B in 5 of 10, where 6 are needed.
+    - Decided: "Keep E4B, no mark". E4B stays second in the list, not recommended, with the line "Larger model, slower". E2B stays first and recommended.
+    - Why: a color in another notation is not "wrong text". The app does not read `rgba(...)`: it uses the default color of the template for that key, so the recipe stays valid but loses the surface color of the model. Parts 4 and 6 then still have two real models for the checks on the phone (AC-22, AC-42).
+    - This changes how decision 2 and AC-39 are read: "wrong text" takes a model off the list only when it is more than such a color. E4B counts as "not better than E2B". The decision gives no new limit for the number of repairs of a later model.
