@@ -111,13 +111,13 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 
 ### PR 4a: `milestone-2/4a-slider-ends`
 
-- [ ] 1. Write a flow that shows the fault first: drag "Corner radius" to 0, drag back from the thumb, and see that Detail is still open (AC-36)
+- [x] 1. Write a flow that shows the fault first: drag "Corner radius" to 0, drag back from the thumb, and see that Detail is still open (AC-36)
       Files: `.maestro/slider-ends.yaml` (new)
       Check: on the emulator with gesture navigation the flow **fails** before step 2
-- [ ] 2. Add `EdgeSafeSlider` and use it for every slider of Detail (AC-36)
+- [x] 2. Add `EdgeSafeSlider` and use it for every slider of Detail (AC-36)
       Files: `D/EdgeSafeSlider.kt` (new), `D/ControlPanels.kt`, `DT/EdgeSafeSliderTest.kt` (new)
       Check: `./gradlew :feature:detail:impl:test`, then the new flow passes in portrait and in landscape
-- [ ] 3. Check the limit of the system: put four sliders at 0, scroll them into view, and read the exclusion areas with `adb shell dumpsys window` (AC-36)
+- [x] 3. Check the limit of the system: put four sliders at 0, scroll them into view, and read the exclusion areas with `adb shell dumpsys window` (AC-36)
       Files: evidence folder
       Check: each of the four thumbs can be dragged. A swipe from the edge next to the stage goes back. `./gradlew check`
 
@@ -193,3 +193,10 @@ Nothing. No library and no permission is added.
 - **The keyboard of another phone may be higher** than the one of the emulator, where about 170 dp stay free. The hex field with its error needs about 84 dp.
 - **The stock thumb may be hard to see on some hues** (open point 8 of `design.md`). The pictures of step 6 show it. The fallback is a wider gap around the thumb.
 - **A gradient that is drawn again on every step of a drag costs time.** The slider is measured on the emulator before and after 4b.
+
+## Changes to the plan
+
+- **The slider also takes a finger that lands beside it (4a).** Since part 3 the slider starts 32 dp from the edge of the screen, and the back gesture takes the first 30 dp. With the excluded area alone, a finger just beside the thumb no longer went back, but it did not move the thumb either. `EdgeSafeSlider` now makes its touch area 24 dp wider on both sides. Nothing looks different.
+- **`EdgeSafeSlider` has no `trackColors` yet (4a).** 4b adds the parameter together with the tracks.
+- **The limit of the system, measured in step 3:** 200 dp for each edge on Android 17, given out from the bottom of the screen to the top. Four thumbs take 176 dp and all work. In a tall window with more than four thumbs at the same edge, the fifth from the bottom keeps only 24 dp of its height and the ones above it keep nothing.
+- **The new flow scrolls slowly (4a).** With the fast swipes of `slider.yaml` the panels fling, and the slider stopped up to 96 px higher or lower. One of the runs with fast swipes failed in landscape on the fixed code: Feed opened. With slow swipes the flow passed 5 times out of 5.
