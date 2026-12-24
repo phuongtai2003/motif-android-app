@@ -140,10 +140,10 @@ fun dismissSaveFailure()
 
 ### PR 6c: `milestone-2/6c-start-status-bar`
 
-- [ ] 5. Find the cause. Record one cold start on the emulator with Dark stored and the emulator in light mode, and read which window sets the look of the status bar in each phase. The likely cause: the splash screen is drawn in the mode of the phone and keeps the bars until it is gone
+- [x] 5. Find the cause. Record one cold start on the emulator with Dark stored and the emulator in light mode, and read which window sets the look of the status bar in each phase. The likely cause: the splash screen is drawn in the mode of the phone and keeps the bars until it is gone
       Files: evidence folder only
       Check: the report of the step names the cause, with the frame times of the recording
-- [ ] 6. Fix it with the smallest change that the cause allows (AC-48). First way: tell Android the stored mode with `UiModeManager.setApplicationNightMode`, so that the splash screen and the first frame already have it, and let `MainActivity` take a change of the mode itself, so that a pick does not start the activity again. Second way: take the splash screen away without its fade. Read the Android reference for the call before it is used
+- [x] 6. Fix it with the smallest change that the cause allows (AC-48). First way: tell Android the stored mode with `UiModeManager.setApplicationNightMode`, so that the splash screen and the first frame already have it, and let `MainActivity` take a change of the mode itself, so that a pick does not start the activity again. Second way: take the splash screen away without its fade. Read the Android reference for the call before it is used
       Files: `app/.../MainActivity.kt` (change), `app/src/main/AndroidManifest.xml` (change, first way only), `app/src/test/...` (a unit test, only if the fix holds logic)
       Check: T-5, T-6, T-7, `./gradlew check`
       Stop: when two tries do not make T-5 pass, stop and report what is known
@@ -233,3 +233,5 @@ fun dismissSaveFailure()
 
 - **6a, step 3:** the screen calls `dismissSaveFailure()` as soon as it has handed the message to the snackbar, not when the snackbar is gone. Otherwise a second failed pick within the few seconds of the first message would show nothing new, and "Behavior" asks for the message twice.
 - **6b, step 4:** `data/settings/build.gradle.kts` changes too. T-4 reads the flow with Turbine, which this module did not have among its test libraries yet.
+- **6c, step 5:** the likely cause is right. The window of the splash screen asks for dark icons, because it is drawn in the mode of the phone. It keeps the status bar while it fades out over the dark app, although the window of the app already asks for light icons.
+- **6c, step 6:** the first way is taken. The second would still leave the change of the icons after the splash screen. The mode System is `MODE_NIGHT_AUTO`: the reference of Android does not say that this value follows the phone when it is set for one app, but the source of Android does, and the emulator showed it. `MotifApp.kt` changes too: `phoneUsesDarkMode` is now `androidReportsDarkMode`, because Android reports the stored mode for this app. The first start after an update from an older build still has the old splash screen, because Android learns the stored mode during that start.

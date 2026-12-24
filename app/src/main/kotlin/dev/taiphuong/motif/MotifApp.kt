@@ -28,11 +28,11 @@ import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
 
 @Composable
 fun MotifApp(appearance: Appearance, showDeveloperTools: Boolean) {
-    val phoneUsesDarkMode = isSystemInDarkTheme()
+    val androidReportsDarkMode = isSystemInDarkTheme()
 
     MotifTheme(
-        darkTheme = appearance.usesDarkMode(phoneUsesDarkMode),
-        colorTheme = appearance.themeInUse(phoneUsesDarkMode),
+        darkTheme = appearance.usesDarkMode(androidReportsDarkMode),
+        colorTheme = appearance.themeInUse(androidReportsDarkMode),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             MotifScreens(showDeveloperTools)
