@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
+import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import java.io.File
 import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +85,22 @@ class DataStoreAppearanceRepositoryTest {
         val repository = DataStoreAppearanceRepository(openDataStore())
 
         assertEquals(Appearance(), repository.observeAppearance().first())
+    }
+
+    @Test
+    fun `a mode that is stored gives Saved`() = runTest {
+        val repository = DataStoreAppearanceRepository(openDataStore())
+
+        assertEquals(AppearanceSaveResult.Saved, repository.setMode(ThemeMode.DARK))
+    }
+
+    @Test
+    fun `a mode that cannot be written gives Failed`() = runTest {
+        file.mkdir()
+
+        val repository = DataStoreAppearanceRepository(openDataStore())
+
+        assertEquals(AppearanceSaveResult.Failed, repository.setMode(ThemeMode.DARK))
     }
 
     private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job): DataStore<Preferences> =

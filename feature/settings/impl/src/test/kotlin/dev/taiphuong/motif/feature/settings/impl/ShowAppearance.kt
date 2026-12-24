@@ -8,14 +8,19 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.domain.settings.Appearance
 
-internal fun ComposeContentTestRule.showAppearance(appearance: Appearance, darkTheme: Boolean) = setContent {
+internal fun ComposeContentTestRule.showAppearance(
+    appearance: Appearance,
+    darkTheme: Boolean,
+    showsSaveFailure: Boolean = false,
+) = setContent {
     var shownAppearance by remember { mutableStateOf(appearance) }
     MotifTheme(darkTheme = darkTheme) {
         AppearanceScreen(
-            state = AppearanceUiState(shownAppearance),
+            state = AppearanceUiState(shownAppearance, showsSaveFailure),
             onModePick = { shownAppearance = shownAppearance.copy(mode = it) },
             onLightThemePick = { shownAppearance = shownAppearance.copy(lightTheme = it) },
             onDarkThemePick = { shownAppearance = shownAppearance.copy(darkTheme = it) },
+            onSaveFailureDismiss = {},
             onBack = {},
         )
     }

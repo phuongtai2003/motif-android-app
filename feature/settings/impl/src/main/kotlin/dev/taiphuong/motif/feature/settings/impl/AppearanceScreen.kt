@@ -13,10 +13,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -28,6 +33,7 @@ import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
+import kotlinx.coroutines.launch
 
 private val WideScreenMinWidth = 600.dp
 private val SectionGap = 24.dp
@@ -38,12 +44,16 @@ internal fun AppearanceScreen(
     onModePick: (ThemeMode) -> Unit,
     onLightThemePick: (ColorTheme) -> Unit,
     onDarkThemePick: (ColorTheme) -> Unit,
+    onSaveFailureDismiss: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    SaveFailureMessage(state.showsSaveFailure, snackbarHostState, onSaveFailureDismiss)
     Scaffold(
         modifier = modifier,
         topBar = { AppearanceTopBar(onBack) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         if (state.appearance != null) {
@@ -65,6 +75,22 @@ internal fun AppearanceScreen(
                     .padding(contentPadding)
                     .padding(16.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun SaveFailureMessage(
+    showsSaveFailure: Boolean,
+    snackbarHostState: SnackbarHostState,
+    onSaveFailureDismiss: () -> Unit,
+) {
+    val message = stringResource(R.string.settings_save_failure)
+    val messageScope = rememberCoroutineScope()
+    LaunchedEffect(showsSaveFailure) {
+        if (showsSaveFailure) {
+            messageScope.launch { snackbarHostState.showSnackbar(message) }
+            onSaveFailureDismiss()
         }
     }
 }

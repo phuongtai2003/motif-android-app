@@ -122,13 +122,13 @@ fun dismissSaveFailure()
 
 ### PR 6a: `milestone-2/6a-save-failure`
 
-- [ ] 1. A stored pick returns `Saved` or `Failed`. The DataStore repository turns an `IOException` of the write into `Failed`, and the fake can be told to fail (AC-46)
+- [x] 1. A stored pick returns `Saved` or `Failed`. The DataStore repository turns an `IOException` of the write into `Failed`, and the fake can be told to fail (AC-46)
       Files: `domain/settings/.../AppearanceSaveResult.kt` (new), `domain/settings/.../AppearanceRepository.kt` (change), `data/settings/.../DataStoreAppearanceRepository.kt` (change), `core/testing/.../FakeAppearanceRepository.kt` (change), `data/settings/src/test/.../DataStoreAppearanceRepositoryTest.kt` (change)
       Check: T-1
-- [ ] 2. The ViewModel keeps a failed save in its state until the screen has shown it (AC-46)
+- [x] 2. The ViewModel keeps a failed save in its state until the screen has shown it (AC-46)
       Files: `feature/settings/impl/.../AppearanceViewModel.kt` (change), `AppearanceUiState.kt` (change), `feature/settings/impl/src/test/.../AppearanceViewModelTest.kt` (change)
       Check: T-2
-- [ ] 3. Appearance shows the message in a snackbar (AC-46)
+- [x] 3. Appearance shows the message in a snackbar (AC-46)
       Files: `feature/settings/impl/.../AppearanceScreen.kt` (change), `AppearanceEntry.kt` (change), `feature/settings/impl/src/main/res/values/strings.xml` (change), `feature/settings/impl/src/test/.../ShowAppearance.kt` (change), `AppearanceScreenScreenshotTest.kt` (change), two new baselines
       Check: T-3, `./gradlew recordRoborazziDebug`, look at the two new pictures, then `./gradlew check`
 
@@ -228,3 +228,7 @@ fun dismissSaveFailure()
 - **A first drag after an install was slow once in Milestone 1** (74%). With one measurement such a run fails. The retry is there for it.
 - **Many files changed after a part was tested.** If the carry-over rule sends more criteria back to the emulator than fit in 15 minutes, the tester stops and reports which are left.
 - **Every install on the vivo needs a tap on the phone**, and no Maestro flow runs there. The frame-time script uses `adb` only.
+
+## Changes to the plan
+
+- **6a, step 3:** the screen calls `dismissSaveFailure()` as soon as it has handed the message to the snackbar, not when the snackbar is gone. Otherwise a second failed pick within the few seconds of the first message would show nothing new, and "Behavior" asks for the message twice.

@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,14 +30,22 @@ internal class AppearanceViewModel @Inject constructor(
     }
 
     fun setMode(mode: ThemeMode) {
-        viewModelScope.launch { appearanceRepository.setMode(mode) }
+        viewModelScope.launch { showIfFailed(appearanceRepository.setMode(mode)) }
     }
 
     fun setLightTheme(theme: ColorTheme) {
-        viewModelScope.launch { appearanceRepository.setLightTheme(theme) }
+        viewModelScope.launch { showIfFailed(appearanceRepository.setLightTheme(theme)) }
     }
 
     fun setDarkTheme(theme: ColorTheme) {
-        viewModelScope.launch { appearanceRepository.setDarkTheme(theme) }
+        viewModelScope.launch { showIfFailed(appearanceRepository.setDarkTheme(theme)) }
+    }
+
+    fun dismissSaveFailure() {
+        _state.update { it.copy(showsSaveFailure = false) }
+    }
+
+    private fun showIfFailed(result: AppearanceSaveResult) {
+        if (result == AppearanceSaveResult.Failed) _state.update { it.copy(showsSaveFailure = true) }
     }
 }

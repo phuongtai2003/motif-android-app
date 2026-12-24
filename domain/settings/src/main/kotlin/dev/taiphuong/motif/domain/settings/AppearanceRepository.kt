@@ -7,9 +7,9 @@ import kotlinx.coroutines.flow.Flow
 interface AppearanceRepository {
     fun observeAppearance(): Flow<Appearance>
 
-    suspend fun setMode(mode: ThemeMode)
+    suspend fun setMode(mode: ThemeMode): AppearanceSaveResult
 
-    suspend fun setLightTheme(theme: ColorTheme)
+    suspend fun setLightTheme(theme: ColorTheme): AppearanceSaveResult
 
-    suspend fun setDarkTheme(theme: ColorTheme)
+    suspend fun setDarkTheme(theme: ColorTheme): AppearanceSaveResult
 }
