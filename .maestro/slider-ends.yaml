@@ -63,23 +63,28 @@ onFlowComplete:
 - tapOn: "Primary"
 - waitForAnimationToEnd
 - swipe:
-    start: 50%, 92%
-    end: 1%, 92%
+    start: 50%, 90%
+    end: 50%, 70%
+    duration: 5000
+- waitForAnimationToEnd
+- swipe:
+    start: 50%, 81%
+    end: 1%, 81%
     duration: 1500
 - assertVisible: "Hue, 0°"
 - swipe:
-    start: 5%, 92%
-    end: 50%, 92%
+    start: 5%, 81%
+    end: 50%, 81%
     duration: 1000
 - assertVisible: "Hue, (1|2)\\d\\d°"
 - swipe:
-    start: 50%, 92%
-    end: 99%, 92%
+    start: 50%, 81%
+    end: 99%, 81%
     duration: 1500
 - assertVisible: "Hue, 360°"
 - swipe:
-    start: 95%, 92%
-    end: 50%, 92%
+    start: 95%, 81%
+    end: 50%, 81%
     duration: 1000
 - assertVisible: "Hue, (1|2)\\d\\d°"
 

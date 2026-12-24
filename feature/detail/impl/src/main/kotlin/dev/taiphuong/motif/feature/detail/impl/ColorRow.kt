@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -12,11 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
@@ -37,9 +44,11 @@ internal fun ColorRow(
     onOpenChange: (Boolean) -> Unit,
     onHexChange: (String) -> Unit,
 ) {
+    val heading = remember { BringIntoViewRequester() }
     Column {
         Row(
             modifier = Modifier
+                .bringIntoViewRequester(heading)
                 .fillMaxWidth()
                 .clickable(role = Role.Button) { onOpenChange(!isOpen) }
                 .semantics {
@@ -70,10 +79,24 @@ internal fun ColorRow(
             OpenArrow(isOpen)
         }
         ExpandingRow(isVisible = isOpen) {
+            KeepInViewWhileOpening(heading)
             ColorPicker(hex = hex, onHexChange = onHexChange)
         }
     }
 }
+
+@Composable
+private fun AnimatedVisibilityScope.KeepInViewWhileOpening(heading: BringIntoViewRequester) {
+    LaunchedEffect(transition.targetState) {
+        while (isOpening()) {
+            withFrameNanos { }
+            heading.bringIntoView()
+        }
+    }
+}
+
+private fun AnimatedVisibilityScope.isOpening(): Boolean =
+    transition.targetState == EnterExitState.Visible && transition.currentState != EnterExitState.Visible
 
 @Composable
 private fun OpenArrow(isOpen: Boolean) {
