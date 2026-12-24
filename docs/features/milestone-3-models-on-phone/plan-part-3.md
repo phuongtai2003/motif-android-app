@@ -258,10 +258,10 @@ The project:
 
 ### Pull request 3b: `milestone-3/3b-transfer`
 
-- [ ] 5. The small server of the tests
+- [x] 5. The small server of the tests
       Files: `GT/TestFileServer.kt` (new: serves one byte array on `ServerSocket`, answers a range or ignores it, and records the headers of each request)
       Check: used by step 6
-- [ ] 6. The transfer: a new download, a resume, a server that ignores the range (AC-17)
+- [x] 6. The transfer: a new download, a resume, a server that ignores the range (AC-17)
       Files: `G/ModelTransfer.kt` (new), `GT/ModelTransferTest.kt` (new)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -426,3 +426,9 @@ Pull request 3a:
 
 - `HuggingFaceModelRepositoryTest` got one test that is not in the test table: a model that is not installed has the saved bytes of its partial file. Step 2 changes this in the repository, and no test case covered it.
 - `partialFile` gives `null` when the phone has no external files folder, as `readyFile` does. The saved bytes are then 0 and the free space counts as 0.
+
+Pull request 3b:
+
+- `ModelTransfer` also takes a clock (`TimeSource`) as a constructor value, so that the tests of the progress don't sleep. The two timeouts come in 3c.
+- T-9 is two tests: one with a clock that moves a second between two blocks, and one with a clock that stands still. The second one shows that progress is reported at most once a second.
+- A 206 whose range starts at another byte already gives `ServerError` and writes nothing, because the bytes are added only when the range fits. Its test (T-13) comes in 3c.
