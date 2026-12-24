@@ -1,0 +1,25 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.core.testing.smallModel
+import kotlin.test.assertEquals
+import org.junit.Test
+
+private const val MARGIN_BYTES = 500_000_000L
+
+class DownloadSpaceTest {
+    private val model = smallModel.copy(sizeBytes = 100)
+
+    @Test
+    fun `nothing is missing when the rest of the file and the margin fit exactly`() {
+        val space = DownloadSpace { 60 + MARGIN_BYTES }
+
+        assertEquals(0, space.missingBytes(model, savedBytes = 40))
+    }
+
+    @Test
+    fun `1 byte is missing when the free space is one byte less`() {
+        val space = DownloadSpace { 59 + MARGIN_BYTES }
+
+        assertEquals(1, space.missingBytes(model, savedBytes = 40))
+    }
+}

@@ -10,13 +10,13 @@ import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.summarize
 
 internal val noReadyModel = listOf(
-    ModelItem(smallModel, ModelState.NotInstalled, isPicked = false),
-    ModelItem(largeModel, ModelState.NotInstalled, isPicked = false),
+    ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false),
+    ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
 )
 
 internal val oneReadyModel = listOf(
     ModelItem(smallModel, ModelState.Ready, isPicked = true),
-    ModelItem(largeModel, ModelState.NotInstalled, isPicked = false),
+    ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
 )
 
 internal val twoReadyModels = listOf(

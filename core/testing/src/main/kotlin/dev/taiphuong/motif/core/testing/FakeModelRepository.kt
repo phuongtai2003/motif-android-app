@@ -34,7 +34,7 @@ class FakeModelRepository(
 
     private fun modelItem(info: ModelInfo) = ModelItem(
         info = info,
-        state = if (info in readyModels) ModelState.Ready else ModelState.NotInstalled,
+        state = if (info in readyModels) ModelState.Ready else ModelState.NotInstalled(),
         isPicked = info == pickedReadyModel(),
     )
 

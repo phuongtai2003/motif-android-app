@@ -4,6 +4,7 @@ import dev.taiphuong.motif.domain.generation.ModelInfo
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -52,5 +53,27 @@ class ModelFilesTest {
         val folder = externalFiles.newFolder("models", model.fileName)
 
         assertNull(files.readyFile(model.copy(sizeBytes = folder.length())))
+    }
+
+    @Test
+    fun `a model with no partial file has 0 saved bytes`() {
+        assertEquals(0, files.partialBytes(model))
+    }
+
+    @Test
+    fun `the models folder is made when the partial file is asked for`() {
+        val modelsFolder = File(externalFiles.root, "models")
+
+        val partialFile = files.partialFile(model)
+
+        assertEquals(File(modelsFolder, "small.litertlm.part"), partialFile)
+        assertTrue(modelsFolder.isDirectory)
+    }
+
+    @Test
+    fun `the saved bytes are the size of the partial file`() {
+        files.partialFile(model)!!.writeBytes(ByteArray(7))
+
+        assertEquals(7, files.partialBytes(model))
     }
 }
