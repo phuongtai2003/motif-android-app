@@ -20,6 +20,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Architecture rules only | `./gradlew :architecture-tests:test` |
 | End-to-end flows | `maestro test .maestro/smoke.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Add `--device <serial>` when more than one is connected) |
 | Slider flow: a dragged slider changes the prompt | `maestro test .maestro/slider.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
+| Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Starts from the default picks and sets them again at the end) |
 | Frame times of a slider drag | `python3 scripts/frame_times.py slider --serial <serial> --design "Tidal Glass" --slider "Blur" --out <folder>` (needs a device and a build that is not debuggable. `--help` explains the exit codes) |
 | Frame times of a Feed scroll | `python3 scripts/frame_times.py feed --serial <serial> --out <folder>` (the same needs and exit codes) |
 

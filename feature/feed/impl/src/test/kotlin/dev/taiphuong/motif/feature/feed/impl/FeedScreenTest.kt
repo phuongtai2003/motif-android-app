@@ -170,6 +170,13 @@ class FeedScreenTest {
         assertTrue(boundsOf("Appearance").right <= screen().right - BAR_SIZE)
     }
 
+    @Test
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        show(FeedUiState(cards = listOf(tidalGlass, lemonPress), isLoading = false), onModelBenchmarkClick = {})
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
     private fun show(vararg cards: FeedCard) = show(FeedUiState(cards = cards.toList(), isLoading = false))
 
     private fun show(state: FeedUiState, onModelBenchmarkClick: (() -> Unit)? = null) {

@@ -35,6 +35,7 @@ private val SpaceAboveSlider = 100.dp
 private val ThumbHeight = 44.dp
 private val HalfThumbWidth = 2.dp
 private val HalfTouchWidth = 24.dp
+private val AlmostHalfTouchHeight = 23.dp
 private val FingerBesideSlider = 10.dp
 private val MiddleValues = 15..25
 
@@ -103,9 +104,21 @@ class EdgeSafeSliderTest {
         assertTrue(sentValues.last() in MiddleValues)
     }
 
-    private fun dragToMiddle(from: Dp) {
+    @Test
+    fun `a finger that lands almost 24 dp above or below the middle of a slider moves it`() {
+        showSlider(value = 0)
+
+        dragToMiddle(from = SidePadding, distanceBelowCenter = -AlmostHalfTouchHeight)
+        assertTrue(sentValues.last() in MiddleValues)
+
+        sentValues.clear()
+        dragToMiddle(from = SidePadding, distanceBelowCenter = AlmostHalfTouchHeight)
+        assertTrue(sentValues.last() in MiddleValues)
+    }
+
+    private fun dragToMiddle(from: Dp, distanceBelowCenter: Dp = 0.dp) {
         composeRule.onRoot().performTouchInput {
-            val y = sliderCenter().toPx()
+            val y = (sliderCenter() + distanceBelowCenter).toPx()
             swipe(start = Offset(from.toPx(), y), end = Offset(centerX, y))
         }
         composeRule.waitForIdle()
