@@ -276,10 +276,10 @@ The project:
 
 ### Pull request 3d: `milestone-3/3d-workmanager-setup`
 
-- [ ] 9. WorkManager and `hilt-work` in the build
+- [x] 9. WorkManager and `hilt-work` in the build
       Files: `gradle/libs.versions.toml` (change: `work-runtime` and `work-testing` 2.12.0, `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler` 1.4.0), `app/build.gradle.kts` (change)
       Check: `./gradlew :app:assembleDebug`
-- [ ] 10. The app gives WorkManager its worker factory
+- [x] 10. The app gives WorkManager its worker factory
       Files: `app/K/MotifApplication.kt` (change: `Configuration.Provider`), `app/src/main/AndroidManifest.xml` (change: `WorkManagerInitializer` removed)
       Check: `./gradlew :app:processDebugMainManifest` and the merged manifest has no `WorkManagerInitializer`. Then `./gradlew spotlessApply`, `./gradlew check` and `./gradlew assembleRelease`
 
