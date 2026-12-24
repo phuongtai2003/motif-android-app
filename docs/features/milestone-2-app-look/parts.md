@@ -14,7 +14,7 @@ Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient
 | 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 5 | `plan-part-2.md` | Built and merged |
 | 3. Detail | Detail is built from Material components, and glass leaves the app. Feed gets a gradient behind its cards | 2 | L | 8 | `plan-part-3.md`, `plan-part-3e.md` | Built and tested, see `test-report-part-3.md` |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 5 | `plan-part-4.md` | Built and tested, see `test-report-part-4.md` |
-| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 9 | `plan-part-5.md` | In progress |
+| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 9 | `plan-part-5.md` | Built and tested, see `test-report-part-5.md` and `security-report-part-5.md` |
 | 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
 
 The parts are built one after the other. Part 4 changes the files that part 3 rebuilds. Parts 3 and 5 both change `MotifApp.kt` and the design system. So no two parts run at the same time.
