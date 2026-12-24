@@ -84,7 +84,16 @@ class HuggingFaceModelRepositoryTest {
 
         assertEquals(ModelPickResult.NotReady, result)
         assertEquals(modelsBefore, repository.models.first())
-        assertEquals(listOf(ModelState.Ready, ModelState.NotInstalled), modelsBefore.map { it.state })
+        assertEquals(listOf(ModelState.Ready, ModelState.NotInstalled()), modelsBefore.map { it.state })
+    }
+
+    @Test
+    fun `a model that is not installed has the saved bytes of its partial file`() = runTest {
+        File(folder.root, "models/first.model.part").writeModel(sizeBytes = 7)
+
+        val states = openRepository().models.first().map { it.state }
+
+        assertEquals(listOf<ModelState>(ModelState.NotInstalled(savedBytes = 7), ModelState.NotInstalled()), states)
     }
 
     @Test

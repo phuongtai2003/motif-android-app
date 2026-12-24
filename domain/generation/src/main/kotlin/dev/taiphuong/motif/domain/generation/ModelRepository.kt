@@ -13,9 +13,27 @@ interface ModelRepository {
 data class ModelItem(val info: ModelInfo, val state: ModelState, val isPicked: Boolean)
 
 sealed interface ModelState {
-    data object NotInstalled : ModelState
+    data class NotInstalled(val savedBytes: Long = 0) : ModelState
+
+    data class WaitingForWifi(val savedBytes: Long) : ModelState
+
+    data class Downloading(val savedBytes: Long) : ModelState
+
+    data object Checking : ModelState
 
     data object Ready : ModelState
+
+    data class Failed(val reason: DownloadFailure, val savedBytes: Long) : ModelState
+}
+
+sealed interface DownloadFailure {
+    data class NoSpace(val missingBytes: Long) : DownloadFailure
+
+    data object NoAccess : DownloadFailure
+
+    data object CheckFailed : DownloadFailure
+
+    data object ServerError : DownloadFailure
 }
 
 sealed interface ModelPickResult {

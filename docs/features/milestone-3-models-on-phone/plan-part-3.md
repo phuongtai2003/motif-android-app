@@ -243,16 +243,16 @@ The project:
 
 ### Pull request 3a: `milestone-3/3a-download-checks`
 
-- [ ] 1. The partial file of a model
+- [x] 1. The partial file of a model
       Files: `G/ModelFiles.kt` (change: `partialFile`, `partialBytes`, the folder is made when missing), `GT/ModelFilesTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 2. The states and the failures of a download
+- [x] 2. The states and the failures of a download
       Files: `D/ModelRepository.kt` (change: `ModelState`, new `DownloadFailure`), `G/HuggingFaceModelRepository.kt` (change: `NotInstalled` carries the saved bytes), `CT/FakeModelRepository.kt`, `feature/benchmark/impl/T/feature/benchmark/impl/BenchmarkStates.kt`, `GT/HuggingFaceModelRepositoryTest.kt` (change)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest :feature:benchmark:impl:testDebugUnitTest`
-- [ ] 3. The file check (data half of AC-19 and AC-20)
+- [x] 3. The file check (data half of AC-19 and AC-20)
       Files: `G/ModelFileCheck.kt` (new), `GT/ModelFileCheckTest.kt` (new)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 4. The free-space rule and the memory of the phone (data half of AC-10 and AC-11)
+- [x] 4. The free-space rule and the memory of the phone (data half of AC-10 and AC-11)
       Files: `G/DownloadSpace.kt` (new), `G/PhoneMemory.kt` (new), `GT/DownloadSpaceTest.kt` (new), `GT/PhoneMemoryTest.kt` (new)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -419,3 +419,10 @@ AC-14 and AC-16 are shown by tests only until part 4, as `parts.md` says. AC-10 
 - **A pull request grows past 400 lines.** It is cut again and gets a name such as 3e2, as in part 2.
 - **`./gradlew check` fails in the developer's checkout** on a file that git ignores (part 1). The checks run on a clean copy of each commit.
 - **Android 16 can stop the job** after its quota, also with the notification. This part can't measure it. AC-49 in part 4 does.
+
+## Changes to the plan
+
+Pull request 3a:
+
+- `HuggingFaceModelRepositoryTest` got one test that is not in the test table: a model that is not installed has the saved bytes of its partial file. Step 2 changes this in the repository, and no test case covered it.
+- `partialFile` gives `null` when the phone has no external files folder, as `readyFile` does. The saved bytes are then 0 and the free space counts as 0.

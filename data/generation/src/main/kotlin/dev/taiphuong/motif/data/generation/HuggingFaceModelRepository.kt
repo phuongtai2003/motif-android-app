@@ -2,6 +2,7 @@ package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
@@ -51,11 +52,13 @@ internal class HuggingFaceModelRepository @Inject constructor(
         catalog.models.map { info ->
             ModelItem(
                 info = info,
-                state = if (info in readyModels) ModelState.Ready else ModelState.NotInstalled,
+                state = if (info in readyModels) ModelState.Ready else notInstalled(info),
                 isPicked = info == pickedModel,
             )
         }
     }
+
+    private fun notInstalled(info: ModelInfo) = ModelState.NotInstalled(files.partialBytes(info))
 
     private fun readyFiles(): List<ModelFile> = catalog.models.mapNotNull { info ->
         files.readyFile(info)?.let { ModelFile(info, it.path) }

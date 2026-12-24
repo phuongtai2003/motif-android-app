@@ -7,15 +7,22 @@ import java.io.File
 import javax.inject.Inject
 
 private const val MODELS_FOLDER = "models"
+private const val PARTIAL_FILE_ENDING = ".part"
 
 internal class ModelFiles(private val externalFilesFolder: () -> File?) {
     @Inject
     constructor(@ApplicationContext context: Context) : this({ context.getExternalFilesDir(null) })
 
-    fun readyFile(info: ModelInfo): File? {
-        val modelsFolder = externalFilesFolder()?.resolve(MODELS_FOLDER) ?: return null
-        return modelsFolder.resolve(info.fileName).takeIf { it.isCompleteFileOf(info) }
-    }
+    fun readyFile(info: ModelInfo): File? =
+        modelsFolder()?.resolve(info.fileName)?.takeIf { it.isCompleteFileOf(info) }
+
+    fun partialFile(info: ModelInfo): File? = modelsFolder()?.also { it.mkdirs() }?.resolve(info.partialFileName)
+
+    fun partialBytes(info: ModelInfo): Long = modelsFolder()?.resolve(info.partialFileName)?.length() ?: 0
+
+    private fun modelsFolder(): File? = externalFilesFolder()?.resolve(MODELS_FOLDER)
+
+    private val ModelInfo.partialFileName get() = fileName + PARTIAL_FILE_ENDING
 
     private fun File.isCompleteFileOf(info: ModelInfo) = isFile && canRead() && length() == info.sizeBytes
 }
