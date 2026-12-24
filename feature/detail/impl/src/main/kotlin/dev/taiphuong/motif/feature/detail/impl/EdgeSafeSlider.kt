@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
@@ -11,7 +12,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.positionInRoot
@@ -19,6 +26,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -30,6 +38,7 @@ internal fun EdgeSafeSlider(
     range: IntRange,
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    trackColors: List<Color>? = null,
 ) {
     val sliderState = remember(range) {
         SliderState(value = value.toFloat(), trackRange = range.first.toFloat()..range.last.toFloat())
@@ -38,6 +47,8 @@ internal fun EdgeSafeSlider(
         if (sliderState.value.roundToInt() != value) sliderState.value = value.toFloat()
     }
     val interactionSource = remember { MutableInteractionSource() }
+    val colorScheme = MaterialTheme.colorScheme
+    val thumbColor = if (trackColors == null) colorScheme.primary else colorScheme.onSurface
     TouchableBesideItsEnds {
         Slider(
             state = sliderState,
@@ -48,17 +59,35 @@ internal fun EdgeSafeSlider(
             },
             modifier = modifier,
             interactionSource = interactionSource,
-            thumb = { EdgeSafeThumb(interactionSource) },
+            thumb = { EdgeSafeThumb(interactionSource, thumbColor) },
+            track = { state ->
+                if (trackColors == null) SliderDefaults.Track(state) else ColoredTrack(state, trackColors)
+            },
         )
     }
 }
 
 @Composable
-private fun EdgeSafeThumb(interactionSource: MutableInteractionSource) {
+private fun EdgeSafeThumb(interactionSource: MutableInteractionSource, color: Color) {
     val touchWidth = with(LocalDensity.current) { ThumbTouchWidth.toPx() }
     SliderDefaults.Thumb(
         interactionSource = interactionSource,
         modifier = Modifier.systemGestureExclusion { thumb -> thumbExclusion(thumb, touchWidth) },
+        colors = SliderDefaults.colors(thumbColor = color),
+    )
+}
+
+@Composable
+private fun ColoredTrack(sliderState: SliderState, colors: List<Color>) {
+    SliderDefaults.Track(
+        sliderState = sliderState,
+        modifier = Modifier
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                val colorsFromLeft = if (layoutDirection == LayoutDirection.Rtl) colors.reversed() else colors
+                drawContent()
+                drawRect(Brush.horizontalGradient(colorsFromLeft), blendMode = BlendMode.SrcIn)
+            },
     )
 }
 

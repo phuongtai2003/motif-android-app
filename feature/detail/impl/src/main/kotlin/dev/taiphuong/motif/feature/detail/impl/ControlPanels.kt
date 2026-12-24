@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -133,6 +134,7 @@ internal fun SliderRow(
     valueText: String,
     range: IntRange,
     onValueChange: (Int) -> Unit,
+    trackColors: List<Color>? = null,
 ) {
     val description = "$label, $valueText"
     Column(modifier = Modifier.padding(top = RowGap)) {
@@ -145,6 +147,7 @@ internal fun SliderRow(
                 contentDescription = description
                 stateDescription = valueText
             },
+            trackColors = trackColors,
         )
     }
 }

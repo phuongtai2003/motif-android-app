@@ -1,0 +1,140 @@
+package dev.taiphuong.motif.feature.detail.impl
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.domain.design.isHexColor
+import kotlin.math.roundToInt
+
+private val PreviewSize = 56.dp
+private val SpaceAboveFieldOutline = 8.dp
+
+@Composable
+internal fun ColorPicker(hex: String, onHexChange: (String) -> Unit) {
+    var hsv by remember { mutableStateOf(hexToHsv(hex)) }
+    var hexText by remember { mutableStateOf(hex) }
+    val onHsvChange = { changed: Hsv ->
+        hsv = changed
+        hexText = hsvToHex(changed)
+        onHexChange(hexText)
+    }
+    Column(modifier = Modifier.padding(vertical = 4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            ColorPreview(color = hexToColor(hex), modifier = Modifier.padding(top = SpaceAboveFieldOutline))
+            HexField(
+                text = hexText,
+                onTextChange = {
+                    hexText = it
+                    if (isHexColor(it)) {
+                        hsv = hexToHsv(it)
+                        onHexChange(it.uppercase())
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        ColorSliders(hsv = hsv, onHsvChange = onHsvChange)
+    }
+}
+
+@Composable
+private fun ColorPreview(color: Color, modifier: Modifier = Modifier) {
+    val shape = MaterialTheme.shapes.large
+    Box(
+        modifier
+            .size(PreviewSize)
+            .background(color, shape)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+    )
+}
+
+@Composable
+private fun ColorSliders(hsv: Hsv, onHsvChange: (Hsv) -> Unit) {
+    val hue = hsv.hue.roundToInt()
+    SliderRow(
+        label = stringResource(R.string.detail_hue),
+        value = hue,
+        valueText = stringResource(R.string.detail_unit_degrees, hue),
+        range = 0..360,
+        onValueChange = { onHsvChange(hsv.copy(hue = it.toFloat())) },
+        trackColors = hueTrack(),
+    )
+    PercentRow(
+        label = stringResource(R.string.detail_saturation),
+        fraction = hsv.saturation,
+        trackColors = saturationTrack(hsv),
+        onFractionChange = { onHsvChange(hsv.copy(saturation = it)) },
+    )
+    PercentRow(
+        label = stringResource(R.string.detail_brightness),
+        fraction = hsv.brightness,
+        trackColors = brightnessTrack(hsv),
+        onFractionChange = { onHsvChange(hsv.copy(brightness = it)) },
+    )
+}
+
+@Composable
+private fun PercentRow(
+    label: String,
+    fraction: Float,
+    trackColors: List<Color>,
+    onFractionChange: (Float) -> Unit,
+) {
+    val percent = (fraction * 100).roundToInt()
+    SliderRow(
+        label = label,
+        value = percent,
+        valueText = stringResource(R.string.detail_unit_percent, percent),
+        range = 0..100,
+        onValueChange = { onFractionChange(it / 100f) },
+        trackColors = trackColors,
+    )
+}
+
+@Composable
+private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Modifier = Modifier) {
+    val isValid = isHexColor(text)
+    val bringIntoView = remember { BringIntoViewRequester() }
+    LaunchedEffect(isValid) {
+        if (!isValid) bringIntoView.bringIntoView()
+    }
+    OutlinedTextField(
+        value = text,
+        onValueChange = onTextChange,
+        label = { Text(text = stringResource(R.string.detail_hex)) },
+        isError = !isValid,
+        supportingText = { Text(text = if (isValid) "" else stringResource(R.string.detail_hex_error)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Characters,
+            autoCorrectEnabled = false,
+            keyboardType = KeyboardType.Ascii,
+            imeAction = ImeAction.Done,
+        ),
+        modifier = modifier.bringIntoViewRequester(bringIntoView),
+    )
+}
