@@ -218,7 +218,7 @@ No pull request. Every file goes into `E`. The commands that were typed are save
 - [x] 13. The docs say what was measured
       Files: `docs/motif.md` (change: the row "Speed on the vivo V2352A" of the table in section 11), `parts.md` (change: the status of part 2, and a note for part 3 if the cache is large)
       Check: `./gradlew spotlessApply`, then `./gradlew check`
-- [ ] 14. The test report
+- [x] 14. The test report
       Files: `test-report-part-2.md` (new, written by the tester)
       Check: every number of M1 to M6 is in it, and each one can be found again in a file of `E`
 
@@ -329,3 +329,4 @@ Pull request 2c:
 - **The list follows the row "Only M6 fails":** no mark and no note, E2B stays first and recommended, and the line about E4B is "Larger model, slower". T-18 is checked against this row.
 - **`requirements.md` and `design.md` changed too** (not in step 13): decision 14, a clause in AC-39, and the new line about E4B.
 - **No note for part 3.** The cache of E4B is about 17 MB, far below 400 MB, so the margin of 500 MB stays.
+- **The tester ran more than step 14 names,** because 2c is the last pull request of the part: every test of the project from scratch on a clean copy of the commit, and all six flows once on the emulator. The numbers are in `test-report-part-2.md`.
