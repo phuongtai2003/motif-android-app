@@ -48,6 +48,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 
 private val ScreenPadding = 16.dp
+private val VerticalPaddingAboveKeyboard = 8.dp
 internal val PanelGap = 12.dp
 
 @Composable
@@ -58,27 +59,32 @@ internal fun DetailScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
+    val hasLittleHeight = isKeyboardOpenInLowWindow()
+    val verticalPadding = if (hasLittleHeight) VerticalPaddingAboveKeyboard else ScreenPadding
     Scaffold(
         modifier = modifier,
         topBar = {
-            DetailTopBar(
-                title = state.design?.title.orEmpty(),
-                canExpand = state.recipe != null,
-                isExpanded = state.isExpanded,
-                onBack = onBack,
-                onExpandedChange = { onAction(SetExpanded(it)) },
-            )
+            if (!hasLittleHeight) {
+                DetailTopBar(
+                    title = state.design?.title.orEmpty(),
+                    canExpand = state.recipe != null,
+                    isExpanded = state.isExpanded,
+                    onBack = onBack,
+                    onExpandedChange = { onAction(SetExpanded(it)) },
+                )
+            }
         },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { barPadding ->
-        DetailContent(state, onAction, contentPadding = barPadding + PaddingValues(ScreenPadding))
+        val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
+        DetailContent(state, onAction, contentPadding = barPadding + screenPadding)
     }
 }
 
 @Composable
 private fun DetailContent(state: DetailUiState, onAction: (DetailAction) -> Unit, contentPadding: PaddingValues) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isSideBySide = maxWidth >= 600.dp || maxHeight < 480.dp
+        val isSideBySide = maxWidth >= 600.dp || maxHeight < LowWindowHeight
         val stageHeight = maxOf(maxHeight * 0.45f, 240.dp)
         val panelWidth = minOf((maxWidth - ScreenPadding * 2 - PanelGap) / 2, 480.dp)
         val panelScroll = rememberScrollState()
@@ -109,7 +115,9 @@ private fun SideBySide(
     Row(modifier = modifier) {
         Column(modifier = Modifier.weight(1f)) {
             Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-            SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
+            if (!isKeyboardOpenInLowWindow()) {
+                SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
+            }
         }
         AnimatedVisibility(
             visible = !state.isExpanded,

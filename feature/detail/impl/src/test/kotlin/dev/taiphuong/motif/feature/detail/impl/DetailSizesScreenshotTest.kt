@@ -1,9 +1,18 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
@@ -23,7 +32,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class DetailSizesScreenshotTest {
     @get:Rule
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -89,7 +98,26 @@ class DetailSizesScreenshotTest {
     @Config(qualifiers = "w412dp-h915dp-xhdpi")
     fun largeFontDark() = capture(darkTheme = true, fontScale = 2f)
 
-    private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun landscapeKeyboardLight() = capture(darkTheme = false) { openKeyboardOnHexField() }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun landscapeKeyboardDark() = capture(darkTheme = true) { openKeyboardOnHexField() }
+
+    private fun openKeyboardOnHexField() {
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        val keyboard = Insets.of(0, 0, 0, with(composeRule.density) { 242.dp.roundToPx() })
+        val type = WindowInsetsCompat.Type.ime()
+        val insets = WindowInsetsCompat.Builder().setInsets(type, keyboard).setVisible(type, true).build()
+        composeRule.runOnUiThread {
+            ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+        }
+    }
+
+    private fun capture(darkTheme: Boolean, fontScale: Float = 1f, beforePicture: () -> Unit = {}) {
         RuntimeEnvironment.setFontScale(fontScale)
         val design = sampleDesign(1, "Tidal Glass")
         val state = DetailUiState(
@@ -106,6 +134,7 @@ class DetailSizesScreenshotTest {
                 }
             }
         }
-        composeRule.onRoot().captureRoboImage()
+        beforePicture()
+        composeRule.onAllNodes(isRoot()).onFirst().captureRoboImage()
     }
 }

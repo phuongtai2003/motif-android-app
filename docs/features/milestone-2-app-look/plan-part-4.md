@@ -153,10 +153,10 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 
 ### PR 4d: `milestone-2/4d-landscape-keyboard`
 
-- [ ] 10. Hide the top bar and the size group in a low window with the keyboard open, and scroll the hex field to the top of its half (AC-29)
+- [x] 10. Hide the top bar and the size group in a low window with the keyboard open, and scroll the hex field to the top of its half (AC-29)
       Files: `D/DetailScreen.kt`, `D/ColorPicker.kt`, `DT/DetailScreenTest.kt` (its `openKeyboard` helper already exists), `DT/DetailSizesScreenshotTest.kt`, 2 new pictures
       Check: `./gradlew check`
-- [ ] 11. See it with the real keyboard on the emulator at 915 x 412 (AC-29)
+- [x] 11. See it with the real keyboard on the emulator at 915 x 412 (AC-29)
       Files: evidence folder, `docs/project-overview.md` (the two known faults of Milestone 1 are gone)
       Check: the hex field with its error text and the design are both whole above the keyboard
 
@@ -214,3 +214,5 @@ Nothing. No library and no permission is added.
 - **No code cuts the swatches to five (4c).** A design has five color tokens, so there are never more.
 - **The picture `invalidHex` starts at the hex field (4c).** With the swatch row the picker is taller, and the old position no longer showed the error.
 - **The proof of step 9 is two screenshots (4c).** On the emulator the panels are too low to show the hex field and the swatch row together.
+- **The padding above and below the content is 8 dp and not 16 dp while the keyboard is open in a low window (4d).** On the emulator at 917 x 412 dp, 107 dp are free between the status bar and the keyboard. With 16 dp the panels got 75 dp and the "Hex" label was cut, because the field with its error needs 84 dp. With 8 dp they get 91 dp.
+- **The check for a low window with the keyboard open is in its own file, `LowWindow.kt` (4d),** because `DetailScreen.kt` and `ColorPicker.kt` both use it.
