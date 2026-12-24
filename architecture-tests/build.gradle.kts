@@ -26,7 +26,7 @@ dependencies {
 tasks.test {
     inputs.files(
         fileTree(rootDir) {
-            include("**/*.kt", "**/*.kts")
+            include("**/*.kt", "**/*.kts", "**/src/main/res/**/strings.xml")
             exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
         },
     ).withPathSensitivity(PathSensitivity.RELATIVE)

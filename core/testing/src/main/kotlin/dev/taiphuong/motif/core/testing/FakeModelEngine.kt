@@ -5,7 +5,6 @@ import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -18,14 +17,7 @@ const val SHORT_RECIPE_JSON =
     """{"name":"Tidal Glass","title":"Slow Harbor","subtitle":"Evening Mix","bg":"#0E2A33",""" +
         """"surface":"#FFFFFF","primary":"#2EC4B6","accent":"#FF9F1C","text":"#FFFFFF","tags":["calm","ocean"]}"""
 
-val FOUND_MODEL_FILE = ModelFileStatus.Found(
-    path = "/sdcard/Android/data/dev.taiphuong.motif/files/models/gemma-4-E2B-it.litertlm",
-    name = "gemma-4-E2B-it.litertlm",
-    sizeBytes = 2_481_831_936,
-)
-
 class FakeModelEngine(
-    var modelFileStatus: ModelFileStatus = FOUND_MODEL_FILE,
     var loadResult: EngineLoadResult = EngineLoadResult.Loaded(Backend.GPU, gpuError = null),
     var loadMillis: Long = 0,
     var replyMillis: Long = 0,
@@ -38,6 +30,7 @@ class FakeModelEngine(
     val prompts = mutableListOf<String>()
     val schemas = mutableListOf<String?>()
     val seeds = mutableListOf<Int>()
+    val loadedPaths = mutableListOf<String>()
     val loadedSettings = mutableListOf<EngineSettings>()
     val events = mutableListOf<String>()
     var mostRepliesAtOnce = 0
@@ -47,10 +40,9 @@ class FakeModelEngine(
         queuedReplies.addAll(replies)
     }
 
-    override fun modelFile(): ModelFileStatus = modelFileStatus
-
-    override suspend fun load(settings: EngineSettings): EngineLoadResult {
+    override suspend fun load(modelPath: String, settings: EngineSettings): EngineLoadResult {
         events += "load"
+        loadedPaths += modelPath
         loadedSettings += settings
         if (loadIgnoresCancellation) {
             withContext(NonCancellable) { delay(loadMillis) }
