@@ -178,7 +178,7 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 
 ### PR 5c2: `milestone-2/5c2-appearance-screen`
 
-- [ ] 10. Build the screen with the three groups, and add it to the app. No button leads to it yet. The preview tiles come in 5d (AC-7, AC-9, AC-18)
+- [x] 10. Build the screen with the three groups, and add it to the app. No button leads to it yet. The preview tiles come in 5d (AC-7, AC-9, AC-18)
       Files: `S/AppearanceScreen.kt` (new), `S/ThemeList.kt` (new), `S/AppearanceEntry.kt` (new), `feature/settings/impl/src/main/res/values/strings.xml` (new), `ST/AppearanceScreenTest.kt` (new), `ST/AppearanceScreenScreenshotTest.kt` (new, 2 pictures), `core/designsystem/K/core/designsystem/SwatchButton.kt`, `ColorSchemes.kt`, `app/build.gradle.kts`, `app/K/MotifApp.kt`, `docs/project-overview.md`
       Check: `./gradlew check`
 
@@ -217,6 +217,8 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5b, step 6:** the listener that stops the first frame is a small composable in `MainActivity.kt`, on screen only while there is no appearance. It leaves in the same frame in which the app's screens arrive, so no empty frame can come between.
 - **5b, step 7:** the fade is set for opening a screen and for Back. The back swipe keeps the library's own animation, as `design.md` says ("The system's own").
 - **5c, step 9:** `AppearanceUiState` holds `appearance: Appearance? = null`, as `MainUiState` does, and not the defaults. Until the stored picks are read the screen shows only its top bar, so it never opens on the default picks and then moves to the stored ones.
+- **5c2, step 10:** the public way to a theme's colors is `ColorTheme.colorScheme(darkTheme)` in `ColorSchemes.kt`. `MotifTheme` had the same choice between the light and the dark scheme in it and now calls this function.
+- **5c2, step 10:** `SwatchButton` gets an optional `unselectedIcon`. The theme swatches are 48 dp, as `design.md` says, set from outside with a size modifier. The swatches of the color picker stay at 40 dp.
 
 ## Test cases
 

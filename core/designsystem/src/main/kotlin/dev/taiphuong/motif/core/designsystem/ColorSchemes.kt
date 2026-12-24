@@ -4,7 +4,15 @@ import android.content.Context
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import dev.taiphuong.motif.core.model.ColorTheme
+
+@Composable
+fun ColorTheme.colorScheme(darkTheme: Boolean): ColorScheme {
+    val context = LocalContext.current
+    return if (darkTheme) darkScheme(context) else lightScheme(context)
+}
 
 internal fun ColorTheme.lightScheme(context: Context): ColorScheme = when (this) {
     ColorTheme.LIME_SODA -> LimeSodaLightScheme

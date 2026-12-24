@@ -39,6 +39,7 @@ graph TD
     app --> detailImpl
     app --> dataDesign
     app --> benchmarkImpl
+    app --> settingsImpl
     app --> dataGeneration
     app --> dataSettings
     app --> domainSettings
@@ -84,7 +85,7 @@ graph TD
 | `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
-| `:feature:settings:impl` | `AppearanceViewModel`, which reads the stored `Appearance` and stores a picked mode or theme. Its screen is not built yet, and `:app` does not use the module |
+| `:feature:settings:impl` | The Appearance screen: the mode in a button group, and one list of theme swatches for light mode and one for dark mode. No button leads to it yet |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
 | `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, and `AppearanceRepository`. Pure Kotlin |
@@ -92,7 +93,7 @@ graph TD
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
 | `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. |
 | `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app and `DYNAMIC`, the colors of the wallpaper, and `ThemeMode` (System, Light or Dark) |
-| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
+| `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `SwatchButton`, a round color button that turns into a sticker with a check when it is picked, `ColorTheme.colorScheme(darkTheme)`, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
@@ -203,7 +204,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 452 tests, all passed. 101 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 457 tests, all passed. 103 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -220,7 +221,7 @@ A full run on 24 December 2026 had 452 tests, all passed. 101 of them are screen
 | `:feature:feed:impl` | 39 | 22 |
 | `:feature:detail:impl` | 143 | 45 |
 | `:feature:benchmark:impl` | 26 | 4 |
-| `:feature:settings:impl` | 3 | |
+| `:feature:settings:impl` | 8 | 2 |
 | `:architecture-tests` | 19 | |
 
 - `FeedSizesScreenshotTest` and `DetailSizesScreenshotTest` draw Feed and Detail at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.

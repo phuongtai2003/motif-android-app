@@ -1,0 +1,14 @@
+<resources>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_mode">Mode</string>
+    <string name="settings_mode_system">System</string>
+    <string name="settings_mode_light">Light</string>
+    <string name="settings_mode_dark">Dark</string>
+    <string name="settings_light_theme">Light theme</string>
+    <string name="settings_dark_theme">Dark theme</string>
+    <string name="settings_theme_lime_soda">Lime Soda</string>
+    <string name="settings_theme_bubblegum">Bubblegum</string>
+    <string name="settings_theme_tangerine">Tangerine</string>
+    <string name="settings_theme_blueberry">Blueberry</string>
+    <string name="settings_theme_dynamic">Dynamic</string>
+</resources>

@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.core.designsystem
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -31,7 +32,9 @@ fun SwatchButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    @DrawableRes unselectedIcon: Int? = null,
 ) {
+    val icon = if (isSelected) MotifIcons.Check else unselectedIcon
     val cookieFraction by animateFloatAsState(
         targetValue = if (isSelected) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
@@ -51,14 +54,14 @@ fun SwatchButton(
         contentColor = blackOrWhiteOn(color),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        if (isSelected) SwatchCheck()
+        if (icon != null) SwatchIcon(icon)
     }
 }
 
 @Composable
-private fun SwatchCheck() {
+private fun SwatchIcon(@DrawableRes icon: Int) {
     Box(contentAlignment = Alignment.Center) {
-        Icon(painter = painterResource(MotifIcons.Check), contentDescription = null)
+        Icon(painter = painterResource(icon), contentDescription = null)
     }
 }
 
