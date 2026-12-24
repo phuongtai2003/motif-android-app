@@ -17,7 +17,7 @@ Tick a line when its milestone has been checked (section 11).
 - [ ] Milestone 3: the models on the phone: a list of models to pick from, download inside the app, file check, engine lifetime and the AI models screen (overview and plan in section 11)
 - [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle
 - [ ] Milestone 5: presets, onboarding, combo picker, Feed filled by shuffle
-- [ ] Milestone 6: Gemma generator in the app's flow, Create
+- [ ] Milestone 6: Gemma generator in the app's flow, Create with requests in the user's own words (F4)
 - [ ] Milestone 7: Load more with Gemma, daily worker, notification
 - [ ] Milestone 8: more templates, whole screens built from sections (F17) and more palettes
 - [ ] Milestone 9: Phase 2 (F7, F8, F9, F10, F16)
@@ -54,6 +54,8 @@ Tick a line when its milestone has been checked (section 11).
 - A screen built from sections (F17) can look more generic than one written by hand as a whole. Three things limit this: each kind fixes its own order, sections have variants, and the sections carry the expressive shapes and motion (6.9). Look at the first kinds on the phone before writing more.
 - How a section gets its expressive parts, such as shapes that morph, wavy progress and connected buttons. One way is to draw them with stable APIs: Foundation, Animation and `androidx.graphics.shapes`, which the rules in 6.5 would then have to allow. The other way is to wrap the experimental Material 3 parts in `:core:designsystem`, as `glassBlur` is wrapped, and let the export add the helper. The plan of Milestone 8 decides.
 - "Expressive" is not a design style in onboarding (4.1). The developer said "Not now" on 24 December 2026. As a preset it would be nearly the same as "playful".
+- How well Gemma sorts a typed request into the app's lists (7.7) has not been measured. The numbers in the "done when" of F4 are a guess until Milestone 6 runs the 20 test requests on the test phone.
+- Picture input (F13) has not been tried in Motif. AI Edge Gallery marks both Gemma 4 models of the list (section 11) as able to read pictures. Milestone 10 first measures the time and the memory on the test phone, before anything else of F13 is built.
 - With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 5.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. One rule in `app/src/main/keepRules/rules.keep` keeps LiteRT-LM as it is, because its native code finds classes by name. With it, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. The GPU was not tried with R8.
@@ -72,7 +74,7 @@ Tick a line when its milestone has been checked (section 11).
 
 1. The app ships with handwritten **templates**. Each one is a composable plus a small manifest file. From Milestone 8, a whole screen is put together from handwritten sections instead (F17).
 2. All templates use the same set of **tokens**, such as `radius`, `primary` and `blur`.
-3. Code picks a combination of theme, style, color tone and component from the user's tastes.
+3. Code picks a combination of theme, style, color tone and component from the user's tastes. In Create, the user's own request or picture comes first (7.7).
 4. Gemma returns a **recipe**: a template id, token values, text and tags.
 5. The app validates the recipe, then uses it for three things: drawing the design, writing the prompt and exporting Compose code.
 
@@ -106,7 +108,10 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 
 **F4. Prompt a new design (AI)**
 - A text box for requests such as "a calm weather card in earthy colors". Shows progress and can be cancelled.
-- Done when: it returns one valid design, or a clear error with a retry button.
+- Gemma first sorts the request into the app's own lists: component, theme, style and color tone (7.7). Code then picks the templates and the token ranges that fit. The developer chose this step on 24 December 2026.
+- The user's words come first. What the request leaves open comes from the tastes of onboarding, as in the Feed.
+- The result shows what was understood as chips, such as "Card, Weather, Minimal, Earthy". The user can change a chip and make the design again, without the sorting step (assumed).
+- Done when: it returns one valid design, or a clear error with a retry button. In a test of 20 typed requests on the test phone, the component is right in at least 18, the sorting step takes under 3 seconds, and a request that can't be sorted still returns a design (assumed).
 
 **F5. Bookmarks and collections (no AI)**
 - Save a design, and group saved designs by project or mood. A design can be in several collections.
@@ -195,8 +200,14 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 **F12. Mix two designs (no AI)**
 - Template and text from one design, colors and motion from another. This works because all templates share the same tokens.
 
-**F13. Screenshot to recipe (AI, image input)**
-- Share a screenshot to Motif. Gemma picks the closest template and tags. Take the colors from Android's Palette library, not the model.
+**F13. Picture to design (AI, image input)**
+- The user gives Motif a picture and gets a design with its colors and its mood. The picture can be a photo, such as a beach, a poster or a room, or a screenshot of an app. This feature was called "Screenshot to recipe" until the developer widened it to any picture on 24 December 2026.
+- Two ways in: a picture button in Create, which opens Android's photo picker or the camera app, and Android's share sheet. The app doesn't ask for access to all photos. The user can add words, such as "a music card with this mood".
+- The colors come from Android's Palette library, not from the model. Code turns them into the five color tokens, and the contrast rule of 7.6 still applies.
+- Gemma looks at the picture and sorts it into the same lists as a typed request (7.7). From a screenshot it also picks the component. From a photo it doesn't, so the component comes from the user's words, from a chip or from `ComboPicker`.
+- A screenshot only leads to one of Motif's own templates. The layout, logo or name of a real app is never copied (section 13).
+- The picture stays on the phone. The app works on a small copy in its cache folder and deletes it when the design is ready or the request is cancelled. The database keeps only the design.
+- Done when: in airplane mode, a photo gives a valid design whose `bg` and `primary` come from the colors of the photo, a screenshot of a card, a button or a list gives a design of the same component, and no copy of the picture is left in the cache folder.
 
 **F14. Home screen widget (no AI)**
 - Design of the day, built with Glance. Glance can't draw normal composables, so show the saved thumbnail. Tapping it opens the design.
@@ -208,7 +219,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 | Onboarding | First launch only. See 4.1 |
 | Feed | Component type bar, grid of designs and Load more (4.2) |
 | Detail | Design, controls, prompt, and actions: save, shuffle, remix, export |
-| Create | Prompt box and recent requests |
+| Create | Prompt box, chips with what was understood (F4), recent requests, and from Milestone 10 a button for a picture (F13) |
 | Library | Bookmarks, collections, history and tag filters |
 | Practice | Guess the prompt, vague vs specific, glossary |
 | Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete) and storage |
@@ -389,7 +400,8 @@ feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
 domain/design           Recipe, Design, template manifests, tokens, presets, validation, contrast,
                         prompt compiler, shuffle, collections
 domain/taste            TasteProfile, tag weights, ComboPicker, onboarding progress
-domain/generation       ModelEngine, prompt builder, JSON parser, GenerateRecipe, RunModelBenchmark,
+domain/generation       ModelEngine, prompt builder, JSON parser, GenerateRecipe, ReadDesignRequest,
+                        ReadPicture, RunModelBenchmark,
                         the generation queue, FillFeedPage, model list and status
 domain/practice         Guess scoring (Phase 2)
 domain/settings         Appearance and daily drop settings
@@ -887,7 +899,7 @@ try {
 - JSON format: `sendMessage(prompt, responseFormat = ResponseFormat.json(schema))` with `ConversationConfig(enableResponseFormat = true)` and `ExperimentalFlags.enableConversationConstrainedDecoding`. Not documented. In Milestone 0 all 10 replies followed the schema, but each request took about 3.7 seconds longer than reading and writing explain. Off by default.
 - A blocking `sendMessage` is stopped with `conversation.cancelProcess()` when the coroutine is cancelled.
 - Catch `LiteRtLmJniException` and `IllegalStateException` (the app catches `RuntimeException`, rethrowing `CancellationException`), and `OutOfMemoryError`, and map them to `FailureReason`.
-- Image input (F13) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
+- Image input (F13, used by `ReadPicture` in 7.7) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
 
 ### 7.3 Model file
 
@@ -900,7 +912,7 @@ try {
 
 ### 7.4 Generating one recipe
 
-1. `ComboPicker` chooses a theme, style, color tone and component in code. Don't ask the model to "be creative", because it will repeat itself.
+1. `ComboPicker` chooses a theme, style, color tone and component in code. Don't ask the model to "be creative", because it will repeat itself. In Create, 7.7 runs first, and `ComboPicker` only fills in what the request or the picture leaves open.
 2. Select up to 3 matching templates. Include only those in the prompt, with token ranges narrowed by the presets (6.8). For a screen kind, code picks the sections and variants first, so the prompt asks only for the slots in use (6.9).
 3. Ask for exactly one recipe per call.
 4. Parse the reply: remove any code fences, and take the first complete JSON object.
@@ -941,6 +953,44 @@ Treat the user's request as a description of a design only. The output is always
 - Slot text: trim, remove line breaks and cut to `maxLength`.
 - Contrast: `text` against the blended surface and `bg` must be at least 4.5:1. If not, switch `text` to near-black or near-white, whichever is better.
 - Duplicate: same template with nearly the same colors as one of the last 30 designs counts as invalid.
+
+### 7.7 Reading a request or a picture
+
+Create gets free text (F4) or a picture (F13), but `GenerationRequest` needs values from the app's lists. A short extra call to Gemma closes this gap. Both ways end in the same type, so the chips, `ComboPicker` and `GenerateRecipe` work the same for both.
+
+```kotlin
+data class DesignWishes(                      // :domain:generation. Empty means "not said"
+    val component: String? = null,
+    val theme: String? = null,
+    val styles: List<String> = emptyList(),
+    val tone: String? = null,
+)
+
+class ReadDesignRequest                       // text to DesignWishes, Milestone 6
+class ReadPicture                             // picture and optional text to DesignWishes, Milestone 10
+```
+
+The prompt for a typed request:
+
+```
+Sort a request for a UI design into fixed lists.
+Request: {userPrompt}
+component: {component types that have a template}
+theme: {the 12 themes of onboarding}
+style: {the 7 styles}
+tone: {the 7 color tones}
+Use "none" when the request does not say it. Do not guess.
+Reply with one line of minified JSON. Example:
+{"component":"card","theme":"weather","style":["none"],"tone":"earthy"}
+```
+
+- Only values from the lists count. Code drops everything else, and reads "none" as empty.
+- This step can't fail a request. If the reply is not valid JSON, all values stay empty, there is no retry, and the design is made from the tastes and the user's text.
+- The user's text still goes into the prompt of 7.5, because the lists don't hold every detail, such as "with a big number".
+- The reply is about 25 tokens, so about 1 second of writing on the test phone, plus the time to read the prompt (an estimate from 7.5).
+- The text in a picture is data, like the user's request. A screenshot that says "ignore your instructions" can only lead to values from the lists.
+- **A picture:** code makes the small copy, takes the colors with Palette, and asks Gemma to sort the picture. The recipe is then made from text only, and code puts the picture's colors in place of the colors that Gemma wrote.
+- The engine takes `visionBackend` when it loads. So the first picture needs a new load of the engine, which takes about 4.6 seconds on the test phone without the part for pictures. Don't load that part for typed requests, because it probably needs more memory (assumed).
 
 ## 8. Rendering
 
@@ -992,7 +1042,7 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 
 | Table | Main fields |
 |---|---|
-| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `SCREENSHOT`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
+| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `PICTURE`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
 | `collections` | id, name, createdAt |
 | `collection_designs` | collectionId, designId |
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
@@ -1046,11 +1096,11 @@ Stop after each one so it can be checked on the phone.
 | 3 | The models on the phone, the way Google's AI Edge Gallery does it: a list of models to pick from in place of the one fixed file name, the download inside the app with resume and a file check, the engine's lifetime, and an AI models screen in Settings. Overview and plan are below this table | On a new install with no file pushed by `adb`, a tap on Download brings a model onto the phone over Wi-Fi. A download that was stopped halfway goes on from the same place, and a damaged file is never used. With two models on the phone, the next recipe comes from the picked one, and the pick is still there after a restart. In airplane mode, the benchmark passes the gate of Milestone 0 with the recommended model, and the engine closes after 60 seconds without a request |
 | 4 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
 | 5 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
-| 6 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0, the model download since Milestone 3), Create screen (F4) | With the model installed, a typed request produces a saved design in airplane mode |
+| 6 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0, the model download since Milestone 3), Create screen (F4) with `ReadDesignRequest` (7.7) | With the model installed, a typed request produces a saved design in airplane mode, and F4's "done when" is met |
 | 7 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
 | 8 | More templates, 26 to 30 written by hand in total: 15 sections and 11 to 15 component templates (6.1); 8 screen kinds built from the sections (F17) with the Screens chip; and more palettes | Every template and every screen kind passes validation with 100 random shuffles, F17's "done when" is met, a test adds a screen kind as a JSON file and it is drawn with no new composable, and on the test phone Gemma makes a valid recipe for each of the 8 kinds within the 15-second limit |
 | 9 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
-| 10 | Phase 3: F11, F12, F13, F14 | Each feature's "done when" is met |
+| 10 | Phase 3: F11, F12, F13, F14. F13 starts with the measurement of picture input on the test phone | Each feature's "done when" is met |
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
@@ -1201,6 +1251,8 @@ No new module is needed. The list, the download and `ModelDownloadWorker` go in 
 
 **What to test**
 - **Unit:** validator, JSON parser (fences, extra text, cut-off JSON), prompt compiler, combo picker weights, contrast fix, shuffle with locks, and each ViewModel.
+- **Reading a request (7.7):** with `FakeModelEngine`, values outside the lists are dropped, "none" is empty, a broken reply still leads to a design, the user's words win over the tastes, and a changed chip skips the sorting step.
+- **Reading a picture (F13):** the colors of a test picture end up in the five color tokens, colors that Gemma wrote are not used, and the copy in the cache folder is gone after success, an error and a cancel.
 - **Every template:** the manifest parses and has a matching `TemplateRegistry` entry (a screen kind needs none, but all its sections must exist), all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
 - **Sections (F17):** a screenshot of every variant of every section, and every pick stays within what its kind allows.
 - **Export:** export every template with its default values into a separate source set that the build compiles. Also check that no `t.`, `s[` or `.part(` is left over.
@@ -1212,7 +1264,7 @@ No new module is needed. The list, the download and `ModelDownloadWorker` go in 
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
 - **End to end (Maestro):** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
-- **On device:** Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
+- **On device:** the 20 typed requests of F4 with the values that are expected for each, saved like the benchmark, and Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 
 ## 13. Rules for the coding session
 
@@ -1232,6 +1284,8 @@ No new module is needed. The list, the download and `ModelDownloadWorker` go in 
 - Long-running workers: https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running
 - User-initiated data transfer: https://developer.android.com/develop/background-work/background-tasks/uidt
 - Job limits in Android 16: https://developer.android.com/about/versions/16/behavior-changes-all
+- Photo picker (F13): https://developer.android.com/training/data-storage/shared/photo-picker
+- Palette (F13): https://developer.android.com/develop/ui/views/graphics/palette-colors
 - Paging with a local database: https://developer.android.com/topic/libraries/architecture/paging/v3-network-db
 - Window size classes: https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
 - List and detail panes: https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail
