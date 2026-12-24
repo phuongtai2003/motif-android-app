@@ -30,4 +30,5 @@ What the developer wants. These win when they disagree with `conventions.md`.
   - Fail-first: only for a bug fix.
   - Performance: one measurement, only when the change draws during a drag or scroll.
   - Flows: a changed flow once in its pull request, all flows once at the end of a part.
+  - Last pull request of a part: run all tests of the project again from scratch, not only the new ones: every unit, screenshot and architecture test, and every flow.
   - Device time: at most 15 minutes per pull request.
