@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 4 of `parts.md`, in four pull requests: 4a, 4b, 4c and 4d. It completes AC-29, AC-36, AC-37, AC-38, AC-39 and AC-40.
+Part 4 of `parts.md`, in five pull requests: 4a, 4b, 4b2, 4c and 4d. It completes AC-29, AC-36, AC-37, AC-38, AC-39 and AC-40.
 
 AC-40 was added on 24 December 2026, by a decision of the developer (decision 17 in `requirements.md`). Step 5a and T-15 build and test it.
 
@@ -129,12 +129,15 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 - [x] 5. Build the picker: preview and hex field first, then the three sliders with their tracks. The row in `ColorEditor.kt` keeps its behavior, and the file is renamed to `ColorRow.kt` (AC-37, AC-38)
       Files: `D/ColorPicker.kt` (new), `D/ColorEditor.kt` renamed to `D/ColorRow.kt`, `D/EdgeSafeSlider.kt`, `DT/ColorEditorTest.kt` renamed to `DT/ColorPickerTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 5a. Keep the heading of a color row in view when the row opens, test first (AC-40)
-      Files: `D/ColorRow.kt`, `DT/ColorPickerTest.kt`
-      Check: `./gradlew :feature:detail:impl:test`. On the emulator, in portrait, open "Background" and then "Surface", and see the heading of "Surface"
 - [x] 6. Hold the open picker in pictures at 412 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-37)
       Files: `DT/ColorPickerScreenshotTest.kt` (new), 6 new pictures, the pictures of the open editor in `DetailScreenScreenshotTest` again
       Check: `./gradlew check`
+
+### PR 4b2: `milestone-2/4b2-heading-in-view`
+
+- [x] 5a. Keep the heading of a color row in view when the row opens, test first (AC-40)
+      Files: `D/ColorRow.kt`, `D/ControlPanels.kt`, `DT/ColorPickerTest.kt`, `.maestro/slider-ends.yaml`
+      Check: `./gradlew :feature:detail:impl:test`. On the emulator, in portrait, open "Background" and then "Surface", and see the heading of "Surface"
 
 ### PR 4c: `milestone-2/4c-swatches`
 
@@ -205,3 +208,5 @@ Nothing. No library and no permission is added.
 - **The new pictures start at the hex field (4b).** The panels are too low to show the whole picker at 915 x 412 and at 200% font size, where Brightness is cut off. `colorEditorLight` and `colorEditorDark` show its lower end.
 - **Only the state after the change was measured (4b),** by a decision of the developer: one drag of "Hue" on the emulator, release build, 98.4% of 123 frames within 32 ms. The tracks of Saturation and Brightness were below the edge of the screen. It is an indication, because AC-24 names a phone.
 - **`.maestro/slider-ends.yaml` was not run or changed (4b).** Its part with "Hue" drags at 92% of the height, and "Hue" now sits lower because the hex field is above it. That position has to be set again.
+- **Step 5a became its own pull request, 4b2.** It was split from 4b to keep 4b under 400 lines.
+- **The "Hue" part of `.maestro/slider-ends.yaml` scrolls once after "Primary" opens and drags at 81% of the height (4b2).** The heading of "Primary" is in view already, so nothing scrolls by itself, and "Hue" is below the edge of the screen until the flow scrolls.

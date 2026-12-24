@@ -13,7 +13,7 @@ Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient
 | 1. Theme base | The expressive theme, the four themes in light and dark, rounded titles, stickers and icons exist in `:core:designsystem` | Nothing | M | 3 | `plan-part-1.md` | Built and merged |
 | 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 5 | `plan-part-2.md` | Built and merged |
 | 3. Detail | Detail is built from Material components, and glass leaves the app. Feed gets a gradient behind its cards | 2 | L | 8 | `plan-part-3.md`, `plan-part-3e.md` | Built and tested, see `test-report-part-3.md` |
-| 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 4 | `plan-part-4.md` | To do |
+| 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 5 | `plan-part-4.md` | To do |
 | 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |
 | 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
 
@@ -43,6 +43,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 3e | `milestone-2/3e-feed-gradient` | Soft clouds in the colors of the theme behind Feed. Added on 24 December 2026, when the developer asked for it | 220 |
 | 4a | `milestone-2/4a-slider-ends` | Android's back gesture stays off the thumb of every slider | 200 |
 | 4b | `milestone-2/4b-color-picker` | The preview next to the hex field, and the three sliders with colored tracks | 350 |
+| 4b2 | `milestone-2/4b2-heading-in-view` | A color row that opens keeps its heading in view. Split from 4b, to keep it under 400 lines | 80 |
 | 4c | `milestone-2/4c-swatches` | The swatch row with the design's own colors | 250 |
 | 4d | `milestone-2/4d-landscape-keyboard` | The layout for a phone in landscape with the keyboard open | 150 |
 | 5a | `milestone-2/5a-appearance-storage` | `:domain:settings` and `:data:settings` with DataStore. Nothing on screen changes | 300 |
@@ -54,7 +55,7 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones. They are 26 since 2a, 3a, 3b and 3c were split in two and 2d and 3e were added.
+- 20 small pull requests, and not about 12 medium ones. They are 27 since 2a, 3a, 3b, 3c and 4b were split in two and 2d and 3e were added.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.

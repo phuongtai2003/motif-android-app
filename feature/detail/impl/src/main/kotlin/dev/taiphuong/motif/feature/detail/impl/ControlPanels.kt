@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -78,7 +79,7 @@ private fun TokenPanelHeading(panel: TokenPanel) {
 }
 
 @Composable
-internal fun ExpandingRow(isVisible: Boolean, content: @Composable () -> Unit) {
+internal fun ExpandingRow(isVisible: Boolean, content: @Composable AnimatedVisibilityScope.() -> Unit) {
     val sizeMotion = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
     val opacityMotion = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
     AnimatedVisibility(

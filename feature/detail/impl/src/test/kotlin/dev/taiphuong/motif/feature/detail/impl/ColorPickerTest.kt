@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
@@ -42,6 +44,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val FRAMES_UNTIL_OPEN = 60
+private val PortraitPanelsHeight = 400.dp
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -52,13 +55,14 @@ class ColorPickerTest {
 
     private var recipe by mutableStateOf(sampleDesign(1, "Tidal Glass").recipe.resolved(musicCard03))
     private var openColor by mutableStateOf<String?>(null)
+    private var panelsHeight by mutableStateOf(Dp.Unspecified)
     private val sentColors = mutableListOf<Pair<String, String>>()
 
     @Before
     fun showPanels() {
         composeRule.setContent {
             MotifTheme {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.height(panelsHeight).verticalScroll(rememberScrollState())) {
                     ControlPanels(
                         recipe = recipe,
                         manifest = musicCard03,
@@ -189,6 +193,29 @@ class ColorPickerTest {
         val open = turning.last()
         assertTrue(closed > 0 && open < 0)
         assertTrue(turning.any { it != closed && it != open })
+    }
+
+    @Test
+    fun `the heading of a row that opens is whole and visible after the open row above it closed`() {
+        panelsHeight = PortraitPanelsHeight
+        open("Background")
+        composeRule.onNodeWithText("Accent").performScrollTo()
+
+        open("Surface")
+
+        val heading = composeRule.onNodeWithText("Surface").assertIsDisplayed().fetchSemanticsNode()
+        assertEquals(heading.size.height.toFloat(), heading.boundsInRoot.height)
+    }
+
+    @Test
+    fun `a heading that is in view stays where it is when its row opens and no row above it closes`() {
+        panelsHeight = PortraitPanelsHeight
+        composeRule.onNodeWithText("Surface").performScrollTo()
+        val closedTop = top("Surface")
+
+        open("Surface")
+
+        assertEquals(closedTop, top("Surface"))
     }
 
     private fun <T> whilePrimaryOpens(measure: () -> T): List<T> {
