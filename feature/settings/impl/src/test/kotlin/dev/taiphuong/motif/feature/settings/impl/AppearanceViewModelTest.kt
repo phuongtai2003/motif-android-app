@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.FakeAppearanceRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.domain.settings.Appearance
+import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -19,6 +20,7 @@ class AppearanceViewModelTest {
         darkTheme = ColorTheme.BLUEBERRY,
     )
     private val repository = FakeAppearanceRepository(stored)
+    private val failingRepository = FakeAppearanceRepository(stored, AppearanceSaveResult.Failed)
 
     @Test
     fun `a picked dark theme changes only the dark theme`() {
@@ -45,5 +47,24 @@ class AppearanceViewModelTest {
         viewModel.setMode(ThemeMode.DARK)
 
         assertEquals(stored.copy(mode = ThemeMode.DARK), viewModel.state.value.appearance)
+    }
+
+    @Test
+    fun `a theme that cannot be saved keeps the stored picks and shows the failure`() {
+        val viewModel = AppearanceViewModel(failingRepository)
+
+        viewModel.setDarkTheme(ColorTheme.BUBBLEGUM)
+
+        assertEquals(AppearanceUiState(stored, showsSaveFailure = true), viewModel.state.value)
+    }
+
+    @Test
+    fun `a dismissed failure no longer shows`() {
+        val viewModel = AppearanceViewModel(failingRepository)
+        viewModel.setDarkTheme(ColorTheme.BUBBLEGUM)
+
+        viewModel.dismissSaveFailure()
+
+        assertEquals(AppearanceUiState(stored, showsSaveFailure = false), viewModel.state.value)
     }
 }

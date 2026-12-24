@@ -9,6 +9,7 @@ import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -31,8 +32,11 @@ internal class DataStoreAppearanceRepository @Inject constructor(private val dat
 
     override suspend fun setDarkTheme(theme: ColorTheme) = store(darkThemeKey, theme)
 
-    private suspend fun store(key: Preferences.Key<String>, choice: Enum<*>) {
+    private suspend fun store(key: Preferences.Key<String>, choice: Enum<*>): AppearanceSaveResult = try {
         dataStore.edit { it[key] = choice.name }
+        AppearanceSaveResult.Saved
+    } catch (_: IOException) {
+        AppearanceSaveResult.Failed
     }
 }
 

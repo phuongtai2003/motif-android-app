@@ -15,4 +15,5 @@
     <string name="settings_preview_dark">Dark</string>
     <string name="settings_preview_chip">Cards</string>
     <string name="settings_preview_button">Copy</string>
+    <string name="settings_save_failure">Couldn\'t save your choice. Try again.</string>
 </resources>

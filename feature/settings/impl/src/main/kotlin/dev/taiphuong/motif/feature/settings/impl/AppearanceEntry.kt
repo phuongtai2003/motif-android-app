@@ -17,6 +17,7 @@ fun EntryProviderScope<NavKey>.appearanceEntry(navigator: Navigator) {
             onModePick = viewModel::setMode,
             onLightThemePick = viewModel::setLightTheme,
             onDarkThemePick = viewModel::setDarkTheme,
+            onSaveFailureDismiss = viewModel::dismissSaveFailure,
             onBack = navigator::goBack,
         )
     }
