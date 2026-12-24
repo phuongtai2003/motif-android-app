@@ -25,11 +25,13 @@ graph TD
     subgraph Domain
         domainDesign[":domain:design"]
         domainGeneration[":domain:generation"]
+        domainSettings[":domain:settings"]
         model[":core:model"]
     end
     subgraph Data
         dataDesign[":data:design"]
         dataGeneration[":data:generation"]
+        dataSettings[":data:settings"]
     end
     app --> feedImpl
     app --> detailImpl
@@ -60,8 +62,10 @@ graph TD
     benchmarkApi --> model
     dataDesign --> domainDesign
     dataGeneration --> domainGeneration
+    dataSettings --> domainSettings
     domainGeneration --> domainDesign
     domainDesign --> model
+    domainSettings --> model
 ```
 
 | Module | What it holds |
@@ -73,13 +77,15 @@ graph TD
 | `:feature:benchmark:impl` | The Milestone 0 "Model benchmark" screen. Feed shows its entry in debug builds only |
 | `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | `ModelEngine`, the recipe prompt, schema and parser, the 10 benchmark cases, and the use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only) and `RunModelBenchmark`. Pure Kotlin |
+| `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults, and `AppearanceRepository`. Pure Kotlin |
 | `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and their Hilt bindings |
-| `:core:model` | Kernel model: `DesignId` and `ColorTheme`, the four color themes of the app |
+| `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. `:app` does not use it yet |
+| `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app, and `ThemeMode` (System, Light or Dark) |
 | `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme` (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape` and `MotifLoadingIndicator` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator` |
-| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine` and `FakeBenchmarkRepository`. Pure Kotlin |
+| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer and Detail |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin`. `motif.spotless` is applied once, in the root build, and formats every module |
 
@@ -105,6 +111,7 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | Async | kotlinx-coroutines | 1.11.0 |
 | Nav key serialization, recipe JSON | kotlinx-serialization (core and json) | 1.13.0 |
 | On-device model | LiteRT-LM (`litertlm-android`) | 0.21.0 |
+| Stored settings | DataStore (`datastore-preferences`) | 1.3.0 |
 | `@Inject` in pure Kotlin modules | javax.inject | 1 |
 | Unit tests | JUnit 4, kotlinx-coroutines-test, Turbine | 4.13.2, 1.11.0, 1.2.1 |
 | Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
@@ -113,7 +120,7 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
 | End-to-end tests | Maestro (from mobile.dev's Homebrew tap) | 2.14.0 |
 
-Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), DataStore 1.3.0, WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
+Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), WorkManager 2.12.0, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
 
 ## App font
 
@@ -186,7 +193,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 414 tests, all passed. 93 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 445 tests, all passed. 101 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -194,11 +201,12 @@ A full run on 24 December 2026 had 414 tests, all passed. 93 of them are screens
 | `:domain:generation` | 57 | |
 | `:data:design` | 23 | |
 | `:data:generation` | 8 | |
-| `:core:designsystem` | 28 | 12 |
+| `:data:settings` | 5 | |
+| `:core:designsystem` | 30 | 12 |
 | `:core:render` | 45 | 18 |
 | `:core:navigation` | 3 | |
 | `:feature:feed:impl` | 39 | 22 |
-| `:feature:detail:impl` | 115 | 33 |
+| `:feature:detail:impl` | 143 | 45 |
 | `:feature:benchmark:impl` | 26 | 4 |
 | `:architecture-tests` | 19 | |
 

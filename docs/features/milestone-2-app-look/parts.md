@@ -14,7 +14,7 @@ Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient
 | 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 5 | `plan-part-2.md` | Built and merged |
 | 3. Detail | Detail is built from Material components, and glass leaves the app. Feed gets a gradient behind its cards | 2 | L | 8 | `plan-part-3.md`, `plan-part-3e.md` | Built and tested, see `test-report-part-3.md` |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 5 | `plan-part-4.md` | Built and tested, see `test-report-part-4.md` |
-| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 4 | `plan-part-5.md` | To do |
+| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 5 | `plan-part-5.md` | In progress |
 | 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
 
 The parts are built one after the other. Part 4 changes the files that part 3 rebuilds. Parts 3 and 5 both change `MotifApp.kt` and the design system. So no two parts run at the same time.
@@ -48,14 +48,15 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 4d | `milestone-2/4d-landscape-keyboard` | The layout for a phone in landscape with the keyboard open | 150 |
 | 5a | `milestone-2/5a-appearance-storage` | `:domain:settings` and `:data:settings` with DataStore. Nothing on screen changes | 300 |
 | 5b | `milestone-2/5b-app-appearance` | The app takes the stored choices from its first frame, and "Dynamic" exists | 300 |
-| 5c | `milestone-2/5c-appearance-screen` | The Appearance screen with the mode and the two theme lists, and its button in Feed | 400 |
+| 5c | `milestone-2/5c-appearance-screen` | The Appearance screen with the mode and the two theme lists. No button leads to it yet | 300 |
+| 5c2 | `milestone-2/5c2-feed-opens-appearance` | The Appearance button in Feed. Split from 5c on 24 December 2026, before it was built, because its estimate was at the limit | 100 |
 | 5d | `milestone-2/5d-appearance-preview` | The two preview tiles, the wide layout, the size pictures and the Appearance flow | 300 |
 | 6a | `milestone-2/6a-docs` | The project docs describe the new look | docs |
 | 6b | `milestone-2/6b-final-test` | The final test report | docs |
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones. They are 27 since 2a, 3a, 3b, 3c and 4b were split in two and 2d and 3e were added.
+- 20 small pull requests, and not about 12 medium ones. They are 28 since 2a, 3a, 3b, 3c, 4b and 5c were split in two and 2d and 3e were added.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.
@@ -116,7 +117,7 @@ Build: `:domain:settings`, `:data:settings` with DataStore, the settings feature
 Leave out: the rest of Settings.
 Touches: four new modules, `:app`, `:core:model`, `:feature:feed:impl`, `:core:designsystem`, `:core:testing`, `gradle/libs.versions.toml`, `settings.gradle.kts`, `docs/project-overview.md`, `.maestro/`.
 Completes: AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26, AC-30
-Hidden by: until 5c no button leads to Appearance, and the app shows its defaults.
+Hidden by: until 5c2 no button leads to Appearance, and the app shows its defaults.
 Done when: a picked mode and two picked themes are still there after the app is removed from memory, and a new flow for Appearance passes on the emulator.
 
 ## Part 6: Proof and docs
