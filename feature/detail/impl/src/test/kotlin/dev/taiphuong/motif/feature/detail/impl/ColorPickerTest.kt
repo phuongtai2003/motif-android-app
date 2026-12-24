@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
@@ -45,7 +46,7 @@ private const val FRAMES_UNTIL_OPEN = 60
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
-class ColorEditorTest {
+class ColorPickerTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -71,7 +72,7 @@ class ColorEditorTest {
     }
 
     @Test
-    fun `a tap on a color row opens its editor and closes the one that was open`() {
+    fun `a tap on a color row opens its picker and closes the one that was open`() {
         composeRule.onNode(hexField).assertDoesNotExist()
 
         composeRule.onNodeWithText("Primary").performClick()
@@ -83,6 +84,28 @@ class ColorEditorTest {
         composeRule.onNodeWithText("Accent").performScrollTo().performClick()
         composeRule.onNode(hexField).assertDoesNotExist()
         assertEquals(emptyList(), sentColors)
+    }
+
+    @Test
+    fun `the picker shows the hex field, Hue, Saturation and Brightness in this order inside the Colors card`() {
+        open("Primary")
+
+        val picker = listOf(composeRule.onNode(hexField), slider("Hue"), slider("Saturation"), slider("Brightness"))
+        val tops = (picker + composeRule.onNodeWithText("Shape")).map { it.fetchSemanticsNode().positionInRoot.y }
+
+        assertEquals(tops.sorted().distinct(), tops)
+    }
+
+    @Test
+    fun `moving Brightness sends the new color and the hex field shows it without taking the focus`() {
+        open("Primary")
+
+        moveSlider("Brightness", 100f)
+
+        val (name, hex) = sentColors.single()
+        assertEquals("primary", name)
+        assertEquals(1f, hexToHsv(hex).brightness)
+        composeRule.onNode(hexField).assertTextContains(hex).assertIsNotFocused()
     }
 
     @Test
@@ -137,7 +160,7 @@ class ColorEditorTest {
         open("Primary")
         val hue = position("Hue")
 
-        composeRule.onNode(hexField).performTextReplacement("#12")
+        composeRule.onNode(hexField).performTextReplacement("#12G")
 
         composeRule.onNodeWithText("Use #RRGGBB", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
         assertEquals(emptyList(), sentColors)

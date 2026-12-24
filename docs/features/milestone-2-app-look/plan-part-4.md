@@ -123,16 +123,16 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 
 ### PR 4b: `milestone-2/4b-color-picker`
 
-- [ ] 4. Add the track colors, tests first (AC-37)
+- [x] 4. Add the track colors, tests first (AC-37)
       Files: `D/ColorTracks.kt` (new), `DT/ColorTracksTest.kt` (new)
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 5. Build the picker: preview and hex field first, then the three sliders with their tracks. The row in `ColorEditor.kt` keeps its behavior, and the file is renamed to `ColorRow.kt` (AC-37, AC-38)
+- [x] 5. Build the picker: preview and hex field first, then the three sliders with their tracks. The row in `ColorEditor.kt` keeps its behavior, and the file is renamed to `ColorRow.kt` (AC-37, AC-38)
       Files: `D/ColorPicker.kt` (new), `D/ColorEditor.kt` renamed to `D/ColorRow.kt`, `D/EdgeSafeSlider.kt`, `DT/ColorEditorTest.kt` renamed to `DT/ColorPickerTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
 - [ ] 5a. Keep the heading of a color row in view when the row opens, test first (AC-40)
       Files: `D/ColorRow.kt`, `DT/ColorPickerTest.kt`
       Check: `./gradlew :feature:detail:impl:test`. On the emulator, in portrait, open "Background" and then "Surface", and see the heading of "Surface"
-- [ ] 6. Hold the open picker in pictures at 412 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-37)
+- [x] 6. Hold the open picker in pictures at 412 dp, at 915 x 412 and at 200% font size, in light and in dark mode (AC-37)
       Files: `DT/ColorPickerScreenshotTest.kt` (new), 6 new pictures, the pictures of the open editor in `DetailScreenScreenshotTest` again
       Check: `./gradlew check`
 
@@ -198,5 +198,10 @@ Nothing. No library and no permission is added.
 
 - **The slider also takes a finger that lands beside it (4a).** Since part 3 the slider starts 32 dp from the edge of the screen, and the back gesture takes the first 30 dp. With the excluded area alone, a finger just beside the thumb no longer went back, but it did not move the thumb either. `EdgeSafeSlider` now makes its touch area 24 dp wider on both sides. Nothing looks different.
 - **`EdgeSafeSlider` has no `trackColors` yet (4a).** 4b adds the parameter together with the tracks.
-- **The limit of the system, measured in step 3:** 200 dp for each edge on Android 17, given out from the bottom of the screen to the top. Four thumbs take 176 dp and all work. In a tall window with more than four thumbs at the same edge, the fifth from the bottom keeps only 24 dp of its height and the ones above it keep nothing.
+- **The limit of the system, measured in step 3:** 200 dp for each edge on Android 17, given out from the bottom of the screen to the top. Four thumbs take 176 dp and all work. In a tall window with more than four thumbs at the same edge, the fifth from the bottom keeps only 24 dp of its height and the ones above it keep nothing. The developer accepted this rare case on 24 December 2026 (decision 19 in `requirements.md`), so the fallback is not built.
 - **The new flow scrolls slowly (4a).** With the fast swipes of `slider.yaml` the panels fling, and the slider stopped up to 96 px higher or lower. One of the runs with fast swipes failed in landscape on the fixed code: Feed opened. With slow swipes the flow passed 5 times out of 5.
+- **`ColorPicker` has no `swatches` yet (4b).** 4c adds the parameter together with the swatch row.
+- **The gradient is painted over the stock track (4b).** So the gap, the corners and the right-to-left layout stay Material's own.
+- **The new pictures start at the hex field (4b).** The panels are too low to show the whole picker at 915 x 412 and at 200% font size, where Brightness is cut off. `colorEditorLight` and `colorEditorDark` show its lower end.
+- **Only the state after the change was measured (4b),** by a decision of the developer: one drag of "Hue" on the emulator, release build, 98.4% of 123 frames within 32 ms. The tracks of Saturation and Brightness were below the edge of the screen. It is an indication, because AC-24 names a phone.
+- **`.maestro/slider-ends.yaml` was not run or changed (4b).** Its part with "Hue" drags at 92% of the height, and "Hue" now sits lower because the hex field is above it. That position has to be set again.
