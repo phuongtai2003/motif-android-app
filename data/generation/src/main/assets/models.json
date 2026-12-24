@@ -1,0 +1,25 @@
+{
+  "models": [
+    {
+      "name": "Gemma 4 E2B",
+      "description": "Fast, for most phones",
+      "modelId": "litert-community/gemma-4-E2B-it-litert-lm",
+      "commitHash": "c6a1202a829ddd234650c1adaebfa7215c935c8b",
+      "modelFile": "gemma-4-E2B-it.litertlm",
+      "sizeInBytes": 2481831936,
+      "sha256": "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
+      "minDeviceMemoryInGb": 8,
+      "recommended": true
+    },
+    {
+      "name": "Gemma 4 E4B",
+      "description": "Better designs, slower",
+      "modelId": "litert-community/gemma-4-E4B-it-litert-lm",
+      "commitHash": "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
+      "modelFile": "gemma-4-E4B-it.litertlm",
+      "sizeInBytes": 3486040064,
+      "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
+      "minDeviceMemoryInGb": 12
+    }
+  ]
+}
