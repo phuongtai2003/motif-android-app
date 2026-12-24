@@ -14,7 +14,7 @@ Changed on 24 December 2026: part 3 gets one more pull request, 3e, the gradient
 | 2. Feed and test screen | Feed and the test screen of Milestone 0 are built from Material components, and each Feed card draws its design | 1 | M | 5 | `plan-part-2.md` | Built and merged |
 | 3. Detail | Detail is built from Material components, and glass leaves the app. Feed gets a gradient behind its cards | 2 | L | 8 | `plan-part-3.md`, `plan-part-3e.md` | Built and tested, see `test-report-part-3.md` |
 | 4. Color picker and slider ends | A color can be picked or typed with the design in view, also on a phone in landscape, and a drag from the end of a slider no longer leaves Detail | 3 | M | 5 | `plan-part-4.md` | Built and tested, see `test-report-part-4.md` |
-| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 8 | `plan-part-5.md` | In progress |
+| 5. Appearance | The user picks the mode and a theme for each mode, and the app remembers it | 4 | L | 9 | `plan-part-5.md` | In progress |
 | 6. Proof and docs | Frame times, flows, docs and the final test of the milestone | 5 | S | 2 | `plan-part-6.md` | To do |
 
 The parts are built one after the other. Part 4 changes the files that part 3 rebuilds. Parts 3 and 5 both change `MotifApp.kt` and the design system. So no two parts run at the same time.
@@ -54,12 +54,13 @@ The parts are built one after the other. Part 4 changes the files that part 3 re
 | 5d | `milestone-2/5d-appearance-preview` | The two preview tiles, the wide layout and the size pictures | 300 |
 | 5d2 | `milestone-2/5d2-appearance-proof` | Touch target tests for the three screens, the Appearance flow and the review of the components. Split from 5d on 24 December 2026, before it was built | 150 |
 | 5e | `milestone-2/5e-stage-touch-targets` | Every control of a design on the stage has 48 dp to the touch. Added on 24 December 2026, after the test of part 5 | 60 |
+| 5f | `milestone-2/5f-phrase-touch-targets` | Every phrase of the prompt has 48 x 48 dp to the touch, with the look as it is. Added on 24 December 2026, after the test of part 5 | 90 |
 | 6a | `milestone-2/6a-docs` | The project docs describe the new look | docs |
 | 6b | `milestone-2/6b-final-test` | The final test report | docs |
 
 Decided by the developer on 23 December 2026, for all parts:
 
-- 20 small pull requests, and not about 12 medium ones. They are 31 since 2a, 3a, 3b, 3c, 4b and 5d were split in two, 5c in three, and 2d, 3e and 5e were added.
+- 20 small pull requests, and not about 12 medium ones. They are 32 since 2a, 3a, 3b, 3c, 4b and 5d were split in two, 5c in three, and 2d, 3e, 5e and 5f were added.
 - The eight icons are downloaded from Google's public Material Symbols repository in PR 1c.
 - `androidx.datastore:datastore-preferences:1.3.0` is added in PR 5a.
 - The scroll of Feed is measured on the phone right after PR 2b. The builder asks again before each use of the phone.

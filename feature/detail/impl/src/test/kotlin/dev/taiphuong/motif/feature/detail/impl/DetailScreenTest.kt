@@ -401,6 +401,20 @@ class DetailScreenTest {
     }
 
     @Test
+    fun `a touch on plain words in the line below a phrase asks for its token`() {
+        show(musicCard())
+        val phrase = PromptSegment.Phrase("very rounded corners (32px)", "radius")
+        val before = PromptSegment.Plain("Design a music player card with ")
+        val after = PromptSegment.Plain(" and plain words".repeat(20))
+        state = state.copy(prompt = CompiledPrompt(listOf(before, phrase, after)))
+        val belowPhrase = with(composeRule.density) { Offset(0f, 20.dp.toPx()) }
+
+        touchPrompt(before.text.length) { center + belowPhrase }
+
+        assertEquals(listOf<DetailAction>(TogglePhrase("radius")), actions)
+    }
+
+    @Test
     fun `a touch at the first and at the last character of a phrase asks for its token`() {
         show(musicCard())
         val start = promptLayout().layoutInput.text.indexOf("very rounded corners (32px)")
@@ -417,7 +431,7 @@ class DetailScreenTest {
         val layout = promptLayout()
         val endOfLastLine = layout.getBoundingBox(layout.layoutInput.text.lastIndex)
 
-        touchPrompt("Design a music player card")
+        touchPrompt("Put it on")
         composeRule.onNode(promptText).performTouchInput { click(endOfLastLine.centerRight + Offset(20f, 0f)) }
 
         assertEquals(emptyList(), actions)

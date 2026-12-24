@@ -1,7 +1,9 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextRange
@@ -19,6 +21,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 private const val PROMPT = "Use very rounded corners here"
+private const val SMALLEST_TARGET = 48f
+private val TextSize = Size(300f, 240f)
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -46,6 +50,38 @@ class PromptTextTest {
     fun `a phrase that ends or starts at the end of a line has one box`() {
         assertEquals(listOf(twoLines.boxAround("very rounded")), twoLines.phraseBoxes(rangeOf("very rounded")))
         assertEquals(listOf(twoLines.boxAround("corners")), twoLines.phraseBoxes(rangeOf("corners")))
+    }
+
+    @Test
+    fun `a touch 20 dp above or below the middle of a phrase finds it`() {
+        val phrase = PhraseBox("radius", Rect(100f, 96f, 200f, 120f))
+
+        assertEquals(phrase, listOf(phrase).touchedAt(phrase.bounds.center - Offset(0f, 20f)))
+        assertEquals(phrase, listOf(phrase).touchedAt(phrase.bounds.center + Offset(0f, 20f)))
+    }
+
+    @Test
+    fun `a touch 30 dp above the middle of a phrase finds nothing`() {
+        val phrase = PhraseBox("radius", Rect(100f, 96f, 200f, 120f))
+
+        assertEquals(null, listOf(phrase).touchedAt(phrase.bounds.center - Offset(0f, 30f)))
+    }
+
+    @Test
+    fun `with two phrases above each other, a touch on a phrase finds that one`() {
+        val upper = PhraseBox("radius", Rect(100f, 72f, 200f, 96f))
+        val lower = PhraseBox("blur", Rect(100f, 96f, 200f, 120f))
+        val phrases = listOf(upper, lower)
+
+        assertEquals(upper, phrases.touchedAt(upper.bounds.bottomCenter - Offset(0f, 1f)))
+        assertEquals(lower, phrases.touchedAt(lower.bounds.topCenter + Offset(0f, 1f)))
+    }
+
+    @Test
+    fun `a phrase in the corner of the text has its whole touch area inside the text`() {
+        val phrase = PhraseBox("radius", Rect(0f, 0f, 30f, 24f))
+
+        assertEquals(phrase, listOf(phrase).touchedAt(Offset(47f, 47f)))
     }
 
     @Test
@@ -79,6 +115,9 @@ class PromptTextTest {
             TokenPanel.entries.map { it.containerColor(colors) to it.sticker }.toSet(),
         )
     }
+
+    private fun List<PhraseBox>.touchedAt(position: Offset): PhraseBox? =
+        touchedAt(position, SMALLEST_TARGET, TextSize)
 
     private fun rangeOf(words: String): TextRange {
         val start = PROMPT.indexOf(words)

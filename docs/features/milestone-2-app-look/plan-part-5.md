@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 5 of `parts.md`, in seven pull requests: 5a, 5b, 5c, 5c2, 5c3, 5d and 5d2, and 5e, which fixes what the test of the part found. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
+Part 5 of `parts.md`, in seven pull requests: 5a, 5b, 5c, 5c2, 5c3, 5d and 5d2, and 5e and 5f, which fix what the test of the part found. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
 
 Written before parts 1 to 4 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
@@ -215,6 +215,12 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
       Files: `core/render/src/main/kotlin/dev/taiphuong/motif/core/render/DesignFrame.kt`, `core/render/src/test/kotlin/dev/taiphuong/motif/core/render/DesignFrameTest.kt`
       Check: `./gradlew :core:render:test`, then `./gradlew verifyRoborazziDebug` with no changed picture, then one tap on the emulator
 
+### PR 5f: `milestone-2/5f-phrase-touch-targets`
+
+- [x] 18. Give every phrase of the prompt 48 x 48 dp to the touch. The look does not change (AC-20)
+      Files: `feature/detail/impl/src/main/kotlin/dev/taiphuong/motif/feature/detail/impl/PromptText.kt`, `PromptTextTest.kt` and `DetailScreenTest.kt` of the same module
+      Check: `./gradlew :feature:detail:impl:test`, then `./gradlew verifyRoborazziDebug` with no changed picture
+
 ## Changes to the plan
 
 - **5a, step 2:** the function that opens the DataStore file is in its own file, `SettingsDataStore.kt`. The Hilt module and the tests both call it, so the test with a damaged file runs the code the app uses.
@@ -243,6 +249,10 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5e, step 17, the cause:** Compose gives a small control 48 dp to the touch by itself, but it measures the 48 dp with the density of the control. `DesignFrame` draws a design with a smaller density, so on a phone the 48 dp became 29 dp, less than the button. The fix is in `DesignFrame`: it gives the design a `ViewConfiguration` whose smallest touch target is 48 dp of the screen. No template changes, so AC-3 holds. `requirements.md` puts `:core:render` out of scope; this one file is changed because the developer asked for the fix.
 - **5e, step 17, known:** where two controls of a design are closer than their touch targets, the targets overlap in the gap, and Compose gives the tap to the nearer control. The two buttons of `cta_button_01` are 16 dp of the design apart. Their distance belongs to the design and does not change.
 - **5e, step 17:** the 48 dp are divided by a scale of at least 0.01. A stage with no height has the scale 0, and dividing by it gave the controls touch bounds that are not a number.
+- **5f, added on 24 December 2026:** the developer chose how the phrases reach 48 dp: a larger touch area, with the look as it is. Not chosen were lines of text 48 dp apart, which make the Prompt card about twice as high, and a row of chips under the text.
+- **5f, step 18, the rule:** the touch area of a phrase is its box on each line, grown evenly to at least 48 x 48 dp and then moved, not cut, so that it lies inside the text. A tap goes to the phrase whose area holds it. When several areas hold it, the phrase whose box is nearest to the tap gets it, so a tap right on a phrase always selects that phrase.
+- **5f, step 18, known:** a tap on plain words right above or below a phrase now selects that phrase. Two phrases on lines above each other share a part of their areas, because the lines are 24 dp apart. A prompt of one line would give a phrase only the height of the text; the shortest prompt of the sample designs has 571 characters, so this does not occur.
+- **5f, step 18:** a tap on the box of a phrase is decided as before. The larger touch areas, and the nearest box among them, only count when no box holds the tap. So on the edge that two phrases above each other share, the lower one still gets the tap.
 
 ## Review of step 16
 
@@ -312,6 +322,9 @@ On 24 December 2026, by reading the code. Every control is the component `design
 | T-20 | AC-26 | Build | Given the merged manifest of the release build, then it has no new permission and no `INTERNET` | `./gradlew :app:processReleaseMainManifest` |
 | T-21 | AC-20 | UI | Given a design drawn at half its size, then its Play button is at least 48 x 48 dp of the screen to the touch, and a touch 22 dp beside its middle plays | `DesignFrameTest` |
 | T-22 | AC-20 | Manual, emulator | Given "Tidal Glass" on Detail, when the user taps 22 dp beside the middle of Play, then it plays | Evidence folder |
+| T-23 | AC-20 | Unit | Given a phrase box 24 dp high, then a touch 20 dp above or below its middle finds it and a touch 30 dp away finds nothing. Given two phrases above each other, then a touch on one finds that one. Given a phrase in the first line at the left edge, then its 48 x 48 dp lie inside the text | `PromptTextTest` |
+| T-24 | AC-20 | UI | Given a prompt with plain words below a phrase, when the user touches the line below the phrase, 20 dp under its middle, then its token is asked for. A touch far from every phrase still does nothing | `DetailScreenTest` |
+| T-25 | AC-20 | Manual, emulator | Given "Tidal Glass" on Detail, when the user taps plain words 20 dp above or below the middle of a phrase, then the phrase is highlighted | Evidence folder, in the test of the part |
 
 ## Decisions to check
 
