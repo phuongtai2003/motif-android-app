@@ -96,7 +96,7 @@ It matches the builder's numbers. The first run stopped because "Only 24 frames 
 
 | ID | What | How much it matters |
 |---|---|---|
-| O-1 | **The open Copy menu barely stands out in dark mode.** Confirmed. The menu is `#1B1C15` on a card of `#1F2018`, 1.05 to 1, and its shadow can't be seen. With the check mark the item is pink and clear. Without it, the words seem to float on the prompt text, which is cut off around them ([picture](evidence/part-3/test/AC-34-menu-unchecked-dark.png)). Light mode has the same 1.05 to 1, but there the shadow shows the edge | Medium for the look, low for the use |
+| O-1 | **The open Copy menu barely stands out in dark mode.** Confirmed. The menu is `#1B1C15` on a card of `#1F2018`, 1.05 to 1, and its shadow can't be seen. With the check mark the item is pink and clear. Without it, the words seem to float on the prompt text, which is cut off around them ([picture](evidence/part-3/test/AC-34-menu-unchecked-dark.png)). Light mode has the same 1.05 to 1, but there the shadow shows the edge. **Fixed after this test,** see "After the test" below | Medium for the look, low for the use |
 | O-2 | **A color row that opens can hide its own heading.** Open "Background", scroll to "Primary" and tap it: only the hex field of "Primary" is in view, without its name and its sliders ([picture](evidence/part-3/test/rows-3-primary-open.png)). This is AC-40, planned for part 4 | Medium until part 4 |
 | O-3 | **In landscape the Copy menu sits 21 dp left of the button's edge.** Confirmed, but only when the cutout is on the left. With the cutout on the right the edges meet. The menu ends exactly one cutout width (53 dp) before the edge of the screen, so its place is probably worked out without the cutout ([left](evidence/part-3/test/AC-34-menu-landscape-dark-rot1.png), [right](evidence/part-3/test/AC-34-menu-landscape-dark-rot3.png)) | Low |
 | O-4 | **A long title is not cut.** This corrects the known point. The bar grows with the title. At 360 dp and 200% font size "Midnight Aquarium Lounge Sessions" takes four lines and is whole, and it moves the stage down ([picture](evidence/part-3/test/long-titles-drawn.png)). Drawn on the computer, because no sample design has a long title | None |
@@ -107,6 +107,16 @@ It matches the builder's numbers. The first run stopped because "Only 24 frames 
 | O-9 | **Titles still break inside a word at 360 dp and 200% font size,** such as "Midnig-ht". This is P-2 of part 2 | Low |
 
 While the bar of Feed collapses, the large and the small title are both faint for a moment, after about 30 dp of a slow drag ([picture](evidence/part-3/test/AC-43-held-light-90.png)). That is Material's own bar.
+
+## After the test
+
+The developer asked for a fix of O-1. The builder checked it, not the tester.
+
+- The Copy menu now has Material's vibrant colors: `tertiaryContainer`, and `tertiary` for the checked item. On the prompt card that is 1.76 to 1 in the four dark schemes and 1.11 to 1 in the four light ones, worked out from the color values, and the hue differs from the card in all of them.
+- The words on it keep at least 4.5 to 1 in all eight schemes. `ColorSchemesTest` holds both pairs of colors.
+- Seen on the emulator in Lime Soda, light and dark, with the item checked and not checked. A tap still flips the check mark and keeps the menu open.
+- Four new pictures in `DetailScreenScreenshotTest` show the open menu. No picture showed it before, so a test could not notice O-1. With the old colors all four fail.
+- `./gradlew check assembleDebug` passes with 414 tests and 93 pictures, 0 failed and 0 skipped. The numbers below are from the test before the fix.
 
 ## What else was tried and works
 

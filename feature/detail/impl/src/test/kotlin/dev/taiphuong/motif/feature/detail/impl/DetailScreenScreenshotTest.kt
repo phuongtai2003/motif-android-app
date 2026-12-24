@@ -11,13 +11,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.github.takahirom.roborazzi.captureScreenRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
@@ -87,6 +90,18 @@ class DetailScreenScreenshotTest {
     fun colorEditorDark() = capture(state, darkTheme = true) { openPrimaryColor() }
 
     @Test
+    fun copyMenuLight() = captureCopyMenu(includeScreenSizes = false, darkTheme = false)
+
+    @Test
+    fun copyMenuDark() = captureCopyMenu(includeScreenSizes = false, darkTheme = true)
+
+    @Test
+    fun copyMenuCheckedLight() = captureCopyMenu(includeScreenSizes = true, darkTheme = false)
+
+    @Test
+    fun copyMenuCheckedDark() = captureCopyMenu(includeScreenSizes = true, darkTheme = true)
+
+    @Test
     fun invalidHex() = capture(state, darkTheme = false) {
         openPrimaryColor()
         composeRule.onNodeWithText("Hex").performTextReplacement("#12")
@@ -123,6 +138,20 @@ class DetailScreenScreenshotTest {
     }
 
     private fun capture(state: DetailUiState, darkTheme: Boolean, prepare: () -> Unit = {}) {
+        show(state, darkTheme)
+        prepare()
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun captureCopyMenu(includeScreenSizes: Boolean, darkTheme: Boolean) {
+        show(state.copy(includeScreenSizes = includeScreenSizes), darkTheme)
+        composeRule.onNodeWithContentDescription("More copy options").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    private fun show(state: DetailUiState, darkTheme: Boolean) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
@@ -130,8 +159,6 @@ class DetailScreenScreenshotTest {
                 }
             }
         }
-        prepare()
-        composeRule.onRoot().captureRoboImage()
     }
 
     private fun captureStages(darkTheme: Boolean, stages: @Composable ColumnScope.() -> Unit) {

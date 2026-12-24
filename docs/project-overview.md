@@ -186,7 +186,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 410 tests, all passed. 89 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 414 tests, all passed. 93 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
