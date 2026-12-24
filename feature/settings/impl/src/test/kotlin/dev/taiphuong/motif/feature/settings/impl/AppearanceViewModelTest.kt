@@ -1,0 +1,49 @@
+package dev.taiphuong.motif.feature.settings.impl
+
+import dev.taiphuong.motif.core.model.ColorTheme
+import dev.taiphuong.motif.core.model.ThemeMode
+import dev.taiphuong.motif.core.testing.FakeAppearanceRepository
+import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.domain.settings.Appearance
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class AppearanceViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val stored = Appearance(
+        mode = ThemeMode.LIGHT,
+        lightTheme = ColorTheme.TANGERINE,
+        darkTheme = ColorTheme.BLUEBERRY,
+    )
+    private val repository = FakeAppearanceRepository(stored)
+
+    @Test
+    fun `a picked dark theme changes only the dark theme`() {
+        val viewModel = AppearanceViewModel(repository)
+
+        viewModel.setDarkTheme(ColorTheme.BUBBLEGUM)
+
+        assertEquals(stored.copy(darkTheme = ColorTheme.BUBBLEGUM), viewModel.state.value.appearance)
+    }
+
+    @Test
+    fun `a picked light theme changes only the light theme`() {
+        val viewModel = AppearanceViewModel(repository)
+
+        viewModel.setLightTheme(ColorTheme.DYNAMIC)
+
+        assertEquals(stored.copy(lightTheme = ColorTheme.DYNAMIC), viewModel.state.value.appearance)
+    }
+
+    @Test
+    fun `a picked mode changes only the mode`() {
+        val viewModel = AppearanceViewModel(repository)
+
+        viewModel.setMode(ThemeMode.DARK)
+
+        assertEquals(stored.copy(mode = ThemeMode.DARK), viewModel.state.value.appearance)
+    }
+}
