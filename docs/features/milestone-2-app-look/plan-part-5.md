@@ -4,9 +4,22 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 5 of `parts.md`, in four pull requests: 5a, 5b, 5c and 5d. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
+Part 5 of `parts.md`, in five pull requests: 5a, 5b, 5c, 5c2 and 5d. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
 
 Written before parts 1 to 4 were built. The builder reads the built code first and follows it where a name differs from this plan.
+
+## Checked against the built code
+
+On 24 December 2026, after part 4 was merged, the plan was compared with the code. The approach holds. These points changed:
+
+- **5c is cut in two.** Its estimate was at the limit of 400 lines. 5c builds the screen and adds it to the app with no button that leads to it. 5c2 adds the button in Feed.
+- **`:core:testing` is a pure Kotlin module**, so the check of step 1 is `:core:testing:assemble`.
+- **`ColorCloudsTest` also runs over every `ColorTheme`**, as `ColorSchemesTest` does. Both run over the four own themes only, because "Dynamic" has no fixed colors (step 4).
+- **`lightScheme()` and `darkScheme()` are `internal`** in `:core:designsystem`. The swatch of a theme needs that theme's `primaryContainer`, so step 10 adds one public way to get it.
+- **`SwatchButton` only draws a check.** "Dynamic" needs the wallpaper icon while it is not picked. When it is picked it shows the check, as every picked swatch does (AC-7).
+- **Appearance gets the two usual pictures**, light and dark, in step 10, as `conventions.md` asks for every screen.
+- **T-6 is one start, not ten.** The testing budget in `preferences.md` is from 24 December 2026 and allows each check once.
+- **`MotifApp.kt` has a KDoc comment.** Step 5 changes the file and removes it, as `preferences.md` asks.
 
 ## Approach
 
@@ -116,7 +129,7 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 ## Behavior
 
 - **First start:** mode System, and Lime Soda in both lists.
-- **Unknown or damaged data:** an unknown name counts as the default of its list. A file that cannot be read is replaced by an empty one, so the app starts with its defaults.
+- **Unknown or damaged data:** an unknown name counts as the default of its list. A damaged file is replaced by an empty one, and a file that the disk cannot read counts as empty, so the app starts with its defaults in both cases.
 - **Start:** until the choices are read, the content is empty and a listener stops the first frame, which keeps the system's splash screen. The splash screen itself still follows the phone's mode and not the app's.
 - **System bars:** their icons follow the mode of the app and not of the phone. They are set again when the mode changes.
 - **Dynamic:** `dynamicLightColorScheme` and `dynamicDarkColorScheme` of Material 3. They need Android 12, which is the lowest version the app supports. A new wallpaper rebuilds the activity, and the colors follow.
@@ -129,20 +142,20 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 
 ### PR 5a: `milestone-2/5a-appearance-storage`
 
-- [ ] 1. Add `:domain:settings` with `Appearance` and the repository interface, `ThemeMode`, and `FakeAppearanceRepository` (AC-11)
+- [x] 1. Add `:domain:settings` with `Appearance` and the repository interface, `ThemeMode`, and `FakeAppearanceRepository` (AC-11)
       Files: `settings.gradle.kts`, `domain/settings/build.gradle.kts` (new), `domain/settings/K/domain/settings/Appearance.kt` (new), `AppearanceRepository.kt` (new), `core/model/K/core/model/ThemeMode.kt` (new), `core/testing/build.gradle.kts`, `core/testing/K/core/testing/FakeAppearanceRepository.kt` (new)
-      Check: `./gradlew :domain:settings:assemble :core:testing:assembleDebug`
-- [ ] 2. Add `:data:settings` with DataStore. Tests first, on a real file in a temporary folder (AC-11, AC-14, AC-16)
+      Check: `./gradlew :domain:settings:assemble :core:testing:assemble`
+- [x] 2. Add `:data:settings` with DataStore. Tests first, on a real file in a temporary folder (AC-11, AC-14, AC-16)
       Files: `gradle/libs.versions.toml`, `data/settings/build.gradle.kts` (new), `data/settings/K/data/settings/DataStoreAppearanceRepository.kt` (new), `SettingsDataModule.kt` (new), `data/settings/T/data/settings/DataStoreAppearanceRepositoryTest.kt` (new)
       Check: `./gradlew :data:settings:test`
-- [ ] 3. Add both modules to the module map
+- [x] 3. Add both modules to the module map
       Files: `docs/project-overview.md`
       Check: `./gradlew check`
 
 ### PR 5b: `milestone-2/5b-app-appearance`
 
 - [ ] 4. Add `DYNAMIC` to `ColorTheme` and its wallpaper colors to `MotifTheme` (AC-10)
-      Files: `core/model/K/core/model/ColorTheme.kt`, `core/designsystem/K/core/designsystem/MotifTheme.kt`, `ColorSchemes.kt`, `ColorSchemesTest.kt`
+      Files: `core/model/K/core/model/ColorTheme.kt`, `core/designsystem/K/core/designsystem/MotifTheme.kt`, `ColorSchemes.kt`, `ColorSchemesTest.kt`, `ColorCloudsTest.kt`
       Check: `./gradlew :core:designsystem:test`
 - [ ] 5. Add `MainViewModel`, and give the stored choices to `MotifTheme` (AC-12, AC-13)
       Files: `app/build.gradle.kts`, `app/K/MainViewModel.kt` (new), `MainUiState.kt` (new), `MainActivity.kt`, `MotifApp.kt`, `app/T/MainViewModelTest.kt` (new)
@@ -162,11 +175,14 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - [ ] 9. Add the ViewModel with one function for each choice. Tests first (AC-12, AC-13)
       Files: `feature/settings/impl/build.gradle.kts` (new), `S/AppearanceUiState.kt` (new), `S/AppearanceViewModel.kt` (new), `ST/AppearanceViewModelTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:test`
-- [ ] 10. Build the screen with the three groups. The preview tiles come in 5d (AC-7, AC-9, AC-18)
-      Files: `S/AppearanceScreen.kt` (new), `S/ThemeList.kt` (new), `S/AppearanceEntry.kt` (new), `feature/settings/impl/src/main/res/values/strings.xml` (new), `ST/AppearanceScreenTest.kt` (new)
-      Check: `./gradlew :feature:settings:impl:test`
+- [ ] 10. Build the screen with the three groups, and add it to the app. No button leads to it yet. The preview tiles come in 5d (AC-7, AC-9, AC-18)
+      Files: `S/AppearanceScreen.kt` (new), `S/ThemeList.kt` (new), `S/AppearanceEntry.kt` (new), `feature/settings/impl/src/main/res/values/strings.xml` (new), `ST/AppearanceScreenTest.kt` (new), `ST/AppearanceScreenScreenshotTest.kt` (new, 2 pictures), `core/designsystem/K/core/designsystem/SwatchButton.kt`, `ColorSchemes.kt`, `app/build.gradle.kts`, `app/K/MotifApp.kt`, `docs/project-overview.md`
+      Check: `./gradlew check`
+
+### PR 5c2: `milestone-2/5c2-feed-opens-appearance`
+
 - [ ] 11. Open it from Feed (AC-17)
-      Files: `feature/feed/impl/build.gradle.kts`, `FeedEntry.kt`, `FeedScreen.kt`, `strings.xml` and `FeedScreenTest.kt` of Feed, `app/build.gradle.kts`, `app/K/MotifApp.kt`, `docs/project-overview.md`, Feed pictures again
+      Files: `feature/feed/impl/build.gradle.kts`, `FeedEntry.kt`, `FeedScreen.kt`, `strings.xml` and `FeedScreenTest.kt` of Feed, Feed pictures again
       Check: `./gradlew check`. On the emulator, pick each mode and each theme
 
 ### PR 5d: `milestone-2/5d-appearance-preview`
@@ -187,16 +203,21 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
       Files: none, or a fix in this pull request
       Check: `./gradlew :app:processReleaseMainManifest` shows no new permission and no `INTERNET`
 
+## Changes to the plan
+
+- **5a, step 2:** the function that opens the DataStore file is in its own file, `SettingsDataStore.kt`. The Hilt module and the tests both call it, so the test with a damaged file runs the code the app uses.
+- **5a, step 2:** a read error of the disk (`IOException`) also gives the defaults, with one more test under T-3. From 5b the app's start waits for this value, so the error would stop every start.
+
 ## Test cases
 
 | ID | Covers | Level | Given / when / then | Test file |
 |---|---|---|---|---|
 | T-1 | AC-11 | Unit | Given nothing stored, then the mode is System and both lists are on Lime Soda | `DataStoreAppearanceRepositoryTest` |
 | T-2 | AC-14 | Unit | Given three stored picks, when the file is opened by a new repository, then it gives the same three | `DataStoreAppearanceRepositoryTest` |
-| T-3 | AC-16 | Unit | Given a stored light theme "PAPER" and a stored dark theme "BLUEBERRY", then light is Lime Soda and dark is Blueberry. Given a damaged file, then the defaults | `DataStoreAppearanceRepositoryTest` |
+| T-3 | AC-16 | Unit | Given a stored light theme "PAPER" and a stored dark theme "BLUEBERRY", then light is Lime Soda and dark is Blueberry. Given a damaged file, then the defaults. Given a file that cannot be read, then the defaults | `DataStoreAppearanceRepositoryTest` |
 | T-4 | AC-12, AC-13 | Unit | Given light on Tangerine and dark on Blueberry, when the mode changes, then the state holds both, and the theme in use is the one of the mode | `MainViewModelTest` |
 | T-5 | AC-15 | Unit | Given a repository that has not answered, then the state has no appearance | `MainViewModelTest` |
-| T-6 | AC-15 | Manual, emulator | Given "Dark" stored and the phone in light mode, when the app starts, then the recording has no light frame of the app after the splash screen. Ten starts | Evidence folder |
+| T-6 | AC-15 | Manual, emulator | Given "Dark" stored and the phone in light mode, when the app starts, then the recording has no light frame of the app after the splash screen. One start | Evidence folder |
 | T-7 | AC-10 | Manual, emulator | Given Dynamic, when the wallpaper changes, then the app's colors change. An own theme does not | Evidence folder |
 | T-8 | AC-9, AC-18 | UI | Given Appearance, then each list shows Lime Soda, Bubblegum, Tangerine, Blueberry and Dynamic in this order, with its own pick selected | `AppearanceScreenTest` |
 | T-9 | AC-7 | UI | Given a picked theme and a picked mode, then each has a check icon and is read as selected | `AppearanceScreenTest` |
