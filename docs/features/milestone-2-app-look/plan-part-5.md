@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 23 December 2026.
 
-Part 5 of `parts.md`, in seven pull requests: 5a, 5b, 5c, 5c2, 5c3, 5d and 5d2. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
+Part 5 of `parts.md`, in seven pull requests: 5a, 5b, 5c, 5c2, 5c3, 5d and 5d2, and 5e, which fixes what the test of the part found. It completes AC-4, AC-6, AC-7, AC-9 to AC-22, AC-26 and AC-30.
 
 Written before parts 1 to 4 were built. The builder reads the built code first and follows it where a name differs from this plan.
 
@@ -209,6 +209,12 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
       Files: none, or a fix in this pull request
       Check: `./gradlew :app:processReleaseMainManifest` shows no new permission and no `INTERNET`
 
+### PR 5e: `milestone-2/5e-stage-touch-targets`
+
+- [x] 17. Give every control of a design 48 dp to the touch at any scale of the stage. No template and no picture changes (AC-20)
+      Files: `core/render/src/main/kotlin/dev/taiphuong/motif/core/render/DesignFrame.kt`, `core/render/src/test/kotlin/dev/taiphuong/motif/core/render/DesignFrameTest.kt`
+      Check: `./gradlew :core:render:test`, then `./gradlew verifyRoborazziDebug` with no changed picture, then one tap on the emulator
+
 ## Changes to the plan
 
 - **5a, step 2:** the function that opens the DataStore file is in its own file, `SettingsDataStore.kt`. The Hilt module and the tests both call it, so the test with a damaged file runs the code the app uses.
@@ -233,6 +239,10 @@ The three values are stored under the keys `mode`, `light_theme` and `dark_theme
 - **5d2, step 14:** the label and value of the token sliders were already held by "every token of the template has one labeled control and no other token has one" in `DetailScreenTest`. The three color sliders are new, in `ColorPickerTest`. Feed has no slider, and the ones in the preview tiles take no touch and are not read.
 - **5d2, step 14:** the check is a small file `TouchTargets.kt` in each of the three modules, because `:core:testing` is pure Kotlin and can't use Compose.
 - **5d2, step 15:** in Maestro a mode is marked as checked on its button and not on its label, so the flow asks for the checked element that contains "Dark".
+- **5e, added on 24 December 2026:** the test of the part found two things on Detail below 48 dp (P-1 of `test-report-part-5.md`): the Play button of a design on the stage, 34 dp on a phone, and the phrases of the prompt, 24 dp. The developer decided that both are fixed and not accepted as exceptions.
+- **5e, step 17, the cause:** Compose gives a small control 48 dp to the touch by itself, but it measures the 48 dp with the density of the control. `DesignFrame` draws a design with a smaller density, so on a phone the 48 dp became 29 dp, less than the button. The fix is in `DesignFrame`: it gives the design a `ViewConfiguration` whose smallest touch target is 48 dp of the screen. No template changes, so AC-3 holds. `requirements.md` puts `:core:render` out of scope; this one file is changed because the developer asked for the fix.
+- **5e, step 17, known:** where two controls of a design are closer than their touch targets, the targets overlap in the gap, and Compose gives the tap to the nearer control. The two buttons of `cta_button_01` are 16 dp of the design apart. Their distance belongs to the design and does not change.
+- **5e, step 17:** the 48 dp are divided by a scale of at least 0.01. A stage with no height has the scale 0, and dividing by it gave the controls touch bounds that are not a number.
 
 ## Review of step 16
 
@@ -300,6 +310,8 @@ On 24 December 2026, by reading the code. Every control is the component `design
 | T-18 | AC-22 | Screenshot | Given each size and both modes, then the three screens look like their baselines and nothing is cut | `AppearanceSizesScreenshotTest`, `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` |
 | T-19 | AC-4, AC-6 | Review | Given `design.md`, then each control is the component it names, and the three titles use the rounded styles | Pull request 5d |
 | T-20 | AC-26 | Build | Given the merged manifest of the release build, then it has no new permission and no `INTERNET` | `./gradlew :app:processReleaseMainManifest` |
+| T-21 | AC-20 | UI | Given a design drawn at half its size, then its Play button is at least 48 x 48 dp of the screen to the touch, and a touch 22 dp beside its middle plays | `DesignFrameTest` |
+| T-22 | AC-20 | Manual, emulator | Given "Tidal Glass" on Detail, when the user taps 22 dp beside the middle of Play, then it plays | Evidence folder |
 
 ## Decisions to check
 

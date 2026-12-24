@@ -205,7 +205,7 @@ adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ 
 
 ## Tests
 
-A full run on 24 December 2026 had 475 tests, all passed. 119 of them are screenshot tests, with one baseline image each.
+A full run on 24 December 2026 had 483 tests, all passed. 119 of them are screenshot tests, with one baseline image each.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
@@ -217,12 +217,12 @@ A full run on 24 December 2026 had 475 tests, all passed. 119 of them are screen
 | `:data:generation` | 8 | |
 | `:data:settings` | 5 | |
 | `:core:designsystem` | 30 | 12 |
-| `:core:render` | 45 | 18 |
+| `:core:render` | 47 | 18 |
 | `:core:navigation` | 3 | |
-| `:feature:feed:impl` | 40 | 22 |
-| `:feature:detail:impl` | 143 | 45 |
+| `:feature:feed:impl` | 41 | 22 |
+| `:feature:detail:impl` | 147 | 45 |
 | `:feature:benchmark:impl` | 26 | 4 |
-| `:feature:settings:impl` | 25 | 18 |
+| `:feature:settings:impl` | 26 | 18 |
 | `:architecture-tests` | 19 | |
 
 - `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw Feed, Detail and Appearance at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.

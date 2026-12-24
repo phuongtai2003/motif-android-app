@@ -10,12 +10,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.FontScaling
 import dev.taiphuong.motif.domain.design.Recipe
 
 internal val LocalDesignScale = compositionLocalOf { 1f }
+
+private const val SMALLEST_TOUCH_TARGET_SCALE = 0.01f
 
 @Composable
 fun DesignFrame(
@@ -29,7 +33,15 @@ fun DesignFrame(
         val screenDensity = LocalDensity.current
         val scale = fitScale(maxWidth.value, maxHeight.value, width.value, height.value)
         val designDensity = remember(screenDensity, scale) { screenDensity.scaledBy(scale) }
-        CompositionLocalProvider(LocalDensity provides designDensity, LocalDesignScale provides scale) {
+        val screenViewConfiguration = LocalViewConfiguration.current
+        val designViewConfiguration = remember(screenViewConfiguration, scale) {
+            screenViewConfiguration.withTouchTargetForScale(scale)
+        }
+        CompositionLocalProvider(
+            LocalDensity provides designDensity,
+            LocalViewConfiguration provides designViewConfiguration,
+            LocalDesignScale provides scale,
+        ) {
             DesignView(recipe, highlightedToken, Modifier.fillMaxSize().clipToBounds())
         }
     }
@@ -46,5 +58,12 @@ private fun Density.scaledBy(scale: Float): Density {
     val scaledDensity = density * scale
     return object : Density, FontScaling by this {
         override val density = scaledDensity
+    }
+}
+
+private fun ViewConfiguration.withTouchTargetForScale(scale: Float): ViewConfiguration {
+    val touchTargetInDesign = minimumTouchTargetSize / scale.coerceAtLeast(SMALLEST_TOUCH_TARGET_SCALE)
+    return object : ViewConfiguration by this {
+        override val minimumTouchTargetSize = touchTargetInDesign
     }
 }
