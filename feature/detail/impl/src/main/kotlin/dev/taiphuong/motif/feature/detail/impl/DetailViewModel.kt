@@ -73,10 +73,12 @@ internal class DetailViewModel @AssistedInject constructor(
             if (manifest == null) {
                 DetailUiState(isLoading = false)
             } else {
+                val recipe = design.recipe.resolved(manifest)
                 it.copy(
                     design = design,
-                    recipe = design.recipe.resolved(manifest),
+                    recipe = recipe,
                     manifest = manifest,
+                    swatches = recipe.distinctColors(),
                     isLoading = false,
                 ).withCompiledPrompt()
             }

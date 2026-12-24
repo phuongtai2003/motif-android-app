@@ -5,11 +5,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -27,6 +29,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.SwatchButton
+import dev.taiphuong.motif.domain.design.colorName
 import dev.taiphuong.motif.domain.design.isHexColor
 import kotlin.math.roundToInt
 
@@ -34,7 +38,7 @@ private val PreviewSize = 56.dp
 private val SpaceAboveFieldOutline = 8.dp
 
 @Composable
-internal fun ColorPicker(hex: String, onHexChange: (String) -> Unit) {
+internal fun ColorPicker(hex: String, swatches: List<String>, onHexChange: (String) -> Unit) {
     var hsv by remember { mutableStateOf(hexToHsv(hex)) }
     var hexText by remember { mutableStateOf(hex) }
     val onHsvChange = { changed: Hsv ->
@@ -42,22 +46,24 @@ internal fun ColorPicker(hex: String, onHexChange: (String) -> Unit) {
         hexText = hsvToHex(changed)
         onHexChange(hexText)
     }
+    val onHexTextChange = { changed: String ->
+        hexText = changed
+        if (isHexColor(changed)) {
+            hsv = hexToHsv(changed)
+            onHexChange(changed.uppercase())
+        }
+    }
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ColorPreview(color = hexToColor(hex), modifier = Modifier.padding(top = SpaceAboveFieldOutline))
             HexField(
                 text = hexText,
-                onTextChange = {
-                    hexText = it
-                    if (isHexColor(it)) {
-                        hsv = hexToHsv(it)
-                        onHexChange(it.uppercase())
-                    }
-                },
+                onTextChange = onHexTextChange,
                 modifier = Modifier.weight(1f),
             )
         }
         ColorSliders(hsv = hsv, onHsvChange = onHsvChange)
+        Swatches(swatches = swatches, openHex = hex, onSwatchClick = onHexTextChange)
     }
 }
 
@@ -113,6 +119,25 @@ private fun PercentRow(
         onValueChange = { onFractionChange(it / 100f) },
         trackColors = trackColors,
     )
+}
+
+@Composable
+private fun Swatches(swatches: List<String>, openHex: String, onSwatchClick: (String) -> Unit) {
+    Text(
+        text = stringResource(R.string.detail_swatches),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    FlowRow(modifier = Modifier.selectableGroup()) {
+        swatches.forEach { swatch ->
+            SwatchButton(
+                color = hexToColor(swatch),
+                isSelected = swatch == openHex,
+                description = stringResource(R.string.detail_swatch, colorName(swatch), swatch),
+                onClick = { onSwatchClick(swatch) },
+            )
+        }
+    }
 }
 
 @Composable

@@ -141,13 +141,13 @@ fun SwatchButton(color: Color, isSelected: Boolean, description: String, onClick
 
 ### PR 4c: `milestone-2/4c-swatches`
 
-- [ ] 7. Add the morph between a circle and the cookie to the one experimental file, and `SwatchButton` on top of it (AC-39)
+- [x] 7. Add the morph between a circle and the cookie to the one experimental file, and `SwatchButton` on top of it (AC-39)
       Files: `core/designsystem/K/core/designsystem/ExperimentalMaterial.kt`, `SwatchButton.kt` (new), `core/designsystem/T/core/designsystem/SwatchButtonTest.kt` (new)
       Check: `./gradlew :core:designsystem:test :architecture-tests:test`
-- [ ] 8. Work out the swatches when a design opens (AC-39)
+- [x] 8. Work out the swatches when a design opens (AC-39)
       Files: `D/DetailUiState.kt`, `D/DetailViewModel.kt`, `DT/DetailViewModelTest.kt`
       Check: `./gradlew :feature:detail:impl:test`
-- [ ] 9. Show the swatch row in the picker (AC-38, AC-39)
+- [x] 9. Show the swatch row in the picker (AC-38, AC-39)
       Files: `D/ColorPicker.kt`, `strings.xml`, `DT/ColorPickerTest.kt`, the picker pictures again
       Check: `./gradlew check`. On the emulator, tap a swatch and see the design, the prompt, the sliders and the hex field follow
 
@@ -210,3 +210,7 @@ Nothing. No library and no permission is added.
 - **`.maestro/slider-ends.yaml` was not run or changed (4b).** Its part with "Hue" drags at 92% of the height, and "Hue" now sits lower because the hex field is above it. That position has to be set again.
 - **Step 5a became its own pull request, 4b2.** It was split from 4b to keep 4b under 400 lines.
 - **The "Hue" part of `.maestro/slider-ends.yaml` scrolls once after "Primary" opens and drags at 81% of the height (4b2).** The heading of "Primary" is in view already, so nothing scrolls by itself, and "Hue" is below the edge of the screen until the flow scrolls.
+- **A swatch is read as a radio button (4c),** as the choices of `ChoiceButtons` are, because one swatch of the row is selected.
+- **No code cuts the swatches to five (4c).** A design has five color tokens, so there are never more.
+- **The picture `invalidHex` starts at the hex field (4c).** With the swatch row the picker is taller, and the old position no longer showed the error.
+- **The proof of step 9 is two screenshots (4c).** On the emulator the panels are too low to show the hex field and the swatch row together.

@@ -36,6 +36,7 @@ private val RowGap = 8.dp
 internal fun ControlPanels(
     recipe: Recipe,
     manifest: TemplateManifest,
+    swatches: List<String>,
     openColor: String?,
     onOpenColorChange: (String?) -> Unit,
     onAction: (DetailAction) -> Unit,
@@ -56,6 +57,7 @@ internal fun ControlPanels(
                             name = name,
                             label = label,
                             value = value,
+                            swatches = swatches,
                             isOpen = name == openColor,
                             onOpenChange = { isOpen -> onOpenColorChange(name.takeIf { isOpen }) },
                             onValueChange = { onAction(SetToken(name, it)) },
@@ -96,6 +98,7 @@ private fun TokenRow(
     name: String,
     label: TokenLabel,
     value: TokenValue?,
+    swatches: List<String>,
     isOpen: Boolean,
     onOpenChange: (Boolean) -> Unit,
     onValueChange: (TokenValue) -> Unit,
@@ -106,6 +109,7 @@ private fun TokenRow(
         value is TokenValue.Color -> ColorRow(
             label = labelText,
             hex = value.hex.uppercase(),
+            swatches = swatches,
             isOpen = isOpen,
             onOpenChange = onOpenChange,
             onHexChange = { onValueChange(TokenValue.Color(it)) },

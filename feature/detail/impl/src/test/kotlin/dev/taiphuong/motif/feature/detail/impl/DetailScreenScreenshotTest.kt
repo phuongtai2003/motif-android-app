@@ -105,7 +105,6 @@ class DetailScreenScreenshotTest {
     fun invalidHex() = capture(state, darkTheme = false) {
         openPrimaryColor()
         composeRule.onNodeWithText("Hex").performTextReplacement("#12")
-        composeRule.onNodeWithText("Accent").performScrollTo()
     }
 
     @Test
@@ -128,6 +127,7 @@ class DetailScreenScreenshotTest {
         design = design,
         recipe = recipe.resolved(musicCard03),
         manifest = musicCard03,
+        swatches = recipe.resolved(musicCard03).distinctColors(),
         prompt = compilePrompt(recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
         isLoading = false,
     )

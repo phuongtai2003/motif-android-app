@@ -180,6 +180,20 @@ class DetailViewModelTest {
     }
 
     @Test
+    fun `the swatches hold each color of the opened design once, in the order of the rows, also after an edit`() {
+        val primaryLikeBackground = "primary" to TokenValue.Color("#0e2a33")
+        val recipe = design.recipe.copy(tokens = design.recipe.tokens + primaryLikeBackground)
+        designs.setDesigns(listOf(design.copy(recipe = recipe)))
+        val viewModel = viewModel()
+        val swatches = listOf("#0E2A33", "#FFFFFF", "#F2C38B")
+        assertEquals(swatches, viewModel.state.value.swatches)
+
+        viewModel.onAction(SetToken("accent", TokenValue.Color("#00FF00")))
+
+        assertEquals(swatches, viewModel.state.value.swatches)
+    }
+
+    @Test
     fun `the prompt has the press duration unless the press is a spring`() {
         val viewModel = viewModel()
 

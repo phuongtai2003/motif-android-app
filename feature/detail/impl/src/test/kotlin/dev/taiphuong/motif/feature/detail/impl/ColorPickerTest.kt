@@ -13,12 +13,15 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -54,6 +57,7 @@ class ColorPickerTest {
     val composeRule = createComposeRule()
 
     private var recipe by mutableStateOf(sampleDesign(1, "Tidal Glass").recipe.resolved(musicCard03))
+    private val swatches = recipe.distinctColors()
     private var openColor by mutableStateOf<String?>(null)
     private var panelsHeight by mutableStateOf(Dp.Unspecified)
     private val sentColors = mutableListOf<Pair<String, String>>()
@@ -66,6 +70,7 @@ class ColorPickerTest {
                     ControlPanels(
                         recipe = recipe,
                         manifest = musicCard03,
+                        swatches = swatches,
                         openColor = openColor,
                         onOpenColorChange = { openColor = it },
                         onAction = ::apply,
@@ -91,10 +96,17 @@ class ColorPickerTest {
     }
 
     @Test
-    fun `the picker shows the hex field, Hue, Saturation and Brightness in this order inside the Colors card`() {
+    fun `the picker shows the hex field, the sliders and the swatches in this order inside the Colors card`() {
         open("Primary")
 
-        val picker = listOf(composeRule.onNode(hexField), slider("Hue"), slider("Saturation"), slider("Brightness"))
+        val picker = listOf(
+            composeRule.onNode(hexField),
+            slider("Hue"),
+            slider("Saturation"),
+            slider("Brightness"),
+            composeRule.onNodeWithText("From this design"),
+            swatch("teal, #2FA8A0"),
+        )
         val tops = (picker + composeRule.onNodeWithText("Shape")).map { it.fetchSemanticsNode().positionInRoot.y }
 
         assertEquals(tops.sorted().distinct(), tops)
@@ -157,6 +169,20 @@ class ColorPickerTest {
         assertEquals(100f, position("Saturation"))
         assertEquals(100f, position("Brightness"))
         composeRule.onNode(hexField).assertTextContains("#00ff00")
+    }
+
+    @Test
+    fun `a tap on a swatch sends its color, selects it, and the hex field and the sliders follow`() {
+        open("Primary")
+        swatch("teal, #2FA8A0").assertIsSelected()
+
+        swatch("soft orange, #F2C38B").performScrollTo().performClick()
+
+        assertEquals(listOf("primary" to "#F2C38B"), sentColors)
+        swatch("soft orange, #F2C38B").assertIsSelected()
+        swatch("teal, #2FA8A0").assertIsNotSelected()
+        composeRule.onNode(hexField).assertTextContains("#F2C38B").assertIsNotFocused()
+        assertEquals(95f, position("Brightness"))
     }
 
     @Test
@@ -240,6 +266,8 @@ class ColorPickerTest {
         composeRule.onNodeWithText(label).performClick()
         composeRule.waitForIdle()
     }
+
+    private fun swatch(description: String) = composeRule.onNodeWithContentDescription(description)
 
     private fun slider(label: String) = composeRule.onNode(hasContentDescription("$label, ", substring = true))
 

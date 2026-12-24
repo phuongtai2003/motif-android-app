@@ -40,6 +40,7 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 internal fun ColorRow(
     label: String,
     hex: String,
+    swatches: List<String>,
     isOpen: Boolean,
     onOpenChange: (Boolean) -> Unit,
     onHexChange: (String) -> Unit,
@@ -80,7 +81,7 @@ internal fun ColorRow(
         }
         ExpandingRow(isVisible = isOpen) {
             KeepInViewWhileOpening(heading)
-            ColorPicker(hex = hex, onHexChange = onHexChange)
+            ColorPicker(hex = hex, swatches = swatches, onHexChange = onHexChange)
         }
     }
 }
