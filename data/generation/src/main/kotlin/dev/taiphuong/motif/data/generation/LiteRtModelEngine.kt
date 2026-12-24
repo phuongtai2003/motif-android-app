@@ -21,10 +21,8 @@ import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelFileStatus
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
-import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -38,9 +36,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal const val MODEL_FILE_NAME = "gemma-4-E2B-it.litertlm"
-internal const val DEVELOPMENT_MODEL_DIR = "/data/local/tmp/motif"
-
 @OptIn(ExperimentalApi::class)
 @Singleton
 internal class LiteRtModelEngine @Inject constructor(
@@ -50,52 +45,13 @@ internal class LiteRtModelEngine @Inject constructor(
     private var engine: Engine? = null
     private var settings = EngineSettings()
 
-    override fun modelFile(): ModelFileStatus {
-        val appFile = context.getExternalFilesDir(null)?.let { File(it, "models/$MODEL_FILE_NAME") }
-        val candidates = listOfNotNull(appFile, File(DEVELOPMENT_MODEL_DIR, MODEL_FILE_NAME))
-        val found = candidates.firstOrNull { it.isFile && it.canRead() }
-            ?: return ModelFileStatus.Missing(candidates.first().absolutePath)
-        return ModelFileStatus.Found(found.absolutePath, found.name, found.length())
-    }
-
-    override suspend fun load(settings: EngineSettings): EngineLoadResult = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            closeEngine()
-            val modelFile = modelFile()
-            if (modelFile is ModelFileStatus.Missing) {
-                return@withLock EngineLoadResult.Failed(FailureReason.MODEL_MISSING, modelFile.expectedPath)
-            }
-            modelFile as ModelFileStatus.Found
-            ExperimentalFlags.enableBenchmark = true
-            ExperimentalFlags.enableConversationConstrainedDecoding = settings.replyFormat == ReplyFormat.JSON_SCHEMA
-            val speculativeDecoding = SpeculativeDecodingConfig(
-                if (settings.multiTokenPrediction) SpeculativeDecodingMode.ON else SpeculativeDecodingMode.OFF,
-            )
-            fun start(backend: Backend) =
-                startEngine(
-                    EngineConfig(
-                        modelPath = modelFile.path,
-                        backend = backend,
-                        cacheDir = context.cacheDir.path,
-                        speculativeDecodingConfig = speculativeDecoding,
-                    ),
-                )
-            when (
-                val result = startWithFallback(
-                    startGpu = { start(Backend.GPU()) },
-                    startCpu = { start(Backend.CPU()) },
-                )
-            ) {
-                is FallbackResult.Started -> {
-                    engine = result.value
-                    this@LiteRtModelEngine.settings = settings
-                    EngineLoadResult.Loaded(result.backend, result.gpuError)
-                }
-
-                is FallbackResult.Failed -> EngineLoadResult.Failed(result.reason, result.detail)
+    override suspend fun load(modelPath: String, settings: EngineSettings): EngineLoadResult =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                closeEngine()
+                openEngine(modelPath, settings)
             }
         }
-    }
 
     override suspend fun reply(prompt: String, seed: Int, jsonSchema: String?): EngineReply =
         withContext(Dispatchers.IO) {
@@ -143,6 +99,37 @@ internal class LiteRtModelEngine @Inject constructor(
             } finally {
                 if (!caller.isActive) conversation.cancelProcess()
             }
+        }
+    }
+
+    private fun openEngine(modelPath: String, settings: EngineSettings): EngineLoadResult {
+        ExperimentalFlags.enableBenchmark = true
+        ExperimentalFlags.enableConversationConstrainedDecoding = settings.replyFormat == ReplyFormat.JSON_SCHEMA
+        val speculativeDecoding = SpeculativeDecodingConfig(
+            if (settings.multiTokenPrediction) SpeculativeDecodingMode.ON else SpeculativeDecodingMode.OFF,
+        )
+        fun start(backend: Backend) =
+            startEngine(
+                EngineConfig(
+                    modelPath = modelPath,
+                    backend = backend,
+                    cacheDir = context.cacheDir.path,
+                    speculativeDecodingConfig = speculativeDecoding,
+                ),
+            )
+        return when (
+            val result = startWithFallback(
+                startGpu = { start(Backend.GPU()) },
+                startCpu = { start(Backend.CPU()) },
+            )
+        ) {
+            is FallbackResult.Started -> {
+                engine = result.value
+                this@LiteRtModelEngine.settings = settings
+                EngineLoadResult.Loaded(result.backend, result.gpuError)
+            }
+
+            is FallbackResult.Failed -> EngineLoadResult.Failed(result.reason, result.detail)
         }
     }
 

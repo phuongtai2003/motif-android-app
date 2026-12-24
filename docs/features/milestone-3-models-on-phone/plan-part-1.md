@@ -220,10 +220,10 @@ Each has an `@Inject` constructor for the app and a plain one for tests, as `Run
 
 ### Pull request 1e: `milestone-3/1e-engine-loads-path`
 
-- [ ] 11. The engine loads the path it is given (AC-2, AC-37)
+- [x] 11. The engine loads the path it is given (AC-2, AC-37)
       Files: `D/ModelEngine.kt` (change: `load(modelPath, settings)`, `modelFile()` and `ModelFileStatus` deleted), `G/LiteRtModelEngine.kt` (change: `MODEL_FILE_NAME`, `DEVELOPMENT_MODEL_DIR` and the lookup deleted), `D/usecase/RunModelBenchmark.kt` (change), `core/testing/K/core/testing/FakeModelEngine.kt` (change: `FOUND_MODEL_FILE` deleted, the loaded paths are recorded), and the tests that used them
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest :feature:benchmark:impl:testDebugUnitTest`
-- [ ] 12. A rule that keeps model names inside the list (AC-2, AC-37)
+- [x] 12. A rule that keeps model names inside the list (AC-2, AC-37)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ModelRulesTest.kt` (new), `architecture-tests/build.gradle.kts` (change: `strings.xml` files are inputs of the test task)
       Check: `./gradlew :architecture-tests:test`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -317,3 +317,6 @@ AC-6, AC-7 and AC-36 are completed in parts 3 and 5. This part tests the half it
 - **1c, step 8 proves less than planned:** the app builds, but nothing injects `ModelRepository` yet, so Dagger leaves it out of the graph. The build of 1d is the first that makes the whole chain of list, files and store.
 - **1d, the engine still finds its file by itself:** `ModelEngine.load` takes no path until 1e, so the benchmark asks the repository for the picked model, but can't give its path to the engine. T-14 is tested for the report only. Its other half, the engine loads the path of the picked model, belongs to step 11. Until then the report names the picked model, and the engine always loads Gemma 4 E2B.
 - **1d, `data/generation/build.gradle.kts`:** the tests of `:data:generation` use `:core:testing` now, for `smallModelFile` in `BenchmarkJsonTest`.
+- **1e, the engine no longer reports a missing file by itself:** `load` does not look at the path before it starts. `RunModelBenchmark` still fails with `MODEL_MISSING` when no model is ready. A file that is removed between that check and the load gives `UNKNOWN` with the error of the library.
+- **1e, `LiteRtModelEngine.load` is split in two:** `load` holds the lock and closes the old engine, and the new private function `openEngine` starts the new one. With the path as a parameter the old one-line signature was too long.
+- **1e, the rule of T-17 leaves out the package of the library:** `com.google.ai.edge.litertlm` is in the imports of `LiteRtModelEngine` and is not a model file. Every other `.litertlm` breaks the rule. The rule walks the files itself, as `GradleRulesTest` does, because Konsist also reads `docs/` and does not read `strings.xml`.

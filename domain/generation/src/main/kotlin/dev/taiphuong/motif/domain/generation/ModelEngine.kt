@@ -1,9 +1,7 @@
 package dev.taiphuong.motif.domain.generation
 
 interface ModelEngine {
-    fun modelFile(): ModelFileStatus
-
-    suspend fun load(settings: EngineSettings): EngineLoadResult
+    suspend fun load(modelPath: String, settings: EngineSettings): EngineLoadResult
 
     suspend fun reply(prompt: String, seed: Int, jsonSchema: String? = null): EngineReply
 
@@ -26,12 +24,6 @@ data class ReplyStats(val outputTokens: Int, val tokensPerSecond: Double, val fi
 enum class Backend { GPU, CPU }
 
 enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, INVALID_OUTPUT, UNKNOWN }
-
-sealed interface ModelFileStatus {
-    data class Found(val path: String, val name: String, val sizeBytes: Long) : ModelFileStatus
-
-    data class Missing(val expectedPath: String) : ModelFileStatus
-}
 
 sealed interface EngineLoadResult {
     data class Loaded(val backend: Backend, val gpuError: String?) : EngineLoadResult

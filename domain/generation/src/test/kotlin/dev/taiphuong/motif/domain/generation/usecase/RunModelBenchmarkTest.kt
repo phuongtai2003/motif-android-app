@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
@@ -164,6 +165,15 @@ class RunModelBenchmarkTest {
             assertIs<BenchmarkProgress.Finished>(runBenchmark(models = models)(EngineSettings()).toList().last())
 
         assertEquals(ModelFile(largeModel, path = "/models/large.model"), finished.report.modelFile)
+    }
+
+    @Test
+    fun `the engine loads the path of the picked model`() = runTest {
+        val models = FakeModelRepository(readyModels = listOf(smallModel, largeModel), pickedModel = largeModel)
+
+        runBenchmark(models = models)(EngineSettings()).toList()
+
+        assertEquals(listOf("/models/large.model"), engine.loadedPaths)
     }
 
     @Test
