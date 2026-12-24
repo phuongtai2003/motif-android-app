@@ -309,7 +309,7 @@ The project:
 
 ### Pull request 3g: `milestone-3/3g-download-jobs`
 
-- [ ] 17. One unique job for each model, with its state as a flow (data half of AC-12, AC-13 and AC-25)
+- [x] 17. One unique job for each model, with its state as a flow (data half of AC-12, AC-13 and AC-25)
       Files: `G/DownloadJobs.kt` (new), `G/GenerationDataModule.kt` (change: provides `WorkManager`), `GT/DownloadJobsTest.kt` (new, with `WorkManagerTestInitHelper`)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -451,3 +451,7 @@ Pull request 3f:
 - T-22 is five tests: the transfer, the check, the channel, and two for the size text.
 - Saved bytes below 0.1 GB are written in whole MB, "40 MB of 3.5 GB", as `design.md` says for every size.
 - The free space is checked before the first notification, so a run without enough space shows no notification.
+
+Pull request 3g:
+
+- `start` and `stop` of `DownloadJobs` are `suspend` functions. They end when WorkManager has saved the change, so the state that is read next is the new one.
