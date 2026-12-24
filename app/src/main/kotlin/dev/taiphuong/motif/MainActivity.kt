@@ -1,5 +1,6 @@
 package dev.taiphuong.motif
 
+import android.app.UiModeManager
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
@@ -12,11 +13,13 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import dev.taiphuong.motif.core.model.ThemeMode
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -29,13 +32,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            val phoneUsesDarkMode = isSystemInDarkTheme()
+            val androidReportsDarkMode = isSystemInDarkTheme()
             val state by viewModel.state.collectAsStateWithLifecycle()
             val appearance = state.appearance
             if (appearance == null) {
                 KeepSplashScreen()
             } else {
-                SideEffect { drawBehindSystemBars(appearance.usesDarkMode(phoneUsesDarkMode)) }
+                SideEffect { drawBehindSystemBars(appearance.usesDarkMode(androidReportsDarkMode)) }
+                LaunchedEffect(appearance.mode) { tellAndroidTheMode(appearance.mode) }
                 MotifApp(appearance, showsDeveloperTools)
             }
         }
@@ -44,6 +48,10 @@ class MainActivity : ComponentActivity() {
     private fun drawBehindSystemBars(usesDarkMode: Boolean) {
         val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { usesDarkMode }
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
+    }
+
+    private fun tellAndroidTheMode(mode: ThemeMode) {
+        getSystemService(UiModeManager::class.java).setApplicationNightMode(mode.applicationNightMode)
     }
 }
 
