@@ -178,13 +178,13 @@ Each has an `@Inject` constructor for the app and a plain one for tests, as `Run
 
 ### Pull request 1a: `milestone-3/1a-model-list`
 
-- [ ] 1. The model types (AC-1)
+- [x] 1. The model types (AC-1)
       Files: `D/Model.kt` (new: `ModelId`, `ModelInfo`, `ModelFile`), `DT/ModelInfoTest.kt` (new)
       Check: `./gradlew :domain:generation:test`
-- [ ] 2. The list with both models (AC-1)
+- [x] 2. The list with both models (AC-1)
       Files: `data/generation/src/main/assets/models.json` (new), `G/ModelCatalog.kt` (new), `GT/ModelCatalogTest.kt` (new, reads the real file from `src/main/assets`, as `AssetFiles.kt` of `:data:design` does)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 3. Which model file is ready (AC-48, AC-37)
+- [x] 3. Which model file is ready (AC-48, AC-37)
       Files: `G/ModelFiles.kt` (new), `GT/ModelFilesTest.kt` (new, with `TemporaryFolder`)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -311,4 +311,4 @@ AC-6, AC-7 and AC-36 are completed in parts 3 and 5. This part tests the half it
 
 - **1a, the list is a JSON file in the Gallery's format:** the developer asked for it while 1a was built (decisions 12 and 13 of `requirements.md`). The first version of 1a had the list as Kotlin values, an id of its own for each model and an enum for the line about a model. Steps 1 and 2 were done again.
 - **1a, `ModelFiles`:** the constructor parameter is `externalFilesFolder`, not `folder`. The class adds `models/` itself, so the tests cover that part of the path too.
-- **1a, step 3 is not ticked yet:** its code and tests are done, but `./gradlew check` fails because of a file outside this pull request, `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`. Git ignores that file, but ktlint and `VisibilityRulesTest` read it.
+- **1a, `./gradlew check` ran on a clean copy of the commit:** in the developer's checkout `spotlessApply` and `check` fail because of a file that git ignores, `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`. ktlint and `VisibilityRulesTest` read it. The files of the pull request were formatted one at a time with `-PspotlessIdeHook`, and `check` passed on a clean copy, which does not have that file.
