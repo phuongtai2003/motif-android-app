@@ -1064,7 +1064,7 @@ Stop after each one so it can be checked on the phone.
 
 The way of working comes from Google's AI Edge Gallery, an open source Android app that runs the same kind of model file with the same library. It was read at commit `8f9a716` (version 1.0.25) on 24 December 2026. The Gallery is built around a chat. Motif needs one short reply at a time, so it takes the model list, the download and the engine, and leaves out the rest.
 
-**One fixed model or a list:** a list. The developer chose it on 24 December 2026. This changes a decision in the plan for Gemma 4 E4B (`docs/features/milestone-3-gemma-e4b/`), which was approved on 23 December 2026 and says that E4B replaces E2B and that there is no picker. The measurements in that plan are still needed. Its steps that rename the file in the code and delete E2B are not. Change that plan before 3b starts.
+**One fixed model or a list:** a list. The developer chose it on 24 December 2026. It replaces the plan of 23 December 2026 to swap the fixed Gemma 4 E2B for Gemma 4 E4B, and that plan was removed on 24 December 2026 (its last version is in commit `cf55ae6`). Its measurements are still needed, and they are below under "Measuring E4B".
 
 The milestone comes this early for two reasons. The download offer at the end of onboarding (4.1, Milestone 5) then has something to start, and Create (Milestone 6) finds a model that is already there.
 
@@ -1159,13 +1159,28 @@ No new module is needed. The list, the download and `ModelDownloadWorker` go in 
 | PR | Build | Checked by |
 |---|---|---|
 | 3a | The list with both models, `ModelRepository` with the pick, and the engine that loads the picked model. `MODEL_FILE_NAME` is gone. The test screen lets the developer pick the model. Files still come with `adb` | Unit tests: the pick is kept, only a ready model can be picked, a new pick closes the engine first, a deleted model loses the pick |
-| 3b | Gemma 4 E4B measured on the test phone against E2B, with the gate and the blind comparison of its own plan. The result decides which model is recommended | The benchmark on the phone, as that plan says |
+| 3b | Gemma 4 E4B measured on the test phone against E2B. The result decides which model is recommended | The measurements below, under "Measuring E4B" |
 | 3c | The states of a download, the check of free space and memory, the file check, and a `FakeModelRepository` in `:core:testing`. Nothing on screen changes | Unit tests: too little space, too little memory, a wrong size, a wrong SHA-256 |
 | 3d | The transfer: temporary file, resume, timeouts and the new name at the end | Unit tests against a small local server: a new download, a resume, a server that ignores the range, a connection that ends early, 401 and 403 |
 | 3e | `ModelDownloadWorker`: a unique job, Wi-Fi only, notification with progress, and the permissions | Unit tests of the job, and one run on the emulator with a small test file: the app is closed halfway, and the download goes on |
 | 3f | The "AI models" screen in Settings: the list, the pick, Download, progress, Stop, Continue, Delete and the errors | Unit tests of the ViewModel, and Roborazzi pictures of each state in light and dark |
 | 3g | The engine's lifetime: load at the first request, use it again, close it after 60 seconds without a request or when the app goes to the background. The test screen uses the same way. `/data/local/tmp/motif/` is no longer read | Unit tests with `FakeModelEngine` and virtual time |
 | 3h | The project docs, all tests again, and the final test on the phone: a real download with the screen off, one stop halfway, a change to the other model, then the benchmark in airplane mode | The test report and the security report |
+
+**Measuring E4B (3b).** The prompt, the parser and the 10 requests of the benchmark stay as they are, so the results can be compared with the E2B runs of Milestone 0. The emulator has too little memory for E4B, so this needs the vivo V2352A. The download of 3.49 GB and each use of the phone need the developer's OK.
+
+| What | How | Passes when |
+|---|---|---|
+| Speed and valid recipes | Three runs with the default settings | Every run uses the GPU, has at least 8 of 10 valid recipes, and every recipe takes under 15 seconds, including its retry |
+| Correct text | A script and a person read the saved replies of these runs | Every color is written as `#RRGGBB`, no word is garbled, and no run has more than 2 repairs |
+| Memory | `dumpsys meminfo` during one run and 30 seconds after it | Android doesn't kill the app, and it is back under 400 MB |
+| Loading | The load time, the longest time the screen stands still, and the size of the engine's cache | No limit. The numbers go into the test report |
+| Multi-token prediction | One more run with it turned on | It becomes the default for E4B only if it is at least 20% faster and that run passes too |
+| Better recipes | The developer sees the E2B and the E4B recipe of each request, without the model names | E4B is picked in at least 6 of 10 |
+
+- E4B is recommended when it passes all of them. Otherwise E2B stays the recommended model.
+- If a run is too slow or runs out of memory, there is one round of changes: first multi-token prediction, then `maxNumTokens` set to 2048. Then the result stands.
+- Known risks: E4B can drop or repeat digits on Adreno GPUs with long prompts (LiteRT-LM issues 3012, 4001 and 4749), and loading it froze the screen of a Galaxy S25 for about 2 seconds (issue 4996). The vivo has exactly the 12 GB of memory that the Gallery asks for.
 
 **Not in this milestone:** the Create screen, the order of requests in the queue (7.2), a list that is loaded from the internet, adding a model file by hand, a download over mobile data, updating an installed model, and AICore.
 
