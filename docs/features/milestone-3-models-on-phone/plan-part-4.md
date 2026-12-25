@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer answered the six questions before that, on the same day. The answers are at the end, under "Answers of the developer". The plan is written with these answers.
 
-Part 4 of `parts.md`, in seventeen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, the old 4f cut into 4f and 4f2, and with 4e2, 4e3 and 4k2, which were added after the approval (answers 8, 9, 11 and 14). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
+Part 4 of `parts.md`, in eighteen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, the old 4f cut into 4f and 4f2, and with 4e2, 4e3, 4k2 and 4k3, which were added after the approval (answers 8, 9, 11 and 14, and a bug found at the end of the part). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
 
 The builder follows `.claude/rules/preferences.md`, `conventions.md` and `clean-code.md`. That means: no comments, names that say what the code does, small functions, at most two levels of nesting, expected failures as sealed results, and `CancellationException` is never caught. Scratch files stay inside the project folder. Nothing is written to the system temp folder.
 
@@ -546,7 +546,7 @@ If one of the lengths is missing, no download can work (problem 5 of `security-r
 3. `pm clear`, then `smoke.yaml`, which meets the screen and answers it. Then `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml` and `ai-models.yaml`, each once, with no model on the device.
 4. The debug build is uninstalled and the release build is installed. `python3 scripts/frame_times.py feed --serial emulator-5556 --out E/frames` runs once. The proof is that it passes the screen and writes its report, not the frame times of an emulator. The debug build is installed again.
 
-**End of the part,** in 4k:
+**End of the part,** in 4k3:
 
 1. On `emulator-5554`, with the debug build installed with `install -r`: `smoke`, `slider`, `slider-ends`, `blur`, `appearance`, `ai-models` and `model-benchmark`, each once. Feed is the first screen there, because a model is ready (AC-55). After `model-benchmark.yaml`, `adb shell ls -l` on the `models` folder shows the cache files of the engine. Their names must start with the file name of the model and `_`, which is what `ModelFiles.delete` removes.
 2. On `emulator-5556`, after the guard: `pm clear` and `choose-model.yaml` once with the debug build. Then the release build: `smoke.yaml` once, and one download that is started, seen at "Downloading" with growing bytes, stopped and deleted. This shows that Hilt makes the worker after R8.
@@ -685,8 +685,9 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 259 | Without the pictures of Settings |
-   | 4k | 369 | The end of the part moves to 4k2 |
-   | 4k2 | 34 | New, cut from 4k: the titles of the top bars are headings (answer 14). Also holds the end of the part |
+   | 4k | 369 | The end of the part moves to 4k3 |
+   | 4k2 | 34 | New, cut from 4k: the titles of the top bars are headings (answer 14) |
+   | 4k3 | 50 | New, a bug found at the end of the part: the memory of the phone. Also holds the end of the part |
 
 2. **AC-49 and AC-50 run right after 4e,** as `parts.md` and decision 1 of `requirements.md` say. Delete does not exist then. So AC-50 ends with Stop after 4e, and its Delete is tapped after 4f on the same partial file (step 23). The developer chose this order (answer 1).
 3. **"Closed" in AC-50 is a force stop.** It is the hardest kind of close: the process is gone and Android cancels the job. Before 4i the download then goes on when "AI models" is opened, and from 4i on at the start of the app.
@@ -781,6 +782,8 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4k, step 41:** the code differs from the names in `design.md` in two places, and both look the same. Stop is a `Button` with `filledTonalButtonColors()`, because the five main buttons of a card share one composable. The sticker with an icon is `IconSticker` of `:feature:settings:impl` (decision 10). The message about a pick that was not saved uses `SnackbarHost`, which `design.md` does not name.
 - **4k, after step 41:** the bar at the bottom of "Choose a model" is `surfaceContainerHigh` (answer 12), and its six pictures are recorded again.
 - **4k, after step 41:** the delete question names the size saved on the phone (answer 13). `AiModelsUiState` now holds the ID of the model in question, so the size comes from the current list. `partialBytes()` moved from `S/ModelProgress.kt` to `S/ModelStates.kt`, because the bar and the question both use it.
-- **4k2:** the titles of the top bars of Settings, "AI models" and Appearance are headings (answer 14). It is its own pull request, because 4k would have 403 changed lines with it. The end of the part (step 42) runs on 4k2, the top of the stack.
+- **4k2:** the titles of the top bars of Settings, "AI models" and Appearance are headings (answer 14). It is its own pull request, because 4k would have 403 changed lines with it. The end of the part (step 42) runs on the top of the stack. That was 4k2 until 4k3 came.
 - **4i, step 35:** run on 25 December 2026 with the build of 4i, in 7 minutes and with 0 bytes of traffic of the app. Its evidence is in `E/step-35/`, not in `E/first-screen.md` and `E/frames/`. The app was cleared once, before `smoke`, so only `smoke` met "Choose a model" and the five flows after it found Feed. No flow presses Back from Feed, so that half of AC-53 has its proof in `NavigatorTest`.
 - **4e, step 19:** AC-49 took three runs on the vivo instead of one (answer 15), all with the debug build of 4e3. Runs 1 and 2 loaded Gemma 4 E2B, run 3 Gemma 4 E4B. After each run the downloaded copy was deleted and the pushed files were put back. Their evidence is in `E/vivo/`, `E/vivo-run-2/` and `E/vivo-run-3/`.
+- **4k3, a new pull request:** at the end of the part, the emulator with 4,061,984 kB of memory (3.87 GB, in units of 1024) said "This phone has 7 GB." and warned about Gemma 4 E2B, which asks for 8. The app read `advertisedMem`. When the maker of the phone states no size, Android rounds the memory up to the next of 1, 2, 4, 8, 16 and so on in units of 1000. That gives 8,000,000,000 bytes, which is 7.45 in units of 1024, and the app rounded it down. So a phone with 8 GB could get a warning, and a phone with 12 GB read 14. The app now reads `totalMem` on every Android version and rounds it up to the next whole GB in units of 1024, because the system always sees a little less than the size the phone is sold with: 3.87 reads 4, and the 11,555,136 kB of the vivo (11.02) read 12. This changes the sentence about the memory in `plan-part-3.md`.
+- **End of the part, point 1:** the cache files of the engine are not in the `models` folder. They are in the internal `cache` folder of the app, where `LiteRtModelEngine` puts them and where `ModelFiles.delete` looks. On `emulator-5554` there were two, and their names start with `gemma-4-E2B-it.litertlm_`, as Delete expects.
