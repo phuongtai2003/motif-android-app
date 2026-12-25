@@ -9,7 +9,10 @@ import dev.taiphuong.motif.domain.generation.ModelState
 
 internal val noModelInstalled = AiModelsUiState(
     isLoading = false,
-    models = listOf(smallModel, largeModel).map { ModelItem(it, ModelState.NotInstalled(), isPicked = false) },
+    models = listOf(
+        ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false, isRecommended = true),
+        ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
+    ),
 )
 
 internal fun ComposeContentTestRule.showChooseModel(

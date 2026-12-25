@@ -35,9 +35,17 @@ class ModelCardTest {
 
     @Test
     fun `the recommended model has its mark`() {
-        showCard(ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false))
+        showCard(ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false, isRecommended = true))
 
         composeRule.onNodeWithText("Recommended").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a model that may be recommended but is not has no mark`() {
+        showCard(ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false, isRecommended = false))
+
+        composeRule.onNodeWithText("Small model").assertIsDisplayed()
+        composeRule.onNodeWithText("Recommended").assertDoesNotExist()
     }
 
     @Test
