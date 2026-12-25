@@ -41,7 +41,7 @@ class FeedScreenTest {
     private val lemonPress = buttonDesign(2, "Lemon Press")
     private val manyDesigns = Array(30) { index -> cardDesign(index + 1L, "Design $index") }
     private val clickedDesigns = mutableListOf<DesignId>()
-    private var appearanceClicks = 0
+    private var settingsClicks = 0
 
     @Test
     fun `the columns grow with the width of the window`() {
@@ -125,12 +125,12 @@ class FeedScreenTest {
     }
 
     @Test
-    fun `a tap on the appearance button calls its click`() {
+    fun `a tap on the settings button calls its click`() {
         show()
 
-        composeRule.onNodeWithContentDescription("Appearance").performClick()
+        composeRule.onNodeWithContentDescription("Settings").performClick()
 
-        assertEquals(1, appearanceClicks)
+        assertEquals(1, settingsClicks)
     }
 
     @Test
@@ -161,13 +161,13 @@ class FeedScreenTest {
     }
 
     @Test
-    fun `the cards and the appearance button stay clear of a cutout at the side`() {
+    fun `the cards and the settings button stay clear of a cutout at the side`() {
         show(tidalGlass, lemonPress)
         setSystemBars(WindowInsetsCompat.Type.displayCutout(), Insets.of(BAR_SIZE, 0, BAR_SIZE, 0))
 
         assertTrue(boundsOf("Tidal Glass, card").left >= BAR_SIZE)
         assertTrue(boundsOf("Lemon Press, button").right <= screen().right - BAR_SIZE)
-        assertTrue(boundsOf("Appearance").right <= screen().right - BAR_SIZE)
+        assertTrue(boundsOf("Settings").right <= screen().right - BAR_SIZE)
     }
 
     @Test
@@ -185,7 +185,7 @@ class FeedScreenTest {
                 FeedScreen(
                     state = state,
                     onDesignClick = { clickedDesigns += it },
-                    onAppearanceClick = { appearanceClicks++ },
+                    onSettingsClick = { settingsClicks++ },
                     onModelBenchmarkClick = onModelBenchmarkClick,
                 )
             }

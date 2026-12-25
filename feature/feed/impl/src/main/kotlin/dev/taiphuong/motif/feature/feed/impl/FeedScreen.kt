@@ -49,7 +49,7 @@ private val TitleTiltRoom = 4.dp
 internal fun FeedScreen(
     state: FeedUiState,
     onDesignClick: (DesignId) -> Unit,
-    onAppearanceClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -58,7 +58,7 @@ internal fun FeedScreen(
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            topBar = { FeedTopBar(scrollBehavior, onAppearanceClick, onModelBenchmarkClick) },
+            topBar = { FeedTopBar(scrollBehavior, onSettingsClick, onModelBenchmarkClick) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
@@ -79,7 +79,7 @@ private fun FeedContent(state: FeedUiState, onDesignClick: (DesignId) -> Unit, b
 @Composable
 private fun FeedTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
-    onAppearanceClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
 ) {
     LargeFlexibleTopAppBar(
@@ -93,7 +93,7 @@ private fun FeedTopBar(
                     )
                 }
             }
-            AppearanceButton(onAppearanceClick)
+            SettingsButton(onSettingsClick)
         },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
@@ -104,7 +104,7 @@ private fun FeedTopBar(
 }
 
 @Composable
-private fun AppearanceButton(onClick: () -> Unit) {
+private fun SettingsButton(onClick: () -> Unit) {
     FilledTonalIconButton(
         onClick = onClick,
         shape = stickerShape(StickerShape.COOKIE),
@@ -113,8 +113,8 @@ private fun AppearanceButton(onClick: () -> Unit) {
         ),
     ) {
         Icon(
-            painter = painterResource(MotifIcons.Palette),
-            contentDescription = stringResource(R.string.feed_appearance),
+            painter = painterResource(MotifIcons.Settings),
+            contentDescription = stringResource(R.string.feed_settings),
         )
     }
 }
