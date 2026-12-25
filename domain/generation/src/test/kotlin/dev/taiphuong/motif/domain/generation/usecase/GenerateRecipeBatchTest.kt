@@ -1,22 +1,46 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.generation.EngineReply
+import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.GenerationResult
+import dev.taiphuong.motif.domain.generation.ModelSession
+import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.benchmarkCases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class GenerateRecipeBatchTest {
     private val engine = FakeModelEngine()
 
-    private suspend fun generate() = GenerateRecipeBatch(engine)(benchmarkCases.take(3), musicCard03, seed = 1)
+    private fun TestScope.generateRecipeBatch() =
+        GenerateRecipeBatch(ModelSession(engine, FakeModelRepository(), backgroundScope))
+
+    private suspend fun TestScope.generate() = generateRecipeBatch()(benchmarkCases.take(3), musicCard03, seed = 1)
+
+    @Test
+    fun `a batch uses the settings for short batches`() = runTest {
+        generate()
+
+        assertEquals(listOf(EngineSettings(ReplyFormat.SHORT_BATCH)), engine.loadedSettings)
+    }
+
+    @Test
+    fun `a batch uses the settings of the caller`() = runTest {
+        val settings = EngineSettings(ReplyFormat.SHORT_BATCH, multiTokenPrediction = true)
+
+        generateRecipeBatch()(benchmarkCases.take(3), musicCard03, seed = 1, settings)
+
+        assertEquals(listOf(settings), engine.loadedSettings)
+    }
 
     @Test
     fun `a recipe that is missing from the reply fails alone`() = runTest {

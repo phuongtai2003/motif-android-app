@@ -1,12 +1,15 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.generation.EngineReply
+import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.GenerationResult
+import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.benchmarkCases
@@ -17,16 +20,17 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 
 class GenerateRecipeTest {
     private val engine = FakeModelEngine()
-    private val generateRecipe = GenerateRecipe(engine)
+    private val models = FakeModelRepository()
     private val templates = listOf(musicCard03)
     private val request = benchmarkCases.first()
 
-    private suspend fun generate(format: ReplyFormat = ReplyFormat.FULL) =
-        generateRecipe(request, templates, seed = 7, format = format)
+    private suspend fun TestScope.generate(settings: EngineSettings = EngineSettings(ReplyFormat.FULL)) =
+        GenerateRecipe(ModelSession(engine, models, backgroundScope))(request, templates, seed = 7, settings)
 
     @Test
     fun `a valid first reply gives a recipe without a retry`() = runTest {
@@ -86,10 +90,32 @@ class GenerateRecipeTest {
     }
 
     @Test
+    fun `the first request and its retry use the settings of the caller`() = runTest {
+        val settings = EngineSettings(ReplyFormat.FULL, multiTokenPrediction = true)
+        engine.queueReplies(EngineReply.Text("bad", null))
+
+        generate(settings)
+
+        assertEquals(2, engine.prompts.size)
+        assertEquals(listOf(settings), engine.loadedSettings)
+    }
+
+    @Test
+    fun `no ready model is a failure without a retry`() = runTest {
+        models.readyModels = emptyList()
+
+        val result = assertIs<GenerationResult.Failure>(generate())
+
+        assertEquals(FailureReason.MODEL_MISSING, result.reason)
+        assertFalse(result.usedRetry)
+        assertTrue(engine.events.isEmpty())
+    }
+
+    @Test
     fun `a short reply gives a recipe for the only template, and a bad one is retried`() = runTest {
         engine.queueReplies(EngineReply.Text("nope", null), EngineReply.Text(SHORT_RECIPE_JSON, null))
 
-        val result = assertIs<GenerationResult.Success>(generate(ReplyFormat.SHORT))
+        val result = assertIs<GenerationResult.Success>(generate(EngineSettings(ReplyFormat.SHORT)))
 
         assertEquals("music_card_03", result.recipe.template)
         assertEquals("Tidal Glass", result.recipe.title)
@@ -102,7 +128,7 @@ class GenerateRecipeTest {
     fun `with JSON format on, every request carries the schema`() = runTest {
         engine.queueReplies(EngineReply.Text("bad", null))
 
-        generate(ReplyFormat.JSON_SCHEMA)
+        generate(EngineSettings(ReplyFormat.JSON_SCHEMA))
 
         assertEquals(2, engine.schemas.size)
         engine.schemas.forEach { schema ->
@@ -115,7 +141,7 @@ class GenerateRecipeTest {
     fun `with JSON format off, no request carries a schema`() = runTest {
         engine.queueReplies(EngineReply.Text("bad", null))
 
-        generate(ReplyFormat.FULL)
+        generate(EngineSettings(ReplyFormat.FULL))
 
         engine.schemas.forEach { assertNull(it) }
     }

@@ -38,19 +38,21 @@ class BenchmarkViewModelTest {
     private val models = FakeModelRepository()
     private val repository = FakeBenchmarkRepository()
 
-    private fun TestScope.viewModel() = BenchmarkViewModel(
-        models,
-        PickModel(models, ModelSession(engine, models, backgroundScope)),
-        RunModelBenchmark(
-            engine,
+    private fun TestScope.viewModel(): BenchmarkViewModel {
+        val session = ModelSession(engine, models, backgroundScope)
+        return BenchmarkViewModel(
             models,
-            GenerateRecipe(engine),
-            GenerateRecipeBatch(engine),
-            repository,
-            FakeTemplateRepository(),
-            testScheduler.timeSource,
-        ),
-    )
+            PickModel(models, session),
+            RunModelBenchmark(
+                session,
+                GenerateRecipe(session),
+                GenerateRecipeBatch(session),
+                repository,
+                FakeTemplateRepository(),
+                testScheduler.timeSource,
+            ),
+        )
+    }
 
     @Test
     fun `with no ready model Run is not allowed, then a model that became ready allows it`() = runTest {
@@ -148,7 +150,7 @@ class BenchmarkViewModelTest {
     }
 
     @Test
-    fun `cancel after 3 rows keeps the rows, says cancelled, closes the engine and saves nothing`() = runTest {
+    fun `cancel after 3 rows keeps the rows, says cancelled, leaves the engine loaded and saves nothing`() = runTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
@@ -162,7 +164,7 @@ class BenchmarkViewModelTest {
         assertEquals(RunPhase.CANCELLED, state.phase)
         assertEquals(3, state.rows.size)
         assertNull(state.summary)
-        assertEquals(1, engine.events.count { it == "close" })
+        assertEquals(listOf("load"), engine.events.filter { it != "reply" })
         assertTrue(repository.savedReports.isEmpty())
     }
 
@@ -199,7 +201,7 @@ class BenchmarkViewModelTest {
     }
 
     @Test
-    fun `run during a run starts nothing, and a second run loads a new engine after the first closed`() = runTest {
+    fun `run during a run starts nothing, and a second run uses the loaded engine again`() = runTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
@@ -207,18 +209,18 @@ class BenchmarkViewModelTest {
         runCurrent()
         viewModel.run()
         advanceUntilIdle()
-        assertEquals(1, engine.loadedSettings.size)
+        assertEquals(10, engine.prompts.size)
 
         viewModel.run()
         advanceUntilIdle()
 
-        assertEquals(listOf("load", "close", "load", "close"), engine.events.filter { it != "reply" })
+        assertEquals(20, engine.prompts.size)
+        assertEquals(listOf("load"), engine.events.filter { it != "reply" })
     }
 
     @Test
-    fun `run right after a cancel during a load waits for the old engine to close before loading again`() = runTest {
+    fun `run right after a cancel during a load waits for that load and uses it`() = runTest {
         engine.loadMillis = 12_000
-        engine.loadIgnoresCancellation = true
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
@@ -228,8 +230,8 @@ class BenchmarkViewModelTest {
         viewModel.run()
         advanceUntilIdle()
 
-        val lifecycle = engine.events.filter { it != "reply" }
-        assertEquals(listOf("load", "close", "load", "close"), lifecycle)
+        assertEquals(listOf("load"), engine.events.filter { it != "reply" })
+        assertEquals(10, engine.prompts.size)
         assertEquals(RunPhase.FINISHED, viewModel.state.value.phase)
         assertEquals(10, viewModel.state.value.rows.size)
     }
