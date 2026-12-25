@@ -127,6 +127,7 @@ The project:
 
 - **AC-46** Given the end of each pull request, then `./gradlew check` passes. No module is added. The ABI dump of `:feature:settings:api` changes only by the new nav keys.
 - **AC-47** Given the end of the milestone, then `docs/project-overview.md`, `docs/motif.md` and `.claude/rules/conventions.md` describe the model list, the download, the engine's lifetime and the new screens. `docs/motif.md` 4.1 says that onboarding ends with "Choose a model", in place of the offer for one model (decision 10).
+- **AC-60** Given another app opens Motif with extras in the start intent, then the app drops them before anything reads them, and it starts as without them. Decision 18 gives the reason.
 
 ## Constraints
 
@@ -295,3 +296,7 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
         - A reply must start within 30 seconds, over all redirects of a run. Before, a server could send `100 Continue` without end, because each one started the read timeout again.
     - The tenth run in a row without progress still ends the job, so such a server gets at most ten times 30 seconds for each tap.
     - Known cost: a network that needs more than 30 seconds to connect and to get the first reply ends the run, and the job tries again.
+18. **The start screen takes nothing from other apps.** Decided on 25 December 2026, with decision 17.
+    - Found: any app can open the start screen. Hilt then reads all extras of the intent for the `SavedStateHandle` of `MainViewModel`, also a Java-serialized object, which can probably crash the app at that start (`security-report-part-4.md`, note 7).
+    - Decided: "Fix both". Built in pull request 4k8 (AC-60): `MainActivity` drops the extras before `super.onCreate`. The app uses none.
+    - A later feature that needs an extra, such as a link from a notification, has to read it by its name before this line, and check it.

@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
         get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        intent.replaceExtras(Bundle.EMPTY)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
