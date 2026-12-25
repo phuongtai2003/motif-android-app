@@ -98,6 +98,26 @@ class RunHistoryStoreTest {
     }
 
     @Test
+    fun `the loaded bytes add up for their model only and stay when the size grows`() = runTest {
+        val store = RunHistoryStore(openDataStore())
+        store.addLoadedBytes(id, MOST_BYTES)
+        store.keepProgress(id, MOST_BYTES)
+        store.addLoadedBytes(id, 1)
+
+        assertEquals(MOST_BYTES + 1, store.loadedBytes(id))
+        assertEquals(0, store.loadedBytes(otherId))
+    }
+
+    @Test
+    fun `the loaded bytes are still there after a restart`() = runTest {
+        val firstOpening = Job()
+        RunHistoryStore(openDataStore(firstOpening)).addLoadedBytes(id, MOST_BYTES)
+        firstOpening.cancelAndJoin()
+
+        assertEquals(MOST_BYTES, RunHistoryStore(openDataStore()).loadedBytes(id))
+    }
+
+    @Test
     fun `numbers that cannot be saved give no count and no progress`() = runTest {
         file.mkdir()
         val store = RunHistoryStore(openDataStore())

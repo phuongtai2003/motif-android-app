@@ -16,6 +16,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 
 private const val HISTORY_FILE = "run_history"
 
@@ -30,7 +31,10 @@ internal class RunHistoryStore(private val dataStore: DataStore<Preferences>) {
 
     suspend fun startJob(id: ModelId, savedBytes: Long) {
         try {
-            dataStore.edit { it.startCount(id, savedBytes) }
+            dataStore.edit { history ->
+                history.startCount(id, savedBytes)
+                history[loadedBytesKey(id)] = 0
+            }
         } catch (_: IOException) {
             return
         }
@@ -47,6 +51,21 @@ internal class RunHistoryStore(private val dataStore: DataStore<Preferences>) {
         false
     }
 
+    suspend fun addLoadedBytes(id: ModelId, newBytes: Long) {
+        try {
+            val key = loadedBytesKey(id)
+            dataStore.edit { it[key] = (it[key] ?: 0) + newBytes }
+        } catch (_: IOException) {
+            return
+        }
+    }
+
+    suspend fun loadedBytes(id: ModelId): Long = try {
+        dataStore.data.first()[loadedBytesKey(id)] ?: 0
+    } catch (_: IOException) {
+        0
+    }
+
     suspend fun addRunWithoutProgress(id: ModelId): Int? = try {
         val key = runsWithoutProgressKey(id)
         dataStore.edit { it[key] = (it[key] ?: 0) + 1 }[key]
@@ -61,5 +80,7 @@ private fun MutablePreferences.startCount(id: ModelId, mostBytes: Long) {
 }
 
 private fun mostBytesKey(id: ModelId) = longPreferencesKey("most_bytes/${id.value}")
+
+private fun loadedBytesKey(id: ModelId) = longPreferencesKey("loaded_bytes/${id.value}")
 
 private fun runsWithoutProgressKey(id: ModelId) = intPreferencesKey("runs_without_progress/${id.value}")

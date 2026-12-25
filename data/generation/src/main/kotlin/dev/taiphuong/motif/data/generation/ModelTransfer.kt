@@ -31,6 +31,11 @@ internal sealed interface TransferResult {
     data object ServerError : TransferResult
 }
 
+internal fun interface TransferListener {
+    suspend fun onProgress(savedBytes: Long)
+    fun onReceived(newBytes: Int) = Unit
+}
+
 internal class ModelTransfer(
     private val baseAddress: String,
     private val connectTimeout: Duration = CONNECT_TIMEOUT,
@@ -43,11 +48,11 @@ internal class ModelTransfer(
     suspend fun download(
         info: ModelInfo,
         partialFile: File,
-        onProgress: suspend (savedBytes: Long) -> Unit,
+        listener: TransferListener,
     ): TransferResult = withContext(Dispatchers.IO) {
         if (partialFile.hasAllBytesOf(info)) return@withContext TransferResult.Complete
         try {
-            loadMissingBytes(info, partialFile, onProgress)
+            loadMissingBytes(info, partialFile, listener)
         } catch (_: IOException) {
             TransferResult.Interrupted
         }
@@ -56,7 +61,7 @@ internal class ModelTransfer(
     private suspend fun loadMissingBytes(
         info: ModelInfo,
         partialFile: File,
-        onProgress: suspend (savedBytes: Long) -> Unit,
+        listener: TransferListener,
     ): TransferResult {
         val savedBytes = partialFile.length()
         val missingBytes = info.sizeBytes - savedBytes
@@ -70,7 +75,7 @@ internal class ModelTransfer(
             }
             currentCoroutineContext().ensureActive()
             val output = FileOutputStream(partialFile, firstByte > 0)
-            val progress = TransferProgress(firstByte, timeSource, onProgress)
+            val progress = TransferProgress(firstByte, timeSource, listener)
             connection.saveTo(output, info.sizeBytes - firstByte, progress)
             return if (partialFile.hasAllBytesOf(info)) TransferResult.Complete else TransferResult.Interrupted
         } finally {
@@ -95,9 +100,11 @@ internal class ModelTransfer(
 private class TransferProgress(
     private var savedBytes: Long,
     private val timeSource: TimeSource,
-    private val onProgress: suspend (savedBytes: Long) -> Unit,
+    private val listener: TransferListener,
 ) {
     private var lastReport = timeSource.markNow()
+
+    fun receive(newBytes: Int) = listener.onReceived(newBytes)
 
     suspend fun add(newBytes: Int) {
         savedBytes += newBytes
@@ -105,7 +112,7 @@ private class TransferProgress(
     }
 
     suspend fun report() {
-        onProgress(savedBytes)
+        listener.onProgress(savedBytes)
         lastReport = timeSource.markNow()
     }
 }
@@ -134,6 +141,7 @@ private suspend fun InputStream.copyBlocksTo(output: OutputStream, missingBytes:
     while (remainingBytes > 0) {
         val readBytes = read(block, 0, minOf(remainingBytes, BLOCK_BYTES.toLong()).toInt())
         if (readBytes < 0) return
+        progress.receive(readBytes)
         currentCoroutineContext().ensureActive()
         output.write(block, 0, readBytes)
         progress.add(readBytes)
