@@ -264,10 +264,10 @@ Each pull request ends with `./gradlew spotlessApply`, a read of what it changed
 
 Hidden by: nothing uses the session.
 
-- [ ] 1. The plan and the cut of the part in the docs
+- [x] 1. The plan and the cut of the part in the docs
       Files: `docs/features/milestone-3-models-on-phone/plan-part-5.md` (new), `docs/features/milestone-3-models-on-phone/parts.md` (change: part 5 has five pull requests with the names and lines of this plan)
       Check: the table of `parts.md` and "Decisions to check" 1 of this plan say the same
-- [ ] 2. `ModelEngine.load` takes the `ModelFile` (point 3 of the security report)
+- [x] 2. `ModelEngine.load` takes the `ModelFile` (point 3 of the security report)
       Files: `D/ModelEngine.kt` (change), `G/LiteRtModelEngine.kt` (change: reads `modelFile.path`), `CT/FakeModelEngine.kt` (change: `loadedFiles` in place of `loadedPaths`, whether an engine is open, `loadsWhileOpen`, `closesDuringReply`), `D/usecase/RunModelBenchmark.kt` (change: passes the model file), `DT/usecase/RunModelBenchmarkTest.kt` (change: one assert)
       Check: `./gradlew :domain:generation:test :feature:benchmark:impl:testDebugUnitTest`
 - [ ] 3. `ModelSession`: load at the first request, use again, load again, no model (AC-32, AC-35)

@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.generation
 
 interface ModelEngine {
-    suspend fun load(modelPath: String, settings: EngineSettings): EngineLoadResult
+    suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult
 
     suspend fun reply(prompt: String, seed: Int, jsonSchema: String? = null): EngineReply
 
