@@ -1,6 +1,9 @@
 # Models on the phone, part 7: security report
 
-25 December 2026, one round, commit `a489148`, compared with `main` (`d8e8f91`). It covers the whole part: pull requests 7a to 7d (#118 to #121). No device was used by this test.
+Two rounds. No device was used by this test.
+
+- **Round 1:** 25 December 2026, commit `a489148`, compared with `main` (`d8e8f91`). It covers pull requests 7a to 7d (#118 to #121).
+- **Round 2:** 26 December 2026, commit `4ae3b16` on `milestone-3/7e-rule-reads-spaced-keys`. It checks the fix of note 1 only. Since round 1, apart from the docs, only one test file changed, `ModelRulesTest.kt` of `:architecture-tests` (`round-2/diff-7e.txt`). No production code, no build file and no `models.json` changed. So the rest of round 1 still holds.
 
 Security tester: Claude (Opus 5.6), did not build the feature.
 
@@ -8,12 +11,12 @@ The code was read, probes ran on the computer, and the builder's saved logs and 
 
 ## Verdict
 
-**Ready, at commit `a489148`.** There is no must-fix and no should-fix problem. Three notes are open. The part adds no permission, library, module, nav key or open door, and no request or reply was found in the saved logs. The log on the phone's GPU was only saved in part, so that point stays open for part 6.
+**Ready, at commit `4ae3b16`.** There is no must-fix and no should-fix problem. Note 1 is fixed, with one small gap left. Note 2 is kept by the developer's decision. Note 3 is open. The part adds no permission, library, module, nav key or open door, and no request or reply was found in the saved logs. The log on the phone's GPU was only saved in part, so that point stays open for part 6.
 
 | # | Problem | Severity | State |
 |---|---|---|---|
-| 1 | The architecture rule can lose a model of the list without a word | Note | Open. New |
-| 2 | The mark takes the memory question away on phones with less memory than was measured | Note | Open. New. Not a way in for an attacker |
+| 1 | The architecture rule can lose a model of the list without a word | Note | **Fixed** in 7e, commit `53268c0`. What is left takes intent |
+| 2 | The mark takes the memory question away on phones with less memory than was measured | Note | Kept by the developer's decision. New. Not a way in for an attacker |
 | 3 | A checksum does not say that a model file is safe | Note | Open since part 3. Three more files, and another part of the engine reads them |
 
 ## What needs protecting
@@ -25,25 +28,41 @@ The code was read, probes ran on the computer, and the builder's saved logs and 
 
 ## Problems
 
-### 1. Note: the rule can lose a model of the list without a word
+### 1. Fixed: the rule could lose a model of the list without a word
 
-- **Where:** `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ModelRulesTest.kt:103-104`. `valuesInModelList` reads `models.json` with a text pattern that wants the colon directly after the key. The app reads the same file with a real JSON parser.
-- **Probe:** the real rule ran on a small project folder. In the list, the Qwen entries were written as `"name" : "Qwen..."`, with a space before the colon. That is valid JSON. A code file that names "Qwen3" then **passed**, with `OK (6 tests)`. The check that the list was read does not help, because it only asks for one name, and the two Gemma names were still found.
-- **Why it is only a note:** no attacker gains anything. Only a later builder's mistake would stay unseen. The list of today is written the way the pattern wants.
-- **Fix, if wanted:** allow spaces before the colon (`"$key"\s*:\s*`), and check that as many names as file names were found.
+- **What was wrong:** `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ModelRulesTest.kt` read `models.json` with a text pattern that wanted the colon directly after the key. The app reads the same file with a real JSON parser. In round 1 the Qwen entries were written as `"name" : "Qwen..."`, and a code file that names "Qwen3" passed the rule.
+- **The developer's answer:** "Fix now in 7e".
+- **The fix:** `53268c0`. The pattern allows white space around the colon (now lines 117-118), a new test holds that, and the rule fails when the number of names and the number of file names differ.
+- **How it was tried:** the real rule ran again on a small project folder, with the Qwen entries written in other ways and a planted file that names "Qwen3" (`round-2/probe-list.txt`). The same lists were given to the app's own parser (`round-2/probe-app-reads.txt`).
 
-**When it reads nothing, the rule fails loudly:**
+| How the Qwen entries are written | Round 1 | Round 2 | The app reads |
+|---|---|---|---|
+| A space before the colon, in both keys | **Not caught** | Caught | The same five models |
+| A space before the colon, only in `name` | Not tried | Caught | The same |
+| A line break, a Windows line break, or a tab before the colon | Not tried | Caught | The same |
+| No space at all, or the whole list in one line | Not tried | Caught | The same |
+| One of the two keys with a letter as a unicode escape (`"n\u0061me"`) | Not tried | The rule fails, also with a harmless file: the numbers differ | The same |
+| `name` in capitals | Not tried | The rule fails, for the same reason | Nothing, `"name" is missing` |
+| Both keys renamed, in the Qwen entries only | Not tried | **Not caught by the rule** | Nothing, `"name" is missing`. So `ModelCatalogTest` fails (by reading) |
+| Both keys with a letter as a unicode escape | Not tried | **Not caught** | The same five models |
+| `name` with such an escape, and an unknown key that holds another `"name"` | Not tried | **Not caught** | The same five models |
+
+- **What is left:** the last two rows. This is the limit that the builder named: an entry that loses both values, or loses one and gains another, keeps the numbers equal. The app still reads the entry, so no other test would notice. It takes somebody who writes a plain letter as an escape on purpose. A file name with `.litertlm` is caught even then.
+- **Fix, if wanted:** none is needed. Reading the list with a JSON parser would close it.
+
+**When it reads nothing, the rule fails loudly.** The rows about names were tried in round 1, and 7e did not change how a name is used:
 
 | The list | Result |
 |---|---|
-| No `models.json` | All 6 tests fail |
-| Empty file, empty list, text that is no JSON, or both keys renamed | "the rules read ..." fails |
-| Cut in the middle | The rule passes with the names that are left. `ModelCatalogTest` reads the file with the JSON parser and compares every value (by reading) |
+| No `models.json` | All 7 tests fail |
+| Empty file, empty list, or text that is no JSON | "the rules read ..." fails |
+| Both keys renamed in every entry | "the rules read ..." fails (round 1) |
+| Cut in the middle | "the rules read ..." fails now, because a name has lost its file. In round 1 it passed. A cut between two entries keeps the numbers equal, and then `ModelCatalogTest` fails (by reading) |
 | A name that starts with a digit or a space | Every file is reported, also a harmless one. Loud, but the message does not say why |
 | A short name, such as "Phi 4" | The word "graphics" is reported too. Loud |
 | A name of one letter, "Q 3" | Works for the probe. Such a name would report every file with that letter |
 
-**What a planted file can still do, with the list of today:**
+**What a planted file can still do, with the list of today.** The same in both rounds (`round-2/probe-a-compared.txt`):
 
 | Caught | Not caught |
 |---|---|
@@ -55,13 +74,13 @@ The code was read, probes ran on the computer, and the builder's saved logs and 
 
 The right column takes intent, or names no model. The resource files and assets were not read before this part either. A search of the project, without its tests and docs, found the names of the new models only in `models.json`.
 
-### 2. Note: the mark takes the memory question away on phones with less memory than was measured
+### 2. Kept: the mark takes the memory question away on phones with less memory than was measured
 
 - **Where:** `minDeviceMemoryInGb: 4` of the three new entries in `models.json`, with `PhoneMemory.kt:14`, which rounds up to a whole GB.
 - **What happens:** the emulator of the measurement had 4,159,471,616 bytes. A phone with one byte more than 3 GB (3,221,225,473 bytes) also reads as 4 GB. It gets the mark on Qwen2.5 1.5B and no question (`probe-data.txt`, E).
 - **Why it matters a little:** in the builder's measurement the app used up to 2,324,859 kB on the emulator with 4 GB (Qwen3 1.7B) and up to 2,104,460 kB with Qwen2.5 1.5B. A real phone also has the maker's own apps in memory. If Android ends the app, the user has loaded 1.60 GB for nothing. The plan names this risk.
 - **Why it is only a note:** no data is at risk, and the download still needs a tap and Wi-Fi. The rounding is older than this part. New is that a model with a mark sits at this limit.
-- **Fix, if wanted:** try it on a real phone with 4 GB, or ask for more memory in the list.
+- **The developer's answer:** "Keep 4 GB". The list stays as it is. It can be tried when a real phone with 4 GB is at hand.
 
 ### 3. Note: a checksum does not say that a model file is safe
 
@@ -136,7 +155,7 @@ The right column takes intent, or names no model. The resource files and assets 
 | Libraries | PASS | None added or updated, so osv.dev was not asked again |
 | Release build | PASS | The builder's `assembleRelease` ended with `BUILD SUCCESSFUL`. APK: 68,661,530 bytes, SHA-256 starts with `dd69fb12b22f25e1` |
 | Release lint | PASS | `:app`, `:data:generation` and `:feature:settings:impl`: 0 findings in the `Security` category |
-| The project's tests | NOT RUN | The builder's saved run on `a489148`: `BUILD SUCCESSFUL in 57s`, 868 tests, 0 failed |
+| The project's tests | NOT RUN | The builder's saved run on `a489148`: `BUILD SUCCESSFUL in 57s`, 868 tests, 0 failed. For 7e, on `4ae3b16`: `BUILD SUCCESSFUL in 55s`, 869 tests, 0 failed |
 | WebView, login, biometrics, own encryption, sensitive screens, ads | Doesn't apply | Part 7 has none of them |
 
 ## The points of the earlier reports
@@ -174,9 +193,16 @@ The right column takes intent, or names no model. The resource files and assets 
 - **That Gradle runs the rule again after a change of `models.json`.** By reading only.
 - This looks for common mistakes. It is not a penetration test.
 
-Evidence is in `evidence/part-7/security/` (git-ignored): the outputs `probe-rule.txt` and `probe-data.txt` with the code of both probes, `head-requests.txt`, `log-search.txt`, `app-log-each-line-once.txt`, `tokenizer-sections.txt`, `checksums.txt`, `private-data.txt`, `manifest-and-apk.txt`, `diff-surface.txt` and `lint-release.txt`. The probes were removed from the project.
+Evidence is in `evidence/part-7/security/` (git-ignored): the outputs `probe-rule.txt` and `probe-data.txt` with the code of both probes, `head-requests.txt`, `log-search.txt`, `app-log-each-line-once.txt`, `tokenizer-sections.txt`, `checksums.txt`, `private-data.txt`, `manifest-and-apk.txt`, `diff-surface.txt` and `lint-release.txt`. The probes were removed from the project. Round 2 is in `round-2/` of the same folder.
+
+## Answers of the developer
+
+All from 26 December 2026.
+
+- **Note 1** (the rule can lose a model of the list): "Fix now in 7e". Done in `53268c0`.
+- **Note 2** (4 GB for the three models without a try on a real phone with 4 GB): "Keep 4 GB".
+- **The tester's question about odd words on the vivo** ("Sunrise Melod" and "Coffin Play" from Qwen3 1.7B, "DuskLarva" and "Earthful Records" from Qwen3 0.6B): "Keep both models".
 
 ## Questions for the developer
 
-1. **Note 1:** fix the pattern of the rule now (one line and one check), or keep it as a note?
-2. **Note 2:** is 4 GB fine for the three models without a try on a real phone with 4 GB, or should the list ask for more until one was tried?
+None.

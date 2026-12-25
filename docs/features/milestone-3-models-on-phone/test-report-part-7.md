@@ -1,27 +1,30 @@
 # Milestone 3, part 7: Smaller models test report
 
-- 25 December 2026. Commit `a489148`, the top of pull request 7d. It holds 7a to 7d (#118 to #121)
+- 25 and 26 December 2026. Commit `4ae3b16`, the top of pull request 7e. It holds 7a to 7d (#118 to #121), the reports and 7e
+- **Round 1,** 25 December, judged `a489148` (7d). **Round 2,** 26 December, adds 7e, which fixes the architecture rule about model names (note 1 of `security-report-part-7.md`)
+- 7e changed one file of code, the test `ModelRulesTest.kt`, and the plan. It changed nothing in the app
 - Tester: Claude (Opus 5.6), did not build the feature
-- **How this test worked:**
+- **How this test worked in round 1:**
   - The tester ran all nine flows, each once, with the debug APK of `a489148`. Its SHA-256 is the one of the app installed on both emulators.
   - The tester did not run Gradle. The unit, screenshot and architecture tests rest on the saved result files of the builder. The tester counted them and read the test of every test case.
   - The tester did not measure the models again (decision 9 of the plan). The tester computed every number again from the saved result files, ran `check_runs.py` on them, and read every reply.
   - The tester ran the compiled architecture rule by itself, on a copy of the code with planted model names.
-- Devices: `emulator-5554` (`Pixel_10_Pro_XL`, Android 17, 4 GB, with the E2B file) and `emulator-5556` (`Motif_No_Model`, Android 17, 4 GB). The tester did not use the vivo
+- **In round 2** the tester used no device and did not run Gradle. The tester counted the result files of the new full run, read the changed rule, and ran the compiled rule by itself again.
+- Devices of round 1: `emulator-5554` (`Pixel_10_Pro_XL`, Android 17, 4 GB, with the E2B file) and `emulator-5556` (`Motif_No_Model`, Android 17, 4 GB). The tester did not use the vivo
 - Evidence is in `evidence/part-7/`, which is git-ignored, so the links only open in a local checkout. The tester's own files are in `evidence/part-7/tester/`
 
 ## Verdict
 
-**Ready, at `a489148`. AC-61 to AC-67, the first half of AC-68 and AC-46 pass, and so do all 21 test cases.** Three results rest on a decision of the developer and not on the written rule alone. See "Where a decision goes beyond the rule".
+**Ready, at `4ae3b16`. AC-61 to AC-67, the first half of AC-68 and AC-46 pass, and so do all 22 test cases.** Three results rest on a decision of the developer and not on the written rule alone. See "Where a decision goes beyond the rule".
 
-- **Tests:** 868 passed, 0 failed, 0 skipped. All 161 pictures matched their baselines.
+- **Tests at `4ae3b16`:** 869 passed, 0 failed, 0 skipped. All 161 pictures matched their baselines.
 - **Measurement:** every number in the tables of `measurement.md` matches its file.
-- **Flows:** all nine passed on their first run.
+- **Flows:** all nine passed on their first run, at `a489148`. They still count: see "What did not run again on `4ae3b16`".
 - **Real download:** the file on the emulator has the size and the SHA-256 of the list, and the app shows it as "In use".
 
 Two things to know before the merge:
 
-- **Odd words were also found in Qwen3 1.7B.** On the vivo it wrote "Sunrise Melod", a cut-off word. The recorded questions to the developer name only the odd words of Qwen3 0.6B. See "Questions for the developer".
+- **Odd words were also found in Qwen3 1.7B.** On the vivo it wrote "Sunrise Melod", a cut-off word. The developer knows the words and decided on 26 December 2026: "Keep both models".
 - **The download stood still three times,** for 66 to 87 seconds each, and went on by itself. The cause is not known.
 
 ## Criteria
@@ -35,8 +38,8 @@ Two things to know before the merge:
 | AC-65 | **PASS** | `ModelCatalogTest` pins the order and each line. `AiModelsViewModelTest`: the recommended model first, the others in the order of the list. Seen on both screens with 4 GB ([ai-models-5554.png](evidence/part-7/tester/ai-models-5554.png), [1-choose-a-model.png](evidence/part-7/download/small/1-choose-a-model.png)) | The order on a phone with 8 GB or more: tests only |
 | AC-66 | **PASS** | See "The real download" | The download itself was the builder's run. The tester checked the file and the app after it |
 | AC-67 | **PASS** | `AiModelsScreenTest`, `ChooseModelScreenTest`, four new pictures looked at, and both flows. For AC-29 and AC-56: all older pictures of the sizes are unchanged | Five cards are pictured at 412 dp and normal font size only. The other sizes are pictured with two cards. The texts have no line limit in the code, so they wrap |
-| AC-68, first half | **PASS** | `ModelRulesTest` passes on the code. The tester planted six names, and each failed the rule ([T-10-planted.txt](evidence/part-7/tester/T-10-planted.txt)). A search finds the new names in production code only in `models.json` | The second half, `docs/motif.md`, is part 6 |
-| AC-46 | **PASS** | `./gradlew check --rerun-tasks` on `a489148`: 640 of 640 tasks ran, `BUILD SUCCESSFUL` ([check-rerun-tasks.txt](evidence/part-7/end-of-part/check-rerun-tasks.txt)). `git diff main..HEAD` changes no `api.api`, `settings.gradle.kts`, manifest or library version | For 7a to 7c the proof is the text of their pull requests, which says that `check` passed |
+| AC-68, first half | **PASS** | `ModelRulesTest` passes on the code. The tester planted six names, and each failed the rule ([T-10-planted.txt](evidence/part-7/tester/T-10-planted.txt)). Since 7e the rule also reads a key with white space before its colon (T-22). A search finds the new names in production code only in `models.json` | The second half, `docs/motif.md`, is part 6 |
+| AC-46 | **PASS** | `./gradlew check --rerun-tasks` on `4ae3b16`: 640 of 640 tasks ran, `BUILD SUCCESSFUL` ([check-rerun-tasks.txt](evidence/part-7/end-of-part-7e/check-rerun-tasks.txt)). The same on `a489148` ([check-rerun-tasks.txt](evidence/part-7/end-of-part/check-rerun-tasks.txt)). `git diff main..HEAD` changes no `api.api`, `settings.gradle.kts`, manifest or library version | For 7a to 7c the proof is the text of their pull requests, which says that `check` passed |
 
 ### Where a decision goes beyond the rule
 
@@ -50,7 +53,7 @@ The developer decided these on 25 December 2026 (answers 7 to 11 of the plan).
 
 ## Test cases
 
-T-1 to T-13 are in the saved result files, and each passed.
+T-1 to T-13 and T-22 are in the saved result files, and each passed.
 
 | ID | Result | Shown by |
 |---|---|---|
@@ -75,6 +78,7 @@ T-1 to T-13 are in the saved result files, and each passed.
 | T-19 | PASS | `evidence/part-7/download/`. See "The real download" |
 | T-20 | PASS | Both flows, run by the tester with the final list |
 | T-21 | PASS | See AC-46. The only changed `build.gradle.kts` is the one of `:architecture-tests`: one more input of its test task, and no dependency |
+| T-22 | PASS | `ModelRulesTest`: a value of the list is read with any white space around its colon. The half where a name is not read has no test of its own. The tester ran it: see "The rule and white space (T-22, round 2)" |
 
 ## The measurement
 
@@ -112,7 +116,7 @@ No reply holds thinking text or a broken character. Every color is `#RRGGBB`.
 | Qwen3 0.6B | The four odd words that the developer judged | **New odd words:** "DuskLarva" for a dusk by the ocean, and "Earthful Records". "CherryBlossomMorn" is shortened |
 | SmolLM2 360M | The example of the prompt, 10 times | Not run |
 
-AC-63 looks for garbled words in the run on the emulator with 6 GB. There the tester found none in Qwen2.5 1.5B and Qwen3 1.7B. So the words from the vivo break no written rule.
+AC-63 looks for garbled words in the run on the emulator with 6 GB. There the tester found none in Qwen2.5 1.5B and Qwen3 1.7B. So the words from the vivo break no written rule. The developer saw them and decided on 26 December 2026: "Keep both models".
 
 ### The real download (AC-66, T-19)
 
@@ -133,16 +137,21 @@ AC-63 looks for garbled words in the run on the emulator with 6 GB. There the te
 
 | Check | Result |
 |---|---|
-| `./gradlew check --rerun-tasks` on `a489148`, by the builder | Passed in 57 s. All 640 tasks ran |
-| Unit, screenshot and architecture tests in it | 868 passed, 0 failed, 0 errors, 0 skipped, in 119 files. They ran from 23:38:09 to 23:38:55, after the commit at 23:37:59. Part 5 ended with 853 |
-| `./gradlew verifyRoborazziDebug`, by the builder at 23:41 | Passed. 161 pictures compared, 161 unchanged. The numbers come from the six summary files, copied to `evidence/part-7/tester/roborazzi/` |
-| `./gradlew assembleRelease`, by the builder | Passed in 50 s ([assemble-release.txt](evidence/part-7/end-of-part/assemble-release.txt)). The release build was not started on a device |
-| Tests of the Python scripts, by the builder | 36 passed ([python-tests.txt](evidence/part-7/end-of-part/python-tests.txt)) |
-| `python3 scripts/check_runs.py` on the 12 saved runs of this part, by the tester | The same results as the saved outputs |
+| **Round 2:** `./gradlew check --rerun-tasks` on `4ae3b16`, by the builder | Passed in 55 s. All 640 tasks ran |
+| **Round 2:** unit, screenshot and architecture tests in it | 869 passed, 0 failed, 0 errors, 0 skipped, in 119 files of 15 modules. They ran from 00:03:23 to 00:04:10, after the commit at 00:03:15. Next to round 1 there is one new test, the one of T-22, and none is gone |
+| **Round 2:** `./gradlew verifyRoborazziDebug`, by the builder at 00:04 | Passed. 161 pictures compared, 161 unchanged. The numbers come from the six summary files, copied to `evidence/part-7/tester/roborazzi-7e/` |
+| **Round 2:** `./gradlew assembleRelease`, by the builder | Passed ([assemble-release.txt](evidence/part-7/end-of-part-7e/assemble-release.txt)). 480 of 482 tasks were up to date, because nothing in the app changed |
+| **Round 2:** tests of the Python scripts, by the builder | 36 passed ([python-tests.txt](evidence/part-7/end-of-part-7e/python-tests.txt)) |
+| Round 1: `./gradlew check --rerun-tasks` on `a489148`, by the builder | Passed in 57 s. All 640 tasks ran |
+| Round 1: unit, screenshot and architecture tests in it | 868 passed, 0 failed, 0 errors, 0 skipped, in 119 files. They ran from 23:38:09 to 23:38:55, after the commit at 23:37:59. Part 5 ended with 853 |
+| Round 1: `./gradlew verifyRoborazziDebug`, by the builder at 23:41 | Passed. 161 pictures compared, 161 unchanged. The numbers come from the six summary files, copied to `evidence/part-7/tester/roborazzi/` |
+| Round 1: `./gradlew assembleRelease`, by the builder | Passed in 50 s ([assemble-release.txt](evidence/part-7/end-of-part/assemble-release.txt)). The release build was not started on a device |
+| Round 1: tests of the Python scripts, by the builder | 36 passed ([python-tests.txt](evidence/part-7/end-of-part/python-tests.txt)) |
+| Round 1: `python3 scripts/check_runs.py` on the 12 saved runs of this part, by the tester | The same results as the saved outputs |
 
-By module: settings 184, detail 152, data-generation 141, domain-generation 112, render 47, domain-design 47, feed 41, benchmark 35, designsystem 33, architecture 27, data-design 23, app 11, data-settings 8, navigation 5, domain-settings 2.
+By module, in round 2: settings 184, detail 152, data-generation 141, domain-generation 112, render 47, domain-design 47, feed 41, benchmark 35, designsystem 33, architecture 28 (27 in round 1), data-design 23, app 11, data-settings 8, navigation 5, domain-settings 2. The other modules have the same numbers in both rounds.
 
-### The rule about model names (T-10)
+### The rule about model names (T-10, round 1)
 
 The plan asked the builder for one planted file. The pull request says that it failed the rule, but no output was saved. So the tester ran the compiled `ModelRulesTest` of `a489148` without Gradle, on a copy of the code:
 
@@ -152,6 +161,32 @@ The plan asked the builder for one planted file. The pull request says that it f
 | A Kotlin file with "Qwen2.5 1.5B", "Qwen3 0.6B", "qwen", "Gemma 4 E2B" or the file name of Qwen3 1.7B | Fails the rule, each of the five |
 | "Qwen3 1.7B" in a `strings.xml` | Fails the rule |
 | "SmolLM2 360M" | Passes. This is right: it is no longer in the list, and the rule reads the list |
+
+### The rule and white space (T-22, round 2)
+
+**In round 1 the rule had a gap that this report did not see.** With a space between a key and its colon, which is valid JSON, the rule lost that model and did not say so. The list never had such a key. The security test found the gap, and 7e closes it:
+
+- The pattern now allows white space on both sides of the colon.
+- The test that checks what the rules read now also asks for as many names as file names.
+
+The saved test covers three ways to write a key. The tester also ran the compiled `ModelRulesTest` of 7e without Gradle, on a copy of the code with a changed list ([T-22-spaced-keys.txt](evidence/part-7/tester/T-22-spaced-keys.txt)):
+
+| The list | Planted | Result |
+|---|---|---|
+| As it is, before and after | Nothing | Passes, 7 tests |
+| A space before the colon in all 10 keys `name` and `modelFile` | Nothing | Passes |
+| The same | A Kotlin file with "Qwen3 0.6B" | Fails the rule, as it should |
+| One key `name` written so that the pattern can't read it | Nothing | Fails: "Not every name and file of models.json was read" |
+
+- **Fails first:** the plan says that T-22 fails with the old pattern. No saved file shows that run, so it is the builder's claim. The tester ran the old pattern in Python on the text of the test: it reads one of the three names, so the test could not pass with it.
+- **What the count does not see:** an entry where both the name and the file name can't be read. Then the two numbers are still the same. This follows from the code and was not run.
+
+### What did not run again on `4ae3b16`
+
+| Not run again | Last run | Is that fine? |
+|---|---|---|
+| The nine flows, and the checks of the tester on both emulators | `a489148` | Yes. `git diff --stat` of 7e names two files, `ModelRulesTest.kt` and `plan-part-7.md`, and no flow. The debug APK on `4ae3b16` has the same SHA-256 as the one that the flows ran with ([debug-apk-sha256.txt](evidence/part-7/end-of-part-7e/debug-apk-sha256.txt)). The tester computed both again. The file is from 23:44, because Gradle had nothing to build again |
+| The measurement and the real download | Before `a489148` | Yes, for the same reason |
 
 ### Flows
 
@@ -184,9 +219,9 @@ Both emulators are still running.
 
 ## Problems found
 
-None in the app or in the flows. Two small points in the documents:
+None in the app or in the flows. The gap in the architecture rule is fixed in 7e (T-22). Two small points in the documents:
 
-- **AC-61 says that the four candidates are in `models.json`.** After the decision about SmolLM2 360M there are three. The text of `requirements.md` does not say so. Part 6 changes the docs anyway.
+- **AC-61 says that the four candidates are in `models.json`.** After the decision about SmolLM2 360M there are three. Decision 24 of `requirements.md` says so since round 1, but the text of AC-61 is still the old one.
 - **The planted file of step 6 has no saved output.** The tester's run fills that gap.
 
 ## Not verified
@@ -210,6 +245,16 @@ None in the app or in the flows. Two small points in the documents:
 **The build**
 - The release build with a small model.
 
+## Answers of the developer
+
+All from 26 December 2026, after round 1.
+
+| Question | Answer |
+|---|---|
+| Do the odd words from the vivo change the answer about garbled words? "Sunrise Melod" and "Coffin Play" from Qwen3 1.7B, "DuskLarva" and "Earthful Records" from Qwen3 0.6B | "Keep both models". The list stays as it is |
+| Note 1 of the security report: the rule about model names can lose a model of the list | "Fix now in 7e". Done, see T-22 |
+| Note 2 of the security report: 4 GB for the three models, without a try on a real phone with 4 GB | "Keep 4 GB" |
+
 ## Questions for the developer
 
-1. **Do the odd words from the vivo change your answer about garbled words?** Qwen3 1.7B wrote "Sunrise Melod", and Qwen3 0.6B wrote "DuskLarva" and "Earthful Records". Your recorded answer was about four words of Qwen3 0.6B on the emulator. No written rule is broken, because AC-63 looks at the emulator. If they count as garbled, the model leaves the list, and T-8 changes with it.
+None.
