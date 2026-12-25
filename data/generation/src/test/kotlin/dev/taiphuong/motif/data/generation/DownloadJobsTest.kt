@@ -3,6 +3,7 @@ package dev.taiphuong.motif.data.generation
 import android.content.Context
 import androidx.work.Configuration
 import androidx.work.Data
+import androidx.work.ListenableWorker.Result
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -14,6 +15,9 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import dev.taiphuong.motif.domain.generation.ModelId
 import java.util.UUID
 import kotlin.test.assertEquals
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -22,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
+private const val CURRENT_TIME_MILLIS = 1_800_000_000_000
 private val MODEL_ID = ModelId("Small model")
 
 @RunWith(RobolectricTestRunner::class)
@@ -53,15 +58,27 @@ class DownloadJobsTest {
 
     @Test
     fun `a job that waits runs when the unmetered network is there`() = runTest {
-        startWorkManagerWithEmptyWorker()
+        startWorkManagerWithWorkerThatEndsWith(Result.success())
         jobs.start(MODEL_ID)
         assertEquals(DownloadJobState.Waiting, jobs.state(MODEL_ID).first())
 
-        val testDriver = checkNotNull(WorkManagerTestInitHelper.getTestDriver(context))
-        testDriver.setAllConstraintsMet(savedJobs().single().id)
+        runWaitingJob()
 
         jobs.state(MODEL_ID).first { it == DownloadJobState.Idle }
         assertEquals(WorkInfo.State.SUCCEEDED, savedJobs().single().state)
+    }
+
+    @Test
+    fun `a job that tries again waits 10 seconds longer after each run`() = runTest {
+        startWorkManagerWithWorkerThatEndsWith(Result.retry())
+        jobs.start(MODEL_ID)
+
+        val waits = List(3) {
+            runWaitingJob()
+            waitBeforeNextRun()
+        }
+
+        assertEquals(listOf(10.seconds, 20.seconds, 30.seconds), waits)
     }
 
     @Test
@@ -99,14 +116,23 @@ class DownloadJobsTest {
         endedStates.forEach { assertEquals(DownloadJobState.Idle, stateOf(it), "$it") }
     }
 
-    private fun startWorkManagerWithEmptyWorker() {
+    private fun startWorkManagerWithWorkerThatEndsWith(result: Result) {
         val configuration = Configuration.Builder()
             .setExecutor(SynchronousExecutor())
             .setTaskExecutor(SynchronousExecutor())
-            .setWorkerFactory(EmptyWorkerFactory)
+            .setWorkerFactory(EndingWorkerFactory(result))
+            .setClock { CURRENT_TIME_MILLIS }
             .build()
         WorkManagerTestInitHelper.initializeTestWorkManager(context, configuration)
     }
+
+    private suspend fun runWaitingJob() {
+        val testDriver = checkNotNull(WorkManagerTestInitHelper.getTestDriver(context))
+        testDriver.setAllConstraintsMet(savedJobs().single().id)
+    }
+
+    private suspend fun waitBeforeNextRun(): Duration =
+        (savedJobs().single().nextScheduleTimeMillis - CURRENT_TIME_MILLIS).milliseconds
 
     private suspend fun savedJobs(): List<WorkInfo> =
         workManager.getWorkInfosForUniqueWorkFlow(MODEL_ID.value).first()
@@ -115,11 +141,12 @@ class DownloadJobsTest {
         WorkInfo(UUID.randomUUID(), state, emptySet(), progress = progress).toDownloadJobState()
 }
 
-private object EmptyWorkerFactory : WorkerFactory() {
+private class EndingWorkerFactory(private val result: Result) : WorkerFactory() {
     override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-        EmptyWorker(appContext, workerParameters)
+        EndingWorker(appContext, workerParameters, result)
 }
 
-private class EmptyWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
-    override fun doWork(): Result = Result.success()
+private class EndingWorker(context: Context, parameters: WorkerParameters, private val result: Result) :
+    Worker(context, parameters) {
+    override fun doWork(): Result = result
 }
