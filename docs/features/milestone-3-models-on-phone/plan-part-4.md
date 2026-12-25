@@ -501,7 +501,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 
 ### Pull request 4k: `milestone-3/4k-touch-screen-reader`
 
-- [ ] 39. Touch targets on the three screens (AC-30, AC-56)
+- [x] 39. Touch targets on the three screens (AC-30, AC-56)
       Files: `ST/SettingsScreenTest.kt`, `ST/ChooseModelScreenTest.kt` (change), `ST/AiModelsAccessibilityTest.kt` (new), all with `assertControlsHaveRoomForAFinger()` of `ST/TouchTargets.kt`
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
 - [ ] 40. What a screen reader gets (AC-30, AC-56)

@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class ChooseModelScreenTest {
@@ -73,5 +74,13 @@ class ChooseModelScreenTest {
 
         composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
         composeRule.onNodeWithText("Not now").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        composeRule.showChooseModel()
+
+        composeRule.assertControlsHaveRoomForAFinger()
     }
 }

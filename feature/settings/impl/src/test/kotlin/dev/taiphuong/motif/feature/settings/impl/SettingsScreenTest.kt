@@ -49,6 +49,13 @@ class SettingsScreenTest {
         assertEquals(listOf(WENT_BACK), events)
     }
 
+    @Test
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        showSettings()
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
     private fun showSettings() = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             SettingsScreen(
