@@ -211,7 +211,7 @@ The transfer:
 - **401 or 403:** `Refused`. **Every other status:** `ServerError`. The partial file stays in both cases.
 - **The connection ends before the last byte, a timeout, or any other `IOException`:** `Interrupted`. The saved bytes stay.
 - **A partial file that already has all bytes:** `Complete`, with no request.
-- **The end of the reply:** `Complete` when the partial file has at least the size of the list, else `Interrupted`. A file that is too long then fails the check.
+- **The end of the reply:** `Complete` when the partial file has at least the size of the list, else `Interrupted`. The transfer stops at the listed size (pull request 3j), so the partial file is never longer than the list says.
 - **Progress** is reported at most once a second and once at the end. A stop is noticed between two blocks of bytes.
 
 The job:
@@ -469,3 +469,10 @@ Pull request 3i:
 - A delete and a start of a download are handled one after the other, with the lock of 3h.
 - The test of 3h with an open list of models also follows a delete.
 - `NetworkRulesTest` expects exactly one file, `ModelTransfer.kt`. It also fails when that file moves or gets another name, so the rule can't pass by reading nothing.
+
+Pull request 3j (not in the plan):
+
+- T-27 has a second test in `DownloadJobsTest`: the network is there, and the job that waited runs. The test gives WorkManager a worker that does nothing, so no download starts.
+- `ModelInfo` checks the repository (`owner/name`), the revision (40 lowercase hex characters) and the file names `.` and `..`. This closes points 3 and 4 of "For part 3" in the security report of part 1, which the plan had missed.
+- The transfer stops at the listed size and is then `Complete`, so a server that sends more can't fill the storage, and the file check decides. This closes point 5 of the same section, which the plan had missed.
+- `ModelFiles.delete` also removes the files that the engine keeps for this model in the cache folder of the app. This closes point 7 of the same section, which the plan had missed.

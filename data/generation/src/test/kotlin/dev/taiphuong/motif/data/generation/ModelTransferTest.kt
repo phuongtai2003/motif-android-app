@@ -19,6 +19,7 @@ import org.junit.rules.TemporaryFolder
 private const val MODEL_BYTES = 300_000
 private const val SAVED_BYTES = 100_000
 private const val HALF_OF_THE_BYTES = MODEL_BYTES / 2
+private const val EXTRA_BYTES = 1_000
 private const val WRONG_FIRST_BYTE = MODEL_BYTES - 10
 
 class ModelTransferTest {
@@ -36,7 +37,7 @@ class ModelTransferTest {
 
             val request = server.requests.single()
             assertEquals(TransferResult.Complete, result)
-            assertEquals("/motif/small/resolve/main/small.model?download=true", request.path)
+            assertEquals("/motif/small/resolve/${model.revision}/small.model?download=true", request.path)
             assertEquals("identity", request.headers["Accept-Encoding"])
             assertFalse("Range" in request.headers)
             assertContentEquals(modelBytes, partialFile.readBytes())
@@ -128,6 +129,14 @@ class ModelTransferTest {
     @Test
     fun `a range from another byte is a server error and keeps the saved bytes`() = runTest {
         assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.RangeFrom(WRONG_FIRST_BYTE))
+    }
+
+    @Test
+    fun `a server that sends too many bytes leaves a file of the listed size`() = runTest {
+        val result = downloadFrom(ServerAnswer.TooManyBytes(EXTRA_BYTES))
+
+        assertEquals(TransferResult.Complete, result)
+        assertContentEquals(modelBytes, partialFile.readBytes())
     }
 
     @Test

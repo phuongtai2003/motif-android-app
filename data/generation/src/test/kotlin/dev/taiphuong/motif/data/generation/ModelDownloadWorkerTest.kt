@@ -210,7 +210,7 @@ class ModelDownloadWorkerTest {
               "name": "${MODEL_ID.value}",
               "description": "For tests",
               "modelId": "motif/small",
-              "commitHash": "main",
+              "commitHash": "cccccccccccccccccccccccccccccccccccccccc",
               "modelFile": "small.model",
               "sizeInBytes": $MODEL_BYTES,
               "sha256": "$sha256",

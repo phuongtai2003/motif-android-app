@@ -9,9 +9,15 @@ import javax.inject.Inject
 private const val MODELS_FOLDER = "models"
 private const val PARTIAL_FILE_ENDING = ".part"
 
-internal class ModelFiles(private val externalFilesFolder: () -> File?) {
+internal class ModelFiles(
+    private val cacheFolder: () -> File? = { null },
+    private val externalFilesFolder: () -> File?,
+) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this({ context.getExternalFilesDir(null) })
+    constructor(@ApplicationContext context: Context) : this(
+        cacheFolder = { context.cacheDir },
+        externalFilesFolder = { context.getExternalFilesDir(null) },
+    )
 
     fun readyFile(info: ModelInfo): File? =
         modelsFolder()?.resolve(info.fileName)?.takeIf { it.isCompleteFileOf(info) }
@@ -32,7 +38,11 @@ internal class ModelFiles(private val externalFilesFolder: () -> File?) {
     fun delete(info: ModelInfo) {
         deletePartial(info)
         modelsFolder()?.resolve(info.fileName)?.delete()
+        engineCacheFiles(info).forEach { it.delete() }
     }
+
+    private fun engineCacheFiles(info: ModelInfo): List<File> =
+        cacheFolder()?.listFiles().orEmpty().filter { it.isFile && it.name.startsWith("${info.fileName}_") }
 
     private fun modelsFolder(): File? = externalFilesFolder()?.resolve(MODELS_FOLDER)
 

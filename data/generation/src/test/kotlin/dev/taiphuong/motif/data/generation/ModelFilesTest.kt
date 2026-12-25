@@ -14,18 +14,21 @@ class ModelFilesTest {
     @get:Rule
     val externalFiles = TemporaryFolder()
 
+    @get:Rule
+    val cache = TemporaryFolder()
+
     private val model = ModelInfo(
         name = "Small model",
         description = "For tests",
         repository = "motif/small",
-        revision = "main",
+        revision = "c".repeat(40),
         fileName = "small.litertlm",
         sizeBytes = 10,
         sha256 = "a".repeat(64),
         memoryGb = 8,
     )
 
-    private val files = ModelFiles { externalFiles.root }
+    private val files = ModelFiles(cacheFolder = { cache.root }, externalFilesFolder = { externalFiles.root })
 
     private fun writeModelFile(sizeBytes: Int): File =
         File(externalFiles.newFolder("models"), model.fileName).apply { writeBytes(ByteArray(sizeBytes)) }
@@ -114,5 +117,17 @@ class ModelFilesTest {
 
         assertFalse(file.exists())
         assertFalse(partialFile.exists())
+    }
+
+    @Test
+    fun `a deleted model has no engine cache and everything else in the cache folder stays`() {
+        cache.newFile("small.litertlm_1797870533_10.xnnpack_cache")
+        cache.newFile("small.litertlm_1797870533_10_mldrift_weight_cache.bin")
+        val otherCache = cache.newFile("large.litertlm_1797870533_20.xnnpack_cache")
+        val folderWithMatchingName = cache.newFolder("small.litertlm_folder")
+
+        files.delete(model)
+
+        assertEquals(setOf(otherCache, folderWithMatchingName), cache.root.listFiles().orEmpty().toSet())
     }
 }

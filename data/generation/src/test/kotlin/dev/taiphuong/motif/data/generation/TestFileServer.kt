@@ -21,6 +21,7 @@ internal sealed interface ServerAnswer {
     data class RangeFrom(val firstByte: Int) : ServerAnswer
     data class CutAfter(val sentBytes: Int) : ServerAnswer
     data class StandStillAfter(val sentBytes: Int) : ServerAnswer
+    data class TooManyBytes(val extraBytes: Int) : ServerAnswer
     data class Status(val code: Int) : ServerAnswer
 }
 
@@ -77,6 +78,8 @@ internal class TestFileServer(
             closed.await()
         }
 
+        is ServerAnswer.TooManyBytes -> sendFileAndMore(answer.extraBytes)
+
         is ServerAnswer.Status -> sendHead("${answer.code} Status", bodySize = 0)
     }
 
@@ -95,6 +98,11 @@ internal class TestFileServer(
     private fun OutputStream.sendStartOfFile(sentBytes: Int) {
         sendHead("200 OK", bodySize = bytes.size)
         write(bytes, 0, sentBytes)
+    }
+
+    private fun OutputStream.sendFileAndMore(extraBytes: Int) {
+        sendHead("200 OK", bodySize = bytes.size + extraBytes)
+        write(bytes + ByteArray(extraBytes))
     }
 
     private fun OutputStream.sendRangeFrom(firstByte: Int) {

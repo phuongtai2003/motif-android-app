@@ -1,9 +1,15 @@
 package dev.taiphuong.motif.data.generation
 
+import android.content.Context
+import androidx.work.Configuration
 import androidx.work.Data
 import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.Worker
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.WorkManagerTestInitHelper
 import dev.taiphuong.motif.domain.generation.ModelId
 import java.util.UUID
@@ -46,6 +52,19 @@ class DownloadJobsTest {
     }
 
     @Test
+    fun `a job that waits runs when the unmetered network is there`() = runTest {
+        startWorkManagerWithEmptyWorker()
+        jobs.start(MODEL_ID)
+        assertEquals(DownloadJobState.Waiting, jobs.state(MODEL_ID).first())
+
+        val testDriver = checkNotNull(WorkManagerTestInitHelper.getTestDriver(context))
+        testDriver.setAllConstraintsMet(savedJobs().single().id)
+
+        jobs.state(MODEL_ID).first { it == DownloadJobState.Idle }
+        assertEquals(WorkInfo.State.SUCCEEDED, savedJobs().single().state)
+    }
+
+    @Test
     fun `a job that waits is idle after a stop`() = runTest {
         jobs.start(MODEL_ID)
 
@@ -80,9 +99,27 @@ class DownloadJobsTest {
         endedStates.forEach { assertEquals(DownloadJobState.Idle, stateOf(it), "$it") }
     }
 
+    private fun startWorkManagerWithEmptyWorker() {
+        val configuration = Configuration.Builder()
+            .setExecutor(SynchronousExecutor())
+            .setTaskExecutor(SynchronousExecutor())
+            .setWorkerFactory(EmptyWorkerFactory)
+            .build()
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, configuration)
+    }
+
     private suspend fun savedJobs(): List<WorkInfo> =
         workManager.getWorkInfosForUniqueWorkFlow(MODEL_ID.value).first()
 
     private fun stateOf(state: WorkInfo.State, progress: Data = Data.EMPTY): DownloadJobState =
         WorkInfo(UUID.randomUUID(), state, emptySet(), progress = progress).toDownloadJobState()
+}
+
+private object EmptyWorkerFactory : WorkerFactory() {
+    override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
+        EmptyWorker(appContext, workerParameters)
+}
+
+private class EmptyWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
+    override fun doWork(): Result = Result.success()
 }

@@ -60,17 +60,15 @@ internal class ModelTransfer(
         val savedBytes = partialFile.length()
         val connection = openConnection(info, savedBytes)
         try {
-            when {
-                connection.sendsWholeFile() ->
-                    connection.saveTo(partialFile.outputStream(), TransferProgress(0, timeSource, onProgress))
-
-                connection.sendsRangeFrom(savedBytes) ->
-                    connection.saveTo(partialFile.appendStream(), TransferProgress(savedBytes, timeSource, onProgress))
-
+            val firstByte = when {
+                connection.sendsWholeFile() -> 0
+                connection.sendsRangeFrom(savedBytes) -> savedBytes
                 connection.refusesAccess() -> return TransferResult.Refused
-
                 else -> return TransferResult.ServerError
             }
+            val output = FileOutputStream(partialFile, firstByte > 0)
+            val progress = TransferProgress(firstByte, timeSource, onProgress)
+            connection.saveTo(output, info.sizeBytes - firstByte, progress)
             return if (partialFile.hasAllBytesOf(info)) TransferResult.Complete else TransferResult.Interrupted
         } finally {
             connection.disconnect()
@@ -116,24 +114,24 @@ private fun HttpURLConnection.sendsRangeFrom(firstByte: Long) = responseCode == 
 private fun HttpURLConnection.refusesAccess() =
     responseCode == HttpURLConnection.HTTP_UNAUTHORIZED || responseCode == HttpURLConnection.HTTP_FORBIDDEN
 
-private suspend fun HttpURLConnection.saveTo(output: OutputStream, progress: TransferProgress) {
+private suspend fun HttpURLConnection.saveTo(output: OutputStream, missingBytes: Long, progress: TransferProgress) {
     output.use { file ->
-        inputStream.use { reply -> reply.copyBlocksTo(file, progress) }
+        inputStream.use { reply -> reply.copyBlocksTo(file, missingBytes, progress) }
     }
     progress.report()
 }
 
-private suspend fun InputStream.copyBlocksTo(output: OutputStream, progress: TransferProgress) {
+private suspend fun InputStream.copyBlocksTo(output: OutputStream, missingBytes: Long, progress: TransferProgress) {
     val block = ByteArray(BLOCK_BYTES)
-    var readBytes = read(block)
-    while (readBytes >= 0) {
+    var remainingBytes = missingBytes
+    while (remainingBytes > 0) {
+        val readBytes = read(block, 0, minOf(remainingBytes, BLOCK_BYTES.toLong()).toInt())
+        if (readBytes < 0) return
         currentCoroutineContext().ensureActive()
         output.write(block, 0, readBytes)
         progress.add(readBytes)
-        readBytes = read(block)
+        remainingBytes -= readBytes
     }
 }
-
-private fun File.appendStream() = FileOutputStream(this, true)
 
 private fun File.hasAllBytesOf(info: ModelInfo) = length() >= info.sizeBytes
