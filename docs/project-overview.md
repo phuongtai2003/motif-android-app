@@ -213,6 +213,8 @@ adb push models/<file name> /storage/emulated/0/Android/data/dev.taiphuong.motif
 
 The `chmod` line is needed because a `models` folder made with `adb shell mkdir` belongs to `shell`, and on Android 17 the app can't read it until its mode is 2775.
 
+After a new install, open the app once before the push, so that it makes its own files folder. An open "AI models" screen shows a pushed file only after the screen is opened again.
+
 ## Where to find things
 
 | I want to change... | Go to |
@@ -240,25 +242,25 @@ The `chmod` line is needed because a `models` folder made with `adb shell mkdir`
 
 ## Tests
 
-The final test of Milestone 2 ran every test again from scratch on 24 December 2026: 497 tests, all passed. 121 of them are screenshot tests, with one baseline image each.
+The final test of Milestone 3 ran every test again from scratch on 26 December 2026, on the last commit with code (`89a1cd9`): 877 tests, all passed. 161 of them are screenshot tests, with one baseline image each. The 36 tests of the Python scripts passed too.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
-| `:app` | 4 | |
+| `:app` | 11 | |
 | `:domain:design` | 47 | |
-| `:domain:generation` | 57 | |
+| `:domain:generation` | 113 | |
 | `:domain:settings` | 2 | |
 | `:data:design` | 23 | |
-| `:data:generation` | 8 | |
+| `:data:generation` | 144 | |
 | `:data:settings` | 8 | |
-| `:core:designsystem` | 30 | 12 |
+| `:core:designsystem` | 33 | 12 |
 | `:core:render` | 47 | 18 |
-| `:core:navigation` | 3 | |
+| `:core:navigation` | 5 | |
 | `:feature:feed:impl` | 41 | 22 |
 | `:feature:detail:impl` | 152 | 45 |
-| `:feature:benchmark:impl` | 26 | 4 |
-| `:feature:settings:impl` | 30 | 20 |
-| `:architecture-tests` | 19 | |
+| `:feature:benchmark:impl` | 35 | 6 |
+| `:feature:settings:impl` | 184 | 58 |
+| `:architecture-tests` | 32 | |
 
 - `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw Feed, Detail and Appearance at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
 - The nine Maestro flows in `.maestro/` are:
@@ -273,6 +275,7 @@ The final test of Milestone 2 ran every test again from scratch on 24 December 2
   - `engine-reuse.yaml`: a second run finds the model loaded. It needs a debug build and a ready model on the device.
 - `shared/answer-choose-model.yaml` is a part of other flows and does not run alone.
 - The flows use two emulators. `emulator-5554` (`Pixel_10_Pro_XL`) holds Gemma 4 E2B. **Never clear it and never uninstall the app there,** because that deletes the model file. `emulator-5556` (`Motif_No_Model`) has no model file. `choose-model.yaml` runs only there, after `adb -s emulator-5556 shell pm clear dev.taiphuong.motif`.
+- In the final test of Milestone 3, all nine flows passed with the debug build. With the release build, seven passed on `emulator-5556`. The other two, `model-benchmark.yaml` and `engine-reuse.yaml`, need the test screen, which the release build does not show.
 - `scripts/frame_times.py` drags a slider or scrolls Feed on a device for 2 seconds and reads the frame times that Android recorded.
 - Frame times of the final test of Milestone 2, measured on 24 December 2026 on the vivo V2352A (Android 16, 120 Hz) with the build of `./gradlew assembleRelease`, with R8. One run of 2 seconds each. The goal is 90% of the frames within 32 ms:
 
@@ -311,7 +314,7 @@ The final test of Milestone 2 ran every test again from scratch on 24 December 2
   An earlier measurement before the fix gave 51% to 83%. The cause of the one slow run after it is not known. A fresh start of the app did not repeat it. The debug build is several times slower: 5% to 27% before the fix. It was not measured again after it.
 - The stage is always filled with the design's own background. In a low stage, Phone and Foldable look nearly the same, because the height limits both.
 - The phrases of the prompt are not links for a screen reader. It gets one action for each phrase instead, and hears the selected phrase as the state of the prompt. TalkBack was not tested, and neither was reaching a phrase with a hardware keyboard.
-- The nine Maestro flows pass on the emulators, `choose-model.yaml` on `Motif_No_Model` and the others on `Pixel_10_Pro_XL`. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 `smoke.yaml`, `slider.yaml` and `blur.yaml` ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). Every install on the vivo needs a tap on the phone.
+- The nine Maestro flows pass on the emulators, `choose-model.yaml` on `Motif_No_Model` and the others on `Pixel_10_Pro_XL`. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 `smoke.yaml`, `slider.yaml` and `blur.yaml` ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). They were not tried there again in the final test of Milestone 3. Every install on the vivo needs a tap on the phone.
 - The final test of Milestone 1 ran on the emulator only. Its verdict is "not ready" by the rule that every criterion must pass: AC-25 (Maestro on the phone) is FAIL and AC-29 (frame times on the phone, measured before the last stage change) is INCONCLUSIVE. The milestone was ticked in the brief by the developer before that test.
 - The filled stage has been seen on the emulator only, not on the phone. The size screenshots are drawn on the computer.
 - The color picker and Appearance have been tried on the emulator only, not on the phone.
@@ -323,21 +326,24 @@ The final test of Milestone 2 ran every test again from scratch on 24 December 2
 - With a hardware keyboard, the focused card in Feed can sit half behind the top bar. The grid scrolls the card to the edge of the screen and does not count the bar.
 - Feed can go back to its top when the phone is turned to landscape and back. The likely cause is the change of the number of columns.
 - `GlassRulesTest` finds the blur functions of `:core:designsystem` and Haze. It does not notice Compose's own `Modifier.blur`, and it does not check `:core:designsystem` itself.
-- DataStore, LiteRT-LM and the libraries of Milestone 3 were looked up at osv.dev on 24 and 25 December 2026. guava was the only one with a known vulnerability, and it is pinned to a fixed version. Nothing asks again by itself, and Gradle does not compare checksums of libraries.
+- DataStore, LiteRT-LM and the libraries of Milestone 3 were looked up at osv.dev on 24 and 25 December 2026. guava was the only one with a known vulnerability, and it is pinned to a fixed version. On 26 December 2026 all 201 libraries of the release were asked again, and none had a known one. Nothing asks again by itself, and Gradle does not compare checksums of libraries.
 - The app tells Android its stored mode with `UiModeManager.setApplicationNightMode`. So `isSystemInDarkTheme()` gives the mode of the app, which is the mode of the phone only when System is picked. `MainActivity` takes a change of the mode itself (`android:configChanges="uiMode"`) and is not created again for it. The first start after an update from a build without this still shows the splash screen in the mode of the phone. Seen on the emulator only.
-- **Not shown on a device yet, at the end of the docs of Milestone 3 (before its final test):**
-  - The engine in the release build, and on the GPU with R8.
-  - The Home key during a reply, and a turn of the screen while a model is loaded. Unit tests cover the waiting.
-  - The change to another model and the delete of a model while the real engine holds it.
-  - A close of the engine that fails, and the screen that comes back after Android ended the process of a release build.
-  - The order of the cards and the mark on a device with 8 GB or more. The flows ran with 4 GB only.
-  - Five model cards at 360 dp, in landscape and at 200% font size.
+- **Not shown on a device yet, after the final test of Milestone 3:**
+  - The engine in the release build itself, because that build does not show the test screen. A test copy of it, with one changed line, ran Gemma 4 E2B with R8 on the GPU of the vivo: 10 of 10 valid.
+  - The Home key during a reply, and a turn of the screen while a model loads or is loaded. Unit tests cover the waiting.
+  - The change to another model while the real engine holds one. A delete of a loaded model was seen on the vivo.
+  - A close of the engine that fails.
+  - The screen that comes back after Android ended the process of a release build, on the vivo or for another screen than "AI models". The emulator showed it for "AI models".
+  - The order of the cards and the mark on a phone with 8 GB. They were seen on the vivo with 12 GB and on emulators with 4 GB.
+  - Five model cards at other sizes than 412 dp and normal font size.
+- **A load that Android freezes.** When the user leaves the app while a model loads, Android can freeze the app. On the vivo, Gemma 4 E4B then stayed half loaded, with about 392 MB, for about 100 seconds. The model was loaded and closed only when the app was opened again. How long Android keeps such an app, and whether it ends it when it needs the memory, is not known. The developer keeps this as a known gap.
+- An engine whose close fails can stay in memory. No way to cause it was found. A Delete that waits for a reply still runs when the user picks or downloads that model again in the meantime (notes 2 and 3 of `security-report.md` of Milestone 3).
 - Three small models ask for 4 GB of memory. They ran on emulators with 4 and 6 GB and on the vivo, which has more. No real phone with 4 GB was tried.
 - A reply has no time limit. If the engine hangs, every later request, a change of the model and a delete wait for it (note 3 of the security report of part 5).
-- While Gemma 4 E4B loaded for the first time on the vivo, the screen stood still for about 4.5 seconds (test report of part 2).
+- While Gemma 4 E4B loads on the vivo, the screen can stand still for about 4.5 seconds. Part 2 and the final test both measured it. Android did not say that the app does not respond, also after a tap.
 - A pushed model file is taken by name and size, without a checksum. Also, a right SHA-256 says that the file is the one of the list, not that its content is safe for the engine.
 - The limits of a download count the bytes that the app reads. A hostile server could send traffic that the app does not see, or send a file very slowly. Stop ends both. The developer keeps this as built (notes 6a, 6b and 6c of the security report of part 4).
 - A server reply without a length is refused, so a model that is sent that way can't be downloaded.
-- LiteRT-LM holds a downloader of its own, `ModelSync`. The app never calls it, and `NetworkRulesTest` fails when a file names it.
-- On the vivo, Android stopped two of three downloads with the screen off once (`device_idle`). Both finished. One waited about 52 seconds before it went on, and the cause is not known. A Wi-Fi cut in deep idle was not tested.
+- LiteRT-LM holds a downloader of its own, `ModelSync`. The app never calls it, and `NetworkRulesTest` fails when a file names it. The network rules read the Kotlin and Java files of every source folder that is not a test folder, in every module. Only a module in the `docs` folder at the top of the project would not be read. They do not see ways that take intent: a service asked for by a string, reflection, an address built without the text `java.net`, and classes that the rules do not name.
+- In part 4, Android stopped two of three downloads on the vivo once, both with the screen off (`device_idle`). Both finished. One waited about 52 seconds before it went on, and the cause is not known. A Wi-Fi cut in deep idle was not tested. In the final test a download with the screen off was not stopped, but the phone was on USB power, so it was not in deep idle.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.
