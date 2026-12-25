@@ -8,7 +8,7 @@ After the first plan was shown, the developer asked on the same day that no mode
 
 Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
-Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it has twenty.
+Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it had twenty. 4k6 was added after the test report, so it has twenty-one.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -19,7 +19,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3c, states and checks | 3 | 3a |
 | 3d, the transfer | 3 | 3b, 3c |
 | 3e, the worker | 3 | 3d to 3i |
-| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3 |
+| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3, 4k4, 4k5, 4k6 |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5c |
 | 3h, docs and final test | 6 | 6a, 6b |
@@ -81,9 +81,10 @@ Each part is planned just before it is built, because the parts before it change
 | 4j | `milestone-3/4j-state-pictures` | A picture of every state of a model card in light and dark, the size pictures of "AI models", and the pictures of "Choose a model" | 259 |
 | 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, and the review of the components. Also the color of the bar on "Choose a model" and the size in the delete question | 369 |
 | 4k2 | `milestone-3/4k2-top-bar-headings` | The titles of the top bars of Settings, "AI models" and Appearance are headings for a screen reader | 34 |
-| 4k3 | `milestone-3/4k3-phone-memory` | The memory of the phone is the size it is sold with, so the memory question names the right size and does not warn when there is enough. | 50 |
+| 4k3 | `milestone-3/4k3-phone-memory` | The memory of the phone is the size it is sold with, so the memory question names the right size and does not warn when there is enough | 50 |
 | 4k4 | `milestone-3/4k4-download-byte-limit` | A download that has loaded more than 3 times the size of its file ends as "Server error" | 170 |
-| 4k5 | `milestone-3/4k5-pin-guava` | guava, which the engine brings in, is pinned to a version without a known vulnerability. Holds the end of the part: all tests and all flows again | 8 |
+| 4k5 | `milestone-3/4k5-pin-guava` | guava, which the engine brings in, is pinned to a version without a known vulnerability | 8 |
+| 4k6 | `milestone-3/4k6-question-buttons` | Tests of the touch size, role and name of the buttons in the two questions of "AI models", and corrections of the documents. Holds the end of the part: all tests again. The flows of the end of the part ran on the builds that `test-report-part-4.md` names: `smoke.yaml` and `model-benchmark.yaml` on 4k5. A run of the other flows on 4k5 is in progress and goes into that report | 33 |
 | 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
 | 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
 | 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |
@@ -205,7 +206,7 @@ Leave out:
 
 Touches: `:core:designsystem`, `:core:navigation`, `:feature:settings:api` and `impl`, `:feature:feed:impl`, `:domain:generation`, `:data:generation`, `:core:testing`, `:app` (`MotifApp.kt`, `MainActivity`, `MainViewModel`), `.maestro/`, `scripts/frame_times.py`.
 
-Completes: AC-10, AC-11, AC-12, AC-13, AC-15, AC-20 to AC-31, AC-49, AC-50, AC-51 to AC-57.
+Completes: AC-10, AC-11, AC-12, AC-13, AC-15, AC-20 to AC-31, AC-49, AC-50, AC-51 to AC-58.
 
 Hidden by: Settings and "AI models" are not linked from Feed until 4e. From 4e on, every button that shows also works. Delete and the memory question come with 4f. Nothing opens "Choose a model" until 4i.
 
