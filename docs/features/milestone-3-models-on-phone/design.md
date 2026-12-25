@@ -26,6 +26,7 @@ Every color comes from `MaterialTheme.colorScheme`, every text style from `Mater
 | Sticker of the picked model card | `primary` with `onPrimary`, shape `Cookie9Sided`, with the check icon |
 | Settings button in Feed | `tertiaryContainer`, shape `Cookie9Sided`, as the Appearance button today |
 | Sticker at the top of "Choose a model" | `primaryContainer` with `onPrimaryContainer`, shape `SoftBurst`, with the model icon |
+| Bar at the bottom of "Choose a model" | `surfaceContainerHigh`, so a card that scrolls under it has a visible edge |
 | "Not now" | `FilledTonalButton`: `secondaryContainer`. The Download buttons of the cards stay the loudest thing on the screen |
 | "Open Motif" | `Button`: `primary` with `onPrimary` |
 | "Recommended" mark | `tertiaryContainer` with `onTertiaryContainer` |
@@ -153,6 +154,8 @@ Dialogs:
 +--------------------------------------+      +--------------------------------------+
 ```
 
+The size in the delete question is the one saved on the phone. For a partial file of 1.3 GB it reads "This removes the 1.3 GB file from this phone."
+
 - **Components:** `AlertDialog` with two `TextButton`.
 - **Covers:** AC-11, AC-24.
 
@@ -206,7 +209,7 @@ After a download has started:
 +------------------------------------------+
 ```
 
-- **Components:** `Scaffold` with a bottom bar. The list is the same composable as on "AI models": one `Card` for each model with every state, button and question of that screen. `Sticker` with `MotifIcons.Model`. The bottom bar holds one button, as wide as the content: `FilledTonalButton` for "Not now", `Button` for "Open Motif".
+- **Components:** `Scaffold` with a bottom bar. The list is the same composable as on "AI models": one `Card` for each model with every state, button and question of that screen. `Sticker` with `MotifIcons.Model`. The bottom bar holds one button, as wide as the content: `FilledTonalButton` for "Not now", `Button` for "Open Motif". The bar is `surfaceContainerHigh`, one step stronger than the cards.
 - **Nothing is chosen for the user.** No card is selected or filled when the screen opens. "Recommended" is a mark, not a choice.
 - **The button at the bottom** reads "Not now" until a download runs or waits for Wi-Fi. From then on it reads "Open Motif", and it stays so, also after Stop.
 - **The hint** is the last line of the list and scrolls with it. Only the button is fixed, so a low window keeps room for the cards.
@@ -288,7 +291,7 @@ AI models (`:feature:settings:impl`). The names of the models come from the list
 | Delete question | Delete %1$s? / This removes the %2$s file from this phone. You can download it again. |
 | Memory question | This phone has less memory / %1$s asks for %2$d GB of memory. This phone has %3$d GB. The model may be slow or stop. |
 
-A size is written in GB with one decimal place, counted with 1000: "2.5 GB". Below 0.1 GB it is written in MB: "40 MB". The size in "Not enough space. Free up %1$s." rounds up to the next step that the text can show, so 1.34 GB missing reads "1.4 GB".
+A size is written in GB with one decimal place, counted with 1000: "2.5 GB". Below 0.1 GB it is written in MB: "40 MB". The size in "Not enough space. Free up %1$s." rounds up to the next step that the text can show, so 1.34 GB missing reads "1.4 GB". The size in the delete question is the one saved on the phone: the saved part of a partial file, or the full size of a ready model.
 
 Notification (`:data:generation`):
 

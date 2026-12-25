@@ -7,7 +7,7 @@ import dev.taiphuong.motif.domain.generation.ModelItem
 internal data class AiModelsUiState(
     val isLoading: Boolean = true,
     val models: List<ModelItem> = emptyList(),
-    val deleteQuestion: ModelInfo? = null,
+    val deleteQuestion: ModelId? = null,
     val memoryQuestion: MemoryQuestion? = null,
     val showsPickFailure: Boolean = false,
 ) {

@@ -10,7 +10,7 @@ import dev.taiphuong.motif.domain.generation.ModelState
 
 @Composable
 internal fun ModelProgress(item: ModelItem) {
-    val savedBytes = item.state.savedBytesOnBar()
+    val savedBytes = item.state.partialBytes()
     when {
         item.state == ModelState.Checking -> MotifBusyProgressBar(Modifier.fillMaxWidth())
 
@@ -20,12 +20,4 @@ internal fun ModelProgress(item: ModelItem) {
             modifier = Modifier.fillMaxWidth(),
         )
     }
-}
-
-private fun ModelState.savedBytesOnBar(): Long? = when (this) {
-    is ModelState.NotInstalled -> savedBytes.takeIf { it > 0 }
-    is ModelState.WaitingForWifi -> savedBytes
-    is ModelState.Downloading -> savedBytes
-    is ModelState.Failed -> savedBytes.takeIf { it > 0 }
-    ModelState.Checking, ModelState.Ready -> null
 }

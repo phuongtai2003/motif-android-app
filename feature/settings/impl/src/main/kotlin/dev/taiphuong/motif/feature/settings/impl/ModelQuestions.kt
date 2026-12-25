@@ -6,19 +6,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
-import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.ModelItem
 
 @Composable
 internal fun ModelQuestions(state: AiModelsUiState, onAction: (AiModelsAction) -> Unit) {
-    state.deleteQuestion?.let { DeleteQuestion(it, onAction) }
+    state.deleteQuestion?.let(state::findModel)?.let { DeleteQuestion(it, onAction) }
     state.memoryQuestion?.let { MemoryWarning(it, onAction) }
 }
 
 @Composable
-private fun DeleteQuestion(model: ModelInfo, onAction: (AiModelsAction) -> Unit) {
-    val size = LocalResources.current.sizeText(model.sizeBytes)
+private fun DeleteQuestion(item: ModelItem, onAction: (AiModelsAction) -> Unit) {
+    val size = LocalResources.current.sizeText(item.state.partialBytes() ?: item.info.sizeBytes)
     QuestionDialog(
-        title = stringResource(R.string.settings_model_delete_question, model.name),
+        title = stringResource(R.string.settings_model_delete_question, item.info.name),
         text = stringResource(R.string.settings_model_delete_explanation, size),
         confirmLabel = stringResource(R.string.settings_model_delete),
         onConfirm = { onAction(AiModelsAction.ConfirmDelete) },

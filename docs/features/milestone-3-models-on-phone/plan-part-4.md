@@ -501,13 +501,13 @@ Hidden by: there is no nav key and no entry for the screen yet.
 
 ### Pull request 4k: `milestone-3/4k-touch-screen-reader`
 
-- [ ] 39. Touch targets on the three screens (AC-30, AC-56)
+- [x] 39. Touch targets on the three screens (AC-30, AC-56)
       Files: `ST/SettingsScreenTest.kt`, `ST/ChooseModelScreenTest.kt` (change), `ST/AiModelsAccessibilityTest.kt` (new), all with `assertControlsHaveRoomForAFinger()` of `ST/TouchTargets.kt`
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 40. What a screen reader gets (AC-30, AC-56)
+- [x] 40. What a screen reader gets (AC-30, AC-56)
       Files: `ST/SettingsScreenTest.kt`, `ST/AiModelsAccessibilityTest.kt`, `ST/ChooseModelScreenTest.kt` (change), `FT/FeedScreenTest.kt` (change, only if step 16 left a gap)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest :feature:feed:impl:testDebugUnitTest`
-- [ ] 41. The review of the components (AC-31)
+- [x] 41. The review of the components (AC-31)
       Check: a table "control, component in `design.md`, component in the code" for the three screens and Feed's button, in the description of the pull request. No color and no user-facing text is written in a composable. Then the usual end
 - [ ] 42. The end of the part
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the run "End of the part" below
@@ -685,7 +685,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 259 | Without the pictures of Settings |
-   | 4k | 180 | Also holds the end of the part |
+   | 4k | 369 | Also holds the end of the part |
 
 2. **AC-49 and AC-50 run right after 4e,** as `parts.md` and decision 1 of `requirements.md` say. Delete does not exist then. So AC-50 ends with Stop after 4e, and its Delete is tapped after 4f on the same partial file (step 23). The developer chose this order (answer 1).
 3. **"Closed" in AC-50 is a force stop.** It is the hardest kind of close: the process is gone and Android cancels the job. Before 4i the download then goes on when "AI models" is opened, and from 4i on at the start of the app.
@@ -746,6 +746,8 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 9. **How long should a download wait between two runs?** A short linear wait: 10 seconds, the smallest wait of WorkManager, and 10 seconds longer after each run. Asked and answered on 25 December 2026, after the six Wi-Fi cuts of 4e. With Wi-Fi back, the job still waited 6, 12, 96, 217, 457 and 937 seconds, because WorkManager's default wait of 30 seconds doubles with every run. The rule that ends a download after runs in a row without progress stays, with a new number (answer 11). Built as pull request 4e3.
 10. **When does AC-49 run on the vivo?** After the fix of answer 9 is built. Answered on 25 December 2026.
 11. **How many runs in a row without progress end a download, now that the wait is short?** "10 runs, not 5". Asked and answered on 25 December 2026. With the wait of answer 9, five runs end a new download after about 100 seconds of Wi-Fi that is connected but gives no data. Ten runs take about 7.5 minutes, as five did with the old wait. Both times are by calculation, without the time of the runs. The known cost: a broken server gets ten requests in place of five. Built in pull request 4e3.
+12. **Which color has the bar at the bottom of "Choose a model"?** `surfaceContainerHigh`. Asked and answered on 25 December 2026, after the pictures of 4j. The bar had the color of the cards, so a card that scrolled under it had no visible edge. Built in 4k.
+13. **Which size does the delete question name?** The size on disk. Asked and answered on 25 December 2026, after a run on the emulator: the question said "the 2.5 GB file" with 1,322,887,336 bytes saved. The sentence stays, and a partial file is named with its saved size. Built in 4k.
 
 ## Changes to the plan
 
@@ -770,3 +772,9 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4i, step 33:** `MotifApp` is `internal` now, because it takes the `internal` enum `StartScreen`. Only `MainActivity` calls it.
 - **4i, step 34:** two more tests in `scripts/test_frame_times.py` check that the script taps the button when "Choose a model" shows and taps nothing when Feed shows.
 - **4j, steps 37 and 38:** a picture holds only what fits the screen. At 915 x 412 landscape and at 200% font size the last card goes on below the edge, or under the fixed button of "Choose a model", and the user scrolls to it. The four pictures of "Choose a model" are in light mode. `ChooseModelScreenScreenshotTest` of 4h has dark mode at 412 dp.
+- **4k, step 39:** the cards of the three sheets moved from `ModelCardStatesScreenshotTest` to `ST/ShowAiModels.kt`, so the pictures and the tests of the touch targets use the same states.
+- **4k, step 40:** two gaps for a screen reader, both fixed with semantics only. The state "In use" was on the card, where a screen reader never stops, because the card is not one element for it. It is now on the name of the model. The spoken name of a button was next to its label, so a button had both "Stop Gemma 4 E2B" and "Stop". It is now on the label and replaces it, as on the cards of Feed. `ST/ScreenReader.kt` is new and holds the matcher for a button.
+- **4k, step 40:** a disabled button is checked by the tests of 4f2 in `ModelCardStatesTest` and by `AiModelsScreenTest`, and the value of the bar by `ModelCardStatesTest`. `FeedScreenTest` did not change, because step 16 left no gap.
+- **4k, step 41:** the code differs from the names in `design.md` in two places, and both look the same. Stop is a `Button` with `filledTonalButtonColors()`, because the five main buttons of a card share one composable. The sticker with an icon is `IconSticker` of `:feature:settings:impl` (decision 10). The message about a pick that was not saved uses `SnackbarHost`, which `design.md` does not name.
+- **4k, after step 41:** the bar at the bottom of "Choose a model" is `surfaceContainerHigh` (answer 12), and its six pictures are recorded again.
+- **4k, after step 41:** the delete question names the size saved on the phone (answer 13). `AiModelsUiState` now holds the ID of the model in question, so the size comes from the current list. `partialBytes()` moved from `S/ModelProgress.kt` to `S/ModelStates.kt`, because the bar and the question both use it.

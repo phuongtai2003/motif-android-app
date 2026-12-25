@@ -7,13 +7,16 @@ import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.DownloadFailure
+import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private val deleteQuestion = AiModelsUiState(deleteQuestion = smallModel)
+private val deleteQuestion = deleteQuestion(ModelState.Ready)
 private val memoryQuestion = AiModelsUiState(memoryQuestion = MemoryQuestion(largeModel, phoneMemoryGb = 8))
 
 @RunWith(RobolectricTestRunner::class)
@@ -24,12 +27,31 @@ class ModelQuestionsTest {
     private val actions = mutableListOf<AiModelsAction>()
 
     @Test
-    fun `the delete question names the model and its size`() {
+    fun `the delete question names the model`() {
         show(deleteQuestion)
 
         composeRule.onNodeWithText("Delete Small model?").assertIsDisplayed()
-        composeRule.onNodeWithText("This removes the 2.5 GB file from this phone. You can download it again.")
-            .assertIsDisplayed()
+    }
+
+    @Test
+    fun `the delete question of a ready model names its full size`() {
+        show(deleteQuestion(ModelState.Ready))
+
+        assertQuestionNames("2.5 GB")
+    }
+
+    @Test
+    fun `the delete question of a paused download names its saved size`() {
+        show(deleteQuestion(ModelState.NotInstalled(savedBytes = 1_322_887_336)))
+
+        assertQuestionNames("1.3 GB")
+    }
+
+    @Test
+    fun `the delete question of a failed download names its saved size`() {
+        show(deleteQuestion(ModelState.Failed(DownloadFailure.NoAccess, savedBytes = 24_000_000)))
+
+        assertQuestionNames("24 MB")
     }
 
     @Test
@@ -60,6 +82,11 @@ class ModelQuestionsTest {
     fun `Cancel dismisses the memory question`() =
         assertTapSends(memoryQuestion, "Cancel", AiModelsAction.DismissMemoryWarning)
 
+    private fun assertQuestionNames(size: String) {
+        composeRule.onNodeWithText("This removes the $size file from this phone. You can download it again.")
+            .assertIsDisplayed()
+    }
+
     private fun assertTapSends(state: AiModelsUiState, button: String, action: AiModelsAction) {
         show(state)
 
@@ -72,3 +99,8 @@ class ModelQuestionsTest {
         MotifTheme(darkTheme = false) { ModelQuestions(state, onAction = { actions += it }) }
     }
 }
+
+private fun deleteQuestion(state: ModelState) = AiModelsUiState(
+    models = listOf(ModelItem(smallModel, state, isPicked = false)),
+    deleteQuestion = smallModel.id,
+)

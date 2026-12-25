@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.feature.settings.impl
 
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -47,6 +49,30 @@ class SettingsScreenTest {
         composeRule.onNodeWithContentDescription("Back").performClick()
 
         assertEquals(listOf(WENT_BACK), events)
+    }
+
+    @Test
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        showSettings()
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    fun `each row is one button with its title and its line as the name`() {
+        showSettings()
+
+        composeRule.onNodeWithText("Appearance").assertTextEquals("Appearance", "Mode and color themes")
+            .assert(isButton)
+        composeRule.onNodeWithText("AI models").assertTextEquals("AI models", "Download and pick a model")
+            .assert(isButton)
+    }
+
+    @Test
+    fun `Back is a button with a name`() {
+        showSettings()
+
+        composeRule.onNodeWithContentDescription("Back").assert(isButton)
     }
 
     private fun showSettings() = composeRule.setContent {
