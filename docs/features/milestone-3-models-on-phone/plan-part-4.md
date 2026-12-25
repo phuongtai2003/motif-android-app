@@ -424,10 +424,10 @@ From here on, every button that shows also works. Delete and the memory question
 
 ### Pull request 4f: `milestone-3/4f-delete-memory-questions`
 
-- [ ] 20. Delete with its question (AC-24)
+- [x] 20. Delete with its question (AC-24)
       Files: `S/AiModelsAction.kt` (change: `AskToDelete`, `ConfirmDelete`, `DismissDelete`), `S/AiModelsUiState.kt` (change: `deleteQuestion`), `S/AiModelsViewModel.kt` (change: `DeleteModel`), `S/ModelQuestions.kt` (new: the `AlertDialog` of the delete question), `S/ModelList.kt` (change: shows it), `S/ModelCard.kt` (change: Delete where the table of `design.md` has it), `SR` (change), `ST/AiModelsViewModelTest.kt`, `ST/ModelCardStatesTest.kt` (change), `ST/ModelQuestionsTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 21. The memory question (AC-11)
+- [x] 21. The memory question (AC-11)
       Files: `S/AiModelsAction.kt` (change: `ConfirmMemoryWarning`, `DismissMemoryWarning`), `S/AiModelsUiState.kt` (change: `memoryQuestion`, new `MemoryQuestion`), `S/AiModelsViewModel.kt`, `S/ModelQuestions.kt`, `S/ModelList.kt`, `SR` (change), `ST/AiModelsViewModelTest.kt`, `ST/ModelQuestionsTest.kt` (change)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
 - [ ] 22. Buttons that are off while another model is busy (AC-22)
@@ -757,3 +757,6 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4e, step 18:** the capture of the emulator does not see its Wi-Fi, so the hosts come from the redirects and from the open connections of the emulator on the computer. The first Wi-Fi cut came 14 seconds after the app was opened again, because the download ran at about 12 MB a second and a full minute would have cost about 0.7 GB more. The traffic of the app was 1.36 GB, below the limit of 1.5 GB.
 - **4e2, a new pull request:** the size in "Not enough space. Free up %1$s." rounds up, to the next 0.1 GB from 0.1 GB on and to the next whole MB below that (answer 8). `missingSizeText` in `S/ModelTexts.kt` does it, and six tests in `ModelTextsTest` check it. A size above 99 MB and below 0.1 GB rounds up to 0.1 GB and is written "0.1 GB", as `sizeText` writes that size everywhere.
 - **4e3, a new pull request:** `DownloadJobs` of `:data:generation` sets a linear backoff with `WorkRequest.MIN_BACKOFF_MILLIS` (answer 9). A test in `DownloadJobsTest` reads the next run time after three runs: 10, 20 and 30 seconds. This replaces decision 10 of `plan-part-3.md`. That decision also said that a stop by Android has no wait. The run of 4e shows that it can have one: WorkManager then counts the wait from the last time the job was put in the queue, and not from the stop. The job was queued at 17:19:06, and the runs after cuts 2 to 6 started 2, 4, 8, 16 and 32 minutes after that. The new waits after a Wi-Fi cut are not measured on a device yet. `ModelDownloadWorker` now ends a job at the tenth run in a row without progress, not at the fifth (answer 11), and the tests of `ModelDownloadWorkerTest` that count to the limit follow.
+- **4f, step 20:** the buttons of a card are in `S/ModelButtons.kt` since 4d, so Delete is there and not in `ModelCard.kt`. `S/ModelStates.kt` is new: it says which state can be deleted and which can go on from saved bytes. Delete and the memory question both use it. The two pictures of "AI models" changed, because the card in use now has Delete.
+- **4f, step 21:** a tap on Download waits until the first list of models is there before it decides about the memory question. Without this, a download that goes on after the notification dialog in a new process could start with no question.
+- **4f is cut after step 21.** Steps 20 and 21 have 389 lines of code, strings and tests, so step 22 would pass 400. It goes into its own pull request, 4f2.

@@ -49,4 +49,12 @@
     <string name="settings_model_retry_name">Retry %1$s</string>
     <string name="settings_model_use">Use</string>
     <string name="settings_model_use_name">Use %1$s</string>
+    <string name="settings_model_delete">Delete</string>
+    <string name="settings_model_delete_name">Delete %1$s</string>
+    <string name="settings_model_cancel">Cancel</string>
+    <string name="settings_model_delete_question">Delete %1$s?</string>
+    <string name="settings_model_delete_explanation">This removes the %1$s file from this phone. You can download it again.</string>
+    <string name="settings_model_memory_question">This phone has less memory</string>
+    <string name="settings_model_memory_explanation">%1$s asks for %2$d GB of memory. This phone has %3$d GB. The model may be slow or stop.</string>
+    <string name="settings_model_download_anyway">Download anyway</string>
 </resources>

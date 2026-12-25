@@ -26,6 +26,7 @@ internal fun ModelList(
     header: @Composable () -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
+    ModelQuestions(state, onAction)
     if (state.isLoading) {
         CenteredLoadingIndicator(Modifier.padding(contentPadding))
     } else {

@@ -8,9 +8,11 @@ import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -26,9 +28,27 @@ class AiModelsViewModelTest {
     private val repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
     private val engine = FakeModelEngine()
 
-    private fun viewModel() = AiModelsViewModel(repository, PickModel(repository, engine))
+    private fun viewModel() =
+        AiModelsViewModel(repository, PickModel(repository, engine), DeleteModel(repository, engine))
 
     private fun TestScope.loadedViewModel() = viewModel().also { runCurrent() }
+
+    private fun TestScope.viewModelWithMemoryQuestion(): AiModelsViewModel {
+        repository.memoryGb = 8
+        repository.show(largeModel, ModelState.NotInstalled())
+        return loadedViewModel().also { send(it, AiModelsAction.Download(largeModel.id)) }
+    }
+
+    private fun TestScope.assertDownloadStartsWithoutQuestion(phoneMemoryGb: Int, state: ModelState) {
+        repository.memoryGb = phoneMemoryGb
+        repository.show(largeModel, state)
+        val viewModel = loadedViewModel()
+
+        send(viewModel, AiModelsAction.Download(largeModel.id))
+
+        assertNull(viewModel.state.value.memoryQuestion)
+        assertEquals(listOf(largeModel.id), repository.requestedDownloads)
+    }
 
     private fun TestScope.send(viewModel: AiModelsViewModel, action: AiModelsAction) {
         viewModel.onAction(action)
@@ -102,6 +122,77 @@ class AiModelsViewModelTest {
         send(viewModel, AiModelsAction.DismissPickFailure)
 
         assertFalse(viewModel.state.value.showsPickFailure)
+    }
+
+    @Test
+    fun `a model that asks for more memory than the phone has asks first`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        assertEquals(MemoryQuestion(largeModel, phoneMemoryGb = 8), viewModel.state.value.memoryQuestion)
+        assertEquals(emptyList(), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a confirmed memory warning starts the download`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        send(viewModel, AiModelsAction.ConfirmMemoryWarning)
+
+        assertNull(viewModel.state.value.memoryQuestion)
+        assertEquals(listOf(largeModel.id), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a dismissed memory warning starts nothing`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        send(viewModel, AiModelsAction.DismissMemoryWarning)
+
+        assertNull(viewModel.state.value.memoryQuestion)
+        assertEquals(emptyList(), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a phone with enough memory has no memory question`() = runTest {
+        assertDownloadStartsWithoutQuestion(phoneMemoryGb = 12, ModelState.NotInstalled())
+    }
+
+    @Test
+    fun `a model with saved bytes has no memory question`() = runTest {
+        assertDownloadStartsWithoutQuestion(phoneMemoryGb = 8, ModelState.NotInstalled(savedBytes = 1_900_000_000))
+    }
+
+    @Test
+    fun `Delete asks first and deletes nothing`() = runTest {
+        val viewModel = loadedViewModel()
+
+        send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
+
+        assertEquals(largeModel, viewModel.state.value.deleteQuestion)
+        assertEquals(emptyList(), repository.requestedDeletes)
+    }
+
+    @Test
+    fun `a cancelled delete closes the question and deletes nothing`() = runTest {
+        val viewModel = loadedViewModel()
+        send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
+
+        send(viewModel, AiModelsAction.DismissDelete)
+
+        assertNull(viewModel.state.value.deleteQuestion)
+        assertEquals(emptyList(), repository.requestedDeletes)
+    }
+
+    @Test
+    fun `a confirmed delete of the picked model closes the engine and deletes the model`() = runTest {
+        val viewModel = loadedViewModel()
+        send(viewModel, AiModelsAction.AskToDelete(smallModel.id))
+
+        send(viewModel, AiModelsAction.ConfirmDelete)
+
+        assertNull(viewModel.state.value.deleteQuestion)
+        assertEquals(listOf("close"), engine.events)
+        assertEquals(listOf(smallModel.id), repository.requestedDeletes)
     }
 
     @Test

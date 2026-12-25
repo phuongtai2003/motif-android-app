@@ -7,6 +7,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,6 +25,7 @@ internal fun ModelButtons(
     modifier: Modifier = Modifier,
 ) {
     Row(modifier = modifier, horizontalArrangement = Arrangement.End) {
+        if (item.state.canBeDeleted()) DeleteButton(item.info, onAction)
         ButtonsOfState(item, canStartDownload, onAction)
     }
 }
@@ -90,6 +92,17 @@ private fun UseButton(model: ModelInfo, onAction: (AiModelsAction) -> Unit) {
         modelName = model.name,
         onClick = { onAction(AiModelsAction.Use(model.id)) },
     )
+}
+
+@Composable
+private fun DeleteButton(model: ModelInfo, onAction: (AiModelsAction) -> Unit) {
+    val spokenText = stringResource(R.string.settings_model_delete_name, model.name)
+    TextButton(
+        onClick = { onAction(AiModelsAction.AskToDelete(model.id)) },
+        modifier = Modifier.semantics { contentDescription = spokenText },
+    ) {
+        Text(stringResource(R.string.settings_model_delete))
+    }
 }
 
 @Composable

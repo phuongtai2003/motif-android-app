@@ -1,14 +1,17 @@
 package dev.taiphuong.motif.feature.settings.impl
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher.Companion.expectValue
 import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -112,6 +115,40 @@ class ModelCardStatesTest {
         composeRule.onNodeWithContentDescription("Retry Large model").assertIsDisplayed()
     }
 
+    @Test
+    fun `Delete asks for this model`() {
+        showCard(ModelState.Ready)
+
+        tap("Delete Large model")
+
+        assertEquals(listOf<AiModelsAction>(AiModelsAction.AskToDelete(largeModel.id)), actions)
+    }
+
+    @Test
+    fun `Delete shows on a paused, a ready and a picked card and on an error with saved bytes`() {
+        showCards(
+            cardItem(ModelState.NotInstalled(SAVED_BYTES)),
+            cardItem(ModelState.Ready),
+            cardItem(ModelState.Ready, isPicked = true),
+            cardItem(ModelState.Failed(DownloadFailure.NoAccess, SAVED_BYTES)),
+        )
+
+        composeRule.onAllNodesWithContentDescription("Delete Large model").assertCountEquals(4)
+    }
+
+    @Test
+    fun `Delete does not show without a file or while a download runs`() {
+        showCards(
+            cardItem(ModelState.NotInstalled()),
+            cardItem(ModelState.WaitingForWifi(SAVED_BYTES)),
+            cardItem(ModelState.Downloading(SAVED_BYTES)),
+            cardItem(ModelState.Checking),
+            cardItem(ModelState.Failed(DownloadFailure.CheckFailed, savedBytes = 0)),
+        )
+
+        composeRule.onAllNodesWithContentDescription("Delete Large model").assertCountEquals(0)
+    }
+
     private fun assertBarShows(part: ProgressBarRangeInfo) {
         composeRule.onNode(hasProgressBarRangeInfo(part)).assertIsDisplayed()
     }
@@ -120,13 +157,17 @@ class ModelCardStatesTest {
         composeRule.onNodeWithContentDescription(button).performClick()
     }
 
-    private fun showCard(state: ModelState) = composeRule.setContent {
+    private fun cardItem(state: ModelState, isPicked: Boolean = false) = ModelItem(largeModel, state, isPicked)
+
+    private fun showCard(state: ModelState) = showCards(cardItem(state))
+
+    private fun showCards(vararg items: ModelItem) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
-            ModelCard(
-                item = ModelItem(largeModel, state, isPicked = false),
-                canStartDownload = true,
-                onAction = { actions += it },
-            )
+            Column {
+                items.forEach { item ->
+                    ModelCard(item = item, canStartDownload = true, onAction = { actions += it })
+                }
+            }
         }
     }
 }
