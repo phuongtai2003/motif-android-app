@@ -408,7 +408,7 @@ Hidden by: `:app` does not list `aiModelsEntry`.
 
 From here on, every button that shows also works. Delete and the memory question come with 4f.
 
-- [ ] 15. The question about notifications (AC-15)
+- [x] 15. The question about notifications (AC-15)
       Files: `feature/settings/impl/build.gradle.kts` (change: `implementation(libs.androidx.activity.compose)`), `S/NotificationQuestion.kt` (new: a pure function that says whether to ask, from the Android version and the permission, and a composable that wraps `onAction`), `S/AiModelsEntry.kt` (change: uses it), `ST/NotificationQuestionTest.kt` (new, with Robolectric and an `ActivityResultRegistry` of the test)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
 - [ ] 16. Feed's button opens Settings (AC-26)

@@ -1,0 +1,119 @@
+package dev.taiphuong.motif.feature.settings.impl
+
+import android.Manifest.permission.POST_NOTIFICATIONS
+import android.os.Build
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.core.app.ActivityOptionsCompat
+import dev.taiphuong.motif.domain.generation.ModelId
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+
+@RunWith(RobolectricTestRunner::class)
+class NotificationQuestionTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val modelId = ModelId("a-model")
+    private val download = AiModelsAction.Download(modelId)
+    private val permissionDialog = FakePermissionDialog()
+    private val receivedActions = mutableListOf<AiModelsAction>()
+
+    @Test
+    fun `Android 13 without the permission asks`() {
+        assertTrue(needsNotificationQuestion(androidVersion = Build.VERSION_CODES.TIRAMISU, isGranted = false))
+    }
+
+    @Test
+    fun `Android 13 with the permission does not ask`() {
+        assertFalse(needsNotificationQuestion(androidVersion = Build.VERSION_CODES.TIRAMISU, isGranted = true))
+    }
+
+    @Test
+    fun `Android 12 does not ask`() {
+        assertFalse(needsNotificationQuestion(androidVersion = Build.VERSION_CODES.S_V2, isGranted = false))
+    }
+
+    @Test
+    fun `without the permission a download waits for the answer`() {
+        send(download)
+
+        assertEquals(listOf<Any?>(POST_NOTIFICATIONS), permissionDialog.askedPermissions)
+        assertEquals(emptyList(), receivedActions)
+    }
+
+    @Test
+    fun `a download goes on when the answer is no`() {
+        send(download)
+
+        composeRule.runOnIdle { permissionDialog.answer(isGranted = false) }
+
+        assertEquals(listOf<AiModelsAction>(download), receivedActions)
+    }
+
+    @Test
+    fun `with the permission a download goes on at once`() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(POST_NOTIFICATIONS)
+
+        send(download)
+
+        assertEquals(emptyList(), permissionDialog.askedPermissions)
+        assertEquals(listOf<AiModelsAction>(download), receivedActions)
+    }
+
+    @Test
+    fun `other actions never ask`() {
+        val otherActions = listOf(
+            AiModelsAction.Stop(modelId),
+            AiModelsAction.Use(modelId),
+            AiModelsAction.DismissPickFailure,
+        )
+
+        send(*otherActions.toTypedArray())
+
+        assertEquals(emptyList(), permissionDialog.askedPermissions)
+        assertEquals(otherActions, receivedActions)
+    }
+
+    private fun send(vararg actions: AiModelsAction) {
+        lateinit var onAction: (AiModelsAction) -> Unit
+        composeRule.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides permissionDialog) {
+                onAction = withNotificationQuestion { receivedActions += it }
+            }
+        }
+        composeRule.runOnIdle { actions.forEach(onAction) }
+    }
+}
+
+private class FakePermissionDialog : ActivityResultRegistryOwner {
+    val askedPermissions = mutableListOf<Any?>()
+    private var lastRequestCode = 0
+
+    override val activityResultRegistry = object : ActivityResultRegistry() {
+        override fun <I, O> onLaunch(
+            requestCode: Int,
+            contract: ActivityResultContract<I, O>,
+            input: I,
+            options: ActivityOptionsCompat?,
+        ) {
+            lastRequestCode = requestCode
+            askedPermissions += input
+        }
+    }
+
+    fun answer(isGranted: Boolean) {
+        activityResultRegistry.dispatchResult(lastRequestCode, isGranted)
+    }
+}
