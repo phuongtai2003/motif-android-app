@@ -14,7 +14,7 @@ The report covers the change of part 3, "The download". No request went to a rea
 
 **Ready, at commit `70a257d`.** There is no must-fix and no open should-fix problem. 3l closes problem 4: a long download no longer ends at one failed connection. It opens no new way in. The endless download of run 1 is a note since 3k, and two forms of it are left. A file with wrong bytes did not get its final name in any probe of the three runs. All nine points of part 1 are closed, two of them with a remark.
 
-One choice of 3l waited for the developer: what counts as progress (problem 6). The developer answered after run 3: "Keep as built". One question is left, at the end.
+One choice of 3l waited for the developer: what counts as progress (problem 6). The developer answered after run 3: "Keep as built". The last question, at the end, was answered in part 4: keep as built.
 
 | # | Problem | At `f964cef` | At `26c34fa` | At `70a257d` |
 |---|---|---|---|---|
@@ -286,6 +286,6 @@ The question of run 2, whether one run without new bytes may end a download from
 
 The question of run 3, what counts as progress (problem 6): **"Keep as built".** Progress stays: more bytes than the file ever had in this job. The cost was known: this reading ends a good download in a rare case. The other reading, more bytes than before this run, lets a server that cuts at changing places go on without end.
 
-**Open:**
+The question whether the two forms that are left of problem 1 are fine as they are, or whether a second 200 should end a job that has saved bytes: **keep as built.** The developer chose to decide after six Wi-Fi cuts on an emulator in part 4. They were made on 25 December 2026. All six resumes went on from the saved bytes, so the host never answered 200 to a resume. AC-17 does not change.
 
-1. Are the two forms that are left of problem 1 fine as they are, or should a second 200 end a job that has saved bytes? That would change AC-17.
+**Open:** nothing.
