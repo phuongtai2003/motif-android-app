@@ -14,6 +14,8 @@ On 25 December 2026, after part 5, the developer asked for more models: two are 
 
 On 26 December 2026, before the final test, the developer asked that part 6 also fixes four notes of the security reports: the names of the screens in the release build, a wildcard import that passes the network rule, an exception while the engine closes, and a Delete that is lost when the screen is left (decision 27, AC-69 to AC-72). Decision 28 says how the final test on the phone gets its models, and decision 29 how it reaches the test screen in the release build.
 
+On the same day the security test of the milestone found that the network rules read only Kotlin files under `src/main`. The developer asked that this is fixed before the last pull request (decision 30, AC-73). Decision 31 closes the question about the old commits on GitHub.
+
 ## Flow
 
 Main path:
@@ -139,6 +141,7 @@ Fixes before the final test (part 6):
 - **AC-70** Given a production file with `import com.google.ai.edge.litertlm.*` or `import android.app.*`, then the architecture tests fail and name the file. Such an import would hide `ModelSync`, `RangeFetcher` or `DownloadManager` from the rule behind AC-8. No file of today has one.
 - **AC-71** Given the library throws a `RuntimeException` while the engine closes, then no exception leaves `LiteRtModelEngine`: the engine is forgotten, the log says that the close failed, and the next request loads again. Given an engine fails to start and its close throws too, then the failed load reports the first error, not the error of the close.
 - **AC-72** Given the user confirmed Delete on "AI models" and the delete still waits for the engine, when the screen is left, then the model is closed and deleted all the same. Given the process ends during the wait, then the file stays, as today.
+- **AC-73** Given a production file in Java, or a production file in a source folder other than `src/main`, such as `src/debug` or `src/release`, when it names a network library or another way to download, or has a wildcard import of AC-70, then the architecture tests fail and name the file. A file in a test folder does not count. No file of today is such a file. The rules read every module, whatever its folder is called: only the `docs` folder at the top of the project, the build outputs and the folders of tools are left out.
 
 The milestone on the phone:
 
@@ -397,3 +400,10 @@ All by the developer on 24 December 2026, except decisions 14 to 26, which are f
 29. **The test screen of AC-45 runs in a test copy of the release build.** Asked with the plan of part 6 on 26 December 2026.
     - Found: the button "Model benchmark" shows only in a build that is debuggable (`MainActivity`), and the release build is not. So the release build has no way to the test screen, and this is wanted (`security-report-part-1.md`).
     - Decided: "Test copy". The release build itself proves "Choose a model", the download and "AI models", and that the button does not show. For the engine with R8 on the GPU, the same commit is built once more with one line changed that is never committed: the button shows. That copy is signed with the same key, so it installs over the release build and keeps its files. This changes AC-45, which reads as if the release build showed the test screen.
+30. **The network rules read every production file.** Asked on 26 December 2026, after the first round of the security test of the milestone.
+    - Found (`security-report.md`, note 1): the rules behind AC-8 and AC-70 read only Kotlin files under `src/main`. A Java file, or a file in `src/debug` or `src/release`, could open a second way to the network with a green test. The rules for the names of the models already read Java files and every source folder that is not a test folder.
+    - Decided: "Fix the network rule now". The network rules read the same files as the model rules (AC-73). The fix gets its own pull request, below the final test.
+    - Not part of it: the ways that take intent, which the same note lists. They are a service asked for by a string, reflection, an address built without the text `java.net`, and classes that the rule does not name. They stay in the note.
+    - Round 3 of the security test found a fault of this fix (note P6-5): the file walk that the network rules now share with the model rules skips every folder named `docs`, so a module in such a folder would not be read. The old network rules read the Kotlin files of such a module. The project has no such module. It is closed in the same pull request: the walk skips `docs` only at the top of the project. The coordinating session decided this, because it is inside what "Fix the network rule now" asks for, and told the developer.
+    - Notes 2 and 3 of that report were asked in the same question and were not chosen: an engine that did not close, and a waiting Delete that does not look again at what the user did since. They stay notes.
+31. **The old commits with the serial number of the phone stay as they are.** Asked on 26 December 2026. The serial number of the vivo was in commits of part 4. The branches were rewritten, and no file and no commit of a branch holds it now. GitHub may still serve the old commits to someone who knows their hash, and only GitHub support can remove them (`security-report-part-4.md`, question 1). The developer said: "Leave it".
