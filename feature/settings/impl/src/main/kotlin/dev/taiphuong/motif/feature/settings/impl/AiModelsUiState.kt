@@ -12,6 +12,8 @@ internal data class AiModelsUiState(
     val showsPickFailure: Boolean = false,
 ) {
     fun findModel(id: ModelId): ModelItem? = models.find { it.info.id == id }
+
+    fun canStartDownload(id: ModelId): Boolean = models.none { it.info.id != id && it.state.isBusy() }
 }
 
 internal data class MemoryQuestion(val model: ModelInfo, val phoneMemoryGb: Int)
