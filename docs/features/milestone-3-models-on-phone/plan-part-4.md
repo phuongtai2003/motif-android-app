@@ -492,7 +492,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 36. A picture of every state of a card (AC-28)
       Files: `ST/ShowAiModels.kt` (change), `ST/ModelCardStatesScreenshotTest.kt` (new: three sheets, each in light and dark. Sheet 1: not installed, paused, waiting for Wi-Fi, downloading. Sheet 2: checking, ready, in use, and a model with the note. Sheet 3: no space and no access with saved bytes, check failed, and a server error without saved bytes)
       Check: record, look at the six new pictures once, verify
-- [ ] 37. The sizes of "AI models" (AC-29)
+- [x] 37. The sizes of "AI models" (AC-29)
       Files: `ST/AiModelsSizesScreenshotTest.kt` (new: the sixteen pictures of `AppearanceSizesScreenshotTest`: 360, 412, 600, 840, 1280 and 1600 dp wide, 915 x 412 landscape and 200% font size, each in light and dark)
       Check: record, look at the sixteen new pictures once, verify
 - [ ] 38. The sizes of "Choose a model" (AC-56)
