@@ -23,11 +23,13 @@ dependencies {
 }
 
 // The rules read every module's sources, so a change anywhere must rerun them.
+// A folder named build is a module's output, except inside src, where it is a package.
 tasks.test {
     inputs.files(
         fileTree(rootDir) {
-            include("**/*.kt", "**/*.kts", "**/src/main/res/**/strings.xml")
-            exclude("**/build/**", "**/.gradle/**", "**/.kotlin/**")
+            include("**/*.kt", "**/*.kts", "**/*.java", "**/src/**/strings.xml")
+            exclude("**/.gradle/**", "**/.kotlin/**")
+            exclude { it.name == "build" && "src" !in it.relativePath.segments }
         },
     ).withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -10,7 +10,7 @@ Part 2 was cut into three pull requests when it was planned, on 24 December 2026
 
 Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it had twenty. 4k6 was added after the test report, so it had twenty-one. 4k7 was added after round 2 of the security test, so it had twenty-two, and 4k8 for the same reason, so it has twenty-three.
 
-Part 5 was planned on 25 December 2026. The session with its tests would have come to about 400 lines, and the change of the five use cases to about 450. So the old 5a was cut into 5a and 5b, and the old 5b into 5c and 5d. The old 5c is 5e, and part 5 has five pull requests.
+Part 5 was planned on 25 December 2026. The session with its tests would have come to about 400 lines, and the change of the five use cases to about 450. So the old 5a was cut into 5a and 5b, and the old 5b into 5c and 5d. The old 5c is 5e, and the plan of part 5 had five pull requests. 5f was added after the security test of the part, when the developer asked for its note 1 to be fixed, so part 5 has six.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -23,7 +23,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3e, the worker | 3 | 3d to 3i |
 | 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3, 4k4, 4k5, 4k6, 4k7, 4k8 |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
-| 3g, the engine's lifetime | 5 | 5a to 5e |
+| 3g, the engine's lifetime | 5 | 5a to 5f |
 | 3h, docs and final test | 6 | 6a, 6b |
 
 ## Overview
@@ -34,7 +34,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | Done: measured on 24 and 25 December 2026, E4B stays in the list with no mark (decision 14). Pull requests #68 to #71 are merged |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports are in #82, which is merged too. The last question, about the two forms that are left of the endless download, was answered after the six Wi-Fi cuts of part 4: keep as built (`security-report-part-3.md`) |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 23 | `plan-part-4.md` | Built, tested and security tested on 25 December 2026: `test-report-part-4.md` and `security-report-part-4.md`, both Ready at `4c70dc1`. Pull requests #85 to #108 are merged. The reports of the first rounds are in #106, and the reports after 4k7 and 4k8 are in #109. Both are merged. Three notes of the security report are open (3, 4 and what is left of 6), with questions for the developer |
-| 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 5 | `plan-part-5.md` | Built, tested and security tested on 25 December 2026: `test-report-part-5.md` and `security-report-part-5.md`, both Ready at `ab5a7e2`. Pull requests #110 (5a) to #114 (5e) are open as a stack and wait for the developer's review. They are merged from the bottom up, 5c and 5d together. The reports are in the pull request of the branch `milestone-3/5-reports`, on top of 5e. Four notes of the security report are open, with one question for the developer |
+| 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 6 | `plan-part-5.md` | Built, tested and security tested on 25 December 2026: `test-report-part-5.md` and `security-report-part-5.md`, both Ready at `4ec86c5`. Pull requests #110 (5a) to #114 (5e) are open as a stack and wait for the developer's review. They are merged from the bottom up, 5c and 5d together. The reports of the first round are in #115, on top of 5e. 5f (#116) is on top of #115: it fixes note 1 of the security report, as the developer asked on 25 December 2026, and holds the reports of the later rounds. Three notes of the security report are open (2, 3 and 4), with one question for the developer |
 | 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
 
 The parts are built one after the other, in this order: 1, 3, 4, 5, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
@@ -94,6 +94,7 @@ Each part is planned just before it is built, because the parts before it change
 | 5c | `milestone-3/5c-pick-delete-use-session` | `PickModel` and `DeleteModel` close through the session. Delete runs while no request can load the file | 195 |
 | 5d | `milestone-3/5d-requests-use-session` | Every request goes through the session: the recipes and the benchmark, which no longer loads and closes the engine itself. An architecture rule: only the session names the engine | 280 |
 | 5e | `milestone-3/5e-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen says when the model was already loaded, and points to "AI models" when no model is there. A new flow, the run on the emulator, and the end of the part: all tests again | 204 |
+| 5f | `milestone-3/5f-engine-rule` | The architecture rule "only the session names the engine" reads every production source folder and Java files and compares whole paths. A second rule: only `LiteRtModelEngine.kt` names the library that runs the models. Gradle runs the rules again for every file that they read. No production code changes | 50 |
 | 6a | `milestone-3/6a-docs` | The project docs describe the list, the download, the engine's lifetime and the new screens | docs |
 | 6b | `milestone-3/6b-final-test` | All tests again, all flows, the final test on the phone, the test report and the security report | docs |
 
