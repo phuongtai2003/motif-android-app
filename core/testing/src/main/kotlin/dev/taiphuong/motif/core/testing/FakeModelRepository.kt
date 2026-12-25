@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.recommendedFor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,8 +20,8 @@ class FakeModelRepository(
     var pickResult: ModelPickResult = ModelPickResult.Picked,
     var downloadResult: ModelDownloadResult = ModelDownloadResult.Started,
     var memoryGb: Int = 12,
+    private val allModels: List<ModelInfo> = listOf(smallModel, largeModel),
 ) : ModelRepository {
-    private val allModels = listOf(smallModel, largeModel)
     private val pickedId = MutableStateFlow(pickedModel?.id)
     private val shownStates = MutableStateFlow(emptyMap<ModelId, ModelState>())
 
@@ -69,6 +70,7 @@ class FakeModelRepository(
         info = info,
         state = stateOf(info),
         isPicked = info == pickedReadyModel(),
+        isRecommended = info == allModels.recommendedFor(memoryGb),
     )
 
     private fun stateOf(info: ModelInfo): ModelState = shownStates.value[info.id] ?: defaultStateOf(info)

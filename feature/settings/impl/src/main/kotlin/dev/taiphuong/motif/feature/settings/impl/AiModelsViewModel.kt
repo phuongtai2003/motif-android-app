@@ -31,7 +31,7 @@ internal class AiModelsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             modelRepository.models.collect { models ->
-                _state.update { it.copy(isLoading = false, models = models) }
+                _state.update { it.copy(isLoading = false, models = models.recommendedFirst()) }
             }
         }
     }
@@ -109,3 +109,5 @@ internal class AiModelsViewModel @Inject constructor(
         if (result == ModelPickResult.NotSaved) _state.update { it.copy(showsPickFailure = true) }
     }
 }
+
+private fun List<ModelItem>.recommendedFirst(): List<ModelItem> = sortedByDescending { it.isRecommended }

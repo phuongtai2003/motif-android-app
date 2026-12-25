@@ -22,7 +22,7 @@ private const val SAVED_BYTES = 1_900_000_000L
 internal val oneInUseAndOneDownloading = AiModelsUiState(
     isLoading = false,
     models = listOf(
-        ModelItem(smallModel, ModelState.Ready, isPicked = true),
+        ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
         ModelItem(largeModel, ModelState.Downloading(SAVED_BYTES), isPicked = false),
     ),
 )
@@ -37,7 +37,7 @@ internal val downloadCards = listOf(
 internal val fileCards = listOf(
     card(ModelState.Checking),
     card(ModelState.Ready),
-    card(ModelState.Ready, model = smallModel, isPicked = true),
+    ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
     card(ModelState.NotInstalled(), model = largeModel.copy(isSlow = true)),
 )
 
@@ -69,5 +69,5 @@ internal fun ComposeContentTestRule.showModelCards(items: List<ModelItem>, darkT
     }
 }
 
-private fun card(state: ModelState, model: ModelInfo = largeModel, isPicked: Boolean = false) =
-    ModelItem(model, state, isPicked)
+private fun card(state: ModelState, model: ModelInfo = largeModel) =
+    ModelItem(model, state, isPicked = false)

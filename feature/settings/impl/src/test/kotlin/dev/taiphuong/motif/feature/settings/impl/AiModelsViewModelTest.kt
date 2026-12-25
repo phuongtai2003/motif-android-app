@@ -29,8 +29,9 @@ class AiModelsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
-    private val repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
+    private var repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
     private val engine = FakeModelEngine()
+    private val tinyModel = smallModel.copy(name = "Tiny model", memoryGb = 4)
 
     private fun TestScope.modelSession() = ModelSession(engine, repository, backgroundScope)
 
@@ -43,6 +44,13 @@ class AiModelsViewModelTest {
 
     private fun TestScope.loadedViewModel(session: ModelSession = modelSession()) =
         viewModel(session).also { runCurrent() }
+
+    private fun threeModels(phoneMemoryGb: Int) = FakeModelRepository(
+        memoryGb = phoneMemoryGb,
+        allModels = listOf(smallModel, largeModel, tinyModel),
+    )
+
+    private fun AiModelsViewModel.shownModels() = state.value.models.map { it.info }
 
     private fun TestScope.viewModelWithMemoryQuestion(): AiModelsViewModel {
         repository.memoryGb = 8
@@ -80,10 +88,28 @@ class AiModelsViewModelTest {
         val viewModel = loadedViewModel()
 
         val expected = listOf(
-            ModelItem(smallModel, ModelState.Ready, isPicked = true),
+            ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
             ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
         )
         assertEquals(AiModelsUiState(isLoading = false, models = expected), viewModel.state.value)
+    }
+
+    @Test
+    fun `the recommended model shows first and the others keep the order of the list`() = runTest {
+        repository = threeModels(phoneMemoryGb = 4)
+
+        val viewModel = loadedViewModel()
+
+        assertEquals(listOf(tinyModel, smallModel, largeModel), viewModel.shownModels())
+    }
+
+    @Test
+    fun `without a recommended model the models keep the order of the list`() = runTest {
+        repository = threeModels(phoneMemoryGb = 3)
+
+        val viewModel = loadedViewModel()
+
+        assertEquals(listOf(smallModel, largeModel, tinyModel), viewModel.shownModels())
     }
 
     @Test

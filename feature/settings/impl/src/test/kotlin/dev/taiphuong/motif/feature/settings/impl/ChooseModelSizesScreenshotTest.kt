@@ -21,7 +21,7 @@ private const val MILLIS_UNTIL_BAR_MOVED = 1_000L
 
 private val smallModelDownloading = noModelInstalled.copy(
     models = listOf(
-        ModelItem(smallModel, ModelState.Downloading(300_000_000), isPicked = false),
+        ModelItem(smallModel, ModelState.Downloading(300_000_000), isPicked = false, isRecommended = true),
         ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
     ),
 )

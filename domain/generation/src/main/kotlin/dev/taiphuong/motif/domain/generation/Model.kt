@@ -18,7 +18,7 @@ data class ModelInfo(
     val sizeBytes: Long,
     val sha256: String,
     val memoryGb: Int,
-    val isRecommended: Boolean = false,
+    val canBeRecommended: Boolean = false,
     val isSlow: Boolean = false,
 ) {
     val id: ModelId get() = ModelId(name)
@@ -34,8 +34,11 @@ data class ModelInfo(
         require(sizeBytes > 0) { "A model needs a size above 0." }
         require(SHA_256.matches(sha256)) { "A SHA-256 is 64 lowercase hex characters, not \"$sha256\"." }
         require(memoryGb > 0) { "A model needs a memory above 0." }
-        require(!(isRecommended && isSlow)) { "A model can't be recommended and slow at once." }
+        require(!(canBeRecommended && isSlow)) { "A model can't be recommended and slow at once." }
     }
 }
+
+fun List<ModelInfo>.recommendedFor(phoneMemoryGb: Int): ModelInfo? =
+    firstOrNull { it.canBeRecommended && it.memoryGb <= phoneMemoryGb }
 
 data class ModelFile(val info: ModelInfo, val path: String)

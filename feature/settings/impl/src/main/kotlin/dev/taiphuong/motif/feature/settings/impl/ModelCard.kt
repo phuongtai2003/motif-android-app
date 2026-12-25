@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
-import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
 
@@ -77,7 +76,7 @@ private fun NameAndMark(item: ModelItem) {
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         StickerAndName(item, Modifier.padding(end = 8.dp))
-        MarkOrNote(item.info)
+        MarkOrNote(item)
     }
 }
 
@@ -113,10 +112,10 @@ private fun ModelSticker(isPicked: Boolean) {
 }
 
 @Composable
-private fun MarkOrNote(model: ModelInfo) {
+private fun MarkOrNote(item: ModelItem) {
     val colors = MaterialTheme.colorScheme
-    if (model.isRecommended) Label(stringResource(R.string.settings_model_recommended), colors.tertiaryContainer)
-    if (model.isSlow) Label(stringResource(R.string.settings_model_slow), colors.secondaryContainer)
+    if (item.isRecommended) Label(stringResource(R.string.settings_model_recommended), colors.tertiaryContainer)
+    if (item.info.isSlow) Label(stringResource(R.string.settings_model_slow), colors.secondaryContainer)
 }
 
 @Composable
