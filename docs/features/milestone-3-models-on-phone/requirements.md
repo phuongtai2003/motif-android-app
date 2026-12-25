@@ -10,11 +10,13 @@ It is for the developer, who is the app's only user. The developer asked for it 
 
 The milestone comes this early so that onboarding (Milestone 5) and Create (Milestone 6) find it done. Onboarding will end with the "Choose a model" screen of this milestone (decision 10). No screen of this milestone generates a design. Only the test screen asks the model for recipes.
 
+On 25 December 2026, after part 5, the developer asked for more models: two are too few, and the list has nothing for an older phone with less memory. Part 7 measures four smaller models that need no login, keeps those that pass in the list, and puts the "Recommended" mark on the model that fits the memory of the phone (decisions 19 to 22, AC-61 to AC-68).
+
 ## Flow
 
 Main path:
 
-1. The user opens the app after a new install. No model is ready, so the first screen is "Choose a model", in place of Feed. It shows each model with its name, its size, its state and one line about what it is good for. One model is marked as recommended. Nothing has been downloaded, and nothing is chosen for the user.
+1. The user opens the app after a new install. No model is ready, so the first screen is "Choose a model", in place of Feed. It shows each model with its name, its size, its state and one line about what it is good for. One model is marked as recommended: the best one that fits the memory of this phone (decision 22). Nothing has been downloaded, and nothing is chosen for the user.
 2. The user taps Download on a model. On Android 13 and later the app asks for the notification permission, if it does not have it.
 3. The app checks the free space and the memory of the phone, then starts a background job. The row shows the progress, and so does a notification. The button at the bottom of the screen changes from "Not now" to "Open Motif". The user can stay, go on to Feed, or leave the app.
 4. When all bytes are there, the row shows "Checking". The app compares the size and the SHA-256 of the file with the list. Then the file gets its final name and the row shows "Ready".
@@ -42,12 +44,13 @@ Other paths:
 - **Restart:** the pick, the ready files and the partial files are found again. A download that was running goes on.
 - **A file pushed with `adb`:** a file in `models/` with a name and the exact size of the list shows as Ready, with no download.
 - **A model that is slow on the test phone:** its row carries the note "Slow on this phone". It can still be downloaded and picked.
+- **A phone with little memory:** the "Recommended" mark is on a smaller model. A larger model can still be downloaded, after the memory warning. On a phone with less memory than every model asks for, no model is marked.
 
 ## Acceptance criteria
 
 The list and the pick:
 
-- **AC-1** Given the app, then the list holds Gemma 4 E2B and Gemma 4 E4B with the repository, revision, file name, size, SHA-256 and memory of the table in `docs/motif.md` section 11, and exactly one model is recommended. A unit test pins the values. Decision 2 can take E4B off the list.
+- **AC-1** Given the app, then the list holds Gemma 4 E2B and Gemma 4 E4B with the repository, revision, file name, size, SHA-256 and memory of the table in `docs/motif.md` section 11, and exactly one model is recommended. A unit test pins the values. Decision 2 can take E4B off the list. (Changed by part 7: the list also holds the smaller models of AC-63, and which model carries the mark depends on the phone, AC-64.)
 - **AC-2** Given the code, then `MODEL_FILE_NAME` is gone, and no production code outside the list names a model, a model file or a model size.
 - **AC-3** Given no model is picked, when a model becomes ready, then it is picked.
 - **AC-4** Given a model that is not ready, when the app is asked to pick it, then the pick does not change.
@@ -94,7 +97,7 @@ Choose a model:
 The screens:
 
 - **AC-26** Given Feed, when the user taps the Settings button, then a Settings screen opens with two rows, Appearance and AI models, and each row opens its screen. Back leads from each screen to the one before.
-- **AC-27** Given the "AI models" screen, then each model shows its name, its size in GB, its state and one line about what it is good for. The recommended model carries a "Recommended" mark, a slow model carries the note "Slow on this phone", and the picked model is marked by more than color.
+- **AC-27** Given the "AI models" screen, then each model shows its name, its size in GB, its state and one line about what it is good for. The recommended model (from part 7 on, the model of AC-64) carries a "Recommended" mark, a slow model carries the note "Slow on this phone", and the picked model is marked by more than color.
 - **AC-28** Given each state of a model (not installed, partial file, waiting for Wi-Fi, downloading, checking, ready, ready and picked, each of the four errors, and a model with the note), then a screenshot test holds the row in light and in dark mode.
 - **AC-29** Given the "AI models" screen at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, in light and in dark mode, then no text or control is cut. Given Settings at 412 dp and at 200% font size, then the same holds.
 - **AC-30** Given Settings and "AI models", then every control has at least 48 x 48 dp to the touch, and a test reads the name, the role and the state of each control as a screen reader gets them.
@@ -113,6 +116,20 @@ Gemma 4 E4B:
 
 - **AC-38** Given the vivo V2352A with the E4B file, then the six measurements of "Measuring E4B" in `docs/motif.md` section 11 are made, and their numbers are in the test report.
 - **AC-39** Given the result of AC-38, then the list follows decision 2. E4B passes all six: E4B is recommended. E4B is only too slow: it stays with the note "Slow on this phone", and E2B is recommended. E4B writes wrong text or Android kills the app for memory: E4B leaves the list. E4B is only not better than E2B: it stays without a note, and E2B is recommended. Decision 14 says how the result was read: a color in another notation, which the app replaces with the default color of the template, is not "wrong text".
+
+Smaller models (part 7):
+
+- **AC-61** Given the four candidates of decision 19, then each one is in `models.json` with the repository, revision, file name, size and SHA-256 of the table "The candidates" in "Feasibility", and a unit test pins the values. Given the file of a candidate on the computer, then its size and its SHA-256 are those of the list.
+- **AC-62** Given a candidate, then it is measured with the benchmark of the test screen, with the same prompt and the same 10 requests as every model: one run on the emulator with 4 GB of memory, one run on the emulator with 6 GB, and one run on the vivo V2352A. For each run the test report holds the backend, the valid recipes of 10, the repairs, the slowest recipe, the memory of the app during the run, and whether Android killed the app. `scripts/check_runs.py` checks each saved run, and the tester reads the saved replies for garbled words and for thinking text. The speed rule of the script counts on the vivo only (AC-63). The report puts a run of Gemma 4 E2B on an emulator with 4 GB next to them, from the saved runs of part 5.
+- **AC-63** Given the results of AC-62, then the list follows decision 2, as decision 20 says:
+    - A candidate stays in the list when, on the emulator with 6 GB, Android does not kill the app, at least 8 of 10 recipes are valid, no word is garbled and no reply holds thinking text. Otherwise it leaves the list.
+    - Its memory in the list is 4 GB when all of this also holds on the emulator with 4 GB. Otherwise it is 6 GB.
+    - It carries the note "Slow on this phone", and can't be recommended, when a recipe on the vivo takes 15 seconds or more.
+- **AC-64** Given a phone, then at most one card carries the "Recommended" mark: the first model, in the order of the list, that the list allows to be recommended and whose memory is not above the memory of the phone, read as for AC-11. Given no model fits, then no card carries the mark. A unit test shows phones with 12, 8, 6, 4 and 3 GB. Gemma 4 E2B carries the mark from 8 GB on, and Gemma 4 E4B never does (decision 14). The mark is the same on "Choose a model" and on "AI models".
+- **AC-65** Given the list after the measurement, then its order is Gemma 4 E2B, Gemma 4 E4B, and then the smaller models from the largest file to the smallest. Each smaller model has one line that says for which phones it is. Given a phone where the recommended model is not the first of the list, then both screens show its card first, and the other cards keep the order of the list.
+- **AC-66** Given the emulator with 4 GB of memory and a new install, when Download is tapped on the model that is recommended there, then the real download from Hugging Face makes it ready, it is picked, and a run of the test screen names it.
+- **AC-67** Given the list with all its models, then "Choose a model" and "AI models" show every card by scrolling, AC-29 and AC-56 still hold, and the button at the bottom of "Choose a model" stays in view. The flows `ai-models.yaml` and `choose-model.yaml` pass with the longer list.
+- **AC-68** Given the code, then AC-2 holds for the smaller models too: no production code outside the list names one of them or its file, and the architecture rule knows their names. Given the end of the milestone (AC-47), then `docs/motif.md` says in sections 1, 7.3 and 11 that the list is no longer only Gemma 4, with the measured values of every model that stays.
 
 The milestone on the phone:
 
@@ -146,6 +163,10 @@ The project:
 - **Pull requests:** small ones. A part that grows past about 400 changed lines of code and tests is split.
 - **Device:** E4B can only be measured on the vivo V2352A. Its download of 3.49 GB and each use of the phone need the developer's OK. Device time is at most 15 minutes for each pull request, apart from the real downloads of AC-49 and AC-40.
 - **Android limits:** a foreground service of type `dataSync` may run 6 hours in 24 hours. From Android 16 a WorkManager job keeps to the job quota also while its notification shows.
+- **Smaller models (part 7):** only a model whose file Hugging Face gives without a login, in the `.litertlm` format, under a license that allows this use. All four candidates are under Apache 2.0 (their model cards, read on 25 December 2026). "Same prompt for every model" holds for them too: a model that needs its own prompt is not listed.
+- **No thinking text:** a reply is the recipe and nothing else. The Qwen3 files think unless the engine turns it off (their model cards). The app already asks for no thinking (`docs/motif.md` 7.2). If a Qwen3 file still writes its thinking, its "no thinking" file is measured in its place when there is one (Qwen3 0.6B has one). Otherwise the model leaves the list.
+- **Devices of part 7:** the emulator `Motif_No_Model`, started with 4 GB and then with 6 GB of memory, and the vivo V2352A. `emulator-5554` keeps its E2B file and is not used for the measurement. Each candidate file is loaded to the computer once, 3.29 GB in all, and pushed with `adb`. The download and each use of the vivo need the developer's OK.
+- **Old phones:** `minSdk` stays 31 (Android 12), because the blur needs it. "Older, weaker" means less memory, not an older Android.
 
 ## Feasibility
 
@@ -177,6 +198,33 @@ The project:
 | Robolectric with SDK 37 and WorkManager's test library | Not checked | Risk |
 | The emulator | It has too little memory for E4B. Whether its network counts as unmetered, and whether it has room for 3 GB, was not checked | Risk |
 
+**Part 7, the smaller models. Verdict: feasible if** at least one candidate loads in LiteRT-LM 0.21.0 and writes valid recipes with the prompt of today. Nothing shows that yet, so AC-62 measures before anything else is built on it. If none passes, the list stays at two models, and only the mark by memory (AC-64) is left of the part.
+
+| Need | What we found | OK, risk or blocked |
+|---|---|---|
+| Small models in the Gallery | Its list `model_allowlists/1_0_25.json`, read again on 25 December 2026 at commit `8f9a716`: the chat models are Gemma 4 E2B and E4B, Gemma 3n E2B (3.66 GB) and E4B (4.92 GB), and Gemma3-1B-IT (0.58 GB, for phones with 6 GB). The two models with 270M are trained for one task each | The Gallery has one small chat model |
+| Gemma3-1B-IT without a login | A request for `gemma3-1b-it-int4.litertlm` got 401 on 25 December 2026, and the Hugging Face API says "gated" | Blocked without a sign-in (decision 19) |
+| The four candidates without a login | A request for each file got 302 to `us.aws.cdn.hf.co` with `x-linked-size`, `x-linked-etag` and `x-repo-commit`, on 25 December 2026. The values are in the table below | OK |
+| Their license | Apache 2.0 on each model card | OK |
+| LiteRT-LM 0.21.0 loads them | The cards ask for LiteRT-LM 0.18.0 or newer, and 0.19.0 for the GPU path of the Qwen3 files. The app has 0.21.0. No candidate was loaded by us | Risk, AC-62 |
+| Thinking off for Qwen3 | The cards: thinking is on unless `enable_thinking` is false. The app sets a thinking budget of 0. Whether 0.21.0 turns one into the other was not checked. `litert-community/Qwen3-0.6B-int4` has a file with thinking off (347,251,840 bytes) | Risk, AC-62 |
+| Memory of the candidates | The cards, on the CPU of a Pixel 8a with a prompt of 1,355 tokens: Qwen3 0.6B peaked at about 1.9 GB, and the larger INT8 file of Qwen3 1.7B at about 3.3 GB. Motif's prompt has about 75 tokens | Risk for the emulator with 4 GB |
+| A list with more than two models | `ModelCatalog` reads any number of entries. `ModelCatalogTest` pins two models and "exactly one model is recommended". `ai-models.yaml` names both Gemma models. `ModelRulesTest` only knows the name "gemma" | OK, known work |
+| The mark by memory | `ModelCard` shows the mark from `isRecommended` of the list. `ModelRepository.phoneMemoryGb()` gives the memory, rounded up to a whole GB (`PhoneMemory`) | OK |
+| Emulators with 4 and 6 GB | Both emulators run with 4,096 MB today (`hw.ramSize` in their `hardware-qemu.ini`). `MemTotal` on `emulator-5554` is 4,061,984 kB, which the app reads as 4 GB. The emulator has the option `-memory` for 6 GB. `Motif_No_Model` is arm64 with a data partition of 10 GB. Not started with the option by us | OK, one detail not checked |
+| Gemma 4 E2B with 4 GB | It runs on `emulator-5554`, which has 4 GB, on the CPU (the runs of part 5: the middle recipe took 2.9 seconds, the slowest 3.3, against about 3.9 seconds on the GPU of the vivo). The Gallery asks for 8 GB for it. So on an emulator the memory alone does not rule a model out. What a weak phone gains from a small model is mostly speed and a smaller download | No blocker. AC-62 puts E2B next to the candidates |
+| Speed on a weak phone | No weak phone is here, and the computer's CPU is not a phone's | Not checked (decision 21) |
+
+The candidates (values of Hugging Face on 25 December 2026; every repository is under `litert-community/`):
+
+| | Qwen3 0.6B | SmolLM2 360M | Qwen3 1.7B | Qwen2.5 1.5B |
+|---|---|---|---|---|
+| Repository | `Qwen3-0.6B` | `SmolLM2-360M-Instruct` | `Qwen3-1.7B` | `Qwen2.5-1.5B-Instruct` |
+| Revision | `8d42ab5f1db14cad987fac57aeb17d070f9e180d` | `327625a06971d1333da38549f7680e30ced80a6e` | `3e71fdc616e563401dead2e0992fbf39c79390f6` | `60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b` |
+| File | `Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm` | `SmolLM2_360M_instruct.litertlm` | `Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm` | `Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm` |
+| Size in bytes | 343,490,560 | 373,719,040 | 977,184,032 | 1,597,922,856 |
+| SHA-256 | `bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0` | `8e2834da211b439751af968ed650febdde5a8cb8d88bc6c1a3059f049caa5c2e` | `2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8` | `c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e` |
+
 ## Tech choices
 
 | Decision | Options | Chosen | Why |
@@ -194,6 +242,8 @@ The project:
 | "The app went to the background" | `MainActivity.onStop`; `ProcessLifecycleOwner` | `MainActivity.onStop` | The app has one activity, so no library is needed |
 | The notification icon | Android's own `stat_sys_download`; a new icon file | Android's own | `:data:generation` can't use the icons of `:core:designsystem` |
 | SHA-256 | `java.security.MessageDigest`, read in blocks | The same | Part of Java |
+| Which model carries the mark (part 7) | A value of the list, as today; worked out from the list and the memory of the phone | From the list and the memory (decision 22) | The list says which models may be recommended, and the phone says which one fits |
+| Emulators with little memory (part 7) | `Motif_No_Model` started with `-memory`; a new emulator for each size | The option | No new emulator |
 
 ## Out of scope
 
@@ -214,10 +264,14 @@ The project:
 - A SHA-256 check of a file that was pushed with `adb` (decision 6).
 - A test server address or any other test-only switch in the app (decision 7).
 - A note for a model other than "Slow on this phone" (decision 2).
+- Gemma 3 1B, and every other model that needs a login (decision 19).
+- A prompt, a parser or settings of its own for one model.
+- More candidates than the four of decision 19.
+- A measurement on a real phone with little memory, and Android below 12.
 
 ## Assumptions
 
-- The recommended model is E2B. It stayed so after E4B was measured (decision 14).
+- The recommended model is E2B. It stayed so after E4B was measured (decision 14). From part 7 on this holds for a phone with 8 GB or more, and AC-64 says the rest.
 - A size is shown in GB with one decimal place, counted with 1000: 2.5 GB and 3.5 GB.
 - The line about a model is the `description` of its entry in `models.json`, as in the Gallery. The texts are ours: "Fast, for most phones" for E2B and "Larger model, slower" for E4B. The line of E4B was "Better designs, slower" until it was measured (decision 14).
 - The note "Slow on this phone" is a value of the list, set from the measurement on the vivo. The app does not measure the speed itself.
@@ -240,6 +294,13 @@ The project:
 - Until the app knows whether to show "Choose a model", the splash screen stays, as it does today until the appearance is read.
 - While "Choose a model" shows, the test screen can't be reached, because its button is in Feed.
 - The flows answer the screen through one shared sub-flow that taps "Not now" when it is there. `scripts/frame_times.py` does the same.
+- Part 7: for Qwen3 0.6B and Qwen3 1.7B the measured file is the INT4 file, the smaller one of each repository. The card of Qwen3 0.6B recommends it.
+- Part 7: a larger file is taken as the better model, so the smaller models are in the list from the largest to the smallest.
+- Part 7: "valid" counts after the repairs of the app, as in decision 14. The number of repairs is in the report and takes no model off the list.
+- Part 7: a model that Android kills on the emulator with 6 GB does not help a weak phone, so it leaves the list, also when it runs on the vivo.
+- Part 7: the 15 seconds are judged on the vivo only. The speed on the emulators is in the report without a verdict.
+- Part 7: the candidates are in the list from the first pull request of the part until the measurement. The developer is the only user.
+- Part 7: the lines of the new cards are ours and come with the plan.
 
 ## Open questions
 
@@ -247,7 +308,7 @@ None.
 
 ## Decisions
 
-All by the developer on 24 December 2026, except decision 14, which is from 25 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
+All by the developer on 24 December 2026, except decisions 14 to 23, which are from 25 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
 
 1. **The job is a WorkManager job, and it is tested early.** One real download with the screen off runs on the vivo as soon as the app can start a download, not only in the final test (AC-49). The worker has no button before the first pull request of the screen, so "as soon as" means right after that pull request. This reading is ours and is shown again with the plan.
 2. **A model that misses the gate stays only when it is just slow.** Too slow: it stays with the note "Slow on this phone" and is never recommended. Wrong text or a memory kill: it leaves the list. Not better than E2B: it stays without a note. This replaces the proposal of the brief to take a slow model off the list.
@@ -300,3 +361,11 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
     - Found: any app can open the start screen. Hilt then reads all extras of the intent for the `SavedStateHandle` of `MainViewModel`, also a Java-serialized object, which can probably crash the app at that start (`security-report-part-4.md`, note 7).
     - Decided: "Fix both". Built in pull request 4k8 (AC-60): `MainActivity` drops the extras before `super.onCreate`. The app uses none.
     - A later feature that needs an extra, such as a link from a notification, has to read it by its name before this line, and check it.
+19. **More models, for phones with less memory, and without a login.** The developer said on 25 December 2026, after part 5: "add some more models like the google ai edge app, 2 models are too few, we need to have some more support for older,weaker devices."
+    - Found: the Gallery's list has one small chat model, Gemma 3 1B (0.58 GB, for phones with 6 GB). Hugging Face gives its file only after a login, and Motif has no sign-in. Gemma 3n is larger than Gemma 4 E2B.
+    - Decided: "Open models, no login". Four candidates are measured: Qwen3 0.6B, SmolLM2 360M, Qwen3 1.7B and Qwen2.5 1.5B. All are under Apache 2.0 and come from the same Hugging Face account as the Gemma 4 files.
+    - This changes the brief, which says "Gemma 4 on the phone" (`docs/motif.md` section 1), and decision 9 and AC-1, which name two models.
+20. **The same rules as for E4B.** Decision 2 holds for every candidate, read as decision 14 reads it. Wrong text or a memory kill: not listed. Only too slow: listed with the note "Slow on this phone". The developer saw that fewer than four, or none, may be added.
+21. **Measured on emulators with 4 and 6 GB, and once on the vivo.** No weak phone is here. The developer saw the limit: the speed on the computer's CPU says little about an old phone, and the test report says so.
+22. **The "Recommended" mark follows the memory of the phone.** Decided: "By phone memory". The first model of the list that may be recommended and fits the memory of the phone carries the mark. A phone with 6 GB sees a small model marked, and the vivo still sees Gemma 4 E2B. This changes AC-1, where exactly one model of the list was recommended, and AC-27.
+23. **The recommended card comes first.** Asked with the plan of part 7. Decided: "Recommended first". On a phone where the recommended model is not the first of the list, both screens show its card first, and the other cards keep the order of the list (AC-65). A phone with little memory then does not open with two models that are too large for it.

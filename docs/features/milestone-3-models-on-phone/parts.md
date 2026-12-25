@@ -12,6 +12,8 @@ Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, woul
 
 Part 5 was planned on 25 December 2026. The session with its tests would have come to about 400 lines, and the change of the five use cases to about 450. So the old 5a was cut into 5a and 5b, and the old 5b into 5c and 5d. The old 5c is 5e, and the plan of part 5 had five pull requests. 5f was added after the security test of the part, when the developer asked for its note 1 to be fixed, so part 5 has six.
 
+Part 7 was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 22 of `requirements.md`). It is built before part 6, so that the docs and the final test of the milestone cover it. It has four pull requests: the mark by memory, the candidates in the list, the measurement with its result, and the screens with the longer list.
+
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
 | Row of the brief | Part | Pull requests |
@@ -24,6 +26,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3, 4k4, 4k5, 4k6, 4k7, 4k8 |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5f |
+| Not in the brief: smaller models | 7 | 7a to 7d |
 | 3h, docs and final test | 6 | 6a, 6b |
 
 ## Overview
@@ -35,11 +38,12 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports are in #82, which is merged too. The last question, about the two forms that are left of the endless download, was answered after the six Wi-Fi cuts of part 4: keep as built (`security-report-part-3.md`) |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 23 | `plan-part-4.md` | Built, tested and security tested on 25 December 2026: `test-report-part-4.md` and `security-report-part-4.md`, both Ready at `4c70dc1`. Pull requests #85 to #108 are merged. The reports of the first rounds are in #106, and the reports after 4k7 and 4k8 are in #109. Both are merged. Three notes of the security report are open (3, 4 and what is left of 6), with questions for the developer |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 6 | `plan-part-5.md` | Built, tested and security tested on 25 December 2026: `test-report-part-5.md` and `security-report-part-5.md`, both Ready at `4ec86c5`. Pull requests #110 (5a) to #114 (5e) are open as a stack and wait for the developer's review. They are merged from the bottom up, 5c and 5d together. The reports of the first round are in #115, on top of 5e. 5f (#116) is on top of #115: it fixes note 1 of the security report, as the developer asked on 25 December 2026, and holds the reports of the later rounds. Three notes of the security report are open (2, 3 and 4), with one question for the developer |
-| 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
+| 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5, 7 | M | 2 | Written before it is built | To do |
+| 7. Smaller models | The list has models for phones with less memory, and the "Recommended" mark follows the memory of the phone | 1, 3, 4, 5 | M | 4 | `plan-part-7.md` | To do. The developer approved the plan on 25 December 2026, and building waits for the developer's word. The requirements, this file and the plan are in pull request #117 (`milestone-3/7-plan`), on top of 5f (#116). 7a comes on top of it |
 
-The parts are built one after the other, in this order: 1, 3, 4, 5, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
+The parts are built one after the other, in this order: 1, 3, 4, 5, 7, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
 
-Each part is planned just before it is built, because the parts before it change the code it builds on. Parts 1 to 5 have a plan today.
+Each part is planned just before it is built, because the parts before it change the code it builds on. Parts 1 to 5 and 7 have a plan today.
 
 ## Pull requests
 
@@ -95,6 +99,10 @@ Each part is planned just before it is built, because the parts before it change
 | 5d | `milestone-3/5d-requests-use-session` | Every request goes through the session: the recipes and the benchmark, which no longer loads and closes the engine itself. An architecture rule: only the session names the engine | 280 |
 | 5e | `milestone-3/5e-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen says when the model was already loaded, and points to "AI models" when no model is there. A new flow, the run on the emulator, and the end of the part: all tests again | 204 |
 | 5f | `milestone-3/5f-engine-rule` | The architecture rule "only the session names the engine" reads every production source folder and Java files and compares whole paths. A second rule: only `LiteRtModelEngine.kt` names the library that runs the models. Gradle runs the rules again for every file that they read. No production code changes | 50 |
+| 7a | `milestone-3/7a-recommended-by-memory` | The "Recommended" mark is on the first model of the list that may carry it and fits the memory of the phone. The key `recommended` of the list now means "may be recommended". The recommended card comes first on both screens | 260 |
+| 7b | `milestone-3/7b-candidates-in-list` | The four candidates in `models.json`, with a test that pins their values. The architecture rule reads the names of the models from the list. Nothing is measured yet | 190 |
+| 7c | `milestone-3/7c-measured-list` | The measurement on the emulators with 4 and 6 GB and on the vivo, and its result in the list: what stays, with which memory, note and line | 80 |
+| 7d | `milestone-3/7d-long-list` | The two screens with the longer list: tests and pictures of a list that scrolls, the two flows, one real download of a small model on the emulator, and the end of the part: all tests again | 220 |
 | 6a | `milestone-3/6a-docs` | The project docs describe the list, the download, the engine's lifetime and the new screens | docs |
 | 6b | `milestone-3/6b-final-test` | All tests again, all flows, the final test on the phone, the test report and the security report | docs |
 
@@ -108,6 +116,9 @@ Each part is planned just before it is built, because the parts before it change
 | After 4e | vivo V2352A | AC-49: one real download of E2B with the screen off | The developer's OK, the phone, 2.48 GB of traffic. Every install on the vivo needs a tap on the phone |
 | 4i | Emulator | AC-57: the new flow `choose-model.yaml` and the five changed flows, each once | An emulator with no model file, so the screen shows. `model-benchmark.yaml` is not changed: with a model on the device the screen does not show |
 | 5e | Emulator | AC-32 to AC-34: two runs of the test screen load the model once, the log shows the close 60 seconds after the second run, and a close when the app goes to the background. Every flow once | The emulator with the E2B file, and the second emulator for `choose-model.yaml` |
+| 7c | `Motif_No_Model`, with 4 GB and then with 6 GB | AC-62: one run of the test screen for each candidate and each memory size, with the memory of the app and the log | The developer's OK for the download of 3.29 GB to the computer. About 45 minutes of device time |
+| 7c | vivo V2352A | AC-62: one run for each candidate that passed on the emulator | The developer's OK and the phone. An install on the vivo needs a tap on the phone |
+| 7d | `Motif_No_Model` and `emulator-5554` | AC-66: one real download of the model that is recommended with 4 GB. Every flow once | Up to 1.6 GB of traffic |
 | 6b | vivo V2352A and emulator | AC-40 to AC-45, and every flow | The developer's OK and the phone |
 
 If AC-49 shows that the vivo stops the job so often that the download cannot finish with the screen off, work stops there, and the developer decides about a user-initiated data transfer job. Only `:data:generation` would change, because the screens talk to the repository and not to the job.
@@ -262,3 +273,30 @@ Completes: AC-40 to AC-47.
 Hidden by: nothing to hide.
 
 Done when: the test report has a result for every acceptance criterion, and the security report has no open must-fix problem.
+
+## Part 7: Smaller models
+
+Goal: the list has models for phones with less memory, each one measured, and the "Recommended" mark is on the model that fits the memory of the phone.
+
+Build:
+- The mark by memory: the first model of the list that may be recommended and whose memory is not above the memory of the phone carries the mark. No model fits: no mark. The recommended card comes first on "Choose a model" and "AI models".
+- The four candidates of decision 19 in `models.json`: Qwen2.5 1.5B, Qwen3 1.7B, SmolLM2 360M and Qwen3 0.6B, pinned by revision and SHA-256.
+- The architecture rule of AC-2 reads the names and file names of the list, so it knows every model without a change.
+- The measurement: each candidate once on the emulator with 4 GB, once with 6 GB, and once on the vivo, with the benchmark, the prompt and the 10 requests of today.
+- The result in the list, by decisions 2, 14 and 20: a candidate with wrong text, thinking text, fewer than 8 valid recipes or a memory kill leaves the list. The others stay, with 4 or 6 GB as their memory, and with "Slow on this phone" when the vivo needs 15 seconds or more for a recipe.
+- Tests and pictures of both screens with the longer list, the two flows, and one real download of a small model on the emulator with 4 GB.
+- `test-report-part-7.md` and `security-report-part-7.md`.
+
+Leave out:
+- A prompt, a parser or settings of its own for one model. A model that needs them is not listed.
+- Gemma 3 1B and every other model that needs a login.
+- A note on a card other than "Slow on this phone", and a filter or a search in the list.
+- `docs/motif.md` and `docs/project-overview.md` (part 6, AC-68).
+
+Touches: `:domain:generation`, `:data:generation` (the list, the catalog, the repository), `:core:testing`, `:feature:settings:impl`, `:architecture-tests`, `.maestro/`.
+
+Completes: AC-61 to AC-67, and the first half of AC-68. It changes AC-1 and AC-27. The second half of AC-68, the brief, is part 6.
+
+Hidden by: nothing to hide. From 7b to 7c the list shows candidates that are not measured yet. The developer is the only user, and the stack is merged as one.
+
+Done when: `./gradlew check` passes, the test report holds the three runs of every candidate, the list and its test match them, and on the emulator with 4 GB a small model is recommended, downloads and writes recipes. If no candidate passes, the list stays at two models, and the part ends with the mark by memory and the report.
