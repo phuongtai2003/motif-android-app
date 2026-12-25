@@ -169,7 +169,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 ### PR 6d: `milestone-3/6d-delete-outlives-screen`
 
-- [ ] 5. `DeleteModel` goes on when its caller is cancelled (AC-72). A bug fix, so its test fails first
+- [x] 5. `DeleteModel` goes on when its caller is cancelled (AC-72). A bug fix, so its test fails first
       Files: `domain/generation/src/main/kotlin/dev/taiphuong/motif/domain/generation/usecase/DeleteModel.kt` (change), `domain/generation/src/test/kotlin/dev/taiphuong/motif/domain/generation/usecase/DeleteModelTest.kt` (change)
       Check: T-6, `./gradlew :domain:generation:test --rerun`, then `./gradlew check`
 

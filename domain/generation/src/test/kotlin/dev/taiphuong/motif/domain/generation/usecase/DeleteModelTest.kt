@@ -12,6 +12,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -43,6 +45,22 @@ class DeleteModelTest {
         assertEquals(engine.defaultReply, reply.await())
         assertEquals(listOf("load", "reply", "close", "delete"), engine.events)
         assertEquals(0, engine.closesDuringReply)
+        assertEquals(listOf(smallModel.id), repository.requestedDeletes)
+    }
+
+    @Test
+    fun `a delete that waits for a reply goes on when its caller is cancelled`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        val reply = async { session.reply(EngineSettings(), "a prompt", SEED) }
+        runCurrent()
+        val delete = launch { DeleteModel(recordingRepository, session)(smallModel.id) }
+        runCurrent()
+
+        delete.cancelAndJoin()
+
+        assertEquals(engine.defaultReply, reply.await())
+        assertEquals(listOf("load", "reply", "close", "delete"), engine.events)
         assertEquals(listOf(smallModel.id), repository.requestedDeletes)
     }
 
