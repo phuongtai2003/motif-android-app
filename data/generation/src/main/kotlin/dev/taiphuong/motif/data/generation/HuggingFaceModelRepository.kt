@@ -37,10 +37,10 @@ internal class HuggingFaceModelRepository @Inject constructor(
     private val pickLock = Mutex()
     private val downloadLock = Mutex()
     private var storedPick: StoredPick? = null
-    private val savedPickCount = MutableStateFlow(0)
+    private val refreshCount = MutableStateFlow(0)
 
     override val models: Flow<List<ModelItem>> =
-        combine(savedPickCount, jobStates(), failures.byModel) { _, jobStates, failuresByModel ->
+        combine(refreshCount, jobStates(), failures.byModel) { _, jobStates, failuresByModel ->
             readModels(jobStates, failuresByModel)
         }
 
@@ -51,7 +51,7 @@ internal class HuggingFaceModelRepository @Inject constructor(
             !savePick(id) -> ModelPickResult.NotSaved
 
             else -> {
-                savedPickCount.update { it + 1 }
+                refreshCount.update { it + 1 }
                 ModelPickResult.Picked
             }
         }
@@ -59,20 +59,32 @@ internal class HuggingFaceModelRepository @Inject constructor(
 
     override suspend fun pickedFile(): ModelFile? = withPickLock { keepOrReplacePick(readyFiles()) }
 
-    override suspend fun download(id: ModelId): ModelDownloadResult = withContext(Dispatchers.IO) {
-        downloadLock.withLock {
-            val info = catalog.models.find { it.id == id }
-            when {
-                info == null || files.readyFile(info) != null -> ModelDownloadResult.NotNeeded
-                isOtherDownloadActive(id) -> ModelDownloadResult.OtherDownloadActive
-                else -> startIfSpaceIsEnough(info)
-            }
+    override suspend fun download(id: ModelId): ModelDownloadResult = withDownloadLock {
+        val info = findModel(id)
+        when {
+            info == null || files.readyFile(info) != null -> ModelDownloadResult.NotNeeded
+            isOtherDownloadActive(id) -> ModelDownloadResult.OtherDownloadActive
+            else -> startIfSpaceIsEnough(info)
         }
     }
 
     override suspend fun stop(id: ModelId) = jobs.stop(id)
 
+    override suspend fun delete(id: ModelId) = withDownloadLock {
+        val info = findModel(id)
+        if (info != null) deleteModel(info)
+    }
+
     override fun phoneMemoryGb(): Int = phoneMemory.totalGb()
+
+    private fun findModel(id: ModelId): ModelInfo? = catalog.models.find { it.id == id }
+
+    private suspend fun deleteModel(info: ModelInfo) {
+        jobs.stop(info.id)
+        failures.forget(info.id)
+        files.delete(info)
+        refreshCount.update { it + 1 }
+    }
 
     private suspend fun isOtherDownloadActive(id: ModelId): Boolean =
         catalog.models.any { it.id != id && jobs.state(it.id).first() != DownloadJobState.Idle }
@@ -132,6 +144,9 @@ internal class HuggingFaceModelRepository @Inject constructor(
 
     private suspend fun <T> withPickLock(block: suspend () -> T): T =
         withContext(Dispatchers.IO) { pickLock.withLock { block() } }
+
+    private suspend fun <T> withDownloadLock(block: suspend () -> T): T =
+        withContext(Dispatchers.IO) { downloadLock.withLock { block() } }
 }
 
 internal fun DownloadJobState.toModelState(partialBytes: Long, failure: DownloadFailure?): ModelState = when (this) {

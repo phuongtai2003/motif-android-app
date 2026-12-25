@@ -13,6 +13,8 @@ interface ModelRepository {
 
     suspend fun stop(id: ModelId)
 
+    suspend fun delete(id: ModelId)
+
     fun phoneMemoryGb(): Int
 }
 

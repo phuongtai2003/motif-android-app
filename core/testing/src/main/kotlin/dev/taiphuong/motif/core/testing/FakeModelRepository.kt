@@ -25,6 +25,7 @@ class FakeModelRepository(
     val requestedPicks = mutableListOf<ModelId>()
     val requestedDownloads = mutableListOf<ModelId>()
     val requestedStops = mutableListOf<ModelId>()
+    val requestedDeletes = mutableListOf<ModelId>()
 
     override val models: Flow<List<ModelItem>> = pickedId.map { listOf(smallModel, largeModel).map(::modelItem) }
 
@@ -44,6 +45,10 @@ class FakeModelRepository(
 
     override suspend fun stop(id: ModelId) {
         requestedStops += id
+    }
+
+    override suspend fun delete(id: ModelId) {
+        requestedDeletes += id
     }
 
     override fun phoneMemoryGb(): Int = memoryGb

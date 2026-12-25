@@ -10,6 +10,8 @@ import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.flow.first
@@ -128,7 +130,37 @@ class HuggingFaceModelRepositoryDownloadTest {
     }
 
     @Test
-    fun `an open list follows a download, a stop and a failure`() = runTest {
+    fun `the pick moves to the next ready model when the picked one is deleted`() = runTest {
+        val firstFile = File(folder.root, "models/first.model").apply { writeBytes(first.sizeBytes) }
+        File(folder.root, "models/second.model").writeBytes(second.sizeBytes)
+        val repository = openRepository()
+        repository.pick(first.id)
+
+        repository.delete(first.id)
+
+        assertFalse(firstFile.exists())
+        assertEquals(second, repository.pickedFile()?.info)
+
+        repository.delete(second.id)
+
+        assertNull(repository.pickedFile())
+    }
+
+    @Test
+    fun `a deleted download leaves no partial file and no waiting job`() = runTest {
+        partialFile.writeBytes(PARTIAL_BYTES)
+        val repository = openRepository()
+        repository.download(first.id)
+
+        repository.delete(first.id)
+
+        assertFalse(partialFile.exists())
+        assertEquals(DownloadJobState.Idle, DownloadJobs(workManager).state(first.id).first())
+        assertEquals(ModelState.NotInstalled(savedBytes = 0), repository.stateOfFirst())
+    }
+
+    @Test
+    fun `an open list follows a download, a stop, a failure and a delete`() = runTest {
         val repository = openRepository()
         val lists = repository.models.produceIn(backgroundScope)
         lists.waitForFirstModel(ModelState.NotInstalled())
@@ -141,6 +173,9 @@ class HuggingFaceModelRepositoryDownloadTest {
 
         failures.report(first.id, DownloadFailure.NoAccess)
         lists.waitForFirstModel(ModelState.Failed(DownloadFailure.NoAccess, savedBytes = 0))
+
+        repository.delete(first.id)
+        lists.waitForFirstModel(ModelState.NotInstalled())
     }
 
     @Test
