@@ -132,6 +132,7 @@ class BenchmarkViewModelTest {
         assertEquals(Backend.CPU, state.backend)
         assertEquals("no OpenCL", state.gpuError)
         assertEquals(2_000, state.loadMillis)
+        assertFalse(state.wasModelAlreadyLoaded)
     }
 
     @Test
@@ -215,6 +216,7 @@ class BenchmarkViewModelTest {
         advanceUntilIdle()
 
         assertEquals(20, engine.prompts.size)
+        assertTrue(viewModel.state.value.wasModelAlreadyLoaded)
         assertEquals(listOf("load"), engine.events.filter { it != "reply" })
     }
 

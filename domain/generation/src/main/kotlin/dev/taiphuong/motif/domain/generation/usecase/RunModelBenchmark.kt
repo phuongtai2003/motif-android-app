@@ -71,7 +71,7 @@ class RunModelBenchmark(
             is SessionLoadResult.Loaded -> load
         }
         val loadMillis = loadStart.elapsedNow().inWholeMilliseconds
-        emit(BenchmarkProgress.ModelLoaded(loadMillis, loaded.backend, loaded.gpuError))
+        emit(BenchmarkProgress.ModelLoaded(loadMillis, loaded.backend, loaded.gpuError, loaded.wasAlreadyLoaded))
 
         val rows = mutableListOf<BenchmarkRow>()
         val recentTitles = mutableListOf<String>()
@@ -99,6 +99,7 @@ class RunModelBenchmark(
             gpuError = loaded.gpuError,
             settings = settings,
             loadMillis = loadMillis,
+            wasModelAlreadyLoaded = loaded.wasAlreadyLoaded,
             rows = rows,
             summary = summarize(rows),
         )

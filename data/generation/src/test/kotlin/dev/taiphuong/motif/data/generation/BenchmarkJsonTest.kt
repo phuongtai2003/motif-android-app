@@ -46,6 +46,7 @@ class BenchmarkJsonTest {
         gpuError = "LiteRtLmJniException: no OpenCL",
         settings = EngineSettings(multiTokenPrediction = true, replyFormat = ReplyFormat.SHORT),
         loadMillis = 8_100,
+        wasModelAlreadyLoaded = true,
         rows = rows,
         summary = summarize(rows),
     )
@@ -80,6 +81,14 @@ class BenchmarkJsonTest {
         assertEquals("true", settings.text("multiTokenPrediction"))
         assertEquals("SHORT", settings.text("replyFormat"))
         assertEquals("8100", json.text("loadMillis"))
+    }
+
+    @Test
+    fun `the file says right after the load time that the model was already loaded`() {
+        val keys = json.keys.toList()
+
+        assertEquals("true", json.getValue("modelAlreadyLoaded").toString())
+        assertEquals("modelAlreadyLoaded", keys[keys.indexOf("loadMillis") + 1])
     }
 
     @Test

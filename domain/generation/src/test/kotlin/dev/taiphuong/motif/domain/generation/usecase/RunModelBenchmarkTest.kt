@@ -58,6 +58,9 @@ class RunModelBenchmarkTest {
     private fun List<BenchmarkProgress>.rows(): List<BenchmarkRow> =
         filterIsInstance<BenchmarkProgress.RowFinished>().map { it.row }
 
+    private fun List<BenchmarkProgress>.modelLoaded(): BenchmarkProgress.ModelLoaded =
+        filterIsInstance<BenchmarkProgress.ModelLoaded>().single()
+
     @Test
     fun `loading emits LoadingModel, then ModelLoaded with the load time and the backend`() = runTest {
         engine.loadMillis = 3_000
@@ -66,7 +69,10 @@ class RunModelBenchmarkTest {
         val progress = runBenchmark()(EngineSettings()).toList()
 
         assertEquals(BenchmarkProgress.LoadingModel, progress[0])
-        assertEquals(BenchmarkProgress.ModelLoaded(3_000, Backend.CPU, "no OpenCL"), progress[1])
+        assertEquals(
+            BenchmarkProgress.ModelLoaded(3_000, Backend.CPU, "no OpenCL", wasAlreadyLoaded = false),
+            progress[1],
+        )
     }
 
     @Test
@@ -279,6 +285,17 @@ class RunModelBenchmarkTest {
 
         assertEquals(20, engine.prompts.size)
         assertEquals(listOf("load"), engine.events.filter { it != "reply" })
+    }
+
+    @Test
+    fun `only the second of two runs says that the model was already loaded`() = runTest {
+        val runBenchmark = runBenchmark()
+
+        val firstRun = runBenchmark(EngineSettings()).toList()
+        val secondRun = runBenchmark(EngineSettings()).toList()
+
+        assertEquals(listOf(false, true), listOf(firstRun, secondRun).map { it.modelLoaded().wasAlreadyLoaded })
+        assertEquals(listOf(false, true), repository.savedReports.map { it.wasModelAlreadyLoaded })
     }
 
     @Test

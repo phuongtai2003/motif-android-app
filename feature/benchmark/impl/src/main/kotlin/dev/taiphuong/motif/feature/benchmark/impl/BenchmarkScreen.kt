@@ -35,6 +35,7 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
+import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.FailureReason
@@ -140,7 +141,6 @@ private fun PickedModelPanel(
 private fun MissingModelPanel() {
     Panel {
         BodyText(stringResource(R.string.benchmark_model_missing))
-        BodyText(stringResource(R.string.benchmark_model_push), muted = true)
     }
 }
 
@@ -222,9 +222,7 @@ private fun StatusPanel(state: BenchmarkUiState) {
             }
         }
         if (state.loadMillis != null && state.backend != null) {
-            BodyText(
-                stringResource(R.string.benchmark_loaded, state.loadMillis / MILLIS_PER_SECOND, state.backend.name),
-            )
+            LoadedText(state.loadMillis, state.backend, state.wasModelAlreadyLoaded)
         }
         state.gpuError?.let { BodyText(stringResource(R.string.benchmark_gpu_error, it), muted = true) }
         if (state.phase == RunPhase.RUNNING) {
@@ -233,14 +231,31 @@ private fun StatusPanel(state: BenchmarkUiState) {
         }
         if (state.phase == RunPhase.CANCELLED) BodyText(stringResource(R.string.benchmark_cancelled))
         if (state.phase == RunPhase.FAILED) {
-            val messageId = if (state.failureReason == FailureReason.MODEL_MISSING) {
-                R.string.benchmark_failed_missing
-            } else {
-                R.string.benchmark_failed
-            }
-            BodyText(stringResource(messageId, state.failureDetail.orEmpty()))
+            FailureText(state.failureReason, state.failureDetail.orEmpty())
         }
     }
+}
+
+@Composable
+private fun LoadedText(loadMillis: Long, backend: Backend, wasModelAlreadyLoaded: Boolean) {
+    BodyText(
+        if (wasModelAlreadyLoaded) {
+            stringResource(R.string.benchmark_already_loaded, backend.name)
+        } else {
+            stringResource(R.string.benchmark_loaded, loadMillis / MILLIS_PER_SECOND, backend.name)
+        },
+    )
+}
+
+@Composable
+private fun FailureText(reason: FailureReason?, detail: String) {
+    BodyText(
+        if (reason == FailureReason.MODEL_MISSING) {
+            stringResource(R.string.benchmark_model_missing)
+        } else {
+            stringResource(R.string.benchmark_failed, detail)
+        },
+    )
 }
 
 @Composable

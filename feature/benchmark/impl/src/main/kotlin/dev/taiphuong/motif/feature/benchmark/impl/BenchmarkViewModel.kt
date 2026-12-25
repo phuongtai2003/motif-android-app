@@ -95,6 +95,7 @@ internal class BenchmarkViewModel @Inject constructor(
                 is BenchmarkProgress.ModelLoaded -> state.copy(
                     phase = RunPhase.RUNNING,
                     loadMillis = progress.loadMillis,
+                    wasModelAlreadyLoaded = progress.wasAlreadyLoaded,
                     backend = progress.backend,
                     gpuError = progress.gpuError,
                 )

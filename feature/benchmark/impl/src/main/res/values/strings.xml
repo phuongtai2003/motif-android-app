@@ -1,8 +1,7 @@
 <resources>
     <string name="benchmark_title">Model benchmark</string>
     <string name="benchmark_model_picked">Model: %1$s (%2$.2f GB)</string>
-    <string name="benchmark_model_missing">Model file not found</string>
-    <string name="benchmark_model_push">Push a model file with adb into the models folder of the app\'s external files.</string>
+    <string name="benchmark_model_missing">No model yet. Download one in Settings > AI models.</string>
     <string name="benchmark_multi_token">Multi-token prediction</string>
     <string name="benchmark_full_reply">Full reply</string>
     <string name="benchmark_json_format">Full reply, JSON format</string>
@@ -11,6 +10,7 @@
     <string name="benchmark_cancel">Cancel</string>
     <string name="benchmark_loading">Loading model</string>
     <string name="benchmark_loaded">Loaded in %1$.1f s on %2$s</string>
+    <string name="benchmark_already_loaded">Model was already loaded, on %1$s</string>
     <string name="benchmark_gpu_error">GPU failed: %1$s</string>
     <string name="benchmark_progress">Request %1$d of %2$d</string>
     <string name="benchmark_row">#%1$d · %2$.1f s · %3$s</string>
@@ -29,5 +29,4 @@
     <string name="benchmark_save_failed">Could not save the result: %1$s</string>
     <string name="benchmark_cancelled">Cancelled. Nothing was saved.</string>
     <string name="benchmark_failed">The model could not start: %1$s</string>
-    <string name="benchmark_failed_missing">The model file is missing: %1$s</string>
 </resources>
