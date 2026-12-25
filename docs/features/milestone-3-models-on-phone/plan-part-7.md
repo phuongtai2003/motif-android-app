@@ -161,7 +161,7 @@ Hidden by: nothing to hide. The four candidates show on both screens, not measur
 - [x] 5. The four candidates in the list (AC-61)
       Files: `L` (change), `GT/ModelCatalogTest.kt` (change: T-8, T-9. The test "exactly one model is recommended" goes, because T-1 to T-3 hold the rule now)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 6. The architecture rule reads the names of the list (AC-68)
+- [x] 6. The architecture rule reads the names of the list (AC-68)
       Files: `RT/ModelRulesTest.kt` (change: T-10. The rule looks for the file names and for the leading letters of each name of `models.json`, in place of the fixed word "gemma")
       Check: `./gradlew :architecture-tests:test`, and one planted file that names a new model fails the rule and is removed again
 - [ ] 7. The flows still pass with six cards
