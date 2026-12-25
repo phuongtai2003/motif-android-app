@@ -78,6 +78,7 @@ The download:
 - **AC-25** Given the app was closed while a download ran, when it is opened again, then the row shows the true state of that download, and a stopped or failed download can go on from its saved bytes.
 - **AC-50** Given the emulator and the real E2B file from Hugging Face, when the app is closed after about 300 MB, then the download goes on from the saved bytes. The run ends with Stop and Delete. Evidence: the size of the partial file before and after.
 - **AC-49** Given the app can start a download, then one real download of E2B runs on the vivo V2352A with the screen off, before the rest of the "AI models" screen is built. The report says whether it finished, how long it took, and how often and why Android stopped the job. If the download cannot finish with the screen off, work stops and the developer decides about another kind of job.
+- **AC-58** Given a download job, then it counts every byte it receives from the server over all its runs, also in a run that Android stops and also when a reply 200 writes the file again. Given the count is above 3 times the size of the file and the file is not complete, when a run is cut or a next run starts, then the job ends as "Server error" with Retry, does not try again by itself, and the saved bytes stay. Given a new tap on Download, Continue or Retry, then a new job starts and its count starts at 0. Decision 16 gives the reason.
 
 Choose a model:
 
@@ -280,3 +281,8 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
         - A count that can't be saved ends the job the same way.
     - Asked after the security test of 3l: what counts as progress. Decided: "Keep as built". Progress is measured against the most bytes of the job. The other reading, "more bytes than before this run", lets a server that ignores the range and cuts at changing places go on without end. The known cost of the reading as built: after a reply 200 that threw saved bytes away, the runs after it count as without progress until the file is larger than before, so a good download can end in a rare case (`security-report-part-3.md`, problem 6).
     - This changes AC-18: the job tries again by itself only within this limit.
+16. **A download that loads too much ends.** Decided on 25 December 2026, after the security test of part 4.
+    - Found: a server that ignores the range and cuts its reply a little later each time gives every run a few new bytes, so the limit of decision 15 never ends the job. With the short wait between runs, that is up to about 280 GB on the first day for Gemma 4 E2B, by calculation (`security-report-part-4.md`, problem 1).
+    - Decided: "Limit bytes per download". The limit is 3 times the size of the file. A good download loads its file about once, also with many Wi-Fi cuts, so it stays far below. AC-17 and AC-18 stay as they are.
+    - Built in pull request 4k4 (AC-58). A tap is a new yes of the user, so a new job starts its count at 0.
+    - Known costs: the run that passes the limit may finish, so one job can load almost 4 times the file. The bytes of a run whose process is killed are not counted.

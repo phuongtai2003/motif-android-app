@@ -17,6 +17,7 @@ internal data class TestRequest(val path: String, val headers: Map<String, Strin
 
 internal sealed interface ServerAnswer {
     data object RequestedBytes : ServerAnswer
+    data class RequestedBytesCutAfter(val sentBytes: Int) : ServerAnswer
     data object WholeFile : ServerAnswer
     data class WholeFileAfter(val beforeReply: () -> Unit) : ServerAnswer
     data class ErrorPage(val pageBytes: Int) : ServerAnswer
@@ -69,6 +70,8 @@ internal class TestFileServer(
     private fun OutputStream.send(answer: ServerAnswer, request: TestRequest) = when (answer) {
         ServerAnswer.RequestedBytes -> sendRequestedBytes(request.firstByte())
 
+        is ServerAnswer.RequestedBytesCutAfter -> sendRequestedBytes(request.firstByte(), answer.sentBytes)
+
         ServerAnswer.WholeFile -> sendStartOfFile(bytes.size)
 
         is ServerAnswer.WholeFileAfter -> {
@@ -104,6 +107,9 @@ internal class TestFileServer(
     private fun OutputStream.sendRequestedBytes(firstByte: Int?) =
         if (firstByte == null) sendStartOfFile(bytes.size) else sendRange(firstByte, bytes.size - firstByte)
 
+    private fun OutputStream.sendRequestedBytes(firstByte: Int?, sentBytes: Int) =
+        if (firstByte == null) sendStartOfFile(sentBytes) else sendRange(firstByte, bytes.size - firstByte, sentBytes)
+
     private fun OutputStream.sendStartOfFile(sentBytes: Int) {
         sendHead("200 OK", bodySize = bytes.size)
         write(bytes, 0, sentBytes)
@@ -119,10 +125,10 @@ internal class TestFileServer(
         write(bytes + ByteArray(extraBytes))
     }
 
-    private fun OutputStream.sendRange(firstByte: Int, rangeBytes: Int) {
+    private fun OutputStream.sendRange(firstByte: Int, rangeBytes: Int, sentBytes: Int = rangeBytes) {
         val range = "Content-Range: bytes $firstByte-${firstByte + rangeBytes - 1}/${bytes.size}"
         sendHead("206 Partial Content", bodySize = rangeBytes, range)
-        write(bytes, firstByte, rangeBytes)
+        write(bytes, firstByte, sentBytes)
     }
 
     private fun OutputStream.sendHead(status: String, bodySize: Int, vararg extraHeaders: String) {

@@ -17,6 +17,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 private const val MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW = 10
+private const val MAX_LOADS_OF_THE_FILE = 3
 
 @HiltWorker
 internal class ModelDownloadWorker @AssistedInject constructor(
@@ -31,6 +32,7 @@ internal class ModelDownloadWorker @AssistedInject constructor(
     private val notification: DownloadNotification,
 ) : CoroutineWorker(context, parameters) {
 
+    private var receivedBytes = 0L
     private val isFirstRunOfJob get() = runAttemptCount == 0
 
     override suspend fun doWork(): Result {
@@ -64,25 +66,46 @@ internal class ModelDownloadWorker @AssistedInject constructor(
     }
 
     private suspend fun loadFile(info: ModelInfo, partialFile: File): RunEnding {
+        if (hasLoadedTooMuch(info)) return RunEnding.Failed(DownloadFailure.ServerError)
         val madeProgress: Boolean
         val result = try {
             transferFile(info, partialFile)
         } finally {
-            madeProgress = keepProgressEvenWhenStopped(info)
+            madeProgress = keepHistoryEvenWhenStopped(info)
         }
         return when (result) {
             TransferResult.Complete -> checkFile(info, partialFile)
-            TransferResult.Interrupted -> if (madeProgress) RunEnding.TryAgain else endRunWithoutProgress(info)
+
+            TransferResult.Interrupted -> when {
+                hasLoadedTooMuch(info) -> RunEnding.Failed(DownloadFailure.ServerError)
+                madeProgress -> RunEnding.TryAgain
+                else -> endRunWithoutProgress(info)
+            }
+
             TransferResult.Refused -> RunEnding.Failed(DownloadFailure.NoAccess)
+
             TransferResult.ServerError -> RunEnding.Failed(DownloadFailure.ServerError)
         }
     }
 
     private suspend fun transferFile(info: ModelInfo, partialFile: File): TransferResult =
-        transfer.download(info, partialFile) { savedBytes -> show(info, DownloadProgress.Transferring(savedBytes)) }
+        transfer.download(info, partialFile, listenerFor(info))
 
-    private suspend fun keepProgressEvenWhenStopped(info: ModelInfo): Boolean =
-        withContext(NonCancellable) { runHistory.keepProgress(info.id, files.partialBytes(info)) }
+    private fun listenerFor(info: ModelInfo) = object : TransferListener {
+        override suspend fun onProgress(savedBytes: Long) = show(info, DownloadProgress.Transferring(savedBytes))
+
+        override fun onReceived(newBytes: Int) {
+            receivedBytes += newBytes
+        }
+    }
+
+    private suspend fun keepHistoryEvenWhenStopped(info: ModelInfo): Boolean = withContext(NonCancellable) {
+        runHistory.addLoadedBytes(info.id, receivedBytes)
+        runHistory.keepProgress(info.id, files.partialBytes(info))
+    }
+
+    private suspend fun hasLoadedTooMuch(info: ModelInfo): Boolean =
+        runHistory.loadedBytes(info.id) > MAX_LOADS_OF_THE_FILE * info.sizeBytes
 
     private suspend fun endRunWithoutProgress(info: ModelInfo): RunEnding {
         val runs = runHistory.addRunWithoutProgress(info.id)

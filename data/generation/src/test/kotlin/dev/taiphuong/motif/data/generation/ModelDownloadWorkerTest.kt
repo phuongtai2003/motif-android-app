@@ -105,7 +105,7 @@ class ModelDownloadWorkerTest {
 
     @Test
     fun `a server that ignores the range and cuts at changing places is stopped`() = runTest {
-        val cuts = List(6) { listOf(10_000, 90_000) }.flatten()
+        val cuts = List(6) { listOf(10_000, 20_000) }.flatten()
 
         val results = cuts.mapIndexed { attempt, savedBytes ->
             runWorker(ServerAnswer.CutAfter(savedBytes), runAttemptCount = attempt)
@@ -160,13 +160,61 @@ class ModelDownloadWorkerTest {
     @Test
     fun `a new job measures progress from the bytes that are there and not from the old job`() = runTest {
         runWorker(ServerAnswer.CutAfter(SAVED_BYTES * 2), runAttemptCount = 0)
-        runWithoutProgress(attempts = 1..1)
+        runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = 1)
 
         runWithoutProgress(attempts = 0..8)
         runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 9)
         val results = runWithoutProgress(attempts = 10..18)
 
         assertEquals(List(9) { Result.retry() }, results)
+    }
+
+    @Test
+    fun `a server that ignores the range and cuts one byte later each time is stopped in the eighth run`() = runTest {
+        val results = loadAgainUntilTheLimit()
+
+        assertEquals(List(7) { Result.retry() }, results.dropLast(1))
+        assertFailedWith(DownloadFailure.ServerError, results.last())
+        assertTrue(runHistory.loadedBytes(MODEL_ID) > 3 * MODEL_BYTES)
+        assertEquals(SAVED_BYTES + 8L, partialFile.length())
+    }
+
+    @Test
+    fun `stopped runs that load the file again end the job before one more request`() = runTest {
+        repeat(4) { attempt ->
+            writePartialFile()
+            stopRunAfterItsLastByte(attempt, ServerAnswer.WholeFile)
+        }
+        writePartialFile()
+
+        TestFileServer(modelBytes).use { server ->
+            val result = workerFor(server, runAttemptCount = 4).doWork()
+
+            assertFailedWith(DownloadFailure.ServerError, result)
+            assertEquals(4L * MODEL_BYTES, runHistory.loadedBytes(MODEL_ID))
+            assertTrue(server.requests.isEmpty())
+        }
+    }
+
+    @Test
+    fun `a good download that is cut four times loads each byte once`() = runTest {
+        val cutResults = (0..3).map { runWorker(ServerAnswer.RequestedBytesCutAfter(20_000), runAttemptCount = it) }
+
+        val lastResult = runWorker(runAttemptCount = 4)
+
+        assertEquals(List(4) { Result.retry() }, cutResults)
+        assertEquals(Result.success(), lastResult)
+        assertEquals(MODEL_BYTES.toLong(), runHistory.loadedBytes(MODEL_ID))
+    }
+
+    @Test
+    fun `a new job after the limit counts its loaded bytes from zero`() = runTest {
+        loadAgainUntilTheLimit()
+
+        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = 0)
+
+        assertEquals(Result.retry(), result)
+        assertEquals(SAVED_BYTES.toLong(), runHistory.loadedBytes(MODEL_ID))
     }
 
     @Test
@@ -267,11 +315,17 @@ class ModelDownloadWorkerTest {
         assertEquals(mapOf(MODEL_ID to reason), failures.byModel.value)
     }
 
-    private suspend fun runWithoutProgress(attempts: IntRange): List<Result> =
-        attempts.map { runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = it) }
+    private suspend fun loadAgainUntilTheLimit(): List<Result> =
+        (0..7).map { runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1 + it), runAttemptCount = it) }
 
-    private suspend fun stopRunAfterItsLastByte(runAttemptCount: Int) = coroutineScope {
-        TestFileServer(modelBytes).use { server ->
+    private suspend fun runWithoutProgress(attempts: IntRange): List<Result> =
+        attempts.map { runWorker(ServerAnswer.RequestedBytesCutAfter(0), runAttemptCount = it) }
+
+    private suspend fun stopRunAfterItsLastByte(
+        runAttemptCount: Int,
+        answer: ServerAnswer = ServerAnswer.RequestedBytes,
+    ) = coroutineScope {
+        TestFileServer(modelBytes, answer).use { server ->
             lateinit var run: Job
             val stoppingUpdater = ForegroundUpdater { _, _, _ ->
                 if (server.requests.isNotEmpty()) run.cancel()
