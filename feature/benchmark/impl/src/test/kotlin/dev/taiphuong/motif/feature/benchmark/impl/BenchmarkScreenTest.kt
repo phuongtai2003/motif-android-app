@@ -43,6 +43,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val BAR_SIZE = 300
+private const val NO_MODEL_TEXT = "No model yet. Download one in Settings > AI models."
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
@@ -116,11 +117,11 @@ class BenchmarkScreenTest {
     }
 
     @Test
-    fun `no ready model shows that a model file must be pushed with adb, and Run is disabled`() {
+    fun `no ready model points to AI models, says nothing about adb, and Run is disabled`() {
         show(BenchmarkUiState(models = noReadyModel))
 
-        shown("Model file not found").assertIsDisplayed()
-        shown("Push a model file with adb into the models folder of the app's external files.").assertIsDisplayed()
+        shown(NO_MODEL_TEXT).assertIsDisplayed()
+        composeRule.onNodeWithText("adb", substring = true).assertDoesNotExist()
         shown("Run").assertIsNotEnabled()
     }
 
@@ -210,6 +211,22 @@ class BenchmarkScreenTest {
     }
 
     @Test
+    fun `a run that found the model loaded says so in place of the load time`() {
+        show(
+            BenchmarkUiState(
+                models = oneReadyModel,
+                phase = RunPhase.RUNNING,
+                loadMillis = 3,
+                wasModelAlreadyLoaded = true,
+                backend = Backend.CPU,
+            ),
+        )
+
+        shown("Model was already loaded, on CPU").assertIsDisplayed()
+        composeRule.onNodeWithText("Loaded in", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `rows show their number, time, validity, retry, repairs and error`() {
         show(finishedState)
 
@@ -240,6 +257,20 @@ class BenchmarkScreenTest {
 
         shown("The model could not start: GPU: out of memory. CPU: out of memory").assertIsDisplayed()
         shown("Run").assertIsEnabled()
+    }
+
+    @Test
+    fun `a run that failed without a model points to AI models`() {
+        show(
+            BenchmarkUiState(
+                models = oneReadyModel,
+                phase = RunPhase.FAILED,
+                failureReason = FailureReason.MODEL_MISSING,
+                failureDetail = "No model is ready.",
+            ),
+        )
+
+        shown(NO_MODEL_TEXT).assertIsDisplayed()
     }
 
     @Test

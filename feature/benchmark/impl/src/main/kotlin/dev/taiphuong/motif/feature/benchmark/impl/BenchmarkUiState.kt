@@ -18,6 +18,7 @@ internal data class BenchmarkUiState(
     val replyFormat: ReplyFormat = ReplyFormat.SHORT,
     val phase: RunPhase = RunPhase.IDLE,
     val loadMillis: Long? = null,
+    val wasModelAlreadyLoaded: Boolean = false,
     val backend: Backend? = null,
     val gpuError: String? = null,
     val rows: List<BenchmarkRow> = emptyList(),

@@ -1,0 +1,25 @@
+# Two runs of the model benchmark in a row: the second one finds the model loaded and says so.
+# Run with: maestro test --device <serial> .maestro/engine-reuse.yaml (needs a debug build and a ready model)
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- tapOn: "Model benchmark"
+- assertVisible: "Model: Gemma 4 E2B.*"
+- tapOn: "Run"
+- assertVisible: "Cancel"
+- extendedWaitUntil:
+    visible: "Run"
+    timeout: 300000
+- assertVisible: "Loaded in .*"
+- tapOn: "Run"
+- assertVisible: "Cancel"
+- extendedWaitUntil:
+    visible: "Model was already loaded, on .*"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: "Run"
+    timeout: 300000
+- scrollUntilVisible:
+    element: "Saved to: .*"
+    direction: DOWN

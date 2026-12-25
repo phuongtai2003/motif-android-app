@@ -317,19 +317,19 @@ Hidden by: nothing to hide. From here on the test screen keeps the model loaded 
 
 Hidden by: nothing to hide.
 
-- [ ] 12. The test screen says "already loaded", and points to "AI models" with no model (AC-35, AC-36)
+- [x] 12. The test screen says "already loaded", and points to "AI models" with no model (AC-35, AC-36)
       Files: `D/Benchmark.kt` (change: `wasAlreadyLoaded` in `ModelLoaded`, `wasModelAlreadyLoaded` in `BenchmarkReport`), `D/usecase/RunModelBenchmark.kt` (change), `G/BenchmarkJson.kt` (change: the key `modelAlreadyLoaded`), `B/BenchmarkUiState.kt`, `B/BenchmarkViewModel.kt`, `B/BenchmarkScreen.kt` (change), `BR` (change: the table of "Data and API"), and their tests: `DT/usecase/RunModelBenchmarkTest.kt`, `data/generation/T/data/generation/BenchmarkJsonTest.kt`, `BT/BenchmarkViewModelTest.kt`, `BT/BenchmarkScreenTest.kt`, `BT/BenchmarkStates.kt` (change: T-28 to T-31)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest :feature:benchmark:impl:testDebugUnitTest`, then `./gradlew verifyRoborazziDebug`: the six pictures of the test screen still match
-- [ ] 13. The engine closes when the app goes to the background (AC-34)
+- [x] 13. The engine closes when the app goes to the background (AC-34)
       Files: `A/MainViewModel.kt` (change: `onAppWentToBackground`), `A/MainActivity.kt` (change: `onStop`), `AT/MainViewModelTest.kt` (change: T-32)
       Check: `./gradlew :app:testDebugUnitTest`
-- [ ] 14. One log line at load and one at close
+- [x] 14. One log line at load and one at close
       Files: `G/LiteRtModelEngine.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest :architecture-tests:test`. The lines are read on the emulator in step 16
-- [ ] 15. The flow `engine-reuse.yaml`
+- [x] 15. The flow `engine-reuse.yaml`
       Files: `.maestro/engine-reuse.yaml` (new: open the test screen, Run, wait for the end, Run again, the status says "Model was already loaded", wait for the end), `.claude/rules/conventions.md` (change: one line for the flow)
       Check: step 16
-- [ ] 16. The run on the emulator (AC-32, AC-33, AC-34)
+- [x] 16. The run on the emulator (AC-32, AC-33, AC-34)
       "Work on a device" below has the steps. Evidence in `E`, and the numbers in the description of the pull request
 - [ ] 17. The end of the part: all tests again
       `./gradlew check --rerun-tasks`, `./gradlew assembleRelease`, `python3 -m unittest discover -s scripts -p "test_*.py"`, and every flow once. The result files are copied to `E/end-of-part/` right after the run
@@ -463,3 +463,6 @@ All from 25 December 2026.
 - **Step 8:** the two tests of `AiModelsViewModelTest` that expect a close after Use and Delete now load the model through the session first. The session does not close an engine that it did not load.
 - **Step 9:** the private `attempt` of `GenerateRecipe` became `toResult`, which only reads a reply. With the settings, `attempt` would have had seven parameters.
 - **Step 10:** `FakeModelEngine.loadIgnoresCancellation` is removed. The session never stops a load, so no test needs it.
+- **Step 12:** `BenchmarkStates.kt` is not changed. The two new states are written in their tests.
+- **Step 13:** the tests of `MainViewModelTest` that ran without `runTest` now use it, because the session of the ViewModel needs `backgroundScope`.
+- **Step 15:** the flow also checks "Loaded in" after the first run, and scrolls to "Saved to" at the end. "Run" is visible after a failed run too, so it alone does not show that the second run finished.

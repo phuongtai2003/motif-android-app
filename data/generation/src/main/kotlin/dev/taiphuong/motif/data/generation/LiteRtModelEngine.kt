@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
 import android.content.Context
+import android.util.Log
 import com.google.ai.edge.litertlm.Backend
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Conversation
@@ -37,6 +38,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+private const val LOG_TAG = "Motif"
+private const val MODEL_LOADED = "Model loaded"
+private const val MODEL_CLOSED = "Model closed"
+
 @OptIn(ExperimentalApi::class)
 @Singleton
 internal class LiteRtModelEngine @Inject constructor(
@@ -44,13 +49,14 @@ internal class LiteRtModelEngine @Inject constructor(
 ) : ModelEngine {
     private val mutex = Mutex()
     private var engine: Engine? = null
+    private var modelName = ""
     private var settings = EngineSettings()
 
     override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult =
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 closeEngine()
-                openEngine(modelFile.path, settings)
+                openEngine(modelFile, settings)
             }
         }
 
@@ -103,7 +109,7 @@ internal class LiteRtModelEngine @Inject constructor(
         }
     }
 
-    private fun openEngine(modelPath: String, settings: EngineSettings): EngineLoadResult {
+    private fun openEngine(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult {
         ExperimentalFlags.enableBenchmark = true
         ExperimentalFlags.enableConversationConstrainedDecoding = settings.replyFormat == ReplyFormat.JSON_SCHEMA
         val speculativeDecoding = SpeculativeDecodingConfig(
@@ -112,7 +118,7 @@ internal class LiteRtModelEngine @Inject constructor(
         fun start(backend: Backend) =
             startEngine(
                 EngineConfig(
-                    modelPath = modelPath,
+                    modelPath = modelFile.path,
                     backend = backend,
                     cacheDir = context.cacheDir.path,
                     speculativeDecodingConfig = speculativeDecoding,
@@ -126,7 +132,9 @@ internal class LiteRtModelEngine @Inject constructor(
         ) {
             is FallbackResult.Started -> {
                 engine = result.value
+                modelName = modelFile.info.name
                 this@LiteRtModelEngine.settings = settings
+                Log.i(LOG_TAG, "$MODEL_LOADED: $modelName")
                 EngineLoadResult.Loaded(result.backend, result.gpuError)
             }
 
@@ -146,8 +154,10 @@ internal class LiteRtModelEngine @Inject constructor(
     }
 
     private fun closeEngine() {
-        engine?.close()
+        val engineToClose = engine ?: return
+        engineToClose.close()
         engine = null
+        Log.i(LOG_TAG, "$MODEL_CLOSED: $modelName")
     }
 
     private fun Message.text(): String =

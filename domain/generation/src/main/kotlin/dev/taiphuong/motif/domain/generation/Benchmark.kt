@@ -28,6 +28,7 @@ data class BenchmarkReport(
     val gpuError: String?,
     val settings: EngineSettings,
     val loadMillis: Long,
+    val wasModelAlreadyLoaded: Boolean,
     val rows: List<BenchmarkRow>,
     val summary: BenchmarkSummary,
 )
@@ -50,7 +51,12 @@ fun summarize(rows: List<BenchmarkRow>): BenchmarkSummary {
 sealed interface BenchmarkProgress {
     data object LoadingModel : BenchmarkProgress
 
-    data class ModelLoaded(val loadMillis: Long, val backend: Backend, val gpuError: String?) : BenchmarkProgress
+    data class ModelLoaded(
+        val loadMillis: Long,
+        val backend: Backend,
+        val gpuError: String?,
+        val wasAlreadyLoaded: Boolean,
+    ) : BenchmarkProgress
 
     data class RowFinished(val row: BenchmarkRow) : BenchmarkProgress
 

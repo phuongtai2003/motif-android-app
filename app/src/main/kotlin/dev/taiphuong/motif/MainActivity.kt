@@ -47,6 +47,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) viewModel.onAppWentToBackground()
+    }
+
     private fun drawBehindSystemBars(usesDarkMode: Boolean) {
         val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { usesDarkMode }
         enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
