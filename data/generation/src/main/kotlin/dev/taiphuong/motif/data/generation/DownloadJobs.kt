@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.data.generation
 
+import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
@@ -7,8 +8,10 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.WorkRequest
 import androidx.work.await
 import dev.taiphuong.motif.domain.generation.ModelId
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -37,6 +40,7 @@ internal class DownloadJobs @Inject constructor(private val workManager: WorkMan
     private fun downloadRequest(id: ModelId): OneTimeWorkRequest = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
         .setInputData(id.toData())
         .setConstraints(Constraints(requiredNetworkType = NetworkType.UNMETERED))
+        .setBackoffCriteria(BackoffPolicy.LINEAR, WorkRequest.MIN_BACKOFF_MILLIS, TimeUnit.MILLISECONDS)
         .build()
 }
 

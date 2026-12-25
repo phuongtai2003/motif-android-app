@@ -16,7 +16,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-private const val MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW = 5
+private const val MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW = 10
 
 @HiltWorker
 internal class ModelDownloadWorker @AssistedInject constructor(
