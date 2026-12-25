@@ -4,36 +4,56 @@ import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.EngineSettings
+import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.ModelSession
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
+private const val SEED = 7
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class DeleteModelTest {
     private val engine = FakeModelEngine()
-    private val models = FakeModelRepository(readyModels = listOf(smallModel, largeModel), pickedModel = smallModel)
+    private val repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel), pickedModel = smallModel)
+    private val recordingRepository = object : ModelRepository by repository {
+        override suspend fun delete(id: ModelId) {
+            engine.events += "delete"
+            repository.delete(id)
+        }
+    }
+
+    private fun TestScope.modelSession() = ModelSession(engine, repository, backgroundScope)
 
     @Test
-    fun `the engine is closed before the picked model is deleted`() = runTest {
-        val deletesAtClose = mutableListOf<Int>()
-        val recordingEngine = object : ModelEngine by engine {
-            override suspend fun close() {
-                deletesAtClose += models.requestedDeletes.size
-            }
-        }
+    fun `the loaded model is deleted after the reply in progress ended and the engine closed`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        val reply = async { session.reply(EngineSettings(), "a prompt", SEED) }
+        runCurrent()
 
-        DeleteModel(models, recordingEngine)(smallModel.id)
+        DeleteModel(recordingRepository, session)(smallModel.id)
 
-        assertEquals(listOf(0), deletesAtClose)
-        assertEquals(listOf(smallModel.id), models.requestedDeletes)
+        assertEquals(engine.defaultReply, reply.await())
+        assertEquals(listOf("load", "reply", "close", "delete"), engine.events)
+        assertEquals(0, engine.closesDuringReply)
+        assertEquals(listOf(smallModel.id), repository.requestedDeletes)
     }
 
     @Test
-    fun `another model is deleted and the engine stays open`() = runTest {
-        DeleteModel(models, engine)(largeModel.id)
+    fun `a model that is not loaded is deleted and the engine stays open`() = runTest {
+        val session = modelSession()
+        session.load(EngineSettings())
 
-        assertTrue(engine.events.isEmpty())
-        assertEquals(listOf(largeModel.id), models.requestedDeletes)
+        DeleteModel(recordingRepository, session)(largeModel.id)
+
+        assertEquals(listOf("load", "delete"), engine.events)
+        assertEquals(listOf(largeModel.id), repository.requestedDeletes)
     }
 }

@@ -5,8 +5,10 @@ import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
+import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
@@ -30,14 +32,17 @@ class AiModelsViewModelTest {
     private val repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
     private val engine = FakeModelEngine()
 
-    private fun viewModel() = AiModelsViewModel(
+    private fun TestScope.modelSession() = ModelSession(engine, repository, backgroundScope)
+
+    private fun TestScope.viewModel(session: ModelSession = modelSession()) = AiModelsViewModel(
         modelRepository = repository,
         downloadModel = DownloadModel(repository),
-        pickModel = PickModel(repository, engine),
-        deleteModel = DeleteModel(repository, engine),
+        pickModel = PickModel(repository, session),
+        deleteModel = DeleteModel(repository, session),
     )
 
-    private fun TestScope.loadedViewModel() = viewModel().also { runCurrent() }
+    private fun TestScope.loadedViewModel(session: ModelSession = modelSession()) =
+        viewModel(session).also { runCurrent() }
 
     private fun TestScope.viewModelWithMemoryQuestion(): AiModelsViewModel {
         repository.memoryGb = 8
@@ -119,12 +124,14 @@ class AiModelsViewModelTest {
 
     @Test
     fun `Use picks a ready model and closes the engine`() = runTest {
-        val viewModel = loadedViewModel()
+        val session = modelSession()
+        session.load(EngineSettings())
+        val viewModel = loadedViewModel(session)
 
         send(viewModel, AiModelsAction.Use(largeModel.id))
 
         assertEquals(largeModel, viewModel.state.value.models.single { it.isPicked }.info)
-        assertEquals(listOf("close"), engine.events)
+        assertEquals(listOf("load", "close"), engine.events)
     }
 
     @Test
@@ -226,14 +233,16 @@ class AiModelsViewModelTest {
     }
 
     @Test
-    fun `a confirmed delete of the picked model closes the engine and deletes the model`() = runTest {
-        val viewModel = loadedViewModel()
+    fun `a confirmed delete of the loaded model closes the engine and deletes the model`() = runTest {
+        val session = modelSession()
+        session.load(EngineSettings())
+        val viewModel = loadedViewModel(session)
         send(viewModel, AiModelsAction.AskToDelete(smallModel.id))
 
         send(viewModel, AiModelsAction.ConfirmDelete)
 
         assertNull(viewModel.state.value.deleteQuestion)
-        assertEquals(listOf("close"), engine.events)
+        assertEquals(listOf("load", "close"), engine.events)
         assertEquals(listOf(smallModel.id), repository.requestedDeletes)
     }
 

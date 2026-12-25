@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
@@ -12,6 +13,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 
@@ -20,14 +23,16 @@ class ChooseModelViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeModelRepository(readyModels = emptyList())
-    private val engine = FakeModelEngine()
 
-    private fun aiModelsViewModel() = AiModelsViewModel(
-        modelRepository = repository,
-        downloadModel = DownloadModel(repository),
-        pickModel = PickModel(repository, engine),
-        deleteModel = DeleteModel(repository, engine),
-    )
+    private fun TestScope.aiModelsViewModel(): AiModelsViewModel {
+        val session = ModelSession(FakeModelEngine(), repository, backgroundScope)
+        return AiModelsViewModel(
+            modelRepository = repository,
+            downloadModel = DownloadModel(repository),
+            pickModel = PickModel(repository, session),
+            deleteModel = DeleteModel(repository, session),
+        )
+    }
 
     @Test
     fun `without an answer the question is open`() {
@@ -37,7 +42,7 @@ class ChooseModelViewModelTest {
     }
 
     @Test
-    fun `a download that starts in the list answers the question`() {
+    fun `a download that starts in the list answers the question`() = runTest {
         val viewModel = ChooseModelViewModel(repository)
 
         aiModelsViewModel().onAction(AiModelsAction.Download(smallModel.id))
@@ -46,7 +51,7 @@ class ChooseModelViewModelTest {
     }
 
     @Test
-    fun `the question stays answered after Stop`() {
+    fun `the question stays answered after Stop`() = runTest {
         val viewModel = ChooseModelViewModel(repository)
         val list = aiModelsViewModel()
         list.onAction(AiModelsAction.Download(smallModel.id))
