@@ -9,12 +9,20 @@ import dev.taiphuong.motif.domain.generation.ModelState
 private const val BYTES_PER_GB = 1_000_000_000.0
 private const val BYTES_PER_MB = 1_000_000L
 private const val SMALLEST_BYTES_IN_GB = 100_000_000L
+private const val BYTES_PER_TENTH_OF_GB = 100_000_000L
 
 internal fun Resources.sizeText(bytes: Long): String = if (bytes < SMALLEST_BYTES_IN_GB) {
     getString(R.string.settings_model_size_mb, bytes / BYTES_PER_MB)
 } else {
     getString(R.string.settings_model_size_gb, bytes / BYTES_PER_GB)
 }
+
+internal fun Resources.missingSizeText(missingBytes: Long): String {
+    val shownStep = if (missingBytes < SMALLEST_BYTES_IN_GB) BYTES_PER_MB else BYTES_PER_TENTH_OF_GB
+    return sizeText(missingBytes.roundedUpTo(shownStep))
+}
+
+private fun Long.roundedUpTo(step: Long): Long = (this + step - 1) / step * step
 
 internal fun Resources.savedText(savedBytes: Long, sizeBytes: Long): String = if (savedBytes < SMALLEST_BYTES_IN_GB) {
     getString(R.string.settings_model_saved_mb, savedBytes / BYTES_PER_MB, sizeText(sizeBytes))
@@ -53,7 +61,7 @@ private fun Resources.readyText(isPicked: Boolean): String =
     getString(if (isPicked) R.string.settings_model_in_use else R.string.settings_model_ready)
 
 private fun Resources.failureText(reason: DownloadFailure): String = when (reason) {
-    is DownloadFailure.NoSpace -> getString(R.string.settings_model_no_space, sizeText(reason.missingBytes))
+    is DownloadFailure.NoSpace -> getString(R.string.settings_model_no_space, missingSizeText(reason.missingBytes))
     DownloadFailure.NoAccess -> getString(R.string.settings_model_no_access)
     DownloadFailure.CheckFailed -> getString(R.string.settings_model_check_failed)
     DownloadFailure.ServerError -> getString(R.string.settings_model_server_error)
