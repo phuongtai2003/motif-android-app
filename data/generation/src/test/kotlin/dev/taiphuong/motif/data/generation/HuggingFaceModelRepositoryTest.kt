@@ -2,6 +2,8 @@ package dev.taiphuong.motif.data.generation
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.work.WorkManager
+import androidx.work.testing.WorkManagerTestInitHelper
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelPickResult
@@ -18,11 +20,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
-private const val TWO_MODELS = """
+internal const val TWO_MODELS = """
     {
       "models": [
         {
@@ -49,16 +55,21 @@ private const val TWO_MODELS = """
     }
 """
 
+@RunWith(RobolectricTestRunner::class)
 class HuggingFaceModelRepositoryTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private val context = RuntimeEnvironment.getApplication()
     private val catalog = ModelCatalog { TWO_MODELS }
     private val first = catalog.models.first()
     private val second = catalog.models.last()
     private val firstFile by lazy { File(folder.root, "models/first.model") }
     private val secondFile by lazy { File(folder.root, "models/second.model") }
     private val storeFile by lazy { File(folder.root, "models.preferences_pb") }
+
+    @Before
+    fun startWorkManager() = WorkManagerTestInitHelper.initializeTestWorkManager(context)
 
     @Test
     fun `the only ready model is picked and stored, and stays when an earlier one becomes ready`() = runTest {
@@ -170,7 +181,15 @@ class HuggingFaceModelRepositoryTest {
     private suspend fun ModelRepository.pickedId(): ModelId? = models.first().singleOrNull { it.isPicked }?.info?.id
 
     private fun TestScope.openRepository(store: ModelChoiceStore = openStore()) =
-        HuggingFaceModelRepository(catalog, ModelFiles { folder.root }, store)
+        HuggingFaceModelRepository(
+            catalog = catalog,
+            files = ModelFiles { folder.root },
+            choiceStore = store,
+            space = DownloadSpace { 0 },
+            jobs = DownloadJobs(WorkManager.getInstance(context)),
+            failures = DownloadFailures(),
+            phoneMemory = PhoneMemory { 0 },
+        )
 
     private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) =
         ModelChoiceStore(openDataStore(job))
