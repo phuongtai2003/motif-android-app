@@ -278,5 +278,5 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
         - A new download is a new job and starts the count again.
         - There is no limit for runs with progress.
         - A count that can't be saved ends the job the same way.
-    - Still open: the developer has not confirmed yet that progress is measured against the most bytes of the job. The other reading, "more bytes than before this run", lets a server that ignores the range and cuts at changing places go on without end. The reading as built can end a good download in a rare case: after a reply 200 that threw saved bytes away, the runs after it count as without progress until the file is larger than before (`security-report-part-3.md`, problem 6).
+    - Asked after the security test of 3l: what counts as progress. Decided: "Keep as built". Progress is measured against the most bytes of the job. The other reading, "more bytes than before this run", lets a server that ignores the range and cuts at changing places go on without end. The known cost of the reading as built: after a reply 200 that threw saved bytes away, the runs after it count as without progress until the file is larger than before, so a good download can end in a rare case (`security-report-part-3.md`, problem 6).
     - This changes AC-18: the job tries again by itself only within this limit.

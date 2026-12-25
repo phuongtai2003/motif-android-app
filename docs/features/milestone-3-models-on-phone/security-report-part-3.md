@@ -14,7 +14,7 @@ The report covers the change of part 3, "The download". No request went to a rea
 
 **Ready, at commit `70a257d`.** There is no must-fix and no open should-fix problem. 3l closes problem 4: a long download no longer ends at one failed connection. It opens no new way in. The endless download of run 1 is a note since 3k, and two forms of it are left. A file with wrong bytes did not get its final name in any probe of the three runs. All nine points of part 1 are closed, two of them with a remark.
 
-One choice of 3l waits for the developer: what counts as progress (problem 6 and the question at the end).
+One choice of 3l waited for the developer: what counts as progress (problem 6). The developer answered after run 3: "Keep as built". One question is left, at the end.
 
 | # | Problem | At `f964cef` | At `26c34fa` | At `70a257d` |
 |---|---|---|---|---|
@@ -108,7 +108,7 @@ So someone who disturbs the Wi-Fi can still end a new download in about 8 minute
 - **What happens:** progress is measured against the most bytes that the file ever had in this job. When a 200 throws saved bytes away, the runs after it have to get above the old size first. The probe had 300 saved bytes, one 200 that was cut at 40, and then a good server that gave 40 new bytes in each run: 80, 120, 160, 200. The job ended in run 5, although four runs in a row had saved new bytes.
 - **Who can use it:** only the server, and it must send one 200 that is cut. A person in the Wi-Fi can't make the real server do that.
 - **What it costs:** a tap. The 200 bytes stayed, and a new job starts with the size that is there.
-- **Why it is so:** the other reading, "more than before this run", would let the server that cuts at changing places go on without end. The builder chose this on purpose. **The developer has not answered it yet.**
+- **Why it is so:** the other reading, "more than before this run", would let the server that cuts at changing places go on without end. The builder chose this on purpose. **The developer answered after run 3: "Keep as built".**
 
 ### What 3l could have opened, and did not
 
@@ -284,7 +284,8 @@ Evidence is in `evidence/part-3/security/`, with the probe as `SecurityProbeTest
 
 The question of run 2, whether one run without new bytes may end a download from the fifth run on: **"Count in a row".** Built in pull request 3l, which closes problem 4.
 
+The question of run 3, what counts as progress (problem 6): **"Keep as built".** Progress stays: more bytes than the file ever had in this job. The cost was known: this reading ends a good download in a rare case. The other reading, more bytes than before this run, lets a server that cuts at changing places go on without end.
+
 **Open:**
 
-1. What counts as progress (problem 6)? Built is: more bytes than the file ever had in this job. The other reading is: more bytes than before this run. The first one ends a good download in a rare case, and the second one lets a server that cuts at changing places go on without end. The developer was told of the choice and has not answered yet.
-2. Are the two forms that are left of problem 1 fine as they are, or should a second 200 end a job that has saved bytes? That would change AC-17.
+1. Are the two forms that are left of problem 1 fine as they are, or should a second 200 end a job that has saved bytes? That would change AC-17.

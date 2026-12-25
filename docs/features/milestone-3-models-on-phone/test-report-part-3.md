@@ -22,7 +22,7 @@ Later pull requests closed what the reports found. 3j closed the gap in T-27. 3k
 
 Three things to know before the merge:
 
-- **One choice of 3l is not confirmed yet.** Progress is measured against the most bytes of the job. See "Questions for the developer".
+- **The developer confirmed the one choice of 3l after run 4.** Progress is measured against the most bytes of the job. See "Questions for the developer".
 - **No download has run on Android yet.** Nothing in the app starts one before part 4. The download is shown by unit tests on the computer only.
 - **The release code ran on the emulator in run 1 only,** and with another signature (T-41, see "Flows"). The release builds of 3j, 3k and 3l were built but not started on a device.
 
@@ -316,4 +316,4 @@ No failure in any run.
 
 ## Questions for the developer
 
-1. **Is "progress" the most bytes of the whole job?** You said "Count in a row", and 3l counts so. The builder chose what counts as progress: the partial file has to be larger than it ever was in this job, not only larger than before the run. With the other reading, a server that cuts at 10%, 90%, 10% and 90% would go on without end. You were told of this choice and have not answered yet. The tester found nothing that speaks against it.
+1. **Is "progress" the most bytes of the whole job?** You said "Count in a row", and 3l counts so. The builder chose what counts as progress: the partial file has to be larger than it ever was in this job, not only larger than before the run. With the other reading, a server that cuts at 10%, 90%, 10% and 90% would go on without end. The tester found nothing that speaks against it. **Answered on 25 December 2026, after run 4: "Keep as built".**
