@@ -1,0 +1,30 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.DownloadFailure
+import dev.taiphuong.motif.domain.generation.ModelId
+import kotlin.test.assertEquals
+import org.junit.Test
+
+class DownloadFailuresTest {
+    private val failures = DownloadFailures()
+
+    @Test
+    fun `a reported failure is there for its model only`() {
+        failures.report(smallModel.id, DownloadFailure.CheckFailed)
+
+        assertEquals(
+            mapOf<ModelId, DownloadFailure>(smallModel.id to DownloadFailure.CheckFailed),
+            failures.byModel.value,
+        )
+    }
+
+    @Test
+    fun `a forgotten failure is gone`() {
+        failures.report(smallModel.id, DownloadFailure.CheckFailed)
+
+        failures.forget(smallModel.id)
+
+        assertEquals(emptyMap(), failures.byModel.value)
+    }
+}
