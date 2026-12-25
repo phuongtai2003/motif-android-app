@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
+import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 internal class AiModelsViewModel @Inject constructor(
     private val modelRepository: ModelRepository,
+    private val downloadModel: DownloadModel,
     private val pickModel: PickModel,
     private val deleteModel: DeleteModel,
 ) : ViewModel() {
@@ -51,7 +53,7 @@ internal class AiModelsViewModel @Inject constructor(
     private fun download(id: ModelId) {
         viewModelScope.launch {
             val question = loadedModel(id)?.let(::memoryQuestionFor)
-            if (question == null) modelRepository.download(id) else ask(question)
+            if (question == null) downloadModel(id) else ask(question)
         }
     }
 
@@ -70,7 +72,7 @@ internal class AiModelsViewModel @Inject constructor(
     private fun confirmMemoryWarning() {
         val model = _state.value.memoryQuestion?.model ?: return
         dismissMemoryWarning()
-        viewModelScope.launch { modelRepository.download(model.id) }
+        viewModelScope.launch { downloadModel(model.id) }
     }
 
     private fun dismissMemoryWarning() {

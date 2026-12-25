@@ -452,7 +452,7 @@ Hidden by: nothing reads the rule.
 - [x] 26. `IsModelChoicePending` (AC-51, AC-53, AC-55)
       Files: `D/usecase/IsModelChoicePending.kt` (new), `DT/usecase/IsModelChoicePendingTest.kt` (new)
       Check: `./gradlew :domain:generation:test`
-- [ ] 27. `DownloadModel`, and "AI models" uses it (AC-54)
+- [x] 27. `DownloadModel`, and "AI models" uses it (AC-54)
       Files: `D/usecase/DownloadModel.kt` (new), `DT/usecase/DownloadModelTest.kt` (new), `S/AiModelsViewModel.kt`, `ST/AiModelsViewModelTest.kt` (change)
       Check: `./gradlew :domain:generation:test :feature:settings:impl:testDebugUnitTest`
 - [ ] 28. Two architecture rules (AC-8, AC-24)
