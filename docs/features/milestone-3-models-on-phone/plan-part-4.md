@@ -446,7 +446,7 @@ Hidden by: nothing reads the rule.
 - [x] 24. The answer in the file of the pick (AC-53)
       Files: `G/ModelChoiceStore.kt` (change: a second key, `isAnswered`, `saveAnswer`. A file that can't be read counts as not answered), `GT/ModelChoiceStoreTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 25. The contract and the repository
+- [x] 25. The contract and the repository
       Files: `D/ModelRepository.kt` (change: `isModelChoiceAnswered`, `answerModelChoice`), `G/HuggingFaceModelRepository.kt` (change: hands both to the store), `CT/FakeModelRepository.kt` (change: holds the answer), `GT/HuggingFaceModelRepositoryTest.kt` (change)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest`
 - [ ] 26. `IsModelChoicePending` (AC-51, AC-53, AC-55)
