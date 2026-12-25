@@ -154,7 +154,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 ### PR 6b: `milestone-3/6b-wildcard-import-rule`
 
-- [ ] 2. The network rule refuses a wildcard import of `com.google.ai.edge.litertlm` and of `android.app` (AC-70)
+- [x] 2. The network rule refuses a wildcard import of `com.google.ai.edge.litertlm` and of `android.app` (AC-70)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/NetworkRulesTest.kt` (change)
       Check: T-2, T-3, `./gradlew :architecture-tests:test --rerun`, then `./gradlew check`
 
