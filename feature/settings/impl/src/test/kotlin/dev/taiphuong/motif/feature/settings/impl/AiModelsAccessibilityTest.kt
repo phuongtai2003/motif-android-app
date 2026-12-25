@@ -45,6 +45,13 @@ class AiModelsAccessibilityTest {
     }
 
     @Test
+    fun `the title is a heading`() {
+        composeRule.showAiModels(oneInUseAndOneDownloading)
+
+        composeRule.onNodeWithText("AI models").assert(isHeading())
+    }
+
+    @Test
     fun `the name of a model is a heading`() {
         composeRule.showAiModels(oneInUseAndOneDownloading)
 

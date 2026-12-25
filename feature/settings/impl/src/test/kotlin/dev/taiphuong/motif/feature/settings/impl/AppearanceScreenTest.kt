@@ -6,10 +6,12 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasParent
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -49,6 +51,13 @@ class AppearanceScreenTest {
         lightTheme = ColorTheme.TANGERINE,
         darkTheme = ColorTheme.BLUEBERRY,
     )
+
+    @Test
+    fun `the title is a heading`() {
+        composeRule.showAppearance(appearance, darkTheme = false)
+
+        composeRule.onNodeWithText("Appearance").assert(isHeading())
+    }
 
     @Test
     fun `each list shows the five themes in order, with its own pick selected`() {
