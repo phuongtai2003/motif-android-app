@@ -8,7 +8,7 @@ After the first plan was shown, the developer asked on the same day that no mode
 
 Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
-Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, so part 4 has fifteen.
+Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 has sixteen.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -19,7 +19,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3c, states and checks | 3 | 3a |
 | 3d, the transfer | 3 | 3b, 3c |
 | 3e, the worker | 3 | 3d to 3i |
-| 3f, the screen | 4 | 4a to 4f with 4d2 and 4d3, 4j, 4k |
+| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5c |
 | 3h, docs and final test | 6 | 6a, 6b |
@@ -31,7 +31,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: pull requests #61 to #66 are merged. The reports and a stronger test for T-13 came after the merge, in their own pull request |
 | 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | Done: measured on 24 and 25 December 2026, E4B stays in the list with no mark (decision 14). Pull requests #68 to #71 are merged |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports in #82 wait for the developer's review. The last question, about the two forms that are left of the endless download, was answered after the six Wi-Fi cuts of part 4: keep as built (`security-report-part-3.md`) |
-| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 15 | `plan-part-4.md` | The plan was approved on 25 December 2026. The part is being built |
+| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 16 | `plan-part-4.md` | The plan was approved on 25 December 2026. The part is being built |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
 | 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
 
@@ -73,7 +73,8 @@ Each part is planned just before it is built, because the parts before it change
 | 4e | `milestone-3/4e-feed-opens-settings` | Feed's button opens Settings. The question about notifications at Download. The flows | 230 |
 | 4e2 | `milestone-3/4e2-free-up-rounds-up` | The size in "Not enough space. Free up 1.3 GB." rounds up, so that freeing it is enough | 40 |
 | 4e3 | `milestone-3/4e3-short-retry-wait` | A download waits 10 seconds before it tries again, and 10 seconds longer after each run. It ends after ten runs in a row without progress, not after five | 79 |
-| 4f | `milestone-3/4f-delete-memory-questions` | Delete with its question, the memory question, and buttons that are off while another model is busy | 340 |
+| 4f | `milestone-3/4f-delete-memory-questions` | Delete with its question, and the memory question | 389 |
+| 4f2 | `milestone-3/4f2-busy-buttons` | Download, Continue and Retry are off while another model is busy | 85 |
 | 4g | `milestone-3/4g-choose-model-rule` | The answer to "Choose a model", stored in the file of the pick, and the rule that says whether the screen shows: no ready model and no answer yet. `DownloadModel`, which stores the answer when a download starts, and two architecture rules. No screen yet | 260 |
 | 4h | `milestone-3/4h-choose-model-screen` | The screen: the title, the cards of "AI models", "Not now" and "Open Motif". A started download and a tap on the button store the answer. Nothing opens the screen yet | 320 |
 | 4i | `milestone-3/4i-start-with-choice` | `ChooseModelNavKey` and its entry. The app opens on "Choose a model" when the rule says so, and the splash screen stays until it knows. `Navigator` can put one screen in place of another. Every flow and `scripts/frame_times.py` answer the screen, and a new flow shows it once | 250 |

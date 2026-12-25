@@ -9,6 +9,8 @@ import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -149,6 +151,32 @@ class ModelCardStatesTest {
         composeRule.onAllNodesWithContentDescription("Delete Large model").assertCountEquals(0)
     }
 
+    @Test
+    fun `Download is off while another model is busy`() =
+        assertOffWhileOtherIsBusy(ModelState.NotInstalled(), "Download")
+
+    @Test
+    fun `Continue is off while another model is busy`() =
+        assertOffWhileOtherIsBusy(ModelState.NotInstalled(SAVED_BYTES), "Continue")
+
+    @Test
+    fun `Retry is off while another model is busy`() =
+        assertOffWhileOtherIsBusy(ModelState.Failed(DownloadFailure.NoAccess, SAVED_BYTES), "Retry")
+
+    @Test
+    fun `Use and Delete stay on while another model is busy`() {
+        showCards(cardItem(ModelState.Ready), canStartDownload = false)
+
+        composeRule.onNodeWithContentDescription("Use Large model").assertIsEnabled()
+        composeRule.onNodeWithContentDescription("Delete Large model").assertIsEnabled()
+    }
+
+    private fun assertOffWhileOtherIsBusy(state: ModelState, button: String) {
+        showCards(cardItem(state), canStartDownload = false)
+
+        composeRule.onNodeWithContentDescription("$button Large model").assertIsNotEnabled()
+    }
+
     private fun assertBarShows(part: ProgressBarRangeInfo) {
         composeRule.onNode(hasProgressBarRangeInfo(part)).assertIsDisplayed()
     }
@@ -161,11 +189,11 @@ class ModelCardStatesTest {
 
     private fun showCard(state: ModelState) = showCards(cardItem(state))
 
-    private fun showCards(vararg items: ModelItem) = composeRule.setContent {
+    private fun showCards(vararg items: ModelItem, canStartDownload: Boolean = true) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             Column {
                 items.forEach { item ->
-                    ModelCard(item = item, canStartDownload = true, onAction = { actions += it })
+                    ModelCard(item = item, canStartDownload = canStartDownload, onAction = { actions += it })
                 }
             }
         }

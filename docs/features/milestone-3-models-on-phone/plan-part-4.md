@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer answered the six questions before that, on the same day. The answers are at the end, under "Answers of the developer". The plan is written with these answers.
 
-Part 4 of `parts.md`, in fifteen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, and with 4e2 and 4e3, which were added after the approval (answers 8, 9 and 11). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
+Part 4 of `parts.md`, in sixteen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, the old 4f cut into 4f and 4f2, and with 4e2 and 4e3, which were added after the approval (answers 8, 9 and 11). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
 
 The builder follows `.claude/rules/preferences.md`, `conventions.md` and `clean-code.md`. That means: no comments, names that say what the code does, small functions, at most two levels of nesting, expected failures as sealed results, and `CancellationException` is never caught. Scratch files stay inside the project folder. Nothing is written to the system temp folder.
 
@@ -430,11 +430,14 @@ From here on, every button that shows also works. Delete and the memory question
 - [x] 21. The memory question (AC-11)
       Files: `S/AiModelsAction.kt` (change: `ConfirmMemoryWarning`, `DismissMemoryWarning`), `S/AiModelsUiState.kt` (change: `memoryQuestion`, new `MemoryQuestion`), `S/AiModelsViewModel.kt`, `S/ModelQuestions.kt`, `S/ModelList.kt`, `SR` (change), `ST/AiModelsViewModelTest.kt`, `ST/ModelQuestionsTest.kt` (change)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 22. Buttons that are off while another model is busy (AC-22)
-      Files: `S/AiModelsUiState.kt` (change: `canStartDownload`), `S/ModelList.kt` (change: passes it to each card), `ST/AiModelsViewModelTest.kt`, `ST/ModelCardStatesTest.kt` (change)
-      Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, then the usual end
 - [ ] 23. The end of AC-50 on `emulator-5556`: Delete
       Check: `ls -l` of the `models` folder before, a tap on Delete and on its confirm button on the card with the partial file of step 18, and `ls -l` after. The folder is empty
+
+### Pull request 4f2: `milestone-3/4f2-busy-buttons`
+
+- [x] 22. Buttons that are off while another model is busy (AC-22)
+      Files: `S/AiModelsUiState.kt` (change: `canStartDownload`), `S/ModelList.kt` (change: passes it to each card), `ST/AiModelsViewModelTest.kt`, `ST/ModelCardStatesTest.kt` (change)
+      Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, then the usual end
 
 ### Pull request 4g: `milestone-3/4g-choose-model-rule`
 
@@ -663,7 +666,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
 
 ## Decisions to check
 
-1. **The pull requests.** `parts.md` has eleven. This plan had thirteen when it was approved, in the same order. 4e2 and 4e3 came after it:
+1. **The pull requests.** `parts.md` has eleven. This plan had thirteen when it was approved, in the same order. 4e2, 4e3 and 4f2 came after it:
 
    | PR | Lines | Against `parts.md` |
    |---|---|---|
@@ -676,7 +679,8 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4e | 230 | Same |
    | 4e2 | 40 | New, after the approval: the "Free up" size rounds up (answer 8) |
    | 4e3 | 79 | New, after the approval: a short, linear wait between the runs of a download (answer 9), and a limit of ten runs without progress (answer 11) |
-   | 4f | 340 | Same. It is cut again as 4f2 (the memory question and "busy") if it grows past 400 |
+   | 4f | 389 | Delete and the memory question. "Busy" moved to 4f2 while it was built |
+   | 4f2 | 85 | New, cut from 4f: the buttons that are off while another model is busy |
    | 4g | 260 | Also holds `DownloadModel` and the two architecture rules |
    | 4h | 320 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 250 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
@@ -759,4 +763,5 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4e3, a new pull request:** `DownloadJobs` of `:data:generation` sets a linear backoff with `WorkRequest.MIN_BACKOFF_MILLIS` (answer 9). A test in `DownloadJobsTest` reads the next run time after three runs: 10, 20 and 30 seconds. This replaces decision 10 of `plan-part-3.md`. That decision also said that a stop by Android has no wait. The run of 4e shows that it can have one: WorkManager then counts the wait from the last time the job was put in the queue, and not from the stop. The job was queued at 17:19:06, and the runs after cuts 2 to 6 started 2, 4, 8, 16 and 32 minutes after that. The new waits after a Wi-Fi cut are not measured on a device yet. `ModelDownloadWorker` now ends a job at the tenth run in a row without progress, not at the fifth (answer 11), and the tests of `ModelDownloadWorkerTest` that count to the limit follow.
 - **4f, step 20:** the buttons of a card are in `S/ModelButtons.kt` since 4d, so Delete is there and not in `ModelCard.kt`. `S/ModelStates.kt` is new: it says which state can be deleted and which can go on from saved bytes. Delete and the memory question both use it. The two pictures of "AI models" changed, because the card in use now has Delete.
 - **4f, step 21:** a tap on Download waits until the first list of models is there before it decides about the memory question. Without this, a download that goes on after the notification dialog in a new process could start with no question.
-- **4f is cut after step 21.** Steps 20 and 21 have 389 lines of code, strings and tests, so step 22 would pass 400. It goes into its own pull request, 4f2.
+- **4f is cut after step 21.** Steps 20 and 21 have 389 lines of code, strings and tests, so step 22 would pass 400. It has its own pull request, 4f2, and its own heading above. Step 23 stays with 4f, because it only needs Delete.
+- **4f2, step 22:** `isBusy` is in `S/ModelStates.kt`, next to the other questions about a state. One more test, in `AiModelsScreenTest`, checks that the list passes the value to the cards.

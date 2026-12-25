@@ -16,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
-import dev.taiphuong.motif.domain.generation.ModelItem
 
 @Composable
 internal fun ModelList(
@@ -32,7 +31,7 @@ internal fun ModelList(
     } else {
         ScrollingColumn(contentPadding) {
             header()
-            ModelCards(state.models, onAction)
+            ModelCards(state, onAction)
             footer()
         }
     }
@@ -60,6 +59,8 @@ private fun ScrollingColumn(contentPadding: PaddingValues, content: @Composable 
 }
 
 @Composable
-private fun ModelCards(models: List<ModelItem>, onAction: (AiModelsAction) -> Unit) {
-    models.forEach { ModelCard(item = it, canStartDownload = true, onAction = onAction) }
+private fun ModelCards(state: AiModelsUiState, onAction: (AiModelsAction) -> Unit) {
+    state.models.forEach { item ->
+        ModelCard(item = item, canStartDownload = state.canStartDownload(item.info.id), onAction = onAction)
+    }
 }

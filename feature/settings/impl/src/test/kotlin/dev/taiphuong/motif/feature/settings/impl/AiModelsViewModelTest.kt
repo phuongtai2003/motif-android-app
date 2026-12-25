@@ -163,6 +163,24 @@ class AiModelsViewModelTest {
     }
 
     @Test
+    fun `a model that waits, downloads or is checked keeps only the other model from starting`() = runTest {
+        val viewModel = loadedViewModel()
+        val busyStates = listOf(
+            ModelState.WaitingForWifi(savedBytes = 0),
+            ModelState.Downloading(savedBytes = 0),
+            ModelState.Checking,
+        )
+
+        busyStates.forEach { busyState ->
+            repository.show(largeModel, busyState)
+            runCurrent()
+
+            assertFalse(viewModel.state.value.canStartDownload(smallModel.id), "$busyState")
+            assertTrue(viewModel.state.value.canStartDownload(largeModel.id), "$busyState")
+        }
+    }
+
+    @Test
     fun `Delete asks first and deletes nothing`() = runTest {
         val viewModel = loadedViewModel()
 

@@ -2,12 +2,17 @@ package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import dev.taiphuong.motif.core.testing.largeModel
+import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -35,6 +40,20 @@ class AiModelsScreenTest {
         val firstCard = composeRule.onNodeWithText("Small model").getUnclippedBoundsInRoot()
         val secondCard = composeRule.onNodeWithText("Large model").getUnclippedBoundsInRoot()
         assertTrue(firstCard.bottom < secondCard.top)
+    }
+
+    @Test
+    fun `while one model downloads, a tap on Download of the other sends nothing`() {
+        val actions = mutableListOf<AiModelsAction>()
+        val models = listOf(
+            ModelItem(smallModel, ModelState.Downloading(savedBytes = 0), isPicked = false),
+            ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
+        )
+        composeRule.showAiModels(AiModelsUiState(isLoading = false, models = models), onAction = { actions += it })
+
+        composeRule.onNodeWithContentDescription("Download Large model").assertIsNotEnabled().performClick()
+
+        assertEquals(emptyList(), actions)
     }
 
     @Test
