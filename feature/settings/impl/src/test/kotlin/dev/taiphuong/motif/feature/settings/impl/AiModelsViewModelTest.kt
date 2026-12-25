@@ -210,7 +210,7 @@ class AiModelsViewModelTest {
 
         send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
 
-        assertEquals(largeModel, viewModel.state.value.deleteQuestion)
+        assertEquals(largeModel.id, viewModel.state.value.deleteQuestion)
         assertEquals(emptyList(), repository.requestedDeletes)
     }
 

@@ -42,7 +42,7 @@ class ChooseModelScreenTest {
 
     @Test
     fun `a delete question shows its dialog`() {
-        composeRule.showChooseModel(noModelInstalled.copy(deleteQuestion = smallModel))
+        composeRule.showChooseModel(noModelInstalled.copy(deleteQuestion = smallModel.id))
 
         composeRule.onNodeWithText("Delete Small model?").assertIsDisplayed()
     }

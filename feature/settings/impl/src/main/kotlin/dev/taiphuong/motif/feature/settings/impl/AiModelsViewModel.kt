@@ -88,13 +88,13 @@ internal class AiModelsViewModel @Inject constructor(
     }
 
     private fun askToDelete(id: ModelId) {
-        _state.update { it.copy(deleteQuestion = it.findModel(id)?.info) }
+        _state.update { it.copy(deleteQuestion = id) }
     }
 
     private fun confirmDelete() {
-        val model = _state.value.deleteQuestion ?: return
+        val id = _state.value.deleteQuestion ?: return
         dismissDelete()
-        viewModelScope.launch { deleteModel(model.id) }
+        viewModelScope.launch { deleteModel(id) }
     }
 
     private fun dismissDelete() {

@@ -747,6 +747,7 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 10. **When does AC-49 run on the vivo?** After the fix of answer 9 is built. Answered on 25 December 2026.
 11. **How many runs in a row without progress end a download, now that the wait is short?** "10 runs, not 5". Asked and answered on 25 December 2026. With the wait of answer 9, five runs end a new download after about 100 seconds of Wi-Fi that is connected but gives no data. Ten runs take about 7.5 minutes, as five did with the old wait. Both times are by calculation, without the time of the runs. The known cost: a broken server gets ten requests in place of five. Built in pull request 4e3.
 12. **Which color has the bar at the bottom of "Choose a model"?** `surfaceContainerHigh`. Asked and answered on 25 December 2026, after the pictures of 4j. The bar had the color of the cards, so a card that scrolled under it had no visible edge. Built in 4k.
+13. **Which size does the delete question name?** The size on disk. Asked and answered on 25 December 2026, after a run on the emulator: the question said "the 2.5 GB file" with 1,322,887,336 bytes saved. The sentence stays, and a partial file is named with its saved size. Built in 4k.
 
 ## Changes to the plan
 
@@ -776,3 +777,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4k, step 40:** a disabled button is checked by the tests of 4f2 in `ModelCardStatesTest` and by `AiModelsScreenTest`, and the value of the bar by `ModelCardStatesTest`. `FeedScreenTest` did not change, because step 16 left no gap.
 - **4k, step 41:** the code differs from the names in `design.md` in two places, and both look the same. Stop is a `Button` with `filledTonalButtonColors()`, because the five main buttons of a card share one composable. The sticker with an icon is `IconSticker` of `:feature:settings:impl` (decision 10). The message about a pick that was not saved uses `SnackbarHost`, which `design.md` does not name.
 - **4k, after step 41:** the bar at the bottom of "Choose a model" is `surfaceContainerHigh` (answer 12), and its six pictures are recorded again.
+- **4k, after step 41:** the delete question names the size saved on the phone (answer 13). `AiModelsUiState` now holds the ID of the model in question, so the size comes from the current list. `partialBytes()` moved from `S/ModelProgress.kt` to `S/ModelStates.kt`, because the bar and the question both use it.
