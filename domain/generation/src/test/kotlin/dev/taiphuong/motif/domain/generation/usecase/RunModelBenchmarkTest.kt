@@ -16,6 +16,7 @@ import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelFile
+import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.SaveResult
@@ -24,12 +25,17 @@ import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class RunModelBenchmarkTest {
     private val engine = FakeModelEngine()
     private val repository = FakeBenchmarkRepository()
@@ -37,15 +43,17 @@ class RunModelBenchmarkTest {
     private fun TestScope.runBenchmark(
         templates: FakeTemplateRepository = FakeTemplateRepository(),
         models: FakeModelRepository = FakeModelRepository(),
-    ) = RunModelBenchmark(
-        engine,
-        models,
-        GenerateRecipe(engine),
-        GenerateRecipeBatch(engine),
-        repository,
-        templates,
-        testScheduler.timeSource,
-    )
+    ): RunModelBenchmark {
+        val session = ModelSession(engine, models, backgroundScope)
+        return RunModelBenchmark(
+            session,
+            GenerateRecipe(session),
+            GenerateRecipeBatch(session),
+            repository,
+            templates,
+            testScheduler.timeSource,
+        )
+    }
 
     private fun List<BenchmarkProgress>.rows(): List<BenchmarkRow> =
         filterIsInstance<BenchmarkProgress.RowFinished>().map { it.row }
@@ -70,7 +78,7 @@ class RunModelBenchmarkTest {
         assertEquals(10, engine.prompts.size)
         assertTrue(engine.prompts.all { "Goal: music player card" in it })
         assertEquals(1, engine.mostRepliesAtOnce)
-        assertEquals(listOf("load") + List(10) { listOf("reply", "row") }.flatten() + "close", engine.events)
+        assertEquals(listOf("load") + List(10) { listOf("reply", "row") }.flatten(), engine.events)
         assertEquals((1..10).toList(), engine.seeds)
     }
 
@@ -127,7 +135,7 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `a run cancelled after 3 rows closes the engine once and saves nothing`() = runTest {
+    fun `a run cancelled after 3 rows saves nothing and leaves the engine loaded for 60 seconds`() = runTest {
         val rows = mutableListOf<BenchmarkRow>()
         engine.replyMillis = 1_000
 
@@ -140,20 +148,27 @@ class RunModelBenchmarkTest {
             }
         }.join()
 
+        advanceTimeBy(59.seconds)
+        runCurrent()
+        val eventsBefore = engine.events.filter { it != "reply" }
+        advanceTimeBy(1.seconds)
+        runCurrent()
+
         assertEquals(3, rows.size)
-        assertEquals(1, engine.events.count { it == "close" })
         assertTrue(repository.savedReports.isEmpty())
+        assertEquals(listOf("load"), eventsBefore)
+        assertEquals(listOf("load", "close"), engine.events.filter { it != "reply" })
     }
 
     @Test
-    fun `a failed load is reported, the engine is closed and nothing is saved`() = runTest {
+    fun `a failed load is reported and nothing is saved`() = runTest {
         engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
 
         val progress = runBenchmark()(EngineSettings()).toList()
 
         assertEquals(BenchmarkProgress.Failed(FailureReason.OUT_OF_MEMORY, "no memory"), progress.last())
         assertTrue(engine.prompts.isEmpty())
-        assertEquals(listOf("load", "close"), engine.events)
+        assertEquals(listOf("load"), engine.events)
         assertTrue(repository.savedReports.isEmpty())
     }
 
@@ -182,9 +197,9 @@ class RunModelBenchmarkTest {
 
         val progress = runBenchmark(models = models)(EngineSettings()).toList()
 
-        val failed = assertIs<BenchmarkProgress.Failed>(progress.single())
-        assertEquals(FailureReason.MODEL_MISSING, failed.reason)
-        assertTrue(engine.loadedSettings.isEmpty())
+        val modelMissing = BenchmarkProgress.Failed(FailureReason.MODEL_MISSING, "No model is ready.")
+        assertEquals(listOf(BenchmarkProgress.LoadingModel, modelMissing), progress)
+        assertTrue(engine.events.isEmpty())
     }
 
     @Test
@@ -256,12 +271,26 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `two runs in a row load and close twice, with a close between the loads`() = runTest {
+    fun `two runs in a row load once, with no close between them`() = runTest {
         val runBenchmark = runBenchmark()
 
         runBenchmark(EngineSettings()).toList()
         runBenchmark(EngineSettings()).toList()
 
-        assertEquals(listOf("load", "close", "load", "close"), engine.events.filter { it != "reply" })
+        assertEquals(20, engine.prompts.size)
+        assertEquals(listOf("load"), engine.events.filter { it != "reply" })
+    }
+
+    @Test
+    fun `a second run with other settings loads again`() = runTest {
+        val runBenchmark = runBenchmark()
+        val otherSettings = EngineSettings(multiTokenPrediction = true)
+
+        runBenchmark(EngineSettings()).toList()
+        runBenchmark(otherSettings).toList()
+
+        assertEquals(listOf(EngineSettings(), otherSettings), engine.loadedSettings)
+        assertEquals(listOf("load", "close", "load"), engine.events.filter { it != "reply" })
+        assertEquals(0, engine.loadsWhileOpen)
     }
 }

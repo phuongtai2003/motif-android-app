@@ -6,9 +6,7 @@ import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelFile
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 
 const val VALID_RECIPE_JSON =
     """{"template":"music_card_03","title":"Tidal Glass","slots":{"title":"Slow Harbor"},""" +
@@ -23,7 +21,6 @@ class FakeModelEngine(
     var loadMillis: Long = 0,
     var replyMillis: Long = 0,
     var defaultReply: EngineReply = EngineReply.Text(SHORT_RECIPE_JSON, stats = null),
-    var loadIgnoresCancellation: Boolean = false,
 ) : ModelEngine {
     private val queuedReplies = ArrayDeque<EngineReply>()
     private var repliesRunning = 0
@@ -52,11 +49,7 @@ class FakeModelEngine(
         loadedSettings += settings
         if (isOpen) loadsWhileOpen++
         isOpen = false
-        if (loadIgnoresCancellation) {
-            withContext(NonCancellable) { delay(loadMillis) }
-        } else {
-            delay(loadMillis)
-        }
+        delay(loadMillis)
         isOpen = loadResult is EngineLoadResult.Loaded
         return loadResult
     }

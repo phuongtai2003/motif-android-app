@@ -303,13 +303,13 @@ Hidden by: until 5d the engine is only loaded while a run of the test screen is 
 
 Hidden by: nothing to hide. From here on the test screen keeps the model loaded for 60 seconds after a run.
 
-- [ ] 9. `GenerateRecipe` and `GenerateRecipeBatch` reply through the session (AC-35, AC-36)
+- [x] 9. `GenerateRecipe` and `GenerateRecipeBatch` reply through the session (AC-35, AC-36)
       Files: `D/usecase/GenerateRecipe.kt`, `D/usecase/GenerateRecipeBatch.kt` (change), `DT/usecase/GenerateRecipeTest.kt`, `DT/usecase/GenerateRecipeBatchTest.kt` (change: T-20, T-21)
       Check: `./gradlew :domain:generation:test`
-- [ ] 10. `RunModelBenchmark` loads through the session and never closes (AC-32, AC-36)
+- [x] 10. `RunModelBenchmark` loads through the session and never closes (AC-32, AC-36)
       Files: `D/usecase/RunModelBenchmark.kt` (change: `session.load`, no `finally` with a close, the report takes the model file of the load), `DT/usecase/RunModelBenchmarkTest.kt` (change: T-22 to T-26), `BT/BenchmarkViewModelTest.kt` (change: the constructor, and the tests that counted a close)
       Check: `./gradlew :domain:generation:test :feature:benchmark:impl:testDebugUnitTest`
-- [ ] 11. An architecture rule: only the session names the engine (point 3)
+- [x] 11. An architecture rule: only the session names the engine (point 3)
       Files: `RT/ModelRulesTest.kt` (change: T-27. `ModelEngine` is named only in `ModelEngine.kt`, `ModelSession.kt`, `LiteRtModelEngine.kt` and `GenerationDataModule.kt`, and in `:core:testing`)
       Check: `./gradlew :architecture-tests:test`, then the usual end
 
@@ -461,3 +461,5 @@ All from 25 December 2026.
 - **Step 5:** `withModelClosed` is no request to the model, so it does not start the 60 seconds again. When it leaves another model open, the 60 seconds of that model go on.
 - **Step 8:** no helper in `:core:testing`. The session is one constructor line in each test class.
 - **Step 8:** the two tests of `AiModelsViewModelTest` that expect a close after Use and Delete now load the model through the session first. The session does not close an engine that it did not load.
+- **Step 9:** the private `attempt` of `GenerateRecipe` became `toResult`, which only reads a reply. With the settings, `attempt` would have had seven parameters.
+- **Step 10:** `FakeModelEngine.loadIgnoresCancellation` is removed. The session never stops a load, so no test needs it.
