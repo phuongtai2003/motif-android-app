@@ -22,7 +22,14 @@ class ModelRulesTest {
     private val codeFiles = productionFiles.filter { it.extension in setOf("kt", "java") }
     private val stringResources = productionFiles.filter { it.name == "strings.xml" }
 
-    private val modelName = Regex("""gemma|(?<!com\.google\.ai\.edge)\.litertlm\b""", RegexOption.IGNORE_CASE)
+    private val modelList = File(projectRoot, "data/generation/src/main/assets/models.json").readText()
+    private val modelFamilies = valuesInModelList("name").map { name -> name.takeWhile { it.isLetter() } }
+    private val modelFileNames = valuesInModelList("modelFile")
+    private val modelFileExtension = """(?<!com\.google\.ai\.edge)\.litertlm\b"""
+    private val modelName = Regex(
+        ((modelFamilies + modelFileNames).distinct().map(Regex::escape) + modelFileExtension).joinToString("|"),
+        RegexOption.IGNORE_CASE,
+    )
     private val developmentFolder = Regex("/data/local/tmp/motif")
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
@@ -38,9 +45,11 @@ class ModelRulesTest {
     )
 
     @Test
-    fun `the rules read code files and string resources`() {
+    fun `the rules read code files, string resources and the list of models`() {
         assertTrue(codeFiles.isNotEmpty(), "No Kotlin or Java files found under $projectRoot")
         assertTrue(stringResources.isNotEmpty(), "No strings.xml found under $projectRoot")
+        assertTrue(modelFamilies.isNotEmpty(), "No model name found in models.json")
+        assertTrue(modelFileNames.isNotEmpty(), "No model file found in models.json")
     }
 
     @Test
@@ -90,6 +99,9 @@ class ModelRulesTest {
             "Send requests to the model through ModelSession. Only LiteRtModelEngine calls the library.",
         )
     }
+
+    private fun valuesInModelList(key: String): List<String> =
+        Regex(""""$key":\s*"([^"]+)"""").findAll(modelList).map { it.groupValues[1] }.toList()
 
     private fun filesWith(text: Regex): List<String> = (codeFiles + stringResources)
         .filter { text.containsMatchIn(it.readText()) }
