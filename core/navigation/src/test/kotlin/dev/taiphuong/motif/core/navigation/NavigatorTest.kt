@@ -33,6 +33,23 @@ class NavigatorTest {
         assertEquals(listOf(HomeKey, ItemKey(1)), backStack)
     }
 
+    @Test
+    fun `a replaced start screen cannot be reached by going back`() {
+        navigator.replaceCurrent(ItemKey(1))
+        navigator.goBack()
+
+        assertEquals(listOf<NavKey>(ItemKey(1)), backStack)
+    }
+
+    @Test
+    fun `replacing the current screen keeps the one below it`() {
+        navigator.navigate(ItemKey(1))
+
+        navigator.replaceCurrent(ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(2)), backStack)
+    }
+
     private data object HomeKey : NavKey
 
     private data class ItemKey(val id: Int) : NavKey

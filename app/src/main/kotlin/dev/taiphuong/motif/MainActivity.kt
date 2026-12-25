@@ -35,12 +35,13 @@ class MainActivity : ComponentActivity() {
             val androidReportsDarkMode = isSystemInDarkTheme()
             val state by viewModel.state.collectAsStateWithLifecycle()
             val appearance = state.appearance
-            if (appearance == null) {
+            val startScreen = state.startScreen
+            if (appearance == null || startScreen == null) {
                 KeepSplashScreen()
             } else {
                 SideEffect { drawBehindSystemBars(appearance.usesDarkMode(androidReportsDarkMode)) }
                 LaunchedEffect(appearance.mode) { tellAndroidTheMode(appearance.mode) }
-                MotifApp(appearance, showsDeveloperTools)
+                MotifApp(appearance, startScreen, showsDeveloperTools)
             }
         }
     }

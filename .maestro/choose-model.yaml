@@ -1,0 +1,24 @@
+# "Choose a model" is the first screen until it is answered, also after a restart. "Not now" opens Feed for good.
+# Run with: maestro test --device <serial> .maestro/choose-model.yaml
+# Only for the second emulator. It needs a device with no model file and no answer stored, so the data of the app
+# is cleared before each run: adb -s <serial> shell pm clear dev.taiphuong.motif
+# Never clear the phone or the emulator with the model: that would delete the model file and the saved benchmark results.
+# The flow does not clear anything itself, and on a device with a model its first check fails and changes nothing.
+# No button of a model card is tapped, because that would start a download.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- assertVisible: "Choose your AI model"
+- assertVisible: "Gemma 4 E2B"
+- assertVisible: "Not now"
+
+- stopApp
+- launchApp
+- assertVisible: "Choose your AI model"
+- tapOn: "Not now"
+- assertVisible: "Feed"
+
+- stopApp
+- launchApp
+- assertVisible: "Feed"
+- assertNotVisible: "Choose your AI model"

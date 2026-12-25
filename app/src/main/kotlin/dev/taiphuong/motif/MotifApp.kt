@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
@@ -24,12 +25,14 @@ import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
+import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.impl.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
+import dev.taiphuong.motif.feature.settings.impl.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.settingsEntry
 
 @Composable
-fun MotifApp(appearance: Appearance, showDeveloperTools: Boolean) {
+internal fun MotifApp(appearance: Appearance, startScreen: StartScreen, showDeveloperTools: Boolean) {
     val androidReportsDarkMode = isSystemInDarkTheme()
 
     MotifTheme(
@@ -37,14 +40,14 @@ fun MotifApp(appearance: Appearance, showDeveloperTools: Boolean) {
         colorTheme = appearance.themeInUse(androidReportsDarkMode),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            MotifScreens(showDeveloperTools)
+            MotifScreens(startScreen, showDeveloperTools)
         }
     }
 }
 
 @Composable
-private fun MotifScreens(showDeveloperTools: Boolean) {
-    val backStack = rememberNavBackStack(FeedNavKey)
+private fun MotifScreens(startScreen: StartScreen, showDeveloperTools: Boolean) {
+    val backStack = rememberNavBackStack(startScreen.navKey())
     val navigator = remember(backStack) { Navigator(backStack) }
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
@@ -64,8 +67,14 @@ private fun MotifScreens(showDeveloperTools: Boolean) {
             settingsEntry(navigator)
             appearanceEntry(navigator)
             aiModelsEntry(navigator)
+            chooseModelEntry(navigator)
         },
     )
+}
+
+private fun StartScreen.navKey(): NavKey = when (this) {
+    StartScreen.CHOOSE_MODEL -> ChooseModelNavKey
+    StartScreen.FEED -> FeedNavKey
 }
 
 private fun fade(motion: FiniteAnimationSpec<Float>): ContentTransform = fadeIn(motion) togetherWith fadeOut(motion)

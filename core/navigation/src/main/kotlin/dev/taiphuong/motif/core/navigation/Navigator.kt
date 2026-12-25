@@ -11,4 +11,8 @@ class Navigator(private val backStack: MutableList<NavKey>) {
     fun goBack() {
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
+
+    fun replaceCurrent(key: NavKey) {
+        backStack[backStack.lastIndex] = key
+    }
 }

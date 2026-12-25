@@ -472,16 +472,16 @@ Hidden by: there is no nav key and no entry for the screen yet.
 
 ### Pull request 4i: `milestone-3/4i-start-with-choice`
 
-- [ ] 31. `Navigator.replaceCurrent` (AC-53)
+- [x] 31. `Navigator.replaceCurrent` (AC-53)
       Files: `core/navigation/K/core/navigation/Navigator.kt` (change), `core/navigation/T/core/navigation/NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest`
-- [ ] 32. `ChooseModelNavKey` and its entry (AC-51 to AC-54)
+- [x] 32. `ChooseModelNavKey` and its entry (AC-51 to AC-54)
       Files: `SA/ChooseModelNavKey.kt` (new), `feature/settings/api/api/api.api` (change), `feature/settings/impl/build.gradle.kts` (change: `implementation(projects.feature.feed.api)`), `S/ChooseModelEntry.kt` (new: both ViewModels, the question about notifications, and `replaceCurrent(FeedNavKey)` when `hasLeft` is true)
       Check: `./gradlew checkKotlinAbi :architecture-tests:test`
-- [ ] 33. The app starts on the right screen (AC-51, AC-53, AC-55)
+- [x] 33. The app starts on the right screen (AC-51, AC-53, AC-55)
       Files: `app/build.gradle.kts` (change: `implementation(projects.domain.generation)` and `implementation(projects.feature.settings.api)`), `app/K/StartScreen.kt` (new), `app/K/MainUiState.kt`, `app/K/MainViewModel.kt` (change: asks `IsModelChoicePending` once), `app/K/MainActivity.kt` (change: the splash stays while `startScreen` is `null`), `app/K/MotifApp.kt` (change: the first key of the back stack, and `chooseModelEntry`), `app/T/MainViewModelTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest :app:assembleDebug`
-- [ ] 34. Every flow and the script answer the screen (AC-57)
+- [x] 34. Every flow and the script answer the screen (AC-57)
       Files: `.maestro/shared/answer-choose-model.yaml` (new), `.maestro/smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (change: call it after the first `launchApp`), `.maestro/choose-model.yaml` (new: the screen shows, the app is stopped and opened and it shows again, "Not now" opens Feed, the app is stopped and opened and Feed is first), `scripts/frame_times.py` (change), `scripts/test_frame_times.py` (new: the button is found by its two texts), `.claude/rules/conventions.md` (change: one line for `choose-model.yaml`, with what it needs)
       Check: `python3 -m unittest discover -s scripts -p "test_*.py"`, then the usual end
 - [ ] 35. AC-57 on `emulator-5556`
@@ -683,7 +683,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4f2 | 85 | New, cut from 4f: the buttons that are off while another model is busy |
    | 4g | 274 | Also holds `DownloadModel` and the two architecture rules |
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
-   | 4i | 250 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
+   | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 250 | Without the pictures of Settings |
    | 4k | 180 | Also holds the end of the part |
 
@@ -767,3 +767,5 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4f2, step 22:** `isBusy` is in `S/ModelStates.kt`, next to the other questions about a state. One more test, in `AiModelsScreenTest`, checks that the list passes the value to the cards.
 - **4g, step 28:** `NetworkRulesTest` has two tests in place of one. The first lets only `ModelTransfer.kt` name a network library, and the second lets no file at all, `ModelTransfer.kt` included, name one of the four other ways to download. Both read production files only and look for the full name, so a text that says only "DownloadManager" does not fail. A full name in a text, such as "java.net", fails too.
 - **4h, step 30:** `models` of `ChooseModelScreen` is the whole `AiModelsUiState`, because `ModelList` draws the loading state and the two questions from it. The screen also shows the message about a pick that was not saved, as "AI models" does, because its cards have Use too. `design.md` names no color for the bar at the bottom. It is `surfaceContainer`, the default of Material for such a bar.
+- **4i, step 33:** `MotifApp` is `internal` now, because it takes the `internal` enum `StartScreen`. Only `MainActivity` calls it.
+- **4i, step 34:** two more tests in `scripts/test_frame_times.py` check that the script taps the button when "Choose a model" shows and taps nothing when Feed shows.
