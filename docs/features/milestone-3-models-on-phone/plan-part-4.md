@@ -478,7 +478,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 32. `ChooseModelNavKey` and its entry (AC-51 to AC-54)
       Files: `SA/ChooseModelNavKey.kt` (new), `feature/settings/api/api/api.api` (change), `feature/settings/impl/build.gradle.kts` (change: `implementation(projects.feature.feed.api)`), `S/ChooseModelEntry.kt` (new: both ViewModels, the question about notifications, and `replaceCurrent(FeedNavKey)` when `hasLeft` is true)
       Check: `./gradlew checkKotlinAbi :architecture-tests:test`
-- [ ] 33. The app starts on the right screen (AC-51, AC-53, AC-55)
+- [x] 33. The app starts on the right screen (AC-51, AC-53, AC-55)
       Files: `app/build.gradle.kts` (change: `implementation(projects.domain.generation)` and `implementation(projects.feature.settings.api)`), `app/K/StartScreen.kt` (new), `app/K/MainUiState.kt`, `app/K/MainViewModel.kt` (change: asks `IsModelChoicePending` once), `app/K/MainActivity.kt` (change: the splash stays while `startScreen` is `null`), `app/K/MotifApp.kt` (change: the first key of the back stack, and `chooseModelEntry`), `app/T/MainViewModelTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest :app:assembleDebug`
 - [ ] 34. Every flow and the script answer the screen (AC-57)

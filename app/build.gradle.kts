@@ -35,11 +35,13 @@ dependencies {
     implementation(projects.data.design)
     implementation(projects.data.generation)
     implementation(projects.data.settings)
+    implementation(projects.domain.generation)
     implementation(projects.domain.settings)
     implementation(projects.feature.feed.api)
     implementation(projects.feature.feed.impl)
     implementation(projects.feature.detail.impl)
     implementation(projects.feature.benchmark.impl)
+    implementation(projects.feature.settings.api)
     implementation(projects.feature.settings.impl)
 
     implementation(libs.androidx.core.ktx)
