@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,19 +15,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.BackButton
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
@@ -52,7 +47,7 @@ internal fun AppearanceScreen(
     SaveFailureMessage(state.showsSaveFailure, snackbarHostState, onSaveFailureDismiss)
     Scaffold(
         modifier = modifier,
-        topBar = { AppearanceTopBar(onBack) },
+        topBar = { SettingsTopBar(stringResource(R.string.settings_appearance), onBack) },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
@@ -93,24 +88,6 @@ private fun SaveFailureMessage(
             onSaveFailureDismiss()
         }
     }
-}
-
-@Composable
-private fun AppearanceTopBar(onBack: () -> Unit) {
-    TopAppBar(
-        title = {
-            Text(
-                text = stringResource(R.string.settings_appearance),
-                style = MaterialTheme.typography.titleLargeEmphasized,
-            )
-        },
-        modifier = Modifier.background(MaterialTheme.colorScheme.background),
-        navigationIcon = { BackButton(onClick = onBack) },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
-        ),
-    )
 }
 
 @Composable

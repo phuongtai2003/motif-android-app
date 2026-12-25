@@ -1,5 +1,9 @@
 <resources>
+    <string name="settings_title">Settings</string>
     <string name="settings_appearance">Appearance</string>
+    <string name="settings_appearance_description">Mode and color themes</string>
+    <string name="settings_ai_models">AI models</string>
+    <string name="settings_ai_models_description">Download and pick a model</string>
     <string name="settings_mode">Mode</string>
     <string name="settings_mode_system">System</string>
     <string name="settings_mode_light">Light</string>

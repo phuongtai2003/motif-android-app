@@ -20,7 +20,12 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class MotifTypographyTest {
-    private val roundedStyles = setOf("headlineMediumEmphasized", "titleLargeEmphasized", "titleSmallEmphasized")
+    private val roundedStyles = setOf(
+        "headlineMediumEmphasized",
+        "titleLargeEmphasized",
+        "titleMediumEmphasized",
+        "titleSmallEmphasized",
+    )
 
     @get:Rule
     val composeRule = createComposeRule()
@@ -49,7 +54,7 @@ class MotifTypographyTest {
     }
 
     @Test
-    fun `the three emphasized titles use the rounded app font`() {
+    fun `the four emphasized titles use the rounded app font`() {
         val styles = MotifTypography.styles()
 
         roundedStyles.forEach { name ->
