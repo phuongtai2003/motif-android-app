@@ -11,6 +11,8 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlin.time.TimeSource
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -20,7 +22,9 @@ private const val MODEL_BYTES = 300_000
 private const val SAVED_BYTES = 100_000
 private const val HALF_OF_THE_BYTES = MODEL_BYTES / 2
 private const val EXTRA_BYTES = 1_000
-private const val WRONG_FIRST_BYTE = MODEL_BYTES - 10
+private const val ERROR_PAGE_BYTES = 5
+private const val MISSING_BYTES = MODEL_BYTES - SAVED_BYTES
+private const val WRONG_FIRST_BYTE = SAVED_BYTES / 2
 
 class ModelTransferTest {
     @get:Rule
@@ -39,6 +43,7 @@ class ModelTransferTest {
             assertEquals(TransferResult.Complete, result)
             assertEquals("/motif/small/resolve/${model.revision}/small.model?download=true", request.path)
             assertEquals("identity", request.headers["Accept-Encoding"])
+            assertEquals("Motif", request.headers["User-Agent"])
             assertFalse("Range" in request.headers)
             assertContentEquals(modelBytes, partialFile.readBytes())
         }
@@ -128,15 +133,40 @@ class ModelTransferTest {
 
     @Test
     fun `a range from another byte is a server error and keeps the saved bytes`() = runTest {
-        assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.RangeFrom(WRONG_FIRST_BYTE))
+        assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.RangeOf(WRONG_FIRST_BYTE, MISSING_BYTES))
     }
 
     @Test
-    fun `a server that sends too many bytes leaves a file of the listed size`() = runTest {
+    fun `a reply 200 of another length is a server error and keeps the saved bytes`() = runTest {
+        assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.ErrorPage(ERROR_PAGE_BYTES))
+    }
+
+    @Test
+    fun `a reply 206 of another length is a server error and keeps the saved bytes`() = runTest {
+        assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.RangeOf(SAVED_BYTES, MISSING_BYTES - 1))
+    }
+
+    @Test
+    fun `a stopped download leaves the saved bytes alone when the reply comes late`() = runTest {
+        val savedBytes = modelBytes.copyOf(SAVED_BYTES)
+        partialFile.writeBytes(savedBytes)
+        lateinit var download: Job
+
+        TestFileServer(modelBytes, ServerAnswer.WholeFileAfter { download.cancel() }).use { server ->
+            download = launch { ModelTransfer(server.address).download(model, partialFile) {} }
+            download.join()
+
+            assertEquals(1, server.requests.size)
+            assertContentEquals(savedBytes, partialFile.readBytes())
+        }
+    }
+
+    @Test
+    fun `a server that announces too many bytes is a server error and writes nothing`() = runTest {
         val result = downloadFrom(ServerAnswer.TooManyBytes(EXTRA_BYTES))
 
-        assertEquals(TransferResult.Complete, result)
-        assertContentEquals(modelBytes, partialFile.readBytes())
+        assertEquals(TransferResult.ServerError, result)
+        assertFalse(partialFile.exists())
     }
 
     @Test

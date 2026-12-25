@@ -206,20 +206,22 @@ The files:
 The transfer:
 
 - **The address** is `{base address}/{repository}/resolve/{revision}/{file}?download=true`. The base address is `https://huggingface.co` in the app and the address of the test server in the tests.
-- **The request** always carries `Accept-Encoding: identity`. With N saved bytes above 0 it carries `Range: bytes=N-`. The connect timeout is 30 seconds and the read timeout 60 seconds, as in the Gallery.
-- **206 with a `Content-Range` that starts at N:** the bytes are added to the partial file. **200:** the partial file is written again from its first byte. **206 with another range:** `ServerError`, and nothing is written.
+- **The request** always carries `Accept-Encoding: identity` and `User-Agent: Motif`, so it says nothing about the phone. With N saved bytes above 0 it carries `Range: bytes=N-`. The connect timeout is 30 seconds and the read timeout 60 seconds, as in the Gallery.
+- **206 with a `Content-Range` that starts at N and a `Content-Length` of exactly the missing bytes:** the bytes are added to the partial file. **200 with a `Content-Length` of exactly the listed size:** the partial file is written again from its first byte.
+- **200 or 206 with another length or no length, or 206 with another range:** `ServerError`. This is decided before the partial file is opened, so the saved bytes stay.
 - **401 or 403:** `Refused`. **Every other status:** `ServerError`. The partial file stays in both cases.
 - **The connection ends before the last byte, a timeout, or any other `IOException`:** `Interrupted`. The saved bytes stay.
 - **A partial file that already has all bytes:** `Complete`, with no request.
 - **The end of the reply:** `Complete` when the partial file has at least the size of the list, else `Interrupted`. The transfer stops at the listed size (pull request 3j), so the partial file is never longer than the list says.
-- **Progress** is reported at most once a second and once at the end. A stop is noticed between two blocks of bytes.
+- **Progress** is reported at most once a second and once at the end. A stop is noticed between two blocks of bytes, and once more after the reply is there and before the partial file is opened. A stopped run whose reply comes late then does not touch the file.
 
 The job:
 
 - **One unique job for each model,** named by the model's id, with `ExistingWorkPolicy.KEEP`. A second `start` while the first job waits or runs changes nothing. After a job that ended, `start` makes a new one.
 - **Only on an unmetered network** (`NetworkType.UNMETERED`). The job is not an expedited job.
 - **The worker checks the free space again** at the start of each run, with the same rule. A disk that fills up during a download then ends as `Failed(NoSpace)` at the next run, and not as an endless row of retries.
-- **Results:** `Interrupted` is "try again" with WorkManager's default wait, 30 seconds and then longer. `Refused`, `ServerError`, no space and a failed check are "failed". The worker reports the reason to `DownloadFailures` before it ends. A model id that is no longer in the list is "failed" with no reason.
+- **Results:** `Interrupted` is "try again" with WorkManager's default wait, 30 seconds and then longer, as long as the rule of the next point allows it. `Refused`, `ServerError`, no space and a failed check are "failed". The worker reports the reason to `DownloadFailures` before it ends. A model id that is no longer in the list is "failed" with no reason.
+- **The job gives up without progress:** from the fifth run of a job on, an `Interrupted` run that saved no new bytes ends the job as `Failed(ServerError)`. The partial file stays. Before the fifth run, and after a run that saved new bytes, the job tries again. The number of the run is WorkManager's `runAttemptCount`, which stays over a restart of the app. A new download is a new job and starts at the first run again.
 - **Stop** cancels the job. The partial file stays, and the state is what the files say: not installed, with the saved bytes.
 - **The notification** is asked for at the start of each run and again with each progress. When Android refuses the foreground service, the worker goes on. It catches `IllegalStateException` and then calls `ensureActive()`, because `CancellationException` is an `IllegalStateException` too and must go through.
 - **The notification itself:** the channel "Model downloads" with low importance, Android's own download icon, the title "Downloading {name}", the text "1.9 of 3.5 GB" with a bar, or "Checking the file" with a bar that has no fixed part, and one action, "Stop". A tap opens the app through its launch intent. It is built with the platform's `Notification.Builder`, so no library is added.
@@ -476,3 +478,12 @@ Pull request 3j (not in the plan):
 - `ModelInfo` checks the repository (`owner/name`), the revision (40 lowercase hex characters) and the file names `.` and `..`. This closes points 3 and 4 of "For part 3" in the security report of part 1, which the plan had missed.
 - The transfer stops at the listed size and is then `Complete`, so a server that sends more can't fill the storage, and the file check decides. This closes point 5 of the same section, which the plan had missed.
 - `ModelFiles.delete` also removes the files that the engine keeps for this model in the cache folder of the app. This closes point 7 of the same section, which the plan had missed.
+
+Pull request 3k (not in the plan):
+
+It fixes problem 1 and note 2 of `security-report-part-3.md`.
+
+- A reply is taken only when its `Content-Length` is exactly the bytes that are missing: the listed size for a 200, and the listed size minus the saved bytes for a 206. Every other reply is `ServerError` before the partial file is opened, so a short error page can't throw the saved bytes away. The test of 3j with a server that sends too many bytes now expects `ServerError` and no file.
+- From the fifth run of a job on, a run that saved no new bytes ends the job as `ServerError`. This is not "five runs without new bytes in a row": the job has no counter of its own, so earlier runs that saved new bytes count as runs too.
+- The request carries `User-Agent: Motif`. Without it Android sends the phone's model and build number.
+- A stopped run checks for the stop once more before it opens the partial file, so a late reply can't empty a file that a new job already writes. Its test cancels the download from the test server, just before the reply.

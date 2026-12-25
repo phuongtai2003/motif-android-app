@@ -33,6 +33,8 @@ import org.robolectric.RuntimeEnvironment
 private const val MODEL_BYTES = 100_000
 private const val SAVED_BYTES = 40_000
 private const val NEEDED_BYTES = MODEL_BYTES + 500_000_000L
+private const val FOURTH_RUN = 3
+private const val FIFTH_RUN = 4
 private val MODEL_ID = ModelId("Small model")
 private val OTHER_SHA_256 = "a".repeat(64)
 
@@ -75,6 +77,34 @@ class ModelDownloadWorkerTest {
 
         assertEquals(Result.retry(), result)
         assertContentEquals(modelBytes.copyOf(SAVED_BYTES), partialFile.readBytes())
+    }
+
+    @Test
+    fun `the fifth run without new bytes fails with a server error and keeps the saved bytes`() = runTest {
+        writePartialFile()
+
+        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = FIFTH_RUN)
+
+        assertFailedWith(DownloadFailure.ServerError, result)
+        assertContentEquals(modelBytes.copyOf(SAVED_BYTES), partialFile.readBytes())
+    }
+
+    @Test
+    fun `the fourth run without new bytes is tried again`() = runTest {
+        writePartialFile()
+
+        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = FOURTH_RUN)
+
+        assertEquals(Result.retry(), result)
+    }
+
+    @Test
+    fun `the fifth run with new bytes is tried again`() = runTest {
+        writePartialFile()
+
+        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = FIFTH_RUN)
+
+        assertEquals(Result.retry(), result)
     }
 
     @Test
@@ -168,13 +198,17 @@ class ModelDownloadWorkerTest {
     private suspend fun runWorker(
         answer: ServerAnswer = ServerAnswer.RequestedBytes,
         sha256: String = modelSha256,
-    ): Result = TestFileServer(modelBytes, answer).use { server -> workerFor(server, sha256 = sha256).doWork() }
+        runAttemptCount: Int = 0,
+    ): Result = TestFileServer(modelBytes, answer).use { server ->
+        workerFor(server, sha256 = sha256, runAttemptCount = runAttemptCount).doWork()
+    }
 
     private fun workerFor(
         server: TestFileServer,
         sha256: String = modelSha256,
         freeBytes: Long = NEEDED_BYTES,
         foregroundUpdater: ForegroundUpdater = TestForegroundUpdater(),
+        runAttemptCount: Int = 0,
     ): ModelDownloadWorker {
         val factory = workerFactory { context, parameters ->
             ModelDownloadWorker(
@@ -192,6 +226,7 @@ class ModelDownloadWorkerTest {
             .setInputData(MODEL_ID.toData())
             .setWorkerFactory(factory)
             .setForegroundUpdater(foregroundUpdater)
+            .setRunAttemptCount(runAttemptCount)
             .build()
     }
 

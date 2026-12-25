@@ -18,7 +18,9 @@ internal data class TestRequest(val path: String, val headers: Map<String, Strin
 internal sealed interface ServerAnswer {
     data object RequestedBytes : ServerAnswer
     data object WholeFile : ServerAnswer
-    data class RangeFrom(val firstByte: Int) : ServerAnswer
+    data class WholeFileAfter(val beforeReply: () -> Unit) : ServerAnswer
+    data class ErrorPage(val pageBytes: Int) : ServerAnswer
+    data class RangeOf(val firstByte: Int, val rangeBytes: Int) : ServerAnswer
     data class CutAfter(val sentBytes: Int) : ServerAnswer
     data class StandStillAfter(val sentBytes: Int) : ServerAnswer
     data class TooManyBytes(val extraBytes: Int) : ServerAnswer
@@ -69,7 +71,14 @@ internal class TestFileServer(
 
         ServerAnswer.WholeFile -> sendStartOfFile(bytes.size)
 
-        is ServerAnswer.RangeFrom -> sendRangeFrom(answer.firstByte)
+        is ServerAnswer.WholeFileAfter -> {
+            answer.beforeReply()
+            sendStartOfFile(bytes.size)
+        }
+
+        is ServerAnswer.ErrorPage -> sendErrorPage(answer.pageBytes)
+
+        is ServerAnswer.RangeOf -> sendRange(answer.firstByte, answer.rangeBytes)
 
         is ServerAnswer.CutAfter -> sendStartOfFile(answer.sentBytes)
 
@@ -93,11 +102,16 @@ internal class TestFileServer(
     private fun TestRequest.firstByte(): Int? = headers["Range"]?.removeSurrounding("bytes=", "-")?.toInt()
 
     private fun OutputStream.sendRequestedBytes(firstByte: Int?) =
-        if (firstByte == null) sendStartOfFile(bytes.size) else sendRangeFrom(firstByte)
+        if (firstByte == null) sendStartOfFile(bytes.size) else sendRange(firstByte, bytes.size - firstByte)
 
     private fun OutputStream.sendStartOfFile(sentBytes: Int) {
         sendHead("200 OK", bodySize = bytes.size)
         write(bytes, 0, sentBytes)
+    }
+
+    private fun OutputStream.sendErrorPage(pageBytes: Int) {
+        sendHead("200 OK", bodySize = pageBytes)
+        write(ByteArray(pageBytes))
     }
 
     private fun OutputStream.sendFileAndMore(extraBytes: Int) {
@@ -105,10 +119,10 @@ internal class TestFileServer(
         write(bytes + ByteArray(extraBytes))
     }
 
-    private fun OutputStream.sendRangeFrom(firstByte: Int) {
-        val range = "Content-Range: bytes $firstByte-${bytes.lastIndex}/${bytes.size}"
-        sendHead("206 Partial Content", bodySize = bytes.size - firstByte, range)
-        write(bytes, firstByte, bytes.size - firstByte)
+    private fun OutputStream.sendRange(firstByte: Int, rangeBytes: Int) {
+        val range = "Content-Range: bytes $firstByte-${firstByte + rangeBytes - 1}/${bytes.size}"
+        sendHead("206 Partial Content", bodySize = rangeBytes, range)
+        write(bytes, firstByte, rangeBytes)
     }
 
     private fun OutputStream.sendHead(status: String, bodySize: Int, vararg extraHeaders: String) {

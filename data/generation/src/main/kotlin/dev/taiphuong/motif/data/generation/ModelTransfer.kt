@@ -18,6 +18,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 private const val HUGGING_FACE_ADDRESS = "https://huggingface.co"
+private const val USER_AGENT = "Motif"
 private const val BLOCK_BYTES = 64 * 1024
 private val CONNECT_TIMEOUT = 30.seconds
 private val READ_TIMEOUT = 60.seconds
@@ -58,14 +59,16 @@ internal class ModelTransfer(
         onProgress: suspend (savedBytes: Long) -> Unit,
     ): TransferResult {
         val savedBytes = partialFile.length()
+        val missingBytes = info.sizeBytes - savedBytes
         val connection = openConnection(info, savedBytes)
         try {
             val firstByte = when {
-                connection.sendsWholeFile() -> 0
-                connection.sendsRangeFrom(savedBytes) -> savedBytes
+                connection.sendsWholeFile(info.sizeBytes) -> 0
+                connection.sendsRange(savedBytes, missingBytes) -> savedBytes
                 connection.refusesAccess() -> return TransferResult.Refused
                 else -> return TransferResult.ServerError
             }
+            currentCoroutineContext().ensureActive()
             val output = FileOutputStream(partialFile, firstByte > 0)
             val progress = TransferProgress(firstByte, timeSource, onProgress)
             connection.saveTo(output, info.sizeBytes - firstByte, progress)
@@ -79,6 +82,7 @@ internal class ModelTransfer(
         val connection = URI(addressOf(info)).toURL().openConnection() as HttpURLConnection
         connection.connectTimeout = connectTimeout.inWholeMilliseconds.toInt()
         connection.readTimeout = readTimeout.inWholeMilliseconds.toInt()
+        connection.setRequestProperty("User-Agent", USER_AGENT)
         connection.setRequestProperty("Accept-Encoding", "identity")
         if (savedBytes > 0) connection.setRequestProperty("Range", "bytes=$savedBytes-")
         return connection
@@ -106,10 +110,13 @@ private class TransferProgress(
     }
 }
 
-private fun HttpURLConnection.sendsWholeFile() = responseCode == HttpURLConnection.HTTP_OK
+private fun HttpURLConnection.sendsWholeFile(fileBytes: Long) =
+    responseCode == HttpURLConnection.HTTP_OK && contentLengthLong == fileBytes
 
-private fun HttpURLConnection.sendsRangeFrom(firstByte: Long) = responseCode == HttpURLConnection.HTTP_PARTIAL &&
-    getHeaderField("Content-Range").orEmpty().startsWith("bytes $firstByte-")
+private fun HttpURLConnection.sendsRange(firstByte: Long, rangeBytes: Long) =
+    responseCode == HttpURLConnection.HTTP_PARTIAL &&
+        contentLengthLong == rangeBytes &&
+        getHeaderField("Content-Range").orEmpty().startsWith("bytes $firstByte-")
 
 private fun HttpURLConnection.refusesAccess() =
     responseCode == HttpURLConnection.HTTP_UNAUTHORIZED || responseCode == HttpURLConnection.HTTP_FORBIDDEN
