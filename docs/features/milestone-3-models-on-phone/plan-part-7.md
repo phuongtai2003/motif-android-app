@@ -144,7 +144,7 @@ Docs only, on top of 5f (#116). It is #117.
 
 Hidden by: nothing to hide. On a phone with 8 GB or more nothing changes.
 
-- [ ] 2. The list says which models may be recommended, and one function picks the one for a phone (AC-64)
+- [x] 2. The list says which models may be recommended, and one function picks the one for a phone (AC-64)
       Files: `D/Model.kt` (change: `canBeRecommended`, `recommendedFor`), `D/ModelRepository.kt` (change: `ModelItem.isRecommended`), `DT/ModelInfoTest.kt` (change: the new name), `DT/RecommendedModelTest.kt` (new: T-1 to T-3), `G/ModelCatalog.kt` (change), `GT/ModelCatalogTest.kt` (change: the new name), `CT/ModelFixtures.kt` (change)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest`
 - [ ] 3. The repository puts the mark on the item (AC-64)

@@ -115,7 +115,7 @@ private fun ModelSticker(isPicked: Boolean) {
 @Composable
 private fun MarkOrNote(model: ModelInfo) {
     val colors = MaterialTheme.colorScheme
-    if (model.isRecommended) Label(stringResource(R.string.settings_model_recommended), colors.tertiaryContainer)
+    if (model.canBeRecommended) Label(stringResource(R.string.settings_model_recommended), colors.tertiaryContainer)
     if (model.isSlow) Label(stringResource(R.string.settings_model_slow), colors.secondaryContainer)
 }
 

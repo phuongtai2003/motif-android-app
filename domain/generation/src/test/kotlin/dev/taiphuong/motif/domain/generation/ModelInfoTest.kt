@@ -68,7 +68,7 @@ class ModelInfoTest {
     }
 
     @Test
-    fun `a model that is recommended and slow is rejected`() {
-        assertRejected("recommended and slow") { model.copy(isRecommended = true, isSlow = true) }
+    fun `a model that may be recommended and is slow is rejected`() {
+        assertRejected("recommended and slow") { model.copy(canBeRecommended = true, isSlow = true) }
     }
 }

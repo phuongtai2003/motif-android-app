@@ -21,7 +21,12 @@ interface ModelRepository {
     fun phoneMemoryGb(): Int
 }
 
-data class ModelItem(val info: ModelInfo, val state: ModelState, val isPicked: Boolean)
+data class ModelItem(
+    val info: ModelInfo,
+    val state: ModelState,
+    val isPicked: Boolean,
+    val isRecommended: Boolean = false,
+)
 
 sealed interface ModelState {
     data class NotInstalled(val savedBytes: Long = 0) : ModelState

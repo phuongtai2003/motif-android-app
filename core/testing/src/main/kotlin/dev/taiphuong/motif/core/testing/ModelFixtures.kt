@@ -12,7 +12,7 @@ val smallModel = ModelInfo(
     sizeBytes = 2_480_000_000,
     sha256 = "a".repeat(64),
     memoryGb = 8,
-    isRecommended = true,
+    canBeRecommended = true,
 )
 
 val largeModel = ModelInfo(

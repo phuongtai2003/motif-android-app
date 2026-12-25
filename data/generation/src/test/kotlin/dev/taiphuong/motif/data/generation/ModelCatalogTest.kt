@@ -41,7 +41,7 @@ class ModelCatalogTest {
             sizeBytes = 2_481_831_936,
             sha256 = "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
             memoryGb = 8,
-            isRecommended = true,
+            canBeRecommended = true,
         )
         val e4b = ModelInfo(
             name = "Gemma 4 E4B",
@@ -58,8 +58,8 @@ class ModelCatalogTest {
     }
 
     @Test
-    fun `exactly one model is recommended`() {
-        assertEquals(1, models.count { it.isRecommended })
+    fun `exactly one model may be recommended`() {
+        assertEquals(1, models.count { it.canBeRecommended })
     }
 
     @Test
@@ -73,7 +73,7 @@ class ModelCatalogTest {
         val model = parseModelCatalog(COPIED_ENTRY).single()
 
         assertEquals("Small model", model.name)
-        assertFalse(model.isRecommended)
+        assertFalse(model.canBeRecommended)
         assertFalse(model.isSlow)
     }
 
