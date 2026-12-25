@@ -94,7 +94,7 @@ private fun QuietText(text: String) {
 
 @Composable
 private fun LeaveBar(isAnswered: Boolean, onLeave: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Crossfade(
             targetState = isAnswered,
             modifier = Modifier
