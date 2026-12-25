@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer first approved the plan only. On the same day, asked whether part 6 or part 7 comes first, the developer said: "Part 7 first, then part 6", and the part was built: pull requests 7a to 7d are #118 to #121. The answers of the developer are at the end, under "Answers of the developer". The reports are `test-report-part-7.md` and `security-report-part-7.md`.
 
-Part 7 of `parts.md`, in four pull requests: 7a to 7d. It was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 22 of `requirements.md`). It completes AC-61 to AC-67 and the first half of AC-68, and it changes AC-1 and AC-27.
+Part 7 of `parts.md`, in five pull requests: 7a to 7e. It was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 22 of `requirements.md`). It completes AC-61 to AC-67 and the first half of AC-68, and it changes AC-1 and AC-27.
 
 The builder follows `.claude/rules/preferences.md`, `conventions.md` and `clean-code.md`. That means: no comments, names that say what the code does, small functions, at most two levels of nesting, expected failures as sealed results, and `CancellationException` is never caught. Scratch files stay inside the project folder. Nothing is written to the system temp folder.
 
@@ -202,6 +202,14 @@ Hidden by: nothing to hide.
       Files: none in git. The output goes to `E/end-of-part/`
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` on the last commit, each with its output saved, and every flow once ("Work on a device", step 8)
 
+### Pull request 7e: `milestone-3/7e-rule-reads-spaced-keys`
+
+Hidden by: nothing to hide. Added after the security test, for its note 1 (answer 12).
+
+- [x] 16. The rule reads every model of the list (AC-2, AC-68)
+      Files: `RT/ModelRulesTest.kt` (change: white space around the colon of a key, as many names as files, T-22)
+      Check: T-22 fails with the old pattern and passes with the new one, then the four commands of step 15 again on the last commit, with the output in `E/end-of-part-7e/`
+
 ## Work on a device
 
 The builder runs steps 1 to 7 and writes the output of each command into `E`. The tester runs step 8.
@@ -246,6 +254,7 @@ The builder runs steps 1 to 7 and writes the output of each command into `E`. Th
 | T-19 | AC-66 | device | Given the emulator with 4 GB and no model, when Download is tapped on the recommended card, then the model becomes ready, is picked, and a run of the test screen names it | `E/download/` |
 | T-20 | AC-67 | e2e | `ai-models.yaml` and `choose-model.yaml` pass with the final list | `.maestro/` |
 | T-21 | AC-46 | unit | `./gradlew check --rerun-tasks` passes, and no `api.api` and no `settings.gradle.kts` changes, and no module, library or permission is added | all |
+| T-22 | AC-2, AC-68 | unit | Given the list with white space between a key and its colon, then the rule still reads every name and file name. Given a list where a name is not read, then the rule fails | `ModelRulesTest` |
 
 AC-68, second half (`docs/motif.md`), is part 6.
 
@@ -299,7 +308,7 @@ AC-68, second half (`docs/motif.md`), is part 6.
 
 ## Answers of the developer
 
-All from 25 December 2026. Answers 1 to 4 came before the plan was written, answers 5 and 6 with the plan.
+Answers 1 to 11 are from 25 December 2026, answers 12 to 14 from 26 December 2026. Answers 1 to 4 came before the plan was written, answers 5 and 6 with the plan.
 
 1. **Which smaller models to measure:** "Open models, no login". Qwen3 0.6B, SmolLM2 360M, Qwen3 1.7B and Qwen2.5 1.5B (decision 19).
 2. **The gate:** "Same rules as for E4B" (decision 20).
@@ -312,6 +321,9 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 9. **The order of the smaller models,** 25 December 2026: "Keep: Qwen2.5 1.5B first".
 10. **The vivo,** 25 December 2026: "Ready, start now".
 11. **The order again, after the runs on the vivo,** 25 December 2026: "Keep Qwen2.5 1.5B first". Qwen3 1.7B is faster on the GPU of the vivo and its download is smaller, but Qwen2.5 1.5B needs fewer repairs and fits the requests better.
+12. **Note 1 of the security report** (the rule can lose a model of the list), 26 December 2026: "Fix now in 7e".
+13. **Note 2 of the security report** (4 GB for the three models without a try on a real phone with 4 GB), 26 December 2026: "Keep 4 GB".
+14. **The odd words on the vivo** ("Sunrise Melod" and "Coffin Play" from Qwen3 1.7B, "DuskLarva" and "Earthful Records" from Qwen3 0.6B), 26 December 2026: "Keep both models".
 
 ## Changes to the plan
 
