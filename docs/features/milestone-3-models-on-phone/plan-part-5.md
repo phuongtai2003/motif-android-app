@@ -331,7 +331,7 @@ Hidden by: nothing to hide.
       Check: step 16
 - [x] 16. The run on the emulator (AC-32, AC-33, AC-34)
       "Work on a device" below has the steps. Evidence in `E`, and the numbers in the description of the pull request
-- [ ] 17. The end of the part: all tests again
+- [x] 17. The end of the part: all tests again
       `./gradlew check --rerun-tasks`, `./gradlew assembleRelease`, `python3 -m unittest discover -s scripts -p "test_*.py"`, and every flow once. The result files are copied to `E/end-of-part/` right after the run
       Check: the usual end, and `parts.md` says what is merged
 
@@ -466,3 +466,4 @@ All from 25 December 2026.
 - **Step 12:** `BenchmarkStates.kt` is not changed. The two new states are written in their tests.
 - **Step 13:** the tests of `MainViewModelTest` that ran without `runTest` now use it, because the session of the ViewModel needs `backgroundScope`.
 - **Step 15:** the flow also checks "Loaded in" after the first run, and scrolls to "Saved to" at the end. "Run" is visible after a failed run too, so it alone does not show that the second run finished.
+- **Step 17:** the builder ran the checks on the computer, and the tester ran the seven other flows. `model-benchmark.yaml` and `engine-reuse.yaml` did not run again at the end, because both ran once in step 16, one commit before the last one, which only renames a local variable. The pictures were compared once more on the last commit with `./gradlew verifyRoborazziDebug`, which the step does not name.
