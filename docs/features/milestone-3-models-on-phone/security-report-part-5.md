@@ -1,6 +1,10 @@
 # Models on the phone, part 5: security report
 
-25 December 2026. Commit `ab5a7e2` on `milestone-3/5e-background-close`, compared with `main` (`86c1376`). No device was used by this test.
+25 December 2026, three rounds. No device was used by this test.
+
+- **Round 1:** commit `ab5a7e2` on `milestone-3/5e-background-close`, compared with `main` (`86c1376`). It covers the whole part.
+- **Round 2:** commit `79c28e5` on `milestone-3/5f-engine-rule`. It checks the fix of note 1 only. Since round 1, one test file and one Gradle file changed, both of `:architecture-tests`, and no production code. So the rest of round 1 still holds.
+- **Round 3:** commit `4ec86c5` on the same branch. It checks one more rule in the same test file. No other file changed.
 
 Security tester: Claude (Opus 5.6), did not build the feature.
 
@@ -10,11 +14,11 @@ The report covers the change of part 5, "The engine's lifetime": pull requests 5
 
 ## Verdict
 
-**Ready, at commit `ab5a7e2`.** There is no must-fix and no should-fix problem. There are four notes. The part opens nothing new to other apps, and the log of the three saved runs holds no prompt and no reply.
+**Ready, at commit `4ec86c5`.** There is no must-fix and no should-fix problem. Note 1 is fixed, with small gaps left. Notes 2, 3 and 4 are open. The part opens nothing new to other apps, and the log of the three saved runs holds no prompt and no reply.
 
 | # | Problem | Severity | State |
 |---|---|---|---|
-| 1 | The rule "only the session names the engine" can be passed in several ways | Note | Open. New rule. No file does it today |
+| 1 | The rule "only the session names the engine" could be passed in several ways | Note | **Fixed** in 5f, commits `141fada`, `79c28e5` and `4ec86c5`. All seven gaps are closed. What is left needs a new module or a change of a build file, or is in `:core:testing` |
 | 2 | An exception while the engine closes would end the app | Note | Open. No way to cause it was found |
 | 3 | A reply has no time limit. While the engine hangs, Delete, Use and every request wait | Note | Open. No way to cause it was found |
 | 4 | A Delete that still waits is lost when the user leaves the screen | Note | Open. Short today, longer from Milestone 4 on |
@@ -28,26 +32,51 @@ The report covers the change of part 5, "The engine's lifetime": pull requests 5
 
 ## Problems
 
-### 1. Note: the engine rule can be passed
+### 1. Fixed: the engine rule could be passed
 
-- **Where:** `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ModelRulesTest.kt:12-20`, `27-29` and `65-76`.
-- **How it was tried:** the real `ModelRulesTest` ran on a small project folder with one planted file at a time (`probe-rule.txt`).
+- **What was wrong:** `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ModelRulesTest.kt` missed seven kinds of files.
+- **The developer's answer:** "Fix note 1".
+- **The fix:** 5f. `141fada` changes the rule: it compares whole paths, reads every source folder except those of tests, also reads `.java`, skips `build` and `docs` only outside `src/`, and knows three more names. `79c28e5` changes the input list in `architecture-tests/build.gradle.kts`, so Gradle runs the test again for each file that the rule reads. `4ec86c5` adds the rule "only LiteRtModelEngine names the library that runs the models", which round 2 proposed.
+- **How it was tried:** the real `ModelRulesTest` ran on a small project folder with one planted file at a time, with the same probe in all rounds (`probe-rule.txt`, `round-2/probe-rule.txt` and `round-3/probe-rule.txt`).
 
-| Planted file | Rule |
+| Planted file | Round 1 | Rounds 2 and 3 |
+|---|---|---|
+| A feature that names `ModelEngine` | Caught | Caught |
+| The same with an import alias | Caught | Caught |
+| The same with a wildcard import | Caught | Caught |
+| The same in a source folder named `docs` or `build` | **Not caught** | Caught |
+| The same in `src/debug` or `src/release` | **Not caught** | Caught |
+| The same in a Java file | **Not caught** | Caught |
+| The same in a feature file named `ModelSession.kt` | **Not caught** | Caught |
+| Another file of `:data:generation` that names `LiteRtModelEngine` | **Not caught** | Caught |
+| Another file of `:data:generation` that names `Engine` of the library | **Not caught** | Caught |
+| A feature that names `FakeModelEngine` | **Not caught** | Caught |
+
+**New attacks of round 2.** Caught: `ModelEngine` in backticks, a product flavor named `staging`, a second `ModelSession.kt` in `src/debug` of the domain, and a wildcard import of the library.
+
+**Found in round 2, closed in round 3.** All four are other ways to name the library in a new file of `:data:generation`:
+
+| Planted file | Round 2 | Round 3 |
+|---|---|---|
+| `EmbeddingEngine` of the library | **Not caught** | Caught |
+| The function `benchmark` of the library | **Not caught** | Caught |
+| `Engine` of the library in backticks | **Not caught** | Caught |
+| `Engine` of the library with a space after the dot | **Not caught** | Caught |
+
+**New attacks of round 3.** All caught: the full name without an import, a part of the package name in backticks (it compiles and passes the format check), a space inside the package name, a Java file, `src/debug`, a second `LiteRtModelEngine.kt` in a feature, and the library in `:core:testing`.
+
+**Still not caught, together one note:**
+
+| Planted file | What it would take |
 |---|---|
-| A feature that names `ModelEngine` | Caught |
-| The same with an import alias | Caught |
-| The same with a wildcard import | Caught |
-| The same in a source folder named `docs` or `build` | **Not caught** |
-| The same in `src/debug` or `src/release` | **Not caught** |
-| The same in a Java file | **Not caught** |
-| The same in a feature file named `ModelSession.kt` | **Not caught** |
-| Another file of `:data:generation` that names `LiteRtModelEngine` | **Not caught** |
-| Another file of `:data:generation` that names `Engine` of the library | **Not caught** |
-| A feature that names `FakeModelEngine` | **Not caught** by this rule |
+| A module folder named `docs` or `build`, such as `feature/docs/impl` | A new module with that name |
+| `src/testFixtures`, or a product flavor whose name starts with `test` and a capital letter, such as `testStore` | A change of a build file. The project has neither |
+| A source folder outside `src/` | A change of a build file. The project has none |
+| A new file in `:core:testing` that names `ModelEngine` | The whole module is allowed on purpose for this name. Production code does not depend on it |
 
-- **Why it is only a note:** no attacker gains anything. Only a mistake of a later builder would. Today the project has no Java file, no `src/debug` and no `src/release`, and only the four named files and the fake name the engine. `:core:testing` is only a `testImplementation`, so production code can't build with the fake.
-- **Fix, if wanted:** compare whole paths in place of file names, skip `build` and `docs` only outside `src/`, read every source folder except the tests, also read `.java`, and add `LiteRtModelEngine` and `com.google.ai.edge.litertlm.Engine` to the names.
+- **The input list has no gap of its own.** The files that Gradle really counts were listed: all 353 tracked `.kt`, `.kts`, `.java` and `strings.xml` files are in it, and so were a planted Java file and a planted Kotlin file in a package named `build`. No file of an output folder is in it (`round-2/inputs.txt`). A module folder named `build` is left out, as in the rule.
+- **Why the rest is only a note:** no attacker gains anything. Only a mistake of a later builder would.
+- **Fix, if wanted:** none is needed now. Whoever adds a module named `docs` or `build`, test fixtures, a flavor that starts with `test`, or a source folder outside `src/` must change the rule too.
 
 ### 2. Note: an exception while the engine closes would end the app
 
@@ -116,7 +145,7 @@ All 1,291 lines of `full-log/app-log.txt` were covered. With the numbers replace
 
 - `ModelSession.loadEngine` is the only call of `ModelEngine.load` in production code, and its file is always the answer of `modelRepository.pickedFile()` in the same request.
 - `pickedFile()` builds the path from the list in the APK and checks the size.
-- The rule holds for the normal cases. Its gaps are note 1.
+- The rule holds this, also in the cases that round 1 found. What is left is in note 1.
 
 ### 4. Delete, pick, the 60 seconds and the background close
 
@@ -163,7 +192,7 @@ All 1,291 lines of `full-log/app-log.txt` were covered. With the numbers replace
 | Libraries | PASS | None added or updated |
 | Release build | PASS | `./gradlew assembleRelease` ended with `BUILD SUCCESSFUL`. APK: 68,661,150 bytes, SHA-256 starts with `1be1d0c8d7bc3db4` |
 | Release lint | PASS | `:app`, `:data:generation` and `:feature:benchmark:impl`: 0 findings in the `Security` category |
-| The project's tests | NOT RUN | The saved log `end-of-part/check-rerun-tasks.txt` ends with `BUILD SUCCESSFUL in 1m 3s`, 640 tasks |
+| The project's tests | NOT RUN | The saved log `end-of-part/check-rerun-tasks.txt` ends with `BUILD SUCCESSFUL in 1m 3s`, 640 tasks. For `4ec86c5`, `5f/check-rerun-tasks.txt` ends with `BUILD SUCCESSFUL in 1m`, 640 tasks, and the saved results hold 853 tests with 0 failed |
 | WebView, login, biometrics, own encryption, sensitive screens, ads | Doesn't apply | Part 5 has none of them |
 
 ## The "For part 5" points of the report of part 4
@@ -172,7 +201,7 @@ All 1,291 lines of `full-log/app-log.txt` were covered. With the numbers replace
 |---|---|
 | 1. An extra in the start intent | Closed. Part 5 reads none |
 | 2. The log of the engine and typed text | Half open. The CPU path is clean. The GPU path and typed text are still to be read |
-| 3. Load only through `pickedFile()` | Closed, with note 1 |
+| 3. Load only through `pickedFile()` | Closed. The rule that keeps it so is fixed (note 1) |
 | 4. Close the engine before Delete, also during a request | Closed, with note 4 |
 | 5. The delete of a ready model with its cache, and the keep rule | Still for part 6 |
 
@@ -192,10 +221,15 @@ All 1,291 lines of `full-log/app-log.txt` were covered. With the numbers replace
 - **A close in the background during a reply on a device.** Android can freeze an app in the background. Then the close could come late, and the memory stays in use until then. The builder's run had no reply in progress.
 - **Two copies of `MainActivity`.** By reading only.
 - **Other files of the evidence folder,** such as the logs of Maestro, were not searched for private data. They are not in the repository.
+- **Other rules of `:architecture-tests`.** Rounds 2 and 3 only attacked the engine rule and the new library rule. Note 4 of the report of part 4 (a wildcard import passes the network rule) is now closed for the library of the engine outside `LiteRtModelEngine.kt`, by the library rule. Inside that file a wildcard import would still hide `ModelSync` from the network rule. It is still open for `android.app.*`.
 - This looks for common mistakes. It is not a penetration test.
 
-Evidence is in `evidence/part-5/security/`: the output of the probes (`probe-session.txt`, `probe-rule.txt`), their code, the short form of the log, the manifest and the lint result. The folder is git-ignored. The probes were removed from the project. In the first run, `p3a` stopped because of the exception that `p1` causes on purpose, so it ran again alone.
+Evidence is in `evidence/part-5/security/`: the output of the probes (`probe-session.txt`, `probe-rule.txt`), their code, the short form of the log, the manifest and the lint result. The folder is git-ignored. The probes were removed from the project. In the first run, `p3a` stopped because of the exception that `p1` causes on purpose, so it ran again alone. Rounds 2 and 3 are in `round-2/` and `round-3/` of the same folder.
+
+## Answers of the developer
+
+- **Note 1,** 25 December 2026: "Fix note 1". Done in 5f.
 
 ## Questions for the developer
 
-1. **Notes 1 to 4:** fix any of them now, or keep them as notes? None blocks the part. Note 1 is the cheapest, and note 4 should be decided before Milestone 4.
+1. **Notes 2 to 4:** fix any of them now, or keep them as notes? None blocks the part. Note 4 should be decided before Milestone 4.
