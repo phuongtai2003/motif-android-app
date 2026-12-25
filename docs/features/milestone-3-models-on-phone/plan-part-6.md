@@ -1,6 +1,8 @@
 # Milestone 3, part 6: fixes, docs and final test plan
 
-Status: Waiting for review
+Status: Approved
+
+Approved by the developer on 26 December 2026, together with every point of "Needs approval". The answers of the developer are at the end, under "Answers of the developer".
 
 Part 6 of `parts.md`, in seven pull requests: 6a to 6g. It is the last part of the milestone and is built after part 7, on top of pull request 7e (#123).
 
@@ -305,3 +307,21 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 - **The docs are long.** `docs/motif.md` has about ten places to change. T-8 checks names against the code and runs the searches of the steps, but only a reader finds a sentence that is out of date.
 - **The stack is long:** 7a to 7e, the plan and 6a to 6g, fourteen pull requests with the reports. They are merged from the bottom up, with merge commits.
 - **A problem in the final test** goes back to implementation, for at most two rounds. A change of code after step 11 means that the automatic checks and the flows it can touch run again.
+
+## Answers of the developer
+
+All from 26 December 2026.
+
+Before the plan was written:
+
+1. **The keep rule for the names of the screens:** "Build it now".
+2. **Which other open notes are fixed before the final test:** "Wildcard import rule, Exception in engine close, Delete that is lost". A time limit for a reply was not chosen.
+3. **The second model on the phone:** "Qwen3 0.6B by download, E4B by adb push".
+4. **The phone after the test:** "Debug build, E2B and E4B pushed".
+
+With the plan:
+
+5. **The plan and every point of "Needs approval":** "Approve all".
+6. **`startEngine` in 6c:** "Include". Step 4 changes both places where the app closes an engine.
+7. **The test screen in the release build (decision 29):** "Test copy".
+8. **The fix of 6d:** "Not cancellable".
