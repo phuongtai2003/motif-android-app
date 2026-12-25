@@ -10,13 +10,16 @@ import dev.taiphuong.motif.domain.generation.ModelState
 
 @Composable
 internal fun ModelProgress(item: ModelItem) {
-    if (item.state == ModelState.Checking) MotifBusyProgressBar(Modifier.fillMaxWidth())
-    val savedBytes = item.state.savedBytesOnBar() ?: return
-    MotifProgressBar(
-        fraction = savedBytes.toFloat() / item.info.sizeBytes,
-        isWaving = item.state is ModelState.Downloading,
-        modifier = Modifier.fillMaxWidth(),
-    )
+    val savedBytes = item.state.savedBytesOnBar()
+    when {
+        item.state == ModelState.Checking -> MotifBusyProgressBar(Modifier.fillMaxWidth())
+
+        savedBytes != null -> MotifProgressBar(
+            fraction = savedBytes.toFloat() / item.info.sizeBytes,
+            isWaving = item.state is ModelState.Downloading,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 private fun ModelState.savedBytesOnBar(): Long? = when (this) {
