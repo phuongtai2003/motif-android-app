@@ -207,7 +207,7 @@ The files:
 - **The file check** compares the length first and reads the file only when the length is right. The SHA-256 is read in blocks, off the main thread, and can be cancelled between two blocks.
 - **The final name** is given with a rename inside the folder. A file with the final name and a wrong size is replaced by it.
 - **The free-space rule:** the bytes of the file that are still missing, plus 500 MB. `missingBytes` gives 0 when there is enough, and else how much is missing.
-- **The memory of the phone** is read as the Gallery reads it: `advertisedMem` from Android 14, `totalMem` before it, divided by 1024³ and rounded down to a whole number.
+- **The memory of the phone** is read as the Gallery reads it: `advertisedMem` from Android 14, `totalMem` before it, divided by 1024³ and rounded down to a whole number. (Changed in part 4, pull request 4k3: `totalMem` on every version, rounded up. `advertisedMem` can be a size that Android rounded up in units of 1000, and a phone with 4 GB read 7.)
 
 The transfer:
 
