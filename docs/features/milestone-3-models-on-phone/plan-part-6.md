@@ -160,10 +160,10 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 ### PR 6c: `milestone-3/6c-engine-close-failure`
 
-- [ ] 3. `closeAndCatch` runs a close and returns the `RuntimeException` that it threw (AC-71)
+- [x] 3. `closeAndCatch` runs a close and returns the `RuntimeException` that it threw (AC-71)
       Files: `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/EngineClose.kt` (new), `data/generation/src/test/kotlin/dev/taiphuong/motif/data/generation/EngineCloseTest.kt` (new)
       Check: T-4
-- [ ] 4. `LiteRtModelEngine` forgets the engine before it closes it, closes through `closeAndCatch` in `closeEngine` and in `startEngine`, and writes one log line for a close that failed (AC-71)
+- [x] 4. `LiteRtModelEngine` forgets the engine before it closes it, closes through `closeAndCatch` in `closeEngine` and in `startEngine`, and writes one log line for a close that failed (AC-71)
       Files: `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.kt` (change)
       Check: T-5, `./gradlew :data:generation:testDebugUnitTest --rerun`, then `./gradlew check`
 
