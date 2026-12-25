@@ -5,11 +5,33 @@
 # Never clear the phone or the emulator with the model: that would delete the model file and the saved benchmark results.
 # The flow does not clear anything itself, and on a device with a model its first check fails and changes nothing.
 # No button of a model card is tapped, because that would start a download.
+# The button at the bottom stays in view while the list scrolls.
+# The recommended card comes first, and which one that is depends on the memory of the device. Only Qwen2.5 1.5B can
+# change its place against the others, so it is looked for last, on the way back up.
 appId: dev.taiphuong.motif
 ---
 - launchApp
 - assertVisible: "Choose your AI model"
-- assertVisible: "Gemma 4 E2B"
+- assertVisible: "Not now"
+- scrollUntilVisible:
+    element: "Gemma 4 E2B"
+    direction: DOWN
+- assertVisible: "Not now"
+- scrollUntilVisible:
+    element: "Gemma 4 E4B"
+    direction: DOWN
+- assertVisible: "Not now"
+- scrollUntilVisible:
+    element: "Qwen3 1.7B"
+    direction: DOWN
+- assertVisible: "Not now"
+- scrollUntilVisible:
+    element: "Qwen3 0.6B"
+    direction: DOWN
+- assertVisible: "Not now"
+- scrollUntilVisible:
+    element: "Qwen2.5 1.5B"
+    direction: UP
 - assertVisible: "Not now"
 
 - stopApp

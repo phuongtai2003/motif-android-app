@@ -189,10 +189,10 @@ Hidden by: nothing to hide.
 
 Hidden by: nothing to hide.
 
-- [ ] 12. Both screens with the longer list (AC-67)
-      Files: `CT/ModelFixtures.kt` (change: small models for tests), `ST/ShowAiModels.kt` and `ST/ShowChooseModel.kt` (change: a state with six cards), `ST/AiModelsScreenTest.kt` and `ST/ChooseModelScreenTest.kt` (change: T-11, T-12), `ST/AiModelsScreenScreenshotTest.kt` and `ST/ChooseModelScreenScreenshotTest.kt` (change: T-13), the new baselines
+- [x] 12. Both screens with the longer list (AC-67)
+      Files: `CT/ModelFixtures.kt` (change: small models for tests), `ST/ShowAiModels.kt` and `ST/ShowChooseModel.kt` (change: a state with five cards), `ST/AiModelsScreenTest.kt` and `ST/ChooseModelScreenTest.kt` (change: T-11, T-12), `ST/AiModelsScreenScreenshotTest.kt` and `ST/ChooseModelScreenScreenshotTest.kt` (change: T-13), the new baselines
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, `./gradlew recordRoborazziDebug`, a look at each new picture, then `./gradlew verifyRoborazziDebug` in its own call
-- [ ] 13. The two flows name the final list (AC-67)
+- [x] 13. The two flows name the final list (AC-67)
       Files: `.maestro/ai-models.yaml`, `.maestro/choose-model.yaml` (change: scroll to each model of the list), `.claude/rules/conventions.md` (change: their two lines)
       Check: both flows once on `Motif_No_Model`
 - [ ] 14. One real download of a small model (AC-66)
@@ -235,9 +235,9 @@ The builder runs steps 1 to 7 and writes the output of each command into `E`. Th
 | T-8 | AC-1, AC-61, AC-65 | unit | Given `models.json`, then it holds Gemma 4 E2B, Gemma 4 E4B and the smaller models in the order of AC-65, each with the values of `requirements.md` | `ModelCatalogTest` |
 | T-9 | AC-63 | unit | Given `models.json`, then Gemma 4 E2B may be recommended, Gemma 4 E4B may not, and every smaller model has 4 or 6 GB | `ModelCatalogTest` |
 | T-10 | AC-2, AC-68 | unit | Given a production file that names a model of the list or its file, then the rule fails. Given the code of today, then it passes | `ModelRulesTest` |
-| T-11 | AC-67 | UI | Given "AI models" with six cards, then the last card is reached by scrolling and its button can be tapped | `AiModelsScreenTest` |
-| T-12 | AC-67 | UI | Given "Choose a model" with six cards, then the last card is reached by scrolling, and the button at the bottom is shown the whole time | `ChooseModelScreenTest` |
-| T-13 | AC-67 | UI | Pictures of both screens with six cards, light and dark, and the 157 pictures of today unchanged | `AiModelsScreenScreenshotTest`, `ChooseModelScreenScreenshotTest` |
+| T-11 | AC-67 | UI | Given "AI models" with five cards, then the last card is reached by scrolling and its button can be tapped | `AiModelsScreenTest` |
+| T-12 | AC-67 | UI | Given "Choose a model" with five cards, then the last card is reached by scrolling, and the button at the bottom is shown the whole time | `ChooseModelScreenTest` |
+| T-13 | AC-67 | UI | Pictures of both screens with five cards, light and dark, and the 157 pictures of today unchanged | `AiModelsScreenScreenshotTest`, `ChooseModelScreenScreenshotTest` |
 | T-14 | AC-61 | manual | Given each candidate file on the computer, then its size and its SHA-256 are those of the list | `E/files.txt` |
 | T-15 | AC-62 | device | Given each candidate on the emulator with 4 GB, then one run of the benchmark, with its numbers | `E/emulator-4gb/` |
 | T-16 | AC-62 | device | The same with 6 GB | `E/emulator-6gb/` |
@@ -311,6 +311,7 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 8. **The odd words of Qwen3 0.6B** ("MoorlightRadio", "AfterHugeMusic", "NorwegianLamp", "Sumo Party"), 25 December 2026: "Keep it, not garbled". It stays and gets its run on the vivo.
 9. **The order of the smaller models,** 25 December 2026: "Keep: Qwen2.5 1.5B first".
 10. **The vivo,** 25 December 2026: "Ready, start now".
+11. **The order again, after the runs on the vivo,** 25 December 2026: "Keep Qwen2.5 1.5B first". Qwen3 1.7B is faster on the GPU of the vivo and its download is smaller, but Qwen2.5 1.5B needs fewer repairs and fits the requests better.
 
 ## Changes to the plan
 
@@ -322,3 +323,6 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 - **Step 7:** `.maestro/ai-models.yaml` did not change. Both Gemma names are in view without a scroll with six cards, because no model has the mark on an emulator with 4 GB until 7c.
 - **Step 9:** no "nothink" file was needed. No reply of a Qwen3 model held thinking text, because the app already turns the thinking off.
 - **Step 11:** SmolLM2 360M left the list by the decision of the developer (answer 7), although it met the written rows of "Behavior". Every one of its replies copied the example of the prompt.
+- **Steps 12 and 13:** the final list has five models and not six, because SmolLM2 360M left it (answer 7). So the fixtures, T-11, T-12, T-13 and the flows use five cards.
+- **Step 12:** `ST/ShowChooseModel.kt` did not change, because it already takes any list. Both screens share the state `fiveModels` of `ST/ShowAiModels.kt`. `ST/AiModelsViewModelTest.kt` now uses the new `tinyModel` of `CT/ModelFixtures.kt` in place of its own. The pictures are 412 x 1400 dp, so that all five cards are in view.
+- **Step 13:** the flows look for Qwen2.5 1.5B last, with a scroll up. It is the only model whose place against the others depends on the memory of the device.
