@@ -23,8 +23,16 @@ class ChooseModelScreenScreenshotTest {
     @Test
     fun chooseModelDark() = capture(darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
-        composeRule.showChooseModel(darkTheme = darkTheme)
+    @Test
+    @Config(qualifiers = FIVE_CARDS_IN_VIEW)
+    fun fiveModelsLight() = capture(darkTheme = false, fiveModels)
+
+    @Test
+    @Config(qualifiers = FIVE_CARDS_IN_VIEW)
+    fun fiveModelsDark() = capture(darkTheme = true, fiveModels)
+
+    private fun capture(darkTheme: Boolean, models: AiModelsUiState = noModelInstalled) {
+        composeRule.showChooseModel(models, darkTheme = darkTheme)
         composeRule.onRoot().captureRoboImage()
     }
 }

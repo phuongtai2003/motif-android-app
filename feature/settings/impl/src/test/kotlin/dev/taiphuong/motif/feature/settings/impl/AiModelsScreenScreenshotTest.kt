@@ -25,9 +25,17 @@ class AiModelsScreenScreenshotTest {
     @Test
     fun aiModelsDark() = capture(darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
+    @Test
+    @Config(qualifiers = FIVE_CARDS_IN_VIEW)
+    fun fiveModelsLight() = capture(darkTheme = false, fiveModels)
+
+    @Test
+    @Config(qualifiers = FIVE_CARDS_IN_VIEW)
+    fun fiveModelsDark() = capture(darkTheme = true, fiveModels)
+
+    private fun capture(darkTheme: Boolean, state: AiModelsUiState = oneInUseAndOneDownloading) {
         composeRule.mainClock.autoAdvance = false
-        composeRule.showAiModels(oneInUseAndOneDownloading, darkTheme)
+        composeRule.showAiModels(state, darkTheme)
         composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_BAR_MOVED)
         composeRule.onRoot().captureRoboImage()
     }

@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.tinyModel
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
@@ -31,7 +32,6 @@ class AiModelsViewModelTest {
 
     private var repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
     private val engine = FakeModelEngine()
-    private val tinyModel = smallModel.copy(name = "Tiny model", memoryGb = 4)
 
     private fun TestScope.modelSession() = ModelSession(engine, repository, backgroundScope)
 
