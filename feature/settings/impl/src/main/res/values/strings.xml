@@ -44,6 +44,8 @@
     <string name="settings_model_continue_name">Continue %1$s</string>
     <string name="settings_model_stop">Stop</string>
     <string name="settings_model_stop_name">Stop %1$s</string>
+    <string name="settings_model_retry">Retry</string>
+    <string name="settings_model_retry_name">Retry %1$s</string>
     <string name="settings_model_use">Use</string>
     <string name="settings_model_use_name">Use %1$s</string>
 </resources>

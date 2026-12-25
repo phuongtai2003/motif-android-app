@@ -55,7 +55,13 @@ internal fun ModelButtons(
                 )
             }
 
-            is ModelState.Failed -> Unit
+            is ModelState.Failed -> ModelButton(
+                label = R.string.settings_model_retry,
+                spokenLabel = R.string.settings_model_retry_name,
+                modelName = model.name,
+                onClick = startDownload,
+                enabled = canStartDownload,
+            )
         }
     }
 }

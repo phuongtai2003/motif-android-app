@@ -389,7 +389,7 @@ Hidden by: no screen shows the card.
 - [x] 11. The card of a download: paused, waiting for Wi-Fi, downloading, checking (AC-12, AC-13, AC-23)
       Files: `S/ModelCard.kt` (change: the bar flat, waving or busy as the table of `design.md` says, and the buttons Stop and Continue), `SR` (change), `ST/ModelCardStatesTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 12. The card of the four errors (AC-10, AC-20, AC-21)
+- [x] 12. The card of the four errors (AC-10, AC-20, AC-21)
       Files: `S/ModelCard.kt` (change: the error sentence in `error` as a polite live region, the flat bar when bytes are saved, and Retry), `SR` (change), `ST/ModelCardStatesTest.kt` (change)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, then the usual end
 

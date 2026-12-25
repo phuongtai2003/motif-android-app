@@ -23,5 +23,6 @@ private fun ModelState.savedBytesOnBar(): Long? = when (this) {
     is ModelState.NotInstalled -> savedBytes.takeIf { it > 0 }
     is ModelState.WaitingForWifi -> savedBytes
     is ModelState.Downloading -> savedBytes
-    is ModelState.Failed, ModelState.Checking, ModelState.Ready -> null
+    is ModelState.Failed -> savedBytes.takeIf { it > 0 }
+    ModelState.Checking, ModelState.Ready -> null
 }

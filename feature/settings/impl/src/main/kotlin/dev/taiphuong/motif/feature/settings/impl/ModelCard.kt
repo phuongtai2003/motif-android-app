@@ -21,7 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -31,6 +33,7 @@ import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
 
 private val ModelStickerSize = 24.dp
 
@@ -137,11 +140,23 @@ private fun StateAndButtons(item: ModelItem, canStartDownload: Boolean, onAction
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = LocalResources.current.stateText(item), style = sizeTextStyle())
+        StateText(item)
         ModelButtons(item, canStartDownload, onAction, Modifier.weight(1f))
     }
+}
+
+@Composable
+private fun StateText(item: ModelItem) {
+    val isError = item.state is ModelState.Failed
+    Text(
+        text = LocalResources.current.stateText(item),
+        modifier = Modifier.semantics { if (isError) liveRegion = LiveRegionMode.Polite },
+        color = if (isError) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        style = sizeTextStyle(),
+    )
 }
 
 @Composable
