@@ -1,0 +1,327 @@
+# Milestone 3, part 6: fixes, docs and final test plan
+
+Status: Approved
+
+Approved by the developer on 26 December 2026, together with every point of "Needs approval". The answers of the developer are at the end, under "Answers of the developer".
+
+Part 6 of `parts.md`, in seven pull requests: 6a to 6g. It is the last part of the milestone and is built after part 7, on top of pull request 7e (#123).
+
+It completes AC-40 to AC-47, the second half of AC-68, and the new AC-69 to AC-72. `parts.md` planned two pull requests for it, the docs and the final test. On 26 December 2026 the developer asked that four notes of the security reports are fixed first (decision 27 of `requirements.md`), so the part now changes production code and has four more pull requests. The docs are cut in two, because `docs/motif.md` alone has about ten places to change.
+
+## Approach
+
+- **Fixes first, each in its own pull request** (6a to 6d). Each is small, and none needs another one. They are stacked in this order only so that the stack has one line.
+- **Docs after the fixes** (6e, 6f), so that they describe the code as it ends.
+- **The final test last** (6g). The testing phase runs it, with a tester that did not build the fixes. The security test of the whole milestone runs with it.
+- **Each fix is the smallest change that closes its note.** No new class, no new state on a card, no new module, library or permission.
+- **The final test follows the testing budget** of `preferences.md`: every automatic test again from scratch, every flow once, one run for each check on the phone, and a carry-over rule for criteria that an earlier part proved.
+
+## Architecture
+
+No module is new. Four files of production code or rules change, and one small file is new.
+
+```mermaid
+graph TD
+    subgraph App
+        keep["rules.keep (changed, 6a): the names of nav keys stay"]
+    end
+    subgraph Presentation
+        viewModel["AiModelsViewModel (not changed): starts DeleteModel in its own scope"]
+    end
+    subgraph Domain
+        deleteModel["DeleteModel (changed, 6d): goes on when its caller is cancelled"]
+        session["ModelSession (not changed)"]
+    end
+    subgraph Data
+        engine["LiteRtModelEngine (changed, 6c): a close that throws does not leave it"]
+        closeHelper["closeAndCatch in EngineClose.kt (new, 6c)"]
+    end
+    subgraph Rules
+        networkRule["NetworkRulesTest (changed, 6b): refuses a wildcard import"]
+    end
+    viewModel --> deleteModel
+    deleteModel --> session
+    session --> engine
+    engine --> closeHelper
+```
+
+## Main flow
+
+A Delete that waits for a reply, while the user leaves "AI models" (6d), with a close that throws (6c):
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant ViewModel as AiModelsViewModel
+    participant Delete as DeleteModel
+    participant Session as ModelSession
+    participant Engine as LiteRtModelEngine
+    participant Repository as ModelRepository
+
+    Note over Session,Engine: a reply of the loaded model is in progress
+    User->>ViewModel: confirms Delete
+    ViewModel->>Delete: invoke(id), in the scope of the screen
+    Delete->>Session: withModelClosed(id), not cancellable from here on
+    User->>ViewModel: leaves the screen, its scope is cancelled
+    Note over Delete,Session: before 6d the wait ended here and nothing was deleted
+    Engine-->>Session: the reply ends
+    Session->>Engine: close()
+    alt the library closes the engine
+        Engine-->>Session: closed, log "Model closed"
+    else the library throws a RuntimeException
+        Engine-->>Session: returns all the same, the engine is forgotten, log "Model close failed"
+    end
+    Session->>Repository: delete(id)
+    Repository-->>Session: the file and its cache files are gone
+```
+
+## Data and API
+
+```
+# app/src/main/keepRules/rules.keep (6a), one more line
+-keepnames class * implements androidx.navigation3.runtime.NavKey
+```
+
+```kotlin
+// :architecture-tests, NetworkRulesTest.kt (6b)
+private val wildcardImports = Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app)\.\*""")
+fun `no file imports a whole package that holds another way to download`()
+fun `a wildcard import of these packages is found, and an import of one class is not`()
+
+// :data:generation, EngineClose.kt (new, 6c)
+internal fun closeAndCatch(close: () -> Unit): RuntimeException?
+
+// :data:generation, LiteRtModelEngine.kt (6c)
+private fun closeEngine() {
+    val engineToClose = engine ?: return
+    engine = null
+    val error = closeAndCatch { engineToClose.close() }
+    // one log line: "Model closed: <name>", or "Model close failed: <name> (<class of the exception>)"
+}
+
+// :domain:generation, usecase/DeleteModel.kt (6d)
+suspend operator fun invoke(id: ModelId) = withContext(NonCancellable) {
+    session.withModelClosed(id) { modelRepository.delete(id) }
+}
+```
+
+No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, the ViewModels and every `api` module stay as they are.
+
+## Behavior
+
+- **Nav key names (6a).** The seven nav keys are `FeedNavKey`, `DetailNavKey`, `BenchmarkNavKey`, `SettingsNavKey`, `AppearanceNavKey`, `ChooseModelNavKey` and `AiModelsNavKey`. The rule names the interface, so a later nav key is kept without a change. The rule keeps names only. R8 still shrinks and optimizes these classes.
+- **Wildcard import (6b).** The rule reads production files only, as the two rules next to it. It refuses the import in every file, also in `LiteRtModelEngine.kt` and `ModelTransfer.kt`. It does not refuse `import android.app.Activity` or a wildcard import of a package below, such as `android.app.job.*`.
+- **A close that throws (6c).**
+  - `closeAndCatch` catches a `RuntimeException` and returns it. A `CancellationException` passes through, as everywhere in this file. An `Error`, such as an `OutOfMemoryError`, passes through too.
+  - The engine is forgotten before the close is tried. So after a failed close the next request loads again, and no second close is tried on the same engine.
+  - The log line of a failed close holds the name of the model and the class of the exception, not its message. `security-report-part-5.md` asks to keep the detail of a failure out of the log.
+  - `startEngine` closes an engine that failed to start through the same helper. Today the library throws "Engine is not initialized" there, and that text replaces the real error on the test screen and in the result file. After 6c the first error is thrown.
+- **Delete (6d).**
+  - Once `DeleteModel` is called, a cancel of its caller no longer stops it. It waits for the reply in progress, closes the engine if it holds this model, and deletes.
+  - The screen is not needed for it. The list is a flow of the repository, so the card is gone the next time "AI models" opens.
+  - While the delete waits, the card still shows the model as ready, as today. A second Delete in that time deletes nothing more. No "Deleting" state is added.
+  - When the process ends during the wait, the file stays, as today.
+- **Docs (6e, 6f).** They describe the code at the end of 6d. A number that the final test measures is written in 6g, not before.
+- **Final test (6g), by the testing budget:**
+  - Run again from scratch, on the last commit of 6f: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug` in its own call, `./gradlew assembleRelease`, and the tests of the Python scripts. The outputs are saved at once, and a later commit that changes code means they run again.
+  - Flows: the nine flows once with the debug build. The seven flows that need no test screen once with the release build on `Motif_No_Model`.
+  - Test new: AC-40 to AC-47, AC-68 and AC-69 to AC-72.
+  - Carry over: every other criterion keeps the result of the part that proved it, when one of these holds, and the report says which. (a) It was judged on pictures, their baseline files did not change since the commit of that report, and they match now. (b) The source files it rests on did not change since that commit (`git log <commit>..HEAD -- <files>` is empty). (c) They changed, and one line says why the change cannot touch the criterion. When none holds, the criterion is tested again at the cheapest level that proves it.
+- **The phone, in two blocks.** Maestro does not work on the vivo, so the tester uses `adb` taps and reads the screen with `uiautomator`. The coordinating session asks the developer before each block, because every install needs a tap on the phone.
+  - **Block A, the debug build:**
+    1. Uninstall the app. This deletes the five model files on the phone. Install the debug build of the last commit (tap 1). It opens on "Choose a model", and "Recommended" is on Gemma 4 E2B only, which is the first card.
+    2. Tap Download on Gemma 4 E2B over Wi-Fi and turn the screen off. At about half, tap Stop, save the size of the partial file, then tap Continue. The size of the file is read every 10 seconds, which shows any time the transfer stands still. At the end the file has the size and the SHA-256 of the list.
+    3. Download Qwen3 0.6B. Pick it, run the test screen, which names it, then stop and start the app: it is still picked. The whole log of the app is saved during this run.
+    4. Within 60 seconds after that run, delete Qwen3 0.6B on "AI models". The cache folder is listed before and after. The log must say "Model closed" first.
+    5. Push Gemma 4 E4B over USB and pick it. Start a run and tap the screen while it loads, to see whether Android says that the app does not respond. Start another run and leave the app while it loads: "Model closed" must follow.
+    6. Pick Gemma 4 E2B, turn airplane mode on, and run the benchmark. `scripts/check_runs.py` reads the result file. Then wait 60 seconds: the log says "Model closed", and `dumpsys meminfo` is saved before and after.
+  - **Block B, the release build:**
+    1. Uninstall, and install the APK of `./gradlew assembleRelease` (tap 2). It opens on "Choose a model" with the same mark. Feed has no button "Model benchmark".
+    2. Download Qwen3 0.6B there. On "AI models" it is ready and picked.
+    3. Build the test copy (decision 29) and install it over the release build (tap 3). Push Gemma 4 E2B over USB, pick it, and run the benchmark on the GPU. The whole log of the app is saved during this run.
+    4. Put the phone back: uninstall, install the debug build (tap 4), and push Gemma 4 E2B and Gemma 4 E4B (decision 28).
+- **The test copy of the release build.** `MainActivity.showsDeveloperTools` returns `true` in the working folder, `./gradlew assembleRelease` builds it, the APK is copied to the evidence folder, and `git checkout` puts the line back. `git status` is clean before and after. The report holds the one-line diff and the SHA-256 of both APKs. The copy is not debuggable and R8 works on it as on the release build.
+- **What the security test of the milestone gets from the phone.** One session uses the phone, the tester's. It saves the raw files that the security test reads: the two whole logs, the two lists of the cache folder, and the traffic that Android counted for the app. The security tester can ask for one more capture.
+
+## Steps
+
+### PR 6a: `milestone-3/6a-keep-nav-key-names`
+
+- [ ] 1. Keep the names of the nav keys in the release build (AC-69). Read the reference of Navigation 3 1.2.2 for `rememberNavBackStack` and R8 first, and use its own rule if it gives one
+      Files: `app/src/main/keepRules/rules.keep` (change)
+      Check: T-1, then `./gradlew check`
+      Stop: when `mapping.txt` still renames a nav key after two tries, stop and report
+
+### PR 6b: `milestone-3/6b-wildcard-import-rule`
+
+- [ ] 2. The network rule refuses a wildcard import of `com.google.ai.edge.litertlm` and of `android.app` (AC-70)
+      Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/NetworkRulesTest.kt` (change)
+      Check: T-2, T-3, `./gradlew :architecture-tests:test --rerun`, then `./gradlew check`
+
+### PR 6c: `milestone-3/6c-engine-close-failure`
+
+- [ ] 3. `closeAndCatch` runs a close and returns the `RuntimeException` that it threw (AC-71)
+      Files: `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/EngineClose.kt` (new), `data/generation/src/test/kotlin/dev/taiphuong/motif/data/generation/EngineCloseTest.kt` (new)
+      Check: T-4
+- [ ] 4. `LiteRtModelEngine` forgets the engine before it closes it, closes through `closeAndCatch` in `closeEngine` and in `startEngine`, and writes one log line for a close that failed (AC-71)
+      Files: `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.kt` (change)
+      Check: T-5, `./gradlew :data:generation:testDebugUnitTest --rerun`, then `./gradlew check`
+
+### PR 6d: `milestone-3/6d-delete-outlives-screen`
+
+- [ ] 5. `DeleteModel` goes on when its caller is cancelled (AC-72). A bug fix, so its test fails first
+      Files: `domain/generation/src/main/kotlin/dev/taiphuong/motif/domain/generation/usecase/DeleteModel.kt` (change), `domain/generation/src/test/kotlin/dev/taiphuong/motif/domain/generation/usecase/DeleteModelTest.kt` (change)
+      Check: T-6, `./gradlew :domain:generation:test --rerun`, then `./gradlew check`
+
+### PR 6e: `milestone-3/6e-overview-and-rules`
+
+- [ ] 6. The module map (AC-47). What changes in `docs/project-overview.md`:
+      - "What the app does": the user picks a model from a list of five, and the app downloads it. Today it names Gemma 4 E2B only.
+      - "Modules": the diagram and the table against `settings.gradle.kts` and the Gradle files, with the rows of `:app`, `:domain:generation`, `:data:generation`, `:feature:settings` and `:feature:benchmark` as they are after part 6.
+      - "Tech stack": WorkManager and Hilt for workers are in the version catalog now.
+      - "Model benchmark (Milestone 0)" becomes a section about the models on the phone: the list in `models.json`, where a model file lives, the download and its check, the engine's lifetime with its two log lines, the test screen that shows only in a debuggable build, and how a file is pushed for development. `/data/local/tmp/motif/` is gone.
+      - "Where to find things": rows for the list, the download, the session and the two new screens.
+      - "Tests": the nine flows and the two emulators, with the rule that `emulator-5554` is never cleared. The test counts come in step 17.
+      - "Known gaps": the two keep rules, what the security reports leave open, and what no device run has shown.
+      Files: `docs/project-overview.md`
+      Check: T-8. `grep -n "/data/local/tmp" docs/project-overview.md` finds nothing, every module of `settings.gradle.kts` has a row, and every file and class named in the file exists in the code
+- [ ] 7. The project rules (AC-47): every flow of `.maestro/` has a row in the table of commands, and "Code" gets the four rules about models that the architecture tests hold: a model is named only in `models.json`, only `ModelSession` calls `ModelEngine`, only `LiteRtModelEngine` names the library, and only `ModelTransfer` opens a connection, with no wildcard import of the two packages of 6b
+      Files: `.claude/rules/conventions.md`
+      Check: T-8. Every name in the file exists in the code, and `preferences.md` is unchanged
+
+### PR 6f: `milestone-3/6f-brief`
+
+- [ ] 8. The brief, sections 1, 4.1 and 5 (AC-47, AC-68):
+      - Section 1: the AI row says that the user picks from a list of five models, which is no longer only Gemma 4, and that the mark follows the memory of the phone. "Still open" loses the lines that Milestone 3 settled and gets the ones it leaves.
+      - Section 4.1: onboarding ends with "Choose a model", in place of the offer "Turn on AI designs. 2.6 GB" for one model (decision 10).
+      - Section 5: the project structure against the modules of today.
+      Files: `docs/motif.md`
+      Check: T-8. `grep -n "always E2B\|Turn on AI designs" docs/motif.md` finds nothing
+- [ ] 9. The brief, sections 7.1 to 7.3 (AC-47, AC-68):
+      - 7.1: `ModelEngine` as it is built, and `ModelSession` in front of it.
+      - 7.2: the setup against `LiteRtModelEngine`, with the two keep rules.
+      - 7.3: the five models with their repository and license, the download in place of the push, and the sentence that no phone with 4 GB was tried. `/data/local/tmp/motif/` is gone.
+      Files: `docs/motif.md`
+      Check: T-8. The interface in 7.1 is the one of `ModelEngine.kt`, and 7.3 names every model of `models.json`
+- [ ] 10. The brief, sections 11, 12 and 14 (AC-47, AC-68):
+      - Section 11, Milestone 3: the list is `models.json` in the format of the Gallery's list (decisions 12 and 13). The table of two models becomes a table of five, with the measured values of every model that stays, taken from the test reports of parts 2 and 7 and from Milestone 0. The code sketch has `canBeRecommended`. The rows 3a to 3h say in which part each was built. "To decide" becomes what was decided.
+      - Section 12: the nine flows.
+      - Section 14: the pages of the three Qwen models.
+      - The tick of Milestone 3 is step 17.
+      Files: `docs/motif.md`
+      Check: T-8. `grep -n "isRecommended\|both models" docs/motif.md` finds nothing, and every measured value in section 11 is in a test report
+
+### PR 6g: `milestone-3/6g-final-test`
+
+- [ ] 11. Run every automatic check from scratch on the last commit of 6f, and save the outputs with the commit (AC-46)
+      Files: evidence folder `evidence/part-6/end-of-part/`
+      Check: T-9
+- [ ] 12. The flows on the emulators: nine with the debug build, then seven with the release build on `Motif_No_Model`, and the screen that comes back after Android ended the process (AC-45, AC-57, AC-67, AC-69)
+      Files: evidence folder
+      Check: T-10, T-11
+- [ ] 13. Block A on the vivo, with the debug build (AC-40 to AC-44). **The coordinating session asks the developer for the phone at that time**
+      Files: evidence folder
+      Check: T-12 to T-16, T-19
+- [ ] 14. Block B on the vivo, with the release build and its test copy, and the phone put back (AC-45). **The coordinating session asks the developer again**
+      Files: evidence folder
+      Check: T-17, T-18
+- [ ] 15. Write the test report of the milestone, with a result for each of the 72 criteria
+      Files: `docs/features/milestone-3-models-on-phone/test-report.md` (new)
+      Check: T-20. 72 rows, each with its proof, or with the report it is carried over from and the reason
+- [ ] 16. The security test of the milestone: the four fixes, the points that the reports of parts 5 and 7 left for part 6, and one table with the state of every note of the milestone
+      Files: `docs/features/milestone-3-models-on-phone/security-report.md` (new)
+      Check: T-21. No must-fix problem is open
+- [ ] 17. Put the numbers into the docs: the test counts and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the status in `parts.md`, and the tick of Milestone 3 in `docs/motif.md`. **The tick only when both reports say "Ready". Otherwise the developer decides**
+      Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-3-models-on-phone/parts.md`
+      Check: the numbers in the docs are the numbers of the test report
+
+## Test cases
+
+| ID | Covers | Level | Given / when / then | Test file |
+|---|---|---|---|---|
+| T-1 | AC-69 | Build output | Given `./gradlew assembleRelease`, then `mapping.txt` maps each of the seven nav keys to its own name | Evidence file with the seven lines |
+| T-2 | AC-70 | Architecture | Given the text `import android.app.*` or `import com.google.ai.edge.litertlm.*`, then the pattern of the rule finds it. Given `import android.app.Activity` or `import android.app.job.*`, then it does not | `NetworkRulesTest` |
+| T-3 | AC-70 | Architecture | Given the production code of today, then no file has such an import | `NetworkRulesTest` |
+| T-4 | AC-71 | Unit | Given a close that throws an `IllegalStateException`, then `closeAndCatch` returns it and throws nothing. Given a close that works, then it returns null. Given a close that throws a `CancellationException`, then it is thrown on | `EngineCloseTest` |
+| T-5 | AC-71 | Review | Given `LiteRtModelEngine`, then `closeEngine` forgets the engine before the close, both closes go through `closeAndCatch`, the log line of a failed close holds no message of the exception, and `startEngine` throws the first error | `test-report.md` |
+| T-6 | AC-72 | Unit, fails first | Given a reply of 1 second in progress and a delete of the loaded model that waits for it, when the caller of the delete is cancelled, then the reply ends, the engine closes, and the repository deletes the model: the events are load, reply, close, delete | `DeleteModelTest` |
+| T-7 | AC-46 | Automatic | Given the end of each pull request, then `./gradlew check` passes. No `api.api` and no `settings.gradle.kts` changes, and no module, library or permission is added | Gradle output, `git diff --stat` |
+| T-8 | AC-47, AC-68 | Review | Given the three docs, then they describe the list, the download, the engine's lifetime and the two screens, section 4.1 ends with "Choose a model", sections 1, 7.3 and 11 name the five models with their measured values, every name in them exists in the code, and the searches of steps 6 to 10 find nothing | `test-report.md` |
+| T-9 | AC-46 | Unit, architecture, screenshot | Given the whole project, then `./gradlew check --rerun-tasks` passes, every picture matches its baseline, `./gradlew assembleRelease` passes, and the tests of the Python scripts pass | All tests |
+| T-10 | AC-57, AC-67 | End to end | Given the debug build, then `choose-model.yaml` passes on `Motif_No_Model`, and the eight other flows pass on `emulator-5554` | `.maestro/` |
+| T-11 | AC-45, AC-69 | End to end, release build | Given the release build on `Motif_No_Model`, then `choose-model`, `smoke`, `slider`, `slider-ends`, `blur`, `appearance` and `ai-models` pass. Given "AI models" is open, when the app goes to the background, `adb shell am kill` ends its process and the app is opened again, then "AI models" shows | `.maestro/`, evidence file |
+| T-12 | AC-40 | Manual, phone | Given a new install of the debug build with no pushed file, then the first screen is "Choose a model". When Download is tapped on Gemma 4 E2B on Wi-Fi and the screen is turned off, then the model becomes ready, with the size and the SHA-256 of the list | Evidence: screen dumps, file sizes, `sha256sum` |
+| T-13 | AC-41 | Manual, phone | Given that download at about half, when Stop and then Continue is tapped, then the partial file never gets smaller than at the stop, and the file passes the check | Evidence: file sizes over time |
+| T-14 | AC-42 | Manual, phone | Given Gemma 4 E2B and Qwen3 0.6B are ready, when Qwen3 0.6B is picked, then the next run of the test screen names it. When the app is stopped and started, then it is still picked | Evidence: result file, screen dump |
+| T-15 | AC-43 | Manual, phone | Given airplane mode and Gemma 4 E2B picked, when the benchmark runs, then at least 8 of 10 recipes are valid and each takes under 15 seconds | `scripts/check_runs.py` on the result file |
+| T-16 | AC-44 | Manual, phone | Given the end of that run, when 60 seconds pass, then the log says "Model closed: Gemma 4 E2B", and the memory of the app is smaller than before | Evidence: log, two outputs of `dumpsys meminfo` |
+| T-17 | AC-45 | Manual, phone, release build | Given a new install of the release build, then the first screen is "Choose a model", "Recommended" is on Gemma 4 E2B only, and Feed has no button "Model benchmark". When Qwen3 0.6B is downloaded, then "AI models" shows it ready and picked | Evidence: screen dumps |
+| T-18 | AC-45 | Manual, phone, test copy | Given the test copy over the release build and Gemma 4 E2B pushed and picked, when the benchmark runs, then it uses the GPU and passes the gate of T-15, and the log has "Model loaded" and "Model closed" | `scripts/check_runs.py`, log |
+| T-19 | The points for part 6 of the security reports | Manual, phone | Given the two whole logs, then a search for the 10 requests and for parts of the replies finds nothing. Given a loaded Qwen3 0.6B, when it is deleted within 60 seconds, then "Model closed" comes first and the file and its cache files are gone. Given Gemma 4 E4B loads, when the app is left, then "Model closed" follows. Given a tap during that load, then the report says whether Android showed "not responding" | Evidence: logs, two lists of the cache folder |
+| T-20 | The 59 other criteria | Automatic, or carried over | Given the test reports of parts 1 to 5 and 7, then each criterion has a result, with the test that ran again, or with the report it comes from and the reason why it still holds | `test-report.md` |
+| T-21 | The whole milestone | Security test | Given the code at the end of 6f and the files of T-19, then no must-fix problem is open, and every note of the reports of parts 1 to 7 has a state | `security-report.md` |
+
+## Decisions to check
+
+- **A Delete can't be cancelled, and the card gets no "Deleting" state.** One line in the use case, as `ModelSession` already does for a load and a close. Not chosen: a state on the card that the repository must hold. It needs a new state in the domain, a new text and new pictures, for a wait that is short today.
+- **`ModelSession` is not changed for 6c.** The fix is where the library is called, as the note asks. After 6c the engine of the app does not throw a `RuntimeException` from `close`, so the session needs no catch.
+- **6c also changes `startEngine`,** which the note does not ask for. The same helper is used at the second place where the app closes an engine, so that a failed start shows its real error. The test screen and the result file then show another text for a GPU that fails to start, and a start that fails for memory is reported as "out of memory" and no longer as "unknown". Say no, and step 4 leaves `startEngine` as it is.
+- **The log line of a failed close** holds the class of the exception and not its message.
+- **The wildcard rule names two packages,** those of `ModelSync`, `RangeFetcher` and `DownloadManager`. The other names of the network rule are packages themselves, so a wildcard import of them already holds the text that the rule looks for.
+- **The keep rule is not checked by a test.** The proof is the mapping file (T-1) and one run on the emulator (T-11).
+- **The test screen in the release build (decision 29).** The release build has no way to the test screen. A test copy with one line changed, never committed, runs the engine with R8 on the GPU. Not chosen: a debuggable release build, because R8 optimizes less in it, and a permanent switch in the build, because it would be a way to the test screen in a real release.
+- **The order on the phone.** The debug build first, with the long download, then the release build. Qwen3 0.6B is downloaded twice, 0.34 GB each time, so that the release build has a real download of its own.
+- **Seven of the nine flows run on the release build.** `model-benchmark.yaml` and `engine-reuse.yaml` need the test screen.
+- **One session uses the phone.** The security tester reads the files it saved and does not use the phone.
+- **The carry-over rule** of the final test, under "Behavior". It is the rule of Milestone 2.
+- **The tick of Milestone 3** is set in 6g only when both reports say "Ready".
+- **Not fixed, by decision 27:** a reply has no time limit. Also kept as they are: 4 GB for the three small models without a try on a real phone, and what is left of note 6 of `security-report-part-4.md`.
+
+## Needs approval
+
+- **The phone.** Block A and block B, on two calls of the coordinating session:
+  - Two uninstalls during the test and one more to put the phone back. The first one deletes the five model files that are on the phone now, and the data of the app.
+  - Four installs, each with a tap on the phone.
+  - About 3.2 GB of traffic over Wi-Fi: Gemma 4 E2B once (2.48 GB) and Qwen3 0.6B twice (0.34 GB each).
+  - Airplane mode on and off. The tester tries `adb shell cmd connectivity airplane-mode`. When the phone refuses, the developer is asked to switch it.
+  - About 90 minutes of device time in all, most of it the download.
+- **The test copy of the release build** (decision 29): one line changed in the working folder, built, and put back. Nothing of it is committed.
+- **`Motif_No_Model` (`emulator-5556`):** `pm clear`, an uninstall and the release build, each behind the check of the emulator's name. At the end it has the debug build again.
+- **`emulator-5554`:** never cleared and never uninstalled. For `appearance.yaml` the tester reads the developer's picks from the screen, sets the default picks by taps, runs the flow, and puts the picks back, with a picture before and after.
+- **Emulator time above the 15 minutes** in 6g: about 25 minutes, for nine flows with the debug build and seven with the release build.
+- **`.claude/rules/conventions.md`** changes in step 7. `preferences.md` does not change.
+- **`requirements.md`** gets decisions 27 to 29 and AC-69 to AC-72. They are in the pull request of this plan.
+- **The tick of Milestone 3** in `docs/motif.md`, step 17.
+- **Git:** as in part 7. One branch and one pull request for each of 6a to 6g, pushed and opened with `gh`, with no attribution line. Each is on top of the one before, and 6a is on top of the pull request of this plan, `milestone-3/6-plan`, which is on top of 7e (#123). A fix after the final test gets its own pull request on top.
+
+## Risks
+
+- **`-keepnames` may not hold a name.** R8 can still merge or remove a class. T-1 shows it, and step 1 has a stop rule.
+- **The names of the screens change once, with 6a.** A state that an older release build saved can't be read by the new one. No version was released, so nobody has such a state.
+- **Nothing makes the real library throw in `close`.** So the changed lines of `LiteRtModelEngine` are proved by reading (T-5) and by the normal close on the phone (T-16, T-18), not by a failed close on a device.
+- **A Delete that can't be cancelled holds its ViewModel** until the reply in progress has ended. Today that is the rest of a cancelled reply. From Milestone 4 on it can be a whole reply.
+- **The download on the phone may stop.** Android 16 limits the running time of a WorkManager job, and the transfer stood still three times on the emulator in part 7. The job goes on by itself, and the sizes over time show every stop. When Gemma 4 E2B is not ready after the job gave up twice, AC-40 fails, and the developer decides.
+- **No Maestro on the vivo.** The tester taps by position, read from a screen dump before each tap. A tap that misses is seen in the next dump.
+- **The engine may fail on the GPU under R8.** Nothing has shown it so far. T-18 is the first run of this kind, and a failure there goes back to implementation.
+- **The hosts of the download** will most likely stay unseen. The phone is not rooted, and Android does not tell them. The tester tries once and reports.
+- **The docs are long.** `docs/motif.md` has about ten places to change. T-8 checks names against the code and runs the searches of the steps, but only a reader finds a sentence that is out of date.
+- **The stack is long:** 7a to 7e, the plan and 6a to 6g, fourteen pull requests with the reports. They are merged from the bottom up, with merge commits.
+- **A problem in the final test** goes back to implementation, for at most two rounds. A change of code after step 11 means that the automatic checks and the flows it can touch run again.
+
+## Answers of the developer
+
+All from 26 December 2026.
+
+Before the plan was written:
+
+1. **The keep rule for the names of the screens:** "Build it now".
+2. **Which other open notes are fixed before the final test:** "Wildcard import rule, Exception in engine close, Delete that is lost". A time limit for a reply was not chosen.
+3. **The second model on the phone:** "Qwen3 0.6B by download, E4B by adb push".
+4. **The phone after the test:** "Debug build, E2B and E4B pushed".
+
+With the plan:
+
+5. **The plan and every point of "Needs approval":** "Approve all".
+6. **`startEngine` in 6c:** "Include". Step 4 changes both places where the app closes an engine.
+7. **The test screen in the release build (decision 29):** "Test copy".
+8. **The fix of 6d:** "Not cancellable".

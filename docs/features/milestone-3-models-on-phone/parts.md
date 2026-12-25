@@ -14,6 +14,8 @@ Part 5 was planned on 25 December 2026. The session with its tests would have co
 
 Part 7 was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 26 of `requirements.md`). It is built before part 6, so that the docs and the final test of the milestone cover it. Its plan had four pull requests: the mark by memory, the candidates in the list, the measurement with its result, and the screens with the longer list. 7e was added after the security test of the part, when the developer asked on 26 December 2026 for its note 1 to be fixed, so part 7 has five. It was built on 25 December 2026, when the developer said "Part 7 first, then part 6". Three of the four candidates stayed in the list (decision 24).
 
+Part 6 was planned on 26 December 2026, after part 7 was built. The first cut gave it two pull requests, the docs and the final test. The developer then asked that four notes of the security reports are fixed before the final test (decision 27 of `requirements.md`): the names of the screens in the release build, a wildcard import that passes the network rule, an exception while the engine closes, and a Delete that is lost when the screen is left. Each fix has its own pull request, and the docs are cut in two, so part 6 has seven.
+
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
 | Row of the brief | Part | Pull requests |
@@ -27,7 +29,8 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5f |
 | Not in the brief: smaller models | 7 | 7a to 7e |
-| 3h, docs and final test | 6 | 6a, 6b |
+| Not in the brief: four fixes from the security reports | 6 | 6a to 6d |
+| 3h, docs and final test | 6 | 6e to 6g |
 
 ## Overview
 
@@ -38,7 +41,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports are in #82, which is merged too. The last question, about the two forms that are left of the endless download, was answered after the six Wi-Fi cuts of part 4: keep as built (`security-report-part-3.md`) |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 23 | `plan-part-4.md` | Built, tested and security tested on 25 December 2026: `test-report-part-4.md` and `security-report-part-4.md`, both Ready at `4c70dc1`. Pull requests #85 to #108 are merged. The reports of the first rounds are in #106, and the reports after 4k7 and 4k8 are in #109. Both are merged. Three notes of the security report are open (3, 4 and what is left of 6), with questions for the developer |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 6 | `plan-part-5.md` | Built, tested and security tested on 25 December 2026: `test-report-part-5.md` and `security-report-part-5.md`, both Ready at `4ec86c5`. Pull requests #110 (5a) to #114 (5e) are merged. The reports of the first round are in #115, and 5f (#116) fixes note 1 of the security report, as the developer asked on 25 December 2026, and holds the reports of the later rounds. Both are merged. Three notes of the security report are open (2, 3 and 4), with one question for the developer |
-| 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5, 7 | M | 2 | Written before it is built | To do |
+| 6. Fixes, docs and final test | Four notes of the security reports are fixed, the project docs are right, and the milestone passes on the phone | 2, 4, 5, 7 | M | 7 | `plan-part-6.md` | Planned and approved on 26 December 2026. The plan is in #124. To build |
 | 7. Smaller models | The list has models for phones with less memory, and the "Recommended" mark follows the memory of the phone | 1, 3, 4, 5 | M | 5 | `plan-part-7.md` | Built, tested and security tested on 25 and 26 December 2026: `test-report-part-7.md` and `security-report-part-7.md`, both Ready at `4ae3b16`. The plan is in #117, which is merged. Pull requests #118 (7a) to #121 (7d) are open as a stack and wait for the developer's review. They are merged from the bottom up. The reports of the first round are in #122, on top of 7d. 7e is on top of it: it fixes note 1 of the security report, as the developer asked on 26 December 2026, and holds the reports of the second round. Qwen2.5 1.5B, Qwen3 1.7B and Qwen3 0.6B stay in the list, each for phones with 4 GB, and SmolLM2 360M left it (decision 24). Of the three notes of the security report, note 1 is fixed, note 2 is kept by the developer's decision, and note 3 is open with no question |
 
 The parts are built one after the other, in this order: 1, 3, 4, 5, 7, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
@@ -104,8 +107,13 @@ Each part is planned just before it is built, because the parts before it change
 | 7c | `milestone-3/7c-measured-list` | The measurement on the emulators with 4 and 6 GB and on the vivo, and its result in the list: three candidates stay, each with 4 GB, and SmolLM2 360M leaves | 57 |
 | 7d | `milestone-3/7d-long-list` | The two screens with the list of five models: tests and pictures of a list that scrolls, the two flows, one real download of Qwen2.5 1.5B on the emulator with 4 GB, and the end of the part: all tests again | 81 |
 | 7e | `milestone-3/7e-rule-reads-spaced-keys` | The architecture rule reads every model of the list, also when a key has white space around its colon, and it fails when it reads fewer names than file names. The reports of the second round | 26 |
-| 6a | `milestone-3/6a-docs` | The project docs describe the list, the download, the engine's lifetime and the new screens | docs |
-| 6b | `milestone-3/6b-final-test` | All tests again, all flows, the final test on the phone, the test report and the security report | docs |
+| 6a | `milestone-3/6a-keep-nav-key-names` | A keep rule holds the names of the nav keys in the release build, so a saved screen can be found again after an update | about 5 |
+| 6b | `milestone-3/6b-wildcard-import-rule` | The network rule refuses a wildcard import of the two packages that hold another way to download | about 25 |
+| 6c | `milestone-3/6c-engine-close-failure` | An exception while the engine closes does not leave the engine: it is forgotten and the close is logged as failed. A failed start shows its first error | about 70 |
+| 6d | `milestone-3/6d-delete-outlives-screen` | A confirmed Delete goes on when the user leaves "AI models" | about 30 |
+| 6e | `milestone-3/6e-overview-and-rules` | `docs/project-overview.md` and `.claude/rules/conventions.md` describe the list, the download, the engine's lifetime and the new screens | docs |
+| 6f | `milestone-3/6f-brief` | `docs/motif.md`: sections 1, 4.1, 5, 7.1 to 7.3, 11, 12 and 14 | docs |
+| 6g | `milestone-3/6g-final-test` | All tests again, all flows, the final test on the phone, `test-report.md` and `security-report.md`, and the numbers in the docs | docs |
 
 ## Work on a device
 
@@ -120,7 +128,8 @@ Each part is planned just before it is built, because the parts before it change
 | 7c | `Motif_No_Model`, with 4 GB and then with 6 GB | AC-62: one run of the test screen for each candidate and each memory size, with the memory of the app and the log | The developer's OK for the download of 3.29 GB to the computer. About 45 minutes of device time |
 | 7c | vivo V2352A | AC-62: one run for each candidate that passed on the emulator | The developer's OK and the phone. An install on the vivo needs a tap on the phone |
 | 7d | `Motif_No_Model` and `emulator-5554` | AC-66: one real download of the model that is recommended with 4 GB. Every flow once | Up to 1.6 GB of traffic |
-| 6b | vivo V2352A and emulator | AC-40 to AC-45, and every flow | The developer's OK and the phone |
+| 6g | `emulator-5554` and `Motif_No_Model` | Every flow once with the debug build, seven flows with the release build, and AC-69: the screen that comes back after Android ended the process | About 25 minutes of device time |
+| 6g | vivo V2352A | AC-40 to AC-45 in two blocks, the debug build and then the release build, and the points that the security reports left for the phone | The developer's OK and the phone: four installs with a tap each, about 3.2 GB of traffic, about 90 minutes. The first uninstall deletes the five model files on the phone |
 
 If AC-49 shows that the vivo stops the job so often that the download cannot finish with the screen off, work stops there, and the developer decides about a user-initiated data transfer job. Only `:data:generation` would change, because the screens talk to the repository and not to the job.
 
@@ -253,23 +262,30 @@ Hidden by: nothing to hide.
 
 Done when: `./gradlew check` passes. On the emulator, two runs of the test screen within 60 seconds load the model once, and the log shows the close 60 seconds after the second run.
 
-## Part 6: Docs and final test
+## Part 6: Fixes, docs and final test
 
-Goal: the project docs are right, and the milestone passes its final test on the phone.
+Goal: four notes of the security reports are fixed, the project docs are right, and the milestone passes its final test on the phone.
 
 Build:
+- A keep rule for the names of the nav keys in the release build (AC-69).
+- The network rule refuses a wildcard import of `com.google.ai.edge.litertlm` and `android.app` (AC-70).
+- An exception while the engine closes does not leave `LiteRtModelEngine` (AC-71).
+- A confirmed Delete goes on when the screen is left (AC-72).
 - `docs/project-overview.md`, `docs/motif.md` and `.claude/rules/conventions.md` describe what was built.
 - `docs/motif.md` 4.1: onboarding ends with "Choose a model", in place of the offer "Turn on AI designs" for one model (decision 10).
-- `docs/motif.md` section 11: the list is `models.json` in the format of the Gallery's list (decisions 12 and 13).
-- Every unit, screenshot and architecture test again from scratch, and every flow on the emulator.
-- On the vivo: a new install with no pushed file, which opens on "Choose a model", a real download from there with the screen off, one stop halfway, a second model, the pick after a restart, the benchmark in airplane mode, and the engine closed after 60 seconds. The same on the release build with R8.
+- `docs/motif.md` section 11: the list is `models.json` in the format of the Gallery's list (decisions 12 and 13), and sections 1, 7.3 and 11 name the five models with their measured values (AC-68).
+- Every unit, screenshot and architecture test again from scratch, and every flow on the emulators, seven of them also with the release build.
+- On the vivo: a new install with no pushed file, which opens on "Choose a model", a real download from there with the screen off, one stop halfway, a second model, the pick after a restart, the benchmark in airplane mode, and the engine closed after 60 seconds. Then the release build with R8, and a test copy of it for the test screen (decision 29).
 - `test-report.md` and `security-report.md`.
 
-Leave out: Milestone 4.
+Leave out:
+- Milestone 4.
+- A time limit for a reply (decision 27).
+- A "Deleting" state on a card.
 
-Touches: `docs/`, `.claude/rules/conventions.md`.
+Touches: `app/src/main/keepRules/rules.keep`, `:architecture-tests`, `:data:generation` (the engine), `:domain:generation` (`DeleteModel`), `docs/`, `.claude/rules/conventions.md`.
 
-Completes: AC-40 to AC-47.
+Completes: AC-40 to AC-47, the second half of AC-68, and AC-69 to AC-72.
 
 Hidden by: nothing to hide.
 
