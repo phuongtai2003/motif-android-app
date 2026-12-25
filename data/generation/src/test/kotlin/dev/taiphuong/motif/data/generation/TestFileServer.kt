@@ -7,6 +7,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketException
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
 private const val ANY_FREE_PORT = 0
@@ -14,7 +15,20 @@ private const val WAITING_CONNECTIONS = 1
 
 internal data class TestRequest(val path: String, val headers: Map<String, String>)
 
-internal class TestFileServer(private val bytes: ByteArray, private val ignoresRange: Boolean = false) : Closeable {
+internal sealed interface ServerAnswer {
+    data object RequestedBytes : ServerAnswer
+    data object WholeFile : ServerAnswer
+    data class RangeFrom(val firstByte: Int) : ServerAnswer
+    data class CutAfter(val sentBytes: Int) : ServerAnswer
+    data class StandStillAfter(val sentBytes: Int) : ServerAnswer
+    data class Status(val code: Int) : ServerAnswer
+}
+
+internal class TestFileServer(
+    private val bytes: ByteArray,
+    private val answer: ServerAnswer = ServerAnswer.RequestedBytes,
+) : Closeable {
+    private val closed = CountDownLatch(1)
     private val receivedRequests = CopyOnWriteArrayList<TestRequest>()
     private val serverSocket =
         ServerSocket(ANY_FREE_PORT, WAITING_CONNECTIONS, InetAddress.getByName("127.0.0.1"))
@@ -26,7 +40,10 @@ internal class TestFileServer(private val bytes: ByteArray, private val ignoresR
         thread(isDaemon = true) { answerUntilClosed() }
     }
 
-    override fun close() = serverSocket.close()
+    override fun close() {
+        closed.countDown()
+        serverSocket.close()
+    }
 
     private fun answerUntilClosed() {
         while (!serverSocket.isClosed) {
@@ -43,9 +60,24 @@ internal class TestFileServer(private val bytes: ByteArray, private val ignoresR
     private fun answer(connection: Socket) {
         val request = connection.readRequest()
         receivedRequests += request
-        val firstByte = request.firstByte().takeUnless { ignoresRange }
-        val output = connection.getOutputStream()
-        if (firstByte == null) output.sendWholeFile() else output.sendRangeFrom(firstByte)
+        connection.getOutputStream().send(answer, request)
+    }
+
+    private fun OutputStream.send(answer: ServerAnswer, request: TestRequest) = when (answer) {
+        ServerAnswer.RequestedBytes -> sendRequestedBytes(request.firstByte())
+
+        ServerAnswer.WholeFile -> sendStartOfFile(bytes.size)
+
+        is ServerAnswer.RangeFrom -> sendRangeFrom(answer.firstByte)
+
+        is ServerAnswer.CutAfter -> sendStartOfFile(answer.sentBytes)
+
+        is ServerAnswer.StandStillAfter -> {
+            sendStartOfFile(answer.sentBytes)
+            closed.await()
+        }
+
+        is ServerAnswer.Status -> sendHead("${answer.code} Status", bodySize = 0)
     }
 
     private fun Socket.readRequest(): TestRequest {
@@ -57,18 +89,22 @@ internal class TestFileServer(private val bytes: ByteArray, private val ignoresR
 
     private fun TestRequest.firstByte(): Int? = headers["Range"]?.removeSurrounding("bytes=", "-")?.toInt()
 
-    private fun OutputStream.sendWholeFile() = send("200 OK", bytes)
+    private fun OutputStream.sendRequestedBytes(firstByte: Int?) =
+        if (firstByte == null) sendStartOfFile(bytes.size) else sendRangeFrom(firstByte)
 
-    private fun OutputStream.sendRangeFrom(firstByte: Int) = send(
-        "206 Partial Content",
-        bytes.copyOfRange(firstByte, bytes.size),
-        "Content-Range: bytes $firstByte-${bytes.lastIndex}/${bytes.size}",
-    )
+    private fun OutputStream.sendStartOfFile(sentBytes: Int) {
+        sendHead("200 OK", bodySize = bytes.size)
+        write(bytes, 0, sentBytes)
+    }
 
-    private fun OutputStream.send(status: String, body: ByteArray, vararg extraHeaders: String) {
-        val head = listOf("HTTP/1.1 $status", "Content-Length: ${body.size}", "Connection: close", *extraHeaders)
+    private fun OutputStream.sendRangeFrom(firstByte: Int) {
+        val range = "Content-Range: bytes $firstByte-${bytes.lastIndex}/${bytes.size}"
+        sendHead("206 Partial Content", bodySize = bytes.size - firstByte, range)
+        write(bytes, firstByte, bytes.size - firstByte)
+    }
+
+    private fun OutputStream.sendHead(status: String, bodySize: Int, vararg extraHeaders: String) {
+        val head = listOf("HTTP/1.1 $status", "Content-Length: $bodySize", "Connection: close", *extraHeaders)
         write(head.joinToString(separator = "\r\n", postfix = "\r\n\r\n").toByteArray())
-        write(body)
-        flush()
     }
 }
