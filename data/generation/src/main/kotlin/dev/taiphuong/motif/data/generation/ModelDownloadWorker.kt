@@ -14,6 +14,8 @@ import java.io.IOException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
+private const val FIRST_RUN_THAT_NEEDS_NEW_BYTES = 5
+
 @HiltWorker
 internal class ModelDownloadWorker @AssistedInject constructor(
     @Assisted context: Context,
@@ -54,7 +56,7 @@ internal class ModelDownloadWorker @AssistedInject constructor(
         val partialFile = files.partialFile(info) ?: return RunEnding.TryAgain
         return when (loadFile(info, partialFile)) {
             TransferResult.Complete -> checkFile(info, partialFile)
-            TransferResult.Interrupted -> RunEnding.TryAgain
+            TransferResult.Interrupted -> endInterruptedRun(info, savedBytes)
             TransferResult.Refused -> RunEnding.Failed(DownloadFailure.NoAccess)
             TransferResult.ServerError -> RunEnding.Failed(DownloadFailure.ServerError)
         }
@@ -62,6 +64,16 @@ internal class ModelDownloadWorker @AssistedInject constructor(
 
     private suspend fun loadFile(info: ModelInfo, partialFile: File): TransferResult =
         transfer.download(info, partialFile) { savedBytes -> show(info, DownloadProgress.Transferring(savedBytes)) }
+
+    private fun endInterruptedRun(info: ModelInfo, savedBytesBefore: Long): RunEnding {
+        val run = runAttemptCount + 1
+        val savedNewBytes = files.partialBytes(info) > savedBytesBefore
+        return if (savedNewBytes || run < FIRST_RUN_THAT_NEEDS_NEW_BYTES) {
+            RunEnding.TryAgain
+        } else {
+            RunEnding.Failed(DownloadFailure.ServerError)
+        }
+    }
 
     private suspend fun checkFile(info: ModelInfo, partialFile: File): RunEnding {
         show(info, DownloadProgress.Checking)
