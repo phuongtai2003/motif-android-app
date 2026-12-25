@@ -170,7 +170,13 @@ class ModelTransfer(baseAddress: String, connectTimeout: Duration, readTimeout: 
 }
 
 @HiltWorker
-class ModelDownloadWorker(context, parameters, catalog, files, space, transfer, failures, notification) : CoroutineWorker
+class ModelDownloadWorker(context, parameters, catalog, files, space, transfer, failures, runHistory, notification) : CoroutineWorker
+
+class RunHistoryStore(dataStore: DataStore<Preferences>) {
+    suspend fun startJob(id: ModelId, savedBytes: Long)
+    suspend fun keepProgress(id: ModelId, savedBytes: Long): Boolean
+    suspend fun addRunWithoutProgress(id: ModelId): Int?
+}
 
 class DownloadNotification(context: Context) {
     fun foregroundInfo(info: ModelInfo, progress: DownloadProgress, stop: PendingIntent): ForegroundInfo
@@ -221,7 +227,11 @@ The job:
 - **Only on an unmetered network** (`NetworkType.UNMETERED`). The job is not an expedited job.
 - **The worker checks the free space again** at the start of each run, with the same rule. A disk that fills up during a download then ends as `Failed(NoSpace)` at the next run, and not as an endless row of retries.
 - **Results:** `Interrupted` is "try again" with WorkManager's default wait, 30 seconds and then longer, as long as the rule of the next point allows it. `Refused`, `ServerError`, no space and a failed check are "failed". The worker reports the reason to `DownloadFailures` before it ends. A model id that is no longer in the list is "failed" with no reason.
-- **The job gives up without progress:** from the fifth run of a job on, an `Interrupted` run that saved no new bytes ends the job as `Failed(ServerError)`. The partial file stays. Before the fifth run, and after a run that saved new bytes, the job tries again. The number of the run is WorkManager's `runAttemptCount`, which stays over a restart of the app. A new download is a new job and starts at the first run again.
+- **The job gives up without progress:** a run made progress when the partial file is larger after the run than it ever was in this job. The fifth run in a row that ends as `Interrupted` without progress ends the job as `Failed(ServerError)`. The partial file stays.
+  - `RunHistoryStore` keeps two numbers for each model in its own file, so they stay over a restart of the app: the most bytes that the partial file had in this job, and the count of runs in a row without progress.
+  - A run with progress keeps its size as the most bytes and starts the count at 0. This holds for every ending of the transfer, also when Android stops the run. A stopped run never adds to the count.
+  - The first run of a job (`runAttemptCount` is 0) starts both again: the count at 0, and the most bytes at the size of the partial file at that moment. Without a saved number the most bytes are 0.
+  - A count that can't be saved ends the job as `Failed(ServerError)`. Progress that can't be saved is no progress. A start of both numbers that can't be saved is ignored.
 - **Stop** cancels the job. The partial file stays, and the state is what the files say: not installed, with the saved bytes.
 - **The notification** is asked for at the start of each run and again with each progress. When Android refuses the foreground service, the worker goes on. It catches `IllegalStateException` and then calls `ensureActive()`, because `CancellationException` is an `IllegalStateException` too and must go through.
 - **The notification itself:** the channel "Model downloads" with low importance, Android's own download icon, the title "Downloading {name}", the text "1.9 of 3.5 GB" with a bar, or "Checking the file" with a bar that has no fixed part, and one action, "Stop". A tap opens the app through its launch intent. It is built with the platform's `Notification.Builder`, so no library is added.
@@ -491,5 +501,16 @@ It fixes problem 1 and note 2 of `security-report-part-3.md`.
 
 - A reply is taken only when its `Content-Length` is exactly the bytes that are missing: the listed size for a 200, and the listed size minus the saved bytes for a 206. Every other reply is `ServerError` before the partial file is opened, so a short error page can't throw the saved bytes away. The test of 3j with a server that sends too many bytes now expects `ServerError` and no file.
 - From the fifth run of a job on, a run that saved no new bytes ends the job as `ServerError`. This is not "five runs without new bytes in a row": the job has no counter of its own, so earlier runs that saved new bytes count as runs too.
+  Pull request 3l replaces this point.
 - The request carries `User-Agent: Motif`. Without it Android sends the phone's model and build number.
 - A stopped run checks for the stop once more before it opens the partial file, so a late reply can't empty a file that a new job already writes. Its test cancels the download from the test server, just before the reply.
+
+Pull request 3l (not in the plan):
+
+- The job now counts its runs without progress in a row, as the developer decided on 25 December 2026. The rule of 3k counted every run, also runs that saved new bytes and runs that Android stopped. A long download on a Wi-Fi that drops four times then ended at the first failed connection.
+- Progress is measured against the most bytes that the partial file had in this job, and not against the bytes before the run. A server that ignores the range and cuts at changing places, for example at 10%, 90%, 10% and 90%, saves more than before in every second run. The count would then never reach five, and the download would be endless again.
+- `RunHistoryStore` is new. It keeps both numbers for each model in the DataStore file `run_history`, because WorkManager can start the next run in a new process.
+- A count that can't be saved ends the job as `ServerError`, so a broken store does not bring the endless download back.
+- When Android kills the process during a run, the store is not updated. The next run then finds a partial file above the saved number and counts that as progress once.
+- Still open: a server that ignores the range and cuts each reply a little later than the last one makes progress each time, so the job goes on.
+- `createModelChoiceDataStore` is now `createPreferencesDataStore`, in its own file `PreferencesDataStore.kt`, because two stores use it.
