@@ -270,7 +270,7 @@ Hidden by: nothing uses the session.
 - [x] 2. `ModelEngine.load` takes the `ModelFile` (point 3 of the security report)
       Files: `D/ModelEngine.kt` (change), `G/LiteRtModelEngine.kt` (change: reads `modelFile.path`), `CT/FakeModelEngine.kt` (change: `loadedFiles` in place of `loadedPaths`, whether an engine is open, `loadsWhileOpen`, `closesDuringReply`), `D/usecase/RunModelBenchmark.kt` (change: passes the model file), `DT/usecase/RunModelBenchmarkTest.kt` (change: one assert)
       Check: `./gradlew :domain:generation:test :feature:benchmark:impl:testDebugUnitTest`
-- [ ] 3. `ModelSession`: load at the first request, use again, load again, no model (AC-32, AC-35)
+- [x] 3. `ModelSession`: load at the first request, use again, load again, no model (AC-32, AC-35)
       Files: `D/ModelSession.kt` (new: `ModelSession` and `SessionLoadResult`, with `load`, `reply` and `close`), `DT/ModelSessionTest.kt` (new: T-1 to T-9)
       Check: `./gradlew :domain:generation:test`, then the usual end
 
@@ -453,3 +453,8 @@ All from 25 December 2026.
 1. **What a run shows that found the model loaded:** "Say already loaded". The screen reads "Model was already loaded, on GPU", and the result file gets the key `modelAlreadyLoaded` (decision 2).
 2. **The 4.5 seconds in which the screen stands still while E4B loads:** "Part 6, final test". The tester taps during the load of E4B on the vivo and reports whether Android says that the app does not respond (decision 3). This answers question 2 of `test-report-part-2.md`.
 3. **The plan and "Needs approval":** "Approve, start building".
+
+## Changes to the plan
+
+- **Step 3:** in 5a `ModelSession` has one constructor, without a scope. 5b adds the scope together with the 60 seconds that need it.
+- **Step 3:** a close is not stopped by a cancel either, not only a load. Otherwise a caller that is cancelled during the close could leave the session with a wrong idea of what is loaded. No test case of the plan covers a cancel during the close.
