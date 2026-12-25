@@ -12,6 +12,10 @@ fun EntryProviderScope<NavKey>.aiModelsEntry(navigator: Navigator) {
     entry<AiModelsNavKey> {
         val viewModel = hiltViewModel<AiModelsViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        AiModelsScreen(state = state, onAction = viewModel::onAction, onBack = navigator::goBack)
+        AiModelsScreen(
+            state = state,
+            onAction = withNotificationQuestion(viewModel::onAction),
+            onBack = navigator::goBack,
+        )
     }
 }

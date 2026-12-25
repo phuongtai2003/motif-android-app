@@ -24,7 +24,9 @@ import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
+import dev.taiphuong.motif.feature.settings.impl.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
+import dev.taiphuong.motif.feature.settings.impl.settingsEntry
 
 @Composable
 fun MotifApp(appearance: Appearance, showDeveloperTools: Boolean) {
@@ -59,7 +61,9 @@ private fun MotifScreens(showDeveloperTools: Boolean) {
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
             benchmarkEntry(navigator)
+            settingsEntry(navigator)
             appearanceEntry(navigator)
+            aiModelsEntry(navigator)
         },
     )
 }

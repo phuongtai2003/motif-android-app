@@ -9,7 +9,7 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
-import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
+import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 
 fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmark: Boolean) {
     entry<FeedNavKey> {
@@ -18,7 +18,7 @@ fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmar
         FeedScreen(
             state = state,
             onDesignClick = { id -> navigator.navigate(DetailNavKey(id)) },
-            onAppearanceClick = { navigator.navigate(AppearanceNavKey) },
+            onSettingsClick = { navigator.navigate(SettingsNavKey) },
             onModelBenchmarkClick = if (showModelBenchmark) {
                 { navigator.navigate(BenchmarkNavKey) }
             } else {

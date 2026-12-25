@@ -17,7 +17,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
             FeedScreen(
                 state = FeedUiState(cards = cards, isLoading = false),
                 onDesignClick = {},
-                onAppearanceClick = {},
+                onSettingsClick = {},
                 onModelBenchmarkClick = onModelBenchmarkClick,
                 modifier = Modifier.drawBehind { drawnFrame.intValue },
             )

@@ -23,6 +23,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Slider ends flow: a drag from the end of a slider does not leave Detail | `maestro test .maestro/slider-ends.yaml` (needs an emulator with gesture navigation. Its positions fit the `Pixel_10_Pro_XL`, and it passes there) |
 | Blur flow: one picture with blur and one without, to look at | `maestro test --test-output-dir <folder> .maestro/blur.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
 | Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Starts from the default picks and sets them again at the end) |
+| AI models flow: Settings opens the list with both models | `maestro test .maestro/ai-models.yaml` (needs a device; passes on an emulator with the `pixel_10_pro_xl` profile and no model file. Taps no button of a model card, so nothing is downloaded) |
 | Frame times of a slider drag | `python3 scripts/frame_times.py slider --serial <serial> --design "Tidal Glass" --slider "Blur" --out <folder>` (needs a device and a build that is not debuggable. `--help` explains the exit codes) |
 | Frame times of a Feed scroll | `python3 scripts/frame_times.py feed --serial <serial> --out <folder>` (the same needs and exit codes) |
 | Check saved runs of the model benchmark for speed and text | `python3 scripts/check_runs.py <result file>...` (`--help` explains the exit codes) |
