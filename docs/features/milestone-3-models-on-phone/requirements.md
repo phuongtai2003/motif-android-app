@@ -68,7 +68,7 @@ The download:
 - **AC-15** Given the app runs on Android 13 or later without the notification permission, when the user taps Download, then it asks for it. Given the user says no, then the download still runs and the row shows the progress.
 - **AC-16** Given Android refuses the foreground notification because the job starts in the background, then the job goes on without it and does not fail.
 - **AC-17** Given a partial file of N bytes, when the download runs again, then the request asks for the bytes from N on, with `Accept-Encoding: identity`. Given the reply is 206 with a range that starts at N, then the new bytes are added to the partial file. Given the reply is 200, then the file is written again from its first byte.
-- **AC-18** Given the connection ends before the last byte, then the saved bytes stay, and the job tries again by itself from them. Decision 15 sets a limit: the fifth run in a row without progress ends the job as "Server error". The saved bytes stay then too.
+- **AC-18** Given the connection ends before the last byte, then the saved bytes stay, and the job tries again by itself from them. Decision 15 sets a limit: the tenth run in a row without progress ends the job as "Server error". The saved bytes stay then too.
 - **AC-19** Given a download has saved all bytes, then the app compares the size and the SHA-256 with the list. Only when both match does the file get its final name and the state Ready.
 - **AC-20** Given the size or the SHA-256 of a download does not match, then the app deletes the file, the state is "Check failed" with Retry, and the engine is never given this file.
 - **AC-21** Given the server replies 401 or 403, then the state is "No access" with Retry, and the partial file stays.
@@ -272,7 +272,7 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
     - Built in pull request 3k: a reply is taken only when its `Content-Length` is exactly the bytes that are missing. From the fifth run of a job on, a run that saved no new bytes ended the job as "Server error".
     - Asked again, because the limit of 3k also counted the runs that saved new bytes and the runs that Android stopped: a long download on a Wi-Fi that drops four times ended at the first failed connection. Decided: "Count in a row".
     - Built in pull request 3l, which replaces the limit of 3k:
-        - The fifth run in a row without progress ends the job as "Server error". The saved bytes stay, and a new download goes on from them.
+        - The tenth run in a row without progress ends the job as "Server error". The saved bytes stay, and a new download goes on from them.
         - A run made progress when the partial file is larger after the run than it ever was in this job.
         - A run with progress starts the count again, also when Android stopped it. A run that Android stops never adds to the count.
         - A new download is a new job and starts the count again.

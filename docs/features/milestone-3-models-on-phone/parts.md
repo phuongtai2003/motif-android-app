@@ -72,7 +72,7 @@ Each part is planned just before it is built, because the parts before it change
 | 4d3 | `milestone-3/4d3-ai-models-screen` | The list of the cards, and the "AI models" screen with its entry. No button leads to it yet | 250 |
 | 4e | `milestone-3/4e-feed-opens-settings` | Feed's button opens Settings. The question about notifications at Download. The flows | 230 |
 | 4e2 | `milestone-3/4e2-free-up-rounds-up` | The size in "Not enough space. Free up 1.3 GB." rounds up, so that freeing it is enough | 40 |
-| 4e3 | `milestone-3/4e3-short-retry-wait` | A download waits 10 seconds before it tries again, and 10 seconds longer after each run | 49 |
+| 4e3 | `milestone-3/4e3-short-retry-wait` | A download waits 10 seconds before it tries again, and 10 seconds longer after each run. It ends after ten runs in a row without progress, not after five | 79 |
 | 4f | `milestone-3/4f-delete-memory-questions` | Delete with its question, the memory question, and buttons that are off while another model is busy | 340 |
 | 4g | `milestone-3/4g-choose-model-rule` | The answer to "Choose a model", stored in the file of the pick, and the rule that says whether the screen shows: no ready model and no answer yet. `DownloadModel`, which stores the answer when a download starts, and two architecture rules. No screen yet | 260 |
 | 4h | `milestone-3/4h-choose-model-screen` | The screen: the title, the cards of "AI models", "Not now" and "Open Motif". A started download and a tap on the button store the answer. Nothing opens the screen yet | 320 |
