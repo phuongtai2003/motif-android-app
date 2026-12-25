@@ -197,7 +197,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
       - Section 5: the project structure against the modules of today.
       Files: `docs/motif.md`
       Check: T-8. `grep -n "always E2B\|Turn on AI designs" docs/motif.md` finds nothing
-- [ ] 9. The brief, sections 7.1 to 7.3 (AC-47, AC-68):
+- [x] 9. The brief, sections 7.1 to 7.3 (AC-47, AC-68):
       - 7.1: `ModelEngine` as it is built, and `ModelSession` in front of it.
       - 7.2: the setup against `LiteRtModelEngine`, with the two keep rules.
       - 7.3: the five models with their repository and license, the download in place of the push, and the sentence that no phone with 4 GB was tried. `/data/local/tmp/motif/` is gone.

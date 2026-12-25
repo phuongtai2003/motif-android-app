@@ -830,20 +830,42 @@ A screen (F17) is built from sections. This section says only what is different 
 
 ### 7.1 Interface
 
-Changed in Milestone 0 (plan decision 1): only the model sits behind an interface. The prompt, the parser, the validator and the retry are plain domain code, so they run in unit tests with a fake engine.
+Changed in Milestone 0 (plan decision 1): only the model sits behind an interface. The prompt, the parser, the validator and the retry are plain domain code, so they run in unit tests with a fake engine. Changed again in Milestone 3: `ModelSession` stands in front of the engine.
 
 ```kotlin
-interface ModelEngine {                       // :domain:generation, LiteRtModelEngine in :data:generation
-    fun modelFile(): ModelFileStatus
-    suspend fun load(settings: EngineSettings): EngineLoadResult    // GPU first, then CPU
-    suspend fun reply(prompt: String, seed: Int, jsonSchema: String? = null): EngineReply  // one new conversation per call
+interface ModelEngine {
+    suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult
+
+    suspend fun reply(prompt: String, seed: Int, jsonSchema: String? = null): EngineReply
+
     suspend fun close()
 }
+```
 
-class GenerateRecipe @Inject constructor(engine: ModelEngine) {     // :domain:generation, package usecase
+The interface is in `:domain:generation`, and `LiteRtModelEngine` in `:data:generation` implements it. `load` tries the GPU first, then the CPU. Each `reply` is a new conversation.
+
+**`ModelSession`** is the only class that calls the engine, and everything else asks the session. Its public functions:
+
+```kotlin
+@Singleton
+class ModelSession {
+    suspend fun load(settings: EngineSettings): SessionLoadResult
+    suspend fun reply(settings: EngineSettings, prompt: String, seed: Int, jsonSchema: String? = null): EngineReply
+    suspend fun close()
+    fun closeAfterCurrentReply()
+    suspend fun <T> withModelClosed(id: ModelId, action: suspend () -> T): T
+}
+```
+
+- It takes the picked model from `ModelRepository`, so no caller names a model or a file. With no ready model, the answer is `MODEL_MISSING`.
+- It runs one request at a time. The first one loads the model, and the next ones use it again. Other settings or another picked model load it anew.
+- It closes the engine after 60 seconds without a request, when the app goes to the background, after a new pick and before the file of the loaded model is deleted. A close waits for the reply that is running.
+
+```kotlin
+class GenerateRecipe @Inject constructor(session: ModelSession) {     // :domain:generation, package usecase
     suspend operator fun invoke(
         request: GenerationRequest, templates: List<TemplateManifest>, seed: Int,
-        format: ReplyFormat = ReplyFormat.SHORT,     // FULL, JSON_SCHEMA, SHORT, SHORT_BATCH
+        settings: EngineSettings = EngineSettings(),     // replyFormat: FULL, JSON_SCHEMA, SHORT, SHORT_BATCH
     ): GenerationResult
 }
 
@@ -887,7 +909,7 @@ val engine = Engine(
     EngineConfig(modelPath = modelPath, backend = Backend.GPU(), cacheDir = cacheDir)
 )
 try {
-    engine.initialize() // can take around 10 seconds, so keep it off the main thread
+    engine.initialize() // can take 10 to 20 seconds, so keep it off the main thread
     engine.createConversation(config).use { conversation ->
         val reply = conversation.sendMessage(prompt) // blocking
         // read the text from reply and pass it to the parser
@@ -898,10 +920,12 @@ try {
 ```
 
 - If GPU setup fails, retry with `Backend.CPU()` and remember which one worked.
-- Allow only one engine at a time. All requests go through one queue that runs one design at a time. Requests the user made (Create, Remix) go ahead of the feed and the nightly job, right after the current design finishes.
+- Allow only one engine at a time. All requests go through `ModelSession` (7.1), which runs one at a time. Later milestones add the order: requests the user made (Create, Remix) go ahead of the feed and the nightly job, right after the current design finishes.
 - Reuse the engine for a whole batch, and use a new conversation for each recipe.
-- Close the engine when the worker ends, when the app goes to the background, or after 60 seconds without a request.
-- Set `maxOutputToken` to about 512, and turn thinking off with `ThinkingConfig` and a budget of 0.
+- Close the engine when the app goes to the background or after 60 seconds without a request. `ModelSession` does this. The nightly worker of Milestone 7 also closes it when it ends.
+- A close can throw. The app catches it, writes `Model close failed` to the log and goes on without the engine. When a start fails, the first error is kept.
+- Write only the name of the model to the log, with `Model loaded` and `Model closed`. Never log a prompt or a reply.
+- Set `maxOutputToken` to 512, or 1024 for `SHORT_BATCH`, and turn thinking off with `ThinkingConfig` and a budget of 0.
 - Starting sampler values: temperature 1.0, topK 64, topP 0.95. Lower the temperature if the JSON is often invalid.
 - The docs recommend multi-token prediction on GPU and show `ExperimentalFlags.enableSpeculativeDecoding = true`. In 0.21.0 that flag is deprecated ("Use EngineConfig.speculativeDecodingConfig instead"), so the app passes `SpeculativeDecodingConfig(SpeculativeDecodingMode.ON or OFF)` in `EngineConfig`.
 - Read the reply text from `message.contents.contents`, keeping the `Content.Text` parts.
@@ -909,16 +933,33 @@ try {
 - JSON format: `sendMessage(prompt, responseFormat = ResponseFormat.json(schema))` with `ConversationConfig(enableResponseFormat = true)` and `ExperimentalFlags.enableConversationConstrainedDecoding`. Not documented. In Milestone 0 all 10 replies followed the schema, but each request took about 3.7 seconds longer than reading and writing explain. Off by default.
 - A blocking `sendMessage` is stopped with `conversation.cancelProcess()` when the coroutine is cancelled.
 - Catch `LiteRtLmJniException` and `IllegalStateException` (the app catches `RuntimeException`, rethrowing `CancellationException`), and `OutOfMemoryError`, and map them to `FailureReason`.
+- R8 needs two keep rules, in `app/src/main/keepRules/rules.keep`. The first keeps LiteRT-LM as it is, because its native code finds classes by name and the library ships no rules. The second has nothing to do with the model: it keeps the names of the nav keys, because Navigation 3 saves them with the back stack:
+
+```
+-keep class com.google.ai.edge.litertlm.** { *; }
+-keepnames class * implements androidx.navigation3.runtime.NavKey
+```
+
 - Image input (F13, used by `ReadPicture` in 7.7) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
 
-### 7.3 Model file
+### 7.3 Model files
 
-- Repo of E2B: `litert-community/gemma-4-E2B-it-litert-lm` on Hugging Face, Apache 2.0 license. The exact values of every model in the list are in section 11, under Milestone 3.
-- File: `gemma-4-E2B-it.litertlm`, 2,481,831,936 bytes. No login was needed on 21 December 2026.
-- From Milestone 3 on, the app downloads the file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
-- During development, push it with `adb` to the app's external files folder, `/storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/` (worked on the vivo V2352A). The app also looks in `/data/local/tmp/motif/` until Milestone 3.
-- Published speed on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
-- Gemma 4 E4B is the second model of the list. Whether it is fast enough is measured in Milestone 3.
+The app has a list of five models, in `data/generation/src/main/assets/models.json`. All files come from the account `litert-community` on Hugging Face, need no login and are under the Apache License 2.0:
+
+| Model | Repository on Hugging Face | Made from | Size | Memory of the phone |
+|---|---|---|---|---|
+| Gemma 4 E2B | `litert-community/gemma-4-E2B-it-litert-lm` | `google/gemma-4-E2B-it` | 2.48 GB | 8 GB |
+| Gemma 4 E4B | `litert-community/gemma-4-E4B-it-litert-lm` | `google/gemma-4-E4B-it` | 3.49 GB | 12 GB |
+| Qwen2.5 1.5B | `litert-community/Qwen2.5-1.5B-Instruct` | `Qwen/Qwen2.5-1.5B-Instruct` | 1.60 GB | 4 GB |
+| Qwen3 1.7B | `litert-community/Qwen3-1.7B` | `Qwen/Qwen3-1.7B` | 0.98 GB | 4 GB |
+| Qwen3 0.6B | `litert-community/Qwen3-0.6B` | `Qwen/Qwen3-0.6B` | 0.34 GB | 4 GB |
+
+- The licenses are those of the model pages on 25 December 2026 for the Qwen models, and on 26 December 2026 for all five. The exact files, sizes and checksums, and the measured speed, are in section 11 under Milestone 3.
+- **No real phone with 4 GB was tried.** The 4 GB of the three Qwen models come from runs on an emulator with 4 GB of memory.
+- "Recommended" goes to the first model of the list that may have the mark and fits the memory of the phone: Gemma 4 E2B from 8 GB on, Qwen2.5 1.5B with 4 to 7 GB, and none below 4 GB. Gemma 4 E4B never has it.
+- The app downloads a file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
+- During development, a file can also be pushed with `adb` to `models/` in the app's external files folder. It counts as ready when its name and its exact size are those of the list. The commands are in `docs/project-overview.md`.
+- Published speed of Gemma 4 E2B on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
 
 ### 7.4 Generating one recipe
 
