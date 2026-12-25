@@ -443,7 +443,7 @@ From here on, every button that shows also works. Delete and the memory question
 
 Hidden by: nothing reads the rule.
 
-- [ ] 24. The answer in the file of the pick (AC-53)
+- [x] 24. The answer in the file of the pick (AC-53)
       Files: `G/ModelChoiceStore.kt` (change: a second key, `isAnswered`, `saveAnswer`. A file that can't be read counts as not answered), `GT/ModelChoiceStoreTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
 - [ ] 25. The contract and the repository
