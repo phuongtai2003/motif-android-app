@@ -272,7 +272,7 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
     - Built in pull request 3k: a reply is taken only when its `Content-Length` is exactly the bytes that are missing. From the fifth run of a job on, a run that saved no new bytes ended the job as "Server error".
     - Asked again, because the limit of 3k also counted the runs that saved new bytes and the runs that Android stopped: a long download on a Wi-Fi that drops four times ended at the first failed connection. Decided: "Count in a row".
     - Built in pull request 3l, which replaces the limit of 3k:
-        - The tenth run in a row without progress ends the job as "Server error". The saved bytes stay, and a new download goes on from them.
+        - The tenth run in a row without progress ends the job as "Server error" (the fifth until pull request 4e3 of part 4). The saved bytes stay, and a new download goes on from them.
         - A run made progress when the partial file is larger after the run than it ever was in this job.
         - A run with progress starts the count again, also when Android stopped it. A run that Android stops never adds to the count.
         - A new download is a new job and starts the count again.
