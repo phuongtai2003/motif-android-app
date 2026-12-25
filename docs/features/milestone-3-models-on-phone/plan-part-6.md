@@ -175,7 +175,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 ### PR 6e: `milestone-3/6e-overview-and-rules`
 
-- [ ] 6. The module map (AC-47). What changes in `docs/project-overview.md`:
+- [x] 6. The module map (AC-47). What changes in `docs/project-overview.md`:
       - "What the app does": the user picks a model from a list of five, and the app downloads it. Today it names Gemma 4 E2B only.
       - "Modules": the diagram and the table against `settings.gradle.kts` and the Gradle files, with the rows of `:app`, `:domain:generation`, `:data:generation`, `:feature:settings` and `:feature:benchmark` as they are after part 6.
       - "Tech stack": WorkManager and Hilt for workers are in the version catalog now.
@@ -185,7 +185,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
       - "Known gaps": the two keep rules, what the security reports leave open, and what no device run has shown.
       Files: `docs/project-overview.md`
       Check: T-8. `grep -n "/data/local/tmp" docs/project-overview.md` finds nothing, every module of `settings.gradle.kts` has a row, and every file and class named in the file exists in the code
-- [ ] 7. The project rules (AC-47): every flow of `.maestro/` has a row in the table of commands, and "Code" gets the four rules about models that the architecture tests hold: a model is named only in `models.json`, only `ModelSession` calls `ModelEngine`, only `LiteRtModelEngine` names the library, and only `ModelTransfer` opens a connection, with no wildcard import of the two packages of 6b
+- [x] 7. The project rules (AC-47): every flow of `.maestro/` has a row in the table of commands, and "Code" gets the four rules about models that the architecture tests hold: a model is named only in `models.json`, only `ModelSession` calls `ModelEngine`, only `LiteRtModelEngine` names the library, and only `ModelTransfer` opens a connection, with no wildcard import of the two packages of 6b
       Files: `.claude/rules/conventions.md`
       Check: T-8. Every name in the file exists in the code, and `preferences.md` is unchanged
 
@@ -307,6 +307,10 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 - **The docs are long.** `docs/motif.md` has about ten places to change. T-8 checks names against the code and runs the searches of the steps, but only a reader finds a sentence that is out of date.
 - **The stack is long:** 7a to 7e, the plan and 6a to 6g, fourteen pull requests with the reports. They are merged from the bottom up, with merge commits.
 - **A problem in the final test** goes back to implementation, for at most two rounds. A change of code after step 11 means that the automatic checks and the flows it can touch run again.
+
+## Changes to the plan
+
+- **Step 6, more places than named.** The engine writes three log lines, not two: the third came with 6c. Three more places in `docs/project-overview.md` were wrong because of Milestone 3 and are corrected: the first screen in "How one feature works", the number of icons in "App icons" (ten), and the line in "Known gaps" that no library was looked up in a vulnerability database.
 
 ## Answers of the developer
 
