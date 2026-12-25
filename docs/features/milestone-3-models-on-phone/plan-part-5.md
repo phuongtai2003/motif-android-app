@@ -289,13 +289,13 @@ Hidden by: nothing uses the session.
 
 Hidden by: until 5d the engine is only loaded while a run of the test screen is in progress. Nobody can pick or delete then: the picker of the test screen is off, and "AI models" is not reached without leaving the test screen, which ends the run and closes the engine. So Use and Delete behave as before.
 
-- [ ] 6. `PickModel` closes through the session (AC-7)
+- [x] 6. `PickModel` closes through the session (AC-7)
       Files: `D/usecase/PickModel.kt` (change), `DT/usecase/PickModelTest.kt` (change: T-16, T-17)
       Check: `./gradlew :domain:generation:test`
-- [ ] 7. `DeleteModel` deletes inside `withModelClosed` (AC-24, point 4)
+- [x] 7. `DeleteModel` deletes inside `withModelClosed` (AC-24, point 4)
       Files: `D/usecase/DeleteModel.kt` (change), `DT/usecase/DeleteModelTest.kt` (change: T-18, T-19)
       Check: `./gradlew :domain:generation:test`
-- [ ] 8. The tests of the three ViewModels build both use cases with a session
+- [x] 8. The tests of the three ViewModels build both use cases with a session
       Files: `CT/ModelFixtures.kt` or a new small file in `CT` (a helper that makes a `ModelSession` for a test, if three test classes repeat the same lines), `BT/BenchmarkViewModelTest.kt`, `ST/AiModelsViewModelTest.kt`, `ST/ChooseModelViewModelTest.kt` (change: the constructor lines)
       Check: `./gradlew :feature:benchmark:impl:testDebugUnitTest :feature:settings:impl:testDebugUnitTest`, then the usual end
 
@@ -459,3 +459,5 @@ All from 25 December 2026.
 - **Step 3:** in 5a `ModelSession` has one constructor, without a scope. 5b adds the scope together with the 60 seconds that need it.
 - **Step 3:** a close is not stopped by a cancel either, not only a load. Otherwise a caller that is cancelled during the close could leave the session with a wrong idea of what is loaded. No test case of the plan covers a cancel during the close.
 - **Step 5:** `withModelClosed` is no request to the model, so it does not start the 60 seconds again. When it leaves another model open, the 60 seconds of that model go on.
+- **Step 8:** no helper in `:core:testing`. The session is one constructor line in each test class.
+- **Step 8:** the two tests of `AiModelsViewModelTest` that expect a close after Use and Delete now load the model through the session first. The session does not close an engine that it did not load.

@@ -10,6 +10,7 @@ import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
@@ -39,7 +40,7 @@ class BenchmarkViewModelTest {
 
     private fun TestScope.viewModel() = BenchmarkViewModel(
         models,
-        PickModel(models, engine),
+        PickModel(models, ModelSession(engine, models, backgroundScope)),
         RunModelBenchmark(
             engine,
             models,
