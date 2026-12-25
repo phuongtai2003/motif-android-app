@@ -43,9 +43,15 @@ class ModelSession(
             }
         }
 
-    suspend fun close() = mutex.withLock {
-        idleClose?.cancel()
-        closeLoadedEngine()
+    suspend fun close() = mutex.withLock { closeBeforeIdle() }
+
+    fun closeAfterCurrentReply() {
+        scope.launch { close() }
+    }
+
+    suspend fun <T> withModelClosed(id: ModelId, action: suspend () -> T): T = mutex.withLock {
+        if (loadedEngine?.holds(id) == true) closeBeforeIdle()
+        action()
     }
 
     private suspend fun <T> runRequest(request: suspend () -> T): T = mutex.withLock {
@@ -89,6 +95,11 @@ class ModelSession(
             }
         }
 
+    private suspend fun closeBeforeIdle() {
+        idleClose?.cancel()
+        closeLoadedEngine()
+    }
+
     private suspend fun closeLoadedEngine() {
         if (loadedEngine == null) return
         withContext(NonCancellable) {
@@ -114,6 +125,8 @@ private class LoadedEngine(
     val settings: EngineSettings,
     private val load: EngineLoadResult.Loaded,
 ) {
+    fun holds(id: ModelId) = modelFile.info.id == id
+
     fun toResult(wasAlreadyLoaded: Boolean) =
         SessionLoadResult.Loaded(modelFile, load.backend, load.gpuError, wasAlreadyLoaded)
 }

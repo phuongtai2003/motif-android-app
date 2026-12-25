@@ -281,7 +281,7 @@ Hidden by: nothing uses the session.
 - [x] 4. The engine closes after 60 seconds without a request (AC-33)
       Files: `D/ModelSession.kt` (change), `DT/ModelSessionTest.kt` (change: T-10 to T-12, with virtual time)
       Check: `./gradlew :domain:generation:test`
-- [ ] 5. `closeAfterCurrentReply` and `withModelClosed` (AC-34, point 4 of the security report)
+- [x] 5. `closeAfterCurrentReply` and `withModelClosed` (AC-34, point 4 of the security report)
       Files: `D/ModelSession.kt` (change), `DT/ModelSessionTest.kt` (change: T-13 to T-15)
       Check: `./gradlew :domain:generation:test`, then the usual end
 
@@ -458,3 +458,4 @@ All from 25 December 2026.
 
 - **Step 3:** in 5a `ModelSession` has one constructor, without a scope. 5b adds the scope together with the 60 seconds that need it.
 - **Step 3:** a close is not stopped by a cancel either, not only a load. Otherwise a caller that is cancelled during the close could leave the session with a wrong idea of what is loaded. No test case of the plan covers a cancel during the close.
+- **Step 5:** `withModelClosed` is no request to the model, so it does not start the 60 seconds again. When it leaves another model open, the 60 seconds of that model go on.

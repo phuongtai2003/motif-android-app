@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -286,5 +287,64 @@ class ModelSessionTest {
 
         assertEquals(listOf("load", "reply"), eventsBefore)
         assertEquals(listOf("load", "reply", "close"), engine.events)
+    }
+
+    @Test
+    fun `closeAfterCurrentReply returns at once and closes after the reply in progress`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        val request = launch { session.replyTo("a prompt") }
+        runCurrent()
+
+        session.closeAfterCurrentReply()
+        val timeOfReturn = currentTime
+        request.join()
+        runCurrent()
+
+        assertEquals(0, timeOfReturn)
+        assertEquals(1_000, currentTime)
+        assertEquals(listOf("load", "reply", "close"), engine.events)
+        assertEquals(0, engine.closesDuringReply)
+    }
+
+    @Test
+    fun `withModelClosed closes the loaded model before its action and returns the result`() = runTest {
+        val session = modelSession()
+        session.replyTo("a prompt")
+
+        val result = session.withModelClosed(smallModel.id) {
+            engine.events += "action"
+            "done"
+        }
+
+        assertEquals("done", result)
+        assertEquals(listOf("load", "reply", "close", "action"), engine.events)
+    }
+
+    @Test
+    fun `a request during the action of withModelClosed starts after it`() = runTest {
+        val session = modelSession()
+        launch {
+            session.withModelClosed(smallModel.id) {
+                delay(1.seconds)
+                engine.events += "action ended"
+            }
+        }
+        runCurrent()
+
+        session.replyTo("a prompt")
+
+        assertEquals(listOf("action ended", "load", "reply"), engine.events)
+    }
+
+    @Test
+    fun `withModelClosed leaves another loaded model open`() = runTest {
+        val session = modelSession()
+        session.replyTo("first")
+
+        session.withModelClosed(largeModel.id) { engine.events += "action" }
+        session.replyTo("second")
+
+        assertEquals(listOf("load", "reply", "action", "reply"), engine.events)
     }
 }
