@@ -278,7 +278,7 @@ Hidden by: nothing uses the session.
 
 Hidden by: nothing uses the session.
 
-- [ ] 4. The engine closes after 60 seconds without a request (AC-33)
+- [x] 4. The engine closes after 60 seconds without a request (AC-33)
       Files: `D/ModelSession.kt` (change), `DT/ModelSessionTest.kt` (change: T-10 to T-12, with virtual time)
       Check: `./gradlew :domain:generation:test`
 - [ ] 5. `closeAfterCurrentReply` and `withModelClosed` (AC-34, point 4 of the security report)

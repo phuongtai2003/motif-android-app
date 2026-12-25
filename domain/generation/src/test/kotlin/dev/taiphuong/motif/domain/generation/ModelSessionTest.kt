@@ -8,9 +8,12 @@ import dev.taiphuong.motif.core.testing.smallModelFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
@@ -25,15 +28,15 @@ private val modelMissing = EngineReply.Failed(FailureReason.MODEL_MISSING, "No m
 class ModelSessionTest {
     private val engine = FakeModelEngine()
     private val models = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
-    private val session = modelSession()
 
-    private fun modelSession() = ModelSession(engine, models)
+    private fun TestScope.modelSession() = ModelSession(engine, models, backgroundScope)
 
     private suspend fun ModelSession.replyTo(prompt: String, settings: EngineSettings = EngineSettings()) =
         reply(settings, prompt, SEED)
 
     @Test
     fun `the first request loads the picked model with its settings and returns the reply of the engine`() = runTest {
+        val session = modelSession()
         val jsonSettings = EngineSettings(ReplyFormat.JSON_SCHEMA)
         engine.defaultReply = EngineReply.Text("hello", stats = null)
 
@@ -49,6 +52,7 @@ class ModelSessionTest {
 
     @Test
     fun `a second request with the same settings uses the loaded engine again`() = runTest {
+        val session = modelSession()
         session.replyTo("first")
         session.replyTo("second")
 
@@ -57,6 +61,7 @@ class ModelSessionTest {
 
     @Test
     fun `a request after another pick closes the engine and loads the new model`() = runTest {
+        val session = modelSession()
         session.replyTo("first")
         models.pick(largeModel.id)
 
@@ -69,6 +74,7 @@ class ModelSessionTest {
 
     @Test
     fun `a request with other settings closes the engine and loads again`() = runTest {
+        val session = modelSession()
         val otherSettings = EngineSettings(multiTokenPrediction = true)
         session.replyTo("first", settings)
 
@@ -81,6 +87,7 @@ class ModelSessionTest {
 
     @Test
     fun `a request with no ready model fails and never calls the engine`() = runTest {
+        val session = modelSession()
         models.show(smallModel, ModelState.NotInstalled())
 
         val reply = session.replyTo("a prompt")
@@ -91,6 +98,7 @@ class ModelSessionTest {
 
     @Test
     fun `a request closes the loaded engine when its model is gone`() = runTest {
+        val session = modelSession()
         session.replyTo("first")
         models.show(smallModel, ModelState.NotInstalled())
 
@@ -102,6 +110,7 @@ class ModelSessionTest {
 
     @Test
     fun `a failed load fails the request with its reason, and the next request loads again`() = runTest {
+        val session = modelSession()
         engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
         val failedReply = session.replyTo("first")
         engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = null)
@@ -115,6 +124,7 @@ class ModelSessionTest {
 
     @Test
     fun `load tells the model file, the backend and the GPU error`() = runTest {
+        val session = modelSession()
         engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = "no OpenCL")
 
         val result = session.load(settings)
@@ -127,6 +137,7 @@ class ModelSessionTest {
 
     @Test
     fun `a second load tells that the model was already loaded`() = runTest {
+        val session = modelSession()
         session.load(settings)
 
         val result = session.load(settings)
@@ -140,6 +151,7 @@ class ModelSessionTest {
 
     @Test
     fun `close waits for the reply in progress`() = runTest {
+        val session = modelSession()
         engine.replyMillis = 1_000
         launch { session.replyTo("a prompt") }
         runCurrent()
@@ -153,6 +165,7 @@ class ModelSessionTest {
 
     @Test
     fun `close with nothing loaded does not call the engine`() = runTest {
+        val session = modelSession()
         session.close()
         session.load(settings)
         session.close()
@@ -163,6 +176,7 @@ class ModelSessionTest {
 
     @Test
     fun `a load goes on when its caller is cancelled, and the next request uses it`() = runTest {
+        val session = modelSession()
         engine.loadMillis = 3_000
         val cancelledRequest = launch { session.replyTo("cancelled") }
         runCurrent()
@@ -177,6 +191,7 @@ class ModelSessionTest {
 
     @Test
     fun `two requests at once load once and reply one at a time`() = runTest {
+        val session = modelSession()
         engine.loadMillis = 3_000
         engine.replyMillis = 1_000
 
@@ -187,5 +202,89 @@ class ModelSessionTest {
         assertEquals(listOf("load", "reply", "reply"), engine.events)
         assertEquals(1, engine.mostRepliesAtOnce)
         assertEquals(5_000, currentTime)
+    }
+
+    @Test
+    fun `the engine closes 60 seconds after the end of a reply, and not before`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 5_000
+        session.replyTo("a prompt")
+
+        advanceTimeBy(59.seconds)
+        runCurrent()
+        val eventsBefore = engine.events.toList()
+        advanceTimeBy(1.seconds)
+        runCurrent()
+
+        assertEquals(listOf("load", "reply"), eventsBefore)
+        assertEquals(listOf("load", "reply", "close"), engine.events)
+    }
+
+    @Test
+    fun `a new request starts the 60 seconds again`() = runTest {
+        val session = modelSession()
+        session.replyTo("first")
+        advanceTimeBy(59.seconds)
+        session.replyTo("second")
+
+        advanceTimeBy(59.seconds)
+        runCurrent()
+        val eventsBefore = engine.events.toList()
+        advanceTimeBy(1.seconds)
+        runCurrent()
+
+        assertEquals(listOf("load", "reply", "reply"), eventsBefore)
+        assertEquals(listOf("load", "reply", "reply", "close"), engine.events)
+    }
+
+    @Test
+    fun `a reply of 90 seconds does not close its own engine`() = runTest {
+        val session = modelSession()
+        session.replyTo("first")
+        engine.replyMillis = 90_000
+
+        session.replyTo("second")
+        runCurrent()
+
+        assertEquals(listOf("load", "reply", "reply"), engine.events)
+        assertEquals(0, engine.closesDuringReply)
+    }
+
+    @Test
+    fun `no close follows a request with no ready model`() = runTest {
+        val session = modelSession()
+        models.show(smallModel, ModelState.NotInstalled())
+        session.replyTo("a prompt")
+
+        advanceTimeBy(61.seconds)
+
+        assertTrue(engine.events.isEmpty())
+    }
+
+    @Test
+    fun `no close follows a failed load`() = runTest {
+        val session = modelSession()
+        engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
+        session.replyTo("a prompt")
+
+        advanceTimeBy(61.seconds)
+
+        assertEquals(listOf("load"), engine.events)
+    }
+
+    @Test
+    fun `the engine closes 60 seconds after a cancelled reply`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 5_000
+        val request = launch { session.replyTo("a prompt") }
+        runCurrent()
+        request.cancelAndJoin()
+        val eventsBefore = engine.events.toList()
+
+        advanceTimeBy(60.seconds)
+        runCurrent()
+
+        assertEquals(listOf("load", "reply"), eventsBefore)
+        assertEquals(listOf("load", "reply", "close"), engine.events)
     }
 }
