@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -51,9 +52,15 @@ internal fun ModelCard(
             contentColor = animated(contentColorFor(cardColor)),
         ),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier
+                .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             NameAndMark(item)
             ModelFacts(item)
+            ModelProgress(item)
             StateAndButtons(item, canStartDownload, onAction)
         }
     }

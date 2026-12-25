@@ -1,8 +1,10 @@
 package dev.taiphuong.motif.feature.settings.impl
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,31 +22,63 @@ internal fun ModelButtons(
     modifier: Modifier = Modifier,
 ) {
     val model = item.info
+    val startDownload = { onAction(AiModelsAction.Download(model.id)) }
     Row(modifier = modifier, horizontalArrangement = Arrangement.End) {
-        when {
-            item.state == ModelState.NotInstalled() -> ModelButton(
-                label = stringResource(R.string.settings_model_download),
-                spokenLabel = stringResource(R.string.settings_model_download_name, model.name),
-                enabled = canStartDownload,
-                onClick = { onAction(AiModelsAction.Download(model.id)) },
-            )
+        when (val state = item.state) {
+            is ModelState.NotInstalled -> if (state.savedBytes == 0L) {
+                ModelButton(
+                    label = R.string.settings_model_download,
+                    spokenLabel = R.string.settings_model_download_name,
+                    modelName = model.name,
+                    onClick = startDownload,
+                    enabled = canStartDownload,
+                )
+            } else {
+                ModelButton(
+                    label = R.string.settings_model_continue,
+                    spokenLabel = R.string.settings_model_continue_name,
+                    modelName = model.name,
+                    onClick = startDownload,
+                    enabled = canStartDownload,
+                )
+            }
 
-            item.state == ModelState.Ready && !item.isPicked -> ModelButton(
-                label = stringResource(R.string.settings_model_use),
-                spokenLabel = stringResource(R.string.settings_model_use_name, model.name),
-                onClick = { onAction(AiModelsAction.Use(model.id)) },
-            )
+            is ModelState.WaitingForWifi, is ModelState.Downloading, ModelState.Checking ->
+                StopButton(model.name) { onAction(AiModelsAction.Stop(model.id)) }
+
+            ModelState.Ready -> if (!item.isPicked) {
+                ModelButton(
+                    label = R.string.settings_model_use,
+                    spokenLabel = R.string.settings_model_use_name,
+                    modelName = model.name,
+                    onClick = { onAction(AiModelsAction.Use(model.id)) },
+                )
+            }
+
+            is ModelState.Failed -> Unit
         }
     }
 }
 
 @Composable
-private fun ModelButton(label: String, spokenLabel: String, onClick: () -> Unit, enabled: Boolean = true) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = spokenLabel },
-        enabled = enabled,
-    ) {
-        Text(label)
+private fun ModelButton(
+    @StringRes label: Int,
+    @StringRes spokenLabel: Int,
+    modelName: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    Button(onClick = onClick, modifier = Modifier.spokenAs(stringResource(spokenLabel, modelName)), enabled = enabled) {
+        Text(stringResource(label))
     }
 }
+
+@Composable
+private fun StopButton(modelName: String, onClick: () -> Unit) {
+    val spokenLabel = stringResource(R.string.settings_model_stop_name, modelName)
+    FilledTonalButton(onClick = onClick, modifier = Modifier.spokenAs(spokenLabel)) {
+        Text(stringResource(R.string.settings_model_stop))
+    }
+}
+
+private fun Modifier.spokenAs(label: String): Modifier = semantics { contentDescription = label }
