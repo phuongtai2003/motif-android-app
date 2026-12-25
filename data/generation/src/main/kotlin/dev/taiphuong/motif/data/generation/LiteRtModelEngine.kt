@@ -154,8 +154,8 @@ internal class LiteRtModelEngine @Inject constructor(
     }
 
     private fun closeEngine() {
-        val openEngine = engine ?: return
-        openEngine.close()
+        val engineToClose = engine ?: return
+        engineToClose.close()
         engine = null
         Log.i(LOG_TAG, "$MODEL_CLOSED: $modelName")
     }
