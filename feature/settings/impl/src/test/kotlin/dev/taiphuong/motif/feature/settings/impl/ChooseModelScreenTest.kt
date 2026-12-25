@@ -6,12 +6,14 @@ import androidx.compose.ui.semantics.SemanticsProperties.Text
 import androidx.compose.ui.test.SemanticsMatcher.Companion.keyIsDefined
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.testing.smallModel
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -31,6 +33,17 @@ class ChooseModelScreenTest {
 
         composeRule.onNodeWithText("Small model").assertExists()
         composeRule.onNodeWithText("Large model").assertExists()
+    }
+
+    @Test
+    fun `the button at the bottom shows while the user scrolls through five cards`() {
+        composeRule.showChooseModel(fiveModels)
+        composeRule.onNodeWithText("Tiny model").assertIsNotDisplayed()
+
+        fiveModels.models.forEach { item ->
+            composeRule.onNodeWithText(item.info.name).performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Not now").assertIsDisplayed()
+        }
     }
 
     @Test

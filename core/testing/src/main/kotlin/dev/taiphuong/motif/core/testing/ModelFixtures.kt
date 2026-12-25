@@ -26,4 +26,16 @@ val largeModel = ModelInfo(
     memoryGb = 12,
 )
 
+val compactModel = smallModel.copy(
+    name = "Compact model",
+    description = "Smaller, for tests",
+    fileName = "compact.model",
+    sizeBytes = 1_600_000_000,
+    memoryGb = 4,
+)
+
+val miniModel = compactModel.copy(name = "Mini model", fileName = "mini.model", sizeBytes = 980_000_000)
+
+val tinyModel = compactModel.copy(name = "Tiny model", fileName = "tiny.model", sizeBytes = 340_000_000)
+
 val smallModelFile = ModelFile(smallModel, path = "/models/small.model")

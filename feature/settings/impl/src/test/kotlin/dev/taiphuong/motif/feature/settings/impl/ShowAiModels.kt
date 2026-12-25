@@ -10,12 +10,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.compactModel
 import dev.taiphuong.motif.core.testing.largeModel
+import dev.taiphuong.motif.core.testing.miniModel
 import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.tinyModel
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+
+internal const val FIVE_CARDS_IN_VIEW = "w412dp-h1400dp-xhdpi"
 
 private const val SAVED_BYTES = 1_900_000_000L
 
@@ -24,6 +29,17 @@ internal val oneInUseAndOneDownloading = AiModelsUiState(
     models = listOf(
         ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
         ModelItem(largeModel, ModelState.Downloading(SAVED_BYTES), isPicked = false),
+    ),
+)
+
+internal val fiveModels = AiModelsUiState(
+    isLoading = false,
+    models = listOf(
+        card(ModelState.NotInstalled(), model = compactModel).copy(isRecommended = true),
+        card(ModelState.NotInstalled(), model = smallModel),
+        card(ModelState.NotInstalled(), model = largeModel),
+        card(ModelState.NotInstalled(), model = miniModel),
+        card(ModelState.NotInstalled(), model = tinyModel),
     ),
 )
 

@@ -1,15 +1,30 @@
-# Feed opens Settings, Settings opens "AI models" with both models of the list, and Back twice returns to Feed.
+# Feed opens Settings, Settings opens "AI models" with every model of the list, and Back twice returns to Feed.
 # Run with: maestro test .maestro/ai-models.yaml (needs a phone or an emulator)
 # No button of a model card is tapped, because that would start a download or change the picked model.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+# The recommended card comes first, and which one that is depends on the memory of the device. Only Qwen2.5 1.5B can
+# change its place against the others, so it is looked for last, on the way back up.
 appId: dev.taiphuong.motif
 ---
 - launchApp
 - runFlow: shared/answer-choose-model.yaml
 - tapOn: "Settings"
 - tapOn: "AI models"
-- assertVisible: "Gemma 4 E2B"
-- assertVisible: "Gemma 4 E4B"
+- scrollUntilVisible:
+    element: "Gemma 4 E2B"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Gemma 4 E4B"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Qwen3 1.7B"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Qwen3 0.6B"
+    direction: DOWN
+- scrollUntilVisible:
+    element: "Qwen2.5 1.5B"
+    direction: UP
 - tapOn: "Back"
 - assertVisible: "Download and pick a model"
 - tapOn: "Back"

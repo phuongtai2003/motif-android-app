@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasProgressBarRangeInfo
@@ -9,8 +10,10 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.tinyModel
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
 import kotlin.test.assertEquals
@@ -54,6 +57,17 @@ class AiModelsScreenTest {
         composeRule.onNodeWithContentDescription("Download Large model").assertIsNotEnabled().performClick()
 
         assertEquals(emptyList(), actions)
+    }
+
+    @Test
+    fun `the last of five cards is reached by scrolling and its button can be tapped`() {
+        val actions = mutableListOf<AiModelsAction>()
+        composeRule.showAiModels(fiveModels, onAction = { actions += it })
+        val lastButton = composeRule.onNodeWithContentDescription("Download Tiny model").assertIsNotDisplayed()
+
+        lastButton.performScrollTo().assertIsDisplayed().performClick()
+
+        assertEquals(listOf<AiModelsAction>(AiModelsAction.Download(tinyModel.id)), actions)
     }
 
     @Test
