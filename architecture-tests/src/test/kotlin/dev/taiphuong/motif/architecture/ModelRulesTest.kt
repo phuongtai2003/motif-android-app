@@ -23,8 +23,9 @@ class ModelRulesTest {
     private val stringResources = productionFiles.filter { it.name == "strings.xml" }
 
     private val modelList = File(projectRoot, "data/generation/src/main/assets/models.json").readText()
-    private val modelFamilies = valuesInModelList("name").map { name -> name.takeWhile { it.isLetter() } }
-    private val modelFileNames = valuesInModelList("modelFile")
+    private val modelNames = valuesOf("name", modelList)
+    private val modelFamilies = modelNames.map { name -> name.takeWhile { it.isLetter() } }
+    private val modelFileNames = valuesOf("modelFile", modelList)
     private val modelFileExtension = """(?<!com\.google\.ai\.edge)\.litertlm\b"""
     private val modelName = Regex(
         ((modelFamilies + modelFileNames).distinct().map(Regex::escape) + modelFileExtension).joinToString("|"),
@@ -48,8 +49,21 @@ class ModelRulesTest {
     fun `the rules read code files, string resources and the list of models`() {
         assertTrue(codeFiles.isNotEmpty(), "No Kotlin or Java files found under $projectRoot")
         assertTrue(stringResources.isNotEmpty(), "No strings.xml found under $projectRoot")
-        assertTrue(modelFamilies.isNotEmpty(), "No model name found in models.json")
-        assertTrue(modelFileNames.isNotEmpty(), "No model file found in models.json")
+        assertTrue(modelNames.isNotEmpty(), "No model name found in models.json")
+        assertEquals(modelNames.size, modelFileNames.size, "Not every name and file of models.json was read")
+    }
+
+    @Test
+    fun `a value of the list is read with any white space around its colon`() {
+        val list = """
+            { "name": "First model" },
+            { "name" : "Second model" },
+            { "name"
+                :
+                "Third model" }
+        """
+
+        assertEquals(listOf("First model", "Second model", "Third model"), valuesOf("name", list))
     }
 
     @Test
@@ -100,8 +114,8 @@ class ModelRulesTest {
         )
     }
 
-    private fun valuesInModelList(key: String): List<String> =
-        Regex(""""$key":\s*"([^"]+)"""").findAll(modelList).map { it.groupValues[1] }.toList()
+    private fun valuesOf(key: String, list: String): List<String> =
+        Regex(""""$key"\s*:\s*"([^"]+)"""").findAll(list).map { it.groupValues[1] }.toList()
 
     private fun filesWith(text: Regex): List<String> = (codeFiles + stringResources)
         .filter { text.containsMatchIn(it.readText()) }
