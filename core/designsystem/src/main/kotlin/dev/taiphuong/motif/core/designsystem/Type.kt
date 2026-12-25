@@ -15,6 +15,7 @@ private val PlainTypography = Typography(fontFamily = GoogleSansFlex)
 internal val MotifTypography = PlainTypography.copy(
     headlineMediumEmphasized = PlainTypography.headlineMediumEmphasized.copy(fontFamily = GoogleSansFlexRounded),
     titleLargeEmphasized = PlainTypography.titleLargeEmphasized.copy(fontFamily = GoogleSansFlexRounded),
+    titleMediumEmphasized = PlainTypography.titleMediumEmphasized.copy(fontFamily = GoogleSansFlexRounded),
     titleSmallEmphasized = PlainTypography.titleSmallEmphasized.copy(fontFamily = GoogleSansFlexRounded),
 )
 

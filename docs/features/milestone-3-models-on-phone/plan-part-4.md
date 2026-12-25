@@ -350,13 +350,13 @@ Hidden by: no screen uses the bar or the icons. Only the sticker sheet picture s
 
 Hidden by: `:app` does not list `settingsEntry`, and Feed still opens Appearance.
 
-- [ ] 4. `SettingsNavKey` and `AiModelsNavKey` (AC-26, AC-46)
+- [x] 4. `SettingsNavKey` and `AiModelsNavKey` (AC-26, AC-46)
       Files: `SA/SettingsNavKey.kt`, `SA/AiModelsNavKey.kt` (new), `feature/settings/api/api/api.api` (change, written by `./gradlew updateKotlinAbi`)
       Check: `./gradlew checkKotlinAbi`, and the dump differs only by the two keys
-- [ ] 5. The top bar and the icon sticker that the three screens share
+- [x] 5. The top bar and the icon sticker that the three screens share
       Files: `S/SettingsTopBar.kt` (new: the private `AppearanceTopBar` of `AppearanceScreen.kt` with the title as a parameter), `S/AppearanceScreen.kt` (change: uses it), `S/IconSticker.kt` (new: a box with `stickerShape()` as its background and an `Icon` in it)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, and the Appearance pictures still match
-- [ ] 6. The Settings screen (AC-26, AC-29, AC-31)
+- [x] 6. The Settings screen (AC-26, AC-29, AC-31)
       Files: `S/SettingsScreen.kt` (new: `SettingsScreen(onAppearanceClick, onAiModelsClick, onBack)`, two `Card` with a click, one column of at most 600 dp), `S/SettingsEntry.kt` (new), `SR` (change: the four texts of "Feed and Settings" in `design.md`), `ST/SettingsScreenTest.kt`, `ST/SettingsScreenScreenshotTest.kt` (new: 412 dp and 200% font size, each in light and dark)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, record, look at the four new pictures once, verify, then the usual end
 
@@ -736,3 +736,7 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 5. **The open points of `design.md`.** All three stay: the symbol "smart_toy", "Open Motif", and the wording of the title, the intro and the two hints.
 6. **The sentence of a server error.** "The download failed. Try again." It replaces "The server answered with an error." in `design.md` (step 1).
 7. **Traffic and device time on the second emulator.** Approved: about 0.7 GB of traffic and at most 1.5 GB, up to 45 minutes of device time in 4e and up to 30 minutes in 4k. A run that reaches its limit stops and is reported.
+
+## Changes to the plan
+
+- **4b, step 6:** `design.md` asks for `titleMediumEmphasized` in rounded letters for the rows of Settings and the names of the models. The theme had this style without the rounded letters, and nothing used it. `Type.kt` of `:core:designsystem` now makes it rounded, and `MotifTypographyTest` checks four rounded styles in place of three.
