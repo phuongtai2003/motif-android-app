@@ -6,8 +6,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.toPath
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -23,6 +25,8 @@ import kotlin.math.atan2
 import kotlin.math.roundToInt
 
 private const val STICKER_TILT_DEGREES = -12
+private const val FLAT_AMPLITUDE = 0f
+private const val WAVE_AMPLITUDE = 1f
 
 enum class StickerShape { COOKIE, CLOVER, BURST, GHOST }
 
@@ -57,6 +61,27 @@ fun Sticker(shape: StickerShape, color: Color, modifier: Modifier = Modifier) {
 @Composable
 fun MotifLoadingIndicator(modifier: Modifier = Modifier) {
     LoadingIndicator(modifier)
+}
+
+@Composable
+fun MotifProgressBar(fraction: Float, isWaving: Boolean, modifier: Modifier = Modifier) {
+    val amplitude = if (isWaving) WAVE_AMPLITUDE else FLAT_AMPLITUDE
+    LinearWavyProgressIndicator(
+        progress = { fraction },
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        amplitude = { amplitude },
+    )
+}
+
+@Composable
+fun MotifBusyProgressBar(modifier: Modifier = Modifier) {
+    LinearWavyProgressIndicator(
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.primary,
+        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+    )
 }
 
 private fun RoundedPolygon.stickerAngle(): Int = firstPointAngle() + STICKER_TILT_DEGREES

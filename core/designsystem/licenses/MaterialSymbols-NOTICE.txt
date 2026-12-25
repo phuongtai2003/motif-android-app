@@ -1,8 +1,9 @@
 Material Symbols by Google
 
-The eight icons in src/main/res/drawable/ic_*.xml are Material Symbols in the rounded style.
+The ten icons in src/main/res/drawable/ic_*.xml are Material Symbols in the rounded style.
 
-Source: https://github.com/google/material-design-icons, folder symbols/android, downloaded on 23 December 2026
+Source: https://github.com/google/material-design-icons, folder symbols/android, downloaded on 23 December 2026,
+        settings and smart_toy on 25 December 2026
 License: Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
 Changes: the files have new names, and their android:tint attribute was removed.
 
@@ -14,3 +15,5 @@ Changes: the files have new names, and their android:tint attribute was removed.
   ic_check.xml       check
   ic_arrow_down.xml  keyboard_arrow_down
   ic_wallpaper.xml   wallpaper
+  ic_settings.xml    settings
+  ic_model.xml       smart_toy

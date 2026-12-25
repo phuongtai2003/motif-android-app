@@ -339,10 +339,10 @@ Hidden by: no screen uses the bar or the icons. Only the sticker sheet picture s
 - [x] 1. The plan and the cut of the part in the docs
       Files: `docs/features/milestone-3-models-on-phone/plan-part-4.md`, `docs/features/milestone-3-models-on-phone/parts.md` (change: 4d becomes 4d, 4d2 and 4d3 with the names and lines of this plan, the lines of the other rows, and `ChooseModelNavKey` moves from 4h to 4i), `docs/features/milestone-3-models-on-phone/design.md` (change: the sentence of a server error is "The download failed. Try again." in the table of the states and in "Text", and the open points say that the developer keeps the symbol, "Open Motif" and the wording)
       Check: the table of `parts.md` and "Decisions to check" 1 of this plan say the same
-- [ ] 2. `MotifProgressBar` and `MotifBusyProgressBar` (AC-12, AC-31)
+- [x] 2. `MotifProgressBar` and `MotifBusyProgressBar` (AC-12, AC-31)
       Files: `DS/ExperimentalMaterial.kt` (change: both wrap Material's `LinearWavyProgressIndicator`, the first with `amplitude` 0 when `isWaving` is false, in `primary` on a track of `surfaceContainerHighest`), `DST/MotifProgressBarTest.kt` (new)
       Check: `./gradlew :core:designsystem:testDebugUnitTest :architecture-tests:test`
-- [ ] 3. The icons `Settings` and `Model` (AC-26, AC-31)
+- [x] 3. The icons `Settings` and `Model` (AC-26, AC-31)
       Files: `core/designsystem/src/main/res/drawable/ic_settings.xml`, `ic_model.xml` (new: the Material Symbols "settings" and "smart_toy" in the rounded style, the `android:tint` attribute removed), `DS/MotifIcons.kt` (change), `core/designsystem/licenses/MaterialSymbols-NOTICE.txt` (change: ten icons, two new lines, the day of the download), `DST/StickerSheetScreenshotTest.kt` (change: the sheet shows the two icons and the bar flat, waving and busy)
       Check: `./gradlew :core:designsystem:recordRoborazziDebug`, look at the two changed pictures once, then `./gradlew verifyRoborazziDebug` in its own call, then the usual end
 

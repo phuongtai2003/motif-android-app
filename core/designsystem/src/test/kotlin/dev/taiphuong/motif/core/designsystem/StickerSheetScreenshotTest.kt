@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -22,9 +23,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val MILLIS_UNTIL_BARS_MOVED = 1_000L
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h300dp-xhdpi")
+@Config(qualifiers = "w360dp-h400dp-xhdpi")
 class StickerSheetScreenshotTest {
     private val icons = listOf(
         MotifIcons.Back,
@@ -35,6 +38,8 @@ class StickerSheetScreenshotTest {
         MotifIcons.Check,
         MotifIcons.ArrowDown,
         MotifIcons.Wallpaper,
+        MotifIcons.Settings,
+        MotifIcons.Model,
     )
 
     @get:Rule
@@ -47,9 +52,11 @@ class StickerSheetScreenshotTest {
     fun stickerSheetDark() = capture(darkTheme = true)
 
     private fun capture(darkTheme: Boolean) {
+        composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) { StickerSheet() }
         }
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_BARS_MOVED)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -62,6 +69,7 @@ class StickerSheetScreenshotTest {
             StickerRow()
             IconRow()
             MotifLoadingIndicator()
+            ProgressBars()
         }
     }
 
@@ -78,7 +86,7 @@ class StickerSheetScreenshotTest {
 
     @Composable
     private fun IconRow() {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             icons.forEach { icon ->
                 Icon(
                     painter = painterResource(icon),
@@ -86,6 +94,15 @@ class StickerSheetScreenshotTest {
                     tint = MaterialTheme.colorScheme.onBackground,
                 )
             }
+        }
+    }
+
+    @Composable
+    private fun ProgressBars() {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            MotifProgressBar(fraction = 0.54f, isWaving = false, Modifier.fillMaxWidth())
+            MotifProgressBar(fraction = 0.54f, isWaving = true, Modifier.fillMaxWidth())
+            MotifBusyProgressBar(Modifier.fillMaxWidth())
         }
     }
 }
