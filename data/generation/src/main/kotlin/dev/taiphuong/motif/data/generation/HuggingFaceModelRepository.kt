@@ -44,6 +44,10 @@ internal class HuggingFaceModelRepository @Inject constructor(
             readModels(jobStates, failuresByModel)
         }
 
+    override val isModelChoiceAnswered: Flow<Boolean> = choiceStore.isAnswered
+
+    override suspend fun answerModelChoice() = choiceStore.saveAnswer()
+
     override suspend fun pick(id: ModelId): ModelPickResult = withPickLock {
         when {
             readyFiles().none { it.info.id == id } -> ModelPickResult.NotReady

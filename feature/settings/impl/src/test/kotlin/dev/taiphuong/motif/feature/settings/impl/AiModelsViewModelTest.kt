@@ -9,11 +9,13 @@ import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
+import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
@@ -28,8 +30,12 @@ class AiModelsViewModelTest {
     private val repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
     private val engine = FakeModelEngine()
 
-    private fun viewModel() =
-        AiModelsViewModel(repository, PickModel(repository, engine), DeleteModel(repository, engine))
+    private fun viewModel() = AiModelsViewModel(
+        modelRepository = repository,
+        downloadModel = DownloadModel(repository),
+        pickModel = PickModel(repository, engine),
+        deleteModel = DeleteModel(repository, engine),
+    )
 
     private fun TestScope.loadedViewModel() = viewModel().also { runCurrent() }
 
@@ -82,6 +88,24 @@ class AiModelsViewModelTest {
         send(viewModel, AiModelsAction.Download(largeModel.id))
 
         assertEquals(listOf(largeModel.id), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a download that starts answers the model choice`() = runTest {
+        val viewModel = loadedViewModel()
+
+        send(viewModel, AiModelsAction.Download(largeModel.id))
+
+        assertTrue(repository.isModelChoiceAnswered.first())
+    }
+
+    @Test
+    fun `a dismissed memory warning leaves the model choice open`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        send(viewModel, AiModelsAction.DismissMemoryWarning)
+
+        assertFalse(repository.isModelChoiceAnswered.first())
     }
 
     @Test

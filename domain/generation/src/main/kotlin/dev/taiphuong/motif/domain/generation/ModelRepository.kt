@@ -4,6 +4,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface ModelRepository {
     val models: Flow<List<ModelItem>>
+    val isModelChoiceAnswered: Flow<Boolean>
+
+    suspend fun answerModelChoice()
 
     suspend fun pick(id: ModelId): ModelPickResult
 

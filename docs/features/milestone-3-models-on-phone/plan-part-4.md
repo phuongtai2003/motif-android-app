@@ -430,7 +430,7 @@ From here on, every button that shows also works. Delete and the memory question
 - [x] 21. The memory question (AC-11)
       Files: `S/AiModelsAction.kt` (change: `ConfirmMemoryWarning`, `DismissMemoryWarning`), `S/AiModelsUiState.kt` (change: `memoryQuestion`, new `MemoryQuestion`), `S/AiModelsViewModel.kt`, `S/ModelQuestions.kt`, `S/ModelList.kt`, `SR` (change), `ST/AiModelsViewModelTest.kt`, `ST/ModelQuestionsTest.kt` (change)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 23. The end of AC-50 on `emulator-5556`: Delete
+- [x] 23. The end of AC-50 on `emulator-5556`: Delete
       Check: `ls -l` of the `models` folder before, a tap on Delete and on its confirm button on the card with the partial file of step 18, and `ls -l` after. The folder is empty
 
 ### Pull request 4f2: `milestone-3/4f2-busy-buttons`
@@ -443,19 +443,19 @@ From here on, every button that shows also works. Delete and the memory question
 
 Hidden by: nothing reads the rule.
 
-- [ ] 24. The answer in the file of the pick (AC-53)
+- [x] 24. The answer in the file of the pick (AC-53)
       Files: `G/ModelChoiceStore.kt` (change: a second key, `isAnswered`, `saveAnswer`. A file that can't be read counts as not answered), `GT/ModelChoiceStoreTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 25. The contract and the repository
+- [x] 25. The contract and the repository
       Files: `D/ModelRepository.kt` (change: `isModelChoiceAnswered`, `answerModelChoice`), `G/HuggingFaceModelRepository.kt` (change: hands both to the store), `CT/FakeModelRepository.kt` (change: holds the answer), `GT/HuggingFaceModelRepositoryTest.kt` (change)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest`
-- [ ] 26. `IsModelChoicePending` (AC-51, AC-53, AC-55)
+- [x] 26. `IsModelChoicePending` (AC-51, AC-53, AC-55)
       Files: `D/usecase/IsModelChoicePending.kt` (new), `DT/usecase/IsModelChoicePendingTest.kt` (new)
       Check: `./gradlew :domain:generation:test`
-- [ ] 27. `DownloadModel`, and "AI models" uses it (AC-54)
+- [x] 27. `DownloadModel`, and "AI models" uses it (AC-54)
       Files: `D/usecase/DownloadModel.kt` (new), `DT/usecase/DownloadModelTest.kt` (new), `S/AiModelsViewModel.kt`, `ST/AiModelsViewModelTest.kt` (change)
       Check: `./gradlew :domain:generation:test :feature:settings:impl:testDebugUnitTest`
-- [ ] 28. Two architecture rules (AC-8, AC-24)
+- [x] 28. Two architecture rules (AC-8, AC-24)
       Files: `AT/ModelRulesTest.kt` (change: no production file of a feature has the text of a call to `pick`, `download` or `delete` of a model repository), `AT/NetworkRulesTest.kt` (change: the rule reads the whole text of a file and not only its imports, and also names `com.google.ai.edge.litertlm.ModelSync`, `com.google.ai.edge.litertlm.RangeFetcher`, `android.app.DownloadManager` and `android.webkit`)
       Check: `./gradlew :architecture-tests:test`, then the usual end
 
@@ -681,7 +681,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4e3 | 79 | New, after the approval: a short, linear wait between the runs of a download (answer 9), and a limit of ten runs without progress (answer 11) |
    | 4f | 389 | Delete and the memory question. "Busy" moved to 4f2 while it was built |
    | 4f2 | 85 | New, cut from 4f: the buttons that are off while another model is busy |
-   | 4g | 260 | Also holds `DownloadModel` and the two architecture rules |
+   | 4g | 274 | Also holds `DownloadModel` and the two architecture rules |
    | 4h | 320 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 250 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 250 | Without the pictures of Settings |
@@ -765,3 +765,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4f, step 21:** a tap on Download waits until the first list of models is there before it decides about the memory question. Without this, a download that goes on after the notification dialog in a new process could start with no question.
 - **4f is cut after step 21.** Steps 20 and 21 have 389 lines of code, strings and tests, so step 22 would pass 400. It has its own pull request, 4f2, and its own heading above. Step 23 stays with 4f, because it only needs Delete.
 - **4f2, step 22:** `isBusy` is in `S/ModelStates.kt`, next to the other questions about a state. One more test, in `AiModelsScreenTest`, checks that the list passes the value to the cards.
+- **4g, step 28:** `NetworkRulesTest` has two tests in place of one. The first lets only `ModelTransfer.kt` name a network library, and the second lets no file at all, `ModelTransfer.kt` included, name one of the four other ways to download. Both read production files only and look for the full name, so a text that says only "DownloadManager" does not fail. A full name in a text, such as "java.net", fails too.

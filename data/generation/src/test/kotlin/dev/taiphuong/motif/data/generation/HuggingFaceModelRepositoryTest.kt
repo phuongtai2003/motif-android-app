@@ -13,6 +13,7 @@ import java.io.File
 import java.io.IOException
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
@@ -171,6 +172,18 @@ class HuggingFaceModelRepositoryTest {
         assertEquals(ModelPickResult.NotSaved, result)
         assertEquals(second.id, repository.pickedId())
         assertEquals(ModelFile(second, secondFile.path), repository.pickedFile())
+    }
+
+    @Test
+    fun `an answered model choice stays answered after a delete`() = runTest {
+        firstFile.writeModel(sizeBytes = 10)
+        val repository = openRepository()
+        repository.answerModelChoice()
+        assertTrue(repository.isModelChoiceAnswered.first())
+
+        repository.delete(first.id)
+
+        assertTrue(repository.isModelChoiceAnswered.first())
     }
 
     private fun File.writeModel(sizeBytes: Int) {

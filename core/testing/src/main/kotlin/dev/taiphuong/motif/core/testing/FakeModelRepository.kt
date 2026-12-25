@@ -24,6 +24,8 @@ class FakeModelRepository(
     private val pickedId = MutableStateFlow(pickedModel?.id)
     private val shownStates = MutableStateFlow(emptyMap<ModelId, ModelState>())
 
+    override val isModelChoiceAnswered = MutableStateFlow(false)
+
     val requestedPicks = mutableListOf<ModelId>()
     val requestedDownloads = mutableListOf<ModelId>()
     val requestedStops = mutableListOf<ModelId>()
@@ -33,6 +35,10 @@ class FakeModelRepository(
 
     fun show(info: ModelInfo, state: ModelState) {
         shownStates.update { it + (info.id to state) }
+    }
+
+    override suspend fun answerModelChoice() {
+        isModelChoiceAnswered.update { true }
     }
 
     override suspend fun pick(id: ModelId): ModelPickResult {
