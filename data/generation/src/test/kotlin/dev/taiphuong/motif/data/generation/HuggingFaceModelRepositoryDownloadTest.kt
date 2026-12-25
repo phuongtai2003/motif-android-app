@@ -212,7 +212,7 @@ class HuggingFaceModelRepositoryDownloadTest {
         catalog = catalog,
         files = ModelFiles { folder.root },
         choiceStore = ModelChoiceStore(
-            createModelChoiceDataStore(backgroundScope) { File(folder.root, "models.preferences_pb") },
+            createPreferencesDataStore(backgroundScope) { File(folder.root, "models.preferences_pb") },
         ),
         space = DownloadSpace { freeBytes },
         jobs = DownloadJobs(workManager),

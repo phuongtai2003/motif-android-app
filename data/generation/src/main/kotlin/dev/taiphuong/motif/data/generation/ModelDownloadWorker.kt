@@ -11,10 +11,12 @@ import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 
-private const val FIRST_RUN_THAT_NEEDS_NEW_BYTES = 5
+private const val MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW = 5
 
 @HiltWorker
 internal class ModelDownloadWorker @AssistedInject constructor(
@@ -25,11 +27,15 @@ internal class ModelDownloadWorker @AssistedInject constructor(
     private val space: DownloadSpace,
     private val transfer: ModelTransfer,
     private val failures: DownloadFailures,
+    private val runHistory: RunHistoryStore,
     private val notification: DownloadNotification,
 ) : CoroutineWorker(context, parameters) {
 
+    private val isFirstRunOfJob get() = runAttemptCount == 0
+
     override suspend fun doWork(): Result {
         val info = requestedModel() ?: return Result.failure()
+        if (isFirstRunOfJob) runHistory.startJob(info.id, files.partialBytes(info))
         return when (val ending = downloadModel(info)) {
             RunEnding.Installed -> Result.success()
 
@@ -54,25 +60,34 @@ internal class ModelDownloadWorker @AssistedInject constructor(
         if (missingBytes > 0) return RunEnding.Failed(DownloadFailure.NoSpace(missingBytes))
         show(info, DownloadProgress.Transferring(savedBytes))
         val partialFile = files.partialFile(info) ?: return RunEnding.TryAgain
-        return when (loadFile(info, partialFile)) {
+        return loadFile(info, partialFile)
+    }
+
+    private suspend fun loadFile(info: ModelInfo, partialFile: File): RunEnding {
+        val madeProgress: Boolean
+        val result = try {
+            transferFile(info, partialFile)
+        } finally {
+            madeProgress = keepProgressEvenWhenStopped(info)
+        }
+        return when (result) {
             TransferResult.Complete -> checkFile(info, partialFile)
-            TransferResult.Interrupted -> endInterruptedRun(info, savedBytes)
+            TransferResult.Interrupted -> if (madeProgress) RunEnding.TryAgain else endRunWithoutProgress(info)
             TransferResult.Refused -> RunEnding.Failed(DownloadFailure.NoAccess)
             TransferResult.ServerError -> RunEnding.Failed(DownloadFailure.ServerError)
         }
     }
 
-    private suspend fun loadFile(info: ModelInfo, partialFile: File): TransferResult =
+    private suspend fun transferFile(info: ModelInfo, partialFile: File): TransferResult =
         transfer.download(info, partialFile) { savedBytes -> show(info, DownloadProgress.Transferring(savedBytes)) }
 
-    private fun endInterruptedRun(info: ModelInfo, savedBytesBefore: Long): RunEnding {
-        val run = runAttemptCount + 1
-        val savedNewBytes = files.partialBytes(info) > savedBytesBefore
-        return if (savedNewBytes || run < FIRST_RUN_THAT_NEEDS_NEW_BYTES) {
-            RunEnding.TryAgain
-        } else {
-            RunEnding.Failed(DownloadFailure.ServerError)
-        }
+    private suspend fun keepProgressEvenWhenStopped(info: ModelInfo): Boolean =
+        withContext(NonCancellable) { runHistory.keepProgress(info.id, files.partialBytes(info)) }
+
+    private suspend fun endRunWithoutProgress(info: ModelInfo): RunEnding {
+        val runs = runHistory.addRunWithoutProgress(info.id)
+        val mayTryAgain = runs != null && runs < MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW
+        return if (mayTryAgain) RunEnding.TryAgain else RunEnding.Failed(DownloadFailure.ServerError)
     }
 
     private suspend fun checkFile(info: ModelInfo, partialFile: File): RunEnding {
