@@ -109,7 +109,7 @@ private fun ColorScheme.withAnimatedTileColors(): ColorScheme = copy(
 )
 
 @Composable
-private fun animated(color: Color): Color {
+internal fun animated(color: Color): Color {
     val animatedColor by animateColorAsState(
         targetValue = color,
         animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),

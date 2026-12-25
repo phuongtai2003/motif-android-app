@@ -20,4 +20,26 @@
     <string name="settings_preview_chip">Cards</string>
     <string name="settings_preview_button">Copy</string>
     <string name="settings_save_failure">Couldn\'t save your choice. Try again.</string>
+    <string name="settings_model_size_gb">%1$.1f GB</string>
+    <string name="settings_model_size_mb">%1$d MB</string>
+    <string name="settings_model_saved_gb">%1$.1f of %2$s</string>
+    <string name="settings_model_saved_mb">%1$d MB of %2$s</string>
+    <string name="settings_model_size_and_memory">%1$s · needs %2$d GB of memory</string>
+    <string name="settings_model_recommended">Recommended</string>
+    <string name="settings_model_slow">Slow on this phone</string>
+    <string name="settings_model_not_installed">Not installed</string>
+    <string name="settings_model_paused">Paused · %1$s</string>
+    <string name="settings_model_waiting_for_wifi">Waiting for Wi-Fi · %1$s</string>
+    <string name="settings_model_downloading">Downloading · %1$s</string>
+    <string name="settings_model_checking">Checking the file</string>
+    <string name="settings_model_ready">Ready</string>
+    <string name="settings_model_in_use">In use</string>
+    <string name="settings_model_no_space">Not enough space. Free up %1$s.</string>
+    <string name="settings_model_no_access">The server refused the download.</string>
+    <string name="settings_model_check_failed">The file was damaged and was removed.</string>
+    <string name="settings_model_server_error">The download failed. Try again.</string>
+    <string name="settings_model_download">Download</string>
+    <string name="settings_model_download_name">Download %1$s</string>
+    <string name="settings_model_use">Use</string>
+    <string name="settings_model_use_name">Use %1$s</string>
 </resources>
