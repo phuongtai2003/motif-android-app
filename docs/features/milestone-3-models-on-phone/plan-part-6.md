@@ -203,7 +203,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
       - 7.3: the five models with their repository and license, the download in place of the push, and the sentence that no phone with 4 GB was tried. `/data/local/tmp/motif/` is gone.
       Files: `docs/motif.md`
       Check: T-8. The interface in 7.1 is the one of `ModelEngine.kt`, and 7.3 names every model of `models.json`
-- [ ] 10. The brief, sections 11, 12 and 14 (AC-47, AC-68):
+- [x] 10. The brief, sections 11, 12 and 14 (AC-47, AC-68):
       - Section 11, Milestone 3: the list is `models.json` in the format of the Gallery's list (decisions 12 and 13). The table of two models becomes a table of five, with the measured values of every model that stays, taken from the test reports of parts 2 and 7 and from Milestone 0. The code sketch has `canBeRecommended`. The rows 3a to 3h say in which part each was built. "To decide" becomes what was decided.
       - Section 12: the nine flows.
       - Section 14: the pages of the three Qwen models.
@@ -311,6 +311,8 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 ## Changes to the plan
 
 - **Step 6, more places than named.** The engine writes three log lines, not two: the third came with 6c. Three more places in `docs/project-overview.md` were wrong because of Milestone 3 and are corrected: the first screen in "How one feature works", the number of icons in "App icons" (ten), and the line in "Known gaps" that no library was looked up in a vulnerability database.
+- **Step 9, the license of Gemma 4 E4B.** No document of the project named it, so the license tag of each of the five models was read from the public API of Hugging Face on 26 December 2026. All five say `apache-2.0` and need no login.
+- **Step 10, the speed of Gemma 4 E2B.** The 3.9 seconds of the brief stand in no test report. Section 11 has the values of the E2B run of `test-report-part-2.md`: 4.0 seconds for the middle recipe and 4.7 for the slowest.
 
 ## Answers of the developer
 
