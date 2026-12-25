@@ -12,6 +12,8 @@ The milestone comes this early so that onboarding (Milestone 5) and Create (Mile
 
 On 25 December 2026, after part 5, the developer asked for more models: two are too few, and the list has nothing for an older phone with less memory. Part 7 measures four smaller models that need no login, keeps those that pass in the list, and puts the "Recommended" mark on the model that fits the memory of the phone (decisions 19 to 26, AC-61 to AC-68). Three of the four stayed: Qwen2.5 1.5B, Qwen3 1.7B and Qwen3 0.6B (decision 24).
 
+On 26 December 2026, before the final test, the developer asked that part 6 also fixes four notes of the security reports: the names of the screens in the release build, a wildcard import that passes the network rule, an exception while the engine closes, and a Delete that is lost when the screen is left (decision 27, AC-69 to AC-72). Decision 28 says how the final test on the phone gets its models, and decision 29 how it reaches the test screen in the release build.
+
 ## Flow
 
 Main path:
@@ -130,6 +132,13 @@ Smaller models (part 7):
 - **AC-66** Given the emulator with 4 GB of memory and a new install, when Download is tapped on the model that is recommended there, then the real download from Hugging Face makes it ready, it is picked, and a run of the test screen names it.
 - **AC-67** Given the list with all its models, then "Choose a model" and "AI models" show every card by scrolling, AC-29 and AC-56 still hold, and the button at the bottom of "Choose a model" stays in view. The flows `ai-models.yaml` and `choose-model.yaml` pass with the longer list.
 - **AC-68** Given the code, then AC-2 holds for the smaller models too: no production code outside the list names one of them or its file, and the architecture rule knows their names. Given the end of the milestone (AC-47), then `docs/motif.md` says in sections 1, 7.3 and 11 that the list is no longer only Gemma 4, with the measured values of every model that stays.
+
+Fixes before the final test (part 6):
+
+- **AC-69** Given the release build, then R8 keeps the name of every class that is a nav key: `mapping.txt` maps each of them to its own name. Given the release build and an open screen other than the first one, when Android ends the process in the background and the app is opened again, then that screen shows again.
+- **AC-70** Given a production file with `import com.google.ai.edge.litertlm.*` or `import android.app.*`, then the architecture tests fail and name the file. Such an import would hide `ModelSync`, `RangeFetcher` or `DownloadManager` from the rule behind AC-8. No file of today has one.
+- **AC-71** Given the library throws a `RuntimeException` while the engine closes, then no exception leaves `LiteRtModelEngine`: the engine is forgotten, the log says that the close failed, and the next request loads again. Given an engine fails to start and its close throws too, then the failed load reports the first error, not the error of the close.
+- **AC-72** Given the user confirmed Delete on "AI models" and the delete still waits for the engine, when the screen is left, then the model is closed and deleted all the same. Given the process ends during the wait, then the file stays, as today.
 
 The milestone on the phone:
 
@@ -308,7 +317,7 @@ None.
 
 ## Decisions
 
-All by the developer on 24 December 2026, except decisions 14 to 23, which are from 25 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
+All by the developer on 24 December 2026, except decisions 14 to 26, which are from 25 December 2026, and decisions 27 to 29, which are from 26 December 2026. Decisions 1 to 7 come from the clarification of this file. Decisions 8 to 11 came after the first plan was shown, when the developer asked that no model is fixed in the app and that the user chooses.
 
 1. **The job is a WorkManager job, and it is tested early.** One real download with the screen off runs on the vivo as soon as the app can start a download, not only in the final test (AC-49). The worker has no button before the first pull request of the screen, so "as soon as" means right after that pull request. This reading is ours and is shown again with the plan.
 2. **A model that misses the gate stays only when it is just slow.** Too slow: it stays with the note "Slow on this phone" and is never recommended. Wrong text or a memory kill: it leaves the list. Not better than E2B: it stays without a note. This replaces the proposal of the brief to take a slow model off the list.
@@ -376,3 +385,14 @@ All by the developer on 24 December 2026, except decisions 14 to 23, which are f
     - Each of the three is listed with 4 GB of memory and may be recommended. This changes AC-61 and AC-63, which speak of four candidates: `models.json` holds three of them.
 25. **Qwen2.5 1.5B stays before Qwen3 1.7B.** The order of the smaller models is by file size (AC-65). On the emulator's CPU Qwen2.5 1.5B was the faster one, and the developer said: "Keep: Qwen2.5 1.5B first". On the GPU of the vivo Qwen3 1.7B was faster (3.9 against 5.2 seconds for the middle recipe), with 6 repairs against 2. Asked again with these numbers, the developer said: "Keep Qwen2.5 1.5B first". So on a phone with 4 to 7 GB the mark is on Qwen2.5 1.5B.
 26. **The architecture rules run again when the list changes.** Since 7b the rule of AC-2 reads `models.json`, so `architecture-tests/build.gradle.kts` names that file as an input of its tests. This follows pull request 5f, where the developer asked that Gradle runs the rules again for every file that they read. It is the one line of a build file that part 7 changes, and it adds no module and no library (AC-46).
+27. **Four notes of the security reports are fixed in part 6, before the final test.** Asked on 26 December 2026, with the plan of part 6.
+    - The keep rule for the names of the screens (`security-report-part-4.md`, note 3): "Build it now". R8 gives the nav keys short names that can change with every build, and Navigation 3 saves these names. A keep rule holds them (AC-69).
+    - Which other open notes: "Wildcard import rule, Exception in engine close, Delete that is lost". These are note 4 of `security-report-part-4.md` (AC-70), and notes 2 and 4 of `security-report-part-5.md` (AC-71 and AC-72).
+    - Not chosen: a time limit for a reply (`security-report-part-5.md`, note 3). It stays a note, and the security report of the milestone lists it as open.
+    - So part 6 changes production code, and its fixes are built before the docs and the final test.
+28. **How the final test on the phone gets its models.** Asked on 26 December 2026.
+    - The second model of AC-42: "Qwen3 0.6B by download, E4B by adb push". Gemma 4 E2B (2.48 GB) and Qwen3 0.6B (0.34 GB) come by a real download. Gemma 4 E4B comes over USB and is only for the checks of a slow load.
+    - The phone after the test: "Debug build, E2B and E4B pushed". The new install of AC-40 deletes the five files that are on the phone today. They stay in `models/` on the computer.
+29. **The test screen of AC-45 runs in a test copy of the release build.** Proposed with the plan of part 6 on 26 December 2026. It holds when the developer approves that plan.
+    - Found: the button "Model benchmark" shows only in a build that is debuggable (`MainActivity`), and the release build is not. So the release build has no way to the test screen, and this is wanted (`security-report-part-1.md`).
+    - Proposed: the release build itself proves "Choose a model", the download and "AI models", and that the button does not show. For the engine with R8 on the GPU, the same commit is built once more with one line changed that is never committed: the button shows. That copy is signed with the same key, so it installs over the release build and keeps its files. This changes AC-45, which reads as if the release build showed the test screen.
