@@ -472,7 +472,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 
 ### Pull request 4i: `milestone-3/4i-start-with-choice`
 
-- [ ] 31. `Navigator.replaceCurrent` (AC-53)
+- [x] 31. `Navigator.replaceCurrent` (AC-53)
       Files: `core/navigation/K/core/navigation/Navigator.kt` (change), `core/navigation/T/core/navigation/NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest`
 - [ ] 32. `ChooseModelNavKey` and its entry (AC-51 to AC-54)
