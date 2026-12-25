@@ -475,7 +475,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 31. `Navigator.replaceCurrent` (AC-53)
       Files: `core/navigation/K/core/navigation/Navigator.kt` (change), `core/navigation/T/core/navigation/NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest`
-- [ ] 32. `ChooseModelNavKey` and its entry (AC-51 to AC-54)
+- [x] 32. `ChooseModelNavKey` and its entry (AC-51 to AC-54)
       Files: `SA/ChooseModelNavKey.kt` (new), `feature/settings/api/api/api.api` (change), `feature/settings/impl/build.gradle.kts` (change: `implementation(projects.feature.feed.api)`), `S/ChooseModelEntry.kt` (new: both ViewModels, the question about notifications, and `replaceCurrent(FeedNavKey)` when `hasLeft` is true)
       Check: `./gradlew checkKotlinAbi :architecture-tests:test`
 - [ ] 33. The app starts on the right screen (AC-51, AC-53, AC-55)

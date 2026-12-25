@@ -14,6 +14,14 @@ public final class dev/taiphuong/motif/feature/settings/api/AppearanceNavKey : a
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/taiphuong/motif/feature/settings/api/ChooseModelNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/settings/api/ChooseModelNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/taiphuong/motif/feature/settings/api/SettingsNavKey : androidx/navigation3/runtime/NavKey {
 	public static final field INSTANCE Ldev/taiphuong/motif/feature/settings/api/SettingsNavKey;
 	public fun equals (Ljava/lang/Object;)Z
