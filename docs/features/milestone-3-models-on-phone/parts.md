@@ -8,7 +8,7 @@ After the first plan was shown, the developer asked on the same day that no mode
 
 Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
-Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it has nineteen.
+Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it has twenty.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -82,7 +82,8 @@ Each part is planned just before it is built, because the parts before it change
 | 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, and the review of the components. Also the color of the bar on "Choose a model" and the size in the delete question | 369 |
 | 4k2 | `milestone-3/4k2-top-bar-headings` | The titles of the top bars of Settings, "AI models" and Appearance are headings for a screen reader | 34 |
 | 4k3 | `milestone-3/4k3-phone-memory` | The memory of the phone is the size it is sold with, so the memory question names the right size and does not warn when there is enough. | 50 |
-| 4k4 | `milestone-3/4k4-download-byte-limit` | A download that has loaded more than 3 times the size of its file ends as "Server error". Holds the end of the part: all tests and all flows again | 170 |
+| 4k4 | `milestone-3/4k4-download-byte-limit` | A download that has loaded more than 3 times the size of its file ends as "Server error" | 170 |
+| 4k5 | `milestone-3/4k5-pin-guava` | guava, which the engine brings in, is pinned to a version without a known vulnerability. Holds the end of the part: all tests and all flows again | 8 |
 | 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
 | 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
 | 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |
