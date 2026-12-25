@@ -1,10 +1,9 @@
 package dev.taiphuong.motif.architecture
 
-import com.lemonappdev.konsist.api.Konsist
 import kotlin.test.assertEquals
 import org.junit.Test
 
-private const val GENERATION_SOURCES = "/data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation"
+private const val GENERATION_SOURCES = "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation"
 
 class NetworkRulesTest {
     private val networkLibraries = fullNames("java.net", "javax.net", "android.net.http", "okhttp3", "io.ktor")
@@ -62,11 +61,28 @@ class NetworkRulesTest {
         )
     }
 
+    @Test
+    fun `Kotlin and Java files of every source folder that is not a test folder are read`() {
+        val productionPaths = listOf(
+            "app/src/main/kotlin/dev/taiphuong/motif/Example.kt",
+            "app/src/main/java/dev/taiphuong/motif/Example.java",
+            "app/src/debug/kotlin/dev/taiphuong/motif/Example.kt",
+            "app/src/release/kotlin/dev/taiphuong/motif/Example.kt",
+        )
+        val otherPaths = listOf(
+            "app/src/test/kotlin/dev/taiphuong/motif/ExampleTest.kt",
+            "app/src/testDebug/kotlin/dev/taiphuong/motif/ExampleTest.kt",
+            "app/src/androidTest/kotlin/dev/taiphuong/motif/ExampleTest.kt",
+            "app/build.gradle.kts",
+        )
+
+        assertEquals(productionPaths, (productionPaths + otherPaths).filter { isProductionSource(it) })
+    }
+
     private fun fullNames(vararg names: String) =
         Regex(names.joinToString(separator = "|", prefix = """\b(""", postfix = """)\b""") { Regex.escape(it) })
 
-    private fun productionFilesWith(names: Regex): List<String> = Konsist.scopeFromProject().files
-        .filter { "/src/main/" in it.projectPath }
-        .filter { names.containsMatchIn(it.text) }
-        .map { it.projectPath }
+    private fun productionFilesWith(names: Regex): List<String> = productionCodeFiles
+        .filter { names.containsMatchIn(it.readText()) }
+        .map { pathInProject(it) }
 }

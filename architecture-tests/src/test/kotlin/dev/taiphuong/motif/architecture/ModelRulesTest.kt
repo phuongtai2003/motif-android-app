@@ -6,20 +6,6 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class ModelRulesTest {
-    private val projectRoot: File = generateSequence(File("").absoluteFile) { it.parentFile }
-        .first { File(it, "gradlew").exists() }
-
-    private val foldersWithoutProductionCode =
-        setOf("build", "docs", ".claude", ".git", ".gradle", ".idea", ".kotlin")
-
-    private val productionSourceFolder = Regex("""/src/(?!(test|androidTest)([A-Z]\w*)?/)""")
-
-    private val productionFiles = projectRoot.walkTopDown()
-        .onEnter { it.name !in foldersWithoutProductionCode || "/src/" in "/${pathInProject(it)}" }
-        .filter { it.isFile && productionSourceFolder.containsMatchIn("/${pathInProject(it)}") }
-        .toList()
-
-    private val codeFiles = productionFiles.filter { it.extension in setOf("kt", "java") }
     private val stringResources = productionFiles.filter { it.name == "strings.xml" }
 
     private val modelList = File(projectRoot, "data/generation/src/main/assets/models.json").readText()
@@ -47,7 +33,7 @@ class ModelRulesTest {
 
     @Test
     fun `the rules read code files, string resources and the list of models`() {
-        assertTrue(codeFiles.isNotEmpty(), "No Kotlin or Java files found under $projectRoot")
+        assertTrue(productionCodeFiles.isNotEmpty(), "No Kotlin or Java files found under $projectRoot")
         assertTrue(stringResources.isNotEmpty(), "No strings.xml found under $projectRoot")
         assertTrue(modelNames.isNotEmpty(), "No model name found in models.json")
         assertEquals(modelNames.size, modelFileNames.size, "Not every name and file of models.json was read")
@@ -117,9 +103,7 @@ class ModelRulesTest {
     private fun valuesOf(key: String, list: String): List<String> =
         Regex(""""$key"\s*:\s*"([^"]+)"""").findAll(list).map { it.groupValues[1] }.toList()
 
-    private fun filesWith(text: Regex): List<String> = (codeFiles + stringResources)
+    private fun filesWith(text: Regex): List<String> = (productionCodeFiles + stringResources)
         .filter { text.containsMatchIn(it.readText()) }
         .map { pathInProject(it) }
-
-    private fun pathInProject(file: File): String = file.relativeTo(projectRoot).invariantSeparatorsPath
 }

@@ -215,7 +215,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 Added on 26 December 2026, when step 16 had found the gap and the developer said "Fix the network rule now" (decision 30). Its steps have the numbers 18 to 20, because steps 11 to 16 ran before it. It is built below the final test, so that the last pull request of the part holds the reports.
 
-- [ ] 18. The network rules read the same files as the model rules: Kotlin and Java files of every source folder that is not a test folder (AC-73)
+- [x] 18. The network rules read the same files as the model rules: Kotlin and Java files of every source folder that is not a test folder (AC-73)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ProductionFiles.kt` (new), `NetworkRulesTest.kt` (change), `ModelRulesTest.kt` (change)
       Check: T-22. `./gradlew :architecture-tests:test --rerun`, then `./gradlew check`
 - [ ] 19. Run the commands of step 11 again on the commit of step 18, build the three APKs again, and compare them with the files that ran on the devices (AC-46)
