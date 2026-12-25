@@ -8,6 +8,8 @@ After the first plan was shown, the developer asked on the same day that no mode
 
 Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
+Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and part 4 has thirteen pull requests.
+
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
 | Row of the brief | Part | Pull requests |
@@ -17,7 +19,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3c, states and checks | 3 | 3a |
 | 3d, the transfer | 3 | 3b, 3c |
 | 3e, the worker | 3 | 3d to 3i |
-| 3f, the screen | 4 | 4a to 4f, 4j, 4k |
+| 3f, the screen | 4 | 4a to 4f with 4d2 and 4d3, 4j, 4k |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5c |
 | 3h, docs and final test | 6 | 6a, 6b |
@@ -29,13 +31,13 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: pull requests #61 to #66 are merged. The reports and a stronger test for T-13 came after the merge, in their own pull request |
 | 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | Done: measured on 24 and 25 December 2026, E4B stays in the list with no mark (decision 14). Pull requests #68 to #71 are merged |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports in #82 wait for the developer's review. One question is open: whether the two forms that are left of the endless download are fine as they are (`security-report-part-3.md`) |
-| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 11 | Written before it is built | To do |
+| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 13 | `plan-part-4.md` | The plan was approved on 25 December 2026. The part is being built |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
 | 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
 
 The parts are built one after the other, in this order: 1, 3, 4, 5, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
 
-Each part is planned just before it is built, because the parts before it change the code it builds on. Parts 1 and 2 have a plan today.
+Each part is planned just before it is built, because the parts before it change the code it builds on. Parts 1 to 4 have a plan today.
 
 ## Pull requests
 
@@ -63,16 +65,18 @@ Each part is planned just before it is built, because the parts before it change
 | 3h | `milestone-3/3h-repository-download` | The repository starts and stops a download and shows its state. One download at a time | 300 |
 | 3i | `milestone-3/3i-delete-model` | Delete: the engine closes first, both files go, the pick moves. An architecture rule: only the transfer opens a connection | 220 |
 | 4a | `milestone-3/4a-progress-bar-icons` | `MotifProgressBar` and two icons in `:core:designsystem` | 160 |
-| 4b | `milestone-3/4b-settings-screen` | The two nav keys and the Settings screen with its two sticker cards. No button leads to it yet | 280 |
-| 4c | `milestone-3/4c-ai-models-viewmodel` | The ViewModel of "AI models" with its state. Nothing on screen changes | 330 |
-| 4d | `milestone-3/4d-ai-models-screen` | The "AI models" screen: a card for each model with its state text and Download, Stop, Continue, Retry and Use. No button leads to it yet | 330 |
-| 4e | `milestone-3/4e-feed-opens-settings` | Feed's button opens Settings. The question about notifications at Download. The flows | 170 |
-| 4f | `milestone-3/4f-delete-memory-questions` | Delete with its question, the memory question, and buttons that are off while another model is busy | 280 |
-| 4g | `milestone-3/4g-choose-model-rule` | The answer to "Choose a model", stored in the file of the pick, and the rule that says whether the screen shows: no ready model and no answer yet. No screen yet | 220 |
-| 4h | `milestone-3/4h-choose-model-screen` | `ChooseModelNavKey` and the screen: the title, the cards of "AI models", "Not now" and "Open Motif". A started download and a tap on the button store the answer. Nothing opens the screen yet | 300 |
-| 4i | `milestone-3/4i-start-with-choice` | The app opens on "Choose a model" when the rule says so, and the splash screen stays until it knows. `Navigator` can put one screen in place of another. Every flow and `scripts/frame_times.py` answer the screen, and a new flow shows it once | 250 |
-| 4j | `milestone-3/4j-state-pictures` | A picture of every state of a model card in light and dark, the size pictures of "AI models" and Settings, and the pictures of "Choose a model" | 260 |
-| 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, and the review of the components | 170 |
+| 4b | `milestone-3/4b-settings-screen` | The two nav keys and the Settings screen with its two sticker cards and its pictures. No button leads to it yet | 290 |
+| 4c | `milestone-3/4c-ai-models-viewmodel` | The ViewModel of "AI models" with its state. Nothing on screen changes | 290 |
+| 4d | `milestone-3/4d-model-card` | The texts of a model, and the card of a model that is not installed, ready or in use, with Download and Use. No screen shows it yet | 290 |
+| 4d2 | `milestone-3/4d2-download-states` | The card of a download and of the four errors, with the progress bar, Stop, Continue and Retry. No screen shows it yet | 260 |
+| 4d3 | `milestone-3/4d3-ai-models-screen` | The list of the cards, and the "AI models" screen with its entry. No button leads to it yet | 250 |
+| 4e | `milestone-3/4e-feed-opens-settings` | Feed's button opens Settings. The question about notifications at Download. The flows | 230 |
+| 4f | `milestone-3/4f-delete-memory-questions` | Delete with its question, the memory question, and buttons that are off while another model is busy | 340 |
+| 4g | `milestone-3/4g-choose-model-rule` | The answer to "Choose a model", stored in the file of the pick, and the rule that says whether the screen shows: no ready model and no answer yet. `DownloadModel`, which stores the answer when a download starts, and two architecture rules. No screen yet | 260 |
+| 4h | `milestone-3/4h-choose-model-screen` | The screen: the title, the cards of "AI models", "Not now" and "Open Motif". A started download and a tap on the button store the answer. Nothing opens the screen yet | 320 |
+| 4i | `milestone-3/4i-start-with-choice` | `ChooseModelNavKey` and its entry. The app opens on "Choose a model" when the rule says so, and the splash screen stays until it knows. `Navigator` can put one screen in place of another. Every flow and `scripts/frame_times.py` answer the screen, and a new flow shows it once | 250 |
+| 4j | `milestone-3/4j-state-pictures` | A picture of every state of a model card in light and dark, the size pictures of "AI models", and the pictures of "Choose a model" | 250 |
+| 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, the review of the components, and the end of the part: all tests and all flows again | 180 |
 | 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
 | 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
 | 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |

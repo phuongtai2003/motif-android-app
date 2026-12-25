@@ -18,4 +18,8 @@ object MotifIcons {
     @DrawableRes val ArrowDown: Int = R.drawable.ic_arrow_down
 
     @DrawableRes val Wallpaper: Int = R.drawable.ic_wallpaper
+
+    @DrawableRes val Settings: Int = R.drawable.ic_settings
+
+    @DrawableRes val Model: Int = R.drawable.ic_model
 }

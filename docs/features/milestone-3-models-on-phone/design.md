@@ -134,7 +134,7 @@ The states of a model card:
 | Error: no space | neutral | flat, if there is a partial file | "Not enough space. Free up 1.3 GB." in `error` | Delete if there is a partial file, Retry |
 | Error: no access | neutral | flat, if there is a partial file | "The server refused the download." in `error` | Delete if there is a partial file, Retry |
 | Error: check failed | neutral | none | "The file was damaged and was removed." in `error` | Retry |
-| Error: server | neutral | flat, if there is a partial file | "The server answered with an error." in `error` | Delete if there is a partial file, Retry |
+| Error: server | neutral | flat, if there is a partial file | "The download failed. Try again." in `error` | Delete if there is a partial file, Retry |
 
 - **Another model is busy:** Download, Continue and Retry of every other card are disabled. Use and Delete stay on.
 - **The note** shows in every state of a model that has it. Such a model never has the "Recommended" mark.
@@ -283,7 +283,7 @@ AI models (`:feature:settings:impl`). The names of the models come from the list
 | Mark | Recommended |
 | Note | Slow on this phone |
 | States | Not installed · Paused · %1$s of %2$s · Waiting for Wi-Fi · %1$s of %2$s · Downloading · %1$s of %2$s · Checking the file · Ready · In use |
-| Errors | Not enough space. Free up %1$s. · The server refused the download. · The file was damaged and was removed. · The server answered with an error. |
+| Errors | Not enough space. Free up %1$s. · The server refused the download. · The file was damaged and was removed. · The download failed. Try again. |
 | Buttons | Download · Stop · Continue · Retry · Use · Delete · Cancel · Download anyway |
 | Delete question | Delete %1$s? / This removes the %2$s file from this phone. You can download it again. |
 | Memory question | This phone has less memory / %1$s asks for %2$d GB of memory. This phone has %3$d GB. The model may be slow or stop. |
@@ -327,8 +327,10 @@ Test screen (`:feature:benchmark:impl`):
 
 ## Open points
 
-- The symbol "smart_toy", a small robot face, is our pick for "AI models". Another symbol is one file to change.
-- "Open Motif" is our word for the button at the bottom after a download has started. The drawing that the developer picked said "Continue", but a paused card already has a Continue button.
-- The title, the intro and the two hints of "Choose a model" are our words.
+The developer answered the first three points on 25 December 2026 and keeps all three.
+
+- The symbol "smart_toy", a small robot face, stays for "AI models".
+- "Open Motif" stays as the label of the button at the bottom after a download has started. The drawing that the developer picked said "Continue", but a paused card already has a Continue button.
+- The wording of the title, the intro and the two hints of "Choose a model" stays.
 - The two lines about the models and the note are our words. They change when the measurement of E4B says something else.
 - TalkBack is not used in the tests, as in Milestone 2. Tests read the names, roles and states only.
