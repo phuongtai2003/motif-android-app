@@ -325,7 +325,7 @@ The final test of Milestone 2 ran every test again from scratch on 24 December 2
 - `GlassRulesTest` finds the blur functions of `:core:designsystem` and Haze. It does not notice Compose's own `Modifier.blur`, and it does not check `:core:designsystem` itself.
 - DataStore, LiteRT-LM and the libraries of Milestone 3 were looked up at osv.dev on 24 and 25 December 2026. guava was the only one with a known vulnerability, and it is pinned to a fixed version. Nothing asks again by itself, and Gradle does not compare checksums of libraries.
 - The app tells Android its stored mode with `UiModeManager.setApplicationNightMode`. So `isSystemInDarkTheme()` gives the mode of the app, which is the mode of the phone only when System is picked. `MainActivity` takes a change of the mode itself (`android:configChanges="uiMode"`) and is not created again for it. The first start after an update from a build without this still shows the splash screen in the mode of the phone. Seen on the emulator only.
-- **Not shown on a device yet, from the reports of parts 5, 6 and 7 of Milestone 3:**
+- **Not shown on a device yet, at the end of the docs of Milestone 3 (before its final test):**
   - The engine in the release build, and on the GPU with R8.
   - The Home key during a reply, and a turn of the screen while a model is loaded. Unit tests cover the waiting.
   - The change to another model and the delete of a model while the real engine holds it.
