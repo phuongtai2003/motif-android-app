@@ -9,6 +9,7 @@ import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.recommendedFor
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -116,6 +117,7 @@ internal class HuggingFaceModelRepository @Inject constructor(
         val readyFiles = readyFiles()
         val readyModels = readyFiles.map { it.info }
         val pickedModel = keepOrReplacePick(readyFiles)?.info
+        val recommendedModel = catalog.models.recommendedFor(phoneMemoryGb())
         catalog.models.map { info ->
             val jobState = jobStates.getValue(info.id)
             val unfinishedState = jobState.toModelState(files.partialBytes(info), failuresByModel[info.id])
@@ -123,6 +125,7 @@ internal class HuggingFaceModelRepository @Inject constructor(
                 info = info,
                 state = if (info in readyModels) ModelState.Ready else unfinishedState,
                 isPicked = info == pickedModel,
+                isRecommended = info == recommendedModel,
             )
         }
     }

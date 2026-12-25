@@ -29,6 +29,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
+private const val BYTES_PER_GB = 1024L * 1024 * 1024
+
 internal const val TWO_MODELS = """
     {
       "models": [
@@ -40,7 +42,8 @@ internal const val TWO_MODELS = """
           "modelFile": "first.model",
           "sizeInBytes": 10,
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-          "minDeviceMemoryInGb": 8
+          "minDeviceMemoryInGb": 8,
+          "recommended": true
         },
         {
           "name": "Second model",
@@ -186,6 +189,20 @@ class HuggingFaceModelRepositoryTest {
         assertTrue(repository.isModelChoiceAnswered.first())
     }
 
+    @Test
+    fun `only the model that fits the memory of the phone is recommended`() = runTest {
+        val items = openRepository(phoneMemoryGb = 8).models.first()
+
+        assertEquals(listOf(first), items.filter { it.isRecommended }.map { it.info })
+    }
+
+    @Test
+    fun `no model is recommended on a phone with too little memory`() = runTest {
+        val items = openRepository(phoneMemoryGb = 7).models.first()
+
+        assertTrue(items.none { it.isRecommended })
+    }
+
     private fun File.writeModel(sizeBytes: Int) {
         parentFile?.mkdirs()
         writeBytes(ByteArray(sizeBytes))
@@ -193,7 +210,7 @@ class HuggingFaceModelRepositoryTest {
 
     private suspend fun ModelRepository.pickedId(): ModelId? = models.first().singleOrNull { it.isPicked }?.info?.id
 
-    private fun TestScope.openRepository(store: ModelChoiceStore = openStore()) =
+    private fun TestScope.openRepository(store: ModelChoiceStore = openStore(), phoneMemoryGb: Int = 8) =
         HuggingFaceModelRepository(
             catalog = catalog,
             files = ModelFiles { folder.root },
@@ -201,7 +218,7 @@ class HuggingFaceModelRepositoryTest {
             space = DownloadSpace { 0 },
             jobs = DownloadJobs(WorkManager.getInstance(context)),
             failures = DownloadFailures(),
-            phoneMemory = PhoneMemory { 0 },
+            phoneMemory = PhoneMemory { phoneMemoryGb * BYTES_PER_GB },
         )
 
     private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) =

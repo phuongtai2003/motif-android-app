@@ -80,7 +80,7 @@ class AiModelsViewModelTest {
         val viewModel = loadedViewModel()
 
         val expected = listOf(
-            ModelItem(smallModel, ModelState.Ready, isPicked = true),
+            ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
             ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
         )
         assertEquals(AiModelsUiState(isLoading = false, models = expected), viewModel.state.value)
