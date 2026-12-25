@@ -178,10 +178,10 @@ Hidden by: nothing to hide.
 - [x] 9. The runs on the emulator with 4 GB and with 6 GB (AC-62)
       Files: none in git. The result files, the memory and the log go to `E/emulator-4gb/` and `E/emulator-6gb/`
       Check: "Work on a device", steps 1 to 5
-- [ ] 10. The runs on the vivo (AC-62)
+- [x] 10. The runs on the vivo (AC-62)
       Files: none in git. The result files go to `E/vivo/`
       Check: "Work on a device", step 6. Before it, the coordinator asks the developer for the phone
-- [ ] 11. The result in the list (AC-63, AC-65)
+- [x] 11. The result in the list (AC-63, AC-65)
       Files: `L` (change: what stays, its memory, `slow`, `recommended` and its line), `GT/ModelCatalogTest.kt` (change: T-8 and T-9 with the final values), `E/measurement.md` (new: one table with every number, and for each candidate which row of "Behavior" it met)
       Check: `./gradlew :data:generation:testDebugUnitTest`, then the usual end. The files of the candidates that left the list are deleted from both devices and from `models/`
 
@@ -307,6 +307,10 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 4. **The "Recommended" mark:** "By phone memory" (decision 22).
 5. **The order of the cards:** "Recommended first". The card with the mark comes first, and the other cards keep the order of the list (decision 23).
 6. **The plan and "Needs approval":** approved. Right after it the developer wrote: "only approve plan, don't implement yet". So no step after step 1 has started, and no file was downloaded.
+7. **SmolLM2 360M,** after the runs on the emulator (25 December 2026): "Remove it". It leaves the list and gets no run on the vivo.
+8. **The odd words of Qwen3 0.6B** ("MoorlightRadio", "AfterHugeMusic", "NorwegianLamp", "Sumo Party"), 25 December 2026: "Keep it, not garbled". It stays and gets its run on the vivo.
+9. **The order of the smaller models,** 25 December 2026: "Keep: Qwen2.5 1.5B first".
+10. **The vivo,** 25 December 2026: "Ready, start now".
 
 ## Changes to the plan
 
@@ -316,3 +320,5 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 - **Step 4:** `ST/ChooseModelSizesScreenshotTest.kt` also names the recommended item, so that its picture stays the same.
 - **Step 6:** `architecture-tests/build.gradle.kts` also names `models.json` as an input of the test task, because the rule reads it now. Without it, Gradle would not run the rules again after a change of the list alone. T-21 is worded for that.
 - **Step 7:** `.maestro/ai-models.yaml` did not change. Both Gemma names are in view without a scroll with six cards, because no model has the mark on an emulator with 4 GB until 7c.
+- **Step 9:** no "nothink" file was needed. No reply of a Qwen3 model held thinking text, because the app already turns the thinking off.
+- **Step 11:** SmolLM2 360M left the list by the decision of the developer (answer 7), although it met the written rows of "Behavior". Every one of its replies copied the example of the prompt.
