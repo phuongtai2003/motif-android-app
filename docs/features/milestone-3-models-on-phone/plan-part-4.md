@@ -466,7 +466,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 29. `ChooseModelViewModel` (AC-53, AC-54)
       Files: `S/ChooseModelUiState.kt`, `S/ChooseModelViewModel.kt` (new: collects `isModelChoiceAnswered`, and `leave()` stores the answer and then sets `hasLeft`), `ST/ChooseModelViewModelTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 30. The screen (AC-52, AC-54, AC-56)
+- [x] 30. The screen (AC-52, AC-54, AC-56)
       Files: `S/ChooseModelScreen.kt` (new: `ChooseModelScreen(models, isAnswered, onAction, onLeave)`: a `Scaffold` with the button in its bottom bar, and `ModelList` with the sticker, the title as a heading and the intro above the cards and the hint below them), `SR` (change: the texts of "Choose a model" in `design.md`), `ST/ShowChooseModel.kt`, `ST/ChooseModelScreenTest.kt`, `ST/ChooseModelScreenScreenshotTest.kt` (new: 412 dp in light and dark)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, record, look at the two new pictures once, verify, then the usual end
 
@@ -682,7 +682,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4f | 389 | Delete and the memory question. "Busy" moved to 4f2 while it was built |
    | 4f2 | 85 | New, cut from 4f: the buttons that are off while another model is busy |
    | 4g | 274 | Also holds `DownloadModel` and the two architecture rules |
-   | 4h | 320 | `ChooseModelNavKey` moves to 4i, where its entry is |
+   | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 250 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 250 | Without the pictures of Settings |
    | 4k | 180 | Also holds the end of the part |
@@ -766,3 +766,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4f is cut after step 21.** Steps 20 and 21 have 389 lines of code, strings and tests, so step 22 would pass 400. It has its own pull request, 4f2, and its own heading above. Step 23 stays with 4f, because it only needs Delete.
 - **4f2, step 22:** `isBusy` is in `S/ModelStates.kt`, next to the other questions about a state. One more test, in `AiModelsScreenTest`, checks that the list passes the value to the cards.
 - **4g, step 28:** `NetworkRulesTest` has two tests in place of one. The first lets only `ModelTransfer.kt` name a network library, and the second lets no file at all, `ModelTransfer.kt` included, name one of the four other ways to download. Both read production files only and look for the full name, so a text that says only "DownloadManager" does not fail. A full name in a text, such as "java.net", fails too.
+- **4h, step 30:** `models` of `ChooseModelScreen` is the whole `AiModelsUiState`, because `ModelList` draws the loading state and the two questions from it. The screen also shows the message about a pick that was not saved, as "AI models" does, because its cards have Use too. `design.md` names no color for the bar at the bottom. It is `surfaceContainer`, the default of Material for such a bar.

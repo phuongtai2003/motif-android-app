@@ -5,6 +5,12 @@
     <string name="settings_ai_models">AI models</string>
     <string name="settings_ai_models_description">Download and pick a model</string>
     <string name="settings_ai_models_intro">Models run on this phone. A download starts only when you tap Download, and only over Wi-Fi.</string>
+    <string name="settings_choose_model_title">Choose your AI model</string>
+    <string name="settings_choose_model_intro">Motif makes new designs with a model that runs on this phone. A download starts only when you tap Download, and only over Wi-Fi.</string>
+    <string name="settings_choose_model_hint">You can do this later in Settings.</string>
+    <string name="settings_choose_model_hint_answered">The download goes on while you use Motif.</string>
+    <string name="settings_choose_model_not_now">Not now</string>
+    <string name="settings_choose_model_open_motif">Open Motif</string>
     <string name="settings_mode">Mode</string>
     <string name="settings_mode_system">System</string>
     <string name="settings_mode_light">Light</string>

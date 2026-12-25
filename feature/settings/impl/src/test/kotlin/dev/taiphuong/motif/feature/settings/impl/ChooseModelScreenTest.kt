@@ -1,0 +1,77 @@
+package dev.taiphuong.motif.feature.settings.impl
+
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import dev.taiphuong.motif.core.testing.smallModel
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class ChooseModelScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun `every model has a card`() {
+        composeRule.showChooseModel()
+
+        composeRule.onNodeWithText("Small model").assertExists()
+        composeRule.onNodeWithText("Large model").assertExists()
+    }
+
+    @Test
+    fun `without a pick no card is in use`() {
+        composeRule.showChooseModel()
+
+        composeRule.onNode(hasStateDescription("In use")).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a delete question shows its dialog`() {
+        composeRule.showChooseModel(noModelInstalled.copy(deleteQuestion = smallModel))
+
+        composeRule.onNodeWithText("Delete Small model?").assertIsDisplayed()
+    }
+
+    @Test
+    fun `without an answer the button reads Not now and the hint names Settings`() {
+        composeRule.showChooseModel(isAnswered = false)
+
+        composeRule.onNodeWithText("Not now").assertIsDisplayed()
+        composeRule.onNodeWithText("You can do this later in Settings.").assertExists()
+    }
+
+    @Test
+    fun `with an answer the button reads Open Motif and the hint names the download`() {
+        composeRule.showChooseModel(isAnswered = true)
+
+        composeRule.onNodeWithText("Open Motif").assertIsDisplayed()
+        composeRule.onNodeWithText("The download goes on while you use Motif.").assertExists()
+    }
+
+    @Test
+    fun `a tap on the button leaves the screen`() {
+        var leaveTaps = 0
+        composeRule.showChooseModel(onLeave = { leaveTaps++ })
+
+        composeRule.onNodeWithText("Not now").performClick()
+
+        assertEquals(1, leaveTaps)
+    }
+
+    @Test
+    fun `while the list loads the indicator and the button show`() {
+        composeRule.showChooseModel(AiModelsUiState(isLoading = true))
+
+        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
+        composeRule.onNodeWithText("Not now").assertIsDisplayed()
+    }
+}
