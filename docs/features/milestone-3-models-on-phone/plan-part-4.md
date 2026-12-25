@@ -424,7 +424,7 @@ From here on, every button that shows also works. Delete and the memory question
 
 ### Pull request 4f: `milestone-3/4f-delete-memory-questions`
 
-- [ ] 20. Delete with its question (AC-24)
+- [x] 20. Delete with its question (AC-24)
       Files: `S/AiModelsAction.kt` (change: `AskToDelete`, `ConfirmDelete`, `DismissDelete`), `S/AiModelsUiState.kt` (change: `deleteQuestion`), `S/AiModelsViewModel.kt` (change: `DeleteModel`), `S/ModelQuestions.kt` (new: the `AlertDialog` of the delete question), `S/ModelList.kt` (change: shows it), `S/ModelCard.kt` (change: Delete where the table of `design.md` has it), `SR` (change), `ST/AiModelsViewModelTest.kt`, `ST/ModelCardStatesTest.kt` (change), `ST/ModelQuestionsTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
 - [ ] 21. The memory question (AC-11)

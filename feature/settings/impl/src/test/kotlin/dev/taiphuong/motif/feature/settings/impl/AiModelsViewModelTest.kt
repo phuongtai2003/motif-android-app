@@ -8,9 +8,11 @@ import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -26,7 +28,8 @@ class AiModelsViewModelTest {
     private val repository = FakeModelRepository(readyModels = listOf(smallModel, largeModel))
     private val engine = FakeModelEngine()
 
-    private fun viewModel() = AiModelsViewModel(repository, PickModel(repository, engine))
+    private fun viewModel() =
+        AiModelsViewModel(repository, PickModel(repository, engine), DeleteModel(repository, engine))
 
     private fun TestScope.loadedViewModel() = viewModel().also { runCurrent() }
 
@@ -102,6 +105,39 @@ class AiModelsViewModelTest {
         send(viewModel, AiModelsAction.DismissPickFailure)
 
         assertFalse(viewModel.state.value.showsPickFailure)
+    }
+
+    @Test
+    fun `Delete asks first and deletes nothing`() = runTest {
+        val viewModel = loadedViewModel()
+
+        send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
+
+        assertEquals(largeModel, viewModel.state.value.deleteQuestion)
+        assertEquals(emptyList(), repository.requestedDeletes)
+    }
+
+    @Test
+    fun `a cancelled delete closes the question and deletes nothing`() = runTest {
+        val viewModel = loadedViewModel()
+        send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
+
+        send(viewModel, AiModelsAction.DismissDelete)
+
+        assertNull(viewModel.state.value.deleteQuestion)
+        assertEquals(emptyList(), repository.requestedDeletes)
+    }
+
+    @Test
+    fun `a confirmed delete of the picked model closes the engine and deletes the model`() = runTest {
+        val viewModel = loadedViewModel()
+        send(viewModel, AiModelsAction.AskToDelete(smallModel.id))
+
+        send(viewModel, AiModelsAction.ConfirmDelete)
+
+        assertNull(viewModel.state.value.deleteQuestion)
+        assertEquals(listOf("close"), engine.events)
+        assertEquals(listOf(smallModel.id), repository.requestedDeletes)
     }
 
     @Test

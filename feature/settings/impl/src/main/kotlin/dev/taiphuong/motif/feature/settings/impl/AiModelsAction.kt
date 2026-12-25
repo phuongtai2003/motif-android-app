@@ -9,5 +9,11 @@ internal sealed interface AiModelsAction {
 
     data class Use(val id: ModelId) : AiModelsAction
 
+    data class AskToDelete(val id: ModelId) : AiModelsAction
+
+    data object ConfirmDelete : AiModelsAction
+
+    data object DismissDelete : AiModelsAction
+
     data object DismissPickFailure : AiModelsAction
 }
