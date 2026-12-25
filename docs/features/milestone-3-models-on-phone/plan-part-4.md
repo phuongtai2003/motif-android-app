@@ -386,10 +386,10 @@ Hidden by: no screen shows the card.
 
 Hidden by: no screen shows the card.
 
-- [ ] 11. The card of a download: paused, waiting for Wi-Fi, downloading, checking (AC-12, AC-13, AC-23)
+- [x] 11. The card of a download: paused, waiting for Wi-Fi, downloading, checking (AC-12, AC-13, AC-23)
       Files: `S/ModelCard.kt` (change: the bar flat, waving or busy as the table of `design.md` says, and the buttons Stop and Continue), `SR` (change), `ST/ModelCardStatesTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 12. The card of the four errors (AC-10, AC-20, AC-21)
+- [x] 12. The card of the four errors (AC-10, AC-20, AC-21)
       Files: `S/ModelCard.kt` (change: the error sentence in `error` as a polite live region, the flat bar when bytes are saved, and Retry), `SR` (change), `ST/ModelCardStatesTest.kt` (change)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, then the usual end
 
@@ -743,3 +743,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4d, step 10:** the buttons of a card are in their own file, `S/ModelButtons.kt`, so that `ModelCard.kt` stays short when 4d2 and 4f add to it.
 - **4d, step 10:** the line about the model and the size are `onPrimaryContainer` on the picked card, as its name. The table of `design.md` names `onSurfaceVariant`, which is not a pair of `primaryContainer` in the theme. On the other cards they are `onSurfaceVariant`.
 - **4d, step 10:** `IconSticker` draws its icon at 0.6 of the sticker, so the check fits the 24 dp sticker of a card. The icons of Settings keep their 24 dp on a 40 dp sticker. The color animation of `PreviewTile.kt` is now `internal`, and the card uses it.
+- **4d2, step 11:** the bar of a card is in its own file, `S/ModelProgress.kt`. The card grows and shrinks with `animateContentSize` and the default spatial spec, for the line "Taps Download" under "Interactions" of `design.md`.
