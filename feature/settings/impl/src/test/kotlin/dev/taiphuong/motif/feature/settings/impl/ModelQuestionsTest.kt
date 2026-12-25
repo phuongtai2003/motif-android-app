@@ -1,6 +1,9 @@
 package dev.taiphuong.motif.feature.settings.impl
 
+import androidx.compose.ui.semantics.SemanticsProperties.Text
+import androidx.compose.ui.test.assertAll
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -82,6 +85,28 @@ class ModelQuestionsTest {
     fun `Cancel dismisses the memory question`() =
         assertTapSends(memoryQuestion, "Cancel", AiModelsAction.DismissMemoryWarning)
 
+    @Test
+    fun `the buttons of the delete question have room for a finger`() {
+        show(deleteQuestion)
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    fun `the buttons of the memory question have room for a finger`() {
+        show(memoryQuestion)
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    fun `the delete question is read with the buttons Cancel and Delete`() =
+        assertButtonsAreRead(deleteQuestion, setOf("Cancel", "Delete"))
+
+    @Test
+    fun `the memory question is read with the buttons Cancel and Download anyway`() =
+        assertButtonsAreRead(memoryQuestion, setOf("Cancel", "Download anyway"))
+
     private fun assertQuestionNames(size: String) {
         composeRule.onNodeWithText("This removes the $size file from this phone. You can download it again.")
             .assertIsDisplayed()
@@ -93,6 +118,14 @@ class ModelQuestionsTest {
         composeRule.onNodeWithText(button).performClick()
 
         assertEquals(listOf(action), actions)
+    }
+
+    private fun assertButtonsAreRead(state: AiModelsUiState, names: Set<String>) {
+        show(state)
+
+        val controls = composeRule.onAllNodes(hasClickAction()).assertAll(isButton)
+
+        assertEquals(names, controls.fetchSemanticsNodes().map { it.config[Text].single().text }.toSet())
     }
 
     private fun show(state: AiModelsUiState) = composeRule.setContent {
