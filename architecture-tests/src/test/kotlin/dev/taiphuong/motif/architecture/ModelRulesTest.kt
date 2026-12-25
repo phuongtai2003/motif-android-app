@@ -26,12 +26,14 @@ class ModelRulesTest {
     private val developmentFolder = Regex("/data/local/tmp/motif")
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
-    private val engineName =
-        Regex("""\b(LiteRt|Fake)?ModelEngine\b|\bcom\.google\.ai\.edge\.litertlm\.(Engine\b|\*)""")
+    private val libraryName = Regex("""\bcom\W+google\W+ai\W+edge\W+litertlm\b""")
+    private val fileThatMayNameTheLibrary =
+        "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.kt"
+    private val engineName = Regex("""\b(LiteRt|Fake)?ModelEngine\b""")
     private val filesThatMayNameTheEngine = setOf(
         "domain/generation/src/main/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
         "domain/generation/src/main/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
-        "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.kt",
+        fileThatMayNameTheLibrary,
         "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.kt",
     )
 
@@ -77,6 +79,15 @@ class ModelRulesTest {
                 .filterNot { it.startsWith("core/testing/") || it in filesThatMayNameTheEngine },
             "Send requests to the model through ModelSession. It loads the picked model, runs one request at a time " +
                 "and closes the engine.",
+        )
+    }
+
+    @Test
+    fun `only LiteRtModelEngine names the library that runs the models`() {
+        assertEquals(
+            emptyList(),
+            filesWith(libraryName) - fileThatMayNameTheLibrary,
+            "Send requests to the model through ModelSession. Only LiteRtModelEngine calls the library.",
         )
     }
 
