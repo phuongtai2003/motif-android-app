@@ -414,10 +414,10 @@ From here on, every button that shows also works. Delete and the memory question
 - [x] 16. Feed's button opens Settings (AC-26)
       Files: `F/FeedScreen.kt` (change: `onSettingsClick`, `SettingsButton`, `MotifIcons.Settings`), `F/FeedEntry.kt` (change: `navigator.navigate(SettingsNavKey)`), `feature/feed/impl/src/main/res/values/strings.xml` (change: `feed_settings` in place of `feed_appearance`), `FT/FeedScreenTest.kt`, `FT/ShowFeed.kt` (change), `app/K/MotifApp.kt` (change: lists `settingsEntry` and `aiModelsEntry`)
       Check: `./gradlew :feature:feed:impl:recordRoborazziDebug`, look at the changed Feed pictures once (only the icon may differ), verify, `./gradlew :app:assembleDebug`
-- [ ] 17. The flows (AC-26, AC-27)
+- [x] 17. The flows (AC-26, AC-27)
       Files: `.maestro/appearance.yaml` (change: Feed, Settings, Appearance, and Back twice), `.maestro/ai-models.yaml` (new: Feed, Settings, "AI models", both names of the list, Back twice. No tap on a button of a card), `.claude/rules/conventions.md` (change: one line for the new flow)
       Check: the usual end. Then both flows once on `emulator-5556`
-- [ ] 18. AC-50 and the points of the security report on `emulator-5556`
+- [x] 18. AC-50 and the points of the security report on `emulator-5556`
       Check: the run "After 4e, on the second emulator" below. Its numbers go into the description of the pull request
 - [ ] 19. AC-49 on the vivo
       Check: the run "AC-49" below. If the download does not finish, work stops here and the developer decides
@@ -748,3 +748,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4d3, step 14:** `SaveFailureMessage` returns early when there is no failure, in place of an `if` around its body. It does the same as before.
 - **4e, step 15:** `NotificationQuestion.kt` names the permission in one constant with `@SuppressLint("InlinedApi")`. The name of the permission is newer than the oldest Android of the app, and lint warns about it. It is only a text, and the question asks from Android 13 on.
 - **4e, step 17:** in the middle of `appearance.yaml` the flow goes Back to Settings and opens Appearance from there again, in place of the way through Feed. At the end it goes Back twice.
+- **4e, step 18:** the capture of the emulator does not see its Wi-Fi, so the hosts come from the redirects and from the open connections of the emulator on the computer. The first Wi-Fi cut came 14 seconds after the app was opened again, because the download ran at about 12 MB a second and a full minute would have cost about 0.7 GB more. The traffic of the app was 1.36 GB, below the limit of 1.5 GB.
