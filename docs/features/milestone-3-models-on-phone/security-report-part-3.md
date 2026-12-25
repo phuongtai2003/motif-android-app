@@ -4,31 +4,33 @@
 
 - **Run 1:** commit `f964cef`, pull requests 3a to 3j. The whole report. Emulator `emulator-5554`, Android 17, for reading only.
 - **Run 2:** commit `26c34fa`, which adds pull request 3k (#83). 3k fixes problem 1 and note 2 of run 1. All probes ran again, with new ones for 3k. No device.
+- **Run 3:** commit `70a257d`, which adds pull request 3l (#84). 3l counts the runs without progress in a row, which answers the open question of run 2. All probes ran again, with new ones for 3l. On the emulator only a list of the app's private files was read.
 
-The report covers the change of part 3, "The download". No request went to a real host, and this test ran no download on Android. The probes ran on the computer against small servers on `127.0.0.1`. Line numbers are those of `26c34fa`, unless a line says otherwise.
+The report covers the change of part 3, "The download". No request went to a real host, and this test ran no download on Android. The probes ran on the computer against small servers on `127.0.0.1`. Line numbers are those of `70a257d`, unless a line says otherwise.
 
 `G` below is `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation`.
 
 ## Verdict
 
-**Ready, at commit `26c34fa`.** There is no must-fix and no open should-fix problem. The should-fix problem of run 1, an endless download from a broken server, is smaller now: a plain fault ends after five runs, and only a server that is built for it can still go on. That rest is a note. A file with wrong bytes did not get its final name in any probe of either run. All nine points of part 1 are closed, two of them with a remark.
+**Ready, at commit `70a257d`.** There is no must-fix and no open should-fix problem. 3l closes problem 4: a long download no longer ends at one failed connection. It opens no new way in. The endless download of run 1 is a note since 3k, and two forms of it are left. A file with wrong bytes did not get its final name in any probe of the three runs. All nine points of part 1 are closed, two of them with a remark.
 
-3k has one side effect that needs an answer: from the fifth run on, a single run that is cut off before it saves a byte ends the download (problem 4).
+One choice of 3l waits for the developer: what counts as progress (problem 6 and the question at the end).
 
-| # | Problem | At `f964cef` | At `26c34fa` |
-|---|---|---|---|
-| 1 | Endless download from a broken server | Should fix | **Smaller, now a note** |
-| 2 | The request names the phone's model | Note | **Closed** |
-| 3 | The engine's library has its own downloader | Note | Note, unchanged |
-| 4 | One run without new bytes can end a long download | Not there | **Note, new with 3k** |
-| 5 | A reply without a length is always refused | Not there | **Note, new with 3k** |
+| # | Problem | At `f964cef` | At `26c34fa` | At `70a257d` |
+|---|---|---|---|---|
+| 1 | Endless download from a broken server | Should fix | Note, smaller | **Note, smaller again.** Two forms are left |
+| 2 | The request names the phone's model | Note | Closed | **Closed** |
+| 3 | The engine's library has its own downloader | Note | Note | **Note, unchanged** |
+| 4 | One run without new bytes can end a long download | Not there | Note, new with 3k | **Closed** |
+| 5 | A reply without a length is always refused | Not there | Note, new with 3k | **Note, unchanged** |
+| 6 | Runs with new bytes can count as runs without progress | Not there | Not there | **Note, new with 3l** |
 
 ## What needs protecting
 
 - **The file that reaches the engine.** Native code reads it.
 - **The user's data volume, storage and battery.** A download is 2.5 or 3.5 GB.
 - **In:** the reply of the server, the files in `models/` of the app's external files folder, and the list inside the APK.
-- **Kept:** WorkManager keeps the id of the model, the state of the job and the saved bytes in the app's private `no_backup` folder. The error is in memory only.
+- **Kept:** WorkManager keeps the id of the model, the state of the job and the saved bytes in the app's private `no_backup` folder. Since 3l the file `run_history` in the app's private files holds two numbers for each model: the most bytes of the job, and the runs without progress in a row. The error is in memory only.
 - **Out:** the address of the model file, the byte to start from, and since 3k the `User-Agent` "Motif" (problem 2). No token, no account, no text of the user.
 
 ## Problems
@@ -37,30 +39,33 @@ The report covers the change of part 3, "The download". No request went to a rea
 
 **Found at `f964cef`.** A server that ignores the range, answers 200 and cuts the reply just before the end made the app write the file from byte 0 again, without end. Nothing counted the tries: the job gave `Retry` at tries 0, 1, 10, 100 and 1000. By calculation that was up to 14 runs and about 35 GB on the first day for E2B, and about 12 GB a day after it. It takes control of the server or of the host it redirects to, or a plain fault there.
 
-**At `26c34fa`,** the three forms again:
+**At `26c34fa` and `70a257d`.** For run 3 one real store counted the runs, as in the app.
 
-| Form | State | Numbers |
+| Form | At `26c34fa` | At `70a257d` |
 |---|---|---|
-| The server ignores the range and always cuts at 390 of 400 bytes | **Closed** | `Retry` in runs 1 to 4, failed in run 5, 390 bytes kept. By calculation at most 5 loads for one tap: about 12 GB for E2B and 17 GB for E4B, where it was without end |
-| A 200 with a short body, an empty body or a broken chunk | **Closed** for a wrong or missing length | `ServerError` after one request, and the 100 saved bytes stay. Before, 5, 0 and 0 bytes were left |
-| A slow reply | **Unchanged** | One byte each 100 ms with a read timeout of 300 ms: still running after 4 seconds, for a new download and for a resume |
+| Ignores the range, always cuts at 390 of 400 bytes | Ended in run 5 | **Closed.** Ends in run 6: the first run made progress, then five without. By calculation at most 6 loads for one tap, about 15 GB for E2B and 21 GB for E4B |
+| Ignores the range, cuts at changing places (40, 360, 40, 360) | Not probed | **Closed.** Ends in run 7 |
+| Ignores the range, cuts one byte later each time | Without end, 60 of 60 runs | **Open.** The same, 60 of 60 runs |
+| Ignores the range, and Android stops each run before its end | Not probed. By reading: without end | **Open.** 12 of 12 stopped runs, each loaded from byte 0 again, and the count stayed 0 |
+| Respects the range, one new byte each run | Without end, 60 of 60 runs | The same. It loads no byte twice, so it costs little |
+| 200 with the listed length, cut at once, 100 bytes saved | `Retry` in the one run probed, saved bytes lost | Ends in run 5. The saved bytes are still lost, as AC-17 asks |
+| 200 with a short body, an empty body or a broken chunk, and no right length | **Closed.** `ServerError`, saved bytes kept | **Closed.** The same |
+| Slow reply, one byte each 100 ms with a read timeout of 300 ms | Still running after 4 seconds | **Unchanged** |
 
-**What is left:**
+**The two forms that are left:**
 
-- **A server that cuts each reply a little later than the last.** It ignores the range and gives one byte more each time. The job was still at `Retry` after 60 of 60 runs, and each run started at byte 0. With a real file the cost is the old one, about 12 GB a day after the first day. A plain fault does not do this for long: a run that ends earlier than the one before ends the job from run 5 on. So it takes a server that wants it (`G/ModelDownloadWorker.kt:68-76`).
-- **A 200 that announces the listed size and is then cut** still throws the saved bytes away (`G/ModelTransfer.kt:72`). The probe had 100 saved bytes, and 0 and 5 were left. AC-17 asks for this: a 200 is written from the first byte.
-- **The slow reply** holds the job, the notification and the Wi-Fi awake. It loads little. Stop works between two bytes.
-- A server that respects the range and gives one new byte each run also goes on (60 of 60 runs). It loads no byte twice, so it costs little.
+- **One byte later each time.** With a real file this still costs about 12 GB a day after the first day. It takes a server that is built for it.
+- **Stopped by Android each time.** A run that Android stops never adds to the count, on purpose (`G/ModelDownloadWorker.kt:66-79`). When the server also ignores the range, each run starts at byte 0. **This one needs no hostile server:** a host without support for ranges, together with a Wi-Fi that drops or is too slow for one run, is enough. Run 2 said that a plain fault always ends. That was not right. How long Android lets a run go on, and so how much is loaded, was not measured.
 
-**Why only a note now:** it takes the real host or the host behind it, the user sees the notification and can tap Stop, and it only runs on an unmetered network. No wrong file gets in.
+**Why this is a note:** the address points to Hugging Face, whose support for ranges the whole resume depends on. The user sees the notification and can tap Stop. It only runs on an unmetered network, and no wrong file gets in.
 
-**If more is wanted:** a highest number of runs for one job, or no second 200 for a job that has saved bytes. A limit for the whole time of a run would close the slow form.
+**If more is wanted:** a job that has saved bytes and gets a 200 a second time could end as `ServerError`. That closes both forms, because both need a server that ignores the range. It changes AC-17. A limit for the whole time of a run would close the slow form.
 
 ### 2. Closed: the request named the phone's model
 
 **Found at `f964cef`.** No `User-Agent` was set, so Android added the Android version, the phone's model and the build number. This was read in the code of Android 17 (`RuntimeInit.getDefaultUserAgent`).
 
-**At `26c34fa`** the request says `User-Agent: Motif` (`G/ModelTransfer.kt:85`). The probe read it at the first host and at the host after a redirect: "Motif" both times, and nothing about the phone or the computer. Both texts are in the release APK. The hosts now see the name of the app, which is what the developer chose. The request on Android was not read.
+**Since `26c34fa`** the request says `User-Agent: Motif` (`G/ModelTransfer.kt:85`). The probe read it at the first host and at the host after a redirect: "Motif" both times, and nothing about the phone or the computer. Both texts are in the release APK. The hosts now see the name of the app, which is what the developer chose. The request on Android was not read.
 
 ### 3. Note: the engine's library has a downloader of its own, and the network rule does not see it
 
@@ -70,15 +75,25 @@ The report covers the change of part 3, "The download". No request went to a rea
 - **Why it matters:** a later call to `ModelSync` would open a connection without `ModelTransfer`, and the test would stay green. The rule also reads imports only, so `java.net.URL(...)` written in full would pass, as would Android's `DownloadManager` and `WebView`. A search found none of these in the project.
 - **Suggested fix:** add `ModelSync` and `RangeFetcher` of `com.google.ai.edge.litertlm`, `android.app.DownloadManager` and `android.webkit` to the rule.
 
-### 4. Note, new with 3k: one run without new bytes can end a long download
+### 4. Closed: one run without new bytes could end a long download
 
-- **Where:** `G/ModelDownloadWorker.kt:68-76`.
-- **What happens:** the rule counts runs of the job, not runs without new bytes. From run 5 on, the first run that is interrupted and saved nothing ends the job as "Server error". The probe had four runs that each saved 50 new bytes, then one closed connection: failed in run 5.
-- **Runs that Android stops count too.** By WorkManager's code each start adds one, and a stop does not take it back. So four times out of the Wi-Fi during a download of several GB are enough to get to run 5. This is from reading.
-- **Who can use it:** someone who can disturb the Wi-Fi, such as the owner of the network. They need no key and no certificate. With a connection that always closes, the job ended in run 5. With WorkManager's waits of 30 seconds to 4 minutes that is about 8 minutes. Before 3k such a job went on by itself when the disturbance ended.
-- **What it costs:** the saved bytes stay in every such probe, and a tap starts a new job at run 1. So it is a nuisance and no loss. The text "Server error" is wrong in this case.
-- **It is not quite what the developer was asked.** The proposal said "after 5 tries without new bytes". The code ends after one such try, when it is the fifth run or a later one. The plan says so openly. See the question at the end.
-- **If the proposal is meant word for word:** the job has to remember how many runs in a row saved nothing.
+**Found at `26c34fa`.** The rule of 3k counted every run of the job, also runs with new bytes and runs that Android stopped. From run 5 on, the first run without new bytes ended the job. The probe had four good runs and then one closed connection: failed in run 5.
+
+**At `70a257d`** the runs without progress are counted in a row (`G/ModelDownloadWorker.kt:87-91`). The same probe again:
+
+| Case | Result |
+|---|---|
+| Four good runs, one closed connection, then a good server | `Success` in run 6 |
+| Four good runs, then only closed connections | Failed in run 9, 300 bytes kept |
+| Only closed connections from the start | Failed in run 5, 100 bytes kept |
+| Four closed connections, then five new bytes, over and over | Still going after 60 runs |
+
+**What it takes now to end a download:** five failed runs in a row without progress. With WorkManager's waits, by calculation:
+
+- From the start of a job: 30 seconds, 1, 2 and 4 minutes, so about 8 minutes, plus the time of the tries.
+- After four good runs: about 2 hours. The waits grow with every run of the job, also with good ones, up to 5 hours each.
+
+So someone who disturbs the Wi-Fi can still end a new download in about 8 minutes, when no byte gets through in all that time. That is the rule the developer chose. The saved bytes stay, and a tap goes on from them. The text "Server error" does not name the real cause.
 
 ### 5. Note, new with 3k: a reply without a length is always refused
 
@@ -87,20 +102,42 @@ The report covers the change of part 3, "The download". No request went to a rea
 - **Why it matters:** no attacker gains anything, and refusing is the safe side. But when Hugging Face or the host behind it leaves the length out, no download works at all. HTTP allows that. Nobody has read the headers of the real host yet, because no test may ask it.
 - **What to do:** read the length of the real 200 and the real 206 in the first real download (AC-50).
 
+### 6. Note, new with 3l: runs with new bytes can count as runs without progress
+
+- **Where:** `G/RunHistoryStore.kt:39-48`.
+- **What happens:** progress is measured against the most bytes that the file ever had in this job. When a 200 throws saved bytes away, the runs after it have to get above the old size first. The probe had 300 saved bytes, one 200 that was cut at 40, and then a good server that gave 40 new bytes in each run: 80, 120, 160, 200. The job ended in run 5, although four runs in a row had saved new bytes.
+- **Who can use it:** only the server, and it must send one 200 that is cut. A person in the Wi-Fi can't make the real server do that.
+- **What it costs:** a tap. The 200 bytes stayed, and a new job starts with the size that is there.
+- **Why it is so:** the other reading, "more than before this run", would let the server that cuts at changing places go on without end. The builder chose this on purpose. **The developer has not answered it yet.**
+
+### What 3l could have opened, and did not
+
+- **Another app or a backup can't read or change the store.** It is `files/datastore/run_history.preferences_pb` in the app's private storage. On the emulator that folder belongs to the app alone (`drwx------`). The file is not there yet, because no job has run. `allowBackup` is false, and the rules leave out all files.
+- **It holds no user data:** the model's name from the list and two numbers. They stay after a delete.
+- **Model ids can't collide.** Each key is a fixed start and the id behind it. The ids `x`, `most_bytes/x`, `runs_without_progress/x`, `../x` and an empty one gave ten different keys, and no file outside the store.
+- **A server can't lower the numbers.** It can only start the count again by giving more bytes than ever before in this job.
+- **Old numbers do no harm.** A new job over old numbers (390 bytes, count 4) started again at 100 bytes and count 0. When that start could not be saved, the job ended at its first failed run. That is the safe side.
+- **A new process keeps the count.** With the store opened again after each run, the job still ended in run 6.
+- **A broken store file** is replaced by an empty one, and the job then gets one more row of tries: broken once, it ended in run 10 and not in run 6. Only a file that breaks after every run brings the endless download back (20 of 20 runs). That takes access to the app's private files.
+- **A stopped job is not held open.** The worker saves its progress even when it is stopped (`NonCancellable`, `G/ModelDownloadWorker.kt:84-85`). The 12 stopped runs ended about 100 ms after the stop, and this time holds the wait for the server's next byte. None of them gave a result, so the stop is not hidden.
+- **Stop, then Continue at once.** The old run and the new job write the same numbers. The new job still ended as `Success` with the whole file. When its reply was cut at 200 bytes, it was counted once as without progress, because the old run had already saved the size 200. It costs one of five tries and no more.
+- **Delete during a run** left no file. The new job sets the numbers again.
+
 ### Not a security problem, for the developer to know
 
-- **Stop and then Continue at once: closed by 3k.** At `f964cef` a late reply of the stopped run emptied the partial file under the new job, and the check failed. Now the stopped run looks for the stop once more before it opens the file (`G/ModelTransfer.kt:71`). The same probe gave 400 right bytes.
+- **A store that can't be written** ends the job as "Server error" at the first run that is cut off, also after 100 new bytes. A run that loads the whole file still ends as `Success`. Nobody can cause this from outside.
+- **Stop and then Continue at once: closed by 3k.** At `f964cef` a late reply of the stopped run emptied the partial file under the new job, and the check failed. Now the stopped run looks for the stop once more before it opens the file (`G/ModelTransfer.kt:71`). The same probe gave 400 right bytes, at `26c34fa` and `70a257d`.
 - **Delete while the first request waits: closed by 3k.** It left an empty `.part` file. Now it leaves no file.
-- **One wrong 200 ends the job at once.** At `f964cef` the job tried again by itself. Now it is "Server error" with the saved bytes kept, as for a 500 or 503 (decision 7 of the plan).
+- **One wrong 200 ends the job at once.** At `f964cef` the job tried again by itself. Since 3k it is "Server error" with the saved bytes kept, as for a 500 or 503 (decision 7 of the plan).
 - **A power cut right after the rename** could leave a file with the right size and missing content. The bytes are not forced to the disk before the check (`fd.sync()`), and a Ready file is never checked again. This is from reading, not from a probe. Unchanged.
-- **A folder in the place of the partial file** now ends the job in run 5, as "Server error". **A filled folder in the place of the final file** still makes the job try again without end (`Retry` in run 101). It takes `adb` to put one there.
-- **AC-18 in `requirements.md`** still says that the job tries again by itself after a lost connection. Since 3k that holds up to run 4, and later only after new bytes.
+- **A folder in the place of the partial file** ends the job in run 5, as "Server error". **A filled folder in the place of the final file** still makes the job try again without end (`Retry` in run 101), because only a cut transfer counts. It takes `adb` to put one there.
+- **AC-18 and decision 15 of `requirements.md`** get new words after this run. They should say: five runs in a row, what counts as progress, that a run stopped by Android never adds to the count, that a tap starts a new count, that the saved bytes stay, and that there is no limit for runs with progress.
 
 ## The nine points of part 1
 
 | # | Point | Result | Shown by |
 |---|---|---|---|
-| 1 | SHA-256 before the final name | Closed | `ModelDownloadWorker.kt:81`: `install` runs only after `isIntactFileOf`. Probe: right size and wrong content, from the server and planted as a partial file. Both ended as failed, and `models/` was empty |
+| 1 | SHA-256 before the final name | Closed | `ModelDownloadWorker.kt:96`: `install` runs only after `isIntactFileOf`. Probe: right size and wrong content, from the server and planted as a partial file. Both ended as failed, and `models/` was empty |
 | 2 | Never the full size under the final name | Closed | Bytes only go to `name.part` (`ModelFiles.kt:25`). The final name comes from a rename (`ModelFiles.kt:31`). Nothing reserves space |
 | 3 | Check repository and revision | Closed | `Model.kt:29-30`. Probe: 9 bad repositories and 6 bad revisions, all refused, also with a line break at the end |
 | 4 | Refuse `.` and `..`, delete with `File.delete()` | Closed | `Model.kt:33`, `ModelFiles.kt:35-41`. Probe: see "Delete" below |
@@ -112,7 +149,7 @@ The report covers the change of part 3, "The download". No request went to a rea
 
 ## Permissions
 
-Every `uses-permission` of the merged release manifest. The release APK of run 1 holds the same eight. The manifest of `26c34fa` is the same, byte for byte.
+Every `uses-permission` of the merged release manifest. The release APK of run 1 holds the same eight. The manifests of `26c34fa` and `70a257d` are the same, byte for byte, and the release APK of `70a257d` was read again: eight.
 
 | Permission | Declared by | Why |
 |---|---|---|
@@ -143,9 +180,9 @@ This is what AC-9 allows, and none is more than the feature needs. No storage an
 
 ## The network, against a hostile server
 
-Each line is a probe at `26c34fa` with a listed size of 400 bytes. "Kept" means that the 100 saved bytes did not change. The last column says what was different at `f964cef`.
+Each line is a probe with a listed size of 400 bytes. "Kept" means that the 100 saved bytes did not change. All probes ran at `26c34fa` and again at `70a257d`, with the same results. The last column says what was different at `f964cef`.
 
-| The server | Result at `26c34fa` | At `f964cef` |
+| The server | Result at `26c34fa` and `70a257d` | At `f964cef` |
 |---|---|---|
 | Announces too many bytes, on a resume | `ServerError`, kept | `Complete`, cut at 400 bytes |
 | Sends 5,000 bytes without a length | `ServerError`, no file | `Complete`, cut at 400 bytes |
@@ -156,7 +193,7 @@ Each line is a probe at `26c34fa` with a listed size of 400 bytes. "Kept" means 
 | 200 with 5 bytes, with none, or with a broken chunk | `ServerError`, kept | `Interrupted`, saved bytes lost |
 | 200 with a negative length | `ServerError`, kept | `Complete` |
 | 200 with the listed length, then cut | `Interrupted`, **saved bytes lost** (problem 1) | Not probed |
-| Closes the connection with no reply | `Interrupted`, kept. Failed in run 5 (problem 4) | Not probed |
+| Closes the connection with no reply | `Interrupted`, kept. Failed in run 5 when it goes on so from the start (problem 4) | Not probed |
 | Says gzip and sends plain bytes | `Complete`, 400 right bytes | The same |
 | Sends one byte at a time | Still running after 4 seconds (problem 1) | The same |
 | Redirects to itself for ever | `Interrupted` after 21 requests | The same |
@@ -201,24 +238,25 @@ Each line is a probe at `26c34fa` with a listed size of 400 bytes. "Kept" means 
 |---|---|---|
 | Secrets | PASS | All added lines searched, and the added production code read |
 | Logs, crash reports, analytics | PASS | Search of all production code. WorkManager's lines read in the tester's log. They come from another app on the emulator, because Motif has run no job yet |
-| Stored data | PASS | On the emulator WorkManager's database is in `no_backup` and holds 0 jobs. Backup is off |
-| Network | PASS, with notes 1, 4 and 5 | 18 transfer probes in run 1 and 28 in run 2, 7 probes of a whole job in run 2, and the code of Android 17 |
+| Stored data | PASS | At `f964cef` WorkManager's database on the emulator was in `no_backup` and held 0 jobs. The store of 3l is in private storage and holds no user data. Backup is off |
+| Network | PASS, with notes 1, 5 and 6 | 18 transfer probes in run 1, 28 in runs 2 and 3. Probes of a whole job: 7 in run 2, 21 in run 3 and 4 with a stop or a delete. The code of Android 17 |
 | Open doors | PASS | Merged release manifest, and WorkManager's code |
 | Input from outside | PASS | Probes of files, ids and the fields of the list |
 | Permissions | PASS | Merged manifest, merger report and the release APK |
 | Libraries | INCONCLUSIVE | No look at known vulnerabilities, see above |
-| Release build | PASS | `assembleRelease` passes in both runs, the APK is not debuggable and holds no model file. Not started by this test |
+| Release build | PASS | `assembleRelease` passes in all three runs, the APK is not debuggable and holds no model file. Not started by this test |
 | Release lint | PASS | Run 1 only. `:app` and `:data:generation`: no finding in the `Security` category |
-| The project's tests | PASS | Run again at `26c34fa`: `:data:generation` 102, `:domain:generation` 73, `:architecture-tests` 23, no failure. In run 1 `:data:generation` had 96 |
+| The project's tests | PASS | Run again at `70a257d`: `:data:generation` 114, `:domain:generation` 73, `:architecture-tests` 23, no failure. `:data:generation` had 96 in run 1 and 102 in run 2 |
 | WebView, login, biometrics, own encryption, sensitive screens, ads | Doesn't apply | Part 3 has none of them |
 
-Evidence is in `evidence/part-3/security/`, with the probe as `SecurityProbeTest.kt.txt`. Files of run 2 have `3k` in their names. The folder is git-ignored. Both probes were removed from the project.
+Evidence is in `evidence/part-3/security/`, with the probe as `SecurityProbeTest.kt.txt`. Files of run 2 have `3k` in their names, files of run 3 `3l`. The folder is git-ignored. All probes were removed from the project.
 
 ## Not checked
 
 - **Everything that needs the real host:** the redirect of Hugging Face, the host behind it, the certificate check, and the real headers. Since 3k the download depends on one of them, `Content-Length`. Whether the hosts serve a client named "Motif" was not tried either.
 - **How WorkManager counts the runs on a phone:** the number of the run was set by hand in the probes. That it grows with each start was read in WorkManager's code.
-- **3k on a device:** run 2 used none. The network counter was read at `f964cef` only.
+- **3k and 3l on a device:** no job ran there, so the store file was never seen on Android. The network counter was read at `f964cef` only.
+- **How long Android lets one run go on,** and how WorkManager starts the next run after a stop. The "stopped by Android" of the probe was a cancel from the test.
 - **A download on Android:** the worker, the notification, Stop in it, a refused redirect to HTTP, and Android's time limit for the service.
 - **The worker in the release build.** Only its name, its key and its constructor were read in the APK.
 - **Known vulnerabilities** of the new libraries.
@@ -230,7 +268,7 @@ Evidence is in `evidence/part-3/security/`, with the probe as `SecurityProbeTest
 ## For part 4
 
 1. **At the first real download (AC-49, AC-50)** read the `Content-Length` of the real 200 and the real 206 first (problem 5). Then look at the log, at the hosts, at the `User-Agent`, and at the notification with and without the permission.
-2. **Cut the Wi-Fi more than four times** in that download, and see when the job gives up (problem 4).
+2. **Cut the Wi-Fi more than five times** in that download. It should go on. Look whether each stopped run goes on from its saved bytes with a 206, because a 200 would load the file again each time (problem 1).
 3. **Delete only through `DeleteModel`,** never `ModelRepository.delete` alone, or the engine can still have the file open.
 4. **Keep the network quiet until the tap** (AC-8). Read the network counter of the app's uid again before and after the first screen.
 5. **Run one download in the release build,** so that Hilt really makes the worker after R8.
@@ -244,6 +282,9 @@ Evidence is in `evidence/part-3/security/`, with the probe as `SecurityProbeTest
 2. How many tries: the job ends as "Server error" after 5 tries without new bytes. A 200 is taken only with the listed size.
 3. The `User-Agent`: only "Motif".
 
+The question of run 2, whether one run without new bytes may end a download from the fifth run on: **"Count in a row".** Built in pull request 3l, which closes problem 4.
+
 **Open:**
 
-1. Is it right that from the fifth run on a single run without new bytes ends the download (problem 4)? The proposal can also be read as five such tries in a row. AC-18 needs new words in either case.
+1. What counts as progress (problem 6)? Built is: more bytes than the file ever had in this job. The other reading is: more bytes than before this run. The first one ends a good download in a rare case, and the second one lets a server that cuts at changing places go on without end. The developer was told of the choice and has not answered yet.
+2. Are the two forms that are left of problem 1 fine as they are, or should a second 200 end a job that has saved bytes? That would change AC-17.
