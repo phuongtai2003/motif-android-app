@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer answered the six questions before that, on the same day. The answers are at the end, under "Answers of the developer". The plan is written with these answers.
 
-Part 4 of `parts.md`, in sixteen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, the old 4f cut into 4f and 4f2, and with 4e2 and 4e3, which were added after the approval (answers 8, 9 and 11). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
+Part 4 of `parts.md`, in seventeen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, the old 4f cut into 4f and 4f2, and with 4e2, 4e3 and 4k2, which were added after the approval (answers 8, 9, 11 and 14). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
 
 The builder follows `.claude/rules/preferences.md`, `conventions.md` and `clean-code.md`. That means: no comments, names that say what the code does, small functions, at most two levels of nesting, expected failures as sealed results, and `CancellationException` is never caught. Scratch files stay inside the project folder. Nothing is written to the system temp folder.
 
@@ -419,7 +419,7 @@ From here on, every button that shows also works. Delete and the memory question
       Check: the usual end. Then both flows once on `emulator-5556`
 - [x] 18. AC-50 and the points of the security report on `emulator-5556`
       Check: the run "After 4e, on the second emulator" below. Its numbers go into the description of the pull request
-- [ ] 19. AC-49 on the vivo
+- [x] 19. AC-49 on the vivo
       Check: the run "AC-49" below. If the download does not finish, work stops here and the developer decides
 
 ### Pull request 4f: `milestone-3/4f-delete-memory-questions`
@@ -484,7 +484,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 34. Every flow and the script answer the screen (AC-57)
       Files: `.maestro/shared/answer-choose-model.yaml` (new), `.maestro/smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (change: call it after the first `launchApp`), `.maestro/choose-model.yaml` (new: the screen shows, the app is stopped and opened and it shows again, "Not now" opens Feed, the app is stopped and opened and Feed is first), `scripts/frame_times.py` (change), `scripts/test_frame_times.py` (new: the button is found by its two texts), `.claude/rules/conventions.md` (change: one line for `choose-model.yaml`, with what it needs)
       Check: `python3 -m unittest discover -s scripts -p "test_*.py"`, then the usual end
-- [ ] 35. AC-57 on `emulator-5556`
+- [x] 35. AC-57 on `emulator-5556`
       Check: the run "After 4i, on the second emulator" below
 
 ### Pull request 4j: `milestone-3/4j-state-pictures`
@@ -685,7 +685,8 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 259 | Without the pictures of Settings |
-   | 4k | 369 | Also holds the end of the part |
+   | 4k | 369 | The end of the part moves to 4k2 |
+   | 4k2 | 34 | New, cut from 4k: the titles of the top bars are headings (answer 14). Also holds the end of the part |
 
 2. **AC-49 and AC-50 run right after 4e,** as `parts.md` and decision 1 of `requirements.md` say. Delete does not exist then. So AC-50 ends with Stop after 4e, and its Delete is tapped after 4f on the same partial file (step 23). The developer chose this order (answer 1).
 3. **"Closed" in AC-50 is a force stop.** It is the hardest kind of close: the process is gone and Android cancels the job. Before 4i the download then goes on when "AI models" is opened, and from 4i on at the start of the app.
@@ -748,6 +749,8 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 11. **How many runs in a row without progress end a download, now that the wait is short?** "10 runs, not 5". Asked and answered on 25 December 2026. With the wait of answer 9, five runs end a new download after about 100 seconds of Wi-Fi that is connected but gives no data. Ten runs take about 7.5 minutes, as five did with the old wait. Both times are by calculation, without the time of the runs. The known cost: a broken server gets ten requests in place of five. Built in pull request 4e3.
 12. **Which color has the bar at the bottom of "Choose a model"?** `surfaceContainerHigh`. Asked and answered on 25 December 2026, after the pictures of 4j. The bar had the color of the cards, so a card that scrolled under it had no visible edge. Built in 4k.
 13. **Which size does the delete question name?** The size on disk. Asked and answered on 25 December 2026, after a run on the emulator: the question said "the 2.5 GB file" with 1,322,887,336 bytes saved. The sentence stays, and a partial file is named with its saved size. Built in 4k.
+14. **Are the titles of the top bars headings for a screen reader?** Yes, on "Settings", "AI models" and "Appearance". Asked and answered on 25 December 2026, after step 40.
+15. **Is AC-49 met, after three runs on the vivo?** "Met, keep as built". Asked and answered on 25 December 2026. Run 1 finished in 207 s, but the screen was on. In run 2 the phone went into deep idle 174 s into the download and the developer turned the screen on, so it did not show whether the download goes on by itself; it lost about 52 s. The developer then chose one more run, untouched for 20 minutes, with Gemma 4 E4B, so that about 2 minutes of download were left when deep idle began. Run 3 finished by itself: 3,486,040,064 bytes in 313 s, 137 s of it in deep idle, in one run of the worker, with no gap over 1.4 s between its progress lines, and with the right hash. Android ended its job entry with `device_idle`, and the worker went on in its foreground service. There is no other kind of job. Known limits: the 52 s of run 2 are not explained, and a Wi-Fi cut during deep idle was not tested. After such a cut the download needs a new start of the job, which Android may hold back until the phone wakes. The saved bytes stay.
 
 ## Changes to the plan
 
@@ -778,3 +781,6 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4k, step 41:** the code differs from the names in `design.md` in two places, and both look the same. Stop is a `Button` with `filledTonalButtonColors()`, because the five main buttons of a card share one composable. The sticker with an icon is `IconSticker` of `:feature:settings:impl` (decision 10). The message about a pick that was not saved uses `SnackbarHost`, which `design.md` does not name.
 - **4k, after step 41:** the bar at the bottom of "Choose a model" is `surfaceContainerHigh` (answer 12), and its six pictures are recorded again.
 - **4k, after step 41:** the delete question names the size saved on the phone (answer 13). `AiModelsUiState` now holds the ID of the model in question, so the size comes from the current list. `partialBytes()` moved from `S/ModelProgress.kt` to `S/ModelStates.kt`, because the bar and the question both use it.
+- **4k2:** the titles of the top bars of Settings, "AI models" and Appearance are headings (answer 14). It is its own pull request, because 4k would have 403 changed lines with it. The end of the part (step 42) runs on 4k2, the top of the stack.
+- **4i, step 35:** run on 25 December 2026 with the build of 4i, in 7 minutes and with 0 bytes of traffic of the app. Its evidence is in `E/step-35/`, not in `E/first-screen.md` and `E/frames/`. The app was cleared once, before `smoke`, so only `smoke` met "Choose a model" and the five flows after it found Feed. No flow presses Back from Feed, so that half of AC-53 has its proof in `NavigatorTest`.
+- **4e, step 19:** AC-49 took three runs on the vivo instead of one (answer 15), all with the debug build of 4e3. Runs 1 and 2 loaded Gemma 4 E2B, run 3 Gemma 4 E4B. After each run the downloaded copy was deleted and the pushed files were put back. Their evidence is in `E/vivo/`, `E/vivo-run-2/` and `E/vivo-run-3/`.

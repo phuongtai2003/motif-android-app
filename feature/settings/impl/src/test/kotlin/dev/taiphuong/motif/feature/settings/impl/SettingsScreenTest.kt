@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -73,6 +74,13 @@ class SettingsScreenTest {
         showSettings()
 
         composeRule.onNodeWithContentDescription("Back").assert(isButton)
+    }
+
+    @Test
+    fun `the title is a heading`() {
+        showSettings()
+
+        composeRule.onNodeWithText("Settings").assert(isHeading())
     }
 
     private fun showSettings() = composeRule.setContent {

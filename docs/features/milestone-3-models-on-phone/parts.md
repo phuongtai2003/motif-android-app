@@ -8,7 +8,7 @@ After the first plan was shown, the developer asked on the same day that no mode
 
 Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
-Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 has sixteen.
+Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 has seventeen.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -19,7 +19,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3c, states and checks | 3 | 3a |
 | 3d, the transfer | 3 | 3b, 3c |
 | 3e, the worker | 3 | 3d to 3i |
-| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k |
+| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2 |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5c |
 | 3h, docs and final test | 6 | 6a, 6b |
@@ -79,7 +79,8 @@ Each part is planned just before it is built, because the parts before it change
 | 4h | `milestone-3/4h-choose-model-screen` | The screen: the title, the cards of "AI models", "Not now" and "Open Motif". A started download and a tap on the button store the answer. Nothing opens the screen yet | 382 |
 | 4i | `milestone-3/4i-start-with-choice` | `ChooseModelNavKey` and its entry. The app opens on "Choose a model" when the rule says so, and the splash screen stays until it knows. `Navigator` can put one screen in place of another. Every flow and `scripts/frame_times.py` answer the screen, and a new flow shows it once | 257 |
 | 4j | `milestone-3/4j-state-pictures` | A picture of every state of a model card in light and dark, the size pictures of "AI models", and the pictures of "Choose a model" | 259 |
-| 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, the review of the components, and the end of the part: all tests and all flows again | 369 |
+| 4k | `milestone-3/4k-touch-screen-reader` | Tests of the touch targets and of what a screen reader gets on the three screens, and the review of the components. Also the color of the bar on "Choose a model" and the size in the delete question | 369 |
+| 4k2 | `milestone-3/4k2-top-bar-headings` | The titles of the top bars of Settings, "AI models" and Appearance are headings for a screen reader. Holds the end of the part: all tests and all flows again | 34 |
 | 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
 | 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
 | 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |

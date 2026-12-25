@@ -314,6 +314,7 @@ Test screen (`:feature:benchmark:impl`):
 
 - **Touch size:** every button, each row card of Settings and the Settings button of Feed have at least 48 x 48 dp.
 - **Choose a model:** the title is a heading, and it is the first thing a screen reader reads. The button at the bottom is read as "Not now, button" or "Open Motif, button". A change of its label is not announced, because the card announces its own new state.
+- **Top bars:** the titles "Settings", "AI models" and "Appearance" are headings.
 - **Settings rows:** each card is one button with its title and its line as the name.
 - **Model card:** the name is a heading. The picked card has the state "In use" for a screen reader, the others have none, so the pick is never told by color alone.
 - **Buttons carry the model's name** for a screen reader: "Download Gemma 4 E2B", "Delete Gemma 4 E4B". On screen they stay short.
