@@ -378,7 +378,7 @@ Hidden by: no screen shows the card.
 - [x] 9. The texts of a model (AC-27)
       Files: `S/ModelTexts.kt` (new: the size, the saved bytes of the total, and the state text of every state), `SR` (change: the texts of "AI models" in `design.md` for the size line, the mark, the note, the states and the errors), `ST/ModelTextsTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 10. The card of a model that is not installed, ready or in use (AC-12, AC-27)
+- [x] 10. The card of a model that is not installed, ready or in use (AC-12, AC-27)
       Files: `S/ModelCard.kt` (new: `ModelCard(item, canStartDownload, onAction)`. The sticker, the name as a heading, the mark or the note, the line about the model, the size and the memory, the state text, and the buttons Download and Use with the name of the model for a screen reader. The picked card is filled, has the cookie sticker with the check and the state "In use"), `SR` (change: Download, Use, and their names with the model), `ST/ModelCardTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`, then the usual end
 
@@ -740,3 +740,6 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 ## Changes to the plan
 
 - **4b, step 6:** `design.md` asks for `titleMediumEmphasized` in rounded letters for the rows of Settings and the names of the models. The theme had this style without the rounded letters, and nothing used it. `Type.kt` of `:core:designsystem` now makes it rounded, and `MotifTypographyTest` checks four rounded styles in place of three.
+- **4d, step 10:** the buttons of a card are in their own file, `S/ModelButtons.kt`, so that `ModelCard.kt` stays short when 4d2 and 4f add to it.
+- **4d, step 10:** the line about the model and the size are `onPrimaryContainer` on the picked card, as its name. The table of `design.md` names `onSurfaceVariant`, which is not a pair of `primaryContainer` in the theme. On the other cards they are `onSurfaceVariant`.
+- **4d, step 10:** `IconSticker` draws its icon at 0.6 of the sticker, so the check fits the 24 dp sticker of a card. The icons of Settings keep their 24 dp on a 40 dp sticker. The color animation of `PreviewTile.kt` is now `internal`, and the card uses it.
