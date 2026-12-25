@@ -449,7 +449,7 @@ Hidden by: nothing reads the rule.
 - [x] 25. The contract and the repository
       Files: `D/ModelRepository.kt` (change: `isModelChoiceAnswered`, `answerModelChoice`), `G/HuggingFaceModelRepository.kt` (change: hands both to the store), `CT/FakeModelRepository.kt` (change: holds the answer), `GT/HuggingFaceModelRepositoryTest.kt` (change)
       Check: `./gradlew :domain:generation:test :data:generation:testDebugUnitTest`
-- [ ] 26. `IsModelChoicePending` (AC-51, AC-53, AC-55)
+- [x] 26. `IsModelChoicePending` (AC-51, AC-53, AC-55)
       Files: `D/usecase/IsModelChoicePending.kt` (new), `DT/usecase/IsModelChoicePendingTest.kt` (new)
       Check: `./gradlew :domain:generation:test`
 - [ ] 27. `DownloadModel`, and "AI models" uses it (AC-54)
