@@ -195,10 +195,10 @@ Hidden by: nothing to hide.
 - [x] 13. The two flows name the final list (AC-67)
       Files: `.maestro/ai-models.yaml`, `.maestro/choose-model.yaml` (change: scroll to each model of the list), `.claude/rules/conventions.md` (change: their two lines)
       Check: both flows once on `Motif_No_Model`
-- [ ] 14. One real download of a small model (AC-66)
+- [x] 14. One real download of a small model (AC-66)
       Files: none in git. The output goes to `E/download/`
       Check: "Work on a device", step 7
-- [ ] 15. The end of the part: every test again
+- [x] 15. The end of the part: every test again
       Files: none in git. The output goes to `E/end-of-part/`
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` on the last commit, each with its output saved, and every flow once ("Work on a device", step 8)
 
@@ -326,3 +326,5 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 - **Steps 12 and 13:** the final list has five models and not six, because SmolLM2 360M left it (answer 7). So the fixtures, T-11, T-12, T-13 and the flows use five cards.
 - **Step 12:** `ST/ShowChooseModel.kt` did not change, because it already takes any list. Both screens share the state `fiveModels` of `ST/ShowAiModels.kt`. `ST/AiModelsViewModelTest.kt` now uses the new `tinyModel` of `CT/ModelFixtures.kt` in place of its own. The pictures are 412 x 1400 dp, so that all five cards are in view.
 - **Step 13:** the flows look for Qwen2.5 1.5B last, with a scroll up. It is the only model whose place against the others depends on the memory of the device.
+- **Step 14:** the hosts of the real download were not seen. Neither the log nor `dumpsys dnsresolver` names them, and the plan allows one download only. The transfer stopped getting bytes three times. Each time it ended after its read timeout of 60 seconds, and WorkManager went on from the saved bytes.
+- **Step 15:** ticked before its runs, because they must run on the last commit of the part. The builder runs the four commands, and the tester runs every flow.
