@@ -282,8 +282,8 @@ All from 25 December 2026.
 - **Problem 2:** "Rewrite the branches".
 - **Problem 5:** "Pin guava 33.7.2 now".
 - **Notes 6 and 7:** "Fix both".
+- **What is left of note 6 (6a, 6b, 6c):** "Keep as built". The other option was to also count the traffic that Android measures for the app. The three stay open as notes.
 
 ## Questions for the developer
 
-1. **What is left of note 6:** a hostile Hugging Face could still cause traffic that the limit does not count. Keep it as built, because Stop now works and it needs control of that host? Or also count the traffic that Android measures for the app?
-2. **Problem 2:** should GitHub support be asked to remove the old commits?
+1. **Problem 2:** should GitHub support be asked to remove the old commits?
