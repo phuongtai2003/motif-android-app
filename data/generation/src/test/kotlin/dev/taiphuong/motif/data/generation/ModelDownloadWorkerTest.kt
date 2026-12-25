@@ -93,37 +93,37 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
-    fun `the fifth run in a row without progress fails with a server error and keeps the saved bytes`() = runTest {
+    fun `the tenth run in a row without progress fails with a server error and keeps the saved bytes`() = runTest {
         writePartialFile()
 
-        val results = runWithoutProgress(attempts = 0..4)
+        val results = runWithoutProgress(attempts = 0..9)
 
-        assertEquals(List(4) { Result.retry() }, results.take(4))
+        assertEquals(List(9) { Result.retry() }, results.dropLast(1))
         assertFailedWith(DownloadFailure.ServerError, results.last())
         assertContentEquals(modelBytes.copyOf(SAVED_BYTES), partialFile.readBytes())
     }
 
     @Test
     fun `a server that ignores the range and cuts at changing places is stopped`() = runTest {
-        val cuts = listOf(10_000, 90_000, 10_000, 90_000, 10_000, 90_000, 10_000)
+        val cuts = List(6) { listOf(10_000, 90_000) }.flatten()
 
         val results = cuts.mapIndexed { attempt, savedBytes ->
             runWorker(ServerAnswer.CutAfter(savedBytes), runAttemptCount = attempt)
         }
 
-        assertEquals(List(6) { Result.retry() }, results.dropLast(1))
+        assertEquals(List(11) { Result.retry() }, results.dropLast(1))
         assertFailedWith(DownloadFailure.ServerError, results.last())
     }
 
     @Test
     fun `a run that goes above the most saved bytes starts the count again`() = runTest {
         writePartialFile()
-        runWithoutProgress(attempts = 0..3)
-        runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 4)
+        runWithoutProgress(attempts = 0..8)
+        runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 9)
 
-        val results = runWithoutProgress(attempts = 5..8)
+        val results = runWithoutProgress(attempts = 10..18)
 
-        assertEquals(List(4) { Result.retry() }, results)
+        assertEquals(List(9) { Result.retry() }, results)
     }
 
     @Test
@@ -150,7 +150,7 @@ class ModelDownloadWorkerTest {
     @Test
     fun `a new job starts the count again`() = runTest {
         writePartialFile()
-        runWithoutProgress(attempts = 0..3)
+        runWithoutProgress(attempts = 0..8)
 
         val firstResultOfNewJob = runWithoutProgress(attempts = 0..0).single()
 
@@ -162,11 +162,11 @@ class ModelDownloadWorkerTest {
         runWorker(ServerAnswer.CutAfter(SAVED_BYTES * 2), runAttemptCount = 0)
         runWithoutProgress(attempts = 1..1)
 
-        runWithoutProgress(attempts = 0..3)
-        runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 4)
-        val results = runWithoutProgress(attempts = 5..8)
+        runWithoutProgress(attempts = 0..8)
+        runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 9)
+        val results = runWithoutProgress(attempts = 10..18)
 
-        assertEquals(List(4) { Result.retry() }, results)
+        assertEquals(List(9) { Result.retry() }, results)
     }
 
     @Test
