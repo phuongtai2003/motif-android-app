@@ -1,0 +1,97 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.core.testing.smallModel
+import java.io.File
+import java.net.URL
+import java.net.URLStreamHandler
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.BeforeClass
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+private const val MODEL_BYTES = 300_000
+private const val HALF_OF_THE_BYTES = MODEL_BYTES / 2
+private const val ANDROID_HTTP = "android-http"
+private val FAR_BELOW_THE_READ_TIMEOUT = 5.seconds
+
+@RunWith(RobolectricTestRunner::class)
+class ModelTransferOnAndroidTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val model = smallModel.copy(sizeBytes = MODEL_BYTES.toLong())
+    private val partialFile by lazy { File(folder.root, "small.model.part") }
+
+    @Test
+    fun `a stop ends a reply that never starts`() = runTest {
+        serverWith(ServerAnswer.InterimRepliesWithoutEnd).use { server ->
+            assertStopEndsDownload(server) { server.requests.isNotEmpty() }
+        }
+    }
+
+    @Test
+    fun `a stop ends a reply that stands still and keeps the saved bytes`() = runTest {
+        serverWith(ServerAnswer.StandStillAfter(HALF_OF_THE_BYTES)).use { server ->
+            assertStopEndsDownload(server) { partialFile.length() == HALF_OF_THE_BYTES.toLong() }
+
+            assertEquals(HALF_OF_THE_BYTES.toLong(), partialFile.length())
+        }
+    }
+
+    @Test
+    fun `a reply that does not start within the limit interrupts the download`() = runTest {
+        serverWith(ServerAnswer.InterimRepliesWithoutEnd).use { server ->
+            val transfer = ModelTransfer(server.androidAddress, replyTimeout = 200.milliseconds)
+            val download = async { transfer.download(model, partialFile) {} }
+
+            assertTrue(download.endsSoon())
+            assertEquals(TransferResult.Interrupted, download.await())
+        }
+    }
+
+    private fun serverWith(answer: ServerAnswer) = TestFileServer(ByteArray(MODEL_BYTES), answer)
+
+    private suspend fun CoroutineScope.assertStopEndsDownload(server: TestFileServer, isWaiting: () -> Boolean) {
+        val download = launch { ModelTransfer(server.androidAddress).download(model, partialFile) {} }
+        withContext(Dispatchers.Default) { while (!isWaiting()) delay(10.milliseconds) }
+
+        download.cancel()
+
+        assertTrue(download.endsSoon())
+    }
+
+    private suspend fun Job.endsSoon(): Boolean =
+        withContext(Dispatchers.Default) { withTimeoutOrNull(FAR_BELOW_THE_READ_TIMEOUT) { join() } != null }
+
+    private val TestFileServer.androidAddress get() = address.replaceFirst("http", ANDROID_HTTP)
+
+    companion object {
+        @BeforeClass
+        @JvmStatic
+        fun useTheHttpClientOfAndroid() =
+            URL.setURLStreamHandlerFactory { protocol -> if (protocol == ANDROID_HTTP) AndroidHttpHandler() else null }
+    }
+}
+
+private class AndroidHttpHandler : URLStreamHandler() {
+    private val handler =
+        Class.forName("com.android.okhttp.HttpHandler").getDeclaredConstructor().newInstance() as URLStreamHandler
+
+    override fun openConnection(address: URL) =
+        URL(null, address.toString().replaceFirst(ANDROID_HTTP, "http"), handler).openConnection()
+}

@@ -8,16 +8,22 @@ import java.net.Socket
 import java.net.SocketException
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 private const val ANY_FREE_PORT = 0
 private const val WAITING_CONNECTIONS = 1
+private const val MOVED_PATH = "/moved"
+private const val MILLIS_BETWEEN_INTERIM_REPLIES = 10L
 
 internal data class TestRequest(val path: String, val headers: Map<String, String>)
 
 internal sealed interface ServerAnswer {
     data object RequestedBytes : ServerAnswer
     data class RequestedBytesCutAfter(val sentBytes: Int) : ServerAnswer
+    data object RequestedBytesInAChunk : ServerAnswer
+    data object RequestedBytesAfterARedirect : ServerAnswer
+    data object InterimRepliesWithoutEnd : ServerAnswer
     data object WholeFile : ServerAnswer
     data class WholeFileAfter(val beforeReply: () -> Unit) : ServerAnswer
     data class ErrorPage(val pageBytes: Int) : ServerAnswer
@@ -71,6 +77,13 @@ internal class TestFileServer(
         ServerAnswer.RequestedBytes -> sendRequestedBytes(request.firstByte())
 
         is ServerAnswer.RequestedBytesCutAfter -> sendRequestedBytes(request.firstByte(), answer.sentBytes)
+
+        ServerAnswer.RequestedBytesInAChunk -> sendRequestedBytesInAChunk(request.firstByte() ?: 0)
+
+        ServerAnswer.RequestedBytesAfterARedirect ->
+            if (request.path == MOVED_PATH) sendRequestedBytes(request.firstByte()) else sendRedirect()
+
+        ServerAnswer.InterimRepliesWithoutEnd -> sendInterimReplies()
 
         ServerAnswer.WholeFile -> sendStartOfFile(bytes.size)
 
@@ -129,6 +142,24 @@ internal class TestFileServer(
         val range = "Content-Range: bytes $firstByte-${firstByte + rangeBytes - 1}/${bytes.size}"
         sendHead("206 Partial Content", bodySize = rangeBytes, range)
         write(bytes, firstByte, sentBytes)
+    }
+
+    private fun OutputStream.sendRequestedBytesInAChunk(firstByte: Int) {
+        val chunk = bytes.copyOfRange(firstByte, bytes.size)
+        val status = if (firstByte == 0) "200 OK" else "206 Partial Content"
+        val range = "Content-Range: bytes $firstByte-${bytes.lastIndex}/${bytes.size}"
+        sendHead(status, bodySize = chunk.size, range, "Transfer-Encoding: chunked")
+        write("${chunk.size.toString(radix = 16)};padding\r\n".toByteArray() + chunk + "\r\n0\r\n\r\n".toByteArray())
+    }
+
+    private fun OutputStream.sendRedirect() = sendHead("302 Found", bodySize = 0, "Location: $MOVED_PATH")
+
+    private fun OutputStream.sendInterimReplies() = try {
+        while (!closed.await(MILLIS_BETWEEN_INTERIM_REPLIES, TimeUnit.MILLISECONDS)) {
+            write("HTTP/1.1 100 Continue\r\n\r\n".toByteArray())
+        }
+    } catch (_: SocketException) {
+        Unit
     }
 
     private fun OutputStream.sendHead(status: String, bodySize: Int, vararg extraHeaders: String) {

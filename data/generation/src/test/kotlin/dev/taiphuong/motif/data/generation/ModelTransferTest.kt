@@ -170,6 +170,29 @@ class ModelTransferTest {
     }
 
     @Test
+    fun `a reply with a transfer encoding is a server error and writes nothing`() = runTest {
+        val result = downloadFrom(ServerAnswer.RequestedBytesInAChunk)
+
+        assertEquals(TransferResult.ServerError, result)
+        assertFalse(partialFile.exists())
+    }
+
+    @Test
+    fun `a resumed reply with a transfer encoding is a server error and keeps the saved bytes`() = runTest {
+        assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.RequestedBytesInAChunk)
+    }
+
+    @Test
+    fun `a resumed download follows a redirect and adds the missing bytes`() = runTest {
+        partialFile.writeBytes(modelBytes.copyOf(SAVED_BYTES))
+
+        val result = downloadFrom(ServerAnswer.RequestedBytesAfterARedirect)
+
+        assertEquals(TransferResult.Complete, result)
+        assertContentEquals(modelBytes, partialFile.readBytes())
+    }
+
+    @Test
     fun `a partial file with all bytes is complete without a request`() = runTest {
         partialFile.writeBytes(modelBytes)
 

@@ -8,7 +8,7 @@ After the first plan was shown, the developer asked on the same day that no mode
 
 Part 2 was cut into three pull requests when it was planned, on 24 December 2026. The developer chose a card preview and picks inside the comparison page, and the scripts got tests, so one pull request would have come to about 550 lines. While it was built, 2b grew past 400 lines and was cut again into 2b and 2b2, so part 2 has four.
 
-Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it had twenty. 4k6 was added after the test report, so it has twenty-one.
+Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it had twenty. 4k6 was added after the test report, so it had twenty-one. 4k7 was added after round 2 of the security test, so it has twenty-two.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -19,7 +19,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3c, states and checks | 3 | 3a |
 | 3d, the transfer | 3 | 3b, 3c |
 | 3e, the worker | 3 | 3d to 3i |
-| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3, 4k4, 4k5, 4k6 |
+| 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3, 4k4, 4k5, 4k6, 4k7 |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
 | 3g, the engine's lifetime | 5 | 5a to 5c |
 | 3h, docs and final test | 6 | 6a, 6b |
@@ -31,7 +31,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 1. The list and the pick | The app knows a list of models, remembers the picked one, and the engine loads its file | Nothing | M | 6 | `plan-part-1.md` | Done: pull requests #61 to #66 are merged. The reports and a stronger test for T-13 came after the merge, in their own pull request |
 | 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | Done: measured on 24 and 25 December 2026, E4B stays in the list with no mark (decision 14). Pull requests #68 to #71 are merged |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports in #82 wait for the developer's review. The last question, about the two forms that are left of the endless download, was answered after the six Wi-Fi cuts of part 4: keep as built (`security-report-part-3.md`) |
-| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 21 | `plan-part-4.md` | Built, tested and security tested on 25 December 2026: `test-report-part-4.md` and `security-report-part-4.md`, both Ready at `32c8b54`. Pull requests #85 to #105 are open, each on top of the one before, and wait for the developer's review. The reports are in the pull request of the branch `milestone-3/4-reports`. Four notes of the security report are open (3, 4, 6 and 7), with three questions for the developer |
+| 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 22 | `plan-part-4.md` | Built, tested and security tested on 25 December 2026: `test-report-part-4.md` and `security-report-part-4.md`, both Ready at `32c8b54`. Pull requests #85 to #105 are open, each on top of the one before, and wait for the developer's review. The reports are in the pull request of the branch `milestone-3/4-reports`. Four notes of the security report are open (3, 4, 6 and 7), with three questions for the developer |
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
 | 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
 
@@ -85,6 +85,7 @@ Each part is planned just before it is built, because the parts before it change
 | 4k4 | `milestone-3/4k4-download-byte-limit` | A download that has loaded more than 3 times the size of its file ends as "Server error" | 170 |
 | 4k5 | `milestone-3/4k5-pin-guava` | guava, which the engine brings in, is pinned to a version without a known vulnerability | 8 |
 | 4k6 | `milestone-3/4k6-question-buttons` | Tests of the touch size, role and name of the buttons in the two questions of "AI models", and corrections of the documents. Holds the end of the part: all tests again. The flows of the end of the part ran on the build of 4k5, which is also the build of 4k6, because 4k6 changes no production code. With a model on the emulator: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` and `model-benchmark.yaml`. Without a model: `choose-model.yaml`, and `smoke.yaml` in the release build. `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml` and `ai-models.yaml` passed without a model on the build of 4i, and `appearance.yaml` also on 4k2. `model-benchmark.yaml` needs a model. `test-report-part-4.md` has the numbers | 33 |
+| 4k7 | `milestone-3/4k7-reply-limits` | A reply with a `Transfer-Encoding` header is refused, Stop ends the connection at once, and a reply must start within 30 seconds | 190 |
 | 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
 | 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
 | 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |
@@ -206,7 +207,7 @@ Leave out:
 
 Touches: `:core:designsystem`, `:core:navigation`, `:feature:settings:api` and `impl`, `:feature:feed:impl`, `:domain:generation`, `:data:generation`, `:core:testing`, `:app` (`MotifApp.kt`, `MainActivity`, `MainViewModel`), `.maestro/`, `scripts/frame_times.py`.
 
-Completes: AC-10, AC-11, AC-12, AC-13, AC-15, AC-20 to AC-31, AC-49, AC-50, AC-51 to AC-58.
+Completes: AC-10, AC-11, AC-12, AC-13, AC-15, AC-20 to AC-31, AC-49, AC-50, AC-51 to AC-59.
 
 Hidden by: Settings and "AI models" are not linked from Feed until 4e. From 4e on, every button that shows also works. Delete and the memory question come with 4f. Nothing opens "Choose a model" until 4i.
 

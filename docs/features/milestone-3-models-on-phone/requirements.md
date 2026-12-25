@@ -79,6 +79,7 @@ The download:
 - **AC-50** Given the emulator and the real E2B file from Hugging Face, when the app is closed after about 300 MB, then the download goes on from the saved bytes. The run ends with Stop and Delete. Evidence: the size of the partial file before and after.
 - **AC-49** Given the app can start a download, then one real download of E2B runs on the vivo V2352A with the screen off, before the rest of the "AI models" screen is built. The report says whether it finished, how long it took, and how often and why Android stopped the job. If the download cannot finish with the screen off, work stops and the developer decides about another kind of job.
 - **AC-58** Given a download job, then it counts the bytes it receives from the server over all its runs, also in a run that Android stops and also when a reply 200 writes the file again. Given Android kills the process during a run, then the bytes of that run are not counted, because the run can't save anything. Given the count is above 3 times the size of the file and the file is not complete, when a run is cut or a next run starts, then the job ends as "Server error" with Retry, does not try again by itself, and the saved bytes stay. Given a new tap on Download, Continue or Retry, then a new job starts and its count starts at 0. Decision 16 gives the reason.
+- **AC-59** Given a download, when the reply has a `Transfer-Encoding` header, then it is a server error, also with the right length, and no byte of it is saved. Given a download that waits for a reply or for its next bytes, when it is stopped, then the connection ends at once and the saved bytes stay. Given a request, when the reply has not started within 30 seconds, all redirects included, then the connection ends, and the run counts as a run without progress (AC-18). Decision 17 gives the reasons.
 
 Choose a model:
 
@@ -286,3 +287,11 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
     - Decided: "Limit bytes per download". The limit is 3 times the size of the file. A good download loads its file about once, also with many Wi-Fi cuts, so it stays far below. AC-17 and AC-18 stay as they are.
     - Built in pull request 4k4 (AC-58). A tap is a new yes of the user, so a new job starts its count at 0.
     - Known costs: the run that passes the limit may finish, so one job can load almost 4 times the file. The bytes of a run whose process is killed are not counted.
+17. **A reply that hides its traffic or never starts is ended.** Decided on 25 December 2026, after round 2 of the security test of part 4.
+    - Found: the count of AC-58 holds only the bytes that the app reads. The HTTP code of Android can load more and throw it away, and Stop did not end a reply that never starts (`security-report-part-4.md`, note 6).
+    - Decided: "Fix both", for this note and note 7. Built in pull request 4k7 (AC-59):
+        - A reply with a `Transfer-Encoding` header is refused. With `chunked`, each chunk can carry extra text that is never counted. The real server sent a length and no such header in every run.
+        - Stop ends the connection. Before, a stopped download ended only when the server sent something or the read timeout of 60 seconds passed.
+        - A reply must start within 30 seconds, over all redirects of a run. Before, a server could send `100 Continue` without end, because each one started the read timeout again.
+    - The tenth run in a row without progress still ends the job, so such a server gets at most ten times 30 seconds for each tap.
+    - Known cost: a network that needs more than 30 seconds to connect and to get the first reply ends the run, and the job tries again.

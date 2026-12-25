@@ -10,18 +10,26 @@ import java.net.HttpURLConnection
 import java.net.URI
 import javax.inject.Inject
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private const val HUGGING_FACE_ADDRESS = "https://huggingface.co"
 private const val USER_AGENT = "Motif"
 private const val BLOCK_BYTES = 64 * 1024
 private val CONNECT_TIMEOUT = 30.seconds
 private val READ_TIMEOUT = 60.seconds
+private val REPLY_TIMEOUT = 30.seconds
+private val DISCONNECT_INTERVAL = 100.milliseconds
 private val PROGRESS_INTERVAL = 1.seconds
 
 internal sealed interface TransferResult {
@@ -40,6 +48,7 @@ internal class ModelTransfer(
     private val baseAddress: String,
     private val connectTimeout: Duration = CONNECT_TIMEOUT,
     private val readTimeout: Duration = READ_TIMEOUT,
+    private val replyTimeout: Duration = REPLY_TIMEOUT,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
     @Inject
@@ -67,6 +76,7 @@ internal class ModelTransfer(
         val missingBytes = info.sizeBytes - savedBytes
         val connection = openConnection(info, savedBytes)
         try {
+            connection.awaitReply() ?: return TransferResult.Interrupted
             val firstByte = when {
                 connection.sendsWholeFile(info.sizeBytes) -> 0
                 connection.sendsRange(savedBytes, missingBytes) -> savedBytes
@@ -76,12 +86,15 @@ internal class ModelTransfer(
             currentCoroutineContext().ensureActive()
             val output = FileOutputStream(partialFile, firstByte > 0)
             val progress = TransferProgress(firstByte, timeSource, listener)
-            connection.saveTo(output, info.sizeBytes - firstByte, progress)
+            connection.disconnectOnCancel { saveTo(output, info.sizeBytes - firstByte, progress) }
             return if (partialFile.hasAllBytesOf(info)) TransferResult.Complete else TransferResult.Interrupted
         } finally {
             connection.disconnect()
         }
     }
+
+    private suspend fun HttpURLConnection.awaitReply(): Int? =
+        withTimeoutOrNull(replyTimeout) { disconnectOnCancel { responseCode } }
 
     private fun openConnection(info: ModelInfo, savedBytes: Long): HttpURLConnection {
         val connection = URI(addressOf(info)).toURL().openConnection() as HttpURLConnection
@@ -117,13 +130,33 @@ private class TransferProgress(
     }
 }
 
+private suspend fun <T> HttpURLConnection.disconnectOnCancel(read: suspend HttpURLConnection.() -> T): T =
+    coroutineScope {
+        val reading = async { read() }
+        try {
+            reading.await()
+        } finally {
+            withContext(NonCancellable) { disconnectUntilEnded(reading) }
+        }
+    }
+
+private suspend fun HttpURLConnection.disconnectUntilEnded(reading: Job) {
+    while (!reading.isCompleted) {
+        disconnect()
+        withTimeoutOrNull(DISCONNECT_INTERVAL) { reading.join() }
+    }
+}
+
 private fun HttpURLConnection.sendsWholeFile(fileBytes: Long) =
-    responseCode == HttpURLConnection.HTTP_OK && contentLengthLong == fileBytes
+    responseCode == HttpURLConnection.HTTP_OK && sendsExactly(fileBytes)
 
 private fun HttpURLConnection.sendsRange(firstByte: Long, rangeBytes: Long) =
     responseCode == HttpURLConnection.HTTP_PARTIAL &&
-        contentLengthLong == rangeBytes &&
+        sendsExactly(rangeBytes) &&
         getHeaderField("Content-Range").orEmpty().startsWith("bytes $firstByte-")
+
+private fun HttpURLConnection.sendsExactly(bytes: Long) =
+    contentLengthLong == bytes && getHeaderField("Transfer-Encoding") == null
 
 private fun HttpURLConnection.refusesAccess() =
     responseCode == HttpURLConnection.HTTP_UNAUTHORIZED || responseCode == HttpURLConnection.HTTP_FORBIDDEN
