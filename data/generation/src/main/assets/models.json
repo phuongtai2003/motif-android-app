@@ -23,43 +23,36 @@
     },
     {
       "name": "Qwen2.5 1.5B",
-      "description": "Small model, for phones with 6 GB of memory",
+      "description": "Small model, for phones with 4 GB of memory",
       "modelId": "litert-community/Qwen2.5-1.5B-Instruct",
       "commitHash": "60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b",
       "modelFile": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
       "sizeInBytes": 1597922856,
       "sha256": "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
-      "minDeviceMemoryInGb": 6
+      "minDeviceMemoryInGb": 4,
+      "recommended": true
     },
     {
       "name": "Qwen3 1.7B",
-      "description": "Small model, for phones with 6 GB of memory",
+      "description": "Small model, for phones with 4 GB of memory",
       "modelId": "litert-community/Qwen3-1.7B",
       "commitHash": "3e71fdc616e563401dead2e0992fbf39c79390f6",
       "modelFile": "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
       "sizeInBytes": 977184032,
       "sha256": "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8",
-      "minDeviceMemoryInGb": 6
-    },
-    {
-      "name": "SmolLM2 360M",
-      "description": "Very small model, for phones with 6 GB of memory",
-      "modelId": "litert-community/SmolLM2-360M-Instruct",
-      "commitHash": "327625a06971d1333da38549f7680e30ced80a6e",
-      "modelFile": "SmolLM2_360M_instruct.litertlm",
-      "sizeInBytes": 373719040,
-      "sha256": "8e2834da211b439751af968ed650febdde5a8cb8d88bc6c1a3059f049caa5c2e",
-      "minDeviceMemoryInGb": 6
+      "minDeviceMemoryInGb": 4,
+      "recommended": true
     },
     {
       "name": "Qwen3 0.6B",
-      "description": "Very small model, for phones with 6 GB of memory",
+      "description": "Very small model, for phones with 4 GB of memory",
       "modelId": "litert-community/Qwen3-0.6B",
       "commitHash": "8d42ab5f1db14cad987fac57aeb17d070f9e180d",
       "modelFile": "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
       "sizeInBytes": 343490560,
       "sha256": "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0",
-      "minDeviceMemoryInGb": 6
+      "minDeviceMemoryInGb": 4,
+      "recommended": true
     }
   ]
 }
