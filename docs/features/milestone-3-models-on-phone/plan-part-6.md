@@ -191,7 +191,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 ### PR 6f: `milestone-3/6f-brief`
 
-- [ ] 8. The brief, sections 1, 4.1 and 5 (AC-47, AC-68):
+- [x] 8. The brief, sections 1, 4.1 and 5 (AC-47, AC-68):
       - Section 1: the AI row says that the user picks from a list of five models, which is no longer only Gemma 4, and that the mark follows the memory of the phone. "Still open" loses the lines that Milestone 3 settled and gets the ones it leaves.
       - Section 4.1: onboarding ends with "Choose a model", in place of the offer "Turn on AI designs. 2.6 GB" for one model (decision 10).
       - Section 5: the project structure against the modules of today.

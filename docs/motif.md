@@ -30,7 +30,7 @@ Tick a line when its milestone has been checked (section 11).
 | Platform | Android only, Kotlin, Jetpack Compose |
 | Audience | Personal use, not published to a store |
 | Backend | None. No accounts, sync, analytics or community feed |
-| AI | Gemma 4 on the phone, through LiteRT-LM. Today it is always E2B. From Milestone 3 on, the user picks from a list of models (section 11) |
+| AI | A model on the phone, through LiteRT-LM. The user picks it from a list of five: two Gemma 4 models and three smaller Qwen models. The mark "Recommended" follows the memory of the phone (7.3). Where this file says Gemma, it means the picked model |
 | Rendering | Handwritten Jetpack Compose templates. No WebView, HTML or CSS |
 | What the AI does | Picks a template and fills in values. It never writes code |
 | Main list | Paging 3 with Room, 20 designs per page, grid with at least 2 columns, a component type bar on top, and a Load more button. Scrolling never starts generation (4.2) |
@@ -48,22 +48,28 @@ Tick a line when its milestone has been checked (section 11).
 - The test phone is a vivo V2352A (Snapdragon 8s Gen 3, Android 16, 12 GB). It writes about 22 tokens a second on GPU, needs about 4.6 seconds to load the model, and the app uses about 0.9 GB of memory while it runs. The developer first named a Google Pixel, which has not been measured.
 - Speed on that phone, measured again on 22 December 2026 with 10 recipes per run: about 10 seconds for one recipe with the first prompt (214 tokens) and 3.9 seconds with the short prompt (75 tokens, 7.5). The short prompt is the default, so a retry now fits in the 15-second limit.
 - Five short recipes in one reply took 3.6 seconds each, only 8% less, and the first one is there after 18 seconds instead of 4. LiteRT-LM 0.21.0 can't write several replies at the same time ("Only support batch size 1 for now."). `GenerateRecipeBatch` exists for the benchmark. Consider it for the daily worker in Milestone 7.
-- The model download of Milestone 3 runs in WorkManager, as in Google's AI Edge Gallery. Android 16 gives such a job a limited running time, also while its notification shows. How often the test phone stops a download of this size has not been measured. See "To decide" under Milestone 3 in section 11.
+- The model download runs in WorkManager. On the vivo, two of three downloads of 2.5 to 3.5 GB had the screen off. Android stopped each of them once, and both went on and finished (`test-report-part-4.md` of Milestone 3). One waited about 52 seconds, and the cause is not known. A Wi-Fi cut in deep idle was not tested.
+- No real phone with 4 GB of memory was tried. The three Qwen models ran on emulators with 4 and 6 GB and on the vivo, and the emulators use the computer's CPU. So their speed on an old phone is not known, and Android can still end the app there.
+- In most of their runs the Qwen models needed more repairs than Gemma 4 E2B, and Qwen3 0.6B writes odd words. The developer keeps all three. Before Milestone 6, look at their recipes with more than one template.
+- A reply has no time limit. If the engine hangs, every later request, a change of the model and a delete wait for it. The developer left this open on 26 December 2026 (`security-report-part-5.md`, note 3). Milestone 6 sends the first requests of users, so decide it there.
+- What the native code of LiteRT-LM writes to the log on a GPU, and with text that a user typed, has not been read. Check it in Milestone 6, before Create sends typed text.
+- A download can still be drawn out by a hostile server, with traffic that the app does not count or with a very slow file. Stop ends it. The developer keeps this as built (`security-report-part-4.md`, notes 6a to 6c).
+- The SHA-256 says that a file is the one of the list. It does not say that the file is safe for the engine.
 - The short prompt works with one template. Before Milestone 6 sends up to 3 templates (7.4), the reply needs a `template` key again.
 - A screen (F17) has more text than a component, so Gemma needs longer for its recipe. The time has not been measured. The limit of 6 slots (6.9), and how long their texts may be, stay a guess until Milestone 8 measures a screen on the test phone against the 15-second limit.
 - A screen built from sections (F17) can look more generic than one written by hand as a whole. Three things limit this: each kind fixes its own order, sections have variants, and the sections carry the expressive shapes and motion (6.9). Look at the first kinds on the phone before writing more.
 - How a section gets its expressive parts, such as shapes that morph, wavy progress and connected buttons. One way is to draw them with stable APIs: Foundation, Animation and `androidx.graphics.shapes`, which the rules in 6.5 would then have to allow. The other way is to wrap the experimental Material 3 parts in `:core:designsystem`, as `glassBlur` is wrapped, and let the export add the helper. The plan of Milestone 8 decides.
 - "Expressive" is not a design style in onboarding (4.1). The developer said "Not now" on 24 December 2026. As a preset it would be nearly the same as "playful".
 - How well Gemma sorts a typed request into the app's lists (7.7) has not been measured. The numbers in the "done when" of F4 are a guess until Milestone 6 runs the 20 test requests on the test phone.
-- Picture input (F13) has not been tried in Motif. AI Edge Gallery marks both Gemma 4 models of the list (section 11) as able to read pictures. Milestone 10 first measures the time and the memory on the test phone, before anything else of F13 is built.
+- Picture input (F13) has not been tried in Motif. AI Edge Gallery marks the two Gemma 4 models of the list (section 11) as able to read pictures. The three Qwen models were not checked for this. Milestone 10 first measures the time and the memory on the test phone, before anything else of F13 is built.
 - With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 5.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
-- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. One rule in `app/src/main/keepRules/rules.keep` keeps LiteRT-LM as it is, because its native code finds classes by name. With it, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. The GPU was not tried with R8.
+- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. `app/src/main/keepRules/rules.keep` has two rules (7.2). With the one for LiteRT-LM, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. The GPU was not tried with R8.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- Maestro 2.14.0 is installed on the development machine. The smoke, slider, blur, slider-ends and appearance flows pass on the `Pixel_10_Pro_XL` emulator. No flow has passed on the vivo yet.
-- The release build starts since 23 December 2026, with one R8 rule and a fake signing key. It needs a real key before the app is given to anyone. See Known gaps in `docs/project-overview.md`.
+- Maestro 2.14.0 is installed on the development machine. All nine flows (section 12) pass on the emulators. No flow has passed on the vivo yet.
+- The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone. See Known gaps in `docs/project-overview.md`.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
 - With backup off, uninstalling the app or changing phones loses everything. An "export to file" and "import from file" option would fix this without a server. Ask before building it. An exported file would sit outside the encrypted database, so decide then how to protect it.
@@ -222,7 +228,8 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 | Create | Prompt box, chips with what was understood (F4), recent requests, and from Milestone 10 a button for a picture (F13) |
 | Library | Bookmarks, collections, history and tag filters |
 | Practice | Guess the prompt, vague vs specific, glossary |
-| Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete) and storage |
+| Choose a model | The first screen of a new install until onboarding exists, and then the end of onboarding (4.1) |
+| Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete) and storage. Appearance and AI models are built |
 
 Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3).
 
@@ -245,7 +252,7 @@ The user chooses by looking at real designs, not by reading a form. One sample c
 - Save after every step, so closing the app and returning continues at the same step.
 - If the user skips, all tags keep the same weight and the sliders stay in the middle.
 - The first 5 designs come from the presets and shuffle (6.8), so they appear at once and don't need the model.
-- Ask about the model download only on step 7: "Turn on AI designs. 2.6 GB, over Wi-Fi." Buttons: Download, Later. If the user picks Later, the app still works using shuffled designs, and the offer stays in Create and Settings. The offer is for the recommended model of the list (section 11), and its size comes from the list.
+- Onboarding ends with "Choose a model", after step 7. Milestone 3 built this screen: the list of models (section 11), each with its own Download button, the recommended one first, and one button at the bottom, "Not now". If the user taps "Not now", the app still works using shuffled designs, and the list stays in Settings under "AI models". Create offers it too. Until Milestone 5 builds onboarding, "Choose a model" is the first screen of a new install.
 - Each option has a text label, and the selected state isn't shown by color alone. If the user has turned system animations off, skip the transitions.
 
 **This or that.** Each pair uses the same template and differs in only one thing: style, color tone or one feel slider. That way each answer has a clear meaning. Compare the user's picks with each other, and include one style or tone they didn't pick. The preferred tag gets +0.5 learned weight. For a feel pair, move that slider 0.1 towards the preferred side.
@@ -388,28 +395,31 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 The app is split into Gradle modules in three layers: presentation, domain and data. `core` holds what is shared inside a layer. The dependency rules are in `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. `docs/project-overview.md` has the module diagram and says which modules exist today. A module is created when the first milestone needs it.
 
 ```
-app/                    Hilt root, MainActivity, NavDisplay, adaptive navigation
+app/                    Hilt root, MainActivity, first screen, WorkManager setup, NavDisplay,
+                        adaptive navigation
 build-logic/            Gradle convention plugins
 architecture-tests/     Konsist rules for the whole project
 
 feature/<name>/api      NavKey, and any interface another feature needs
 feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
-                        Features: feed, detail, benchmark (debug only), create, library, practice,
-                        onboarding, settings
+                        Today: feed, detail, benchmark (test screen, debug only), settings (Settings,
+                        Appearance, AI models, Choose a model)
+                        Later: create, library, practice, onboarding
 
 domain/design           Recipe, Design, template manifests, tokens, presets, validation, contrast,
                         prompt compiler, shuffle, collections
 domain/taste            TasteProfile, tag weights, ComboPicker, onboarding progress
-domain/generation       ModelEngine, prompt builder, JSON parser, GenerateRecipe, ReadDesignRequest,
-                        ReadPicture, RunModelBenchmark,
-                        the generation queue, FillFeedPage, model list and status
+domain/generation       ModelInfo, ModelRepository, ModelEngine, ModelSession, prompt builder, JSON parser,
+                        GenerateRecipe, RunModelBenchmark, DownloadModel, PickModel, DeleteModel
+                        Later: ReadDesignRequest, ReadPicture, the order of requests, FillFeedPage
 domain/practice         Guess scoring (Phase 2)
 domain/settings         Appearance and daily drop settings
 
 data/design             Room and asset code behind domain/design, thumbnail files
 data/taste              Room and DataStore code behind domain/taste
-data/generation         LiteRtModelEngine, benchmark result files, model download,
-                        DailyDropWorker, ModelDownloadWorker
+data/generation         models.json, ModelCatalog, HuggingFaceModelRepository, ModelDownloadWorker,
+                        ModelTransfer, LiteRtModelEngine, benchmark result files
+                        Later: DailyDropWorker
 data/practice           Room code behind domain/practice
 data/settings           DataStore code behind domain/settings
 
