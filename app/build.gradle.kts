@@ -18,6 +18,7 @@ android {
             keyPassword = "fake-release"
         }
     }
+    testOptions.unitTests.isIncludeAndroidResources = true
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("fakeRelease")
@@ -58,4 +59,5 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
 }
