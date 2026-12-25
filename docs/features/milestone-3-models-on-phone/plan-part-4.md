@@ -489,13 +489,13 @@ Hidden by: there is no nav key and no entry for the screen yet.
 
 ### Pull request 4j: `milestone-3/4j-state-pictures`
 
-- [ ] 36. A picture of every state of a card (AC-28)
+- [x] 36. A picture of every state of a card (AC-28)
       Files: `ST/ShowAiModels.kt` (change), `ST/ModelCardStatesScreenshotTest.kt` (new: three sheets, each in light and dark. Sheet 1: not installed, paused, waiting for Wi-Fi, downloading. Sheet 2: checking, ready, in use, and a model with the note. Sheet 3: no space and no access with saved bytes, check failed, and a server error without saved bytes)
       Check: record, look at the six new pictures once, verify
-- [ ] 37. The sizes of "AI models" (AC-29)
+- [x] 37. The sizes of "AI models" (AC-29)
       Files: `ST/AiModelsSizesScreenshotTest.kt` (new: the sixteen pictures of `AppearanceSizesScreenshotTest`: 360, 412, 600, 840, 1280 and 1600 dp wide, 915 x 412 landscape and 200% font size, each in light and dark)
       Check: record, look at the sixteen new pictures once, verify
-- [ ] 38. The sizes of "Choose a model" (AC-56)
+- [x] 38. The sizes of "Choose a model" (AC-56)
       Files: `ST/ChooseModelSizesScreenshotTest.kt` (new: 360 dp, 915 x 412 landscape and 200% font size, and 412 dp with "Open Motif" and a download in progress. Each test also checks that the button at the bottom is displayed)
       Check: record, look at the four new pictures once, verify, then the usual end
 
@@ -684,7 +684,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4g | 274 | Also holds `DownloadModel` and the two architecture rules |
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
-   | 4j | 250 | Without the pictures of Settings |
+   | 4j | 259 | Without the pictures of Settings |
    | 4k | 180 | Also holds the end of the part |
 
 2. **AC-49 and AC-50 run right after 4e,** as `parts.md` and decision 1 of `requirements.md` say. Delete does not exist then. So AC-50 ends with Stop after 4e, and its Delete is tapped after 4f on the same partial file (step 23). The developer chose this order (answer 1).
@@ -769,3 +769,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4h, step 30:** `models` of `ChooseModelScreen` is the whole `AiModelsUiState`, because `ModelList` draws the loading state and the two questions from it. The screen also shows the message about a pick that was not saved, as "AI models" does, because its cards have Use too. `design.md` names no color for the bar at the bottom. It is `surfaceContainer`, the default of Material for such a bar.
 - **4i, step 33:** `MotifApp` is `internal` now, because it takes the `internal` enum `StartScreen`. Only `MainActivity` calls it.
 - **4i, step 34:** two more tests in `scripts/test_frame_times.py` check that the script taps the button when "Choose a model" shows and taps nothing when Feed shows.
+- **4j, steps 37 and 38:** a picture holds only what fits the screen. At 915 x 412 landscape and at 200% font size the last card goes on below the edge, or under the fixed button of "Choose a model", and the user scrolls to it. The four pictures of "Choose a model" are in light mode. `ChooseModelScreenScreenshotTest` of 4h has dark mode at 412 dp.
