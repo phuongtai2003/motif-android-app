@@ -10,7 +10,7 @@ import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 
 class FakeModelRepository(
@@ -20,14 +20,20 @@ class FakeModelRepository(
     var downloadResult: ModelDownloadResult = ModelDownloadResult.Started,
     var memoryGb: Int = 12,
 ) : ModelRepository {
+    private val allModels = listOf(smallModel, largeModel)
     private val pickedId = MutableStateFlow(pickedModel?.id)
+    private val shownStates = MutableStateFlow(emptyMap<ModelId, ModelState>())
 
     val requestedPicks = mutableListOf<ModelId>()
     val requestedDownloads = mutableListOf<ModelId>()
     val requestedStops = mutableListOf<ModelId>()
     val requestedDeletes = mutableListOf<ModelId>()
 
-    override val models: Flow<List<ModelItem>> = pickedId.map { listOf(smallModel, largeModel).map(::modelItem) }
+    override val models: Flow<List<ModelItem>> = combine(pickedId, shownStates) { _, _ -> allModels.map(::modelItem) }
+
+    fun show(info: ModelInfo, state: ModelState) {
+        shownStates.update { it + (info.id to state) }
+    }
 
     override suspend fun pick(id: ModelId): ModelPickResult {
         requestedPicks += id
@@ -55,9 +61,15 @@ class FakeModelRepository(
 
     private fun modelItem(info: ModelInfo) = ModelItem(
         info = info,
-        state = if (info in readyModels) ModelState.Ready else ModelState.NotInstalled(),
+        state = stateOf(info),
         isPicked = info == pickedReadyModel(),
     )
 
-    private fun pickedReadyModel(): ModelInfo? = readyModels.find { it.id == pickedId.value }
+    private fun stateOf(info: ModelInfo): ModelState = shownStates.value[info.id] ?: defaultStateOf(info)
+
+    private fun defaultStateOf(info: ModelInfo): ModelState =
+        if (info in readyModels) ModelState.Ready else ModelState.NotInstalled()
+
+    private fun pickedReadyModel(): ModelInfo? =
+        allModels.find { it.id == pickedId.value && stateOf(it) == ModelState.Ready }
 }
