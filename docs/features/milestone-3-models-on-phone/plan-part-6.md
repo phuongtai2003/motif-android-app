@@ -147,7 +147,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 
 ### PR 6a: `milestone-3/6a-keep-nav-key-names`
 
-- [ ] 1. Keep the names of the nav keys in the release build (AC-69). Read the reference of Navigation 3 1.2.2 for `rememberNavBackStack` and R8 first, and use its own rule if it gives one
+- [x] 1. Keep the names of the nav keys in the release build (AC-69). Read the reference of Navigation 3 1.2.2 for `rememberNavBackStack` and R8 first, and use its own rule if it gives one
       Files: `app/src/main/keepRules/rules.keep` (change)
       Check: T-1, then `./gradlew check`
       Stop: when `mapping.txt` still renames a nav key after two tries, stop and report
