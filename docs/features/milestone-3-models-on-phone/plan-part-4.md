@@ -397,7 +397,7 @@ Hidden by: no screen shows the card.
 
 Hidden by: `:app` does not list `aiModelsEntry`.
 
-- [ ] 13. The list that both screens share
+- [x] 13. The list that both screens share
       Files: `S/ModelList.kt` (new: `ModelList(state, onAction, header, footer)`: the loading indicator or one `ModelCard` for each model, at most 600 dp wide, with a place above and below the cards)
       Check: used by step 14
 - [ ] 14. The "AI models" screen (AC-27, AC-29)
@@ -744,3 +744,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4d, step 10:** the line about the model and the size are `onPrimaryContainer` on the picked card, as its name. The table of `design.md` names `onSurfaceVariant`, which is not a pair of `primaryContainer` in the theme. On the other cards they are `onSurfaceVariant`.
 - **4d, step 10:** `IconSticker` draws its icon at 0.6 of the sticker, so the check fits the 24 dp sticker of a card. The icons of Settings keep their 24 dp on a 40 dp sticker. The color animation of `PreviewTile.kt` is now `internal`, and the card uses it.
 - **4d2, step 11:** the bar of a card is in its own file, `S/ModelProgress.kt`. The card grows and shrinks with `animateContentSize` and the default spatial spec, for the line "Taps Download" under "Interactions" of `design.md`.
+- **4d3, step 13:** `ModelList` also takes the `contentPadding` of the `Scaffold`, so the cards scroll behind the system bars. While the list loads, the places above and below the cards are not drawn. `ContentMaxWidth` of `SettingsScreen.kt` is now `internal`, and the list uses it.
