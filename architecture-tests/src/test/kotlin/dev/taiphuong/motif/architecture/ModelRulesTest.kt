@@ -24,6 +24,9 @@ class ModelRulesTest {
     private val developmentFolder = Regex("/data/local/tmp/motif")
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
+    private val engineName = Regex("""\bModelEngine\b""")
+    private val filesThatMayNameTheEngine =
+        setOf("ModelEngine.kt", "ModelSession.kt", "LiteRtModelEngine.kt", "GenerationDataModule.kt")
 
     @Test
     fun `the rules read Kotlin files and string resources`() {
@@ -56,6 +59,19 @@ class ModelRulesTest {
             emptyList(),
             filesWith(modelChange).filter { it.startsWith("feature/") },
             "Call the use cases PickModel, DownloadModel and DeleteModel. They hold the rules of these actions.",
+        )
+    }
+
+    @Test
+    fun `only the session and the engine itself name the engine`() {
+        assertEquals(
+            emptyList(),
+            filesWith(engineName)
+                .filterNot {
+                    it.startsWith("core/testing/") || it.substringAfterLast('/') in filesThatMayNameTheEngine
+                },
+            "Send requests to the model through ModelSession. It loads the picked model, runs one request at a time " +
+                "and closes the engine.",
         )
     }
 
