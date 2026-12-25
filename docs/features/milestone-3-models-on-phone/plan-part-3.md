@@ -297,13 +297,13 @@ The project:
 
 ### Pull request 3f: `milestone-3/3f-download-notification`
 
-- [ ] 14. The notification (AC-14)
+- [x] 14. The notification (AC-14)
       Files: `G/DownloadNotification.kt` (new), `data/generation/src/main/res/values/strings.xml` (new: the channel, the title, the two texts, "Stop"), `GT/DownloadNotificationTest.kt` (new)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 15. The worker shows it and goes on when Android refuses it (AC-14, AC-16)
+- [x] 15. The worker shows it and goes on when Android refuses it (AC-14, AC-16)
       Files: `G/ModelDownloadWorker.kt` (change), `GT/ModelDownloadWorkerTest.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest`
-- [ ] 16. The permissions and the service type (AC-9)
+- [x] 16. The permissions and the service type (AC-9)
       Files: `data/generation/src/main/AndroidManifest.xml` (change)
       Check: `./gradlew :app:processReleaseMainManifest` and the merged manifest has the four permissions and `dataSync` on `SystemForegroundService`. Then `./gradlew spotlessApply` and `./gradlew check`
 
@@ -443,3 +443,11 @@ Pull request 3e:
 - `DownloadWorkData.kt` also holds the model id of a job, as the input data of the worker.
 - `ModelFilesTest` got three tests that are not in the test table: `install` replaces the file with the final name, `install` without a partial file gives `false`, and `deletePartial` leaves the file with the final name.
 - The worker tries again when the partial file can't be made, when the rename fails, and when the file can't be read during the check. The plan did not name these cases.
+
+Pull request 3f:
+
+- A run ends as success at its start, with no request and no notification, when the file with the final name is already there. Without this, a process that ends after the rename and before WorkManager saves the success would load the whole model again. It has its own test in `ModelDownloadWorkerTest`.
+- The first progress of a run is the saved bytes of the partial file, sent together with the first notification.
+- T-22 is five tests: the transfer, the check, the channel, and two for the size text.
+- Saved bytes below 0.1 GB are written in whole MB, "40 MB of 3.5 GB", as `design.md` says for every size.
+- The free space is checked before the first notification, so a run without enough space shows no notification.

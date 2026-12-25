@@ -1,0 +1,8 @@
+<resources>
+    <string name="download_channel">Model downloads</string>
+    <string name="download_title">Downloading %1$s</string>
+    <string name="download_saved_gb">%1$.1f of %2$.1f GB</string>
+    <string name="download_saved_mb">%1$d MB of %2$.1f GB</string>
+    <string name="download_checking">Checking the file</string>
+    <string name="download_stop">Stop</string>
+</resources>
