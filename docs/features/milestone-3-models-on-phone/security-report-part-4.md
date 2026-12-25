@@ -1,16 +1,16 @@
 # Models on the phone, part 4: security report
 
-25 December 2026. Commit `32c8b54` on `milestone-3/4k6-question-buttons`, compared with `main`. No device was used by this test.
+25 December 2026. Commit `4c70dc1` on `milestone-3/4k8-start-without-extras`, compared with `main`. No device was used by this test.
 
-The report covers the change of part 4, "The screens": pull requests 4a to 4k6. It was tested twice: first up to 4k2, then again after the fixes of 4k3, 4k4 and 4k5. This test sent no request to a real host. Its probes ran on the computer against small servers on `127.0.0.1`. What is said about a device comes from the builder's evidence files, which were read and compared with the code. The release APK that was read is the one of this commit (68,645,206 bytes, SHA-256 starts with `298643c718ddeca7`).
+The report covers the change of part 4, "The screens": pull requests 4a to 4k8. It was tested three times: up to 4k2, after the fixes of 4k3 to 4k5, and after the fixes of 4k7 and 4k8. This test sent no request to a real host. Its probes ran on the computer against small servers on `127.0.0.1`. What is said about a device comes from the builder's evidence files, which were read and compared with the code. The release APK that was read is the one of this commit (68,661,590 bytes, SHA-256 starts with `73f7f98bdf37539b`).
 
 `G` below is `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation`, and `S` is `feature/settings/impl/src/main/kotlin/dev/taiphuong/motif/feature/settings/impl`.
 
 ## Verdict
 
-**Ready, at commit `32c8b54`.** There is no must-fix problem and no open should-fix problem. Problems 1, 2 and 5 are fixed. Four notes are open: 3, 4, 6 and 7. No request leaves the phone before a tap, and a file with wrong bytes did not get its final name in any probe.
+**Ready, at commit `4c70dc1`.** There is no must-fix problem and no open should-fix problem. Problems 1, 2, 5 and 7 are fixed. Note 6 is partly fixed. Three notes are open: 3, 4 and what is left of 6. No request leaves the phone before a tap, and a file with wrong bytes did not get its final name in any probe.
 
-**What this covers:** the app code was tested at `d71f732` (4k5). 4k6 adds two commits on top, `fa730c4` with four unit tests and `32c8b54` with documents. A diff shows no production code and no build file in them. The release and debug APKs in the build folder after the build of 4k6 have the same SHA-256 as the files of 4k5.
+**What this covers:** the app code at `4c70dc1`. The last two changes of app code are `7d1692b` (4k7, `ModelTransfer.kt`) and `4c70dc1` (4k8, `MainActivity.kt`), and the third test attacked both. The probes of the first two tests ran on older commits. Those that touch the download of a reply ran again.
 
 | # | Problem | Severity | State now |
 |---|---|---|---|
@@ -19,8 +19,8 @@ The report covers the change of part 4, "The screens": pull requests 4a to 4k6. 
 | 3 | The release build saves short, changing names of the screens | Note | Open. Older. Part 4 adds three screens |
 | 4 | The network rule can be passed with a wildcard import | Note | Open. New rule |
 | 5 | guava 33.5.0-android has a known vulnerability | High at osv.dev, low in this app | **Fixed** in 4k5, commit `d71f732` |
-| 6 | The byte limit does not count all traffic, and Stop does not end every reply | Note | Open. Found in the second test |
-| 7 | Another app can hand Java-serialized data to the start screen | Note | Open. Found in the second test, older than part 4 |
+| 6 | The byte limit does not count all traffic, and Stop did not end every reply | Note | **Partly fixed** in 4k7, commit `7d1692b`. A hostile server can still cause traffic that is not counted. Stop now ends it |
+| 7 | Another app could hand Java-serialized data to the start screen | Note | **Fixed** in 4k8, commit `4c70dc1` |
 
 ## What needs protecting
 
@@ -77,12 +77,13 @@ Each new tap on Download, Continue or Retry allows this amount again. Note 6 is 
 - **What was wrong:** the serial number stood four times in `plan-part-4.md`, from the first commit of 4a. The repository is public, and 17 branches with it were pushed. It was never in `main`.
 - **The developer's answer:** "Rewrite the branches".
 - **The fix:** the text is now `<vivo-serial>` in every commit, and the branches were pushed again. The commit that adds the plan is now `345390e`.
-- **Checked:** no commit in `main..HEAD` adds or removes the serial number, no file in any of these 58 commits holds it, and no commit message does. No `milestone-3/4*` branch holds it, here or in the last known state of the remote. There are no tags.
+- **Checked:** no commit in `main..HEAD` adds or removes the serial number, no file in any of these 61 commits holds it, and no commit message does. No `milestone-3/4*` branch holds it, here or in the last known state of the remote. There are no tags.
+- **Found in the third test:** the rewrite left 18 backup refs in the local repository, under `refs/original/`. They still hold the old text. A normal push does not send them, but `git push --mirror` would. They can be deleted when nobody needs the old state any more.
 - **What stays:** GitHub can still show the old commits for a while to someone who knows an old ID, for example from a pull request. Only GitHub support can remove them for good. Copies that others made can't be taken back.
 
 ### 3. Note: the release build saves short, changing names of the screens
 
-- **Where:** `app/src/main/kotlin/dev/taiphuong/motif/MotifApp.kt:50`, `rememberNavBackStack`. Navigation 3 saves the class name of each screen and finds the class again with `Class.forName`. R8 renames these classes: in this APK (read again at `d71f732`) `ChooseModelNavKey` is `cw`, `AiModelsNavKey` is `m4`, and `FeedNavKey` is `uu0`.
+- **Where:** `app/src/main/kotlin/dev/taiphuong/motif/MotifApp.kt:50`, `rememberNavBackStack`. Navigation 3 saves the class name of each screen and finds the class again with `Class.forName`. R8 renames these classes: in this APK (read again at `4c70dc1`) `ChooseModelNavKey` is `cw`, `AiModelsNavKey` is `m4`, and `FeedNavKey` is `uu0`.
 - **What could happen:** the names can differ in the next version. If Android gives a saved state back after an update, the name can belong to another class, and the app could crash at that start.
 - **Why it is only a note:** no attacker gains anything, because only Android and the app write this state. There is no released version yet. This is from reading and was not tried. It is older than part 4.
 - **Fix:** a keep rule for the names of classes that implement `NavKey`, before the first real release.
@@ -100,24 +101,73 @@ Each new tap on Download, Continue or Retry allows this amount again. Note 6 is 
 - **The developer's answer:** "Pin guava 33.7.2 now" (answer 17 of the plan).
 - **The fix:** a constraint in `data/generation/build.gradle.kts`, commit `d71f732`. In the saved dependency lists, both requests for guava end at 33.7.2-android: 32.0.0-jre and 33.5.0-android. The saved answer of osv.dev for 33.7.2-android is empty.
 - **In the release APK:** R8 removed the three classes. None of them is in its mapping file. So the hole can't be reached in this release build. A debug build holds all of guava, and there the pin counts.
-- **Does anything read such data from outside?** Yes, in one place: see note 7. WorkManager also has code that reads it (`Data.fromByteArray` and two converters), but only from its own database, which other apps can't write. Nothing reads it from the network. The code of Motif itself has no such call.
+- **Does anything read such data from outside?** Not any more. The start screen did, until 4k8: see problem 7. WorkManager also has code that reads it (`Data.fromByteArray` and two converters), but only from its own database, which other apps can't write. Nothing reads it from the network. The code of Motif itself has no such call.
 
-### 6. Note: the byte limit does not count all traffic, and Stop does not end every reply
+### 6. Partly fixed: the byte limit does not count all traffic, and Stop did not end every reply
 
-- **Where:** `G/ModelTransfer.kt`. The app counts the bytes it reads from the reply. Bytes that the HTTP code of Android reads and throws away are not in that number.
-- **Padding.** A reply can name the right length and also be `chunked`. Each chunk can carry extra text, and Android drops it. The probe put 1 byte of the file and 1,900 bytes of text in each chunk. The app loaded a file of 400 bytes as `Success`, counted 400 bytes, and 763,600 bytes had come over the line: 1,909 times the file (`probe-6-limit-*.txt`, the same on both HTTP codes).
-- **A reply that never starts.** A server can send `100 Continue` again and again. Android waits for the real reply, and each piece starts the read timeout again. The count stays at 0. **Stop does not end this:** in the probe the worker came back 5.3 seconds after the stop, when the server had finished, and the traffic went on until then (`probe-5-limit-*.txt`).
-- **The worst case:** the count sets no limit here. The speed of the line and Android do. By calculation, at the speed of the phone run (2.48 GB in 207 seconds), that is about 260 GB in 6 hours and at most about 1,036 GB in a day. Android 15 and later allow 6 hours a day for this kind of service in the background. Whether Android also ends the traffic then was not tried.
-- **Why it is only a note:** only someone who controls Hugging Face or the host it redirects to can do this on purpose. HTTPS keeps others out. A plain fault does not send such replies, and plain faults were the likely case of problem 1. No private data and no wrong file is involved. The code is from part 3.
-- **Fix, if wanted:** refuse a reply with a `Transfer-Encoding` header, which closes the padding. For the endless reply, call `disconnect()` when the job is stopped, and set a longest time until the reply starts.
+- **What was wrong:** the app counts the bytes that it reads from a reply. Android's HTTP code can load more and throw it away. Padded chunks and an endless row of `100 Continue` replies used this, and Stop did not end the second one.
+- **The developer's answer:** "Fix both", for this note and note 7 (answer 18 of the plan, AC-59).
+- **The fix:** 4k7, commit `7d1692b`, in `G/ModelTransfer.kt`. A reply with a `Transfer-Encoding` header is a server error. A reply must start within 30 seconds, all redirects included. Stop ends the connection.
 
-### 7. Note: another app can hand Java-serialized data to the start screen
+The same probes before and after, with Android's HTTP code (`probe-7-android.txt`). "Sent" is what the server could write until the connection ended. Part of it can still have been in the buffers of the computer.
 
-- **Where:** `app/src/main/kotlin/dev/taiphuong/motif/MainActivity.kt`, `by viewModels<MainViewModel>()`. The activity does not read its intent. But Hilt makes a `SavedStateHandle` for each ViewModel, and for a ViewModel of the activity that step reads all extras of the intent.
-- **The probe:** an activity was opened with a Java-serialized object as an extra. The object had not been read after `onCreate`. It was read once `createSavedStateHandle()` ran, which is the call in Hilt 2.61. The probe used a plain activity, not `MainActivity` (`probe-5-extras.txt`).
-- **What could happen:** any app on the phone can open the start screen with such an extra. It can probably crash Motif at that start. With the old guava, a debug build could also run out of memory. No way to read data or run code was found, but the classes of all libraries were not searched for one.
-- **Why it is only a note:** the other app must be installed and must open Motif in front of the user. Every app with Hilt and an open start screen has this. It is older than part 4.
-- **Fix, if wanted:** remove the extras of the intent before `super.onCreate`, because the app uses none.
+| Server | Before 4k7 | Now |
+|---|---|---|
+| Padded chunks | `Success`, 763,600 bytes for a file of 400 | Failed in run 1, no byte saved, at most 551,701 bytes sent |
+| One chunk with a text that never ends, up to 20 MB | Not tried | Failed in run 1, 180,000 bytes sent |
+| Endless `100 Continue`, with the limit of the app | No end while the server sent | The run ended after 30,021 ms |
+| The same with a limit of 1 second, whole job | Not tried | Failed after 10 runs of 1 second |
+| Stop during endless `100 Continue` | Back after 5.3 seconds, when the server had finished | Back after 3 ms. 1,030 bytes more, then nothing |
+| Stop while the server says nothing | Not tried | Back after 1 ms |
+| Stop while the body stands still | Not tried | Back after 6 ms, the 100 saved bytes stay |
+| Redirects with 100 kB each, then cut at 390 | Failed in run 4, 3,601,560 bytes sent | The same. All redirects of a run now share the 30 seconds |
+
+**Attacks on the fix that did not work:**
+
+- **Other spellings.** Small and capital letters, `identity`, an empty value, `gzip, chunked`, a value on the next line and two such headers are all refused. A space or tab before the colon, a header that belongs to the line before it, `Transfer_Encoding` and a `Trailer` pass the check. But then Android does not read chunks either: it takes the first 400 bytes as the file, and the padding ends as wrong content. Nothing is hidden.
+- **`Content-Encoding: gzip`** changes nothing. The bytes are counted as they come.
+- **HTTP/2** is not possible. Android's code offers only HTTP/1.1 for HTTPS (by reading).
+- **A body longer than its length:** the app read 400 bytes and closed the connection. The server had written 550,400 bytes.
+- **Slow redirects** of 400 ms each ended at the limit of 1 second.
+- **Stop and the saved bytes.** A good server and 29 stops at random times: no wrong byte, no byte saved after the stop, no saved byte missing in the count, slowest stop 5 ms. The next run ended as `Success`.
+- **Stop and the exceptions.** All 60 stops of a slow transfer gave a `CancellationException`. Another 400 stops and 400 very short time limits in the middle of redirects and headers gave no other exception, and nothing hung (`probe-7-race-android.txt`).
+- **A good download that is cut** every 20 bytes still ended as `Success` in run 20 with 400 bytes. A reply that starts just before the limit has as much time as before for its body.
+- **The loop that disconnects** ends when the read ends. During the DNS lookup a disconnect does nothing, so there a stop waits for the lookup. That is by reading.
+
+**What is left, each one a note:**
+
+- **6a. Note: throw-away replies, then one new byte.** The byte counts as progress, so the rule of ten runs does not end the job. The probe had no end in 25 runs, with 25 bytes counted and 7,253,285 sent, at a limit of 1 second. By calculation for E2B, with 30 seconds in each run and the waits of WorkManager: 128 runs and 46 GB on the first day, 55 runs and 20 GB on the second, 9 GB on the seventh and 4 GB on the thirtieth. The builder's 46 GB is right.
+- **6b. Note, found in the third test: traffic hidden in the encryption.** The server chooses how it packs the bytes into TLS records. With 1 byte in each record, a file of 4,000 bytes was `Complete`, 4,000 bytes were counted, and 157,782 came over the line, 39 times as much (`probe-7-tls.txt`, on the HTTP code of the computer only). TLS 1.3 also allows up to about 16 kB of padding in a record. That was not tried. The app can't see any of this, the 30 seconds do not cover it, and only the speed of the line and Android end it.
+- **6c. Note: a very slow body.** A server that sends one byte before each 60 seconds pass keeps a run open without real traffic. It costs battery and keeps the notification. Android's 6 hours a day in the background end it, or Stop.
+- **Why these are notes:** each needs control of Hugging Face or of the host it redirects to. HTTPS keeps others out. Stop works in all of them. No private data and no wrong file is involved.
+- **Fix, if wanted:** count what Android counted for the app (`TrafficStats.getUidRxBytes`) in place of the bytes read. That would close 6a and 6b. A lowest speed for the body would close 6c.
+
+**The worst case now, for traffic that is not counted.** By calculation, at the speed of the phone run:
+
+| | For one tap | In a day without a new tap |
+|---|---|---|
+| A reply that never starts | 10 times 30 seconds: 3.6 GB for E2B, 3.3 GB for E4B | The same, once |
+| 6a | No end | E2B 46 GB, then 20 GB on the second day. E4B 43 GB, then 18 GB |
+| 6b | No limit in the app | About 260 GB in the 6 hours that Android allows in the background, at most about 1,036 GB. This is the same as before 4k7 |
+
+### 7. Fixed: another app could hand Java-serialized data to the start screen
+
+- **What was wrong:** any app can open the start screen. Hilt makes a `SavedStateHandle` for `MainViewModel`, and that step read all extras of the start intent.
+- **The developer's answer:** "Fix both" (answer 18 of the plan, AC-60).
+- **The fix:** 4k8, commit `4c70dc1`. `MainActivity` replaces the extras with an empty bundle before `super.onCreate`.
+- **The probe,** now with the real `MainActivity` and Hilt (`probe-7-activity.txt`):
+
+| Case | Result |
+|---|---|
+| A plain activity without the fix, to check the probe | The object was read once |
+| The same with a class that does not exist | `BadParcelableException`. So the crash was real |
+| `MainActivity` with the object | Started, 0 objects read, no extra left |
+| `MainActivity` with a class that does not exist | Started |
+| The object in a new intent while it runs, also when the activity is made again after it | 0 objects read |
+| Made again from a saved state with the first intent | 0 objects read |
+| The object inside the clip data, with a data address | 0 objects read |
+
+- **Other ways in:** the three other exported parts of the release manifest need `BIND_JOB_SERVICE` or `DUMP`, which other apps can't get. The manifest did not change.
 
 ### Looked risky, but isn't
 
@@ -128,7 +178,7 @@ Each new tap on Download, Continue or Retry allows this amount again. Note 6 is 
 - **The memory question can't be skipped by a fast tap.** The ViewModel waits for the first list (`S/AiModelsViewModel.kt:53-60`). In the release run the question showed and nothing was loaded before "Download anyway".
 - **Delete can't remove something else.** The id is looked up in the list inside the signed APK, and the file name comes from there. `/`, `\`, `.` and `..` are refused (`domain/generation/.../Model.kt:32-33`). Only `File.delete()` is used (`G/ModelFiles.kt:34-45`). The probe left similar names, a folder, `benchmarks/` and the target of a link in place.
 - **The cache files of the engine** are named `gemma-4-E2B-it.litertlm_1797870533_2481831936...` on the emulator. They start with the file name and `_`, which is what Delete looks for. The name of E2B is not the start of the name of E4B.
-- **`MainActivity` can be opened by any app,** as every start screen. Its own code does not read its intent. A library does: see note 7. The first screen comes from the rule only (`MainViewModel.kt:29-32`). No screen starts a download when it opens.
+- **`MainActivity` can be opened by any app,** as every start screen. Its own code does not read its intent. A library did, until 4k8: see problem 7. The first screen comes from the rule only (`MainViewModel.kt:29-32`). No screen starts a download when it opens.
 - **The test screen** is in the release APK, as before. Its button needs a debuggable app, and the release APK is not.
 - **An old job goes on at the start of the app** after a force stop, because the app now makes the repository at each start. That is a download the user asked for and did not stop.
 - **A stored answer that is lost or damaged** shows "Choose a model" once more. It starts nothing.
@@ -141,7 +191,7 @@ Each new tap on Download, Continue or Retry allows this amount again. Note 6 is 
 | Read the length of the real 200 and 206 (problem 5) | part 3, 1 | Closed | `header-check.txt`: 200 with 2,481,831,936 and 206 with 100 bytes and `bytes 2481831836-2481831935/2481831936`. Three whole downloads worked on a phone |
 | The log | part 3, 1 | Closed | Three logs searched again (804, 290 and 369 lines): no address, no token. WorkManager writes the id of the job, the worker class and the saved bytes |
 | The hosts | part 3, 1 | Closed, with a remark | `huggingface.co`, then `us.aws.cdn.hf.co`. The capture did not see the Wi-Fi of the emulator, so the names come from the redirect and the open connections of the emulator. Other connections there could not be tied to an app |
-| The real `User-Agent` | part 3, 1 | **Open, by plan** | Not read on Android. Set in `G/ModelTransfer.kt:90`. The probe read "Motif" at both hosts |
+| The real `User-Agent` | part 3, 1 | **Open, by plan** | Not read on Android. Set in `G/ModelTransfer.kt:103`. The probe read "Motif" at both hosts |
 | The notification with and without the permission | part 3, 1 | Closed | 0 notifications after "Don't allow", and the download ran. With the permission one, with "Stop", private on the lock screen |
 | More than five Wi-Fi cuts, with a 206 each time (problem 1) | part 3, 2 | Closed for the real host | Six cuts, then three more with 4e3. The size never dropped. The server side is problem 1 above, now fixed |
 | Delete only through `DeleteModel` | part 3, 3 | Closed | `S/AiModelsViewModel.kt:97`, and `ModelRulesTest.kt:54-60` |
@@ -162,7 +212,7 @@ Part 2 has no security report in this folder.
 
 ## The network
 
-- **Only one place opens a connection:** `G/ModelTransfer.kt`, with the fixed address `https://huggingface.co`. In part 4 only the count of 4k4 was added to it. The address, the headers and the checks of the reply are the same.
+- **Only one place opens a connection:** `G/ModelTransfer.kt`, with the fixed address `https://huggingface.co`. Part 4 added the count of 4k4 and the three limits of 4k7. The address and the headers of the request are the same.
 - **Plain HTTP is off.** The release manifest has no `usesCleartextTraffic` and no network security file, and the target SDK is 37. Release builds do not trust certificates that a user installs.
 - **The hostile servers of part 3 ran again** after 4k4, 28 probes with the same results: too many bytes, no length, a wrong range, a redirect to `file:` or to another scheme, a redirect without end.
 - **Wrong content with the right size** ended as failed, and `models/` was empty, from the server and as a planted partial file.
@@ -173,6 +223,7 @@ Part 2 has no security report in this folder.
 - **The merged manifest is the same as at the end of part 3,** byte for byte. So the eight permissions, the services and the receivers of that report still hold. The three exported parts that are not `MainActivity` need a system permission: `BIND_JOB_SERVICE` or `DUMP`.
 - **The Stop action** is WorkManager's own `PendingIntent` to a service that is not exported. The one that opens the app is immutable (`G/DownloadNotification.kt:47`).
 - **Backup:** `allowBackup` is false, and the rules leave out all files for cloud and device transfer. The new value is in one of these files.
+- **4k7 and 4k8 open nothing new.** The release APK holds the same files as the one of 4k5, and its manifest is the same. Robolectric is a library for tests only in `:app` and is not in the APK. `isIncludeAndroidResources` changes unit tests only.
 - **R8** keeps the name of `ModelDownloadWorker`. No file of a model, no fake server and no test code is in the APK.
 
 ## Libraries
@@ -184,28 +235,29 @@ Part 2 has no security report in this folder.
 
 | Check | Result | How it was checked |
 |---|---|---|
-| Secrets | PASS | All added lines searched, those of 4k3 to 4k5 on their own. The serial number of problem 2 is gone |
+| Secrets | PASS | All added lines searched, those of 4k3 to 4k8 on their own. The serial number of problem 2 is gone |
 | Logs, crash reports, analytics | PASS | No log or print call in production code. Three device logs searched |
 | Stored data | PASS | Storage code and the lists of the device runs |
-| Network | PASS, with note 6 | Code, manifest, 28 transfer probes, the job probes and the probes of the byte limit |
-| Open doors | PASS, with note 7 | Release manifest of the APK, all `PendingIntent`s, the start intent (note 7) |
+| Network | PASS, with note 6 | Code, manifest, 28 transfer probes, the job probes, the probes of the byte limit and the attacks on 4k7 |
+| Open doors | PASS | Release manifest of the APK, all `PendingIntent`s, the start intent with the real `MainActivity` |
 | Input from outside | PASS | Probes of ids, file names and planted files. Saved state by reading |
 | Permissions | PASS | The APK holds the same eight as part 3 |
 | Libraries | PASS | Dependency lists and three answers of osv.dev read |
-| Release build | PASS | APK of `d71f732` read. Not debuggable. The manifest is the same as before. The download ran on the emulator with the release build of 4k2 |
+| Release build | PASS | APK of `4c70dc1` read. Not debuggable. The manifest is the same as before. The download ran on the emulator with the release build of 4k2 and, after this test, with the release build of 4k8 (`test-report-part-4.md`) |
 | Lint | PASS | The debug reports: no finding in the `Security` category in 11 modules. Release lint was not run |
-| The project's tests | NOT RUN | This test did not run them. The saved log of `./gradlew check` for 4k6 ends with `BUILD SUCCESSFUL` |
+| The project's tests | NOT RUN | This test did not run them. The saved log of `./gradlew check` for 4k8 ends with `BUILD SUCCESSFUL` |
 | WebView, login, biometrics, own encryption, sensitive screens, ads | Doesn't apply | Part 4 has none of them |
 
-Evidence is in `evidence/part-4/security/`. The folder is git-ignored. The files of the second test start with `probe-5`, `probe-6` or `Security`. The probes were removed from the project.
+Evidence is in `evidence/part-4/security/`. The folder is git-ignored. The files of the second test start with `probe-5`, `probe-6` or `Security`, those of the third test with `probe-7`. The probes were removed from the project.
 
 ## Not verified
 
 - **The byte limit on a device.** The probes ran on the computer and set the number of the run by hand. The volumes are by calculation.
-- **A process that is killed in each run,** and what Android does with a reply that never starts (note 6).
+- **A process that is killed in each run.**
+- **The limits of 4k7 on a device,** a stop during a DNS lookup, and padding in TLS records (note 6). Two probes of 4k7 broke the HTTP code of the computer itself (`StackOverflowError` and `NullPointerException`). Android has other code, and the same probes ended well there.
 - **An endless header line or chunk line.** Android keeps such a line in memory, so it could crash the app. Not tried.
-- **A hostile extra sent to the real `MainActivity`** (note 7).
-- **A download in the release build after 4k4 and 4k5.** The release run was done with 4k2.
+- **A hostile extra sent to `MainActivity` on a device.** The probe ran on the computer.
+- **A download in the release build after 4k4 to 4k8** was not read in this test. One ran with the release build of 4k8 afterwards, with Stop, Continue and a Wi-Fi cut: `test-report-part-4.md` has it. It did not trigger the new limits.
 - **The old commits on GitHub.** This test did not ask GitHub.
 - **The real `User-Agent`, a refused redirect to HTTP and a wrong certificate** on Android.
 - **A saved state after an update** of the release build (note 3).
@@ -216,7 +268,7 @@ Evidence is in `evidence/part-4/security/`. The folder is git-ignored. The files
 
 ## For part 5
 
-1. **Notes 6 and 7,** if the developer wants them fixed. Both are small changes.
+1. **An extra in the start intent:** if a later part needs one, read it by its name before the line of 4k8, and check it.
 2. **Requests to the model:** when the user can type, look at the log of the engine again. It must not hold the text.
 3. **Load only through `pickedFile()`.** A file with the right name and size is Ready without a check (decision 6), so keep the engine away from any other path.
 4. **Close the engine before Delete** also while a request runs, because part 5 makes that possible outside the test screen.
@@ -229,9 +281,9 @@ All from 25 December 2026.
 - **Problem 1:** "Limit bytes per download".
 - **Problem 2:** "Rewrite the branches".
 - **Problem 5:** "Pin guava 33.7.2 now".
+- **Notes 6 and 7:** "Fix both".
+- **What is left of note 6 (6a, 6b, 6c):** "Keep as built". The other option was to also count the traffic that Android measures for the app. The three stay open as notes.
 
 ## Questions for the developer
 
-1. **Note 6:** a hostile server can still cause traffic that the limit does not count, and Stop does not end it. Fix it in a small pull request, or keep it as built because it needs control of Hugging Face?
-2. **Note 7:** should the start screen drop the extras that another app sends, or is a possible crash at that start fine?
-3. **Problem 2:** should GitHub support be asked to remove the old commits?
+1. **Problem 2:** should GitHub support be asked to remove the old commits?
