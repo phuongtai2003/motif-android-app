@@ -79,6 +79,22 @@ class NetworkRulesTest {
         assertEquals(productionPaths, (productionPaths + otherPaths).filter { isProductionSource(it) })
     }
 
+    @Test
+    fun `a folder named docs is skipped only at the top of the project`() {
+        val foldersWithProductionCode = listOf(
+            "domain/docs",
+            "domain/docs/src/main/kotlin",
+            "core/render/src/main/kotlin/dev/taiphuong/motif/build",
+            "core/render/src/main/kotlin/dev/taiphuong/motif/docs",
+        )
+        val skippedFolders = listOf("docs", "core/model/build", ".git")
+
+        assertEquals(
+            foldersWithProductionCode,
+            (foldersWithProductionCode + skippedFolders).filter { mayHoldProductionCode(it) },
+        )
+    }
+
     private fun fullNames(vararg names: String) =
         Regex(names.joinToString(separator = "|", prefix = """\b(""", postfix = """)\b""") { Regex.escape(it) })
 

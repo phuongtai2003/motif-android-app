@@ -218,12 +218,18 @@ Added on 26 December 2026, when step 16 had found the gap and the developer said
 - [x] 18. The network rules read the same files as the model rules: Kotlin and Java files of every source folder that is not a test folder (AC-73)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ProductionFiles.kt` (new), `NetworkRulesTest.kt` (change), `ModelRulesTest.kt` (change)
       Check: T-22. `./gradlew :architecture-tests:test --rerun`, then `./gradlew check`
-- [ ] 19. Run the commands of step 11 again on the commit of step 18, build the three APKs again, and compare them with the files that ran on the devices (AC-46)
+- [x] 19. Run the commands of step 11 again on the commit of step 18, build the three APKs again, and compare them with the files that ran on the devices (AC-46)
       Files: evidence folder `evidence/part-6/end-of-part-2/`
       Check: T-24
 - [ ] 20. One more round of the security test for step 18. The test report gets its row for AC-73 and the numbers of step 19
       Files: `security-report.md`, `test-report.md`
       Check: T-23
+- [x] 21. The file walk skips `docs` only at the top of the project, so a module in a folder named `docs` is read (AC-73). A fault of step 18 that round 3 of the security test found, so its test fails first
+      Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ProductionFiles.kt` (change), `NetworkRulesTest.kt` (change)
+      Check: T-25. `./gradlew :architecture-tests:test --rerun`, then `./gradlew check`
+- [ ] 22. Steps 19 and 20 again for the commit of step 21
+      Files: evidence folder `evidence/part-6/end-of-part-3/`, `security-report.md`, `test-report.md`
+      Check: T-24 again, T-26
 
 ### PR 6h: `milestone-3/6h-final-test`
 
@@ -245,7 +251,7 @@ Added on 26 December 2026, when step 16 had found the gap and the developer said
 - [ ] 16. The security test of the milestone: the four fixes, the points that the reports of parts 5 and 7 left for part 6, and one table with the state of every note of the milestone
       Files: `docs/features/milestone-3-models-on-phone/security-report.md` (new)
       Check: T-21. No must-fix problem is open
-- [ ] 17. Put the numbers into the docs: the test counts and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the status in `parts.md`, and the tick of Milestone 3 in `docs/motif.md`. **The tick only when both reports say "Ready". Otherwise the developer decides**
+- [x] 17. Put the numbers into the docs: the test counts and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the status in `parts.md`, and the tick of Milestone 3 in `docs/motif.md`. **The tick only when both reports say "Ready". Otherwise the developer decides**
       Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-3-models-on-phone/parts.md`
       Check: the numbers in the docs are the numbers of the test report
 
@@ -276,6 +282,8 @@ Added on 26 December 2026, when step 16 had found the gap and the developer said
 | T-21 | The whole milestone | Security test | Given the code at the end of 6f and the files of T-19, then no must-fix problem is open, and every note of the reports of parts 1 to 7 has a state | `security-report.md` |
 | T-22 | AC-73 | Unit (architecture) | Given the paths of a Kotlin file and a Java file under `src/main`, of files under `src/debug` and `src/release`, of files under `src/test`, `src/testDebug` and `src/androidTest`, and of a build file, when they are filtered for production code, then only the first four stay. Given the project of today, then the three network rules pass as before, and `ModelTransfer.kt` is still the only file that names a network library | `NetworkRulesTest.kt` |
 | T-23 | AC-73 | Probe, by the security tester | Given four planted files, a Java file that names `DownloadManager`, a Java file that opens a `java.net.URL`, and Kotlin files in `src/debug` and `src/release` that name a downloader, when `./gradlew :architecture-tests:test --rerun` runs, then it fails and names each of them. Before the fix all four passed (`probe-6b-single-names.txt` of round 1). The files are removed afterwards | Evidence: `evidence/part-6/security/round-3/` |
+| T-25 | AC-73 | Unit (architecture), fails first | Given the folders `docs`, `domain/docs`, `domain/docs/src/main/kotlin`, `core/model/build`, `.git`, and a package named `build` and one named `docs` under `src/main/kotlin`, when the walk is asked whether a folder may hold production code, then all may but `docs`, `core/model/build` and `.git`. Before the fix `domain/docs` may not | `NetworkRulesTest.kt` |
+| T-26 | AC-73 | Probe, by the security tester | Given a planted module `:domain:docs` with a Kotlin file and a Java file that name `java.net`, and a model name in one of them, when `./gradlew :architecture-tests:test --rerun` runs, then the network rules and the model rules fail and name the files. Before the fix they passed (`round-3/result-D.txt`). The module is removed afterwards | Evidence: `evidence/part-6/security/round-4/` |
 | T-24 | AC-46 | Command | Given the commit of step 18, then every command of T-9 passes again from scratch. The debug build, the release build and its test copy have the same SHA-256 as the files that ran on the devices, or, where a hash differs, the same files inside. So the results of the devices hold for this commit | Evidence: `evidence/part-6/end-of-part-2/` |
 
 ## Decisions to check
@@ -337,6 +345,9 @@ Added on 26 December 2026, when step 16 had found the gap and the developer said
 - **Step 13, airplane mode does not cut Wi-Fi on the vivo.** The phone keeps Wi-Fi on in airplane mode, so the first run of T-15 had a network that the app did not use: its traffic counters stood still. The run was repeated once with Wi-Fi turned off by `adb` too.
 - **Step 13, the load that Android froze.** When the app was left one second into the load of Gemma 4 E4B, Android froze the process. The model was loaded and closed only when the app was opened again, 100 seconds later. This is a known gap, not a failure: Android may end a frozen process when it needs the memory.
 - **A fix after step 16, in its own pull request (decision 30).** The security test found that the network rules read only Kotlin files under `src/main`. Steps 18 to 20 and T-22 to T-24 were added, with AC-73 and decisions 30 and 31 in `requirements.md`. What the two rule tests share moves to `ProductionFiles.kt`, unchanged: `projectRoot`, `productionFiles`, `productionCodeFiles`, `pathInProject(file)`, and the new `isProductionSource(pathInProject)`, which holds the check of the source folder that `ModelRulesTest` had inside its file walk. `NetworkRulesTest` no longer asks Konsist for the files. The fix changes only test code of `:architecture-tests`, so the APKs do not change, and the flows and the phone are not run again: step 19 shows it by the SHA-256 of the APKs. Not part of the fix: new names in the rule, and the ways around it that take intent.
+- **A fault of the fix (steps 21 and 22).** Round 3 of the security test found that the shared file walk skips every folder named `docs`, also the folder of a module (note P6-5). For the network rules this was new: before 6g they read the Kotlin files of such a module. Step 21 closes it in the same pull request: `mayHoldProductionCode(folderInProject)` holds the choice of the walk, skips `docs` only at the top of the project, and has a test of its own (T-25). The other skipped names stay: a folder named `build` outside `src` is the output of a module, and the others are folders of tools. The coordinating session decided this without a question, because it is inside decision 30, and told the developer. The commands of step 19 and the probe of the security test run again for the new commit.
+- **Step 19, the result.** On `cf3b3c8` all 640 tasks of `./gradlew check --rerun-tasks` ran and 876 tests passed, one more than on `a581aec`: the new test of T-22. The 161 pictures did not change, both builds passed, and the 36 Python tests passed. The debug build, the release build and its test copy have the same SHA-256 as the files that ran on the emulators and on the phone, and `mapping.txt` is the same file. So no flow and no step on the phone was run again.
+- **The base of 6g and 6h.** While the final test ran, the developer merged the pull requests of parts 7 and 6 up to 6f (#118 to #130) into `main`. The tree of `main` is the tree of `a581aec`. So 6g (#131) is opened against `main`, and 6h is on top of 6g.
 - **Step 14, the model files of the phone at the end.** A new install has no folder for its files. The tester opened the debug build once so that it made the folder, made `models/` in it as `docs/project-overview.md` says, pushed Gemma 4 E2B and Gemma 4 E4B, and opened the app again. Android has not asked this install about notifications yet: it asks at the next download.
 
 ## Answers of the developer
