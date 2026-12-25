@@ -367,7 +367,7 @@ Hidden by: nothing on screen changes.
 - [x] 7. The fake shows any state
       Files: `CT/FakeModelRepository.kt` (change: `show(info, state)` sets the state of one model, and the `models` flow sends the new list. The parameters it has today stay)
       Check: `./gradlew :core:testing:assemble :feature:benchmark:impl:testDebugUnitTest`
-- [ ] 8. `AiModelsViewModel` with the list, Download, Stop and Use (AC-12, AC-23, AC-25, AC-27)
+- [x] 8. `AiModelsViewModel` with the list, Download, Stop and Use (AC-12, AC-23, AC-25, AC-27)
       Files: `feature/settings/impl/build.gradle.kts` (change: `implementation(projects.domain.generation)`), `S/AiModelsAction.kt` (new: `Download`, `Stop`, `Use`, `DismissPickFailure`), `S/AiModelsUiState.kt` (new: `isLoading`, `models`, `showsPickFailure`), `S/AiModelsViewModel.kt` (new: collects `models`, calls `ModelRepository.download` and `stop`, and `PickModel`), `ST/AiModelsViewModelTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest :architecture-tests:test`, then the usual end
 
