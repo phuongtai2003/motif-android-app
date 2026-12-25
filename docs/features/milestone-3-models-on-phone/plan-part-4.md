@@ -504,7 +504,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 39. Touch targets on the three screens (AC-30, AC-56)
       Files: `ST/SettingsScreenTest.kt`, `ST/ChooseModelScreenTest.kt` (change), `ST/AiModelsAccessibilityTest.kt` (new), all with `assertControlsHaveRoomForAFinger()` of `ST/TouchTargets.kt`
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 40. What a screen reader gets (AC-30, AC-56)
+- [x] 40. What a screen reader gets (AC-30, AC-56)
       Files: `ST/SettingsScreenTest.kt`, `ST/AiModelsAccessibilityTest.kt`, `ST/ChooseModelScreenTest.kt` (change), `FT/FeedScreenTest.kt` (change, only if step 16 left a gap)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest :feature:feed:impl:testDebugUnitTest`
 - [ ] 41. The review of the components (AC-31)
@@ -770,3 +770,6 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4i, step 33:** `MotifApp` is `internal` now, because it takes the `internal` enum `StartScreen`. Only `MainActivity` calls it.
 - **4i, step 34:** two more tests in `scripts/test_frame_times.py` check that the script taps the button when "Choose a model" shows and taps nothing when Feed shows.
 - **4j, steps 37 and 38:** a picture holds only what fits the screen. At 915 x 412 landscape and at 200% font size the last card goes on below the edge, or under the fixed button of "Choose a model", and the user scrolls to it. The four pictures of "Choose a model" are in light mode. `ChooseModelScreenScreenshotTest` of 4h has dark mode at 412 dp.
+- **4k, step 39:** the cards of the three sheets moved from `ModelCardStatesScreenshotTest` to `ST/ShowAiModels.kt`, so the pictures and the tests of the touch targets use the same states.
+- **4k, step 40:** two gaps for a screen reader, both fixed with semantics only. The state "In use" was on the card, where a screen reader never stops, because the card is not one element for it. It is now on the name of the model. The spoken name of a button was next to its label, so a button had both "Stop Gemma 4 E2B" and "Stop". It is now on the label and replaces it, as on the cards of Feed. `ST/ScreenReader.kt` is new and holds the matcher for a button.
+- **4k, step 40:** a disabled button is checked by the tests of 4f2 in `ModelCardStatesTest` and by `AiModelsScreenTest`, and the value of the bar by `ModelCardStatesTest`. `FeedScreenTest` did not change, because step 16 left no gap.

@@ -46,9 +46,8 @@ internal fun ModelCard(
 ) {
     val colors = MaterialTheme.colorScheme
     val cardColor = if (item.isPicked) colors.primaryContainer else colors.surfaceContainer
-    val inUse = stringResource(R.string.settings_model_in_use)
     Card(
-        modifier = modifier.fillMaxWidth().semantics { if (item.isPicked) stateDescription = inUse },
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
             containerColor = animated(cardColor),
@@ -84,6 +83,7 @@ private fun NameAndMark(item: ModelItem) {
 
 @Composable
 private fun StickerAndName(item: ModelItem, modifier: Modifier = Modifier) {
+    val inUse = stringResource(R.string.settings_model_in_use)
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -92,7 +92,10 @@ private fun StickerAndName(item: ModelItem, modifier: Modifier = Modifier) {
         ModelSticker(item.isPicked)
         Text(
             text = item.info.name,
-            modifier = Modifier.semantics { heading() },
+            modifier = Modifier.semantics {
+                heading()
+                if (item.isPicked) stateDescription = inUse
+            },
             style = MaterialTheme.typography.titleMediumEmphasized,
         )
     }

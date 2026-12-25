@@ -96,12 +96,8 @@ private fun UseButton(model: ModelInfo, onAction: (AiModelsAction) -> Unit) {
 
 @Composable
 private fun DeleteButton(model: ModelInfo, onAction: (AiModelsAction) -> Unit) {
-    val spokenText = stringResource(R.string.settings_model_delete_name, model.name)
-    TextButton(
-        onClick = { onAction(AiModelsAction.AskToDelete(model.id)) },
-        modifier = Modifier.semantics { contentDescription = spokenText },
-    ) {
-        Text(stringResource(R.string.settings_model_delete))
+    TextButton(onClick = { onAction(AiModelsAction.AskToDelete(model.id)) }) {
+        ButtonLabel(R.string.settings_model_delete, R.string.settings_model_delete_name, model.name)
     }
 }
 
@@ -114,13 +110,13 @@ private fun ModelButton(
     enabled: Boolean = true,
     colors: ButtonColors = ButtonDefaults.buttonColors(),
 ) {
-    val spokenText = stringResource(spokenLabel, modelName)
-    Button(
-        onClick = onClick,
-        modifier = Modifier.semantics { contentDescription = spokenText },
-        enabled = enabled,
-        colors = colors,
-    ) {
-        Text(stringResource(label))
+    Button(onClick = onClick, enabled = enabled, colors = colors) {
+        ButtonLabel(label, spokenLabel, modelName)
     }
+}
+
+@Composable
+private fun ButtonLabel(@StringRes label: Int, @StringRes spokenLabel: Int, modelName: String) {
+    val spokenText = stringResource(spokenLabel, modelName)
+    Text(text = stringResource(label), modifier = Modifier.semantics { contentDescription = spokenText })
 }
