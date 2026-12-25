@@ -168,12 +168,12 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `the engine loads the path of the picked model`() = runTest {
+    fun `the engine loads the file of the picked model`() = runTest {
         val models = FakeModelRepository(readyModels = listOf(smallModel, largeModel), pickedModel = largeModel)
 
         runBenchmark(models = models)(EngineSettings()).toList()
 
-        assertEquals(listOf("/models/large.model"), engine.loadedPaths)
+        assertEquals(listOf(ModelFile(largeModel, path = "/models/large.model")), engine.loadedFiles)
     }
 
     @Test

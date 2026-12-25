@@ -21,6 +21,7 @@ import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.FailureReason
 import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import javax.inject.Inject
@@ -45,11 +46,11 @@ internal class LiteRtModelEngine @Inject constructor(
     private var engine: Engine? = null
     private var settings = EngineSettings()
 
-    override suspend fun load(modelPath: String, settings: EngineSettings): EngineLoadResult =
+    override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult =
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 closeEngine()
-                openEngine(modelPath, settings)
+                openEngine(modelFile.path, settings)
             }
         }
 

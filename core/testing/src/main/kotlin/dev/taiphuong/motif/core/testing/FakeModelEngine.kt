@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.ModelFile
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -26,29 +27,37 @@ class FakeModelEngine(
 ) : ModelEngine {
     private val queuedReplies = ArrayDeque<EngineReply>()
     private var repliesRunning = 0
+    private var isOpen = false
 
     val prompts = mutableListOf<String>()
     val schemas = mutableListOf<String?>()
     val seeds = mutableListOf<Int>()
-    val loadedPaths = mutableListOf<String>()
+    val loadedFiles = mutableListOf<ModelFile>()
     val loadedSettings = mutableListOf<EngineSettings>()
     val events = mutableListOf<String>()
     var mostRepliesAtOnce = 0
+        private set
+    var loadsWhileOpen = 0
+        private set
+    var closesDuringReply = 0
         private set
 
     fun queueReplies(vararg replies: EngineReply) {
         queuedReplies.addAll(replies)
     }
 
-    override suspend fun load(modelPath: String, settings: EngineSettings): EngineLoadResult {
+    override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult {
         events += "load"
-        loadedPaths += modelPath
+        loadedFiles += modelFile
         loadedSettings += settings
+        if (isOpen) loadsWhileOpen++
+        isOpen = false
         if (loadIgnoresCancellation) {
             withContext(NonCancellable) { delay(loadMillis) }
         } else {
             delay(loadMillis)
         }
+        isOpen = loadResult is EngineLoadResult.Loaded
         return loadResult
     }
 
@@ -69,5 +78,7 @@ class FakeModelEngine(
 
     override suspend fun close() {
         events += "close"
+        if (repliesRunning > 0) closesDuringReply++
+        isOpen = false
     }
 }

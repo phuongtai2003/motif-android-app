@@ -79,7 +79,7 @@ class RunModelBenchmark(
         template: TemplateManifest,
     ) {
         val loadStart = timeSource.markNow()
-        val loaded = when (val load = engine.load(modelFile.path, settings)) {
+        val loaded = when (val load = engine.load(modelFile, settings)) {
             is EngineLoadResult.Failed -> {
                 emit(BenchmarkProgress.Failed(load.reason, load.detail))
                 return
