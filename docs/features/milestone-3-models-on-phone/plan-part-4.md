@@ -685,7 +685,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 259 | Without the pictures of Settings |
-   | 4k | 287 | Also holds the end of the part |
+   | 4k | 369 | Also holds the end of the part |
 
 2. **AC-49 and AC-50 run right after 4e,** as `parts.md` and decision 1 of `requirements.md` say. Delete does not exist then. So AC-50 ends with Stop after 4e, and its Delete is tapped after 4f on the same partial file (step 23). The developer chose this order (answer 1).
 3. **"Closed" in AC-50 is a force stop.** It is the hardest kind of close: the process is gone and Android cancels the job. Before 4i the download then goes on when "AI models" is opened, and from 4i on at the start of the app.
