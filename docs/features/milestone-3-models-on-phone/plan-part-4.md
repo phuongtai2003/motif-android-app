@@ -484,7 +484,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 34. Every flow and the script answer the screen (AC-57)
       Files: `.maestro/shared/answer-choose-model.yaml` (new), `.maestro/smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (change: call it after the first `launchApp`), `.maestro/choose-model.yaml` (new: the screen shows, the app is stopped and opened and it shows again, "Not now" opens Feed, the app is stopped and opened and Feed is first), `scripts/frame_times.py` (change), `scripts/test_frame_times.py` (new: the button is found by its two texts), `.claude/rules/conventions.md` (change: one line for `choose-model.yaml`, with what it needs)
       Check: `python3 -m unittest discover -s scripts -p "test_*.py"`, then the usual end
-- [ ] 35. AC-57 on `emulator-5556`
+- [x] 35. AC-57 on `emulator-5556`
       Check: the run "After 4i, on the second emulator" below
 
 ### Pull request 4j: `milestone-3/4j-state-pictures`
@@ -781,3 +781,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4k, after step 41:** the bar at the bottom of "Choose a model" is `surfaceContainerHigh` (answer 12), and its six pictures are recorded again.
 - **4k, after step 41:** the delete question names the size saved on the phone (answer 13). `AiModelsUiState` now holds the ID of the model in question, so the size comes from the current list. `partialBytes()` moved from `S/ModelProgress.kt` to `S/ModelStates.kt`, because the bar and the question both use it.
 - **4k2:** the titles of the top bars of Settings, "AI models" and Appearance are headings (answer 14). It is its own pull request, because 4k would have 403 changed lines with it. The end of the part (step 42) runs on 4k2, the top of the stack.
+- **4i, step 35:** run on 25 December 2026 with the build of 4i, in 7 minutes and with 0 bytes of traffic of the app. Its evidence is in `E/step-35/`, not in `E/first-screen.md` and `E/frames/`. The app was cleared once, before `smoke`, so only `smoke` met "Choose a model" and the five flows after it found Feed. No flow presses Back from Feed, so that half of AC-53 has its proof in `NavigatorTest`.
