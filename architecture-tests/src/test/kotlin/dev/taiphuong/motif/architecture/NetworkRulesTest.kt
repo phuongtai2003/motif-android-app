@@ -16,6 +16,8 @@ class NetworkRulesTest {
         "android.webkit",
     )
 
+    private val wildcardImports = Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app)\.\*""")
+
     @Test
     fun `only ModelTransfer names a network library`() {
         assertEquals(
@@ -31,6 +33,32 @@ class NetworkRulesTest {
             emptyList(),
             productionFilesWith(otherDownloaders),
             "These classes open a connection of their own. ModelTransfer in :data:generation is the only download code.",
+        )
+    }
+
+    @Test
+    fun `no file imports a whole package that holds another way to download`() {
+        assertEquals(
+            emptyList(),
+            productionFilesWith(wildcardImports),
+            "A wildcard import hides ModelSync, RangeFetcher or DownloadManager from the rule above. " +
+                "Import each class by its name.",
+        )
+    }
+
+    @Test
+    fun `a wildcard import of these packages is found, and an import of one class is not`() {
+        val imports = listOf(
+            "import com.google.ai.edge.litertlm.*",
+            "import android.app.*",
+            "import com.google.ai.edge.litertlm.Engine",
+            "import android.app.Activity",
+            "import android.app.job.*",
+        )
+
+        assertEquals(
+            listOf("import com.google.ai.edge.litertlm.*", "import android.app.*"),
+            imports.filter { wildcardImports.containsMatchIn(it) },
         )
     }
 
