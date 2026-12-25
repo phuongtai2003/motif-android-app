@@ -16,9 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -28,7 +26,6 @@ import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
-import kotlinx.coroutines.launch
 
 private val WideScreenMinWidth = 600.dp
 private val SectionGap = 24.dp
@@ -70,22 +67,6 @@ internal fun AppearanceScreen(
                     .padding(contentPadding)
                     .padding(16.dp),
             )
-        }
-    }
-}
-
-@Composable
-private fun SaveFailureMessage(
-    showsSaveFailure: Boolean,
-    snackbarHostState: SnackbarHostState,
-    onSaveFailureDismiss: () -> Unit,
-) {
-    val message = stringResource(R.string.settings_save_failure)
-    val messageScope = rememberCoroutineScope()
-    LaunchedEffect(showsSaveFailure) {
-        if (showsSaveFailure) {
-            messageScope.launch { snackbarHostState.showSnackbar(message) }
-            onSaveFailureDismiss()
         }
     }
 }

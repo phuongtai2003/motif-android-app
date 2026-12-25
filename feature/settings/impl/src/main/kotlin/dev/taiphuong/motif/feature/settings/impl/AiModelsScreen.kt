@@ -1,0 +1,41 @@
+package dev.taiphuong.motif.feature.settings.impl
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+
+@Composable
+internal fun AiModelsScreen(
+    state: AiModelsUiState,
+    onAction: (AiModelsAction) -> Unit,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    SaveFailureMessage(state.showsPickFailure, snackbarHostState) { onAction(AiModelsAction.DismissPickFailure) }
+    Scaffold(
+        modifier = modifier,
+        topBar = { SettingsTopBar(stringResource(R.string.settings_ai_models), onBack) },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets.safeDrawing,
+    ) { contentPadding ->
+        ModelList(state = state, onAction = onAction, contentPadding = contentPadding, header = { Intro() })
+    }
+}
+
+@Composable
+private fun Intro() {
+    Text(
+        text = stringResource(R.string.settings_ai_models_intro),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}

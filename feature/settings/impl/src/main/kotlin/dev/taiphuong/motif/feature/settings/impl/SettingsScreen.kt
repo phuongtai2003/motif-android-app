@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerShape
 
-private val ContentMaxWidth = 600.dp
+internal val ContentMaxWidth = 600.dp
 private val RowStickerSize = 40.dp
 
 @Composable

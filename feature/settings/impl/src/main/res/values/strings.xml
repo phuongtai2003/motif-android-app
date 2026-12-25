@@ -4,6 +4,7 @@
     <string name="settings_appearance_description">Mode and color themes</string>
     <string name="settings_ai_models">AI models</string>
     <string name="settings_ai_models_description">Download and pick a model</string>
+    <string name="settings_ai_models_intro">Models run on this phone. A download starts only when you tap Download, and only over Wi-Fi.</string>
     <string name="settings_mode">Mode</string>
     <string name="settings_mode_system">System</string>
     <string name="settings_mode_light">Light</string>
