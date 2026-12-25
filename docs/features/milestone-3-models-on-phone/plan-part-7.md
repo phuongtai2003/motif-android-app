@@ -164,7 +164,7 @@ Hidden by: nothing to hide. The four candidates show on both screens, not measur
 - [x] 6. The architecture rule reads the names of the list (AC-68)
       Files: `RT/ModelRulesTest.kt` (change: T-10. The rule looks for the file names and for the leading letters of each name of `models.json`, in place of the fixed word "gemma")
       Check: `./gradlew :architecture-tests:test`, and one planted file that names a new model fails the rule and is removed again
-- [ ] 7. The flows still pass with six cards
+- [x] 7. The flows still pass with six cards
       Files: `.maestro/ai-models.yaml` (change, only if a name is no longer in view without a scroll)
       Check: `maestro test --device emulator-5556 .maestro/ai-models.yaml` on `Motif_No_Model`, then the usual end
 
@@ -314,3 +314,4 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 - **Step 2:** `S/ModelCard.kt` already reads the new name `canBeRecommended` in this step, so that the commit builds. Step 4 changes it to the mark of the item.
 - **Step 3:** `CT/FakeModelRepository.kt` also takes its list of models, for T-6 and T-7. `ST/AiModelsViewModelTest.kt` changes in this step, because the fake now sets the mark.
 - **Step 4:** `ST/ChooseModelSizesScreenshotTest.kt` also names the recommended item, so that its picture stays the same.
+- **Step 7:** `.maestro/ai-models.yaml` did not change. Both Gemma names are in view without a scroll with six cards, because no model has the mark on an emulator with 4 GB until 7c.
