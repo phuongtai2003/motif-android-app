@@ -44,8 +44,9 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 6 | `plan-part-5.md` | Built, tested and security tested on 25 December 2026: `test-report-part-5.md` and `security-report-part-5.md`, both Ready at `4ec86c5`. Pull requests #110 (5a) to #114 (5e) are merged. The reports of the first round are in #115, and 5f (#116) fixes note 1 of the security report, as the developer asked on 25 December 2026, and holds the reports of the later rounds. Both are merged. Three notes of the security report are open (2, 3 and 4), with one question for the developer |
 | 6. Fixes, docs and final test | Five notes of the security reports are fixed, the project docs are right, and the milestone passes on the phone | 2, 4, 5, 7 | M | 8 | `plan-part-6.md` | Built, tested and security tested on 26 December 2026: `test-report.md` and `security-report.md`, both Ready. The flows and the phone ran at `a581aec`, and the automatic checks ran again at `89a1cd9`, the last commit with code, with the same APKs. The plan is in #124, and pull requests #125 (6a) to #130 (6f) are in main. All seven were merged on 26 December 2026. 6g (#131) makes the network rules read every production file, as the developer asked on 26 December 2026 (decision 30). 6h is on top of it and holds the two reports and the numbers in the docs. Notes 2 and 3 of the security report stay notes, and a load that Android freezes is a known gap |
 | 7. Smaller models | The list has models for phones with less memory, and the "Recommended" mark follows the memory of the phone | 1, 3, 4, 5 | M | 5 | `plan-part-7.md` | Built, tested and security tested on 25 and 26 December 2026: `test-report-part-7.md` and `security-report-part-7.md`, both Ready at `4ae3b16`. The plan is in #117, which is merged. Pull requests #118 (7a) to #121 (7d) are merged. The reports of the first round are in #122, and 7e (#123) fixes note 1 of the security report, as the developer asked on 26 December 2026, and holds the reports of the second round. Both are merged. Qwen2.5 1.5B, Qwen3 1.7B and Qwen3 0.6B stay in the list, each for phones with 4 GB, and SmolLM2 360M left it (decision 24). Of the three notes of the security report, note 1 is fixed, note 2 is kept by the developer's decision, and note 3 is open with no question |
+| 8. Model files in the private folder | A model file is in a folder that only the app can write, so in the release build every ready file is a checked file | 3, 6 | S | 2 | `plan-part-8.md` | Planned on 26 December 2026, not built. The plan waits for review. Built as the first work of Milestone 6 (decisions 32 and 33) |
 
-The parts are built one after the other, in this order: 1, 3, 4, 5, 7, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
+The parts are built one after the other, in this order: 1, 3, 4, 5, 7, 6. Part 8 was planned after the final test and waits for Milestone 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
 
 Each part is planned just before it is built, because the parts before it change the code it builds on. All seven parts have a plan.
 
@@ -116,6 +117,8 @@ Each part is planned just before it is built, because the parts before it change
 | 6f | `milestone-3/6f-brief` | `docs/motif.md`: sections 1, 4.1, 5, 7.1 to 7.3, 11, 12 and 14 | docs |
 | 6g | `milestone-3/6g-network-rule-reads-every-source` | The network rules read Java files and every source folder that is not a test folder, as the model rules do | about 40 |
 | 6h | `milestone-3/6h-final-test` | All tests again, all flows, the final test on the phone, `test-report.md` and `security-report.md`, and the numbers in the docs | docs |
+| 8a | `milestone-6/8a-private-model-folder` | The model files and the free space use the app's private files folder, an architecture rule keeps the external files folder for the benchmark results only, and the docs give the new commands. Planned, not built | about 40 |
+| 8b | `milestone-6/8b-private-model-folder-reports` | All tests again, the release build on the emulator, one run on the vivo, `test-report-part-8.md` and `security-report-part-8.md`. Planned, not built | docs |
 
 ## Work on a device
 
@@ -132,6 +135,9 @@ Each part is planned just before it is built, because the parts before it change
 | 7d | `Motif_No_Model` and `emulator-5554` | AC-66: one real download of the model that is recommended with 4 GB. Every flow once | Up to 1.6 GB of traffic |
 | 6h | `emulator-5554` and `Motif_No_Model` | Every flow once with the debug build, seven flows with the release build, and AC-69: the screen that comes back after Android ended the process | About 25 minutes of device time |
 | 6h | vivo V2352A | AC-40 to AC-45 in two blocks, the debug build and then the release build, and the points that the security reports left for the phone | The developer's OK and the phone: four installs with a tap each, about 3.2 GB of traffic, about 90 minutes. The first uninstall deletes the five model files on the phone |
+| 8a | `emulator-5554` | AC-76 and AC-77: the E2B file in the old place is not Ready, it is moved into the private folder with `adb`, then it is Ready and the engine loads it | The developer's OK for the move of the file on the emulator that is never cleared. 2.5 GB of free space for a moment |
+| 8b | `Motif_No_Model` | AC-74 and AC-75: a download of 343 MB in the release build, and `adb` is refused at the private folder. Every flow once | 343 MB of traffic |
+| 8b | vivo V2352A | The two model files moved into the private folder, and one run of the test screen on the GPU | The developer's OK and the phone. One install with a tap |
 
 If AC-49 shows that the vivo stops the job so often that the download cannot finish with the screen off, work stops there, and the developer decides about a user-initiated data transfer job. Only `:data:generation` would change, because the screens talk to the repository and not to the job.
 
@@ -320,3 +326,30 @@ Completes: AC-61 to AC-67, and the first half of AC-68. It changes AC-1 and AC-2
 Hidden by: nothing to hide. From 7b to 7c the list shows candidates that are not measured yet. The developer is the only user, and the stack is merged as one.
 
 Done when: `./gradlew check` passes, the test report holds the three runs of every candidate, the list and its test match them, and on the emulator with 4 GB a small model is recommended, downloads and writes recipes. If no candidate passes, the list stays at two models, and the part ends with the mark by memory and the report.
+
+## Part 8: Model files in the private folder
+
+Planned on 26 December 2026, after the final test of the milestone. Not built: it is the first work of Milestone 6 (decision 33).
+
+Goal: a model file is in a folder that only the app can write. In the release build a file gets there only through the download job, after its size and its SHA-256 match. This closes the first part of note P7-3 of `security-report.md`.
+
+Build:
+- `ModelFiles` and `DownloadSpace` use the app's private files folder in place of the external files folder.
+- An architecture rule: only the file for the benchmark results names the external files folder.
+- The docs: where the files are, the commands that copy a file in the debug build, and the rule for a new checksum.
+- The files on the three devices of the developer are moved with `adb`, once.
+- `test-report-part-8.md` and `security-report-part-8.md`.
+
+Leave out:
+- A SHA-256 check of a copied file. In the debug build the name and the exact size are enough, as today (decision 6).
+- Code that moves old files. The app is not released.
+- An engine in its own process, and a signature on a model file. The other two parts of P7-3 stay notes.
+- The benchmark results. They stay in the external files folder.
+
+Touches: `:data:generation`, `:architecture-tests`, `docs/`, `.claude/rules/conventions.md`.
+
+Completes: AC-74 to AC-78. It changes the place of AC-48.
+
+Hidden by: nothing to hide. After the update a file in the old place is not Ready any more, on the developer's devices only.
+
+Done when: `./gradlew check` passes, in the release build on the emulator `adb` is refused at the models folder, a downloaded model is Ready there, and on `emulator-5554` the moved E2B file is Ready and the engine loads it.

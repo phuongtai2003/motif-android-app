@@ -291,7 +291,7 @@ What follows is the finding of round 3, on `cf3b3c8`.
 | P6-5 | The rules skip a module with a folder named `docs` | Note | **Fixed**, new | 6g, `89a1cd9`. Problem 5 above | Yes, with probes |
 | P6-5a | A module `docs` at the top of the project is not read | Note | **Kept**, new | AC-73 leaves it out on purpose. Decided by the coordinating session inside decision 30 | Yes, with a probe |
 
-**In all: 30 rows. 17 fixed, 12 kept by decision, 1 open.** The open one is P7-3, a note.
+**In all: 30 rows. 17 fixed, 12 kept by decision, 1 open.** The open one is P7-3, a note. After this report was written, the developer asked for a fix of its first part, the file that somebody copies onto the phone: `plan-part-8.md`, built with Milestone 6 (decisions 32 and 33 of `requirements.md`). Until then the note stays open. This sentence was added by the coordinating session.
 
 **Older points that were never tried and stay open,** none with a number of its own:
 
@@ -406,3 +406,4 @@ All of 26 December 2026.
 ## Questions for the developer
 
 1. **P7-3,** a checksum does not say that a model file is safe: no decision was found. Keep it as a note?
+   - Answer of the developer on 26 December 2026, added by the coordinating session: "Plan a fix", then "Private folder" and "Later, with Milestone 6". The plan is `plan-part-8.md`.
