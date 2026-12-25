@@ -364,7 +364,7 @@ Hidden by: `:app` does not list `settingsEntry`, and Feed still opens Appearance
 
 Hidden by: nothing on screen changes.
 
-- [ ] 7. The fake shows any state
+- [x] 7. The fake shows any state
       Files: `CT/FakeModelRepository.kt` (change: `show(info, state)` sets the state of one model, and the `models` flow sends the new list. The parameters it has today stay)
       Check: `./gradlew :core:testing:assemble :feature:benchmark:impl:testDebugUnitTest`
 - [ ] 8. `AiModelsViewModel` with the list, Download, Stop and Use (AC-12, AC-23, AC-25, AC-27)
