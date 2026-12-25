@@ -1,0 +1,82 @@
+package dev.taiphuong.motif.feature.settings.impl
+
+import dev.taiphuong.motif.core.testing.FakeModelEngine
+import dev.taiphuong.motif.core.testing.FakeModelRepository
+import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
+import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
+import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import org.junit.Rule
+import org.junit.Test
+
+class ChooseModelViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeModelRepository(readyModels = emptyList())
+    private val engine = FakeModelEngine()
+
+    private fun aiModelsViewModel() = AiModelsViewModel(
+        modelRepository = repository,
+        downloadModel = DownloadModel(repository),
+        pickModel = PickModel(repository, engine),
+        deleteModel = DeleteModel(repository, engine),
+    )
+
+    @Test
+    fun `without an answer the question is open`() {
+        val viewModel = ChooseModelViewModel(repository)
+
+        assertFalse(viewModel.state.value.isAnswered)
+    }
+
+    @Test
+    fun `a download that starts in the list answers the question`() {
+        val viewModel = ChooseModelViewModel(repository)
+
+        aiModelsViewModel().onAction(AiModelsAction.Download(smallModel.id))
+
+        assertTrue(viewModel.state.value.isAnswered)
+    }
+
+    @Test
+    fun `the question stays answered after Stop`() {
+        val viewModel = ChooseModelViewModel(repository)
+        val list = aiModelsViewModel()
+        list.onAction(AiModelsAction.Download(smallModel.id))
+
+        list.onAction(AiModelsAction.Stop(smallModel.id))
+
+        assertTrue(viewModel.state.value.isAnswered)
+    }
+
+    @Test
+    fun `leaving stores the answer`() {
+        val viewModel = ChooseModelViewModel(repository)
+
+        viewModel.leave()
+
+        assertEquals(ChooseModelUiState(isAnswered = true, hasLeft = true), viewModel.state.value)
+    }
+
+    @Test
+    fun `the screen is left only after the answer is stored`() {
+        val storing = CompletableDeferred<Unit>()
+        val slowRepository = object : ModelRepository by repository {
+            override suspend fun answerModelChoice() = storing.await()
+        }
+        val viewModel = ChooseModelViewModel(slowRepository)
+
+        viewModel.leave()
+        assertFalse(viewModel.state.value.hasLeft)
+
+        storing.complete(Unit)
+        assertTrue(viewModel.state.value.hasLeft)
+    }
+}
