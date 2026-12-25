@@ -10,6 +10,8 @@ Part 2 was cut into three pull requests when it was planned, on 24 December 2026
 
 Part 4 was planned on 25 December 2026. The old 4d, the "AI models" screen, would have come to about 800 lines with its tests, so it was cut into 4d, 4d2 and 4d3, and the plan had thirteen pull requests. 4e2 and 4e3 were added on the same day, after the plan was approved, and 4f was cut into 4f and 4f2 while it was built, so part 4 had sixteen. 4k2 was cut from 4k for the headings of the top bars, so part 4 had seventeen. 4k3 was added for a bug found at the end of the part, so it had eighteen. 4k4 was added after the security test of the part, so it had nineteen. 4k5 was added for a known vulnerability in a library, so it had twenty. 4k6 was added after the test report, so it had twenty-one. 4k7 was added after round 2 of the security test, so it had twenty-two, and 4k8 for the same reason, so it has twenty-three.
 
+Part 5 was planned on 25 December 2026. The session with its tests would have come to about 400 lines, and the change of the five use cases to about 450. So the old 5a was cut into 5a and 5b, and the old 5b into 5c and 5d. The old 5c is 5e, and part 5 has five pull requests.
+
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
 | Row of the brief | Part | Pull requests |
@@ -21,7 +23,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3e, the worker | 3 | 3d to 3i |
 | 3f, the screen | 4 | 4a to 4f with 4d2, 4d3 and 4f2, 4j, 4k, 4k2, 4k3, 4k4, 4k5, 4k6, 4k7, 4k8 |
 | Not in the brief: "Choose a model" | 4 | 4g to 4i |
-| 3g, the engine's lifetime | 5 | 5a to 5c |
+| 3g, the engine's lifetime | 5 | 5a to 5e |
 | 3h, docs and final test | 6 | 6a, 6b |
 
 ## Overview
@@ -32,12 +34,12 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 2. Gemma 4 E4B measured | E4B is measured on the vivo, and the list says what the result means | 1 | S | 4 | `plan-part-2.md` | Done: measured on 24 and 25 December 2026, E4B stays in the list with no mark (decision 14). Pull requests #68 to #71 are merged |
 | 3. The download | A background job brings a model file onto the phone, resumes it and checks it. No screen yet | 1 | L | 12 | `plan-part-3.md` | Built, tested and security tested on 25 December 2026: `test-report-part-3.md` and `security-report-part-3.md`, both Ready at `70a257d`. Pull requests #72 to #81, #83 (3k) and #84 (3l) are merged. The reports in #82 wait for the developer's review. The last question, about the two forms that are left of the endless download, was answered after the six Wi-Fi cuts of part 4: keep as built (`security-report-part-3.md`) |
 | 4. The screens | The user is asked to choose a model at the start, reaches the list from Feed, and downloads, stops, picks and deletes a model | 3 | L | 23 | `plan-part-4.md` | Built, tested and security tested on 25 December 2026: `test-report-part-4.md` and `security-report-part-4.md`, both Ready at `4c70dc1`. Pull requests #85 to #108 are merged. The reports of the first rounds were in #106; the reports after 4k7 and 4k8 are in the pull request of the branch `milestone-3/4-reports-2`, which waits for the developer's review. Three notes of the security report are open (3, 4 and what is left of 6), with questions for the developer |
-| 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 3 | Written before it is built | To do |
+| 5. The engine's lifetime | The engine loads at the first request, is used again, and closes when nobody needs it | 1, 3 | M | 5 | `plan-part-5.md` | Planned and approved on 25 December 2026. In work |
 | 6. Docs and final test | The project docs are right, and the milestone passes on the phone | 2, 4, 5 | M | 2 | Written before it is built | To do |
 
 The parts are built one after the other, in this order: 1, 3, 4, 5, 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
 
-Each part is planned just before it is built, because the parts before it change the code it builds on. Parts 1 to 4 have a plan today.
+Each part is planned just before it is built, because the parts before it change the code it builds on. Parts 1 to 5 have a plan today.
 
 ## Pull requests
 
@@ -87,9 +89,11 @@ Each part is planned just before it is built, because the parts before it change
 | 4k6 | `milestone-3/4k6-question-buttons` | Tests of the touch size, role and name of the buttons in the two questions of "AI models", and corrections of the documents. The flows of the end of the part ran on the build of 4k5, which is also the build of 4k6, because 4k6 changes no production code. With a model on the emulator: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` and `model-benchmark.yaml`. Without a model: `choose-model.yaml`, and `smoke.yaml` in the release build. `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml` and `ai-models.yaml` passed without a model on the build of 4i, and `appearance.yaml` also on 4k2. `model-benchmark.yaml` needs a model. `test-report-part-4.md` has the numbers | 33 |
 | 4k7 | `milestone-3/4k7-reply-limits` | A reply with a `Transfer-Encoding` header is refused, Stop ends the connection at once, and a reply must start within 30 seconds | 190 |
 | 4k8 | `milestone-3/4k8-start-without-extras` | The start screen drops the extras of its intent, so an object that another app puts there is never read. Holds the end of the part: all tests again | 49 |
-| 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, close after 60 seconds. Nothing uses it yet | 330 |
-| 5b | `milestone-3/5b-requests-use-session` | Every request goes through the session: the recipes, the benchmark, the pick and Delete | 300 |
-| 5c | `milestone-3/5c-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen points to "AI models" when no model is there | 150 |
+| 5a | `milestone-3/5a-model-session` | `ModelSession`: load at the first request, use again, load again for another model or other settings, and a close that waits for the reply in progress. `ModelEngine.load` takes the model file. Nothing uses the session yet | 250 |
+| 5b | `milestone-3/5b-session-closes` | The session closes the engine after 60 seconds without a request, closes after the reply in progress when it is asked to, and closes a model before an action on its file | 170 |
+| 5c | `milestone-3/5c-pick-delete-use-session` | `PickModel` and `DeleteModel` close through the session. Delete runs while no request can load the file | 170 |
+| 5d | `milestone-3/5d-requests-use-session` | Every request goes through the session: the recipes and the benchmark, which no longer loads and closes the engine itself. An architecture rule: only the session names the engine | 250 |
+| 5e | `milestone-3/5e-background-close` | The engine closes when the app goes to the background. A log line for load and close. The test screen says when the model was already loaded, and points to "AI models" when no model is there. A new flow, the run on the emulator, and the end of the part: all tests again | 230 |
 | 6a | `milestone-3/6a-docs` | The project docs describe the list, the download, the engine's lifetime and the new screens | docs |
 | 6b | `milestone-3/6b-final-test` | All tests again, all flows, the final test on the phone, the test report and the security report | docs |
 
@@ -102,6 +106,7 @@ Each part is planned just before it is built, because the parts before it change
 | After 4e | Emulator | AC-50: the real E2B file, the app closed after about 300 MB | About 300 MB of traffic. The device time is longer than 15 minutes if the network is slow |
 | After 4e | vivo V2352A | AC-49: one real download of E2B with the screen off | The developer's OK, the phone, 2.48 GB of traffic. Every install on the vivo needs a tap on the phone |
 | 4i | Emulator | AC-57: the new flow `choose-model.yaml` and the five changed flows, each once | An emulator with no model file, so the screen shows. `model-benchmark.yaml` is not changed: with a model on the device the screen does not show |
+| 5e | Emulator | AC-32 to AC-34: two runs of the test screen load the model once, the log shows the close 60 seconds after the second run, and a close when the app goes to the background. Every flow once | The emulator with the E2B file, and the second emulator for `choose-model.yaml` |
 | 6b | vivo V2352A and emulator | AC-40 to AC-45, and every flow | The developer's OK and the phone |
 
 If AC-49 shows that the vivo stops the job so often that the download cannot finish with the screen off, work stops there, and the developer decides about a user-initiated data transfer job. Only `:data:generation` would change, because the screens talk to the repository and not to the job.
@@ -227,7 +232,7 @@ Build:
 
 Leave out: the order of requests in a queue, and picture input (later milestones).
 
-Touches: `:domain:generation`, `:data:generation` (the Hilt module), `:core:testing`, `:feature:benchmark:impl`, `:app` (`MainActivity`).
+Touches: `:domain:generation`, `:data:generation` (the engine and the result file), `:core:testing`, `:feature:benchmark:impl`, `:app` (`MainActivity`, `MainViewModel`), `:architecture-tests`, `.maestro/`.
 
 Completes: AC-7, AC-32, AC-33, AC-34, AC-35, AC-36. AC-7 is here because only the session can show in a unit test that a reply in progress ends before the engine closes.
 
