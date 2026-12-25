@@ -288,7 +288,7 @@ AI models (`:feature:settings:impl`). The names of the models come from the list
 | Delete question | Delete %1$s? / This removes the %2$s file from this phone. You can download it again. |
 | Memory question | This phone has less memory / %1$s asks for %2$d GB of memory. This phone has %3$d GB. The model may be slow or stop. |
 
-A size is written in GB with one decimal place, counted with 1000: "2.5 GB". Below 0.1 GB it is written in MB: "40 MB".
+A size is written in GB with one decimal place, counted with 1000: "2.5 GB". Below 0.1 GB it is written in MB: "40 MB". The size in "Not enough space. Free up %1$s." rounds up to the next step that the text can show, so 1.34 GB missing reads "1.4 GB".
 
 Notification (`:data:generation`):
 

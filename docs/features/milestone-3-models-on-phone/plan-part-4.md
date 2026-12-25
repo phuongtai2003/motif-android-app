@@ -4,7 +4,7 @@ Status: Approved
 
 Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer answered the six questions before that, on the same day. The answers are at the end, under "Answers of the developer". The plan is written with these answers.
 
-Part 4 of `parts.md`, in thirteen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3. It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
+Part 4 of `parts.md`, in fourteen pull requests: 4a to 4k, with the old 4d cut into 4d, 4d2 and 4d3, and with 4e2, which was added after the approval (answer 8). It completes AC-10 to AC-13, AC-15, AC-20 to AC-31 and AC-49 to AC-57.
 
 The builder follows `.claude/rules/preferences.md`, `conventions.md` and `clean-code.md`. That means: no comments, names that say what the code does, small functions, at most two levels of nesting, expected failures as sealed results, and `CancellationException` is never caught. Scratch files stay inside the project folder. Nothing is written to the system temp folder.
 
@@ -663,7 +663,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
 
 ## Decisions to check
 
-1. **The pull requests.** `parts.md` has eleven. This plan has thirteen, in the same order:
+1. **The pull requests.** `parts.md` has eleven. This plan had thirteen when it was approved, in the same order. 4e2 came after it:
 
    | PR | Lines | Against `parts.md` |
    |---|---|---|
@@ -674,6 +674,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4d2 | 260 | New: the card of a download and of the four errors |
    | 4d3 | 250 | New: the list, the screen and its entry |
    | 4e | 230 | Same |
+   | 4e2 | 40 | New, after the approval: the "Free up" size rounds up (answer 8) |
    | 4f | 340 | Same. It is cut again as 4f2 (the memory question and "busy") if it grows past 400 |
    | 4g | 260 | Also holds `DownloadModel` and the two architecture rules |
    | 4h | 320 | `ChooseModelNavKey` moves to 4i, where its entry is |
@@ -732,10 +733,11 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 1. **One device session or two for AC-50?** Two. The order of `parts.md` stays: AC-49 and the first half of AC-50 run after 4e, and Delete is tapped after 4f on the same partial file.
 2. **Where do the runs without a model happen?** On a second emulator, `Motif_No_Model`, on port 5556. `emulator-5554` is never cleared.
 3. **How does the vivo run?** Unplugged, with the screen off, left alone for up to 60 minutes, and read afterwards. After the run the phone is put back as it was: the downloaded copy is removed, and `models-pushed` gets its old name back.
-4. **Should a second 200 end a job that has saved bytes?** Decided after T-33. If Hugging Face never answers 200 to a resume in the six Wi-Fi cuts, the code stays as built. If it does, the change is its own pull request in `:data:generation` before the vivo run, and AC-17 is rewritten.
+4. **Should a second 200 end a job that has saved bytes?** Decided after T-33. If Hugging Face never answers 200 to a resume in the six Wi-Fi cuts, the code stays as built. If it does, the change is its own pull request in `:data:generation` before the vivo run, and AC-17 is rewritten. **Result, 25 December 2026:** the device run of 4e made six cuts. All six resumes went on from the saved bytes, and the size never dropped in 1,979 readings, so the host never answered 200 to a resume. The code of part 3 stays as built, and AC-17 does not change.
 5. **The open points of `design.md`.** All three stay: the symbol "smart_toy", "Open Motif", and the wording of the title, the intro and the two hints.
 6. **The sentence of a server error.** "The download failed. Try again." It replaces "The server answered with an error." in `design.md` (step 1).
 7. **Traffic and device time on the second emulator.** Approved: about 0.7 GB of traffic and at most 1.5 GB, up to 45 minutes of device time in 4e and up to 30 minutes in 4k. A run that reaches its limit stops and is reported.
+8. **Should the "Free up" size round up?** Yes. Asked and answered on 25 December 2026, after the plan was approved. The size rounded like every other size, so 1.34 GB missing read "1.3 GB", and a user who freed exactly that saw the error again. Only this size rounds up. Built as pull request 4e2.
 
 ## Changes to the plan
 
@@ -749,3 +751,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4e, step 15:** `NotificationQuestion.kt` names the permission in one constant with `@SuppressLint("InlinedApi")`. The name of the permission is newer than the oldest Android of the app, and lint warns about it. It is only a text, and the question asks from Android 13 on.
 - **4e, step 17:** in the middle of `appearance.yaml` the flow goes Back to Settings and opens Appearance from there again, in place of the way through Feed. At the end it goes Back twice.
 - **4e, step 18:** the capture of the emulator does not see its Wi-Fi, so the hosts come from the redirects and from the open connections of the emulator on the computer. The first Wi-Fi cut came 14 seconds after the app was opened again, because the download ran at about 12 MB a second and a full minute would have cost about 0.7 GB more. The traffic of the app was 1.36 GB, below the limit of 1.5 GB.
+- **4e2, a new pull request:** the size in "Not enough space. Free up %1$s." rounds up, to the next 0.1 GB from 0.1 GB on and to the next whole MB below that (answer 8). `missingSizeText` in `S/ModelTexts.kt` does it, and six tests in `ModelTextsTest` check it. A size above 99 MB and below 0.1 GB rounds up to 0.1 GB and is written "0.1 GB", as `sizeText` writes that size everywhere.
