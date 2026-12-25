@@ -158,7 +158,7 @@ Hidden by: nothing to hide. On a phone with 8 GB or more nothing changes.
 
 Hidden by: nothing to hide. The four candidates show on both screens, not measured yet, with 6 GB and no mark.
 
-- [ ] 5. The four candidates in the list (AC-61)
+- [x] 5. The four candidates in the list (AC-61)
       Files: `L` (change), `GT/ModelCatalogTest.kt` (change: T-8, T-9. The test "exactly one model is recommended" goes, because T-1 to T-3 hold the rule now)
       Check: `./gradlew :data:generation:testDebugUnitTest`
 - [ ] 6. The architecture rule reads the names of the list (AC-68)

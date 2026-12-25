@@ -6,6 +6,7 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.Test
 
 private const val COPIED_ENTRY = """
@@ -27,39 +28,93 @@ private const val COPIED_ENTRY = """
     }
 """
 
+private val gemmaE2b = ModelInfo(
+    name = "Gemma 4 E2B",
+    description = "Fast, for most phones",
+    repository = "litert-community/gemma-4-E2B-it-litert-lm",
+    revision = "c6a1202a829ddd234650c1adaebfa7215c935c8b",
+    fileName = "gemma-4-E2B-it.litertlm",
+    sizeBytes = 2_481_831_936,
+    sha256 = "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
+    memoryGb = 8,
+    canBeRecommended = true,
+)
+
+private val gemmaE4b = ModelInfo(
+    name = "Gemma 4 E4B",
+    description = "Larger model, slower",
+    repository = "litert-community/gemma-4-E4B-it-litert-lm",
+    revision = "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
+    fileName = "gemma-4-E4B-it.litertlm",
+    sizeBytes = 3_486_040_064,
+    sha256 = "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
+    memoryGb = 12,
+)
+
+private val qwen25Of1500M = ModelInfo(
+    name = "Qwen2.5 1.5B",
+    description = "Small model, for phones with 6 GB of memory",
+    repository = "litert-community/Qwen2.5-1.5B-Instruct",
+    revision = "60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b",
+    fileName = "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
+    sizeBytes = 1_597_922_856,
+    sha256 = "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
+    memoryGb = 6,
+)
+
+private val qwen3Of1700M = ModelInfo(
+    name = "Qwen3 1.7B",
+    description = "Small model, for phones with 6 GB of memory",
+    repository = "litert-community/Qwen3-1.7B",
+    revision = "3e71fdc616e563401dead2e0992fbf39c79390f6",
+    fileName = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
+    sizeBytes = 977_184_032,
+    sha256 = "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8",
+    memoryGb = 6,
+)
+
+private val smolLm2Of360M = ModelInfo(
+    name = "SmolLM2 360M",
+    description = "Very small model, for phones with 6 GB of memory",
+    repository = "litert-community/SmolLM2-360M-Instruct",
+    revision = "327625a06971d1333da38549f7680e30ced80a6e",
+    fileName = "SmolLM2_360M_instruct.litertlm",
+    sizeBytes = 373_719_040,
+    sha256 = "8e2834da211b439751af968ed650febdde5a8cb8d88bc6c1a3059f049caa5c2e",
+    memoryGb = 6,
+)
+
+private val qwen3Of600M = ModelInfo(
+    name = "Qwen3 0.6B",
+    description = "Very small model, for phones with 6 GB of memory",
+    repository = "litert-community/Qwen3-0.6B",
+    revision = "8d42ab5f1db14cad987fac57aeb17d070f9e180d",
+    fileName = "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
+    sizeBytes = 343_490_560,
+    sha256 = "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0",
+    memoryGb = 6,
+)
+
 class ModelCatalogTest {
     private val models = ModelCatalog { File("src/main/assets/models.json").readText() }.models
 
     @Test
-    fun `the list holds E2B and then E4B with the values of the brief`() {
-        val e2b = ModelInfo(
-            name = "Gemma 4 E2B",
-            description = "Fast, for most phones",
-            repository = "litert-community/gemma-4-E2B-it-litert-lm",
-            revision = "c6a1202a829ddd234650c1adaebfa7215c935c8b",
-            fileName = "gemma-4-E2B-it.litertlm",
-            sizeBytes = 2_481_831_936,
-            sha256 = "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
-            memoryGb = 8,
-            canBeRecommended = true,
-        )
-        val e4b = ModelInfo(
-            name = "Gemma 4 E4B",
-            description = "Larger model, slower",
-            repository = "litert-community/gemma-4-E4B-it-litert-lm",
-            revision = "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
-            fileName = "gemma-4-E4B-it.litertlm",
-            sizeBytes = 3_486_040_064,
-            sha256 = "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
-            memoryGb = 12,
-        )
+    fun `the list holds the two Gemma models and then the smaller models from the largest file to the smallest`() {
+        val smallerModels = listOf(qwen25Of1500M, qwen3Of1700M, smolLm2Of360M, qwen3Of600M)
 
-        assertEquals(listOf(e2b, e4b), models)
+        assertEquals(listOf(gemmaE2b, gemmaE4b) + smallerModels, models)
     }
 
     @Test
-    fun `exactly one model may be recommended`() {
-        assertEquals(1, models.count { it.canBeRecommended })
+    fun `only the first model may be recommended`() {
+        assertEquals(listOf(gemmaE2b), models.filter { it.canBeRecommended })
+    }
+
+    @Test
+    fun `every smaller model asks for 4 or 6 GB of memory`() {
+        val smallerModels = models - setOf(gemmaE2b, gemmaE4b)
+
+        assertTrue(smallerModels.all { it.memoryGb in setOf(4, 6) })
     }
 
     @Test
