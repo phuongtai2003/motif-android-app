@@ -2,7 +2,7 @@
 
 Status: Approved
 
-Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer first approved the plan only. On the same day, asked whether part 6 or part 7 comes first, the developer said: "Part 7 first, then part 6", and the part was built: pull requests 7a to 7d are #118 to #121. The answers of the developer are at the end, under "Answers of the developer". The reports are `test-report-part-7.md` and `security-report-part-7.md`.
+Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer first approved the plan only. On the same day, asked whether part 6 or part 7 comes first, the developer said: "Part 7 first, then part 6", and the part was built: pull requests 7a to 7d are #118 to #121, the reports of the first round are #122, and 7e is on top of them. The answers of the developer are at the end, under "Answers of the developer". The reports are `test-report-part-7.md` and `security-report-part-7.md`.
 
 Part 7 of `parts.md`, in five pull requests: 7a to 7e. It was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 22 of `requirements.md`). It completes AC-61 to AC-67 and the first half of AC-68, and it changes AC-1 and AC-27.
 
@@ -289,7 +289,7 @@ AC-68, second half (`docs/motif.md`), is part 6.
 - **One real download through the app** on `Motif_No_Model`: the model that is recommended with 4 GB, 1.6 GB of traffic at most.
 - **`emulator-5554`:** a debug build installed over the old one, and for `appearance.yaml` the defaults set by taps and the developer's three picks put back by taps. Nothing is uninstalled or cleared there.
 - **Device time:** about 45 minutes in 7c on the emulator and about 15 minutes on the vivo, and about 25 minutes in 7d. The budget is 15 minutes for a pull request.
-- **Git:** as in part 5. One branch and one pull request for each of 7a to 7d, with no attribution line. Each is on top of the one before. The requirements, the plan and the changed `parts.md` have their own pull request, `milestone-3/7-plan`, on top of 5f (#116), and 7a is on top of it. The reports of the part get their own pull request on top.
+- **Git:** as in part 5. One branch and one pull request for each of 7a to 7e, with no attribution line. Each is on top of the one before. The requirements, the plan and the changed `parts.md` have their own pull request, `milestone-3/7-plan`, on top of 5f (#116), and 7a is on top of it. The reports of the part get their own pull request on top of 7d, and 7e is on top of the reports.
 - **The brief changes in part 6:** `docs/motif.md` says "Gemma 4 on the phone" in section 1. After this part the list also holds models of other makers.
 - **Nothing else:** no library, no permission, no module.
 
