@@ -481,9 +481,9 @@ Pull request 3j (not in the plan):
 
 The end of the part (step 23):
 
-- The tester ran it twice: at `8ecba1c` (3i) and, for what 3j changed, at `f964cef`. The numbers are in `test-report-part-3.md`.
+- The tester ran it three times: at `8ecba1c` (3i), for what 3j changed at `f964cef`, and for what 3k changed at `26c34fa`. The numbers are in `test-report-part-3.md`.
 - `smoke.yaml` with the release build ran on the release code with another signature. The emulator holds the real model file and a build with the debug key, Android refuses an update with another key, and an uninstall would delete the model file. So the tester signed a copy of `app-release.apk` with the debug key of the computer. The APK with the fake key was built and not installed.
-- The security test found no must-fix problem. Its one should-fix problem, a broken server that makes the app load the same file again without end, and its three questions wait for the developer. They are in `security-report-part-3.md`.
+- The security test found no must-fix problem at `f964cef`, and one should-fix problem: a broken server that makes the app load the same file again without end. The developer said "fix it now as pull request 3k". The security test ran again at `26c34fa`: the problem is smaller and now a note. One question waits for the developer: whether the limit of 3k should count runs without new bytes in a row (decision 15 of `requirements.md`).
 
 Pull request 3k (not in the plan):
 

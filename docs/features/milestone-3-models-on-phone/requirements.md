@@ -68,7 +68,7 @@ The download:
 - **AC-15** Given the app runs on Android 13 or later without the notification permission, when the user taps Download, then it asks for it. Given the user says no, then the download still runs and the row shows the progress.
 - **AC-16** Given Android refuses the foreground notification because the job starts in the background, then the job goes on without it and does not fail.
 - **AC-17** Given a partial file of N bytes, when the download runs again, then the request asks for the bytes from N on, with `Accept-Encoding: identity`. Given the reply is 206 with a range that starts at N, then the new bytes are added to the partial file. Given the reply is 200, then the file is written again from its first byte.
-- **AC-18** Given the connection ends before the last byte, then the saved bytes stay, and the job tries again by itself from them.
+- **AC-18** Given the connection ends before the last byte, then the saved bytes stay, and the job tries again by itself from them. Decision 15 sets a limit: from its fifth run on, a job ends as "Server error" after a run that saved no new bytes. The saved bytes stay then too.
 - **AC-19** Given a download has saved all bytes, then the app compares the size and the SHA-256 with the list. Only when both match does the file get its final name and the state Ready.
 - **AC-20** Given the size or the SHA-256 of a download does not match, then the app deletes the file, the state is "Check failed" with Retry, and the engine is never given this file.
 - **AC-21** Given the server replies 401 or 403, then the state is "No access" with Retry, and the partial file stays.
@@ -266,3 +266,9 @@ All by the developer on 24 December 2026, except decision 14, which is from 25 D
     - Decided: "Keep E4B, no mark". E4B stays second in the list, not recommended, with the line "Larger model, slower". E2B stays first and recommended.
     - Why: a color in another notation is not "wrong text". The app does not read `rgba(...)`: it uses the default color of the template for that key, so the recipe stays valid but loses the surface color of the model. Parts 4 and 6 then still have two real models for the checks on the phone (AC-22, AC-42).
     - This changes how decision 2 and AC-39 are read: "wrong text" takes a model off the list only when it is more than such a color. E4B counts as "not better than E2B". The decision gives no new limit for the number of repairs of a later model.
+15. **A download that makes no progress ends.** Decided on 25 December 2026, after the security test of part 3.
+    - Found: a server that ignores the range and cuts each reply near the end made the app load the same file again without end (`security-report-part-3.md`, problem 1).
+    - Decided: "fix it now as pull request 3k", to this proposal: the job ends as "Server error" after 5 tries without new bytes, a reply 200 is accepted only with the listed size, and the `User-Agent` says only "Motif".
+    - Built in pull request 3k: a reply is taken only when its `Content-Length` is exactly the bytes that are missing. From the fifth run of a job on, a run that saved no new bytes ends the job as "Server error". The saved bytes stay, and a new download goes on from them.
+    - Still open: this is not "five runs without new bytes in a row". Earlier runs count too, also those that saved new bytes and those that Android stopped. A count in a row needs a stored counter. The developer has not said yet which of the two is meant.
+    - This changes AC-18: the job tries again by itself only within this limit.

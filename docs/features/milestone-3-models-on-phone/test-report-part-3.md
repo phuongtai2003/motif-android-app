@@ -2,40 +2,46 @@
 
 - **Run 1:** 25 December 2026, 01:16 to 01:25, commit `8ecba1c`, the last commit of pull request 3i. It holds 3a to 3i (#72 to #80)
 - **Run 2:** the same day, 01:32 to 01:36, commit `f964cef`, pull request 3j (#81), on top of 3i. All Gradle checks ran again, and the two flows that 3j can change
+- **Run 3:** the same day, 09:47 to 09:51, commit `26c34fa`, a merge of the reports with pull request 3k (#83, `df478ce`). All Gradle checks ran again, and `smoke.yaml`
 - Branch: `milestone-3/3-reports`
 - Emulator: `Pixel_10_Pro_XL`, Android 17. The vivo was not used
 - Gradle ran in a git worktree of each commit, with no change to the code
 - Tester: Claude (Opus 5.6), did not build the feature
-- Evidence: `evidence/part-3/test/` is git-ignored, so the links only open in a local checkout. Files of run 2 have `3j` in their names
+- Evidence: `evidence/part-3/test/` is git-ignored, so the links only open in a local checkout. Files of run 2 have `3j` in their names, files of run 3 `3k`
 
 ## Verdict
 
-**Ready as a part without a screen, at `f964cef`.** Every criterion of part 3 passes in the half that this part can show. No test failed in either run. Run 2: 613 tests, 123 screenshot comparisons and two flows passed. Run 1: 32 script tests, all six flows with the debug build, and `smoke.yaml` with the release code passed.
+**Ready as a part without a screen, at `26c34fa`, with one question about AC-18.** Every criterion of part 3 passes in the half that this part can show, except that 3k limits AC-18. No test failed in any run.
 
-Pull request 3j closed the gap that run 1 found in T-27.
+- **Run 3:** 619 tests, 123 screenshot comparisons and `smoke.yaml` passed.
+- **Run 2:** `smoke.yaml` and `model-benchmark.yaml` passed.
+- **Run 1:** 32 script tests, all six flows with the debug build, and `smoke.yaml` with the release code passed.
 
-Two things to know before the merge:
+Pull request 3j closed the gap that run 1 found in T-27. Pull request 3k fixed the endless download and the `User-Agent` of `security-report-part-3.md`.
 
+Three things to know before the merge:
+
+- **AC-18 says more than the app now does.** From the fifth run on, a job that saves no new bytes ends as "Server error" and no longer tries again by itself. 3k does this on purpose, but `requirements.md` was not changed. See "Problems found".
 - **No download has run on Android yet.** Nothing in the app starts one before part 4. The download is shown by unit tests on the computer only.
-- **The release code ran on the emulator in run 1 only,** and with another signature (T-41, see "Flows"). The release build of 3j was built but not started on a device.
+- **The release code ran on the emulator in run 1 only,** and with another signature (T-41, see "Flows"). The release builds of 3j and 3k were built but not started on a device.
 
 ## Criteria
 
 Part 3 completes these, by `parts.md`:
 
-The results hold for `f964cef`: every test named here ran again in run 2. What comes from the emulator says its run.
+The results hold for `26c34fa`: every test named here ran again in run 3. What comes from the emulator says its run.
 
 | AC | Result | How it was checked |
 |---|---|---|
 | AC-6 | PASS | T-36: the pick moves to the second model, then to none |
 | AC-8 | PASS | T-39, and no production code calls `ModelRepository.download`. On the emulator, in run 1, Android counted no network bytes for the app after the six debug flows ([before](evidence/part-3/test/netstats-before.txt), [after](evidence/part-3/test/netstats-after.txt)). The address `https://huggingface.co` was read in `ModelTransfer.kt`; no test pins it |
-| AC-9 | PASS for the manifest | T-25. The clause "the security report lists every permission" is open: part 3 has no security report yet. The list is below |
+| AC-9 | PASS. The clause about the security report was open in runs 1 and 2 | T-25. `security-report-part-3.md` lists the same eight permissions as the manifest below |
 | AC-14 | Notification: PASS. "Goes on when the user leaves the app or the screen turns off": NOT VERIFIED | T-22 and T-23, by tests only, as planned. The rest waits for AC-49 in part 4 |
 | AC-16 | PASS, by a test only, as planned | T-24 |
 | AC-17 | PASS | T-6, T-7, T-8, T-14 |
-| AC-18 | PASS | T-10, T-11 and T-19: the bytes stay, the job answers "try again", and the next transfer goes on from them. WorkManager itself starting the next run was not tested |
+| AC-18 | PASS for runs 1 to 4 of a job, and for every later run that saves new bytes. Since 3k a later run without new bytes ends the job | T-10, T-11 and T-19, and the extra tests of 3k: the bytes stay, the job answers "try again", and the next transfer goes on from them. WorkManager itself starting the next run was not tested |
 | AC-19 | PASS | T-2, T-17 |
-| AC-46 | PASS at `8ecba1c` (3i) and `f964cef` (3j) | `check` passes. `settings.gradle.kts` and every ABI dump are the same as on `main`. The checks at the end of 3a to 3h were not repeated |
+| AC-46 | PASS at `8ecba1c` (3i), `f964cef` (3j) and `26c34fa` (3k) | `check` passes. `settings.gradle.kts` and every ABI dump are the same as on `main`. The checks at the end of 3a to 3h were not repeated |
 
 ### Half met by design
 
@@ -56,7 +62,7 @@ These wait for the screens of part 4. PASS here is for the data half only.
 
 ## The release manifest (T-25)
 
-From the merged manifest of `./gradlew :app:processReleaseMainManifest` ([file](evidence/part-3/test/merged-manifest-release.xml)) and the merger report. It has eight `uses-permission` lines. The merged manifest of run 2 is the same, byte for byte:
+From the merged manifest of `./gradlew :app:processReleaseMainManifest` ([file](evidence/part-3/test/merged-manifest-release.xml)) and the merger report. It has eight `uses-permission` lines. The merged manifests of runs 2 and 3 are the same, byte for byte:
 
 | Permission | Declared by |
 |---|---|
@@ -82,7 +88,7 @@ From the merged manifest of `./gradlew :app:processReleaseMainManifest` ([file](
 
 ## Test cases
 
-Every named test ran and passed in run 2. All but the second test of T-27 also passed in run 1. The tester read the code of each one.
+Every named test ran and passed in runs 2 and 3. All but the second test of T-27 also passed in run 1. The tester read the code of each one.
 
 | ID | Result | Proved by |
 |---|---|---|
@@ -91,14 +97,14 @@ Every named test ran and passed in run 2. All but the second test of T-27 also p
 | T-3 | PASS | `ModelFileCheckTest`: `a file that is one byte short is not intact`, `a file with the right size and one changed byte is not intact` |
 | T-4 | PASS | `DownloadSpaceTest`: `nothing is missing when the rest of the file and the margin fit exactly`, `1 byte is missing when the free space is one byte less` |
 | T-5 | PASS | `PhoneMemoryTest`: `a phone with exactly 12 GB has 12 GB`, `a phone with one byte less than 12 GB has 11 GB` |
-| T-6 | PASS | `ModelTransferTest`: `a new download asks for the whole file and saves it` |
+| T-6 | PASS | `ModelTransferTest`: `a new download asks for the whole file and saves it`. 3k added a check of `User-Agent: Motif`. Every check of the case is still there |
 | T-7 | PASS | `ModelTransferTest`: `a resumed download asks for the missing bytes and adds them` |
 | T-8 | PASS | `ModelTransferTest`: `a server that ignores the range replaces the saved bytes` |
 | T-9 | PASS | `ModelTransferTest`: `progress of a resumed download grows from the saved bytes to the full size`, `progress is reported only at the end when less than a second passes` |
 | T-10 | PASS | `ModelTransferTest`: `a cut connection keeps the saved bytes and the next run completes the file` |
 | T-11 | PASS | `ModelTransferTest`: `a server that stands still interrupts the download after the read timeout` |
 | T-12 | PASS | `ModelTransferTest`: `a reply 401 is refused and keeps the saved bytes`, `a reply 403 is refused and keeps the saved bytes` |
-| T-13 | PASS | `ModelTransferTest`: `a reply 500 is a server error and keeps the saved bytes`, `a range from another byte is a server error and keeps the saved bytes` |
+| T-13 | PASS | `ModelTransferTest`: `a reply 500 is a server error and keeps the saved bytes`, `a range from another byte is a server error and keeps the saved bytes`. Since 3k the server of this test announces exactly the missing 200,000 bytes, from byte 50,000 and not from 100,000. So only the wrong start of the range can cause the error, and the test still proves its case |
 | T-14 | PASS | `ModelTransferTest`: `a partial file with all bytes is complete without a request` |
 | T-15 | PASS | The merged debug manifest of run 1 does not name `WorkManagerInitializer` |
 | T-16 | PASS | `DownloadWorkDataTest`: `the saved bytes of a transfer are the same after writing and reading`, `the check is the same after writing and reading`, `empty data is a transfer with 0 saved bytes` |
@@ -110,7 +116,7 @@ Every named test ran and passed in run 2. All but the second test of T-27 also p
 | T-22 | PASS | `DownloadNotificationTest`, all 5 tests: `a transfer shows the saved part of the file and a stop button`, `the check shows a bar with no fixed part`, `the notification is in the channel for model downloads with low importance`, `saved bytes below a tenth of a GB are shown in MB`, `a tenth of a GB is shown in GB` |
 | T-23 | PASS | `ModelDownloadWorkerTest`: `the notification is asked for before the first byte` |
 | T-24 | PASS | `ModelDownloadWorkerTest`: `a refused notification does not stop the download` |
-| T-25 | PASS | The merged release manifest, above. Its last sentence, about the security report, is open |
+| T-25 | PASS | The merged release manifest, above. `security-report-part-3.md` lists every permission |
 | T-26 | PASS | `DownloadJobsTest`: `a second start keeps the one job of the model` |
 | T-27 | PASS. It was PARTLY in run 1 | `DownloadJobsTest`: `a started job waits for an unmetered network`, and new in 3j `a job that waits runs when the unmetered network is there`. The new test sees the job wait, tells WorkManager that the constraint is met, and sees the job end as succeeded. The worker in it does nothing. WorkManager's test driver only says "all constraints are met", so the first test is still the one that shows that the network has to be unmetered |
 | T-28 | PASS | `DownloadJobsTest`: `an enqueued job waits`, `a running job transfers the saved bytes of its progress`, `a running job that checks the file is checking`, `a job that ended is idle` |
@@ -125,14 +131,14 @@ Every named test ran and passed in run 2. All but the second test of T-27 also p
 | T-37 | PASS | The same class: `a deleted download leaves no partial file and no waiting job` |
 | T-38 | PASS | `DeleteModelTest`: `the engine is closed before the picked model is deleted`, `another model is deleted and the engine stays open` |
 | T-39 | PASS | `NetworkRulesTest`: `only ModelTransfer imports a network library`. It reads imports only, as the plan says |
-| T-40 | PASS at `8ecba1c` and `f964cef` | `check`. NOT VERIFIED at the ends of 3a to 3h |
-| T-41 | PASS, with one difference | Six flows with the debug build and `smoke.yaml` on the release code with another signature, all in run 1. `smoke.yaml` and `model-benchmark.yaml` again with the debug build of 3j in run 2 |
+| T-40 | PASS at `8ecba1c`, `f964cef` and `26c34fa` | `check`. NOT VERIFIED at the ends of 3a to 3h |
+| T-41 | PASS, with one difference | Six flows with the debug build and `smoke.yaml` on the release code with another signature, all in run 1. `smoke.yaml` and `model-benchmark.yaml` again with the debug build of 3j in run 2. `smoke.yaml` again with the debug build of 3k in run 3 |
 | T-42 | PASS | `DownloadFailuresTest`: `a reported failure is there for its model only`, `a forgotten failure is gone` |
 | T-43 | PASS | `HuggingFaceModelRepositoryDownloadTest`: `a failure shows its reason and the saved bytes until the next download`, `a failure is forgotten after a restart`. The restart is a new repository object, not a new process |
 
 ### Extra tests of 3j
 
-These six are not in the test table. They belong to the points 3, 4, 5 and 7 of "For part 3" in `security-report-part-1.md`. All ran and passed in run 2.
+These six are not in the test table. They belong to the points 3, 4, 5 and 7 of "For part 3" in `security-report-part-1.md`. All ran and passed in run 2. Five of them passed again in run 3. 3k replaced the sixth, about too many bytes.
 
 | Point | Test | Does it prove what it says? |
 |---|---|---|
@@ -140,12 +146,38 @@ These six are not in the test table. They belong to the points 3, 4, 5 and 7 of 
 | 3 | `ModelInfoTest`: `a revision that can move is rejected` | Yes for `main`, the only value it tries. An empty revision, capital letters and a wrong length have no test. The rule in the code, exactly 40 of `0-9a-f`, refuses them |
 | 3 | `ModelInfoTest`: `the repository and the revision of a real model are accepted` | Yes, for E2B. `ModelCatalogTest` reads the real list with both models and passes too |
 | 4 | `ModelInfoTest`: `the file names of folders are rejected` | Yes, for `.` and `..`. The second half of the point holds as well: `ModelFiles` deletes with `File.delete()` only |
-| 5 | `ModelTransferTest`: `a server that sends too many bytes leaves a file of the listed size` | Yes for a new download (reply 200). A resumed download (206) that gets too many bytes has no test. Both go through the same code, which counts the missing bytes |
+| 5 | `ModelTransferTest`: `a server that sends too many bytes leaves a file of the listed size` | Yes, in run 2, for a new download. The test is gone: since 3k such a reply is refused, see below |
 | 7 | `ModelFilesTest`: `a deleted model has no engine cache and everything else in the cache folder stays` | Yes. The file names in the test have the form of the two real cache files on the emulator, `gemma-4-E2B-it.litertlm_1797870533_2481831936.xnnpack_cache` and `..._mldrift_weight_cache.bin`. The engine and `ModelFiles` both use `context.cacheDir`, by reading the code. No model was deleted on a device |
 
-Point 7 also asks whether a new file under an old name could use an old cache. No test covers that.
+Point 7 also asks whether a new file under an old name could use an old cache. No test covers that. `security-report-part-3.md` closes it by the name of the cache, which holds the time and the size of the file.
+
+### Extra tests of 3k
+
+These seven are not in the test table. They belong to problem 1 and note 2 of `security-report-part-3.md`, and to its remark about Stop and then Continue. All ran and passed in run 3. The `User-Agent` of note 2 is checked in the test of T-6.
+
+| Class | Test | Does it prove what it says? |
+|---|---|---|
+| `ModelTransferTest` | `a reply 200 of another length is a server error and keeps the saved bytes` | Yes. The server answers 200 with 5 bytes, and the 100,000 saved bytes stay. This is the probe of the security report |
+| `ModelTransferTest` | `a reply 206 of another length is a server error and keeps the saved bytes` | Yes. The range starts at the right byte and only its length is wrong, by one byte |
+| `ModelTransferTest` | `a server that announces too many bytes is a server error and writes nothing` | Yes, for a new download. No partial file is made |
+| `ModelTransferTest` | `a stopped download leaves the saved bytes alone when the reply comes late` | Yes. The server stops the download after it got the request and before it answers 200. Without the new check the file would be emptied when it is opened |
+| `ModelDownloadWorkerTest` | `the fifth run without new bytes fails with a server error and keeps the saved bytes` | Yes. The server ignores the range and cuts the reply at the old size. The saved bytes stay because the reply is as long as they were. A reply that is cut earlier leaves fewer bytes, as before 3k |
+| `ModelDownloadWorkerTest` | `the fourth run without new bytes is tried again` | Yes. With the test above it shows the limit exactly |
+| `ModelDownloadWorkerTest` | `the fifth run with new bytes is tried again` | Yes, with one new byte |
+
+- **The tests set the number of the run themselves.** That WorkManager counts the runs and keeps the number over a restart was not tested.
+- **A reply with no `Content-Length`** is refused too, by the code. No test covers it.
+- **The stop at the listed size inside the copy loop** has no test of its own any more. The check of the length now comes before it.
 
 ## Test runs
+
+Run 3, at `26c34fa`:
+
+| Run | Result |
+|---|---|
+| `./gradlew check --rerun-tasks` | BUILD SUCCESSFUL in 1 min 5 s, 635 of 635 tasks executed. **619 tests, 0 failures, 0 errors, 0 skipped** |
+| `./gradlew verifyRoborazziDebug --rerun-tasks` | BUILD SUCCESSFUL in 38 s, 250 of 250 tasks executed. **123 pictures compared, 123 unchanged** |
+| `./gradlew assembleRelease --rerun-tasks` | BUILD SUCCESSFUL in 35 s, 482 of 482 tasks executed, R8 included |
 
 Run 2, at `f964cef`:
 
@@ -165,63 +197,72 @@ Run 1, at `8ecba1c`:
 | `./gradlew :app:processReleaseMainManifest :app:processDebugMainManifest` | BUILD SUCCESSFUL, up to date after the runs above |
 | `python3 -m unittest discover -s scripts -p "test_*.py"` | **32 tests, OK** |
 
-Tests of each module in run 2. The modules with another number in run 1 have it in brackets:
+Tests of each module in run 3. Where the number changed, runs 1 and 2 are in brackets, in this order:
 
 | Module | Tests | | Module | Tests |
 |---|---|---|---|---|
 | `:app` | 4 | | `:domain:design` | 47 |
-| `:architecture-tests` | 23 | | `:domain:generation` | 73 (69) |
+| `:architecture-tests` | 23 | | `:domain:generation` | 73 (69, 73) |
 | `:core:designsystem` | 31 | | `:domain:settings` | 2 |
 | `:core:navigation` | 3 | | `:feature:benchmark:impl` | 33 |
 | `:core:render` | 47 | | `:feature:detail:impl` | 152 |
 | `:data:design` | 23 | | `:feature:feed:impl` | 41 |
-| `:data:generation` | 96 (93) | | `:feature:settings:impl` | 30 |
-| `:data:settings` | 8 | | **Total** | **613** (606) |
+| `:data:generation` | 102 (93, 96) | | `:feature:settings:impl` | 30 |
+| `:data:settings` | 8 | | **Total** | **619** (606, 613) |
 
-The seven new tests are the second one of T-27 and the six extra ones. No test of run 1 is gone. The script tests did not run again, because 3j changed no script. Part 2 ended with 538 tests. The WorkManager tests ran with Robolectric at SDK 37, which the plan had named as a risk.
+Run 2 had seven new tests: the second one of T-27 and the six extra ones of 3j. Run 3 has the seven extra ones of 3k, and the one of 3j that they replace is gone. The script tests ran in run 1 only, because 3j and 3k changed no script. Part 2 ended with 538 tests. The WorkManager tests ran with Robolectric at SDK 37, which the plan had named as a risk.
 
 ## Flows
 
-Each flow ran once in each run it belongs to, and passed. Device time, installs included: about 5 minutes in run 1 and about 1 minute in run 2.
+Each flow ran once in each run it belongs to, and passed. Device time, installs included: about 5 minutes in run 1, about 1 minute in run 2 and 15 seconds in run 3.
 
-| Flow | Build | Run 1, `8ecba1c` | Time | Run 2, `f964cef` | Time |
-|---|---|---|---|---|---|
-| `smoke.yaml` | Debug | PASSED | 14 s | PASSED | 14 s |
-| `slider.yaml` | Debug | PASSED | 36 s | Not run | |
-| `slider-ends.yaml` | Debug | PASSED | 126 s | Not run | |
-| `blur.yaml` | Debug | PASSED. Both pictures were looked at: the edge of the circle behind the glass is soft at 24 dp and sharp at 0 dp | 26 s | Not run | |
-| `appearance.yaml` | Debug | PASSED | 27 s | Not run | |
-| `model-benchmark.yaml` | Debug | PASSED. Gemma 4 E2B on the CPU, 10 of 10 valid, slowest 4,661 ms, median 3,264 ms | 47 s | PASSED. The same model on the CPU, 10 of 10 valid, slowest 4,685 ms, median 3,047 ms | 46 s |
-| `smoke.yaml` | Release code, signed with the debug key | PASSED, no crash in the log | Under 15 s | Not run | |
+| Flow | Build | Run 1, `8ecba1c` | Time | Run 2, `f964cef` | Time | Run 3, `26c34fa` |
+|---|---|---|---|---|---|---|
+| `smoke.yaml` | Debug | PASSED | 14 s | PASSED | 14 s | PASSED |
+| `slider.yaml` | Debug | PASSED | 36 s | Not run | | Not run |
+| `slider-ends.yaml` | Debug | PASSED | 126 s | Not run | | Not run |
+| `blur.yaml` | Debug | PASSED. Both pictures were looked at: the edge of the circle behind the glass is soft at 24 dp and sharp at 0 dp | 26 s | Not run | | Not run |
+| `appearance.yaml` | Debug | PASSED | 27 s | Not run | | Not run |
+| `model-benchmark.yaml` | Debug | PASSED. Gemma 4 E2B on the CPU, 10 of 10 valid, slowest 4,661 ms, median 3,264 ms | 47 s | PASSED. The same model on the CPU, 10 of 10 valid, slowest 4,685 ms, median 3,047 ms | 46 s | Not run |
+| `smoke.yaml` | Release code, signed with the debug key | PASSED, no crash in the log | Under 15 s | Not run | | Not run |
 
 **Run 2 has two flows only,** because the others do not touch what 3j changed. The app builds the model list with the new checks of `ModelInfo`, and the benchmark found and ran the picked model, so the real list still passes them.
 
+**Run 3 has `smoke.yaml` only.** 3k changes the transfer and the worker, and no screen reaches them. So this run shows that the app still starts, and nothing about 3k itself.
+
 **The release build of run 1 had another signature.** The emulator holds the real E2B file and a build signed with the debug key. Android refuses an update with another key, and an uninstall would delete the model file. So the tester signed a copy of `app-release.apk` with this computer's debug key and installed it over the old build. Apart from the signature files, all 54 entries of the copy are the same as in `app-release.apk`. The APK with the fake key itself was built but not installed.
 
-After run 2 the debug build of `f964cef` is installed. The model file is still there with its 2,481,831,936 bytes, and its two cache files too. The test started no download. The benchmark flow added one result file to the emulator in each run.
+After run 3 the debug build of `26c34fa` is installed. The model file is still there with its 2,481,831,936 bytes. Its two cache files were there after run 2. The test started no download. The benchmark flow added one result file to the emulator in each of runs 1 and 2.
 
 ## Problems found
 
-No failure in either run.
+No failure in any run.
 
 | Found in | Problem | Now |
 |---|---|---|
 | Run 1 | T-27 did not prove its last clause: no test gave the job its network | **Closed by 3j** |
 | Run 1 | No test pins the address `https://huggingface.co`, which AC-8 names. Every test of the transfer uses the address of the test server | Open |
-| Run 2 | The stop at the listed size is tested for a new download only, not for a resumed one | Open, small: both use the same code |
+| Run 2 | The stop at the listed size was tested for a new download only, not for a resumed one | **Closed by 3k** in another way: a reply of another length is refused before a byte is written, with a test for 200 and for 206 |
+| Run 3 | AC-18 says "the job tries again by itself", with no limit. Since 3k the job gives up at the fifth run or later when a run saved no new bytes | Open, a question below |
+| Run 3 | A server that sends a byte now and then never trips the read timeout. This is the second smaller form of problem 1 in `security-report-part-3.md`, and 3k does not change it. Found by reading | Open |
+
+**What the limit of 3k means for the user.** The worker can't tell a broken server from a connection that fails: both are `Interrupted`. Examples are a Wi-Fi that blocks the server, or a connection that drops before the first new byte. With WorkManager's waits of 30 seconds, doubled each time, the fifth run comes about 7 and a half minutes after the first, plus the time of the runs. If the server can't be reached for that long, the row will say "Server error" and the user has to tap Retry. Without any unmetered network the job waits, and that is no run. Earlier runs that saved bytes count too, so late in a long download one run without new bytes can be enough. The saved bytes stay in these cases. This is from reading the code and the plan, and no test shows it.
 
 ## Not verified
 
 - A real download on Android: `HttpURLConnection` of Android, the redirect of Hugging Face, the notification on a screen, and Stop in the notification. AC-49 and AC-50 in part 4.
 - That Hilt can build `ModelDownloadWorker` in the running app, in debug and with R8. The tests build it with their own factory. The release run only shows that the app starts.
 - A job over a real restart of the app, and WorkManager starting a "try again" by itself.
-- The release build of 3j on a device. Run 1 started the release code of 3i.
-- The delete of the engine's cache on a device, and a new model file under an old name with an old cache.
-- A stop or a delete while bytes are being loaded or checked. The tests stop and delete a job that waits.
+- The release builds of 3j and 3k on a device. Run 1 started the release code of 3i.
+- That Hugging Face sends a `Content-Length` of exactly the missing bytes to the app, for a 200 and for a 206. Since 3k a download fails without it. AC-50 will show it.
+- WorkManager's count of the runs, over a restart too.
+- The `User-Agent` that a phone really sends.
+- The delete of the engine's cache on a device.
+- A stop or a delete of a real job while bytes are being loaded or checked. 3k tests a stop of the transfer while it waits for the reply. The tests of the job stop and delete one that waits.
 - `./gradlew check` at the commits of 3a to 3h.
 - The release APK with its own signature on a device.
-- Security. This report only says whether the tests of 3j prove their points. It does not check the security report of part 1 again.
+- Security. See `security-report-part-3.md`, which was written at `f964cef`, before 3k. This report only says whether the tests of 3j and 3k prove their points.
 
 ## Questions for the developer
 
-None.
+1. From the fifth run on, one run without new bytes ends the download as "Server error", also when the connection is at fault and not the server. Is that what you want? If yes, AC-18 in `requirements.md` needs a sentence about the limit.
