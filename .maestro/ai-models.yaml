@@ -5,6 +5,7 @@
 appId: dev.taiphuong.motif
 ---
 - launchApp
+- runFlow: shared/answer-choose-model.yaml
 - tapOn: "Settings"
 - tapOn: "AI models"
 - assertVisible: "Gemma 4 E2B"

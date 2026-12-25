@@ -1,0 +1,13 @@
+# Leaves "Choose a model" when it is the first screen, and does nothing when Feed is.
+# Not run on its own: the flows that start in Feed run it after their first launchApp.
+# The button reads "Not now", or "Open Motif" when the question was answered before.
+appId: dev.taiphuong.motif
+---
+- extendedWaitUntil:
+    visible: "Not now|Open Motif|Feed"
+    timeout: 20000
+- runFlow:
+    when:
+      visible: "Not now|Open Motif"
+    commands:
+      - tapOn: "Not now|Open Motif"

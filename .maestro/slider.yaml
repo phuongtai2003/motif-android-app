@@ -5,6 +5,7 @@
 appId: dev.taiphuong.motif
 ---
 - launchApp
+- runFlow: shared/answer-choose-model.yaml
 - tapOn: "Tidal Glass"
 - assertVisible: ".*very rounded corners \\(32px\\).*"
 - repeat:

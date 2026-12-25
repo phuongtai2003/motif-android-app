@@ -15,6 +15,7 @@ FRAME_LIMIT_MILLIS = 32
 REQUIRED_PERCENT = 90
 MINIMUM_FRAMES = 30
 ATTEMPTS = 8
+LEAVE_BUTTONS = ("Not now", "Open Motif")
 
 
 class CannotRun(Exception):
@@ -72,6 +73,23 @@ def swipe_command(start, end, millis):
 def open_app(device):
     device.adb("shell", "am", "force-stop", PACKAGE)
     device.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    leave_choose_model(device)
+
+
+def is_leave_button(node):
+    return node.get("text") in LEAVE_BUTTONS
+
+
+def leave_choose_model(device):
+    for _ in range(ATTEMPTS):
+        nodes = list(device.nodes())
+        button = next(filter(is_leave_button, nodes), None)
+        if button is not None:
+            device.tap(bounds_of(button))
+        if button is not None or any(map(is_card_title, nodes)):
+            return
+        time.sleep(1)
+    raise CannotRun("Neither Feed nor Choose a model shows")
 
 
 def open_design(device, title):
