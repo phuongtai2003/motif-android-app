@@ -2,7 +2,7 @@
 
 Status: Approved
 
-Approved by the developer on 25 December 2026, together with every point of "Needs approval". Nothing is built yet: the developer approved the plan only, and building starts when the developer says so. The developer answered one question with it. The answers are at the end, under "Answers of the developer".
+Approved by the developer on 25 December 2026, together with every point of "Needs approval". The developer first approved the plan only. On the same day, asked whether part 6 or part 7 comes first, the developer said: "Part 7 first, then part 6", and the part was built: pull requests 7a to 7d are #118 to #121. The answers of the developer are at the end, under "Answers of the developer". The reports are `test-report-part-7.md` and `security-report-part-7.md`.
 
 Part 7 of `parts.md`, in four pull requests: 7a to 7d. It was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 22 of `requirements.md`). It completes AC-61 to AC-67 and the first half of AC-68, and it changes AC-1 and AC-27.
 
