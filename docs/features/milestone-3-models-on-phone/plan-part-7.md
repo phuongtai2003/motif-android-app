@@ -134,7 +134,7 @@ Each pull request ends with `./gradlew spotlessApply`, a read of what it changed
 
 ### Pull request of the plan: `milestone-3/7-plan`
 
-Docs only, on top of 5f (#116).
+Docs only, on top of 5f (#116). It is #117.
 
 - [x] 1. The requirements, the cut of the part and this plan in the docs
       Files: `docs/features/milestone-3-models-on-phone/requirements.md` (change), `parts.md` (change), `plan-part-7.md` (new)
