@@ -4,15 +4,15 @@ Status: Approved
 
 Approved by the developer on 26 December 2026, together with every point of "Needs approval". The answers of the developer are at the end, under "Answers of the developer".
 
-Part 6 of `parts.md`, in seven pull requests: 6a to 6g. It is the last part of the milestone and is built after part 7, on top of pull request 7e (#123).
+Part 6 of `parts.md`, in eight pull requests: 6a to 6h. The plan had seven. During the final test the developer asked for one more fix (decision 30): it is 6g, and the final test moved to 6h. It is the last part of the milestone and is built after part 7, on top of pull request 7e (#123).
 
-It completes AC-40 to AC-47, the second half of AC-68, and the new AC-69 to AC-72. `parts.md` planned two pull requests for it, the docs and the final test. On 26 December 2026 the developer asked that four notes of the security reports are fixed first (decision 27 of `requirements.md`), so the part now changes production code and has four more pull requests. The docs are cut in two, because `docs/motif.md` alone has about ten places to change.
+It completes AC-40 to AC-47, the second half of AC-68, and the new AC-69 to AC-73. `parts.md` planned two pull requests for it, the docs and the final test. On 26 December 2026 the developer asked that four notes of the security reports are fixed first (decision 27 of `requirements.md`), so the part now changes production code and has four more pull requests. The docs are cut in two, because `docs/motif.md` alone has about ten places to change.
 
 ## Approach
 
 - **Fixes first, each in its own pull request** (6a to 6d). Each is small, and none needs another one. They are stacked in this order only so that the stack has one line.
 - **Docs after the fixes** (6e, 6f), so that they describe the code as it ends.
-- **The final test last** (6g). The testing phase runs it, with a tester that did not build the fixes. The security test of the whole milestone runs with it.
+- **The final test last** (6h). The testing phase runs it, with a tester that did not build the fixes. The security test of the whole milestone runs with it.
 - **Each fix is the smallest change that closes its note.** No new class, no new state on a card, no new module, library or permission.
 - **The final test follows the testing budget** of `preferences.md`: every automatic test again from scratch, every flow once, one run for each check on the phone, and a carry-over rule for criteria that an earlier part proved.
 
@@ -121,11 +121,11 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
   - The screen is not needed for it. The list is a flow of the repository, so the card is gone the next time "AI models" opens.
   - While the delete waits, the card still shows the model as ready, as today. A second Delete in that time deletes nothing more. No "Deleting" state is added.
   - When the process ends during the wait, the file stays, as today.
-- **Docs (6e, 6f).** They describe the code at the end of 6d. A number that the final test measures is written in 6g, not before.
-- **Final test (6g), by the testing budget:**
+- **Docs (6e, 6f).** They describe the code at the end of 6d. A number that the final test measures is written in 6h, not before.
+- **Final test (6h), by the testing budget:**
   - Run again from scratch, on the last commit of 6f: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug` in its own call, `./gradlew assembleRelease`, and the tests of the Python scripts. The outputs are saved at once, and a later commit that changes code means they run again.
   - Flows: the nine flows once with the debug build. The seven flows that need no test screen once with the release build on `Motif_No_Model`.
-  - Test new: AC-40 to AC-47, AC-68 and AC-69 to AC-72.
+  - Test new: AC-40 to AC-47, AC-68 and AC-69 to AC-73.
   - Carry over: every other criterion keeps the result of the part that proved it, when one of these holds, and the report says which. (a) It was judged on pictures, their baseline files did not change since the commit of that report, and they match now. (b) The source files it rests on did not change since that commit (`git log <commit>..HEAD -- <files>` is empty). (c) They changed, and one line says why the change cannot touch the criterion. When none holds, the criterion is tested again at the cheapest level that proves it.
 - **The phone, in two blocks.** Maestro does not work on the vivo, so the tester uses `adb` taps and reads the screen with `uiautomator`. The coordinating session asks the developer before each block, because every install needs a tap on the phone.
   - **Block A, the debug build:**
@@ -211,23 +211,37 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
       Files: `docs/motif.md`
       Check: T-8. `grep -n "isRecommended\|both models" docs/motif.md` finds nothing, and every measured value in section 11 is in a test report
 
-### PR 6g: `milestone-3/6g-final-test`
+### PR 6g: `milestone-3/6g-network-rule-reads-every-source`
 
-- [ ] 11. Run every automatic check from scratch on the last commit of 6f, and save the outputs with the commit (AC-46)
+Added on 26 December 2026, when step 16 had found the gap and the developer said "Fix the network rule now" (decision 30). Its steps have the numbers 18 to 20, because steps 11 to 16 ran before it. It is built below the final test, so that the last pull request of the part holds the reports.
+
+- [ ] 18. The network rules read the same files as the model rules: Kotlin and Java files of every source folder that is not a test folder (AC-73)
+      Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ProductionFiles.kt` (new), `NetworkRulesTest.kt` (change), `ModelRulesTest.kt` (change)
+      Check: T-22. `./gradlew :architecture-tests:test --rerun`, then `./gradlew check`
+- [ ] 19. Run the commands of step 11 again on the commit of step 18, build the three APKs again, and compare them with the files that ran on the devices (AC-46)
+      Files: evidence folder `evidence/part-6/end-of-part-2/`
+      Check: T-24
+- [ ] 20. One more round of the security test for step 18. The test report gets its row for AC-73 and the numbers of step 19
+      Files: `security-report.md`, `test-report.md`
+      Check: T-23
+
+### PR 6h: `milestone-3/6h-final-test`
+
+- [x] 11. Run every automatic check from scratch on the last commit of 6f, and save the outputs with the commit (AC-46)
       Files: evidence folder `evidence/part-6/end-of-part/`
       Check: T-9
-- [ ] 12. The flows on the emulators: nine with the debug build, then seven with the release build on `Motif_No_Model`, and the screen that comes back after Android ended the process (AC-45, AC-57, AC-67, AC-69)
+- [x] 12. The flows on the emulators: nine with the debug build, then seven with the release build on `Motif_No_Model`, and the screen that comes back after Android ended the process (AC-45, AC-57, AC-67, AC-69)
       Files: evidence folder
       Check: T-10, T-11
-- [ ] 13. Block A on the vivo, with the debug build (AC-40 to AC-44). **The coordinating session asks the developer for the phone at that time**
+- [x] 13. Block A on the vivo, with the debug build (AC-40 to AC-44). **The coordinating session asks the developer for the phone at that time**
       Files: evidence folder
       Check: T-12 to T-16, T-19
-- [ ] 14. Block B on the vivo, with the release build and its test copy, and the phone put back (AC-45). **The coordinating session asks the developer again**
+- [x] 14. Block B on the vivo, with the release build and its test copy, and the phone put back (AC-45). **The coordinating session asks the developer again**
       Files: evidence folder
       Check: T-17, T-18
-- [ ] 15. Write the test report of the milestone, with a result for each of the 72 criteria
+- [ ] 15. Write the test report of the milestone, with a result for each of the 73 criteria
       Files: `docs/features/milestone-3-models-on-phone/test-report.md` (new)
-      Check: T-20. 72 rows, each with its proof, or with the report it is carried over from and the reason
+      Check: T-20. 73 rows, each with its proof, or with the report it is carried over from and the reason
 - [ ] 16. The security test of the milestone: the four fixes, the points that the reports of parts 5 and 7 left for part 6, and one table with the state of every note of the milestone
       Files: `docs/features/milestone-3-models-on-phone/security-report.md` (new)
       Check: T-21. No must-fix problem is open
@@ -260,6 +274,9 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 | T-19 | The points for part 6 of the security reports | Manual, phone | Given the two whole logs, then a search for the 10 requests and for parts of the replies finds nothing. Given a loaded Qwen3 0.6B, when it is deleted within 60 seconds, then "Model closed" comes first and the file and its cache files are gone. Given Gemma 4 E4B loads, when the app is left, then "Model closed" follows. Given a tap during that load, then the report says whether Android showed "not responding" | Evidence: logs, two lists of the cache folder |
 | T-20 | The 59 other criteria | Automatic, or carried over | Given the test reports of parts 1 to 5 and 7, then each criterion has a result, with the test that ran again, or with the report it comes from and the reason why it still holds | `test-report.md` |
 | T-21 | The whole milestone | Security test | Given the code at the end of 6f and the files of T-19, then no must-fix problem is open, and every note of the reports of parts 1 to 7 has a state | `security-report.md` |
+| T-22 | AC-73 | Unit (architecture) | Given the paths of a Kotlin file and a Java file under `src/main`, of files under `src/debug` and `src/release`, of files under `src/test`, `src/testDebug` and `src/androidTest`, and of a build file, when they are filtered for production code, then only the first four stay. Given the project of today, then the three network rules pass as before, and `ModelTransfer.kt` is still the only file that names a network library | `NetworkRulesTest.kt` |
+| T-23 | AC-73 | Probe, by the security tester | Given four planted files, a Java file that names `DownloadManager`, a Java file that opens a `java.net.URL`, and Kotlin files in `src/debug` and `src/release` that name a downloader, when `./gradlew :architecture-tests:test --rerun` runs, then it fails and names each of them. Before the fix all four passed (`probe-6b-single-names.txt` of round 1). The files are removed afterwards | Evidence: `evidence/part-6/security/round-3/` |
+| T-24 | AC-46 | Command | Given the commit of step 18, then every command of T-9 passes again from scratch. The debug build, the release build and its test copy have the same SHA-256 as the files that ran on the devices, or, where a hash differs, the same files inside. So the results of the devices hold for this commit | Evidence: `evidence/part-6/end-of-part-2/` |
 
 ## Decisions to check
 
@@ -274,7 +291,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 - **Seven of the nine flows run on the release build.** `model-benchmark.yaml` and `engine-reuse.yaml` need the test screen.
 - **One session uses the phone.** The security tester reads the files it saved and does not use the phone.
 - **The carry-over rule** of the final test, under "Behavior". It is the rule of Milestone 2.
-- **The tick of Milestone 3** is set in 6g only when both reports say "Ready".
+- **The tick of Milestone 3** is set in 6h only when both reports say "Ready".
 - **Not fixed, by decision 27:** a reply has no time limit. Also kept as they are: 4 GB for the three small models without a try on a real phone, and what is left of note 6 of `security-report-part-4.md`.
 
 ## Needs approval
@@ -288,11 +305,11 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 - **The test copy of the release build** (decision 29): one line changed in the working folder, built, and put back. Nothing of it is committed.
 - **`Motif_No_Model` (`emulator-5556`):** `pm clear`, an uninstall and the release build, each behind the check of the emulator's name. At the end it has the debug build again.
 - **`emulator-5554`:** never cleared and never uninstalled. For `appearance.yaml` the tester reads the developer's picks from the screen, sets the default picks by taps, runs the flow, and puts the picks back, with a picture before and after.
-- **Emulator time above the 15 minutes** in 6g: about 25 minutes, for nine flows with the debug build and seven with the release build.
+- **Emulator time above the 15 minutes** in 6h: about 25 minutes, for nine flows with the debug build and seven with the release build.
 - **`.claude/rules/conventions.md`** changes in step 7. `preferences.md` does not change.
 - **`requirements.md`** gets decisions 27 to 29 and AC-69 to AC-72. They are in the pull request of this plan.
 - **The tick of Milestone 3** in `docs/motif.md`, step 17.
-- **Git:** as in part 7. One branch and one pull request for each of 6a to 6g, pushed and opened with `gh`, with no attribution line. Each is on top of the one before, and 6a is on top of the pull request of this plan, `milestone-3/6-plan`, which is on top of 7e (#123). A fix after the final test gets its own pull request on top.
+- **Git:** as in part 7. One branch and one pull request for each of 6a to 6h, pushed and opened with `gh`, with no attribution line. Each is on top of the one before, and 6a is on top of the pull request of this plan, `milestone-3/6-plan`, which is on top of 7e (#123). A fix after the final test gets its own pull request on top.
 
 ## Risks
 
@@ -305,7 +322,7 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 - **The engine may fail on the GPU under R8.** Nothing has shown it so far. T-18 is the first run of this kind, and a failure there goes back to implementation.
 - **The hosts of the download** will most likely stay unseen. The phone is not rooted, and Android does not tell them. The tester tries once and reports.
 - **The docs are long.** `docs/motif.md` has about ten places to change. T-8 checks names against the code and runs the searches of the steps, but only a reader finds a sentence that is out of date.
-- **The stack is long:** 7a to 7e, the plan and 6a to 6g, fourteen pull requests with the reports. They are merged from the bottom up, with merge commits.
+- **The stack is long:** 7a to 7e, the plan and 6a to 6h, fifteen pull requests with the reports. They are merged from the bottom up, with merge commits.
 - **A problem in the final test** goes back to implementation, for at most two rounds. A change of code after step 11 means that the automatic checks and the flows it can touch run again.
 
 ## Changes to the plan
@@ -313,6 +330,14 @@ No public signature changes. `ModelEngine`, `ModelSession`, `ModelRepository`, t
 - **Step 6, more places than named.** The engine writes three log lines, not two: the third came with 6c. Three more places in `docs/project-overview.md` were wrong because of Milestone 3 and are corrected: the first screen in "How one feature works", the number of icons in "App icons" (ten), and the line in "Known gaps" that no library was looked up in a vulnerability database.
 - **Step 9, the license of Gemma 4 E4B.** No document of the project named it, so the license tag of each of the five models was read from the public API of Hugging Face on 26 December 2026. All five say `apache-2.0` and need no login.
 - **Step 10, the speed of Gemma 4 E2B.** The 3.9 seconds of the brief stand in no test report. Section 11 has the values of the E2B run of `test-report-part-2.md`: 4.0 seconds for the middle recipe and 4.7 for the slowest.
+- **Steps 11 to 14, who runs Gradle.** The coordinating session ran the commands of step 11 on `a581aec` and built the three APKs before a tester started: the debug build, the release build and its test copy. The testers install these files and run no Gradle, so no build can change a result file while a flow runs. The release build was built once more after the line of the test copy was put back, and it has the same SHA-256 as before.
+- **Step 12, the start command after the process ended.** `monkey -p dev.taiphuong.motif -c android.intent.category.LAUNCHER 1` stops on `Motif_No_Model` before it starts the app. The one retry added `--pct-syskeys 0` and repeated only the start.
+- **Step 13, the screen stays on after the first download.** The vivo locks when the screen is turned off, and then asks for the fingerprint or the password. Gemma 4 E2B was downloaded with the screen off: it went off 17 seconds after the tap and stayed off until the file was complete, apart from the few seconds in which the tester woke the phone and found it locked. After that the developer unlocked the phone, and no step turns the screen off any more. The phone was on USB power, so it was not in deep idle.
+- **Step 13, Stop and Continue on Qwen3 0.6B (T-13).** The phone was locked when Gemma 4 E2B was at half, so Stop could not be tapped. The check ran on the download of Qwen3 0.6B, with no more traffic than approved.
+- **Step 13, airplane mode does not cut Wi-Fi on the vivo.** The phone keeps Wi-Fi on in airplane mode, so the first run of T-15 had a network that the app did not use: its traffic counters stood still. The run was repeated once with Wi-Fi turned off by `adb` too.
+- **Step 13, the load that Android froze.** When the app was left one second into the load of Gemma 4 E4B, Android froze the process. The model was loaded and closed only when the app was opened again, 100 seconds later. This is a known gap, not a failure: Android may end a frozen process when it needs the memory.
+- **A fix after step 16, in its own pull request (decision 30).** The security test found that the network rules read only Kotlin files under `src/main`. Steps 18 to 20 and T-22 to T-24 were added, with AC-73 and decisions 30 and 31 in `requirements.md`. What the two rule tests share moves to `ProductionFiles.kt`, unchanged: `projectRoot`, `productionFiles`, `productionCodeFiles`, `pathInProject(file)`, and the new `isProductionSource(pathInProject)`, which holds the check of the source folder that `ModelRulesTest` had inside its file walk. `NetworkRulesTest` no longer asks Konsist for the files. The fix changes only test code of `:architecture-tests`, so the APKs do not change, and the flows and the phone are not run again: step 19 shows it by the SHA-256 of the APKs. Not part of the fix: new names in the rule, and the ways around it that take intent.
+- **Step 14, the model files of the phone at the end.** A new install has no folder for its files. The tester opened the debug build once so that it made the folder, made `models/` in it as `docs/project-overview.md` says, pushed Gemma 4 E2B and Gemma 4 E4B, and opened the app again. Android has not asked this install about notifications yet: it asks at the next download.
 
 ## Answers of the developer
 
@@ -331,3 +356,15 @@ With the plan:
 6. **`startEngine` in 6c:** "Include". Step 4 changes both places where the app closes an engine.
 7. **The test screen in the release build (decision 29):** "Test copy".
 8. **The fix of 6d:** "Not cancellable".
+
+During the final test:
+
+9. **Block A on the phone:** "Ready, start now".
+10. **The screen after the phone locked itself:** "Unlocked, keep screen on".
+11. **Where Stop and Continue runs, after Gemma 4 E2B finished before Stop could be tapped:** "On Qwen3 0.6B".
+12. **Who answered the notification question of Android:** "Yes, I tapped Allow".
+13. **The benchmark with Wi-Fi off too:** "Repeat, tester switches Wi-Fi".
+14. **The load that Android froze when the app was left:** "Known gap, note it".
+15. **Block B on the phone:** "Ready, start it".
+16. **The three new notes of the security report (the network rule, an engine that did not close, a waiting Delete):** "Fix the network rule now". The other two stay notes (decision 30).
+17. **The old commits on GitHub that held the serial number of the phone:** "Leave it" (decision 31).

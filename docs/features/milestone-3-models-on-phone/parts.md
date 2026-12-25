@@ -14,7 +14,7 @@ Part 5 was planned on 25 December 2026. The session with its tests would have co
 
 Part 7 was added on 25 December 2026, after part 5, when the developer asked for more models, for phones with less memory (decisions 19 to 26 of `requirements.md`). It is built before part 6, so that the docs and the final test of the milestone cover it. Its plan had four pull requests: the mark by memory, the candidates in the list, the measurement with its result, and the screens with the longer list. 7e was added after the security test of the part, when the developer asked on 26 December 2026 for its note 1 to be fixed, so part 7 has five. It was built on 25 December 2026, when the developer said "Part 7 first, then part 6". Three of the four candidates stayed in the list (decision 24).
 
-Part 6 was planned on 26 December 2026, after part 7 was built. The first cut gave it two pull requests, the docs and the final test. The developer then asked that four notes of the security reports are fixed before the final test (decision 27 of `requirements.md`): the names of the screens in the release build, a wildcard import that passes the network rule, an exception while the engine closes, and a Delete that is lost when the screen is left. Each fix has its own pull request, and the docs are cut in two, so part 6 has seven.
+Part 6 was planned on 26 December 2026, after part 7 was built. The first cut gave it two pull requests, the docs and the final test. The developer then asked that four notes of the security reports are fixed before the final test (decision 27 of `requirements.md`): the names of the screens in the release build, a wildcard import that passes the network rule, an exception while the engine closes, and a Delete that is lost when the screen is left. Each fix has its own pull request, and the docs are cut in two, so part 6 had seven. An eighth came during the final test: the security test of the milestone found that the network rules read only Kotlin files under `src/main`, and the developer asked that this is fixed before the last pull request (decision 30). The fix is 6g, and the final test moved to 6h.
 
 The pull requests are named by part and letter, as in Milestone 2. The row names of the brief are not used for them, because part 3 has its own 3a to 3i.
 
@@ -30,7 +30,8 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 3g, the engine's lifetime | 5 | 5a to 5f |
 | Not in the brief: smaller models | 7 | 7a to 7e |
 | Not in the brief: four fixes from the security reports | 6 | 6a to 6d |
-| 3h, docs and final test | 6 | 6e to 6g |
+| Not in the brief: a fix from the security test of the milestone | 6 | 6g |
+| 3h, docs and final test | 6 | 6e, 6f and 6h |
 
 ## Overview
 
@@ -113,7 +114,8 @@ Each part is planned just before it is built, because the parts before it change
 | 6d | `milestone-3/6d-delete-outlives-screen` | A confirmed Delete goes on when the user leaves "AI models" | about 30 |
 | 6e | `milestone-3/6e-overview-and-rules` | `docs/project-overview.md` and `.claude/rules/conventions.md` describe the list, the download, the engine's lifetime and the new screens | docs |
 | 6f | `milestone-3/6f-brief` | `docs/motif.md`: sections 1, 4.1, 5, 7.1 to 7.3, 11, 12 and 14 | docs |
-| 6g | `milestone-3/6g-final-test` | All tests again, all flows, the final test on the phone, `test-report.md` and `security-report.md`, and the numbers in the docs | docs |
+| 6g | `milestone-3/6g-network-rule-reads-every-source` | The network rules read Java files and every source folder that is not a test folder, as the model rules do | about 40 |
+| 6h | `milestone-3/6h-final-test` | All tests again, all flows, the final test on the phone, `test-report.md` and `security-report.md`, and the numbers in the docs | docs |
 
 ## Work on a device
 
@@ -128,8 +130,8 @@ Each part is planned just before it is built, because the parts before it change
 | 7c | `Motif_No_Model`, with 4 GB and then with 6 GB | AC-62: one run of the test screen for each candidate and each memory size, with the memory of the app and the log | The developer's OK for the download of 3.29 GB to the computer. About 45 minutes of device time |
 | 7c | vivo V2352A | AC-62: one run for each candidate that passed on the emulator | The developer's OK and the phone. An install on the vivo needs a tap on the phone |
 | 7d | `Motif_No_Model` and `emulator-5554` | AC-66: one real download of the model that is recommended with 4 GB. Every flow once | Up to 1.6 GB of traffic |
-| 6g | `emulator-5554` and `Motif_No_Model` | Every flow once with the debug build, seven flows with the release build, and AC-69: the screen that comes back after Android ended the process | About 25 minutes of device time |
-| 6g | vivo V2352A | AC-40 to AC-45 in two blocks, the debug build and then the release build, and the points that the security reports left for the phone | The developer's OK and the phone: four installs with a tap each, about 3.2 GB of traffic, about 90 minutes. The first uninstall deletes the five model files on the phone |
+| 6h | `emulator-5554` and `Motif_No_Model` | Every flow once with the debug build, seven flows with the release build, and AC-69: the screen that comes back after Android ended the process | About 25 minutes of device time |
+| 6h | vivo V2352A | AC-40 to AC-45 in two blocks, the debug build and then the release build, and the points that the security reports left for the phone | The developer's OK and the phone: four installs with a tap each, about 3.2 GB of traffic, about 90 minutes. The first uninstall deletes the five model files on the phone |
 
 If AC-49 shows that the vivo stops the job so often that the download cannot finish with the screen off, work stops there, and the developer decides about a user-initiated data transfer job. Only `:data:generation` would change, because the screens talk to the repository and not to the job.
 
@@ -271,6 +273,7 @@ Build:
 - The network rule refuses a wildcard import of `com.google.ai.edge.litertlm` and `android.app` (AC-70).
 - An exception while the engine closes does not leave `LiteRtModelEngine` (AC-71).
 - A confirmed Delete goes on when the screen is left (AC-72).
+- The network rules read Java files and every source folder that is not a test folder (AC-73).
 - `docs/project-overview.md`, `docs/motif.md` and `.claude/rules/conventions.md` describe what was built.
 - `docs/motif.md` 4.1: onboarding ends with "Choose a model", in place of the offer "Turn on AI designs" for one model (decision 10).
 - `docs/motif.md` section 11: the list is `models.json` in the format of the Gallery's list (decisions 12 and 13), and sections 1, 7.3 and 11 name the five models with their measured values (AC-68).
@@ -285,7 +288,7 @@ Leave out:
 
 Touches: `app/src/main/keepRules/rules.keep`, `:architecture-tests`, `:data:generation` (the engine), `:domain:generation` (`DeleteModel`), `docs/`, `.claude/rules/conventions.md`.
 
-Completes: AC-40 to AC-47, the second half of AC-68, and AC-69 to AC-72.
+Completes: AC-40 to AC-47, the second half of AC-68, and AC-69 to AC-73.
 
 Hidden by: nothing to hide.
 
