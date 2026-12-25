@@ -18,6 +18,12 @@ dependencies {
     implementation(libs.litertlm.android)
     ksp(libs.androidx.hilt.compiler)
 
+    constraints {
+        implementation(libs.guava) {
+            because("the engine brings in guava 33.5.0, which has the vulnerability GHSA-xxph-c9ww-hj94")
+        }
+    }
+
     testImplementation(projects.core.testing)
     testImplementation(libs.androidx.work.testing)
     testImplementation(libs.junit)
