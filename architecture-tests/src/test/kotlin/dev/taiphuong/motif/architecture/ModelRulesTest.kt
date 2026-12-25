@@ -22,6 +22,8 @@ class ModelRulesTest {
 
     private val modelName = Regex("""gemma|(?<!com\.google\.ai\.edge)\.litertlm\b""", RegexOption.IGNORE_CASE)
     private val developmentFolder = Regex("/data/local/tmp/motif")
+    private val modelChange =
+        Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
 
     @Test
     fun `the rules read Kotlin files and string resources`() {
@@ -45,6 +47,15 @@ class ModelRulesTest {
             emptyList(),
             filesWith(developmentFolder),
             "A model file is only looked for in models/ of the app's external files folder.",
+        )
+    }
+
+    @Test
+    fun `no feature picks, downloads or deletes a model through the repository`() {
+        assertEquals(
+            emptyList(),
+            filesWith(modelChange).filter { it.startsWith("feature/") },
+            "Call the use cases PickModel, DownloadModel and DeleteModel. They hold the rules of these actions.",
         )
     }
 
