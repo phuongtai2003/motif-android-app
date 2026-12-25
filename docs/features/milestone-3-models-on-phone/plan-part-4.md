@@ -507,7 +507,7 @@ Hidden by: there is no nav key and no entry for the screen yet.
 - [x] 40. What a screen reader gets (AC-30, AC-56)
       Files: `ST/SettingsScreenTest.kt`, `ST/AiModelsAccessibilityTest.kt`, `ST/ChooseModelScreenTest.kt` (change), `FT/FeedScreenTest.kt` (change, only if step 16 left a gap)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest :feature:feed:impl:testDebugUnitTest`
-- [ ] 41. The review of the components (AC-31)
+- [x] 41. The review of the components (AC-31)
       Check: a table "control, component in `design.md`, component in the code" for the three screens and Feed's button, in the description of the pull request. No color and no user-facing text is written in a composable. Then the usual end
 - [ ] 42. The end of the part
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the run "End of the part" below
@@ -685,7 +685,7 @@ Every point that an earlier report gave to part 4 is a step above or has a reaso
    | 4h | 382 | `ChooseModelNavKey` moves to 4i, where its entry is |
    | 4i | 257 | Also holds `ChooseModelNavKey` and `chooseModelEntry` |
    | 4j | 259 | Without the pictures of Settings |
-   | 4k | 180 | Also holds the end of the part |
+   | 4k | 287 | Also holds the end of the part |
 
 2. **AC-49 and AC-50 run right after 4e,** as `parts.md` and decision 1 of `requirements.md` say. Delete does not exist then. So AC-50 ends with Stop after 4e, and its Delete is tapped after 4f on the same partial file (step 23). The developer chose this order (answer 1).
 3. **"Closed" in AC-50 is a force stop.** It is the hardest kind of close: the process is gone and Android cancels the job. Before 4i the download then goes on when "AI models" is opened, and from 4i on at the start of the app.
@@ -773,3 +773,4 @@ Asked and answered on 25 December 2026, before the plan was approved. With the a
 - **4k, step 39:** the cards of the three sheets moved from `ModelCardStatesScreenshotTest` to `ST/ShowAiModels.kt`, so the pictures and the tests of the touch targets use the same states.
 - **4k, step 40:** two gaps for a screen reader, both fixed with semantics only. The state "In use" was on the card, where a screen reader never stops, because the card is not one element for it. It is now on the name of the model. The spoken name of a button was next to its label, so a button had both "Stop Gemma 4 E2B" and "Stop". It is now on the label and replaces it, as on the cards of Feed. `ST/ScreenReader.kt` is new and holds the matcher for a button.
 - **4k, step 40:** a disabled button is checked by the tests of 4f2 in `ModelCardStatesTest` and by `AiModelsScreenTest`, and the value of the bar by `ModelCardStatesTest`. `FeedScreenTest` did not change, because step 16 left no gap.
+- **4k, step 41:** the code differs from the names in `design.md` in two places, and both look the same. Stop is a `Button` with `filledTonalButtonColors()`, because the five main buttons of a card share one composable. The sticker with an icon is `IconSticker` of `:feature:settings:impl` (decision 10). The message about a pick that was not saved uses `SnackbarHost`, which `design.md` does not name.
