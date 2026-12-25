@@ -375,7 +375,7 @@ Hidden by: nothing on screen changes.
 
 Hidden by: no screen shows the card.
 
-- [ ] 9. The texts of a model (AC-27)
+- [x] 9. The texts of a model (AC-27)
       Files: `S/ModelTexts.kt` (new: the size, the saved bytes of the total, and the state text of every state), `SR` (change: the texts of "AI models" in `design.md` for the size line, the mark, the note, the states and the errors), `ST/ModelTextsTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
 - [ ] 10. The card of a model that is not installed, ready or in use (AC-12, AC-27)
