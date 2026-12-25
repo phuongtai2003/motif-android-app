@@ -463,7 +463,7 @@ Hidden by: nothing reads the rule.
 
 Hidden by: there is no nav key and no entry for the screen yet.
 
-- [ ] 29. `ChooseModelViewModel` (AC-53, AC-54)
+- [x] 29. `ChooseModelViewModel` (AC-53, AC-54)
       Files: `S/ChooseModelUiState.kt`, `S/ChooseModelViewModel.kt` (new: collects `isModelChoiceAnswered`, and `leave()` stores the answer and then sets `hasLeft`), `ST/ChooseModelViewModelTest.kt` (new)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
 - [ ] 30. The screen (AC-52, AC-54, AC-56)
