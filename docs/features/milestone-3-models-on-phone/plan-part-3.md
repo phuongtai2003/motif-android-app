@@ -345,7 +345,7 @@ The project:
 - [x] 22. A rule: only the transfer opens a network connection (AC-8)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/NetworkRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test`, then `./gradlew spotlessApply` and `./gradlew check`
-- [ ] 23. The end of the part
+- [x] 23. The end of the part
       Check: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, every flow once on the emulator with the debug build, and `smoke.yaml` once with the release build
 
 ## Test cases
@@ -488,6 +488,13 @@ Pull request 3j (not in the plan):
 - `ModelInfo` checks the repository (`owner/name`), the revision (40 lowercase hex characters) and the file names `.` and `..`. This closes points 3 and 4 of "For part 3" in the security report of part 1, which the plan had missed.
 - The transfer stops at the listed size and is then `Complete`, so a server that sends more can't fill the storage, and the file check decides. This closes point 5 of the same section, which the plan had missed.
 - `ModelFiles.delete` also removes the files that the engine keeps for this model in the cache folder of the app. This closes point 7 of the same section, which the plan had missed.
+
+The end of the part (step 23):
+
+- The tester ran it four times: at `8ecba1c` (3i), for what 3j changed at `f964cef`, for what 3k changed at `26c34fa`, and for what 3l changed at `70a257d`. The numbers are in `test-report-part-3.md`.
+- `smoke.yaml` with the release build ran on the release code with another signature. The emulator holds the real model file and a build with the debug key, Android refuses an update with another key, and an uninstall would delete the model file. So the tester signed a copy of `app-release.apk` with the debug key of the computer. The APK with the fake key was built and not installed.
+- The security test found no must-fix problem at `f964cef`, and one should-fix problem: a broken server that makes the app load the same file again without end. The developer said "fix it now as pull request 3k", and then "Count in a row" for the limit, which is pull request 3l. The security test ran again at `26c34fa` and at `70a257d`: the problem is a note now, and two forms of it are left. The developer was asked what counts as progress and said "Keep as built": more bytes than the partial file ever had in this job. One question waits for the developer: whether the two forms that are left are fine as they are (`security-report-part-3.md`).
+- From 3j on the open pull requests were a stack. The developer asked on 25 December 2026 for each pull request to have the branch below it as its base, and no longer `main`. The order was 3j (#81), 3k (#83), 3l (#84) and the reports (#82). The developer merged #81, #83 and #84 the same day, so only the reports are open.
 
 Pull request 3k (not in the plan):
 
