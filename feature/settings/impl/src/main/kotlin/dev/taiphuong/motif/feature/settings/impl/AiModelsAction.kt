@@ -15,5 +15,9 @@ internal sealed interface AiModelsAction {
 
     data object DismissDelete : AiModelsAction
 
+    data object ConfirmMemoryWarning : AiModelsAction
+
+    data object DismissMemoryWarning : AiModelsAction
+
     data object DismissPickFailure : AiModelsAction
 }

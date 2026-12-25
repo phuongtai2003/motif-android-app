@@ -11,6 +11,7 @@ import dev.taiphuong.motif.domain.generation.ModelInfo
 @Composable
 internal fun ModelQuestions(state: AiModelsUiState, onAction: (AiModelsAction) -> Unit) {
     state.deleteQuestion?.let { DeleteQuestion(it, onAction) }
+    state.memoryQuestion?.let { MemoryWarning(it, onAction) }
 }
 
 @Composable
@@ -22,6 +23,23 @@ private fun DeleteQuestion(model: ModelInfo, onAction: (AiModelsAction) -> Unit)
         confirmLabel = stringResource(R.string.settings_model_delete),
         onConfirm = { onAction(AiModelsAction.ConfirmDelete) },
         onDismiss = { onAction(AiModelsAction.DismissDelete) },
+    )
+}
+
+@Composable
+private fun MemoryWarning(question: MemoryQuestion, onAction: (AiModelsAction) -> Unit) {
+    val model = question.model
+    QuestionDialog(
+        title = stringResource(R.string.settings_model_memory_question),
+        text = stringResource(
+            R.string.settings_model_memory_explanation,
+            model.name,
+            model.memoryGb,
+            question.phoneMemoryGb,
+        ),
+        confirmLabel = stringResource(R.string.settings_model_download_anyway),
+        onConfirm = { onAction(AiModelsAction.ConfirmMemoryWarning) },
+        onDismiss = { onAction(AiModelsAction.DismissMemoryWarning) },
     )
 }
 

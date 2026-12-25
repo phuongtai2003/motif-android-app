@@ -8,7 +8,10 @@ internal data class AiModelsUiState(
     val isLoading: Boolean = true,
     val models: List<ModelItem> = emptyList(),
     val deleteQuestion: ModelInfo? = null,
+    val memoryQuestion: MemoryQuestion? = null,
     val showsPickFailure: Boolean = false,
 ) {
     fun findModel(id: ModelId): ModelItem? = models.find { it.info.id == id }
 }
+
+internal data class MemoryQuestion(val model: ModelInfo, val phoneMemoryGb: Int)

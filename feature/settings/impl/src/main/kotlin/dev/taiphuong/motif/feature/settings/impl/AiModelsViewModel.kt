@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
@@ -12,6 +13,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -40,12 +42,39 @@ internal class AiModelsViewModel @Inject constructor(
             is AiModelsAction.AskToDelete -> askToDelete(action.id)
             AiModelsAction.ConfirmDelete -> confirmDelete()
             AiModelsAction.DismissDelete -> dismissDelete()
+            AiModelsAction.ConfirmMemoryWarning -> confirmMemoryWarning()
+            AiModelsAction.DismissMemoryWarning -> dismissMemoryWarning()
             AiModelsAction.DismissPickFailure -> dismissPickFailure()
         }
     }
 
     private fun download(id: ModelId) {
-        viewModelScope.launch { modelRepository.download(id) }
+        viewModelScope.launch {
+            val question = loadedModel(id)?.let(::memoryQuestionFor)
+            if (question == null) modelRepository.download(id) else ask(question)
+        }
+    }
+
+    private suspend fun loadedModel(id: ModelId): ModelItem? = _state.first { !it.isLoading }.findModel(id)
+
+    private fun memoryQuestionFor(item: ModelItem): MemoryQuestion? {
+        val phoneMemoryGb = modelRepository.phoneMemoryGb()
+        val needsQuestion = item.info.memoryGb > phoneMemoryGb && !item.state.canBeResumed()
+        return if (needsQuestion) MemoryQuestion(item.info, phoneMemoryGb) else null
+    }
+
+    private fun ask(question: MemoryQuestion) {
+        _state.update { it.copy(memoryQuestion = question) }
+    }
+
+    private fun confirmMemoryWarning() {
+        val model = _state.value.memoryQuestion?.model ?: return
+        dismissMemoryWarning()
+        viewModelScope.launch { modelRepository.download(model.id) }
+    }
+
+    private fun dismissMemoryWarning() {
+        _state.update { it.copy(memoryQuestion = null) }
     }
 
     private fun stop(id: ModelId) {

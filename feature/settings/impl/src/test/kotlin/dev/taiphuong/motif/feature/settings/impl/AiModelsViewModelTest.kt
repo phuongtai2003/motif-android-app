@@ -33,6 +33,23 @@ class AiModelsViewModelTest {
 
     private fun TestScope.loadedViewModel() = viewModel().also { runCurrent() }
 
+    private fun TestScope.viewModelWithMemoryQuestion(): AiModelsViewModel {
+        repository.memoryGb = 8
+        repository.show(largeModel, ModelState.NotInstalled())
+        return loadedViewModel().also { send(it, AiModelsAction.Download(largeModel.id)) }
+    }
+
+    private fun TestScope.assertDownloadStartsWithoutQuestion(phoneMemoryGb: Int, state: ModelState) {
+        repository.memoryGb = phoneMemoryGb
+        repository.show(largeModel, state)
+        val viewModel = loadedViewModel()
+
+        send(viewModel, AiModelsAction.Download(largeModel.id))
+
+        assertNull(viewModel.state.value.memoryQuestion)
+        assertEquals(listOf(largeModel.id), repository.requestedDownloads)
+    }
+
     private fun TestScope.send(viewModel: AiModelsViewModel, action: AiModelsAction) {
         viewModel.onAction(action)
         runCurrent()
@@ -105,6 +122,44 @@ class AiModelsViewModelTest {
         send(viewModel, AiModelsAction.DismissPickFailure)
 
         assertFalse(viewModel.state.value.showsPickFailure)
+    }
+
+    @Test
+    fun `a model that asks for more memory than the phone has asks first`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        assertEquals(MemoryQuestion(largeModel, phoneMemoryGb = 8), viewModel.state.value.memoryQuestion)
+        assertEquals(emptyList(), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a confirmed memory warning starts the download`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        send(viewModel, AiModelsAction.ConfirmMemoryWarning)
+
+        assertNull(viewModel.state.value.memoryQuestion)
+        assertEquals(listOf(largeModel.id), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a dismissed memory warning starts nothing`() = runTest {
+        val viewModel = viewModelWithMemoryQuestion()
+
+        send(viewModel, AiModelsAction.DismissMemoryWarning)
+
+        assertNull(viewModel.state.value.memoryQuestion)
+        assertEquals(emptyList(), repository.requestedDownloads)
+    }
+
+    @Test
+    fun `a phone with enough memory has no memory question`() = runTest {
+        assertDownloadStartsWithoutQuestion(phoneMemoryGb = 12, ModelState.NotInstalled())
+    }
+
+    @Test
+    fun `a model with saved bytes has no memory question`() = runTest {
+        assertDownloadStartsWithoutQuestion(phoneMemoryGb = 8, ModelState.NotInstalled(savedBytes = 1_900_000_000))
     }
 
     @Test
