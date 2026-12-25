@@ -41,6 +41,7 @@ import kotlinx.coroutines.withContext
 private const val LOG_TAG = "Motif"
 private const val MODEL_LOADED = "Model loaded"
 private const val MODEL_CLOSED = "Model closed"
+private const val MODEL_CLOSE_FAILED = "Model close failed"
 
 @OptIn(ExperimentalApi::class)
 @Singleton
@@ -147,7 +148,7 @@ internal class LiteRtModelEngine @Inject constructor(
         try {
             engine.initialize()
         } catch (e: Throwable) {
-            engine.close()
+            closeAndCatch { engine.close() }
             throw e
         }
         return engine
@@ -155,9 +156,13 @@ internal class LiteRtModelEngine @Inject constructor(
 
     private fun closeEngine() {
         val engineToClose = engine ?: return
-        engineToClose.close()
         engine = null
-        Log.i(LOG_TAG, "$MODEL_CLOSED: $modelName")
+        val error = closeAndCatch { engineToClose.close() }
+        if (error == null) {
+            Log.i(LOG_TAG, "$MODEL_CLOSED: $modelName")
+        } else {
+            Log.w(LOG_TAG, "$MODEL_CLOSE_FAILED: $modelName (${error::class.simpleName})")
+        }
     }
 
     private fun Message.text(): String =
