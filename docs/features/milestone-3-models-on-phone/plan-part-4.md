@@ -430,7 +430,7 @@ From here on, every button that shows also works. Delete and the memory question
 - [x] 21. The memory question (AC-11)
       Files: `S/AiModelsAction.kt` (change: `ConfirmMemoryWarning`, `DismissMemoryWarning`), `S/AiModelsUiState.kt` (change: `memoryQuestion`, new `MemoryQuestion`), `S/AiModelsViewModel.kt`, `S/ModelQuestions.kt`, `S/ModelList.kt`, `SR` (change), `ST/AiModelsViewModelTest.kt`, `ST/ModelQuestionsTest.kt` (change)
       Check: `./gradlew :feature:settings:impl:testDebugUnitTest`
-- [ ] 23. The end of AC-50 on `emulator-5556`: Delete
+- [x] 23. The end of AC-50 on `emulator-5556`: Delete
       Check: `ls -l` of the `models` folder before, a tap on Delete and on its confirm button on the card with the partial file of step 18, and `ls -l` after. The folder is empty
 
 ### Pull request 4f2: `milestone-3/4f2-busy-buttons`
