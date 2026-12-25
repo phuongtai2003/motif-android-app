@@ -3,6 +3,7 @@ package dev.taiphuong.motif
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import javax.inject.Inject
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 internal class MainViewModel @Inject constructor(
     appearanceRepository: AppearanceRepository,
     isModelChoicePending: IsModelChoicePending,
+    private val modelSession: ModelSession,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -31,4 +33,6 @@ internal class MainViewModel @Inject constructor(
             _state.update { it.copy(startScreen = startScreen) }
         }
     }
+
+    fun onAppWentToBackground() = modelSession.closeAfterCurrentReply()
 }
