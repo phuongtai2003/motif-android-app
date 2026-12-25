@@ -172,10 +172,10 @@ Hidden by: nothing to hide. The four candidates show on both screens, not measur
 
 Hidden by: nothing to hide.
 
-- [ ] 8. The four files on the computer, checked (AC-61)
+- [x] 8. The four files on the computer, checked (AC-61)
       Files: none in git. The files go to `models/` of the main checkout, which git ignores
       Check: for each file, its number of bytes and its `shasum -a 256` are those of the list. The output goes to `E/files.txt`
-- [ ] 9. The runs on the emulator with 4 GB and with 6 GB (AC-62)
+- [x] 9. The runs on the emulator with 4 GB and with 6 GB (AC-62)
       Files: none in git. The result files, the memory and the log go to `E/emulator-4gb/` and `E/emulator-6gb/`
       Check: "Work on a device", steps 1 to 5
 - [ ] 10. The runs on the vivo (AC-62)
