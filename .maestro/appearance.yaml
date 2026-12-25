@@ -1,4 +1,5 @@
-# Picks Dark, and Blueberry for dark mode, stops the app and sees both picks still selected after it opens again.
+# Opens Appearance from Settings and picks Dark, and Blueberry for dark mode.
+# Then it stops the app and sees both picks still selected after it opens again.
 # Run with: maestro test .maestro/appearance.yaml (needs a phone or an emulator)
 # "Light" and "Dark" are also the labels of the preview tiles, so the mode is tapped below the heading "Mode".
 # A mode's label is a child of its button, and only the button is marked as checked.
@@ -8,6 +9,7 @@
 appId: dev.taiphuong.motif
 ---
 - launchApp
+- tapOn: "Settings"
 - tapOn: "Appearance"
 - assertVisible:
     checked: true
@@ -25,6 +27,7 @@ appId: dev.taiphuong.motif
 
 - stopApp
 - launchApp
+- tapOn: "Settings"
 - tapOn: "Appearance"
 - assertVisible:
     checked: true
@@ -34,7 +37,7 @@ appId: dev.taiphuong.motif
     below: "Dark theme"
     checked: true
 - tapOn: "Back"
-- assertVisible: "Feed"
+- assertVisible: "Mode and color themes"
 
 - tapOn: "Appearance"
 - tapOn: "System"
@@ -48,5 +51,7 @@ appId: dev.taiphuong.motif
     text: "Lime Soda"
     below: "Dark theme"
     checked: true
+- tapOn: "Back"
+- assertVisible: "Mode and color themes"
 - tapOn: "Back"
 - assertVisible: "Feed"
