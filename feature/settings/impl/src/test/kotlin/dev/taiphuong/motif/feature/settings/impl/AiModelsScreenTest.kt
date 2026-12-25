@@ -1,0 +1,59 @@
+package dev.taiphuong.motif.feature.settings.impl
+
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasProgressBarRangeInfo
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class AiModelsScreenTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    @Test
+    fun `while the list loads the indicator shows and no card`() {
+        composeRule.showAiModels(oneInUseAndOneDownloading.copy(isLoading = true))
+
+        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).assertIsDisplayed()
+        composeRule.onNodeWithText("Small model").assertDoesNotExist()
+    }
+
+    @Test
+    fun `each model has a card, in the order of the list`() {
+        composeRule.showAiModels(oneInUseAndOneDownloading)
+
+        val firstCard = composeRule.onNodeWithText("Small model").getUnclippedBoundsInRoot()
+        val secondCard = composeRule.onNodeWithText("Large model").getUnclippedBoundsInRoot()
+        assertTrue(firstCard.bottom < secondCard.top)
+    }
+
+    @Test
+    fun `a tap on Back leaves the screen`() {
+        var backTaps = 0
+        composeRule.showAiModels(oneInUseAndOneDownloading, onBack = { backTaps++ })
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(1, backTaps)
+    }
+
+    @Test
+    fun `a pick that was not saved shows the message once`() {
+        val actions = mutableListOf<AiModelsAction>()
+
+        composeRule.showAiModels(oneInUseAndOneDownloading.copy(showsPickFailure = true), onAction = { actions += it })
+
+        composeRule.onNodeWithText("Couldn't save your choice. Try again.").assertIsDisplayed()
+        assertEquals(listOf<AiModelsAction>(AiModelsAction.DismissPickFailure), actions)
+    }
+}
