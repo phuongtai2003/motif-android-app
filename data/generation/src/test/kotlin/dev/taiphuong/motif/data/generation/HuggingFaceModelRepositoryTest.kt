@@ -195,7 +195,7 @@ class HuggingFaceModelRepositoryTest {
         ModelChoiceStore(openDataStore(job))
 
     private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job) =
-        createModelChoiceDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { storeFile }
+        createPreferencesDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { storeFile }
 }
 
 private class FakeFailingDataStore(private val dataStore: DataStore<Preferences>) :

@@ -61,5 +61,5 @@ class ModelChoiceStoreTest {
     }
 
     private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job): DataStore<Preferences> =
-        createModelChoiceDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { file }
+        createPreferencesDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { file }
 }

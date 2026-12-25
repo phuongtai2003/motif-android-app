@@ -21,7 +21,14 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -33,8 +40,6 @@ import org.robolectric.RuntimeEnvironment
 private const val MODEL_BYTES = 100_000
 private const val SAVED_BYTES = 40_000
 private const val NEEDED_BYTES = MODEL_BYTES + 500_000_000L
-private const val FOURTH_RUN = 3
-private const val FIFTH_RUN = 4
 private val MODEL_ID = ModelId("Small model")
 private val OTHER_SHA_256 = "a".repeat(64)
 
@@ -47,11 +52,19 @@ class ModelDownloadWorkerTest {
     private val modelSha256 = MessageDigest.getInstance("SHA-256").digest(modelBytes).toHexString()
     private val context = RuntimeEnvironment.getApplication()
     private val failures = DownloadFailures()
+    private val storeScope = CoroutineScope(Dispatchers.IO)
+    private val historyFile by lazy { File(folder.root, "run_history.preferences_pb") }
+    private val runHistory by lazy {
+        RunHistoryStore(createPreferencesDataStore(storeScope) { historyFile })
+    }
     private val modelFile by lazy { File(folder.root, "models/small.model") }
     private val partialFile by lazy { File(folder.root, "models/small.model.part") }
 
     @Before
     fun startWorkManager() = WorkManagerTestInitHelper.initializeTestWorkManager(context)
+
+    @After
+    fun closeStore() = storeScope.cancel()
 
     @Test
     fun `a file that matches the list gets its final name`() = runTest {
@@ -80,31 +93,90 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
-    fun `the fifth run without new bytes fails with a server error and keeps the saved bytes`() = runTest {
+    fun `the fifth run in a row without progress fails with a server error and keeps the saved bytes`() = runTest {
         writePartialFile()
 
-        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = FIFTH_RUN)
+        val results = runWithoutProgress(attempts = 0..4)
 
-        assertFailedWith(DownloadFailure.ServerError, result)
+        assertEquals(List(4) { Result.retry() }, results.take(4))
+        assertFailedWith(DownloadFailure.ServerError, results.last())
         assertContentEquals(modelBytes.copyOf(SAVED_BYTES), partialFile.readBytes())
     }
 
     @Test
-    fun `the fourth run without new bytes is tried again`() = runTest {
-        writePartialFile()
+    fun `a server that ignores the range and cuts at changing places is stopped`() = runTest {
+        val cuts = listOf(10_000, 90_000, 10_000, 90_000, 10_000, 90_000, 10_000)
 
-        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = FOURTH_RUN)
+        val results = cuts.mapIndexed { attempt, savedBytes ->
+            runWorker(ServerAnswer.CutAfter(savedBytes), runAttemptCount = attempt)
+        }
 
-        assertEquals(Result.retry(), result)
+        assertEquals(List(6) { Result.retry() }, results.dropLast(1))
+        assertFailedWith(DownloadFailure.ServerError, results.last())
     }
 
     @Test
-    fun `the fifth run with new bytes is tried again`() = runTest {
+    fun `a run that goes above the most saved bytes starts the count again`() = runTest {
         writePartialFile()
+        runWithoutProgress(attempts = 0..3)
+        runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 4)
 
-        val result = runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = FIFTH_RUN)
+        val results = runWithoutProgress(attempts = 5..8)
 
-        assertEquals(Result.retry(), result)
+        assertEquals(List(4) { Result.retry() }, results)
+    }
+
+    @Test
+    fun `a stopped run that goes above the most saved bytes starts the count again`() = runTest {
+        writePartialFile()
+        runWithoutProgress(attempts = 0..3)
+
+        stopRunAfterItsLastByte(runAttemptCount = 4)
+
+        assertEquals(MODEL_BYTES.toLong(), partialFile.length())
+        assertEquals(1, runHistory.addRunWithoutProgress(MODEL_ID))
+    }
+
+    @Test
+    fun `a stopped run without progress adds nothing to the count`() = runTest {
+        writePartialFile()
+        runWithoutProgress(attempts = 0..2)
+
+        stopRunBeforeItsReply(runAttemptCount = 3)
+
+        assertEquals(4, runHistory.addRunWithoutProgress(MODEL_ID))
+    }
+
+    @Test
+    fun `a new job starts the count again`() = runTest {
+        writePartialFile()
+        runWithoutProgress(attempts = 0..3)
+
+        val firstResultOfNewJob = runWithoutProgress(attempts = 0..0).single()
+
+        assertEquals(Result.retry(), firstResultOfNewJob)
+    }
+
+    @Test
+    fun `a new job measures progress from the bytes that are there and not from the old job`() = runTest {
+        runWorker(ServerAnswer.CutAfter(SAVED_BYTES * 2), runAttemptCount = 0)
+        runWithoutProgress(attempts = 1..1)
+
+        runWithoutProgress(attempts = 0..3)
+        runWorker(ServerAnswer.CutAfter(SAVED_BYTES + 1), runAttemptCount = 4)
+        val results = runWithoutProgress(attempts = 5..8)
+
+        assertEquals(List(4) { Result.retry() }, results)
+    }
+
+    @Test
+    fun `a count that cannot be saved fails with a server error`() = runTest {
+        writePartialFile()
+        historyFile.mkdir()
+
+        val result = runWithoutProgress(attempts = 0..0).single()
+
+        assertFailedWith(DownloadFailure.ServerError, result)
     }
 
     @Test
@@ -195,6 +267,30 @@ class ModelDownloadWorkerTest {
         assertEquals(mapOf(MODEL_ID to reason), failures.byModel.value)
     }
 
+    private suspend fun runWithoutProgress(attempts: IntRange): List<Result> =
+        attempts.map { runWorker(ServerAnswer.CutAfter(SAVED_BYTES), runAttemptCount = it) }
+
+    private suspend fun stopRunAfterItsLastByte(runAttemptCount: Int) = coroutineScope {
+        TestFileServer(modelBytes).use { server ->
+            lateinit var run: Job
+            val stoppingUpdater = ForegroundUpdater { _, _, _ ->
+                if (server.requests.isNotEmpty()) run.cancel()
+                EndedFuture { null }
+            }
+            val worker = workerFor(server, foregroundUpdater = stoppingUpdater, runAttemptCount = runAttemptCount)
+            run = launch { worker.doWork() }
+            run.join()
+        }
+    }
+
+    private suspend fun stopRunBeforeItsReply(runAttemptCount: Int) = coroutineScope {
+        lateinit var run: Job
+        TestFileServer(modelBytes, ServerAnswer.WholeFileAfter { run.cancel() }).use { server ->
+            run = launch { workerFor(server, runAttemptCount = runAttemptCount).doWork() }
+            run.join()
+        }
+    }
+
     private suspend fun runWorker(
         answer: ServerAnswer = ServerAnswer.RequestedBytes,
         sha256: String = modelSha256,
@@ -219,6 +315,7 @@ class ModelDownloadWorkerTest {
                 space = DownloadSpace { freeBytes },
                 transfer = ModelTransfer(server.address),
                 failures = failures,
+                runHistory = runHistory,
                 notification = DownloadNotification(context),
             )
         }
