@@ -245,7 +245,7 @@ The builder runs steps 1 to 7 and writes the output of each command into `E`. Th
 | T-18 | AC-63 | manual | Given `E/measurement.md`, then each candidate meets one row of the table in "Behavior", and the list says the same | `E/measurement.md`, `L` |
 | T-19 | AC-66 | device | Given the emulator with 4 GB and no model, when Download is tapped on the recommended card, then the model becomes ready, is picked, and a run of the test screen names it | `E/download/` |
 | T-20 | AC-67 | e2e | `ai-models.yaml` and `choose-model.yaml` pass with the final list | `.maestro/` |
-| T-21 | AC-46 | unit | `./gradlew check --rerun-tasks` passes, and no `api.api`, `settings.gradle.kts` or `build.gradle.kts` changes | all |
+| T-21 | AC-46 | unit | `./gradlew check --rerun-tasks` passes, and no `api.api` and no `settings.gradle.kts` changes, and no module, library or permission is added | all |
 
 AC-68, second half (`docs/motif.md`), is part 6.
 
@@ -314,4 +314,5 @@ All from 25 December 2026. Answers 1 to 4 came before the plan was written, answ
 - **Step 2:** `S/ModelCard.kt` already reads the new name `canBeRecommended` in this step, so that the commit builds. Step 4 changes it to the mark of the item.
 - **Step 3:** `CT/FakeModelRepository.kt` also takes its list of models, for T-6 and T-7. `ST/AiModelsViewModelTest.kt` changes in this step, because the fake now sets the mark.
 - **Step 4:** `ST/ChooseModelSizesScreenshotTest.kt` also names the recommended item, so that its picture stays the same.
+- **Step 6:** `architecture-tests/build.gradle.kts` also names `models.json` as an input of the test task, because the rule reads it now. Without it, Gradle would not run the rules again after a change of the list alone. T-21 is worded for that.
 - **Step 7:** `.maestro/ai-models.yaml` did not change. Both Gemma names are in view without a scroll with six cards, because no model has the mark on an emulator with 4 GB until 7c.
