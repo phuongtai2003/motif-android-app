@@ -14,8 +14,10 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,6 +119,17 @@ class DatabaseErrorScreenTest {
 
         composeRule.onNodeWithText("Cancel").assert(isButton)
         composeRule.onNode(confirmingButton()).assert(isButton)
+    }
+
+    @Test
+    fun `Try again is at least 48 dp to the touch`() {
+        show()
+
+        val touchBounds = composeRule.onNodeWithText("Try again").fetchSemanticsNode().touchBoundsInRoot
+
+        val smallestTouchTarget = with(composeRule.density) { 48.dp.toPx() }
+        assertTrue(touchBounds.width >= smallestTouchTarget, "$touchBounds is too narrow")
+        assertTrue(touchBounds.height >= smallestTouchTarget, "$touchBounds is too low")
     }
 
     private fun confirmingButton() = hasText("Start fresh") and hasAnyAncestor(isDialog())

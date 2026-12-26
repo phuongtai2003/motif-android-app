@@ -278,7 +278,7 @@ From here Shuffle works: the template stays and every value changes.
 
 ### Pull request 5j: `milestone-4/5j-part-5-reports`
 
-- [ ] 30. The test that "Try again" has 48 dp to the touch (AC-32, open since part 2). Test T-33.
+- [x] 30. The test that "Try again" has 48 dp to the touch (AC-32, open since part 2). Test T-33.
       Files: `app/test/.../DatabaseErrorScreenTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest --rerun`
 - [ ] 31. The device runs, by the planner, each once. On `emulator-5554`: a locked panel and a changed value stay after a turn (T-34). On `Motif_No_Model` with the release build: `shuffle.yaml` in airplane mode (T-35), and one drag of "Blur" with `scripts/frame_times.py` (T-36). Then all thirteen flows (T-37).
