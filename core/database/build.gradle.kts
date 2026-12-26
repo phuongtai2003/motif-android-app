@@ -1,0 +1,23 @@
+plugins {
+    id("motif.android.library")
+    id("motif.hilt")
+    id("androidx.room3")
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
+}
+
+dependencies {
+    implementation(libs.androidx.room3.runtime)
+    implementation(libs.androidx.sqlite)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.sqlcipher.android)
+    ksp(libs.androidx.room3.compiler)
+
+    testImplementation(libs.androidx.sqlite.bundled)
+    testImplementation(libs.junit)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
+}

@@ -218,7 +218,7 @@ The module with its tables. Nothing uses it yet.
 - [ ] 1. The documents of this plan go in as the first commit: `requirements.md`, `design.md`, `parts.md`, `plan-part-1.md`.
       Files: `docs/features/milestone-4-library/*.md`
       Check: `git status` shows nothing else.
-- [ ] 2. The libraries and the module. Add Room 3 (`room3-runtime`, `room3-compiler`, the Gradle plugin `androidx.room3`), SQLCipher and `androidx.sqlite` to the catalog, each pinned exactly. Take the `androidx.sqlite` version that Room 3.0.3 resolves to, and not less than 2.7.0. Make `:core:database` with `motif.android.library`, `motif.hilt` and the Room plugin, with its schema folder.
+- [x] 2. The libraries and the module. Add Room 3 (`room3-runtime`, `room3-compiler`, the Gradle plugin `androidx.room3`), SQLCipher and `androidx.sqlite` to the catalog, each pinned exactly. Take the `androidx.sqlite` version that Room 3.0.3 resolves to, and not less than 2.7.0. Make `:core:database` with `motif.android.library`, `motif.hilt` and the Room plugin, with its schema folder.
       Files: `gradle/libs.versions.toml` (change), `build-logic/convention/build.gradle.kts` (change), `settings.gradle.kts` (change), `core/database/build.gradle.kts` (new)
       Check: `./gradlew :core:database:assembleDebug`, and `./gradlew :core:database:dependencies --configuration debugRuntimeClasspath` shows one version of `androidx.sqlite`.
 - [ ] 3. Show first that a DAO test runs on the computer: one entity, one DAO, one test with an in-memory database and `BundledSQLiteDriver`. One try and one retry. If it does not run, use Robolectric with `AndroidSQLiteDriver` and write the reason into the pull request.

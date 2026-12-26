@@ -27,6 +27,7 @@ rootProject.name = "Motif"
 
 include(":app")
 include(":core:model")
+include(":core:database")
 include(":core:designsystem")
 include(":core:navigation")
 include(":core:render")
