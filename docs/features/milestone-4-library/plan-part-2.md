@@ -342,7 +342,7 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
       Files: `feature/feed/impl/src/test/screenshots/*.png` (change)
       Check: `./gradlew recordRoborazziDebug`, then `./gradlew verifyRoborazziDebug`. No picture outside Feed may change.
 - [x] 17. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
-- [ ] 18. One measurement of a Feed scroll, by the planner, on the release build on `emulator-5556` (T-15): `python3 scripts/frame_times.py feed --serial emulator-5556 --out <folder>`. Guard before every call there: `adb -s emulator-5556 emu avd name` answers `Motif_No_Model`.
+- [x] 18. One measurement of a Feed scroll, by the planner, on the release build on `emulator-5556` (T-15): `python3 scripts/frame_times.py feed --serial emulator-5556 --out <folder>`. Guard before every call there: `adb -s emulator-5556 emu avd name` answers `Motif_No_Model`.
       Files: `docs/features/milestone-4-library/evidence/part-2/feed-scroll/` (not in git)
       Check: the output is in the folder. Under 90% of the frames within 32 ms: stop and report.
 
@@ -525,3 +525,4 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 16:** only `:feature:feed:impl` was recorded again. `verifyRoborazziDebug` ran for the whole project.
 - **Step 16:** at 1600 dp wide there are 8 columns, not up to 7: eight cells of 180 dp fit without a rail.
 - **Step 16:** at 200% font size and 412 dp wide a long word breaks inside the word: "Midnigh" and "t Aqua...". It is in the known gaps of `docs/project-overview.md`.
+- **Step 18:** the emulator `Motif_No_Model` runs with `-gpu host` for the measurement. Started with `-no-window` alone, it draws with software graphics (`gles_mode_selected:swangle` in its log), and the first try could not run: Feed moved by 11% of the screen after the five swipes of the script, so the script stopped with exit code 2. With host graphics, on the release build of commit `0f37681`: 102 frames, 100.0% within 32 ms, 90th percentile 20 ms. `conventions.md` now says how to start a headless emulator for a measurement.
