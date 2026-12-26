@@ -200,7 +200,7 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - **Step 11.** The tester ran no Gradle and no flow again. It judged from the saved result files and looked at `emulator-5554` and the vivo, read-only.
 - **Step 12.** The security test found one thing that the plan did not see: with the fake key of the repository, a debuggable build goes over the release build and `run-as` then writes the private folder. It is a should-fix for the first real release, and the docs of step 13 say so. The probe T-11 ended with an error on the screen and no crash. The new rule misses four spellings, which stay a note.
 - **Step 13.** AC-48 and decision 6 in `requirements.md`, line 17 of `docs/motif.md` and one sentence in `security-report.md` changed too, because they still named the old place or Milestone 6.
-- **After the tests.** The second round of the test failed the last sentence of AC-75, because of the fake key. The developer accepted the limit and changed AC-75 (decision 35 of `requirements.md`). The rule stays as it is. The probe file of Milestone 2 that made `./gradlew check` fail in the developer's checkout is renamed to `part-6-retry-probe-test.kt.txt`, so the checks of later work run in the checkout again.
+- **After the tests.** The second round of the test failed the last sentence of AC-75, because of the fake key. The developer accepted the limit and changed AC-75 (decision 35 of `requirements.md`). The rule stays as it is. The probe file of Milestone 2 that made `./gradlew check` fail in the developer's checkout is renamed to `part-6-retry-probe-test.kt.txt`, so the checks of later work run in the checkout again: `./gradlew check` in the checkout at `4c3c124` ended with exit code 0, 877 tests, 0 failed.
 
 ### The commands
 

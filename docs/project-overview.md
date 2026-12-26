@@ -203,7 +203,7 @@ Model close failed: <name> (<exception class>)
 adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ docs/features/<feature>/evidence/
 ```
 
-**A copied file, for development.** Only the debug build takes a file from the computer, because `run-as` does not work with a release build. Download the file at the revision that `models.json` names into the git-ignored `models/` folder, then copy it into the private folder of the app. The app takes it when its name and size are right. The SHA-256 is checked for downloads in the app only, so compare it yourself.
+**A copied file, for development.** Only a debuggable build takes a file from the computer, because `run-as` does not work with a release build. The known gaps below say what that means while the release build has the fake key. Download the file at the revision that `models.json` names into the git-ignored `models/` folder, then copy it into the private folder of the app. The app takes it when its name and size are right. The SHA-256 is checked for downloads in the app only, so compare it yourself.
 
 ```
 adb shell run-as dev.taiphuong.motif mkdir -p files/models
