@@ -186,7 +186,7 @@ A row holds its tokens as one JSON object, such as `{"bg":"#0E2A33","radius":32,
 - **The key.** AES-256-GCM in the Android Keystore, alias `motif-database-key`. It is asked for with StrongBox first. When that throws `StrongBoxUnavailableException`, it is made without. No user authentication, no unlocked device.
 - **The passphrase.** 32 bytes from `SecureRandom`. The file `database-passphrase` in `noBackupFilesDir` holds the IV and the sealed bytes, nothing else. The plain bytes are never written and never logged. `:core:database` has no log line at all.
 - **How SQLCipher gets it.** As a raw key, so SQLCipher does not run its slow key derivation, which only helps a passphrase that a person typed. The bytes stay in memory while the app runs, because Room opens more than one connection.
-- **When the result is Unreadable.** The passphrase file can't be decrypted. Or the file is gone while a database file exists. Or SQLCipher can't read the database file with the passphrase. Nothing is deleted in any of these cases.
+- **When the result is Unreadable.** The passphrase file can't be decrypted. Or the file is gone while a database file exists. Or SQLCipher can't read the database file with the passphrase. The app's own code deletes nothing in any of these cases, and the database file and the passphrase file are kept. SQLite may copy its log into the database file and remove the log and its index (AC-5 as changed by decision 12).
 - **A passphrase file without a database file** is Ready. Room makes a new database with it. This is the state after a "Start fresh" that was cut short.
 - **"Start fresh"** deletes in this order: the database and its side files, the passphrase file, the key. It can be run again after a cut. Model files and DataStore files are not touched.
 - **Only these failures are caught:** `GeneralSecurityException` and `IOException` around the passphrase, and `SQLiteException` around the try of the file. `CancellationException` is never caught.
@@ -288,7 +288,7 @@ Feed and Detail read the designs from the database.
       Files: `docs/project-overview.md`, `docs/motif.md`, `.claude/rules/conventions.md`, `docs/features/milestone-4-library/parts.md` (change)
 - [x] 19. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-1/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, and the tests of the Python scripts. Then the start time after the database, as in step 9, and the nine flows once: `choose-model.yaml` on `emulator-5556`, the others on `emulator-5554`. Before `appearance.yaml` the picks there are set to the defaults by taps, and the developer's picks are put back after it.
 - [x] 20. The security test of the part: `security-report-part-1.md`. It runs before the tester gives a verdict on AC-2, AC-3, AC-5 and AC-10.
-- [ ] 21. The test of the part: `test-report-part-1.md`, with a result for each criterion of this part and each test case.
+- [x] 21. The test of the part: `test-report-part-1.md`, with a result for each criterion of this part and each test case.
 
 ## Test cases
 
@@ -397,4 +397,5 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 - **Decisions of the planner during the build that this list did not name yet:** the title of the error screen uses `headlineMediumEmphasized` and its texts are centered (`design.md` left both open). A row with a known token of the wrong type gives no design, and the other rows still show. An error of `count()` or `insertAll()` after the database answered "Ready" is not caught.
 - **Two more points of the test report for the developer:** a Keystore error that may pass leads to the same error screen, which has no "Try again". And the try reads only the start of the file, so damage further inside is not seen at the start: a query of Room then fails later, and nothing catches it.
 - **AC-5, decided by the developer on 26 December 2026 ("Reword AC-5"):** the code stays as it is, and AC-5 now says what the app keeps (decision 12 of `requirements.md`). The offer to add a "Try again" button to the error screen with it was not taken. The test report gets a second round against the new words.
+- **Step 21, second round:** the test report says "Ready". AC-5 passes as changed by decision 12. AC-8 and AC-41 stay open on purpose: later parts complete them. Two risks stay for the developer to decide before part 2: the error screen can show for a database that the next start can read, and damage further inside the database is not seen at the start.
 
