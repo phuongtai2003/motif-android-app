@@ -246,13 +246,13 @@ The libraries and the proof that they do what this plan needs. `NavDisplay` of t
 
 The shared parts of the selection. Nothing uses them yet.
 
-- [ ] 7. `Navigator.showDetail` and `Navigator.keyAbove`, and `LocalShowsTwoPanes`. Test T-9.
+- [x] 7. `Navigator.showDetail` and `Navigator.keyAbove`, and `LocalShowsTwoPanes`. Test T-9.
       Files: `core/navigation/.../Navigator.kt` (change), `LocalShowsTwoPanes.kt` (new), `core/navigation/test/.../NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest --rerun`
-- [ ] 8. The selected cell and the first design (AC-25, AC-32). `DesignGrid` gets `selectedDesign`. The cell of that design has the outline and the `selected` state for a screen reader. `SelectFirstDesign` calls `onSelect` with the first design. `AtLeastColumnsTest` gets the three pane widths. `ColorSchemesTest` checks the outline against the card in every own color scheme. Tests T-10 to T-14.
+- [x] 8. The selected cell and the first design (AC-25, AC-32). `DesignGrid` gets `selectedDesign`. The cell of that design has the outline and the `selected` state for a screen reader. `SelectFirstDesign` calls `onSelect` with the first design. `AtLeastColumnsTest` gets the three pane widths. `ColorSchemesTest` checks the outline against the card in every own color scheme. Tests T-10 to T-14.
       Files: `core/ui/.../DesignGrid.kt`, `DesignGridCell.kt` (change), `SelectFirstDesign.kt` (new), `core/ui/test/.../DesignGridTest.kt`, `DesignGridScreenshotTest.kt`, `AtLeastColumnsTest.kt` (change), `SelectFirstDesignTest.kt` (new), `core/ui/src/test/screenshots/*.png` (2 new), `core/designsystem/test/.../ColorSchemesTest.kt` (change)
       Check: `./gradlew :core:ui:testDebugUnitTest :core:designsystem:testDebugUnitTest --rerun`, record, look at the two pictures, verify.
-- [ ] 9. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 9. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3c: `milestone-4/3c-lists-select`
 
@@ -418,3 +418,5 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 4:** The directive gets the width of the left pane too, although it does not set the width. The library compares two scenes by their directive and not by `paneExpansionState`, so without it the left pane kept its 600 dp in a trial run when the layout changed to 400 dp with no restart of the activity.
 - **Step 4:** The library puts the width of the left pane into the saved state, for the anchor. It is a number of the layout and says nothing about a design. "What is kept" said that this part adds nothing, so T-30 has to look at it.
 - **Step 4:** T-3 to T-7 draw the panes beside the real rail (`MotifNavigation`), because the widths were wrong only there: 372, 592 and 752 dp with the preferred width alone. T-5 also checks that the left pane is 400 dp wide beside "Pick a design".
+- **Step 8:** `Contrast.kt` in the tests of `:core:designsystem` changes too. It holds the limit of 3 to 1 next to the one for text.
+- **Step 8:** T-12 has one more case: when another design becomes the first one, `onSelect` gets that one too. When the grid gets empty and the same design comes back, `onSelect` gets it again.

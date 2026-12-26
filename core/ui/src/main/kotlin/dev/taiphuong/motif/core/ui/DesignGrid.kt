@@ -22,6 +22,7 @@ fun DesignGrid(
     onSavedChange: (DesignId, Boolean) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    selectedDesign: DesignId? = null,
     header: (@Composable () -> Unit)? = null,
 ) {
     LazyVerticalGrid(
@@ -37,6 +38,7 @@ fun DesignGrid(
         items(cells, key = { it.id.value }, contentType = { "cell" }) { cell ->
             DesignGridCell(
                 cell = cell,
+                isSelected = cell.id == selectedDesign,
                 onClick = { onDesignClick(cell.id) },
                 onSavedChange = { isSaved -> onSavedChange(cell.id, isSaved) },
             )

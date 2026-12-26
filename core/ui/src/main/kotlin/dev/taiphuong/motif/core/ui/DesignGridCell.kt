@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.core.ui
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -24,11 +26,18 @@ import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.domain.design.ComponentType
 
 @Composable
-internal fun DesignGridCell(cell: DesignCell, onClick: () -> Unit, onSavedChange: (Boolean) -> Unit) {
+internal fun DesignGridCell(
+    cell: DesignCell,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    onSavedChange: (Boolean) -> Unit,
+) {
     Card(
         onClick = onClick,
+        modifier = if (isSelected) Modifier.semantics { selected = true } else Modifier,
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = if (isSelected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
     ) {
         DesignPreview(
             recipe = cell.recipe,
