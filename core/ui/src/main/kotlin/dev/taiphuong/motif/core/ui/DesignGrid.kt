@@ -35,6 +35,7 @@ fun DesignGrid(
     LazyVerticalGrid(
         columns = AtLeastColumns(),
         modifier = modifier.fillMaxSize().hideAbove(contentPadding.calculateTopPadding()),
+        state = rememberGridStateAtLastScroll(),
         contentPadding = contentPadding + PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
