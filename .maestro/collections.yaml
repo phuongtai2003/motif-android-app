@@ -1,0 +1,72 @@
+# Makes the collection "Music app", puts the first design of Feed into it by a long press, and finds it there, also
+# after a restart. The design is saved by that, and it stays saved when the collection is deleted.
+# Run with: maestro test .maestro/collections.yaml (needs a phone or an emulator on which nothing is saved and no
+# collection exists)
+# The first two checks fail when a design is saved or a collection exists, before the flow changes anything.
+# The flow deletes its collection and removes its save mark at the end. When it stops in between, delete "Music app" in
+# Library under "Collections" and remove the mark of "Tidal Glass" by hand.
+# Library opens with "Saved" after a start of the app, and with the view that the user left after that.
+# The title of each screen has the same text as its item in the bar. So "Library" is tapped only from Feed, and "Feed"
+# only from Library, where the item is the only match. "Settings" shows that Feed is there, because only Feed has it.
+# "Slow Harbor" is the second design of Feed. It is not visible where only "Tidal Glass" belongs.
+# The collection is made in "Collections" and not in the sheet, so one Back closes the sheet.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- runFlow: shared/answer-choose-model.yaml
+- tapOn: "Library"
+- assertVisible: "Nothing saved yet"
+- tapOn: "Collections"
+- assertVisible: "No collections yet"
+
+- tapOn: "New collection"
+- tapOn: "Name"
+- inputText: "Music app"
+- tapOn: "Create"
+- assertVisible: "Music app"
+- assertVisible: "0 designs"
+
+- tapOn: "Feed"
+- assertVisible: "Settings"
+- longPressOn: "Tidal Glass"
+- tapOn: "Add to collection"
+- tapOn: "Music app"
+- back
+- assertVisible: "Settings"
+- assertVisible:
+    text: "Save"
+    checked: true
+
+- tapOn: "Library"
+- assertVisible: "1 design"
+- tapOn: "Music app"
+- assertVisible: "More options"
+- assertVisible: "Tidal Glass"
+- assertNotVisible: "Slow Harbor"
+
+- stopApp
+- launchApp
+- tapOn: "Library"
+- assertVisible: "Tidal Glass"
+- assertNotVisible: "Slow Harbor"
+- tapOn: "Collections"
+- assertVisible: "1 design"
+- tapOn: "Music app"
+- assertVisible: "More options"
+- assertVisible: "Tidal Glass"
+- assertNotVisible: "Slow Harbor"
+
+- tapOn: "More options"
+- tapOn: "Delete"
+- assertVisible: 'Delete "Music app"\?'
+- tapOn: "Delete"
+- assertVisible: "No collections yet"
+- assertNotVisible: "Music app"
+
+- tapOn: "Saved"
+- assertVisible: "Tidal Glass"
+- tapOn:
+    text: "Save"
+    checked: true
+- assertVisible: "Nothing saved yet"
