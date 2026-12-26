@@ -22,6 +22,18 @@ class DetailRulesTest {
     }
 
     @Test
+    fun `DetailViewModel has no SavedStateHandle`() {
+        val viewModel = Konsist.scopeFromProject().classes().first { it.name == "DetailViewModel" }
+        val parameterTypes = viewModel.constructors.flatMap { it.parameters }.map { it.type.text }
+        val propertyTypes = viewModel.properties().mapNotNull { it.type?.text }
+
+        assertFalse(
+            (parameterTypes + propertyTypes).any { "SavedStateHandle" in it },
+            "The values and the locks of a design stay in the ViewModel and never go into the saved state.",
+        )
+    }
+
+    @Test
     fun `Detail does not depend on the generation module`() {
         val buildFile = projectRoot.resolve("feature/detail/impl/build.gradle.kts").readText()
 
