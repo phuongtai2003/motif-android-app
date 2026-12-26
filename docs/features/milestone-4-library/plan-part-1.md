@@ -367,3 +367,8 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 - **Step 6:** the try of the file is in its own file, `DatabaseFileCheck.kt`, with the interface and its SQLCipher version. The unit test replaces it.
 - **Step 7:** Room 3.0.3 already brings the same keep rule in its library, so our line in `rules.keep` repeats it. SQLCipher brings its own rules too.
 - **Step 6, T-4:** a "Start fresh" that is cut after the first delete is Ready at the next open only when the passphrase file can be decrypted. With a damaged passphrase file the error screen shows again, and "Start fresh" can be run again.
+- **Step 5:** a `ProviderException` of the Keystore, while the passphrase is read or made, also gives Unreadable, so the user sees the error screen and not a crash (decided by the planner on 26 December 2026, to be shown to the developer).
+- **Step 5:** a key that can't be deleted (`KeyStoreException`) does not stop "Start fresh". Both files are gone by then, and the next first start makes a new key under the same alias (decided by the planner on 26 December 2026, to be shown to the developer).
+- **Step 6:** only the gate makes a passphrase. The driver of Room only reads it, so a read of the database before `open()` fails with an `IllegalStateException`.
+- **Step 6:** the try of the file catches `androidx.sqlite.SQLiteException`, the name of `android.database.SQLException` on Android and the parent of `android.database.sqlite.SQLiteException`, because a statement of SQLCipher's driver can throw it.
+- **Step 6:** the gate makes the folder of the database before the try, because SQLCipher does not.

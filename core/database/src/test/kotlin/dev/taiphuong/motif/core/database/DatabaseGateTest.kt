@@ -4,6 +4,7 @@ import java.io.File
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
@@ -74,6 +75,33 @@ class DatabaseGateTest {
         assertEquals(DatabaseOpenResult.Unreadable, gate.open())
         assertContentEquals(sealed, passphraseFile.readBytes())
         assertEquals("rows", databaseFile.readText())
+    }
+
+    @Test
+    fun `a broken Keystore is unreadable`() = runTest {
+        cipher.keystoreIsBroken = true
+
+        assertEquals(DatabaseOpenResult.Unreadable, gate.open())
+    }
+
+    @Test
+    fun `a first open makes the folder of the database`() = runTest {
+        databaseFile = folder.root.resolve("databases/motif.db")
+
+        gate.open()
+
+        assertTrue(folder.root.resolve("databases").isDirectory)
+    }
+
+    @Test
+    fun `starting fresh finishes when the key can't be deleted`() = runTest {
+        gate.open()
+        databaseFile.writeText("rows")
+        cipher.keyCanBeDeleted = false
+
+        gate.startFresh()
+
+        assertEquals(emptyList(), folder.root.list()?.toList())
     }
 
     @Test

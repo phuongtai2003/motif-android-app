@@ -26,6 +26,7 @@ class DatabaseGate internal constructor(
         val file = databaseFile()
         if (file.exists() && !passphrase.exists()) return DatabaseOpenResult.Unreadable
         val key = passphrase.readOrCreate() ?: return DatabaseOpenResult.Unreadable
+        file.parentFile?.mkdirs()
         return if (fileCheck.canRead(file, key)) DatabaseOpenResult.Ready else DatabaseOpenResult.Unreadable
     }
 

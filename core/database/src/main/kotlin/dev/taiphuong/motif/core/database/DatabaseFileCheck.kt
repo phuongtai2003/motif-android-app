@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.core.database
 
-import android.database.sqlite.SQLiteException
+import androidx.sqlite.SQLiteException
 import java.io.File
 
 internal fun interface DatabaseFileCheck {
