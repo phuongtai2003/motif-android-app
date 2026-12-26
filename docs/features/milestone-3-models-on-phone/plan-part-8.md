@@ -170,13 +170,13 @@ No domain type changes. `ModelFile.path` stays a plain path.
 
 ### PR 8b: `milestone-3/8b-private-model-folder-reports`
 
-- [ ] 8. Every automatic check again from scratch on the last commit with code: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, `./gradlew assembleDebug` and the Python tests. Save the outputs at once (AC-46)
+- [x] 8. Every automatic check again from scratch on the last commit with code: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, `./gradlew assembleDebug` and the Python tests. Save the outputs at once (AC-46)
       Files: none
       Check: the saved outputs in `evidence/part-8/end-of-part/`
-- [ ] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10). The flows that need a device with no model file run on `Motif_No_Model` after the clear and before the download. `appearance.yaml` runs there too, because it needs the default picks, and the picks of the developer on `emulator-5554` stay as they are
+- [x] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10). The flows that need a device with no model file run on `Motif_No_Model` after the clear and before the download. `appearance.yaml` runs there too, because it needs the default picks, and the picks of the developer on `emulator-5554` stay as they are
       Files: none
       Check: `evidence/part-8/emulators/`
-- [ ] 10. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
+- [x] 10. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
       Files: none
       Check: `evidence/part-8/vivo/`, and `python3 scripts/check_runs.py <result file>` exits with 0
 - [ ] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
@@ -194,6 +194,9 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - **Steps 4 and 6.** In the checkout of the developer, `./gradlew check` and `./gradlew spotlessApply` fail on one file that is not in git: `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`, left by an earlier security test. Spotless and `VisibilityRulesTest` read it, because it ends in `.kt`. So the checks of these steps ran in a clean worktree of the same commit, where they pass. The file was not touched.
 - **Step 5.** `grep` still finds "external files folder" in one more line of `docs/motif.md`: the table that compares Motif with the AI Edge Gallery. It is the place of the Gallery, not of Motif.
 - **Step 7.** The file is the picked model, so "AI models" shows it as "In use", which only a ready model can be.
+- **Step 8.** `./gradlew verifyRoborazziDebug` took the 30 pictures of `:core:designsystem` and `:core:render` from the Gradle cache. These two modules ran once more with `--rerun`, so all 161 pictures were really compared.
+- **Step 9.** On `Motif_No_Model` the external files folder of the app does not exist at all after the download, so there is no `models` folder in it. The downloaded model shows as "In use", because it is the only ready one.
+- **Steps 9 and 10.** Step 10 ran before step 9, while the checks of step 8 ran on the computer.
 
 ### The commands
 
