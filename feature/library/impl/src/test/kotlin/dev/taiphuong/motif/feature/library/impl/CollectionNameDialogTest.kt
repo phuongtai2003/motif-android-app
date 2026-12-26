@@ -1,0 +1,123 @@
+package dev.taiphuong.motif.feature.library.impl
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
+import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.domain.design.CollectionNameProblem
+import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import kotlin.test.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+
+@RunWith(RobolectricTestRunner::class)
+class CollectionNameDialogTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val confirmedNames = mutableListOf<String>()
+    private val nameField get() = composeRule.onNode(hasSetTextAction())
+    private val createButton get() = composeRule.onNodeWithText("Create")
+
+    @Test
+    fun `the button is off while the name is blank`() {
+        show()
+
+        createButton.assertIsNotEnabled()
+        nameField.performTextInput("  ")
+        createButton.assertIsNotEnabled()
+        nameField.performTextInput("Music app")
+        createButton.assertIsEnabled()
+    }
+
+    @Test
+    fun `the counter shows the length, and a 31st character is not taken`() {
+        val longestName = "a".repeat(30)
+        show()
+
+        nameField.performTextInput("Music")
+        composeRule.onNodeWithText("5/30", useUnmergedTree = true).assertIsDisplayed()
+
+        nameField.performTextReplacement(longestName)
+        nameField.performTextInput("b")
+
+        nameField.assert(hasText(longestName))
+        composeRule.onNodeWithText("30/30", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a tap on the button gives the typed text as it is`() {
+        show()
+
+        nameField.performTextInput(" Music app ")
+        createButton.performClick()
+
+        assertEquals(listOf(" Music app "), confirmedNames)
+    }
+
+    @Test
+    fun `an empty name has its error`() =
+        assertError("Enter a name.", CollectionWriteResult.NameRefused(CollectionNameProblem.EMPTY))
+
+    @Test
+    fun `a taken name has its error`() = assertError(
+        "You already have a collection with this name.",
+        CollectionWriteResult.NameRefused(CollectionNameProblem.TAKEN),
+    )
+
+    @Test
+    fun `a name that can't be written has its error`() = assertError("Couldn't save.", CollectionWriteResult.Failed)
+
+    @Test
+    fun `without a refused name there is no error`() {
+        show(lastResult = null)
+
+        nameField.assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Error))
+    }
+
+    @Test
+    fun `the typed text stays when the screen is made again`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Dialog(lastResult = null) }
+        nameField.performTextInput("Music app")
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        nameField.assert(hasText("Music app"))
+    }
+
+    private fun assertError(text: String, lastResult: CollectionWriteResult) {
+        show(lastResult)
+
+        nameField.assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, text))
+    }
+
+    private fun show(lastResult: CollectionWriteResult? = null) = composeRule.setContent { Dialog(lastResult) }
+
+    @Composable
+    private fun Dialog(lastResult: CollectionWriteResult?) {
+        MotifTheme(darkTheme = false) {
+            CollectionNameDialog(
+                title = "New collection",
+                confirmLabel = "Create",
+                lastResult = lastResult,
+                onConfirm = { confirmedNames += it },
+                onDismiss = {},
+            )
+        }
+    }
+}
