@@ -160,6 +160,31 @@ class RoomDesignRepositoryTest {
         assertEquals(3, designDao.rows.size)
     }
 
+    @Test
+    fun `a copy of a design with an unknown component type fails and writes nothing`() = runTest {
+        val unknownTypeRow = firstRow.copy(componentType = "HOLOGRAM")
+        val designDao = FakeDesignDao(listOf(unknownTypeRow))
+        val repository = RoomDesignRepository(designDao, FakeCollectionDao(designDao), currentTimeMillis = { NOW })
+
+        val result = repository.saveCopy(DesignId(4), changedRecipe)
+
+        assertEquals(DesignWriteResult.Failed, result)
+        assertEquals(listOf(unknownTypeRow), designDao.rows)
+    }
+
+    @Test
+    fun `a copy keeps the template and the tags of its recipe, and the title of its parent`() = runTest {
+        val shuffledRecipe = changedRecipe.copy(template = "sampler_01", tags = listOf("brutalist", "neon"))
+
+        repository.saveCopy(DesignId(4), shuffledRecipe)
+
+        val copy = designDao.rows.last()
+        assertEquals("sampler_01", copy.templateId)
+        assertEquals("""["brutalist","neon"]""", copy.tagsJson)
+        assertEquals(4, copy.parentId)
+        assertEquals("Tidal Glass", copy.title)
+    }
+
     private suspend fun addToCollections(design: Long, collections: List<Long>) = collections.forEach {
         collectionDao.addAndSaveDesign(CollectionDesignEntity(collectionId = it, designId = design, addedAt = NOW))
     }
