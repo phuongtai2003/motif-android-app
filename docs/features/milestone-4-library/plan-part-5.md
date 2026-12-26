@@ -205,10 +205,10 @@ No screen uses the presets yet, so the app works as before.
 
 ### Pull request 5c: `milestone-4/5c-save-copy-type`
 
-- [ ] 9. `saveCopy` answers `Failed` for a stored component type that it does not know (decision 17). The test fails first with `IllegalArgumentException`, and that output is saved. A second test shows that a copy keeps the template and the tags of its recipe (AC-13, AC-48). Tests T-11 and T-12.
+- [x] 9. `saveCopy` answers `Failed` for a stored component type that it does not know (decision 17). The test fails first with `IllegalArgumentException`, and that output is saved. A second test shows that a copy keeps the template and the tags of its recipe (AC-13, AC-48). Tests T-11 and T-12.
       Files: `data/design/.../RoomDesignRepository.kt` (change), `data/design/test/.../RoomDesignRepositoryTest.kt` (change), `evidence/fail-first/save-copy-type.txt`
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 10. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 10. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5d: `milestone-4/5d-lock-icons`
 

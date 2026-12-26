@@ -47,13 +47,17 @@ internal class RoomDesignRepository(
     override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult =
         writeOr(DesignWriteResult.Failed) {
             val parentRow = designDao.design(parent.value) ?: return DesignWriteResult.Failed
-            val copyId = designDao.insert(copyRow(parentRow, recipe))
+            val type = componentTypeOf(parentRow) ?: return DesignWriteResult.Failed
+            val copyId = designDao.insert(copyRow(parentRow, type, recipe))
             DesignWriteResult.Written(DesignId(copyId))
         }
 
-    private fun copyRow(parentRow: DesignEntity, recipe: Recipe): DesignEntity {
+    private fun componentTypeOf(row: DesignEntity): ComponentType? =
+        ComponentType.entries.find { it.name == row.componentType }
+
+    private fun copyRow(parentRow: DesignEntity, type: ComponentType, recipe: Recipe): DesignEntity {
         val now = currentTimeMillis()
-        return recipe.toRow(ComponentType.valueOf(parentRow.componentType), DesignSource.EDIT, createdAt = now)
+        return recipe.toRow(type, DesignSource.EDIT, createdAt = now)
             .copy(title = parentRow.title, parentId = parentRow.id, bookmarkedAt = now)
     }
 }
