@@ -11,18 +11,25 @@ class DesignCellTest {
     private val buttonTemplate = musicCard03.copy(id = "cta_button_01", type = ComponentType.BUTTON)
     private val templates = listOf(musicCard03, buttonTemplate).associateBy { it.id }
 
-    private val card = sampleDesign(1, "Tidal Glass").copy(isSaved = true)
+    private val card = sampleDesign(1, "Tidal Glass").copy(isSaved = true, collectionCount = 2)
     private val button = sampleDesign(2, "Lemon Press").let { design ->
         design.copy(recipe = design.recipe.copy(template = buttonTemplate.id))
     }
 
     @Test
-    fun `each design becomes a cell with the type of its template, its resolved recipe and its save mark`() {
+    fun `a design becomes a cell with its type, resolved recipe, save mark and number of collections`() {
         val cells = listOf(button, card).toCells(templates)
 
         val expected = listOf(
-            DesignCell(button.id, "Lemon Press", ComponentType.BUTTON, button.recipe.resolved(buttonTemplate), false),
-            DesignCell(card.id, "Tidal Glass", ComponentType.CARD, card.recipe.resolved(musicCard03), true),
+            DesignCell(
+                button.id,
+                "Lemon Press",
+                ComponentType.BUTTON,
+                button.recipe.resolved(buttonTemplate),
+                false,
+                0,
+            ),
+            DesignCell(card.id, "Tidal Glass", ComponentType.CARD, card.recipe.resolved(musicCard03), true, 2),
         )
         assertEquals(expected, cells)
     }

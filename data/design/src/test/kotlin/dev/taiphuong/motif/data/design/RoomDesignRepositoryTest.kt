@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.data.design
 
+import dev.taiphuong.motif.core.database.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.ComponentType
@@ -19,8 +20,9 @@ class RoomDesignRepositoryTest {
     private val secondRow = row(id = 2, title = "Lemon Press")
     private val unreadableRow = row(id = 3, title = "Broken").copy(tokensJson = "{")
     private val designDao = FakeDesignDao(listOf(firstRow, unreadableRow, secondRow))
+    private val collectionDao = FakeCollectionDao(designDao)
     private var now = NOW
-    private val repository = RoomDesignRepository(designDao, currentTimeMillis = { now })
+    private val repository = RoomDesignRepository(designDao, collectionDao, currentTimeMillis = { now })
     private val changedRecipe = sampleRecipes.first().copy(
         title = "Another title",
         tokens = mapOf("radius" to TokenValue.Number(8)),
@@ -66,6 +68,41 @@ class RoomDesignRepositoryTest {
         assertEquals(DesignWriteResult.Written(DesignId(4)), result)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
         assertEquals(false, repository.observeDesign(DesignId(4)).first()?.isSaved)
+    }
+
+    @Test
+    fun `every list and the design itself answer in how many collections the design is`() = runTest {
+        addToCollections(design = 4, collections = listOf(1, 2))
+        assertEquals(listOf(2, 2, 2), collectionCountsOf(DesignId(4)))
+
+        collectionDao.removeDesign(collectionId = 1, designId = 4)
+
+        assertEquals(listOf(1, 1, 1), collectionCountsOf(DesignId(4)))
+        assertEquals(0, repository.observeDesign(DesignId(2)).first()?.collectionCount)
+    }
+
+    @Test
+    fun `a design that is no longer saved is in no collection`() = runTest {
+        addToCollections(design = 4, collections = listOf(1, 2))
+
+        repository.unsave(DesignId(4))
+
+        val design = repository.observeDesign(DesignId(4)).first()
+        assertEquals(false, design?.isSaved)
+        assertEquals(0, design?.collectionCount)
+    }
+
+    @Test
+    fun `a design stays saved and in its collections when the database refuses the write`() = runTest {
+        addToCollections(design = 4, collections = listOf(1, 2))
+        designDao.failsWrites = true
+
+        val result = repository.unsave(DesignId(4))
+
+        val design = repository.observeDesign(DesignId(4)).first()
+        assertEquals(DesignWriteResult.Failed, result)
+        assertEquals(true, design?.isSaved)
+        assertEquals(2, design?.collectionCount)
     }
 
     @Test
@@ -122,6 +159,16 @@ class RoomDesignRepositoryTest {
         assertEquals(DesignWriteResult.Failed, repository.saveCopy(DesignId(99), changedRecipe))
         assertEquals(3, designDao.rows.size)
     }
+
+    private suspend fun addToCollections(design: Long, collections: List<Long>) = collections.forEach {
+        collectionDao.addAndSaveDesign(CollectionDesignEntity(collectionId = it, designId = design, addedAt = NOW))
+    }
+
+    private suspend fun collectionCountsOf(id: DesignId): List<Int> = listOf(
+        repository.observeDesigns().first().first { it.id == id }.collectionCount,
+        repository.observeSavedDesigns().first().first { it.id == id }.collectionCount,
+        checkNotNull(repository.observeDesign(id).first()).collectionCount,
+    )
 
     private fun row(id: Long, title: String): DesignEntity = sampleRecipes.first().copy(title = title)
         .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = 0)

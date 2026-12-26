@@ -13,11 +13,19 @@ data class DesignCell(
     val type: ComponentType,
     val recipe: Recipe,
     val isSaved: Boolean,
+    val collectionCount: Int,
 )
 
 fun List<Design>.toCells(templates: Map<String, TemplateManifest>): List<DesignCell> =
     mapNotNull { design ->
         templates[design.recipe.template]?.let { template ->
-            DesignCell(design.id, design.title, template.type, design.recipe.resolved(template), design.isSaved)
+            DesignCell(
+                id = design.id,
+                title = design.title,
+                type = template.type,
+                recipe = design.recipe.resolved(template),
+                isSaved = design.isSaved,
+                collectionCount = design.collectionCount,
+            )
         }
     }

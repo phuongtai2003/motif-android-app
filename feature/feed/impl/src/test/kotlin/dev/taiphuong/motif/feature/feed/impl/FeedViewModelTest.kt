@@ -28,9 +28,16 @@ class FeedViewModelTest {
     private val tidalGlass = sampleDesign(1, "Tidal Glass")
     private val lemonPress = sampleDesign(2, "Lemon Press").withTemplate(buttonTemplate.id)
     private val tidalGlassCell =
-        DesignCell(DesignId(1), "Tidal Glass", ComponentType.CARD, tidalGlass.recipe.resolved(musicCard03), false)
+        DesignCell(DesignId(1), "Tidal Glass", ComponentType.CARD, tidalGlass.recipe.resolved(musicCard03), false, 0)
     private val lemonPressCell =
-        DesignCell(DesignId(2), "Lemon Press", ComponentType.BUTTON, lemonPress.recipe.resolved(buttonTemplate), false)
+        DesignCell(
+            DesignId(2),
+            "Lemon Press",
+            ComponentType.BUTTON,
+            lemonPress.recipe.resolved(buttonTemplate),
+            false,
+            0,
+        )
 
     @Test
     fun `each design becomes a cell with the type of its template`() = runTest {

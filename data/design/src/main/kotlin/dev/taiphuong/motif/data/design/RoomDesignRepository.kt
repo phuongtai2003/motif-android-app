@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.design
 
-import android.database.SQLException
+import dev.taiphuong.motif.core.database.CollectionDao
 import dev.taiphuong.motif.core.database.DesignDao
 import dev.taiphuong.motif.core.database.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
@@ -16,44 +16,44 @@ import kotlinx.coroutines.flow.map
 
 internal class RoomDesignRepository(
     private val designDao: DesignDao,
+    private val collectionDao: CollectionDao,
     private val currentTimeMillis: () -> Long,
 ) : DesignRepository {
     @Inject
-    constructor(designDao: DesignDao) : this(designDao, System::currentTimeMillis)
+    constructor(designDao: DesignDao, collectionDao: CollectionDao) :
+        this(designDao, collectionDao, System::currentTimeMillis)
 
     override fun observeDesigns(): Flow<List<Design>> =
-        designDao.observeFeed().map { rows -> rows.mapNotNull { it.toDesign() } }
+        designDao.observeFeed().toDesigns(collectionDao.observeCollectionCounts())
 
     override fun observeDesign(id: DesignId): Flow<Design?> =
-        designDao.observeDesign(id.value).map { it?.toDesign() }
+        designDao.observeDesign(id.value).map { listOfNotNull(it) }
+            .toDesigns(collectionDao.observeCollectionCounts())
+            .map { it.firstOrNull() }
 
     override fun observeSavedDesigns(): Flow<List<Design>> =
-        designDao.observeSaved().map { rows -> rows.mapNotNull { it.toDesign() } }
+        designDao.observeSaved().toDesigns(collectionDao.observeCollectionCounts())
 
-    override suspend fun save(id: DesignId): DesignWriteResult = setBookmarkedAt(id, currentTimeMillis())
-
-    override suspend fun unsave(id: DesignId): DesignWriteResult = setBookmarkedAt(id, null)
-
-    override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult = failedOnSqlException {
-        val parentRow = designDao.design(parent.value) ?: return DesignWriteResult.Failed
-        val copyId = designDao.insert(copyRow(parentRow, recipe))
-        DesignWriteResult.Written(DesignId(copyId))
-    }
-
-    private suspend fun setBookmarkedAt(id: DesignId, bookmarkedAt: Long?): DesignWriteResult = failedOnSqlException {
-        designDao.setBookmarkedAt(id.value, bookmarkedAt)
+    override suspend fun save(id: DesignId): DesignWriteResult = writeOr(DesignWriteResult.Failed) {
+        designDao.setBookmarkedAt(id.value, currentTimeMillis())
         DesignWriteResult.Written(id)
     }
+
+    override suspend fun unsave(id: DesignId): DesignWriteResult = writeOr(DesignWriteResult.Failed) {
+        collectionDao.unsaveAndLeaveCollections(id.value)
+        DesignWriteResult.Written(id)
+    }
+
+    override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult =
+        writeOr(DesignWriteResult.Failed) {
+            val parentRow = designDao.design(parent.value) ?: return DesignWriteResult.Failed
+            val copyId = designDao.insert(copyRow(parentRow, recipe))
+            DesignWriteResult.Written(DesignId(copyId))
+        }
 
     private fun copyRow(parentRow: DesignEntity, recipe: Recipe): DesignEntity {
         val now = currentTimeMillis()
         return recipe.toRow(ComponentType.valueOf(parentRow.componentType), DesignSource.EDIT, createdAt = now)
             .copy(title = parentRow.title, parentId = parentRow.id, bookmarkedAt = now)
-    }
-
-    private inline fun failedOnSqlException(write: () -> DesignWriteResult): DesignWriteResult = try {
-        write()
-    } catch (_: SQLException) {
-        DesignWriteResult.Failed
     }
 }
