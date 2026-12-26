@@ -370,13 +370,13 @@ Everything of Library can be reached.
 
 It comes from the look of step 30 and your three answers to it (decisions 31 to 33).
 
-- [ ] 32a. The sheet has no half stop (decision 31). `ModalBottomSheet` gets a sheet state with `skipPartiallyExpanded = true`, so it opens as high as its content and one Back closes it. Test T-40, which fails before the change.
+- [x] 32a. The sheet has no half stop (decision 31). `ModalBottomSheet` gets a sheet state with `skipPartiallyExpanded = true`, so it opens as high as its content and one Back closes it. Test T-40, which fails before the change.
       Files: `app/.../SheetScenes.kt` (change), `app/src/test/.../PaneScenesTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest --rerun`. Then one look on `emulator-5556`, by the planner (T-43).
-- [ ] 32b. A failed delete and a failed "Remove from this collection" say so (decision 33, AC-50). `CollectionMessage` with `COULD_NOT_DELETE` and `COULD_NOT_REMOVE`, `CollectionUiState.message`, `CollectionAction.DismissMessage`, and a snackbar in the `Scaffold` of the collection, in the way of Detail. Tests T-41 and T-42.
+- [x] 32b. A failed delete and a failed "Remove from this collection" say so (decision 33, AC-50). `CollectionMessage` with `COULD_NOT_DELETE` and `COULD_NOT_REMOVE`, `CollectionUiState.message`, `CollectionAction.DismissMessage`, and a snackbar in the `Scaffold` of the collection, in the way of Detail. Tests T-41 and T-42.
       Files: `feature/library/impl/.../CollectionUiState.kt`, `CollectionAction.kt`, `CollectionViewModel.kt`, `CollectionScreen.kt` (change), `feature/library/impl/src/main/res/values/strings.xml`, `CollectionViewModelTest.kt`, `CollectionScreenTest.kt`
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`. No picture changes.
-- [ ] 32c. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`, then `./gradlew verifyRoborazziDebug` in its own call.
+- [x] 32c. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`, then `./gradlew verifyRoborazziDebug` in its own call.
 
 ### Pull request 4j: `milestone-4/4j-part-4-reports`
 
@@ -605,3 +605,9 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 31:** Save and "Add to collection" share one function that saves the design as a new one, and one check that no other write runs.
 
 **Step 31:** Two tests more than T-30 asks for: a changed design in a collection is saved without the question, and the open question stays when the screen is made again.
+
+**Step 32a:** `rememberModalBottomSheetState(skipPartiallyExpanded = true)` is deprecated in Material 1.5.0. `rememberBottomSheetState` with only `Hidden` and `Expanded` as its values makes the same state without the warning.
+
+**Step 32b:** The enum and the snackbar have files of their own, `CollectionMessage.kt` and `CollectionMessageSnackbar.kt`, as in Detail.
+
+**Step 32b:** The test "nothing changes when a write fails, and the name dialog stays" now covers only the new name. The delete and the removal, which it held to say nothing, have the two tests of T-41.
