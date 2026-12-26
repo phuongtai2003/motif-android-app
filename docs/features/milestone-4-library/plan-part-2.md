@@ -312,13 +312,13 @@ Save in the domain and the data layer. No screen uses it yet.
 
 The shared parts of the cell. Nothing uses them yet, except Feed with the moved badge.
 
-- [ ] 8. Four icons from the public repository `google/material-design-icons`, rounded Material Symbols in the Android vector format, as in Milestone 2: `grid_view` (Feed), `bookmarks` (Library), `bookmark` and `bookmark` filled. Each file is read before it is added, and `android:tint` is removed. `StickerToggleButton`, with the morph of `SwatchButton`: a plain icon when off, a filled sticker in `primaryContainer` with the filled icon when on, 40 dp to the eye and 48 dp to the touch. `TitleBadge` moves from `FeedScreen.kt` to the design system. The sticker sheet shows the new icons and both states of the toggle. Test T-6.
+- [x] 8. Four icons from the public repository `google/material-design-icons`, rounded Material Symbols in the Android vector format, as in Milestone 2: `grid_view` (Feed), `bookmarks` (Library), `bookmark` and `bookmark` filled. Each file is read before it is added, and `android:tint` is removed. `StickerToggleButton`, with the morph of `SwatchButton`: a plain icon when off, a filled sticker in `primaryContainer` with the filled icon when on, 40 dp to the eye and 48 dp to the touch. `TitleBadge` moves from `FeedScreen.kt` to the design system. The sticker sheet shows the new icons and both states of the toggle. Test T-6.
       Files: `core/designsystem/src/main/res/drawable/ic_feed.xml`, `ic_library.xml`, `ic_bookmark.xml`, `ic_bookmark_filled.xml` (new), `core/designsystem/.../MotifIcons.kt` (change), `StickerToggleButton.kt`, `TitleBadge.kt` (new), `ExperimentalMaterial.kt` (change, only if the toggle needs a new wrapped part), `feature/feed/impl/.../FeedScreen.kt` (change), `core/designsystem/test/.../StickerToggleButtonTest.kt` (new), `StickerSheetScreenshotTest.kt` (change), 2 changed pictures
       Check: `./gradlew :core:designsystem:testDebugUnitTest --rerun`
-- [ ] 9. `DesignPreview` in `:core:render`: `DesignFrame` at 360 x 450 dp in a 4:5 box, inside `DisplayOnly`, with font scale 1. Test T-7.
+- [x] 9. `DesignPreview` in `:core:render`: `DesignFrame` at 360 x 450 dp in a 4:5 box, inside `DisplayOnly`, with font scale 1. Test T-7.
       Files: `core/render/.../DesignPreview.kt` (new), `core/render/test/.../DesignPreviewTest.kt` (new)
       Check: `./gradlew :core:render:testDebugUnitTest --rerun`
-- [ ] 10. `./gradlew spotlessApply`, `./gradlew recordRoborazziDebug`, look at the two pictures, `./gradlew verifyRoborazziDebug`, then `./gradlew check`. No Feed picture may change.
+- [x] 10. `./gradlew spotlessApply`, `./gradlew recordRoborazziDebug`, look at the two pictures, `./gradlew verifyRoborazziDebug`, then `./gradlew check`. No Feed picture may change.
 
 ### Pull request 2d: `milestone-4/2d-design-grid`
 
@@ -509,3 +509,7 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 2:** `OutlinedButton` of this Material version draws its text in `onSurfaceVariant`. "Start fresh" gets `primary` by hand, as `design.md` says. Its outline is the stock one.
 - **Step 4:** `FakeDesignRepository` also answers the parent of a copy (`parentOf`), for the Detail tests of step 19. Its KDoc is gone, because the project has no comments in code.
 - **Step 6:** the unit tests can make Android's SQL exception on the computer, so the fallback with Robolectric was not needed.
+- **Step 8:** `MaterialSymbols-NOTICE.txt` and `docs/project-overview.md` changed too, because they list every icon with its source. `ExperimentalMaterial.kt` did not change.
+- **Step 9:** `DesignPreview` does not cut its corners. The step doesn't name them, so the cell of step 12 gives the 16 dp corners with a `clip` in the modifier.
+- **Step 9:** T-7 checks the layout by comparing the pixels with a `DesignFrame` of 360 x 450 dp, because the content of `DisplayOnly` can't be found by a test. It uses the button template and draws both at the same place, so the pixels are equal.
+- **Step 10:** only `:core:designsystem` was recorded again. The two sheets are the only pictures that change.
