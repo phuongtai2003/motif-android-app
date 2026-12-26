@@ -243,7 +243,7 @@ From here Shuffle works: the template stays and every value changes.
 
 ### Pull request 5g: `milestone-4/5g-detail-locks`
 
-- [ ] 19. `LockButton`, a `StickerToggleButton` with the lock icons, the colors of its panel and the texts "Lock %s", "Locked" and "Not locked". One at the end of the first line of each row, outside the part of a color row that opens the picker, and one at the end of each panel heading (AC-33, AC-49, AC-32). Tests T-24 and T-25.
+- [x] 19. `LockButton`, a `StickerToggleButton` with the lock icons, the colors of its panel and the texts "Lock %s", "Locked" and "Not locked". One at the end of the first line of each row, outside the part of a color row that opens the picker, and one at the end of each panel heading (AC-33, AC-49, AC-32). Tests T-24 and T-25.
       Files: `feature/detail/impl/.../LockButton.kt` (new), `ControlPanels.kt`, `ColorRow.kt`, `Panel.kt`, `DetailScreen.kt` (change), `res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
 - [ ] 20. The Template card, the first panel: the cookie sticker in `primaryContainer`, the heading "Template", its lock, and the name of the component with a capital first letter (AC-33, AC-38). Test T-26.
@@ -403,3 +403,6 @@ Choices of this plan:
 - **Step 16, free space:** it is 72 dp, the button and one margin. The other margin is the padding that the screen already has below the panels.
 - **Step 16, two older tests of `DetailScreenTest`:** a row that is only just scrolled into view can be under the button. So one test now scrolls the panels to their end before its tap, and one opens the color row by its action and not by a touch.
 - **Step 17:** 39 pictures changed. In `controlsLight` and `controlsDark` the button covers the end of "Press duration", because the panels are not scrolled there. The row scrolls clear in the app. Step 21 can make that window higher, because the Template card needs more height too.
+- **Step 19, color row:** with the lock there was no room for the word "Background" in the panel of a 600 dp window at 200% font size. So when the hex value has no room beside the label, it goes with its arrow below the whole label, and starts under the color circle. In every other size the row looks as before.
+- **Step 19, slider row:** 2 dp more between the first line and the slider, also in the color picker. The slider takes a touch a little above its line, and that part lay on the touch target of the lock.
+- **Step 19, `ControlPanels`:** it takes the whole `DetailUiState`, because it now needs the locks too. So `ColorPickerTest` changed in one place.

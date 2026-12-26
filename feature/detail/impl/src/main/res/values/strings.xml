@@ -12,6 +12,9 @@
     <string name="detail_everything_locked">Everything is locked</string>
     <string name="detail_add_to_collection">Add to collection</string>
     <string name="detail_shuffle">Shuffle</string>
+    <string name="detail_lock">Lock %1$s</string>
+    <string name="detail_locked">Locked</string>
+    <string name="detail_not_locked">Not locked</string>
     <string name="detail_expand">Expand</string>
     <string name="detail_collapse">Collapse</string>
     <string name="detail_prompt">Prompt</string>

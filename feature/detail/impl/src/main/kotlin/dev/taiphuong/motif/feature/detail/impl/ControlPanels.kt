@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.expandVertically
@@ -23,26 +24,27 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.domain.design.usesToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
 
 private val RowGap = 8.dp
+private val RoomForSliderTouch = 2.dp
 
 @Composable
 internal fun ControlPanels(
-    recipe: Recipe,
-    manifest: TemplateManifest,
-    swatches: List<String>,
+    state: DetailUiState,
     openColor: String?,
     onOpenColorChange: (String?) -> Unit,
     onAction: (DetailAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val recipe = state.recipe ?: return
+    val manifest = state.manifest ?: return
     val panels = remember(manifest) {
         tokenLabels.entries
             .filter { (name, _) -> name in manifest.tokens }
@@ -50,7 +52,15 @@ internal fun ControlPanels(
     }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PanelGap)) {
         panels.forEach { (panel, tokens) ->
-            Panel(heading = { TokenPanelHeading(panel) }) {
+            Panel(
+                heading = {
+                    TokenPanelHeading(
+                        panel = panel,
+                        isLocked = state.isLocked(panel),
+                        onLockedChange = { onAction(SetPanelLocked(panel, it)) },
+                    )
+                },
+            ) {
                 tokens.forEach { (name, label) ->
                     val value = recipe.tokens[name]
                     ExpandingRow(isVisible = recipe.usesToken(name)) {
@@ -58,10 +68,18 @@ internal fun ControlPanels(
                             name = name,
                             label = label,
                             value = value,
-                            swatches = swatches,
+                            swatches = state.swatches,
                             isOpen = name == openColor,
                             onOpenChange = { isOpen -> onOpenColorChange(name.takeIf { isOpen }) },
                             onValueChange = { onAction(SetToken(name, it)) },
+                            lock = {
+                                TokenLock(
+                                    panel = panel,
+                                    lockedPart = label.label,
+                                    isLocked = name in state.lockedTokens,
+                                    onLockedChange = { onAction(SetTokenLocked(name, it)) },
+                                )
+                            },
                         )
                     }
                 }
@@ -71,11 +89,29 @@ internal fun ControlPanels(
 }
 
 @Composable
-private fun TokenPanelHeading(panel: TokenPanel) {
-    PanelHeading(
-        text = stringResource(panel.heading),
-        sticker = panel.sticker,
-        stickerColor = panel.containerColor(MaterialTheme.colorScheme),
+private fun TokenPanelHeading(panel: TokenPanel, isLocked: Boolean, onLockedChange: (Boolean) -> Unit) {
+    LineWithLock(lock = { TokenLock(panel, panel.heading, isLocked, onLockedChange) }) {
+        PanelHeading(
+            text = stringResource(panel.heading),
+            sticker = panel.sticker,
+            stickerColor = panel.containerColor(MaterialTheme.colorScheme),
+        )
+    }
+}
+
+@Composable
+private fun TokenLock(
+    panel: TokenPanel,
+    @StringRes lockedPart: Int,
+    isLocked: Boolean,
+    onLockedChange: (Boolean) -> Unit,
+) {
+    LockButton(
+        name = stringResource(R.string.detail_lock, stringResource(lockedPart)),
+        isLocked = isLocked,
+        onLockedChange = onLockedChange,
+        containerColor = panel.containerColor(MaterialTheme.colorScheme),
+        contentColor = panel.contentColor(MaterialTheme.colorScheme),
     )
 }
 
@@ -101,6 +137,7 @@ private fun TokenRow(
     isOpen: Boolean,
     onOpenChange: (Boolean) -> Unit,
     onValueChange: (TokenValue) -> Unit,
+    lock: @Composable () -> Unit,
 ) {
     val spec = sharedTokens.getValue(name)
     val labelText = stringResource(label.label)
@@ -112,6 +149,7 @@ private fun TokenRow(
             isOpen = isOpen,
             onOpenChange = onOpenChange,
             onHexChange = { onValueChange(TokenValue.Color(it)) },
+            lock = lock,
         )
 
         value is TokenValue.Number && spec is TokenSpec.Number && label.unit != null -> SliderRow(
@@ -120,6 +158,7 @@ private fun TokenRow(
             valueText = stringResource(label.unit, value.value),
             range = spec.min..spec.max,
             onValueChange = { onValueChange(TokenValue.Number(it)) },
+            lock = lock,
         )
 
         value is TokenValue.Option && spec is TokenSpec.Option -> OptionRow(
@@ -127,6 +166,7 @@ private fun TokenRow(
             options = spec.options,
             selected = value.name,
             onSelect = { onValueChange(TokenValue.Option(it)) },
+            lock = lock,
         )
     }
 }
@@ -139,10 +179,16 @@ internal fun SliderRow(
     range: IntRange,
     onValueChange: (Int) -> Unit,
     trackColors: List<Color>? = null,
+    lock: @Composable () -> Unit = {},
 ) {
     val description = "$label, $valueText"
-    Column(modifier = Modifier.padding(top = RowGap)) {
-        LabeledValue(label, valueText, Modifier.clearAndSetSemantics { })
+    Column(
+        modifier = Modifier.padding(top = RowGap),
+        verticalArrangement = Arrangement.spacedBy(RoomForSliderTouch),
+    ) {
+        LineWithLock(lock) {
+            LabeledValue(label, valueText, Modifier.clearAndSetSemantics { })
+        }
         EdgeSafeSlider(
             value = value,
             range = range,
@@ -162,9 +208,12 @@ private fun OptionRow(
     options: List<String>,
     selected: String,
     onSelect: (String) -> Unit,
+    lock: @Composable () -> Unit,
 ) {
     Column(modifier = Modifier.padding(top = RowGap)) {
-        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        LineWithLock(lock) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        }
         ChoiceButtons(
             labels = options.map { stringResource(optionLabels.getValue(it)) },
             selectedIndex = options.indexOf(selected),

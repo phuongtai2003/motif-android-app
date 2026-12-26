@@ -68,9 +68,7 @@ class ColorPickerTest {
             MotifTheme {
                 Column(Modifier.height(panelsHeight).verticalScroll(rememberScrollState())) {
                     ControlPanels(
-                        recipe = recipe,
-                        manifest = musicCard03,
-                        swatches = swatches,
+                        state = DetailUiState(recipe = recipe, manifest = musicCard03, swatches = swatches),
                         openColor = openColor,
                         onOpenColorChange = { openColor = it },
                         onAction = ::apply,

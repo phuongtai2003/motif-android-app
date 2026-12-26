@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -19,6 +20,7 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +38,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 
+private val ColorRowGap = 8.dp
+
 @Composable
 internal fun ColorRow(
     label: String,
@@ -44,44 +48,77 @@ internal fun ColorRow(
     isOpen: Boolean,
     onOpenChange: (Boolean) -> Unit,
     onHexChange: (String) -> Unit,
+    lock: @Composable () -> Unit,
 ) {
     val heading = remember { BringIntoViewRequester() }
     Column {
-        Row(
-            modifier = Modifier
-                .bringIntoViewRequester(heading)
-                .fillMaxWidth()
-                .clickable(role = Role.Button) { onOpenChange(!isOpen) }
-                .semantics {
-                    if (isOpen) {
-                        collapse {
-                            onOpenChange(false)
-                            true
-                        }
-                    } else {
-                        expand {
-                            onOpenChange(true)
-                            true
-                        }
-                    }
-                }
-                .heightIn(min = 48.dp)
-                .padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                Modifier
-                    .size(32.dp)
-                    .background(hexToColor(hex), CircleShape)
-                    .border(Dp.Hairline, MaterialTheme.colorScheme.outline, CircleShape),
-            )
-            LabeledValue(label, hex, Modifier.weight(1f))
-            OpenArrow(isOpen)
+        LineWithLock(lock) {
+            ColorSummary(label, hex, isOpen, onOpenChange, Modifier.bringIntoViewRequester(heading))
         }
         ExpandingRow(isVisible = isOpen) {
             KeepInViewWhileOpening(heading)
             ColorPicker(hex = hex, swatches = swatches, onHexChange = onHexChange)
+        }
+    }
+}
+
+@Composable
+private fun ColorSummary(
+    label: String,
+    hex: String,
+    isOpen: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FlowRow(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { onOpenChange(!isOpen) }
+            .openStateSemantics(isOpen, onOpenChange)
+            .heightIn(min = 48.dp)
+            .padding(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(ColorRowGap),
+        verticalArrangement = Arrangement.Center,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        ColorLabel(label, hex, Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(ColorRowGap),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ValuePill(hex)
+            OpenArrow(isOpen)
+        }
+    }
+}
+
+@Composable
+private fun ColorLabel(label: String, hex: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(ColorRowGap),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(32.dp)
+                .background(hexToColor(hex), CircleShape)
+                .border(Dp.Hairline, MaterialTheme.colorScheme.outline, CircleShape),
+        )
+        Text(text = label, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+private fun Modifier.openStateSemantics(isOpen: Boolean, onOpenChange: (Boolean) -> Unit): Modifier = semantics {
+    if (isOpen) {
+        collapse {
+            onOpenChange(false)
+            true
+        }
+    } else {
+        expand {
+            onOpenChange(true)
+            true
         }
     }
 }

@@ -260,9 +260,7 @@ private fun Panels(
                 onIncludeScreenSizesChange = { onAction(SetIncludeScreenSizes(it)) },
             )
         }
-        if (state.recipe != null && state.manifest != null) {
-            ControlPanels(state.recipe, state.manifest, state.swatches, openColor, onOpenColorChange, onAction)
-        }
+        ControlPanels(state, openColor, onOpenColorChange, onAction)
     }
 }
 
