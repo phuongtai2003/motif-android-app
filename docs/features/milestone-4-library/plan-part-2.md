@@ -325,13 +325,13 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 - [x] 11. The module `:core:ui`, with `motif.android.library`, `motif.android.compose` and `motif.android.screenshot`. `DesignCell` with `toCells`, and `AtLeastColumns`. Tests T-8 and T-9.
       Files: `settings.gradle.kts` (change), `core/ui/build.gradle.kts` (new), `core/ui/.../DesignCell.kt`, `AtLeastColumns.kt` (new), `core/ui/test/.../DesignCellTest.kt`, `AtLeastColumnsTest.kt` (new), `core/ui/src/test/resources/robolectric.properties` (new)
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`
-- [ ] 12. `DesignGrid` and its cell, with the texts of the cell in the strings of `:core:ui`: the ten "%1$s, card" lines from Feed, "Save", "Saved" and "Not saved". Tests T-10 and T-11.
+- [x] 12. `DesignGrid` and its cell, with the texts of the cell in the strings of `:core:ui`: the ten "%1$s, card" lines from Feed, "Save", "Saved" and "Not saved". Tests T-10 and T-11.
       Files: `core/ui/.../DesignGrid.kt`, `DesignGridCell.kt` (new), `core/ui/src/main/res/values/strings.xml` (new), `core/ui/test/.../DesignGridTest.kt`, `DesignGridScreenshotTest.kt` (new), `core/ui/src/test/screenshots/*.png` (2 new)
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`, record, look at the two pictures, verify.
-- [ ] 13. The architecture rule of `:core:ui`: it imports nothing from features or data (T-12).
+- [x] 13. The architecture rule of `:core:ui`: it imports nothing from features or data (T-12).
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/RenderRulesTest.kt` (change)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 14. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 14. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2e: `milestone-4/2e-feed-on-grid`
 
@@ -513,3 +513,8 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 9:** `DesignPreview` does not cut its corners. The step doesn't name them, so the cell of step 12 gives the 16 dp corners with a `clip` in the modifier.
 - **Step 9:** T-7 checks the layout by comparing the pixels with a `DesignFrame` of 360 x 450 dp, because the content of `DisplayOnly` can't be found by a test. It uses the button template and draws both at the same place, so the pixels are equal.
 - **Step 10:** only `:core:designsystem` was recorded again. The two sheets are the only pictures that change.
+- **Step 11:** `docs/project-overview.md` changed too. A new module goes into the module map.
+- **Step 12:** `DesignGrid` adds the 16 dp around the cells to its `contentPadding`, and hides what scrolls above the top of that padding, as `endBelow` of Feed does. So Feed and Library only hand over the padding of their bars.
+- **Step 12:** the save button has 12 dp below it and 8 dp beside it. With less room the round corner of the card cuts a piece of its 48 dp.
+- **Step 12:** the save button lies inside its cell, so "shares its touch target with no other" of T-10 is checked in two ways: a tap at two opposite corners of the 48 dp only saves, and two cells never overlap.
+- **Step 12:** `DesignCells.kt` in the tests of `:core:ui` makes the cells for both test classes.
