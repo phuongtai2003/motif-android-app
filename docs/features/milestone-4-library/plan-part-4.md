@@ -286,13 +286,13 @@ The keys and the proof that the shell can show them. No screen exists yet, so th
 
 ### Pull request 4c: `milestone-4/4c-collection-domain`
 
-- [ ] 10. The types and the name rule (AC-18): `DesignCollection`, `CollectionRepository`, `CollectionWriteResult`, `CollectionNameProblem`, and one function that checks a typed name against the other names. `Design` gets `collectionCount` and refuses a negative one. Tests T-12 and T-14.
+- [x] 10. The types and the name rule (AC-18): `DesignCollection`, `CollectionRepository`, `CollectionWriteResult`, `CollectionNameProblem`, and one function that checks a typed name against the other names. `Design` gets `collectionCount` and refuses a negative one. Tests T-12 and T-14.
       Files: `domain/design/.../DesignCollection.kt`, `CollectionRepository.kt`, `CollectionWriteResult.kt`, `CollectionName.kt` (new), `Design.kt` (change), `domain/design/test/.../CollectionNameTest.kt` (new), `DesignTest.kt` (change)
       Check: `./gradlew :domain:design:test --rerun`
-- [ ] 11. `FakeCollectionRepository`, and the use cases `CreateCollection` and `RenameCollection` (AC-18). The fake holds only what a ViewModel test needs. Test T-13.
+- [x] 11. `FakeCollectionRepository`, and the use cases `CreateCollection` and `RenameCollection` (AC-18). The fake holds only what a ViewModel test needs. Test T-13.
       Files: `core/testing/.../FakeCollectionRepository.kt` (new), `domain/design/.../usecase/CreateCollection.kt`, `RenameCollection.kt` (new), `domain/design/test/.../usecase/CreateCollectionTest.kt`, `RenameCollectionTest.kt` (new), `domain/design/build.gradle.kts` (change, only if the tests need `:core:testing`)
       Check: `./gradlew :domain:design:test :architecture-tests:test --rerun`
-- [ ] 12. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 12. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4d: `milestone-4/4d-collection-data`
 
@@ -515,3 +515,9 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 8:** The four statements inside the two transactions are public functions of `CollectionDao`, because an interface can't hide a query. The repository calls only `addAndSaveDesign` and `unsaveAndLeaveCollections`.
 
 **Step 8:** `designRow` moved from `DesignDaoTest.kt` to `DesignRow.kt` in the same test folder, because both DAO tests use it.
+
+**Step 10:** The name rule is `checkCollectionName`. It answers a small sealed type of its own, `CollectionNameCheck`: `Good` with the trimmed name, or `Refused` with the problem. It lies in `CollectionName.kt`.
+
+**Step 10:** `DesignCollection` refuses a blank name and a negative number of designs, as `Recipe` refuses a blank title. It does not check the length, so a stored name never stops the app for that.
+
+**Step 11:** `domain/design/build.gradle.kts` gets `javax.inject` for the use cases, and `kotlinx-coroutines-test` for their tests. It had `:core:testing` already.
