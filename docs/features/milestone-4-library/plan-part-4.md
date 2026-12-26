@@ -279,10 +279,10 @@ The keys and the proof that the shell can show them. No screen exists yet, so th
 
 ### Pull request 4b: `milestone-4/4b-collection-dao`
 
-- [ ] 8. `CollectionDao` with its two result rows, and its place in `MotifDatabase` and `DatabaseModule` (AC-17, AC-19, AC-20). It reads: every collection with its number of designs, the newest first; one collection; the designs of a collection, the last added first; the ids of the collections of a design; the number of collections of each design. It writes: insert, rename, delete, and two transactions, "add a design and save it when it is not" and "remove the save mark and leave every collection". The schema file of version 1 does not change. Tests T-8 to T-11, with the in-memory database of `DesignDaoTest`.
+- [x] 8. `CollectionDao` with its two result rows, and its place in `MotifDatabase` and `DatabaseModule` (AC-17, AC-19, AC-20). It reads: every collection with its number of designs, the newest first; one collection; the designs of a collection, the last added first; the ids of the collections of a design; the number of collections of each design. It writes: insert, rename, delete, and two transactions, "add a design and save it when it is not" and "remove the save mark and leave every collection". The schema file of version 1 does not change. Tests T-8 to T-11, with the in-memory database of `DesignDaoTest`.
       Files: `core/database/.../CollectionDao.kt`, `CollectionRow.kt`, `DesignCollectionCount.kt` (new), `MotifDatabase.kt`, `DatabaseModule.kt` (change), `core/database/test/.../CollectionDaoTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`, and `git status` shows no change under `core/database/schemas`.
-- [ ] 9. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 9. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4c: `milestone-4/4c-collection-domain`
 
@@ -509,3 +509,9 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 4:** In T-3 and T-4 "Collections" is the first key of the stack of Library, through `showAsFirstScreen`, as in the app. `ModalBottomSheet` can be found in a Robolectric test, so T-5 checks the sheet itself.
 
 **Step 6:** The rule reads the text of the files, as the other rules of `NavigationRulesTest`. It also finds a `String?` and a list of texts. It does not find a text inside another class that a key holds.
+
+**Step 8:** Room 3 runs a `@Transaction` function of a DAO interface as one transaction, so the fallback of the risk table is not needed. A test shows it: a design that can't be added to a collection gets no save mark. Without `@Transaction` this test fails.
+
+**Step 8:** The four statements inside the two transactions are public functions of `CollectionDao`, because an interface can't hide a query. The repository calls only `addAndSaveDesign` and `unsaveAndLeaveCollections`.
+
+**Step 8:** `designRow` moved from `DesignDaoTest.kt` to `DesignRow.kt` in the same test folder, because both DAO tests use it.

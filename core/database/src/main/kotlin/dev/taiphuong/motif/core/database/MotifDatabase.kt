@@ -9,4 +9,6 @@ import androidx.room3.RoomDatabase
 )
 internal abstract class MotifDatabase : RoomDatabase() {
     abstract fun designDao(): DesignDao
+
+    abstract fun collectionDao(): CollectionDao
 }
