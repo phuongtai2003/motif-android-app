@@ -59,10 +59,12 @@ graph TD
     feedImpl --> navigation
     feedImpl --> ui
     detailImpl --> detailApi
+    detailImpl --> libraryApi
     detailImpl --> domainDesign
     detailImpl --> designsystem
     detailImpl --> navigation
     detailImpl --> render
+    detailImpl --> ui
     libraryImpl --> libraryApi
     libraryImpl --> detailApi
     libraryImpl --> domainDesign

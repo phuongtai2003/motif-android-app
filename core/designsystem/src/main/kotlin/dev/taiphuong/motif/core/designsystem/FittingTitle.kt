@@ -22,7 +22,7 @@ fun FittingTitle(
         text = title,
         style = style.copy(lineHeight = style.relativeLineHeight().em),
         autoSize = TextAutoSize.StepBased(
-            minFontSize = MaterialTheme.typography.titleSmall.fontSize,
+            minFontSize = MaterialTheme.typography.labelSmall.fontSize,
             maxFontSize = style.fontSize,
         ),
         modifier = modifier.heightIn(max = maxHeight),

@@ -38,6 +38,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.StateRestorationTester
@@ -78,6 +79,7 @@ import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
@@ -172,9 +174,9 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `the top bar has Back, the title, Save and Expand in this order above the design`() {
+    fun `the top bar has Back, the title, Save, Add to collection and Expand in this order above the design`() {
         show(musicCard())
-        val bar = listOf(hasContentDescription("Back"), title, save, hasContentDescription("Expand"))
+        val bar = listOf(hasContentDescription("Back"), title, save, addToCollection, hasContentDescription("Expand"))
 
         bar.forEach {
             composeRule.onNode(it).assertIsDisplayed()
@@ -192,6 +194,56 @@ class DetailScreenTest {
         composeRule.onNode(save).assertIsOn().assert(hasStateDescription("Saved")).performClick()
 
         assertEquals(listOf<DetailAction>(ToggleSave, ToggleSave), actions)
+    }
+
+    @Test
+    fun `a tap on Add to collection asks for the sheet`() {
+        show(musicCard())
+
+        composeRule.onNode(addToCollection).performClick()
+
+        assertEquals(listOf<DetailAction>(AddToCollection), actions)
+    }
+
+    @Test
+    fun `Save on a saved design in a collection asks first, and only Remove takes the mark away`() {
+        show(musicCardInOneCollection())
+
+        composeRule.onNode(save).performClick()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(emptyList(), actions)
+
+        composeRule.onNode(save).performClick()
+        composeRule.onNodeWithText("It also leaves its collection.").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove").performClick()
+
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(listOf<DetailAction>(ToggleSave), actions)
+    }
+
+    @Test
+    fun `Save on a changed design in a collection saves without a question`() {
+        show(musicCardInOneCollection().withToken("radius", TokenValue.Number(31)))
+
+        composeRule.onNode(save).assertIsOff().performClick()
+
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(listOf<DetailAction>(ToggleSave), actions)
+    }
+
+    @Test
+    fun `the open question stays when the screen is made again`() {
+        state = musicCardInOneCollection()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+        }
+        composeRule.onNode(save).performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNode(isDialog()).assertIsDisplayed()
     }
 
     @Test
@@ -246,21 +298,23 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `as a pane there is no Back button, and Save and Expand have 48 dp each`() {
+    fun `as a pane there is no Back button, and the other three have 48 dp each`() {
         show(musicCard(), onBack = null)
 
         composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
         composeRule.onNode(save).assertIsDisplayed()
+        composeRule.onNode(addToCollection).assertIsDisplayed()
         composeRule.onNode(expand).assertIsDisplayed()
-        composeRule.assertControlsHaveRoomForAFinger(save or expand)
+        composeRule.assertControlsHaveRoomForAFinger(save or addToCollection or expand)
     }
 
     @Test
-    fun `without a design there is Back and nothing to save or to expand`() {
+    fun `without a design there is Back and nothing to save, to collect or to expand`() {
         show(DetailUiState(isLoading = false))
 
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
         composeRule.onNode(save).assertDoesNotExist()
+        composeRule.onNode(addToCollection).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
     }
 
@@ -1070,6 +1124,7 @@ class DetailScreenTest {
 
     private val title = hasText("Tidal Glass")
     private val save = hasContentDescription("Save")
+    private val addToCollection = hasContentDescription("Add to collection")
     private val expand = hasContentDescription("Expand")
     private val play = hasContentDescription("Play")
     private val promptHeading = hasText("Prompt")
@@ -1102,6 +1157,11 @@ class DetailScreenTest {
             includeScreenSizes = includeScreenSizes,
             isLoading = false,
         )
+    }
+
+    private fun musicCardInOneCollection(): DetailUiState {
+        val musicCard = musicCard()
+        return musicCard.copy(design = musicCard.design?.copy(isSaved = true, collectionCount = 1))
     }
 
     private fun showRecipe(template: String, slots: Map<String, String>) {

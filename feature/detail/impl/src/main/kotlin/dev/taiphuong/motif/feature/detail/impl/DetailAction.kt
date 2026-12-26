@@ -15,5 +15,9 @@ internal sealed interface DetailAction {
 
     data object ToggleSave : DetailAction
 
+    data object AddToCollection : DetailAction
+
+    data object CollectionsOpened : DetailAction
+
     data object DismissMessage : DetailAction
 }

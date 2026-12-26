@@ -18,6 +18,8 @@ import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.CollectionsOpened
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
@@ -70,6 +72,10 @@ internal class DetailViewModel @AssistedInject constructor(
 
             ToggleSave -> toggleSave()
 
+            AddToCollection -> addToCollection()
+
+            CollectionsOpened -> _state.update { it.copy(designForCollections = null) }
+
             DismissMessage -> _state.update { it.copy(message = null) }
         }
     }
@@ -81,33 +87,40 @@ internal class DetailViewModel @AssistedInject constructor(
                 when {
                     design == null -> _state.update { DetailUiState(isLoading = false) }
                     state.value.design == null -> open(design)
-                    else -> _state.update { it.withSavedMark(design.isSaved) }
+                    else -> _state.update { it.withMarksOf(design) }
                 }
             }
         }
     }
 
-    private fun toggleSave() {
+    private fun toggleSave() = launchWrite { design, recipe ->
+        when {
+            state.value.isChanged -> saveAsNew(design.id, recipe)
+
+            design.isSaved -> showMark(
+                result = designRepository.unsave(design.id),
+                isSaved = false,
+                message = DetailMessage.REMOVED_FROM_SAVED,
+            )
+
+            else -> showMark(
+                result = designRepository.save(design.id),
+                isSaved = true,
+                message = DetailMessage.SAVED,
+            )
+        }
+    }
+
+    private fun addToCollection() = launchWrite { design, recipe ->
+        val shownDesign = if (state.value.isChanged) saveAsNew(design.id, recipe) else design.id
+        _state.update { it.copy(designForCollections = shownDesign) }
+    }
+
+    private fun launchWrite(block: suspend (Design, Recipe) -> Unit) {
         val design = state.value.design ?: return
         val recipe = state.value.recipe ?: return
         if (write?.isActive == true) return
-        write = viewModelScope.launch {
-            when {
-                state.value.isChanged -> showCopy(designRepository.saveCopy(design.id, recipe), recipe)
-
-                design.isSaved -> showMark(
-                    result = designRepository.unsave(design.id),
-                    isSaved = false,
-                    message = DetailMessage.REMOVED_FROM_SAVED,
-                )
-
-                else -> showMark(
-                    result = designRepository.save(design.id),
-                    isSaved = true,
-                    message = DetailMessage.SAVED,
-                )
-            }
-        }
+        write = viewModelScope.launch { block(design, recipe) }
     }
 
     private fun showMark(result: DesignWriteResult, isSaved: Boolean, message: DetailMessage) = when (result) {
@@ -115,10 +128,18 @@ internal class DetailViewModel @AssistedInject constructor(
         DesignWriteResult.Failed -> showCouldNotSave()
     }
 
-    private fun showCopy(result: DesignWriteResult, recipe: Recipe) = when (result) {
-        is DesignWriteResult.Written -> openCopy(Design(result.id, recipe, isSaved = true))
-        DesignWriteResult.Failed -> showCouldNotSave()
-    }
+    private suspend fun saveAsNew(parent: DesignId, recipe: Recipe): DesignId? =
+        when (val result = designRepository.saveCopy(parent, recipe)) {
+            is DesignWriteResult.Written -> {
+                openCopy(Design(result.id, recipe, isSaved = true))
+                result.id
+            }
+
+            DesignWriteResult.Failed -> {
+                showCouldNotSave()
+                null
+            }
+        }
 
     private fun showCouldNotSave() = _state.update { it.copy(message = DetailMessage.COULD_NOT_SAVE) }
 
@@ -148,6 +169,9 @@ internal class DetailViewModel @AssistedInject constructor(
     }
 
     private fun DetailUiState.withSavedMark(isSaved: Boolean) = copy(design = design?.copy(isSaved = isSaved))
+
+    private fun DetailUiState.withMarksOf(stored: Design) =
+        copy(design = design?.copy(isSaved = stored.isSaved, collectionCount = stored.collectionCount))
 
     private fun DetailUiState.withToken(name: String, value: TokenValue): DetailUiState {
         if (recipe == null || manifest == null) return this

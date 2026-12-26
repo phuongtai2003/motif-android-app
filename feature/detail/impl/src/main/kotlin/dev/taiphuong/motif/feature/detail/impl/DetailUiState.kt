@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.CompiledPrompt
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.Recipe
@@ -19,10 +20,13 @@ internal data class DetailUiState(
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
     val message: DetailMessage? = null,
+    val designForCollections: DesignId? = null,
 ) {
     val isChanged: Boolean get() = recipe != manifest?.let { design?.recipe?.resolved(it) }
 
     val isSaved: Boolean get() = design?.isSaved == true && !isChanged
+
+    val collectionsToLeave: Int get() = if (isSaved) design?.collectionCount ?: 0 else 0
 }
 
 internal fun Recipe.distinctColors(): List<String> = tokenLabels.keys
