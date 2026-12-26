@@ -30,4 +30,6 @@
     <string name="library_delete_cancel">Cancel</string>
     <string name="library_delete_title">Delete \"%1$s\"?</string>
     <string name="library_delete_hint">Its designs stay saved.</string>
+    <string name="library_could_not_delete">Couldn\'t delete</string>
+    <string name="library_could_not_remove">Couldn\'t remove</string>
 </resources>

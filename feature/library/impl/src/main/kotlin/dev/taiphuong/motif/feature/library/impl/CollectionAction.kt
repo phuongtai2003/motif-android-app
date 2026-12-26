@@ -14,4 +14,6 @@ internal sealed interface CollectionAction {
     data object DismissRename : CollectionAction
 
     data object Delete : CollectionAction
+
+    data object DismissMessage : CollectionAction
 }

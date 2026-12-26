@@ -104,17 +104,39 @@ class CollectionViewModelTest {
     }
 
     @Test
-    fun `nothing changes when a write fails, and the name dialog stays`() = runTest {
+    fun `the name dialog stays when the new name can't be written`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
         viewModel.onAction(CollectionAction.StartRename)
         val stateBefore = viewModel.state.value
         collectionRepository.failsWrites = true
 
-        viewModel.onAction(CollectionAction.RemoveDesign(tidalGlass))
-        viewModel.onAction(CollectionAction.Delete)
         viewModel.onAction(CollectionAction.Rename("Player"))
 
         assertEquals(stateBefore.copy(lastRenameResult = CollectionWriteResult.Failed), viewModel.state.value)
+    }
+
+    @Test
+    fun `a delete that can't be written says so and changes nothing else`() = runTest {
+        val viewModel = viewModelWithThreeDesigns()
+        val stateBefore = viewModel.state.value
+        collectionRepository.failsWrites = true
+
+        viewModel.onAction(CollectionAction.Delete)
+        assertEquals(stateBefore.copy(message = CollectionMessage.COULD_NOT_DELETE), viewModel.state.value)
+
+        viewModel.onAction(CollectionAction.DismissMessage)
+        assertEquals(stateBefore, viewModel.state.value)
+    }
+
+    @Test
+    fun `a design that can't be removed stays in the collection, with a message`() = runTest {
+        val viewModel = viewModelWithThreeDesigns()
+        val stateBefore = viewModel.state.value
+        collectionRepository.failsWrites = true
+
+        viewModel.onAction(CollectionAction.RemoveDesign(tidalGlass))
+
+        assertEquals(stateBefore.copy(message = CollectionMessage.COULD_NOT_REMOVE), viewModel.state.value)
     }
 
     private suspend fun isSaved(): Boolean =

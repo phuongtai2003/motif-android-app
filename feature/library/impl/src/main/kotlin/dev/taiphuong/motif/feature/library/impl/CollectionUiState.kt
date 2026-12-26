@@ -10,4 +10,5 @@ internal data class CollectionUiState(
     val isGone: Boolean = false,
     val isRenaming: Boolean = false,
     val lastRenameResult: CollectionWriteResult? = null,
+    val message: CollectionMessage? = null,
 )

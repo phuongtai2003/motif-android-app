@@ -1,6 +1,9 @@
 package dev.taiphuong.motif.feature.library.impl
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
@@ -161,6 +164,20 @@ class CollectionScreenTest {
         show(CollectionUiState())
 
         composeRule.onNodeWithText(EMPTY_TITLE).assertDoesNotExist()
+    }
+
+    @Test
+    fun `each message shows in a snackbar and is dismissed once`() {
+        var state by mutableStateOf(twoDesigns)
+        composeRule.setContent { Screen(state) }
+
+        state = twoDesigns.copy(message = CollectionMessage.COULD_NOT_DELETE)
+        composeRule.onNodeWithText("Couldn't delete").assertIsDisplayed()
+
+        state = twoDesigns.copy(message = CollectionMessage.COULD_NOT_REMOVE)
+        composeRule.onNodeWithText("Couldn't remove").assertIsDisplayed()
+
+        assertEquals(List(2) { CollectionAction.DismissMessage }, actions.toList())
     }
 
     private fun pickFromMoreOptions(entry: String) {

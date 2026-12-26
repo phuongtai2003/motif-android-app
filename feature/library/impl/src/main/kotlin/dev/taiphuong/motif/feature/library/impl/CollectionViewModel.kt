@@ -58,6 +58,7 @@ internal class CollectionViewModel @AssistedInject constructor(
             is CollectionAction.Rename -> rename(action.typedName)
             CollectionAction.DismissRename -> _state.update { it.copy(isRenaming = false) }
             CollectionAction.Delete -> delete()
+            CollectionAction.DismissMessage -> _state.update { it.copy(message = null) }
         }
     }
 
@@ -67,8 +68,8 @@ internal class CollectionViewModel @AssistedInject constructor(
         }
     }
 
-    private fun removeDesign(id: DesignId) {
-        viewModelScope.launch { collectionRepository.removeDesign(collectionId, id) }
+    private fun removeDesign(id: DesignId) = launchWrite(CollectionMessage.COULD_NOT_REMOVE) {
+        collectionRepository.removeDesign(collectionId, id)
     }
 
     private fun rename(typedName: String) {
@@ -82,8 +83,14 @@ internal class CollectionViewModel @AssistedInject constructor(
         }
     }
 
-    private fun delete() {
-        viewModelScope.launch { collectionRepository.delete(collectionId) }
+    private fun delete() = launchWrite(CollectionMessage.COULD_NOT_DELETE) {
+        collectionRepository.delete(collectionId)
+    }
+
+    private fun launchWrite(messageOnFailure: CollectionMessage, write: suspend () -> CollectionWriteResult) {
+        viewModelScope.launch {
+            if (write() is CollectionWriteResult.Failed) _state.update { it.copy(message = messageOnFailure) }
+        }
     }
 
     @AssistedFactory
