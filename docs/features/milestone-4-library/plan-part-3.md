@@ -228,7 +228,7 @@ The libraries and the proof that they do what this plan needs. `NavDisplay` of t
 - [x] 1. The documents of this plan go in as the first commit: `requirements.md` (decisions 18 to 22, the answer about the foldable emulator), `design.md` (the rules of "Two panes"), `parts.md` (the pull requests of part 3) and `plan-part-3.md`.
       Files: `docs/features/milestone-4-library/*.md`
       Check: `git status` shows nothing else.
-- [ ] 2. The libraries. Add `androidx.compose.material3.adaptive:adaptive`, `adaptive-layout` and `adaptive-navigation3` to the catalog and the last two to `:app`. When the Compose BOM sets their version, they get no version, as the navigation suite. When it does not, one pinned version `1.3.0`. `:app` gets `:feature:detail:api` as `implementation`. Read the sources of the two libraries before any code: `rememberListDetailSceneStrategy`, the metadata functions, the opt-in, how one or two panes are picked, and how the left pane gets its width. Write what differs from "What the library gives" into "Changes to the plan".
+- [x] 2. The libraries. Add `androidx.compose.material3.adaptive:adaptive`, `adaptive-layout` and `adaptive-navigation3` to the catalog and the last two to `:app`. When the Compose BOM sets their version, they get no version, as the navigation suite. When it does not, one pinned version `1.3.0`. `:app` gets `:feature:detail:api` as `implementation`. Read the sources of the two libraries before any code: `rememberListDetailSceneStrategy`, the metadata functions, the opt-in, how one or two panes are picked, and how the left pane gets its width. Write what differs from "What the library gives" into "Changes to the plan".
       Files: `gradle/libs.versions.toml`, `app/build.gradle.kts` (change)
       Check: `./gradlew :app:assembleDebug`, and `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` shows 1.3.0 for the three.
 - [ ] 3. `PaneLayout` and `paneLayout(window)` (AC-24, AC-26). Test T-1.
@@ -411,4 +411,7 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 
 ## Changes to the plan
 
-None yet.
+- **Step 2:** The Compose BOM sets the version of the three libraries, 1.3.0, so the catalog names no version.
+- **Step 2:** `adaptive` is in the catalog, but no module names it until step 15.
+- **Step 2:** The two assumed facts are true for 1.3.0. The opt-in is needed. With one part in the directive, the strategy gives the entries to the single pane of `NavDisplay`. With two parts it shows two panes, also when only the list is on the back stack. Back with two panes leaves the list and its Detail together, and calls `onBack` once for each of them. An entry with another `sceneKey` is left alone.
+- **Step 2:** The preferred width of the directive can't set the left pane. It counts for both panes, and the library makes both narrower when they don't fit together. Beside a rail they don't fit: 400 + 400 dp in the 744 dp that are left of a window of 840 dp. `preferredPaneSize` can't set it either: Navigation 3 keeps an entry with its first metadata, so a new window size would not change the width, and the pane of "Pick a design" can't get one. The library has a third parameter for it, `paneExpansionState`, with one anchor at the width of the left pane. Step 4 uses it. There is no drag handle, so the user can't move the border.
