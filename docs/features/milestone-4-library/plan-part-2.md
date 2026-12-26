@@ -291,7 +291,7 @@ Rules for every builder and tester of this part:
 - [x] 2. "Try again" on the database error screen (AC-5). `MainViewModel.onTryAgain()` opens the storage again, guarded as `onStartFresh()` is. `MainUiState` says whether a try failed. The screen gets the second button, the new text and the line after a failed try. Tests T-1, T-2 and T-3.
       Files: `app/.../MainViewModel.kt`, `MainUiState.kt`, `DatabaseErrorScreen.kt`, `MotifApp.kt`, `MainActivity.kt` (change), `app/src/main/res/values/strings.xml` (change), `app/test/.../MainViewModelTest.kt`, `DatabaseErrorScreenTest.kt`, `DatabaseErrorScreenScreenshotTest.kt` (change), `app/src/test/screenshots/*.png` (2 changed, 2 new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`, `./gradlew recordRoborazziDebug`, look at the four pictures, then `./gradlew verifyRoborazziDebug`.
-- [ ] 3. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 3. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2b: `milestone-4/2b-save-in-data`
 
