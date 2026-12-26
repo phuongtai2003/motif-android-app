@@ -1,0 +1,114 @@
+package dev.taiphuong.motif.feature.library.impl
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import dev.taiphuong.motif.core.designsystem.ColorClouds
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.DesignGrid
+
+@Composable
+internal fun CollectionScreen(
+    state: CollectionUiState,
+    selectedDesign: DesignId?,
+    onBack: () -> Unit,
+    onDesignClick: (DesignId) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
+    onAction: (CollectionAction) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var asksToDelete by rememberSaveable { mutableStateOf(false) }
+    Box(modifier) {
+        ColorClouds(Modifier.matchParentSize())
+        Scaffold(
+            topBar = {
+                CollectionTopBar(
+                    name = state.name,
+                    onBack = onBack,
+                    onRename = { onAction(CollectionAction.StartRename) },
+                    onDelete = { asksToDelete = true },
+                )
+            },
+            containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+        ) { barPadding ->
+            CollectionDesigns(state, selectedDesign, onDesignClick, onAddToCollection, onAction, barPadding)
+        }
+    }
+    if (state.isRenaming) {
+        CollectionNameDialog(
+            title = stringResource(R.string.library_rename_collection),
+            confirmLabel = stringResource(R.string.library_name_save),
+            lastResult = state.lastRenameResult,
+            onConfirm = { onAction(CollectionAction.Rename(it)) },
+            onDismiss = { onAction(CollectionAction.DismissRename) },
+            firstName = state.name,
+        )
+    }
+    if (asksToDelete && !state.isLoading) {
+        DeleteDialog(
+            name = state.name,
+            onConfirm = {
+                asksToDelete = false
+                onAction(CollectionAction.Delete)
+            },
+            onDismiss = { asksToDelete = false },
+        )
+    }
+}
+
+@Composable
+private fun CollectionDesigns(
+    state: CollectionUiState,
+    selectedDesign: DesignId?,
+    onDesignClick: (DesignId) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
+    onAction: (CollectionAction) -> Unit,
+    barPadding: PaddingValues,
+) {
+    if (state.cells.isEmpty() && !state.isLoading) {
+        EmptyState(
+            title = stringResource(R.string.library_collection_empty),
+            hint = stringResource(R.string.library_collection_empty_hint),
+            modifier = Modifier.padding(barPadding),
+        )
+    } else {
+        DesignGrid(
+            cells = state.cells,
+            onDesignClick = onDesignClick,
+            onSavedChange = { id, isSaved -> onAction(CollectionAction.SetSaved(id, isSaved)) },
+            onAddToCollection = onAddToCollection,
+            contentPadding = barPadding,
+            selectedDesign = selectedDesign,
+            onRemoveFromCollection = { id -> onAction(CollectionAction.RemoveDesign(id)) },
+        )
+    }
+}
+
+@Composable
+private fun DeleteDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onConfirm) { Text(stringResource(R.string.library_delete)) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.library_delete_cancel)) }
+        },
+        title = { Text(stringResource(R.string.library_delete_title, name)) },
+        text = { Text(stringResource(R.string.library_delete_hint)) },
+    )
+}

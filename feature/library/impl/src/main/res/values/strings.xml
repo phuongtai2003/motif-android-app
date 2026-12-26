@@ -17,4 +17,14 @@
     <string name="library_name_empty">Enter a name.</string>
     <string name="library_name_taken">You already have a collection with this name.</string>
     <string name="library_name_not_saved">Couldn\'t save.</string>
+    <string name="library_name_save">Save</string>
+    <string name="library_collection_empty">This collection is empty</string>
+    <string name="library_collection_empty_hint">Long-press a design and pick Add to collection.</string>
+    <string name="library_more_options">More options</string>
+    <string name="library_rename">Rename</string>
+    <string name="library_rename_collection">Rename collection</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_delete_cancel">Cancel</string>
+    <string name="library_delete_title">Delete \"%1$s\"?</string>
+    <string name="library_delete_hint">Its designs stay saved.</string>
 </resources>

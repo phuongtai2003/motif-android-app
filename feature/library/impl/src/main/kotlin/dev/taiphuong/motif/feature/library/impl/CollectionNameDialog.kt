@@ -37,7 +37,8 @@ internal fun CollectionNameDialog(
     onDismiss: () -> Unit,
     firstName: String = "",
 ) {
-    var name by rememberSaveable { mutableStateOf(firstName) }
+    var typedName by rememberSaveable { mutableStateOf<String?>(null) }
+    val name = typedName ?: firstName
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -51,7 +52,7 @@ internal fun CollectionNameDialog(
             NameField(
                 name = name,
                 error = lastResult?.nameError()?.let { stringResource(it) },
-                onNameChange = { if (it.length <= COLLECTION_NAME_MAX_LENGTH) name = it },
+                onNameChange = { if (it.length <= COLLECTION_NAME_MAX_LENGTH) typedName = it },
             )
         },
     )
