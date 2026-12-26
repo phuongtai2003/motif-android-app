@@ -15,6 +15,7 @@ import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
 import dev.taiphuong.motif.feature.library.impl.addToCollectionEntry
+import dev.taiphuong.motif.feature.library.impl.collectionEntry
 import dev.taiphuong.motif.feature.library.impl.libraryEntry
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.impl.aiModelsEntry
@@ -60,6 +61,7 @@ private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
             libraryEntry(navigator)
+            collectionEntry(navigator)
             addToCollectionEntry()
             benchmarkEntry(navigator)
             settingsEntry(navigator)

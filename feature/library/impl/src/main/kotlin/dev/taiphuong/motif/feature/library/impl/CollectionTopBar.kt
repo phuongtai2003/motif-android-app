@@ -1,0 +1,64 @@
+package dev.taiphuong.motif.feature.library.impl
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import dev.taiphuong.motif.core.designsystem.BackButton
+import dev.taiphuong.motif.core.designsystem.FittingTitle
+import dev.taiphuong.motif.core.designsystem.MotifIcons
+
+@Composable
+internal fun CollectionTopBar(name: String, onBack: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    TopAppBar(
+        title = { FittingTitle(name, Modifier.semantics { heading() }) },
+        navigationIcon = { BackButton(onClick = onBack) },
+        actions = { MoreOptions(onRename, onDelete) },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+        ),
+    )
+}
+
+@Composable
+private fun MoreOptions(onRename: () -> Unit, onDelete: () -> Unit) {
+    var isMenuOpen by remember { mutableStateOf(false) }
+    val closeAnd = { pick: () -> Unit ->
+        isMenuOpen = false
+        pick()
+    }
+    Box {
+        IconButton(onClick = { isMenuOpen = true }) {
+            Icon(
+                painter = painterResource(MotifIcons.More),
+                contentDescription = stringResource(R.string.library_more_options),
+            )
+        }
+        DropdownMenu(expanded = isMenuOpen, onDismissRequest = { isMenuOpen = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.library_rename)) },
+                onClick = { closeAnd(onRename) },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.library_delete)) },
+                onClick = { closeAnd(onDelete) },
+            )
+        }
+    }
+}
