@@ -37,7 +37,8 @@ Every color comes from `MaterialTheme.colorScheme`, every text style from `Mater
 | Tag chip | The stock colors of `FilterChip`. The selected chip has a check icon |
 | Sticker of an empty state and of the database error | `primaryContainer`, shape `Ghostish`, as the empty Feed |
 | Error under the name field | `error` |
-| "Start fresh" on the error screen, the confirming button of a dialog | `Button`: `primary` with `onPrimary` |
+| "Try again" on the error screen, the confirming button of a dialog | `Button`: `primary` with `onPrimary` |
+| "Start fresh" on the error screen | `OutlinedButton`: `primary` |
 | Cancel in a dialog | `TextButton`: `primary` |
 
 | Use | Theme token | Value |
@@ -261,13 +262,15 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 |             (#)              |   ghost sticker
 |  Your designs can't be       |
 |  opened                      |
-|  The key that protects them  |
-|  is gone or damaged. ...     |
-|       [ Start fresh ]        |
+|  Something is wrong with     |
+|  your saved designs ...      |
+|        [ Try again ]         |
+|       ( Start fresh )        |
 +------------------------------+
 ```
 
-- **Components:** `Sticker`, two texts and a `Button`, in the middle of the window. No bar and no rail. Back leaves the app.
+- **Components:** `Sticker`, two texts, a `Button` for "Try again" and an `OutlinedButton` for "Start fresh", in the middle of the window. No bar and no rail. Back leaves the app.
+- **States:** after a try that failed, one more line shows: "Still can't be opened." (decision 13 of `requirements.md`)
 - **Covers:** AC-5.
 
 ## Interactions
@@ -313,9 +316,9 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 | Template card | Template |
 | Locks | Lock %s, with the name of the row, the panel or "template". State: Locked, Not locked |
 | Shuffle | Shuffle |
-| Snackbars of Detail | Saved. Saved as a new design. Removed from saved. Everything is locked. |
+| Snackbars of Detail | Saved. Saved as a new design. Removed from saved. Couldn't save. Everything is locked. |
 | Right pane with no design | Pick a design |
-| Database error | Your designs can't be opened. The key that protects them is gone or damaged, so they can't be brought back. Start fresh removes them and makes a new, empty library. Your models and settings stay. Start fresh |
+| Database error | Your designs can't be opened. Something is wrong with your saved designs or with the key that protects them. Try again first. If it still fails, Start fresh removes them and makes a new, empty library. Your models and settings stay. Try again, Start fresh. After a failed try: Still can't be opened. |
 | Start fresh dialog | Remove all saved designs? This can't be undone. Start fresh, Cancel |
 
 ## Accessibility
