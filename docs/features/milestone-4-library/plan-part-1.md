@@ -284,7 +284,7 @@ Feed and Detail read the designs from the database.
 
 ### Pull request 1e: `milestone-4/1e-part-1-reports`
 
-- [ ] 18. The docs say what was built: the module map, the libraries, the tests and the known gaps in `docs/project-overview.md`; section 9 and "Still open" in `docs/motif.md` (the column `addedAt`, the source `SAMPLE`, the raw key); the reference feature in `.claude/rules/conventions.md`, which names `InMemoryDesignRepository.kt`; the status in `parts.md`.
+- [x] 18. The docs say what was built: the module map, the libraries, the tests and the known gaps in `docs/project-overview.md`; section 9 and "Still open" in `docs/motif.md` (the column `addedAt`, the source `SAMPLE`, the raw key); the reference feature in `.claude/rules/conventions.md`, which names `InMemoryDesignRepository.kt`; the status in `parts.md`.
       Files: `docs/project-overview.md`, `docs/motif.md`, `.claude/rules/conventions.md`, `docs/features/milestone-4-library/parts.md` (change)
 - [ ] 19. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-1/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, and the tests of the Python scripts. Then the start time after the database, as in step 9, and the nine flows once: `choose-model.yaml` on `emulator-5556`, the others on `emulator-5554`. Before `appearance.yaml` the picks there are set to the defaults by taps, and the developer's picks are put back after it.
 - [ ] 20. The security test of the part: `security-report-part-1.md`. It runs before the tester gives a verdict on AC-2, AC-3, AC-5 and AC-10.

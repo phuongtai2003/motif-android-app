@@ -34,6 +34,7 @@ graph TD
         dataDesign[":data:design"]
         dataGeneration[":data:generation"]
         dataSettings[":data:settings"]
+        coreDatabase[":core:database"]
     end
     app --> feedImpl
     app --> detailImpl
@@ -72,6 +73,7 @@ graph TD
     settingsImpl --> designsystem
     settingsImpl --> navigation
     dataDesign --> domainDesign
+    dataDesign --> coreDatabase
     dataGeneration --> domainGeneration
     dataSettings --> domainSettings
     domainGeneration --> domainDesign
@@ -81,31 +83,32 @@ graph TD
 
 | Module | What it holds |
 |---|---|
-| `:app` | Hilt root. `MotifApplication` gives WorkManager the worker factory of Hilt. `MainActivity` keeps the splash screen until `MainViewModel` has read the stored `Appearance` and knows the first screen (`StartScreen.kt`): "Choose a model" or Feed. It sets the icons of the system bars from the app's mode and tells Android the stored mode (`ApplicationNightMode.kt`), so that Android draws the splash screen of the next start in it. It drops the extras of the intent that starts it, and it asks for the model to be closed when the app goes to the background. `MotifApp` draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
+| `:app` | Hilt root. `MotifApplication` gives WorkManager the worker factory of Hilt. `MainActivity` keeps the splash screen until `MainViewModel` has read the stored `Appearance` and knows the first screen (`StartScreen.kt`): the database error, "Choose a model" or Feed. The view model opens the database through `DesignStorage` first. When it can't be read, `DatabaseErrorScreen` shows, with "Start fresh" behind a question. It sets the icons of the system bars from the app's mode and tells Android the stored mode (`ApplicationNightMode.kt`), so that Android draws the splash screen of the next start in it. It drops the extras of the intent that starts it, and it asks for the model to be closed when the app goes to the background. `MotifApp` draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api`, `:feature:settings:api` | The feature's `NavKey`, and four of them in `:feature:settings:api`: `SettingsNavKey`, `AppearanceNavKey`, `AiModelsNavKey` and `ChooseModelNavKey`. Other features navigate with them. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl` | The list of designs, each card with a live preview of its design: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
 | `:feature:benchmark:impl` | The "Model benchmark" screen from Milestone 0, the test screen of the models. It picks one of the ready models, runs the 10 benchmark cases and says whether the model was already loaded. Feed shows its entry in a debuggable build only |
 | `:feature:settings:impl` | Four screens. Settings has two rows, Appearance and AI models, and the button in Feed's top bar opens it. Appearance has two preview tiles, each in the picked theme of its list, the mode in a button group, and one list of theme swatches for light mode and one for dark mode. A pick that cannot be saved shows a message in a snackbar. "AI models" (`AiModelsScreen.kt`) has one card for each model, with its size, its state and its buttons, and the recommended model comes first. "Choose a model" (`ChooseModelScreen.kt`) is the first screen of a new install. Both draw the cards with `ModelList.kt` and `ModelCard.kt` |
-| `:domain:design` | `Design` with its `Recipe`, `DesignRepository`, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
+| `:domain:design` | `Design` with its `Recipe`, `DesignSource`, `DesignRepository`, `DesignStorage`, which opens the saved designs or starts fresh, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
 | `:domain:generation` | The models: `ModelInfo` with the rule which model is recommended for the memory of the phone (`Model.kt`), `ModelRepository` with the state of each model, `ModelEngine`, and `ModelSession`, which loads the picked model, uses it again and closes it. The recipe prompt, schema and parser, and the 10 benchmark cases. The use cases `GenerateRecipe`, `GenerateRecipeBatch` (benchmark only), `RunModelBenchmark`, `DownloadModel`, `PickModel`, `DeleteModel` and `IsModelChoicePending`. Pure Kotlin |
 | `:domain:settings` | `Appearance`, the picked mode and the color theme for each mode, with their defaults and the rule which theme is in use, `AppearanceRepository`, and `AppearanceSaveResult`, which says whether a pick was saved. Pure Kotlin |
-| `:data:design` | `InMemoryDesignRepository` with 10 sample recipes, `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
+| `:data:design` | `RoomDesignRepository`, which reads the designs from the database, and `DesignRows.kt`, which turns a row into a design and a recipe into a row. `EncryptedDesignStorage`, which opens the database and puts the 10 sample recipes of `SampleDesigns.kt` into an empty one. `AssetTemplateRepository`, which reads the template manifests (`assets/templates/*.json`) and the prompt wording (`assets/tokens.json`), and their Hilt bindings |
 | `:data:generation` | The list of models (`assets/models.json`) and `ModelCatalog`, which reads it. `HuggingFaceModelRepository`, which knows the state of each model, `ModelFiles` for the files, `ModelChoiceStore` for the picked model, and the download: `DownloadJobs`, `ModelDownloadWorker`, `ModelTransfer`, `ModelFileCheck` and `DownloadNotification`. `LiteRtModelEngine` (LiteRT-LM, GPU then CPU), `FileBenchmarkRepository`, which saves each run as JSON, and the Hilt bindings. Its manifest asks for the permissions of the download |
 | `:data:settings` | `DataStoreAppearanceRepository`, which stores the three choices by their enum names in a Preferences DataStore file, and its Hilt bindings. An unknown name, a damaged file or a file that cannot be read gives the defaults. After a read error, the next saved pick shows without a restart. A pick that cannot be written gives `AppearanceSaveResult.Failed` |
+| `:core:database` | The encrypted Room database `motif.db`: the tables `designs`, `collections` and `collection_designs`, `DesignDao`, and the schema file of version 1 in `schemas/`. The two collection tables are empty until collections are built. `DatabaseGate` tries the file before Room opens it, and deletes the database only for "Start fresh". `DatabasePassphrase` keeps the passphrase in a file, sealed with a key of the Android Keystore. Only this module names Room, SQLCipher and the Keystore, and only data modules may use it. They get a DAO from Hilt, and nothing reads the database before `DesignStorage.open()` answered `Ready`. A change of a table needs a new schema file and a migration test. The module has no log line |
 | `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app and `DYNAMIC`, the colors of the wallpaper, and `ThemeMode` (System, Light or Dark) |
 | `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape`, `MotifLoadingIndicator`, `MotifProgressBar` and `MotifBusyProgressBar` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `SwatchButton`, a round color button that turns into a sticker with a check when it is picked, `ColorTheme.colorScheme(darkTheme)`, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:navigation` | `Navigator`, which opens a screen, goes back, or puts a screen in the place of the current one |
-| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeModelRepository`, two model fixtures (`ModelFixtures.kt`), `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
-| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer, Detail, the models and the network |
+| `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeDesignStorage`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeModelRepository`, two model fixtures (`ModelFixtures.kt`), `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
+| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer, Detail, the models, the network and the database |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin`. `motif.spotless` is applied once, in the root build, and formats every module |
 
 Planned modules are listed in [motif.md](motif.md) section 5. Each one is created when a milestone first needs it.
 
 ## Tech stack
 
-Versions were the latest stable ones on 21 December 2026, and on 23 December 2026 for Spotless and ktlint. WorkManager, `hilt-work` and guava were added on 25 December 2026. Kotlin and ktlint are older on purpose, see Known gaps.
+Versions were the latest stable ones on 21 December 2026, and on 23 December 2026 for Spotless and ktlint. WorkManager, `hilt-work` and guava were added on 25 December 2026, and Room, SQLCipher and `androidx.sqlite` on 26 December 2026. Kotlin and ktlint are older on purpose, see Known gaps.
 
 | Area | Library | Version |
 |---|---|---|
@@ -127,16 +130,20 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | Model download | WorkManager (`work-runtime`) | 2.12.0 |
 | Hilt for workers | `hilt-work` and `hilt-compiler` of `androidx.hilt` | 1.4.0 |
 | Stored settings, picked model, state of a download | DataStore (`datastore-preferences`) | 1.3.0 |
+| Database | Room 3 (`androidx.room3`: `room3-runtime`, `room3-compiler` and its Gradle plugin) | 3.0.3 |
+| Database driver interface | `androidx.sqlite` | 2.7.1 |
+| Encryption of the database | SQLCipher for Android (`net.zetetic:sqlcipher-android`) | 4.22.0 |
 | `@Inject` in pure Kotlin modules | javax.inject | 1 |
 | Unit tests | JUnit 4, kotlinx-coroutines-test, Turbine | 4.13.2, 1.11.0, 1.2.1 |
 | Tests of the download worker | `work-testing` | 2.12.0 |
+| Tests of the DAO on the computer | `sqlite-bundled-jvm` of `androidx.sqlite` | 2.7.1 |
 | Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
 | Formatting | Spotless with ktlint (`android_studio` style, set in `.editorconfig`) | 8.12.0, 1.8.0 |
 | Architecture tests | Konsist (needs Java 17, so `:architecture-tests` targets 17) | 0.18.1 |
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
 | End-to-end tests | Maestro (from mobile.dev's Homebrew tap) | 2.14.0 |
 
-Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Room 3.0.3 with SQLCipher for Android 4.22.0 (encrypted database, motif.md section 9), Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
+Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
 
 ## App font
 
@@ -169,7 +176,7 @@ The reference feature is Feed, which opens Detail. Paths are shortened: `...` st
 1. `app/.../MotifApp.kt` creates the back stack with `ChooseModelNavKey` or `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator, showModelBenchmark)`, `detailEntry(navigator)` and the entries of the other screens inside `entryProvider { }`.
 2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Hilt, collects its state and calls `FeedScreen`.
 3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, makes one `FeedCard` per design with the type of its template and its recipe filled by `Recipe.resolved`, and writes the cards into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no card. `FeedDesignCard.kt` draws the recipe with `DesignFrame` from `:core:render` inside `DisplayOnly`.
-4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../InMemoryDesignRepository.kt` implements it, and `DesignDataModule.kt` binds it with Hilt.
+4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../RoomDesignRepository.kt` implements it with `DesignDao` of `:core:database`, and `DesignDataModule.kt` binds it with Hilt. `MainViewModel` has opened the database with `DesignStorage` before Feed shows.
 5. Tapping a design calls `navigator.navigate(DetailNavKey(design.id))`. `DetailNavKey` comes from `feature/detail/api`, so Feed never sees Detail's `impl` module.
 6. `feature/detail/impl/.../DetailEntry.kt` registers the entry for `DetailNavKey` and passes the key to `DetailViewModel` through its assisted factory. The ViewModel reads `key.designId`, fills the recipe's missing values from its template with `Recipe.resolved`, compiles its prompt with `compilePrompt`, and handles every user action in one `onAction(DetailAction)`. `DetailScreen` picks the layout from its own size. `DetailTopBar.kt` holds Back, the title and Expand, which shows only when there is a design. `Stage.kt` draws the design with `DesignFrame` from `:core:render`, and `PromptPanel.kt` shows the prompt in a card: `PromptText.kt` holds the text and draws each phrase on the color of its control group, which `TokenPanel` in `TokenLabels.kt` names together with the sticker of the group, and `CopyButton.kt` the split button, whose menu holds "Include screen sizes". `ControlPanels.kt` shows one card per group, built from the same `Panel.kt` as the prompt card, with one row per token of the template, with its range from `sharedTokens` and its label from `TokenLabels.kt`. `LabeledValue.kt` puts a label beside the pill with its value, and `ColorRow.kt` holds a color row and `ColorPicker.kt` the picker that opens under it, whose sliders take their gradients from `ColorTracks.kt`. Every edit is one `SetToken` action: the ViewModel checks the value, changes the recipe and compiles the prompt again.
 
@@ -234,6 +241,8 @@ Run the last line only when the size of the new file is the one of the list.
 | App colors, color themes, the app font, icons, stickers, the back button, button groups, the clouds behind Feed or the blur functions | `core/designsystem` |
 | A template, or how a recipe is drawn | `core/render` |
 | A template's default values or prompt, or the wording of a token | `data/design/src/main/assets` |
+| A table or a query of the database | `core/database` |
+| How a design is saved in a row, or the sample designs | `DesignRows.kt` and `SampleDesigns.kt` in `data/design` |
 | The list of models | `data/generation/src/main/assets/models.json` |
 | The download of a model | `ModelDownloadWorker.kt` and `ModelTransfer.kt` in `data/generation` |
 | When a model is loaded and closed | `domain/generation/.../ModelSession.kt` |
@@ -270,6 +279,11 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 | `:feature:settings:impl` | 184 | 58 |
 | `:architecture-tests` | 32 | |
 
+- Part 1 of Milestone 4 added tests for the database. The table above does not count them:
+  - `:core:database`: `DesignDaoTest` on an in-memory database, `SchemaFileTest`, `DatabasePassphraseTest` and `EncryptedDatabaseGateTest`.
+  - `:data:design`: `DesignRowsTest`, `RoomDesignRepositoryTest`, `EncryptedDesignStorageTest` and `SampleRecipesTest`.
+  - `:app`: new cases in `MainViewModelTest`, `DatabaseErrorScreenTest`, and `DatabaseErrorScreenScreenshotTest` with two pictures.
+  - `:architecture-tests`: `DatabaseRulesTest`. Only `:core:database` names Room, SQLCipher and the Keystore, only data modules use it, and it never logs.
 - `FeedSizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw Feed, Detail and Appearance at 360, 412, 600, 840, 1280 and 1600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode.
 - The nine Maestro flows in `.maestro/` are:
   - `smoke.yaml`: Feed to Detail and back.
@@ -298,7 +312,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 ## Known gaps
 
 - ktlint is 1.8.0, not 2.0.0. ktlint 2 moved to new Maven coordinates, and Spotless 8.12.0 only knows the old ones (Spotless issue 3156). Move to 2.0.0 when a Spotless release supports it.
-- The designs are sample data in memory, and edits in Detail are lost when the user leaves it. Of the brief's features, F3 (interactive design and live prompt) and F15 (the app's look and the Appearance screen) are built. No screen for users asks the model yet: only the test screen does. The list of models and the download are built, and generation from Feed comes in a later milestone.
+- The designs are ten sample designs in the encrypted database, and edits in Detail are lost when the user leaves it. Of the brief's features, F3 (interactive design and live prompt) and F15 (the app's look and the Appearance screen) are built. No screen for users asks the model yet: only the test screen does. The list of models and the download are built, and generation from Feed comes in a later milestone.
 - Kotlin is 2.4.21, not 2.5.0. With 2.5.0, Hilt 2.61 fails in `:app:hiltJavaCompileDebug`: "Provided Metadata instance has version 2.5.0, while maximum supported version is 2.4.0". Move to 2.5.0 when a Hilt release reads 2.5 metadata.
 - AGP 9.5 brings Kotlin Gradle plugin 2.2.10 by default. `build-logic` depends on KGP 2.4.21, which raises it for the whole build.
 - Feature `api` modules are pure Kotlin. Kotlin ABI validation does not work in an Android library with built-in Kotlin: `updateKotlinAbi` fails with "Cannot query the value of this provider because it has no value available", and `check` does not run `checkKotlinAbi`.
@@ -309,7 +323,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - Detail's panels can lose part of their scroll position when the phone is rotated. The first layout after a rotation has no system bar insets yet, so the range is shorter for a moment and the position is cut to it. Only a position near the end of the panels is affected. With a hardware keyboard, Android can also move the focus to another control after a rotation, and the panels scroll to it.
 - A template's own state, such as playing or paused, resets when the phone is rotated.
 - The release build is signed with a fake key, `app/keystore/fake-release.jks`. The key and its password are in the repository, which is public, so anyone can sign with it. Never publish the app with it. A build signed with it can't be installed over a debug build: the app must be uninstalled first, which deletes the model file and the saved results in its files folder.
-- R8 works on the whole app in a release build. `app/src/main/keepRules/rules.keep` holds two rules. One keeps LiteRT-LM as it is: its native code finds Java classes by name, and the library ships no rules. The other keeps the names of the nav keys: Navigation 3 saves the name of each key on the back stack and finds the class by that name when the app comes back. A new library that finds classes by name may need a rule too. Such a crash shows only in a release build, so run the Maestro flows on one after adding a library. Crash logs of a release build need `app/build/outputs/mapping/release/mapping.txt` of the same build to be readable.
+- R8 works on the whole app in a release build. `app/src/main/keepRules/rules.keep` holds three rules. One keeps LiteRT-LM as it is: its native code finds Java classes by name, and the library ships no rules. The second keeps the names of the nav keys: Navigation 3 saves the name of each key on the back stack and finds the class by that name when the app comes back. The third keeps the constructor of the Room database class, which Room calls by name. Room brings the same rule itself. A new library that finds classes by name may need a rule too. Such a crash shows only in a release build, so run the Maestro flows on one after adding a library. Crash logs of a release build need `app/build/outputs/mapping/release/mapping.txt` of the same build to be readable.
 - Do not set `packageScope` in `app/build.gradle.kts` again. With `androidx.**`, `kotlin.**` and `kotlinx.**` in it, R8 left the classes that other code uses in their package and moved the rest away, and the app stopped at startup with `IllegalAccessError: Class kotlin.collections.l extended by class gq is inaccessible`.
 - Frame times of Milestone 1: a 2-second slider drag on the vivo V2352A, "Tidal Glass", measured on a release build with R8 switched off and signed with the debug key. The numbers of Milestone 2, with R8, are in "Tests". The goal is 90% of the frames within 32 ms:
 
@@ -355,4 +369,10 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - A server reply without a length is refused, so a model that is sent that way can't be downloaded.
 - LiteRT-LM holds a downloader of its own, `ModelSync`. The app never calls it, and `NetworkRulesTest` fails when a file names it. The network rules read the Kotlin and Java files of every source folder that is not a test folder, in every module. Only a module in the `docs` folder at the top of the project would not be read. They do not see ways that take intent: a service asked for by a string, reflection, an address built without the text `java.net`, and classes that the rules do not name.
 - In part 4, Android stopped two of three downloads on the vivo once, both with the screen off (`device_idle`). Both finished. One waited about 52 seconds before it went on, and the cause is not known. A Wi-Fi cut in deep idle was not tested. In the final test a download with the screen off was not stopped, but the phone was on USB power, so it was not in deep idle.
+- **The database, after part 1 of Milestone 4:**
+  - The Keystore key with StrongBox has not run on a real phone. Only the path without StrongBox ran, on emulators. Part 6 runs it.
+  - `KeystorePassphraseCipher`, `EncryptedDriver` and `CipherFileCheck` have no unit test, because they need the Android Keystore and a native library. Runs on the emulators cover them.
+  - When the database can't be read, SQLite itself removes its write-ahead log and its index file (`motif.db-wal` and `motif.db-shm`) as it closes the file. The app's own code deletes nothing before "Start fresh". The developer still decides about this.
+  - The file `motif.db.lck` of Room stays after "Start fresh". It is empty.
+  - The start time was measured on an emulator only. Part 6 measures it on a real phone.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.

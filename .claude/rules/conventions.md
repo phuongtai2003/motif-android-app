@@ -51,7 +51,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
 - Domain modules are pure Kotlin (`motif.jvm.library`). No `android.*` or `androidx.*` imports, except `androidx.paging`.
 - Reference feature: Feed opens Detail. `...` below stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`. Copy its shape for a new feature:
-  `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../InMemoryDesignRepository.kt`.
+  `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../RoomDesignRepository.kt`.
 - Create a module only when a milestone needs it. Apply a convention plugin from `build-logic/convention/src/main/kotlin/`, add the module to `settings.gradle.kts`, and add it to `docs/project-overview.md`.
 - Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.hilt`, `motif.jvm.library` (includes the serialization plugin), `motif.feature.api`, `motif.feature.impl`. `motif.spotless` goes on the root build only and covers every module.
 
@@ -64,7 +64,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Nav key arguments:** pass the whole nav key to an `@AssistedInject` ViewModel, as `DetailViewModel` does. Dagger can't read a factory method with a value class parameter such as `DesignId`.
 - **UiState:** one immutable data class with defaults, in `XxxUiState.kt`.
 - **Domain models** check their rules in `init {}`. Example: `domain/design/.../Design.kt`.
-- **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `InMemoryDesignRepository`, not `DesignRepositoryImpl`), and bound with `@Binds` in `XxxDataModule` (assumed).
+- **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `DataStoreAppearanceRepository`, not `DesignRepositoryImpl`), and bound with `@Binds` in `XxxDataModule` (assumed).
 - **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with `@Inject constructor` and one `operator fun invoke`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).
 - **Use case package:** `domain.x.usecase` holds use case classes only. Result types and helpers go one package up, in `domain.x`, because the Konsist rule fails on any other declaration there.
 - **Dependency injection:** Hilt. Domain modules only use `javax.inject` annotations and have no Hilt modules.
