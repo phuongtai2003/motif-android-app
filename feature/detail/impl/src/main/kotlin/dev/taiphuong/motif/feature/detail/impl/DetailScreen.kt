@@ -130,9 +130,7 @@ private fun DetailContent(
         val panelScroll = rememberScrollState()
         var openColor by rememberSaveable { mutableStateOf<String?>(null) }
         val panels: @Composable (Modifier) -> Unit = { panelModifier ->
-            Panels(state, openColor, {
-                openColor = it
-            }, onAction, panelModifier.verticalScroll(panelScroll).padding(bottom = RoomForShuffleButton))
+            Panels(state, openColor, { openColor = it }, onAction, panelModifier.verticalScroll(panelScroll))
         }
         val contentModifier = Modifier
             .padding(contentPadding)
@@ -249,7 +247,10 @@ private fun Panels(
     onAction: (DetailAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PanelGap)) {
+    Column(
+        modifier = modifier.padding(bottom = RoomForShuffleButton),
+        verticalArrangement = Arrangement.spacedBy(PanelGap),
+    ) {
         if (state.prompt != null) {
             PromptPanel(
                 prompt = state.prompt,
