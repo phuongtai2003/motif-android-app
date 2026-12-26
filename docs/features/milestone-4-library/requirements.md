@@ -255,3 +255,7 @@ From the plan of part 2, by the developer on 26 December 2026:
 14. **A database that is damaged further inside stays a known gap.** The check at the start reads only the start of the file. A later read that fails is not caught. It was found by reading and never seen.
 15. **A save that can't be written gives a message, not a crash.** Detail shows "Couldn't save" in a snackbar. A cell of Feed or Library keeps its mark. (AC-50)
 16. **The long-press menu of a cell comes with part 4,** as `parts.md` says. AC-47 passes in part 2 without its sentence about the long press, and part 4 shows that sentence.
+
+After the reports of part 2, by the developer on 26 December 2026:
+
+17. **Two small flaws of part 2 are fixed in part 5,** not before. At 200% font size a long title in a cell breaks inside a word, at 360 and 412 dp wide (`test-report-part-2.md`, question 1). And `saveCopy` reads the stored component type with `ComponentType.valueOf`, which would crash on a name it does not know instead of answering `Failed` (`security-report-part-2.md`, note 3). Part 5 completes AC-31 and adds the template of a shuffle, so both are fixed there.
