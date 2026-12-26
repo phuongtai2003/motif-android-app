@@ -10,6 +10,7 @@ import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
 fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
@@ -27,6 +28,7 @@ fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
             selectedDesign = openDesign.takeIf { showsTwoPanes },
             onDesignClick = showDesign,
             onSavedChange = viewModel::onSavedChange,
+            onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
             onTagSelect = viewModel::onTagSelect,
         )
     }

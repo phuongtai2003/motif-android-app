@@ -6,12 +6,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -19,8 +22,11 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -38,6 +44,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val SAVE = "Save"
+private const val UNSAVE = "Remove from saved"
+private const val ADD = "Add to collection"
+private const val REMOVE = "Remove from this collection"
+
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp-xhdpi")
 class DesignGridTest {
@@ -48,6 +59,9 @@ class DesignGridTest {
     private val lemonPress = buttonCell(2, "Lemon Press")
     private val clickedDesigns = mutableListOf<DesignId>()
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
+    private val designsToAdd = mutableListOf<DesignId>()
+    private val designsToRemove = mutableListOf<DesignId>()
+    private val tidalGlassInTwoCollections = tidalGlass.copy(collectionCount = 2)
 
     @Test
     fun `a screen reader finds each cell with its title and type`() {
@@ -172,21 +186,134 @@ class DesignGridTest {
         assertEquals(listOf(tidalGlass.id), clickedDesigns)
     }
 
+    @Test
+    fun `a long press on a cell that is not saved offers Save and Add to collection`() {
+        show(tidalGlass, lemonPress)
+
+        openMenu("Lemon Press, button")
+
+        composeRule.onNodeWithText(SAVE).assertIsDisplayed()
+        composeRule.onNodeWithText(ADD).assertIsDisplayed()
+        composeRule.onNodeWithText(UNSAVE).assertDoesNotExist()
+        composeRule.onNodeWithText(REMOVE).assertDoesNotExist()
+        assertEquals(emptyList(), clickedDesigns)
+    }
+
+    @Test
+    fun `every entry of the menu calls its callback with the design and closes the menu`() {
+        show(tidalGlass, lemonPress, onRemoveFromCollection = designsToRemove::add)
+
+        pickFromMenu("Lemon Press, button", SAVE)
+        pickFromMenu("Tidal Glass, card", UNSAVE)
+        pickFromMenu("Tidal Glass, card", ADD)
+        pickFromMenu("Tidal Glass, card", REMOVE)
+
+        assertEquals(listOf(lemonPress.id to true, tidalGlass.id to false), savedChanges)
+        assertEquals(listOf(tidalGlass.id), designsToAdd)
+        assertEquals(listOf(tidalGlass.id), designsToRemove)
+    }
+
+    @Test
+    fun `a screen reader gets the entries of the menu as actions of the cell`() {
+        show(tidalGlass, lemonPress, onRemoveFromCollection = designsToRemove::add)
+
+        assertEquals(listOf(SAVE, ADD, REMOVE), actionsOf("Lemon Press, button").map { it.label })
+        assertEquals(listOf(UNSAVE, ADD, REMOVE), actionsOf("Tidal Glass, card").map { it.label })
+
+        composeRule.runOnIdle { actionsOf("Tidal Glass, card").forEach { it.action() } }
+
+        assertEquals(listOf(tidalGlass.id to false), savedChanges)
+        assertEquals(listOf(tidalGlass.id), designsToAdd)
+        assertEquals(listOf(tidalGlass.id), designsToRemove)
+    }
+
+    @Test
+    fun `the save button asks first for a design in collections, and Remove takes its mark`() {
+        show(tidalGlassInTwoCollections)
+
+        saveButton(0).performClick()
+
+        composeRule.onNodeWithText("It also leaves its 2 collections.").assertIsDisplayed()
+        assertEquals(emptyList(), savedChanges)
+
+        composeRule.onNodeWithText("Remove").performClick()
+
+        assertEquals(listOf(tidalGlass.id to false), savedChanges)
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the menu asks first for a design in collections, and Cancel keeps its mark`() {
+        show(tidalGlassInTwoCollections)
+
+        pickFromMenu("Tidal Glass, card", UNSAVE)
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(emptyList(), savedChanges)
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `no question shows for a saved design in no collection`() {
+        show(tidalGlass)
+
+        saveButton(0).performClick()
+
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(listOf(tidalGlass.id to false), savedChanges)
+    }
+
+    @Test
+    fun `the open question stays when the screen is made again`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Grid(listOf(tidalGlassInTwoCollections)) }
+        saveButton(0).performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("It also leaves its 2 collections.").assertIsDisplayed()
+    }
+
+    private fun openMenu(description: String) = cell(description).performTouchInput { longClick() }
+
+    private fun pickFromMenu(description: String, entry: String) {
+        openMenu(description)
+        composeRule.onNodeWithText(entry).performClick()
+        composeRule.onNodeWithText(entry).assertDoesNotExist()
+    }
+
+    private fun actionsOf(description: String) =
+        cell(description).fetchSemanticsNode().config.getOrNull(SemanticsActions.CustomActions).orEmpty()
+
     private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
 
     private fun show(
         vararg cells: DesignCell,
         contentPadding: PaddingValues = PaddingValues(),
         selectedDesign: DesignId? = null,
+        onRemoveFromCollection: ((DesignId) -> Unit)? = null,
         header: (@Composable () -> Unit)? = null,
     ) = composeRule.setContent {
+        Grid(cells.toList(), contentPadding, selectedDesign, onRemoveFromCollection, header)
+    }
+
+    @Composable
+    private fun Grid(
+        cells: List<DesignCell>,
+        contentPadding: PaddingValues = PaddingValues(),
+        selectedDesign: DesignId? = null,
+        onRemoveFromCollection: ((DesignId) -> Unit)? = null,
+        header: (@Composable () -> Unit)? = null,
+    ) {
         MotifTheme(darkTheme = false) {
             DesignGrid(
-                cells = cells.toList(),
+                cells = cells,
                 onDesignClick = clickedDesigns::add,
                 onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
+                onAddToCollection = designsToAdd::add,
                 contentPadding = contentPadding,
                 selectedDesign = selectedDesign,
+                onRemoveFromCollection = onRemoveFromCollection,
                 header = header,
             )
         }

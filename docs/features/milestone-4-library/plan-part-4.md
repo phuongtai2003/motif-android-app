@@ -226,10 +226,10 @@ The use cases live in `domain.design.usecase`, the first of that package. The na
 |---|---|---|
 | The view of Library, an open collection, an open sheet | Yes, the back stack | Yes, the back stack |
 | The open name dialog and its text | Yes | The text field is restored, the dialog is closed |
-| An open delete dialog or "Remove from saved?" | Yes | No |
+| An open delete dialog or "Remove from saved?" | Yes | Yes. It is a question again, and nothing changes without its tap |
 | An open menu | No | No |
 
-The saved state gets three new things: the ids in the three nav keys, the text of an open name dialog, and the flags of open dialogs. The name of a stored collection is never in it.
+The saved state gets three new things: the ids in the three nav keys, the text of an open name dialog, and the flags of open dialogs, with the id of the design for "Remove from saved?". The name of a stored collection is never in it.
 
 **No log line** names a collection.
 
@@ -321,13 +321,13 @@ The sheet exists and nothing opens it yet.
 
 ### Pull request 4f: `milestone-4/4f-cell-menu`
 
-- [ ] 20. The menu of a cell and the question before a save mark goes (AC-15, AC-16, AC-47, AC-32). A long press opens a `DropdownMenu` at the cell: "Save" or "Remove from saved", "Add to collection", and "Remove from this collection" when the grid got `onRemoveFromCollection`. A screen reader gets the same entries as actions of the cell. A tap still opens the design. `DesignGrid` shows `RemoveFromSavedDialog` before it calls `onSavedChange` with false for a design that is in a collection. Tests T-20 and T-21.
+- [x] 20. The menu of a cell and the question before a save mark goes (AC-15, AC-16, AC-47, AC-32). A long press opens a `DropdownMenu` at the cell: "Save" or "Remove from saved", "Add to collection", and "Remove from this collection" when the grid got `onRemoveFromCollection`. A screen reader gets the same entries as actions of the cell. A tap still opens the design. `DesignGrid` shows `RemoveFromSavedDialog` before it calls `onSavedChange` with false for a design that is in a collection. Tests T-20 and T-21.
       Files: `core/ui/.../DesignGrid.kt`, `DesignGridCell.kt` (change), `DesignCellMenu.kt`, `RemoveFromSavedDialog.kt` (new), `core/ui/src/main/res/values/strings.xml` (change), `core/ui/test/.../DesignGridTest.kt` (change), `RemoveFromSavedDialogTest.kt` (new)
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`, then `./gradlew verifyRoborazziDebug`: the four pictures of the grid do not change.
-- [ ] 21. Feed and "Saved" open the sheet (AC-16). Their entries navigate to `AddToCollectionNavKey`. `:feature:feed:impl` gets `:feature:library:api`. Test T-22.
+- [x] 21. Feed and "Saved" open the sheet (AC-16). Their entries navigate to `AddToCollectionNavKey`. `:feature:feed:impl` gets `:feature:library:api`. Test T-22.
       Files: `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt` (change), `feature/feed/impl/build.gradle.kts` (change), `feature/library/impl/.../LibraryEntry.kt`, `LibraryScreen.kt` (change), `feature/feed/impl/test/.../FeedScreenTest.kt`, `feature/library/impl/test/.../LibraryScreenTest.kt`, the helpers that draw both screens in tests (change)
       Check: `./gradlew :feature:feed:impl:testDebugUnitTest :feature:library:impl:testDebugUnitTest --rerun`
-- [ ] 22. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 22. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4g: `milestone-4/4g-collection-screen`
 
@@ -539,3 +539,9 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 18:** The row shows only the number, as in the design. A screen reader reads "4 designs".
 
 **Pull request 4e:** It went out as two pull requests, because it had about 870 changed lines of code against the limit of about 600. `milestone-4/4e1-collection-name-dialog` holds steps 16 and 17. `milestone-4/4e2-add-to-collection-sheet` holds step 18 and sits on it. Step 19 ran on each of them. So part 4 has eleven pull requests.
+
+**Step 20:** The card of a cell no longer takes the tap itself. A column inside it takes the tap and the long press, so the shape of the card cuts the ripple. The very small shadow that Material gives a clickable card under a mouse pointer is gone.
+
+**Step 20:** The open question "Remove from saved?" also comes back after a process end, not only after a turn of the device. `rememberSaveable` keeps both. It is still only a question, so nothing changes without a tap on "Remove".
+
+**Step 21:** The diagram in `docs/project-overview.md` gets the new dependency of `:feature:feed:impl` on `:feature:library:api`.

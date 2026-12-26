@@ -36,6 +36,7 @@ internal fun LibraryScreen(
     selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
     onTagSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -53,6 +54,7 @@ internal fun LibraryScreen(
                 selectedDesign = selectedDesign,
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
+                onAddToCollection = onAddToCollection,
                 onTagSelect = onTagSelect,
                 barPadding = barPadding,
             )
@@ -66,6 +68,7 @@ private fun SavedDesigns(
     selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
     onTagSelect: (String?) -> Unit,
     barPadding: PaddingValues,
 ) {
@@ -76,6 +79,7 @@ private fun SavedDesigns(
             cells = state.cells,
             onDesignClick = onDesignClick,
             onSavedChange = onSavedChange,
+            onAddToCollection = onAddToCollection,
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
             header = if (state.isLoading) {

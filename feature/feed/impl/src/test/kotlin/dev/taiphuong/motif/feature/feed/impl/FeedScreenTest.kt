@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -46,6 +47,7 @@ class FeedScreenTest {
     private val manyDesigns = Array(30) { index -> cardCell(index + 1L, "Design $index") }
     private val clickedDesigns = mutableListOf<DesignId>()
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
+    private val designsToAdd = mutableListOf<DesignId>()
     private var settingsClicks = 0
 
     @Test
@@ -115,6 +117,16 @@ class FeedScreenTest {
 
         assertEquals(listOf(lemonPress.id to true), savedChanges)
         assertEquals(emptyList(), clickedDesigns)
+    }
+
+    @Test
+    fun `Add to collection in the menu of a design asks for the sheet of that design`() {
+        show(tidalGlass, lemonPress)
+
+        composeRule.onNodeWithContentDescription("Lemon Press, button").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Add to collection").performClick()
+
+        assertEquals(listOf(lemonPress.id), designsToAdd)
     }
 
     @Test
@@ -216,6 +228,7 @@ class FeedScreenTest {
                     selectedDesign = selectedDesign,
                     onDesignClick = { clickedDesigns += it },
                     onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
+                    onAddToCollection = { designsToAdd += it },
                     onSettingsClick = { settingsClicks++ },
                     onModelBenchmarkClick = onModelBenchmarkClick,
                 )

@@ -52,6 +52,7 @@ graph TD
     feedImpl --> feedApi
     feedImpl --> detailApi
     feedImpl --> benchmarkApi
+    feedImpl --> libraryApi
     feedImpl --> settingsApi
     feedImpl --> domainDesign
     feedImpl --> designsystem

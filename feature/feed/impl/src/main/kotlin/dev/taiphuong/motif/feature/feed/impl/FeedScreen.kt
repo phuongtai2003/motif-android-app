@@ -40,6 +40,7 @@ internal fun FeedScreen(
     selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
     onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -58,6 +59,7 @@ internal fun FeedScreen(
                 selectedDesign = selectedDesign,
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
+                onAddToCollection = onAddToCollection,
                 barPadding = barPadding,
             )
         }
@@ -70,6 +72,7 @@ private fun FeedContent(
     selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
     barPadding: PaddingValues,
 ) {
     if (state.cells.isEmpty() && !state.isLoading) {
@@ -79,6 +82,7 @@ private fun FeedContent(
             cells = state.cells,
             onDesignClick = onDesignClick,
             onSavedChange = onSavedChange,
+            onAddToCollection = onAddToCollection,
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
         )

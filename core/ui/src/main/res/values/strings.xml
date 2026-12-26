@@ -12,4 +12,14 @@
     <string name="design_grid_save">Save</string>
     <string name="design_grid_saved">Saved</string>
     <string name="design_grid_not_saved">Not saved</string>
+    <string name="design_grid_remove_from_saved">Remove from saved</string>
+    <string name="design_grid_add_to_collection">Add to collection</string>
+    <string name="design_grid_remove_from_collection">Remove from this collection</string>
+    <string name="remove_from_saved_title">Remove from saved?</string>
+    <plurals name="remove_from_saved_collections">
+        <item quantity="one">It also leaves its collection.</item>
+        <item quantity="other">It also leaves its %1$d collections.</item>
+    </plurals>
+    <string name="remove_from_saved_confirm">Remove</string>
+    <string name="remove_from_saved_cancel">Cancel</string>
 </resources>
