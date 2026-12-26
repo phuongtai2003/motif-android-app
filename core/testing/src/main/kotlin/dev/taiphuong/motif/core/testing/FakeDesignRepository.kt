@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.DesignWriteResult
 import dev.taiphuong.motif.domain.design.Recipe
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -14,6 +15,7 @@ class FakeDesignRepository(designs: List<Design> = emptyList()) : DesignReposito
     private val storedDesigns = MutableStateFlow(designs.map { StoredDesign(it) })
     private var saveCount = 0
     var failsWrites = false
+    var writeMillis = 0L
 
     fun setDesigns(designs: List<Design>) {
         storedDesigns.value = designs.map { StoredDesign(it) }
@@ -36,13 +38,15 @@ class FakeDesignRepository(designs: List<Design> = emptyList()) : DesignReposito
     override suspend fun unsave(id: DesignId): DesignWriteResult = setSaved(id, isSaved = false)
 
     override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult {
+        delay(writeMillis)
         if (failsWrites || find(parent) == null) return DesignWriteResult.Failed
         val copy = StoredDesign(Design(nextId(), recipe, isSaved = true), parent, saveNumber = ++saveCount)
         storedDesigns.update { it + copy }
         return DesignWriteResult.Written(copy.design.id)
     }
 
-    private fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult {
+    private suspend fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult {
+        delay(writeMillis)
         if (failsWrites) return DesignWriteResult.Failed
         val saveNumber = ++saveCount
         storedDesigns.update { stored ->

@@ -348,13 +348,13 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 
 ### Pull request 2f: `milestone-4/2f-save-in-detail`
 
-- [ ] 19. `DetailViewModel` saves (AC-12, AC-13, AC-50): the two new actions, the mark, the message, and the copy that Detail then observes. Test T-16.
+- [x] 19. `DetailViewModel` saves (AC-12, AC-13, AC-50): the two new actions, the mark, the message, and the copy that Detail then observes. Test T-16.
       Files: `feature/detail/impl/.../DetailViewModel.kt`, `DetailUiState.kt`, `DetailAction.kt` (change), `DetailMessage.kt` (new), `feature/detail/impl/test/.../DetailViewModelTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
-- [ ] 20. The Save button in the top bar of Detail, before Expand, and the snackbars. Test T-17. Every Detail picture with the top bar is recorded again (T-18). Look at each once.
+- [x] 20. The Save button in the top bar of Detail, before Expand, and the snackbars. Test T-17. Every Detail picture with the top bar is recorded again (T-18). Look at each once.
       Files: `feature/detail/impl/.../DetailTopBar.kt`, `DetailScreen.kt`, `DetailEntry.kt`, `src/main/res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change), `feature/detail/impl/src/test/screenshots/*.png` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`, record, verify. No picture outside Detail may change.
-- [ ] 21. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 21. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2g: `milestone-4/2g-library-saved`
 
@@ -526,3 +526,10 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 16:** at 1600 dp wide there are 8 columns, not up to 7: eight cells of 180 dp fit without a rail.
 - **Step 16:** at 200% font size and 412 dp wide a long word breaks inside the word: "Midnigh" and "t Aqua...". It is in the known gaps of `docs/project-overview.md`.
 - **Step 18:** the emulator `Motif_No_Model` runs with `-gpu host` for the measurement. Started with `-no-window` alone, it draws with software graphics (`gles_mode_selected:swangle` in its log), and the first try could not run: Feed moved by 11% of the screen after the five swipes of the script, so the script stopped with exit code 2. With host graphics, on the release build of commit `0f37681`: 102 frames, 100.0% within 32 ms, 90th percentile 20 ms. `conventions.md` now says how to start a headless emulator for a measurement.
+- **Step 19:** `isSaved` of `DetailUiState` is computed from the opened design and the recipe on the screen, not stored, so the mark can't disagree with the values.
+- **Step 19:** Detail sets the mark and opens the copy as soon as the write is done, and does not wait for the row from the database. A quick second tap then removes the mark instead of saving again or making a second copy.
+- **Step 19:** after "Saved as a new design" the swatches "From this design" are the colors of the copy, because the copy is now the opened design.
+- **Step 19:** `FakeDesignRepository` can take time to write (`writeMillis`), for the test of a second tap.
+- **Step 20:** `DetailMessageSnackbar.kt` is new. It works as `SaveFailureMessage` of Settings, but a new message takes the place of the one that shows. In a queue, "Saved" would still show after a second tap removed the mark. `DetailEntry.kt` did not change.
+- **Step 20:** the title in the top bar of Detail gets smaller when it does not fit the 64 dp of the bar. With the save button beside it, 7 of the 10 sample titles broke into two lines at 360 dp wide and 200% font size, and the bar cut them (T-18). Where the title fits, it looks as before.
+- **Step 20:** 37 of the 45 pictures changed. The other 8 have no save button: the two of a design that was not found, the four of the stage alone, and the two in landscape with the keyboard open, where the top bar is hidden. The design is saved in `detailLight` and `detailDark`, so both states of the save button show.

@@ -7,21 +7,30 @@ import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -214,6 +223,180 @@ class DetailViewModelTest {
 
         assertEquals(edited, viewModel.state.value)
     }
+
+    @Test
+    fun `Save keeps a design that is not changed, and a second tap removes it from saved`() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.state.value.isSaved)
+
+        viewModel.onAction(ToggleSave)
+        assertEquals(design.copy(isSaved = true), stored(design.id))
+        assertTrue(viewModel.state.value.isSaved)
+        assertEquals(DetailMessage.SAVED, viewModel.state.value.message)
+
+        viewModel.onAction(ToggleSave)
+        assertEquals(design, stored(design.id))
+        assertFalse(viewModel.state.value.isSaved)
+        assertEquals(DetailMessage.REMOVED_FROM_SAVED, viewModel.state.value.message)
+    }
+
+    @Test
+    fun `a dismissed message no longer shows`() {
+        val viewModel = viewModel()
+        viewModel.onAction(ToggleSave)
+
+        viewModel.onAction(DismissMessage)
+
+        assertNull(viewModel.state.value.message)
+        assertTrue(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `a changed value turns the mark of a saved design off, and the old value turns it on again`() {
+        designs.setDesigns(listOf(design.copy(isSaved = true)))
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.isSaved)
+
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        assertFalse(viewModel.state.value.isSaved)
+
+        viewModel.onAction(SetToken("radius", TokenValue.Number(32)))
+        assertTrue(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `Save on a changed design keeps the values on the screen as a copy, and Detail shows the copy`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("primary", TokenValue.Color("#00FF00")))
+        val changed = viewModel.state.value
+
+        viewModel.onAction(ToggleSave)
+
+        val after = viewModel.state.value
+        val copy = Design(DesignId(2), checkNotNull(changed.recipe), isSaved = true)
+        assertEquals(copy, stored(copy.id))
+        assertEquals(design.id, designs.parentOf(copy.id))
+        assertEquals(design, stored(design.id))
+        assertEquals(copy, after.design)
+        assertEquals(changed.recipe, after.recipe)
+        assertEquals(changed.recipe.distinctColors(), after.swatches)
+        assertTrue(after.isSaved)
+        assertEquals(DetailMessage.SAVED_AS_NEW, after.message)
+    }
+
+    @Test
+    fun `after a copy the mark follows the copy and not the design that was opened`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onAction(ToggleSave)
+        val copy = checkNotNull(viewModel.state.value.design)
+
+        designs.setDesigns(listOf(design.copy(isSaved = true), copy.copy(isSaved = false)))
+        assertFalse(viewModel.state.value.isSaved)
+
+        designs.setDesigns(listOf(design, copy))
+        assertTrue(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `a second change and Save makes a copy of the first copy`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onAction(ToggleSave)
+
+        viewModel.onAction(SetToken("radius", TokenValue.Number(30)))
+        assertFalse(viewModel.state.value.isSaved)
+        viewModel.onAction(ToggleSave)
+
+        assertEquals(DesignId(3), viewModel.state.value.design?.id)
+        assertEquals(DesignId(2), designs.parentOf(DesignId(3)))
+        assertTrue(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `a write that fails changes nothing and says so`() {
+        val viewModel = viewModel()
+        designs.failsWrites = true
+        val before = viewModel.state.value
+
+        viewModel.onAction(ToggleSave)
+        assertEquals(before.copy(message = DetailMessage.COULD_NOT_SAVE), viewModel.state.value)
+
+        viewModel.onAction(DismissMessage)
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val changed = viewModel.state.value
+        viewModel.onAction(ToggleSave)
+        assertEquals(changed.copy(message = DetailMessage.COULD_NOT_SAVE), viewModel.state.value)
+        assertEquals(design, stored(design.id))
+        assertNull(stored(DesignId(2)))
+    }
+
+    @Test
+    fun `a saved mark that cannot be removed stays on`() {
+        designs.setDesigns(listOf(design.copy(isSaved = true)))
+        val viewModel = viewModel()
+        designs.failsWrites = true
+
+        viewModel.onAction(ToggleSave)
+
+        assertTrue(viewModel.state.value.isSaved)
+        assertEquals(DetailMessage.COULD_NOT_SAVE, viewModel.state.value.message)
+    }
+
+    @Test
+    fun `a second tap while a write runs writes nothing more`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        designs.writeMillis = 1_000
+
+        viewModel.onAction(ToggleSave)
+        viewModel.onAction(ToggleSave)
+        assertNull(viewModel.state.value.message)
+        advanceUntilIdle()
+
+        assertEquals(listOf(DesignId(2)), designs.observeSavedDesigns().first().map { it.id })
+        assertEquals(DetailMessage.SAVED_AS_NEW, viewModel.state.value.message)
+    }
+
+    @Test
+    fun `a value changed while the copy is written stays on the screen and is not saved`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        designs.writeMillis = 1_000
+
+        viewModel.onAction(ToggleSave)
+        viewModel.onAction(SetToken("radius", TokenValue.Number(30)))
+        advanceUntilIdle()
+
+        assertEquals(TokenValue.Number(31), stored(DesignId(2))?.recipe?.tokens?.get("radius"))
+        assertEquals(TokenValue.Number(30), viewModel.state.value.recipe?.tokens?.get("radius"))
+        assertFalse(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `a new row of the design changes the mark and keeps the changed values`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val changed = viewModel.state.value
+
+        designs.setDesigns(listOf(design.copy(isSaved = true)))
+        assertEquals(changed.recipe, viewModel.state.value.recipe)
+        assertFalse(viewModel.state.value.isSaved)
+
+        viewModel.onAction(SetToken("radius", TokenValue.Number(32)))
+        assertTrue(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `Save does nothing without a design`() {
+        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(99)))
+
+        viewModel.onAction(ToggleSave)
+
+        assertEquals(DetailUiState(isLoading = false), viewModel.state.value)
+    }
+
+    private fun stored(id: DesignId): Design? = runBlocking { designs.observeDesign(id).first() }
 
     private fun viewModel() = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
 

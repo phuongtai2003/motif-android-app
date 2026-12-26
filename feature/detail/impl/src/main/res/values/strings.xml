@@ -3,6 +3,12 @@
     <string name="detail_size_phone">Phone</string>
     <string name="detail_size_foldable">Foldable</string>
     <string name="detail_size_tablet">Tablet</string>
+    <string name="detail_save">Save</string>
+    <string name="detail_saved">Saved</string>
+    <string name="detail_not_saved">Not saved</string>
+    <string name="detail_saved_as_new">Saved as a new design</string>
+    <string name="detail_removed_from_saved">Removed from saved</string>
+    <string name="detail_could_not_save">Couldn\'t save</string>
     <string name="detail_expand">Expand</string>
     <string name="detail_collapse">Collapse</string>
     <string name="detail_prompt">Prompt</string>

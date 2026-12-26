@@ -45,16 +45,17 @@ class DetailScreenScreenshotTest {
 
     private val design = sampleDesign(1, "Tidal Glass")
     private val state = stateOf(design.recipe)
+    private val saved = state.copy(design = design.copy(isSaved = true))
     private val notFound = DetailUiState(isLoading = false)
     private val smoothPress = stateOf(
         design.recipe.copy(tokens = design.recipe.tokens + ("pressEase" to TokenValue.Option("smooth"))),
     )
 
     @Test
-    fun detailLight() = capture(state, darkTheme = false)
+    fun detailLight() = capture(saved, darkTheme = false)
 
     @Test
-    fun detailDark() = capture(state, darkTheme = true)
+    fun detailDark() = capture(saved, darkTheme = true)
 
     @Test
     fun notFoundLight() = capture(notFound, darkTheme = false)
