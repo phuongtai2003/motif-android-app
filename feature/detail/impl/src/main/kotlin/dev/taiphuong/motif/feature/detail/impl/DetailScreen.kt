@@ -8,10 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
@@ -37,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -50,6 +55,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 
@@ -84,6 +90,11 @@ internal fun DetailScreen(
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            if (state.recipe != null && !WindowInsets.isImeVisible) {
+                ShuffleButton(onClick = { onAction(Shuffle) })
+            }
+        },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { barPadding ->
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
@@ -115,18 +126,33 @@ private fun DetailContent(
         val isSideBySide = maxWidth >= 600.dp || maxHeight < LowWindowHeight
         val stageHeight = maxOf(maxHeight * 0.45f, 240.dp)
         val panelWidth = minOf((maxWidth - ScreenPadding * 2 - PanelGap) / 2, 480.dp)
+        val sizesWidth = maxWidth - contentPadding.horizontal() - PanelGap - panelWidth
         val panelScroll = rememberScrollState()
         var openColor by rememberSaveable { mutableStateOf<String?>(null) }
         val panels: @Composable (Modifier) -> Unit = { panelModifier ->
-            Panels(state, openColor, { openColor = it }, onAction, panelModifier.verticalScroll(panelScroll))
+            Panels(state, openColor, {
+                openColor = it
+            }, onAction, panelModifier.verticalScroll(panelScroll).padding(bottom = RoomForShuffleButton))
         }
         val contentModifier = Modifier
             .padding(contentPadding)
             .onGloballyPositioned { contentPlace = it.placeInWindow() }
         when {
             state.isLoading -> Unit
+
             state.recipe == null -> NotFound(contentModifier)
-            isSideBySide -> SideBySide(state, state.recipe, onAction, panels, panelWidth, fold, contentModifier)
+
+            isSideBySide -> SideBySide(
+                state,
+                state.recipe,
+                onAction,
+                panels,
+                panelWidth,
+                sizesWidth,
+                fold,
+                contentModifier,
+            )
+
             else -> Stacked(state, state.recipe, onAction, panels, stageHeight, fold, contentModifier)
         }
     }
@@ -139,6 +165,7 @@ private fun SideBySide(
     onAction: (DetailAction) -> Unit,
     panels: @Composable (Modifier) -> Unit,
     panelWidth: Dp,
+    sizesWidth: Dp,
     fold: ContentFold?,
     modifier: Modifier = Modifier,
 ) {
@@ -148,7 +175,11 @@ private fun SideBySide(
             Column {
                 Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
                 if (!isKeyboardOpenInLowWindow()) {
-                    SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
+                    SizeButtons(
+                        selectedSize = state.size,
+                        onSizeSelect = { onAction(SelectSize(it)) },
+                        modifier = if (state.isExpanded) Modifier.width(sizesWidth) else Modifier,
+                    )
                 }
             }
         },
@@ -188,7 +219,20 @@ private fun Stacked(
         ) {
             panels(panelHeight)
         }
+        AnimatedVisibility(
+            visible = state.isExpanded,
+            enter = expandVertically(motion, expandFrom = Alignment.Top),
+            exit = shrinkVertically(motion, shrinkTowards = Alignment.Top),
+        ) {
+            Spacer(Modifier.height(RoomForShuffleButton))
+        }
     }
+}
+
+@Composable
+private fun PaddingValues.horizontal(): Dp {
+    val direction = LocalLayoutDirection.current
+    return calculateStartPadding(direction) + calculateEndPadding(direction)
 }
 
 private fun Modifier.heightWithout(stageHeight: Dp): Modifier = layout { measurable, constraints ->

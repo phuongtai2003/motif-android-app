@@ -233,7 +233,7 @@ No control sends the new actions yet, so Detail looks and works as before.
 
 From here Shuffle works: the template stays and every value changes.
 
-- [ ] 16. The Shuffle button in the `Scaffold` of Detail, an `ExtendedFloatingActionButton` in `primary`, with the rules of "Behavior" (AC-33, AC-37, AC-39). The free space at the end of the panels. Tests T-21 to T-23.
+- [x] 16. The Shuffle button in the `Scaffold` of Detail, an `ExtendedFloatingActionButton` in `primary`, with the rules of "Behavior" (AC-33, AC-37, AC-39). The free space at the end of the panels. Tests T-21 to T-23.
       Files: `feature/detail/impl/.../ShuffleButton.kt` (new), `DetailScreen.kt` (change), `res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
 - [ ] 17. The pictures of Detail are recorded again with the button, and each changed one is looked at once: the button is whole, at the bottom end, and covers no row that can't scroll clear.
@@ -398,3 +398,7 @@ Choices of this plan:
 - **Size of 5b:** with the test of step 7 it had about 700 changed lines without docs, more than the limit of about 600. So it is two pull requests: 5b holds steps 5 and 6, and 5b2 holds steps 7 and 8. `./gradlew check` ran once, on the code of both.
 - **Step 13:** `DetailScreenTest` changed too. It builds a `DetailViewModel`, which now needs `ShuffleDesign`, and its test of the snackbars goes through every message. So that test now also shows "Everything is locked", which is T-23 of step 16.
 - **Step 13, T-19:** the ViewModel takes no `Random`. The test shuffles until the other template comes, at most 50 times. With two templates it fails by chance once in 2^50 runs.
+- **Step 16, T-23:** no new test. The snackbar test that step 13 changed already shows it.
+- **Step 16, expanded design:** the button would lie over the size switch, which does not scroll. So on a phone the design ends one button higher while it is expanded. When the design is beside the panels, the size switch keeps the width it has with the panels, and the button is at its right. There the button covers 8 dp of the lower right corner of the design, but no control. `Stage.kt` and `LowWindow.kt` changed too.
+- **Step 16, free space:** it is 72 dp, the button and one margin. The other margin is the padding that the screen already has below the panels.
+- **Step 16, two older tests of `DetailScreenTest`:** a row that is only just scrolled into view can be under the button. So one test now scrolls the panels to their end before its tap, and one opens the color row by its action and not by a touch.

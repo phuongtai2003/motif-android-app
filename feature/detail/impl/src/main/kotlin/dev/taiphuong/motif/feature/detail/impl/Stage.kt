@@ -33,11 +33,16 @@ internal fun Stage(
 }
 
 @Composable
-internal fun SizeButtons(selectedSize: DesignSize, onSizeSelect: (DesignSize) -> Unit) {
+internal fun SizeButtons(
+    selectedSize: DesignSize,
+    onSizeSelect: (DesignSize) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     ChoiceButtons(
         labels = DesignSize.entries.map { stringResource(it.label) },
         selectedIndex = selectedSize.ordinal,
         onSelect = { onSizeSelect(DesignSize.entries[it]) },
+        modifier = modifier,
     )
 }
 

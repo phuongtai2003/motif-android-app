@@ -31,11 +31,13 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -86,6 +88,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 import kotlin.math.roundToInt
@@ -846,7 +849,8 @@ class DetailScreenTest {
         show(musicCard())
         composeRule.onNode(slider("Press duration")).assertDoesNotExist()
 
-        composeRule.onNodeWithText("Linear").performScrollTo().performClick()
+        scrollPanelsToEnd()
+        composeRule.onNodeWithText("Linear").performClick()
         assertEquals(listOf<DetailAction>(SetToken("pressEase", TokenValue.Option("linear"))), actions)
 
         state = musicCard().withToken("pressEase", TokenValue.Option("linear"))
@@ -958,7 +962,7 @@ class DetailScreenTest {
     private fun assertLabelsAndValuesFit() {
         RuntimeEnvironment.setFontScale(2f)
         show(musicCard().withToken("pressEase", TokenValue.Option("smooth")))
-        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
 
         val tokens = musicCard03.tokens.keys.map { composeRule.activity.getString(tokenLabels.getValue(it).label) }
         (tokens + listOf("Hue", "Saturation", "Brightness")).forEach {
@@ -1110,6 +1114,92 @@ class DetailScreenTest {
         composeRule.assertControlsHaveRoomForAFinger(hasClickAction() and hasAnyAncestor(isPopup()))
     }
 
+    @Test
+    fun `a tap on Shuffle asks for new values, and the button has 48 dp`() {
+        show(musicCard())
+        composeRule.assertControlsHaveRoomForAFinger(shuffle)
+
+        composeRule.onNode(shuffle).performClick()
+
+        assertEquals(listOf<DetailAction>(Shuffle), actions)
+    }
+
+    @Test
+    fun `at the end of the panels Shuffle is still in view and below the last row`() {
+        assertLastRowEndsAboveShuffle()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `on a phone in landscape the last row scrolls clear of Shuffle too`() {
+        assertLastRowEndsAboveShuffle()
+    }
+
+    private fun assertLastRowEndsAboveShuffle() {
+        show(musicCard())
+
+        scrollPanelsToEnd()
+
+        composeRule.onNode(shuffle).assertIsDisplayed()
+        composeRule.onNodeWithText("Linear").assertIsDisplayed()
+        assertTrue(touchBounds(hasText("Linear")).bottom <= touchBounds(shuffle).top)
+    }
+
+    @Test
+    fun `on a phone Shuffle shows with an expanded design and covers no other control`() {
+        assertShuffleIsClearWhileExpanded()
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window Shuffle shows with an expanded design and covers no other control`() {
+        assertShuffleIsClearWhileExpanded()
+    }
+
+    private fun assertShuffleIsClearWhileExpanded() {
+        show(musicCard().copy(isExpanded = true))
+
+        composeRule.onNode(shuffle).assertIsDisplayed()
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `in a low window Shuffle is as wide as its icon and keeps its name`() {
+        show(musicCard())
+
+        composeRule.onNode(shuffle).assertIsDisplayed().assertWidthIsEqualTo(56.dp)
+    }
+
+    @Test
+    fun `Shuffle shows only once there is a design`() {
+        show(DetailUiState(isLoading = true))
+        composeRule.onNode(shuffle).assertDoesNotExist()
+
+        state = DetailUiState(isLoading = false)
+        composeRule.onNode(shuffle).assertDoesNotExist()
+
+        state = musicCard()
+        composeRule.onNode(shuffle).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Shuffle is gone while the keyboard is open`() {
+        show(musicCard())
+
+        openKeyboard(height = 600)
+        composeRule.onNode(shuffle).assertDoesNotExist()
+
+        closeKeyboard()
+        composeRule.onNode(shuffle).assertIsDisplayed()
+    }
+
+    private fun scrollPanelsToEnd() {
+        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            scrollBy(0f, Float.MAX_VALUE)
+        }
+    }
+
     private val borderWidth = "borderWidth" to TokenValue.Number(2)
     private val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
 
@@ -1128,6 +1218,7 @@ class DetailScreenTest {
     private val save = hasContentDescription("Save")
     private val addToCollection = hasContentDescription("Add to collection")
     private val expand = hasContentDescription("Expand")
+    private val shuffle = hasContentDescription("Shuffle")
     private val play = hasContentDescription("Play")
     private val promptHeading = hasText("Prompt")
     private val promptText = hasText("Design a music player card", substring = true)
