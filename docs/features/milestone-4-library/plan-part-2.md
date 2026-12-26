@@ -360,10 +360,10 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 
 Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
 
-- [ ] 22. `:feature:library:api` with `LibraryNavKey` and its ABI dump. `:feature:library:impl`: `LibraryViewModel`, `LibraryUiState`, `LibraryScreen` with the top bar, the grid and the empty state, and `libraryEntry`. `:app` depends on both and lists the entry. Tests T-19, T-20 and T-21.
+- [x] 22. `:feature:library:api` with `LibraryNavKey` and its ABI dump. `:feature:library:impl`: `LibraryViewModel`, `LibraryUiState`, `LibraryScreen` with the top bar, the grid and the empty state, and `libraryEntry`. `:app` depends on both and lists the entry. Tests T-19, T-20 and T-21.
       Files: `settings.gradle.kts` (change), `feature/library/api/build.gradle.kts`, `feature/library/api/.../LibraryNavKey.kt`, `feature/library/api/api/api.api` (new), `feature/library/impl/build.gradle.kts`, `feature/library/impl/.../LibraryEntry.kt`, `LibraryScreen.kt`, `LibraryViewModel.kt`, `LibraryUiState.kt`, `src/main/res/values/strings.xml` (new), `feature/library/impl/test/.../LibraryViewModelTest.kt`, `LibraryScreenTest.kt`, `LibraryScreenScreenshotTest.kt` (new), 4 new pictures, `feature/library/impl/src/test/resources/robolectric.properties` (new), `app/build.gradle.kts`, `app/.../MotifApp.kt` (change)
       Check: `./gradlew updateKotlinAbi` once, `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look at the four pictures, verify.
-- [ ] 23. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 23. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2h: `milestone-4/2h-tag-filter`
 
@@ -533,3 +533,9 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 20:** `DetailMessageSnackbar.kt` is new. It works as `SaveFailureMessage` of Settings, but a new message takes the place of the one that shows. In a queue, "Saved" would still show after a second tap removed the mark. `DetailEntry.kt` did not change.
 - **Step 20:** the title in the top bar of Detail gets smaller when it does not fit the 64 dp of the bar. With the save button beside it, 7 of the 10 sample titles broke into two lines at 360 dp wide and 200% font size, and the bar cut them (T-18). Where the title fits, it looks as before.
 - **Step 20:** 37 of the 45 pictures changed. The other 8 have no save button: the two of a design that was not found, the four of the stage alone, and the two in landscape with the keyboard open, where the top bar is hidden. The design is saved in `detailLight` and `detailDark`, so both states of the save button show.
+- **Step 22:** `LibraryUiState` holds only `cells` and `isLoading`. The tags and the selected tag come with the filter in step 24.
+- **Step 22:** two more small test files. `SavedCells.kt` makes the saved cells for the screen test and the pictures, and `ShowLibrary.kt` draws the second frame that the blur needs, as `ShowFeed.kt` does.
+- **Step 22:** `TouchTargets.kt` of Feed is not copied. "Saved" has no control of its own yet, and the tests of `:core:ui` check the 48 dp of a cell and its save button. The chips of step 24 are the first own controls of Library.
+- **Step 22:** the two lines of the empty state are both `bodyMedium`, as the table of `design.md` says. The one line of the empty Feed is `bodyLarge`.
+- **Step 22:** T-19 also checks that the list stays as it is when a save mark can't be removed (AC-50), as T-13 does for Feed.
+- **Step 22:** `docs/project-overview.md` changed too: the two new modules are in the module map.
