@@ -2,7 +2,7 @@
 
 Status: Approved
 
-Part 5 of `parts.md`, in ten stacked pull requests: 5a to 5j. It completes AC-33 to AC-39, AC-45, AC-48 and AC-49 of `requirements.md`, and with its pictures and tests AC-29, AC-31 and AC-32. It also holds the two fixes of decision 17 and the fix of the scroll place that the test of part 3 found.
+Part 5 of `parts.md`, in eleven stacked pull requests: 5a to 5j, with 5b in two. It completes AC-33 to AC-39, AC-45, AC-48 and AC-49 of `requirements.md`, and with its pictures and tests AC-29, AC-31 and AC-32. It also holds the two fixes of decision 17 and the fix of the scroll place that the test of part 3 found.
 
 After this part every row of Detail has a lock, every panel heading has a lock for its rows, and a Template card shows the template with its lock. A Shuffle button gives new values to everything that is not locked, from one style and one color tone of `presets.json`. Save then keeps the result as a new design with its new tags.
 
@@ -189,12 +189,15 @@ No screen uses the presets yet, so the app works as before.
 
 ### Pull request 5b: `milestone-4/5b-shuffle`
 
-- [ ] 5. `Recipe.usesToken`, and `colorBehindText` in `Contrast.kt`, which the validator now calls. The tests of the validator pass unchanged. `ShuffleLocks` and `ShuffleResult`.
+- [x] 5. `Recipe.usesToken`, and `colorBehindText` in `Contrast.kt`, which the validator now calls. The tests of the validator pass unchanged. `ShuffleLocks` and `ShuffleResult`.
       Files: `domain/design/.../Recipe.kt`, `Contrast.kt`, `RecipeValidator.kt` (change), `domain/design/.../Shuffle.kt` (new), `domain/design/test/.../RecipeResolvedTest.kt`, `ContrastTest.kt` (change)
       Check: `./gradlew :domain:design:test --rerun`
-- [ ] 6. `shuffleRecipe` and `ShuffleDesign`, by the rules of "Behavior" (AC-34, AC-35, AC-36, AC-38, AC-39, AC-48). Tests T-4 to T-9 use small presets with known values.
+- [x] 6. `shuffleRecipe` and `ShuffleDesign`, by the rules of "Behavior" (AC-34, AC-35, AC-36, AC-38, AC-39, AC-48). Tests T-4 to T-9 use small presets with known values.
       Files: `domain/design/.../Shuffle.kt` (change), `domain/design/.../usecase/ShuffleDesign.kt` (new), `domain/design/test/.../ShuffleTest.kt`, `usecase/ShuffleDesignTest.kt` (new)
       Check: `./gradlew :domain:design:test :architecture-tests:test --rerun`
+
+### Pull request 5b2: `milestone-4/5b2-shuffle-samples`
+
 - [ ] 7. The test of AC-34 with the real files: 100 shuffles with a seed for each of the 10 sample designs, so at least 300 for each template, with random locks. Test T-10.
       Files: `data/design/test/.../ShuffleOfSamplesTest.kt` (new)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
@@ -390,3 +393,5 @@ Choices of this plan:
 ## Changes to the plan
 
 - **Step 3:** `TemplateRepository` has two implementations, not three: `AssetTemplateRepository` and `FakeTemplateRepository`. Nothing else had to change.
+- **Step 5:** `Presets` refuses an empty list of styles and an empty list of tones, with one test in `PresetsTest`. Shuffle can't pick from an empty list. Not in the plan before.
+- **Size of 5b:** with the test of step 7 it had about 700 changed lines without docs, more than the limit of about 600. So it is two pull requests: 5b holds steps 5 and 6, and 5b2 holds steps 7 and 8. `./gradlew check` ran once, on the code of both.

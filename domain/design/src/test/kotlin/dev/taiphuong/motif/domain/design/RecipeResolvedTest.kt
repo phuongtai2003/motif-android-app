@@ -3,6 +3,8 @@ package dev.taiphuong.motif.domain.design
 import dev.taiphuong.motif.core.testing.musicCard03
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class RecipeResolvedTest {
     @Test
@@ -24,4 +26,25 @@ class RecipeResolvedTest {
         assertEquals(mapOf("title" to "Slow Harbor", "subtitle" to "Low Tide Radio"), resolved.slots)
         assertEquals("Tidal Glass", resolved.title)
     }
+
+    @Test
+    fun `the press duration is not used while the press is a spring`() {
+        assertFalse(recipeWithPress("spring").usesToken("pressDuration"))
+        assertTrue(recipeWithPress("smooth").usesToken("pressDuration"))
+    }
+
+    @Test
+    fun `every other token is used while the press is a spring`() {
+        val recipe = recipeWithPress("spring")
+
+        assertTrue((musicCard03.tokens.keys - "pressDuration").all { recipe.usesToken(it) })
+    }
+
+    private fun recipeWithPress(pressEase: String) = Recipe(
+        template = "music_card_03",
+        title = "Tidal Glass",
+        slots = emptyMap(),
+        tokens = mapOf("pressEase" to TokenValue.Option(pressEase)),
+        tags = emptyList(),
+    ).resolved(musicCard03)
 }

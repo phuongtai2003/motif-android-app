@@ -101,4 +101,13 @@ class PresetsTest {
         assertFailsWith<IllegalArgumentException> { StylePreset(" ", emptyMap()) }
         assertFailsWith<IllegalArgumentException> { TonePreset(" ", listOf(Palette(warmColors))) }
     }
+
+    @Test
+    fun `presets without a style or without a tone are rejected`() {
+        val style = StylePreset("brutalist", emptyMap())
+        val tone = TonePreset("warm", listOf(Palette(warmColors)))
+
+        assertFailsWith<IllegalArgumentException> { Presets(emptyList(), listOf(tone)) }
+        assertFailsWith<IllegalArgumentException> { Presets(listOf(style), emptyList()) }
+    }
 }

@@ -8,8 +8,8 @@ sealed interface ValidationResult {
     data class Invalid(val error: String) : ValidationResult
 }
 
-private const val MAX_TAGS = 4
-private const val MIN_TEXT_CONTRAST = 4.5
+internal const val MAX_TAGS = 4
+internal const val MIN_TEXT_CONTRAST = 4.5
 
 fun validateRecipe(raw: RawRecipe, templates: List<TemplateManifest>): ValidationResult {
     val ids = templates.joinToString { it.id }
@@ -103,12 +103,9 @@ private fun fixTextContrast(
     manifest: TemplateManifest,
     repairs: MutableList<String>,
 ) {
-    fun color(name: String) = (tokens[name] ?: manifest.tokens[name]) as? TokenValue.Color
-    val text = color("text") ?: return
-    val bg = color("bg") ?: return
-    val surface = color("surface")
-    val alpha = ((tokens["surfaceAlpha"] ?: manifest.tokens["surfaceAlpha"]) as? TokenValue.Number)?.value
-    val behind = if (surface != null && alpha != null) blendColors(surface.hex, bg.hex, alpha / 100.0) else bg.hex
+    val allTokens = manifest.tokens + tokens
+    val text = allTokens["text"] as? TokenValue.Color ?: return
+    val behind = colorBehindText(allTokens) ?: return
     if (contrastRatio(text.hex, behind) >= MIN_TEXT_CONTRAST) return
     val readable = readableTextColor(behind)
     tokens["text"] = TokenValue.Color(readable)

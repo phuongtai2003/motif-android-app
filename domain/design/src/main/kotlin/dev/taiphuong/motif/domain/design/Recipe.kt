@@ -18,6 +18,9 @@ fun Recipe.resolved(manifest: TemplateManifest): Recipe = copy(
     tokens = manifest.tokens + tokens,
 )
 
+fun Recipe.usesToken(name: String): Boolean =
+    name != "pressDuration" || tokens["pressEase"] != TokenValue.Option("spring")
+
 data class RawRecipe(
     val template: String?,
     val title: String?,

@@ -1,8 +1,13 @@
 package dev.taiphuong.motif.domain.design
 
-private val colorTokens = sharedTokens.filterValues { it == TokenSpec.Color }.keys
+internal val colorTokens = sharedTokens.filterValues { it == TokenSpec.Color }.keys
 
-data class Presets(val styles: List<StylePreset>, val tones: List<TonePreset>)
+data class Presets(val styles: List<StylePreset>, val tones: List<TonePreset>) {
+    init {
+        require(styles.isNotEmpty()) { "Presets need at least one style." }
+        require(tones.isNotEmpty()) { "Presets need at least one tone." }
+    }
+}
 
 data class StylePreset(val name: String, val ranges: Map<String, TokenSpec>) {
     init {
