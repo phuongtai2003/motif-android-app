@@ -176,10 +176,10 @@ Rules for every builder and tester of this part:
 
 No screen uses the presets yet, so the app works as before.
 
-- [ ] 1. The documents of this plan go in as the first commit: `requirements.md` (the decisions of this plan, and the new words of AC-35, AC-36 and AC-39), `design.md` (the Shuffle button and the keyboard, "Everything is locked"), `parts.md` (the pull requests of part 5) and `plan-part-5.md`.
+- [x] 1. The documents of this plan go in as the first commit: `requirements.md` (the decisions of this plan, and the new words of AC-35, AC-36 and AC-39), `design.md` (the Shuffle button and the keyboard, "Everything is locked"), `parts.md` (the pull requests of part 5) and `plan-part-5.md`.
       Files: `docs/features/milestone-4-library/*.md`
       Check: `git status` shows nothing else.
-- [ ] 2. The preset types with their rules in `init {}` (AC-45). A style: a name, and for each token a range that lies inside its shared token, or options that its shared token has. A tone: a name and at least one palette. A palette: exactly the five color tokens. Test T-1.
+- [x] 2. The preset types with their rules in `init {}` (AC-45). A style: a name, and for each token a range that lies inside its shared token, or options that its shared token has. A tone: a name and at least one palette. A palette: exactly the five color tokens. Test T-1.
       Files: `domain/design/.../Presets.kt` (new), `domain/design/test/.../PresetsTest.kt` (new)
       Check: `./gradlew :domain:design:test --rerun`
 - [ ] 3. `presets.json` with the JSON of section 6.8 of the brief, `parsePresets`, `TemplateRepository.presets()`, and its three implementations. The reading helpers of `TemplateJson.kt` become `internal` where the new parser needs them. `FakeTemplateRepository` gets `samplePresets`: one style and one tone with fixed values, so a test knows the result. Tests T-2 and T-3.
