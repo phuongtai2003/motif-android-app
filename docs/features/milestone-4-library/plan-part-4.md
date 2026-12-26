@@ -257,25 +257,25 @@ Rules for every builder and tester of this part:
 
 The keys and the proof that the shell can show them. No screen exists yet, so the app works as before.
 
-- [ ] 1. The documents of this plan go in as the first commit: `requirements.md` (the decisions of this plan), `design.md` (the two views as two screens, the sheet, Detail with changes, the wait of "Pick a design", the new texts), `parts.md` (the pull requests of part 4) and `plan-part-4.md`.
+- [x] 1. The documents of this plan go in as the first commit: `requirements.md` (the decisions of this plan), `design.md` (the two views as two screens, the sheet, Detail with changes, the wait of "Pick a design", the new texts), `parts.md` (the pull requests of part 4) and `plan-part-4.md`.
       Files: `docs/features/milestone-4-library/*.md`
       Check: `git status` shows nothing else.
-- [ ] 2. `CollectionId`, and the three nav keys with their ABI dump (`./gradlew updateKotlinAbi`, intended).
+- [x] 2. `CollectionId`, and the three nav keys with their ABI dump (`./gradlew updateKotlinAbi`, intended).
       Files: `core/model/.../CollectionId.kt` (new), `feature/library/api/.../CollectionListNavKey.kt`, `CollectionNavKey.kt`, `AddToCollectionNavKey.kt` (new), `feature/library/api/api/api.api` (change)
       Check: `./gradlew checkKotlinAbi`
-- [ ] 3. `Navigator.showAsFirstScreen` and `Navigator.goBackFrom`. Test T-1.
+- [x] 3. `Navigator.showAsFirstScreen` and `Navigator.goBackFrom`. Test T-1.
       Files: `core/navigation/.../Navigator.kt` (change), `core/navigation/test/.../NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest --rerun`
-- [ ] 4. The shell, proven (AC-22, AC-24, AC-25, AC-26). Read first, in the sources of `navigation3-ui` 1.2.2: `OverlayScene`, `DialogScene` and `SceneState`. Write what differs from this plan into "Changes to the plan". Then: `SheetScenes.kt` with the strategy, the metadata of `AddToCollectionNavKey` and `screenBelowSheets`. `paneMetadata` makes `CollectionNavKey` a left pane. `CollectionListNavKey` gets no pane. `showsNavigation` answers yes for both. `MotifShell` gives `NavDisplay` the sheet strategy before the pane strategy, and asks `showsNavigation` with the screen below a sheet. Tests T-2 to T-5 draw the real shell with stand-in screens.
+- [x] 4. The shell, proven (AC-22, AC-24, AC-25, AC-26). Read first, in the sources of `navigation3-ui` 1.2.2: `OverlayScene`, `DialogScene` and `SceneState`. Write what differs from this plan into "Changes to the plan". Then: `SheetScenes.kt` with the strategy, the metadata of `AddToCollectionNavKey` and `screenBelowSheets`. `paneMetadata` makes `CollectionNavKey` a left pane. `CollectionListNavKey` gets no pane. `showsNavigation` answers yes for both. `MotifShell` gives `NavDisplay` the sheet strategy before the pane strategy, and asks `showsNavigation` with the screen below a sheet. Tests T-2 to T-5 draw the real shell with stand-in screens.
       Files: `app/.../SheetScenes.kt` (new), `PaneScenes.kt`, `BackStacks.kt`, `NavigationPlace.kt`, `MotifShell.kt` (change), `app/test/.../PaneScenesTest.kt`, `NavigationPlaceTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest --rerun`. If T-3 or T-5 can't pass: stop and report. No other way to show the sheet without a yes.
-- [ ] 5. "Pick a design" shows after 500 ms (AC-25). The tests and pictures that show it move the test clock. Test T-6.
+- [x] 5. "Pick a design" shows after 500 ms (AC-25). The tests and pictures that show it move the test clock. Test T-6.
       Files: `app/.../PickADesign.kt` (change), `app/test/.../PaneScenesTest.kt`, `PaneShellScreenshotTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest --rerun`, then `./gradlew verifyRoborazziDebug`: no picture of `:app` changes.
-- [ ] 6. The rule (T-7): no nav key holds a text. If a key of today has one: stop and report.
+- [x] 6. The rule (T-7): no nav key holds a text. If a key of today has one: stop and report.
       Files: `architecture-tests/.../NavigationRulesTest.kt` (change)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 7. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 7. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4b: `milestone-4/4b-collection-dao`
 
@@ -498,4 +498,14 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 
 ## Changes to the plan
 
-None yet.
+**Step 2:** `feature/library/api/build.gradle.kts` changes too. The keys hold ids of `:core:model`, so the module depends on it, as `:feature:detail:api` does.
+
+**Step 4:** The sources say what the plan expected: `NavDisplay` asks the strategies in their order, calculates the scene below an overlay again, and leaves the panes at the first entry that is not a pane. Three things the plan did not know:
+
+- **Step 4:** An overlay scene must have its own `equals`, or its screen stays at "started" after the scenes are calculated again. `SheetScene` compares its entry and the entries below it.
+- **Step 4:** The Back handler of `NavDisplay` itself does not know the sheet: it would leave the sheet and the scene below it together. It never gets the Back of a user, because the sheet is a window of its own and handles Back there. T-5 presses Back in that window.
+- **Step 4:** A sheet that is taller than half of the window opens at half height. When the user pulled it up, the first Back makes it half as high and the second one closes it. This is the default of Material and has no test.
+
+**Step 4:** In T-3 and T-4 "Collections" is the first key of the stack of Library, through `showAsFirstScreen`, as in the app. `ModalBottomSheet` can be found in a Robolectric test, so T-5 checks the sheet itself.
+
+**Step 6:** The rule reads the text of the files, as the other rules of `NavigationRulesTest`. It also finds a `String?` and a list of texts. It does not find a text inside another class that a key holds.
