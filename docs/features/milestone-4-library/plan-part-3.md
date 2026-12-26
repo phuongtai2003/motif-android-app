@@ -240,7 +240,7 @@ The libraries and the proof that they do what this plan needs. `NavDisplay` of t
 - [x] 5. The rules (T-8): the opt-in `ExperimentalMaterial3AdaptiveApi` is named only in `PaneScenes.kt`, and only `:app` names the pane libraries.
       Files: `architecture-tests/.../PaneRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 6. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 6. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3b: `milestone-4/3b-selected-cell`
 
@@ -415,6 +415,6 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 2:** `adaptive` is in the catalog, but no module names it until step 15.
 - **Step 2:** The two assumed facts are true for 1.3.0. The opt-in is needed. With one part in the directive, the strategy gives the entries to the single pane of `NavDisplay`. With two parts it shows two panes, also when only the list is on the back stack. Back with two panes leaves the list and its Detail together, and calls `onBack` once for each of them. An entry with another `sceneKey` is left alone.
 - **Step 2:** The preferred width of the directive can't set the left pane. It counts for both panes, and the library makes both narrower when they don't fit together. Beside a rail they don't fit: 400 + 400 dp in the 744 dp that are left of a window of 840 dp. `preferredPaneSize` can't set it either: Navigation 3 keeps an entry with its first metadata, so a new window size would not change the width, and the pane of "Pick a design" can't get one. The library has a third parameter for it, `paneExpansionState`, with one anchor at the width of the left pane. Step 4 uses it. There is no drag handle, so the user can't move the border.
-- **Step 4:** The directive gets the width of the left pane too, although it does not set the width. The library compares two scenes by their directive and not by `paneExpansionState`, so without it a window that grows from 840 to 1280 dp with no restart of the activity kept its old width in a trial run.
+- **Step 4:** The directive gets the width of the left pane too, although it does not set the width. The library compares two scenes by their directive and not by `paneExpansionState`, so without it the left pane kept its 600 dp in a trial run when the layout changed to 400 dp with no restart of the activity.
 - **Step 4:** The library puts the width of the left pane into the saved state, for the anchor. It is a number of the layout and says nothing about a design. "What is kept" said that this part adds nothing, so T-30 has to look at it.
 - **Step 4:** T-3 to T-7 draw the panes beside the real rail (`MotifNavigation`), because the widths were wrong only there: 372, 592 and 752 dp with the preferred width alone. T-5 also checks that the left pane is 400 dp wide beside "Pick a design".
