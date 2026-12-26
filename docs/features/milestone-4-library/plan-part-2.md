@@ -322,7 +322,7 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 
 ### Pull request 2d: `milestone-4/2d-design-grid`
 
-- [ ] 11. The module `:core:ui`, with `motif.android.library`, `motif.android.compose` and `motif.android.screenshot`. `DesignCell` with `toCells`, and `AtLeastColumns`. Tests T-8 and T-9.
+- [x] 11. The module `:core:ui`, with `motif.android.library`, `motif.android.compose` and `motif.android.screenshot`. `DesignCell` with `toCells`, and `AtLeastColumns`. Tests T-8 and T-9.
       Files: `settings.gradle.kts` (change), `core/ui/build.gradle.kts` (new), `core/ui/.../DesignCell.kt`, `AtLeastColumns.kt` (new), `core/ui/test/.../DesignCellTest.kt`, `AtLeastColumnsTest.kt` (new), `core/ui/src/test/resources/robolectric.properties` (new)
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`
 - [ ] 12. `DesignGrid` and its cell, with the texts of the cell in the strings of `:core:ui`: the ten "%1$s, card" lines from Feed, "Save", "Saved" and "Not saved". Tests T-10 and T-11.
