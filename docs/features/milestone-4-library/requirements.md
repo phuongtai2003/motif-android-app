@@ -267,3 +267,14 @@ From the plan of part 3, by the developer on 26 December 2026:
 20. **With two panes the selection only changes by a tap.** A selected design that is no longer saved, or that the tag filter hides, stays in the right pane, and no cell has the outline. "Pick a design" shows only when the grid is empty and nothing is selected. (AC-25)
 21. **With two panes a tap on another design takes the place of the open one.** Back never walks through the designs that were looked at. Changes that were not saved are lost with the replaced design, as in decision 1. (AC-25)
 22. **Back with two panes:** on Feed with its Detail the app closes, and on Library with its Detail Feed shows. The rail stays while Detail is the right pane. (AC-22, AC-23)
+
+From the plan of part 4, by the developer on 26 December 2026:
+
+23. **"Add to collection" in Detail keeps what the user sees.** Given changed values, the design on the screen is saved as a new design first, with the snackbar "Saved as a new design", and the sheet then opens for the new design. The copy exists also when the user ticks nothing. (AC-16, AC-17)
+24. **"Saved" and "Collections" are two screens that replace each other.** A switch starts the other view fresh: the scroll position, the selected tag and an open Detail of "Saved" are gone. Back on either view shows Feed. "Collections" is never a pane and fills the window. (AC-19, AC-22)
+25. **"Pick a design" waits.** The sticker and the text show only when the right pane is still empty after 500 ms. It answers question 2 of `test-report-part-3.md`. (AC-25)
+26. **Back from a collection with two panes shows "Collections".** The collection and its Detail leave together, as Feed and its Detail do. The Back button of the collection does the same. (AC-22)
+27. **The sheet "Add to collection" is a screen of Library,** with its own nav key that holds the id of the design. A collection that is made in the sheet is not ticked by itself. (AC-16)
+28. **A design without a save mark is in no collection.** The data layer takes a design out of its collections whenever its save mark goes, and the UI asks first. A design that leaves its last collection stays saved. (AC-15, AC-17)
+29. **Names are compared without regard to case for every letter,** not only for A to Z. A collection may be renamed to its own name in other letters. (AC-18)
+30. **A collection that can't be written gives a message, not a crash.** The name dialog shows "Couldn't save." in its error line, and a row of the sheet keeps its mark. (AC-50)

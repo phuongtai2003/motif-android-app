@@ -156,6 +156,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 - **Components:** `Card` with a click and a `Sticker` for each collection, as a row of Settings. `ExtendedFloatingActionButton` in `tertiaryContainer` with the plus icon.
 - **States:** empty shows the ghost sticker and "No collections yet", with the line "Group saved designs by project or mood." The floating button is there in every state.
 - **Two panes:** this list fills the whole width. It has no design to show beside it.
+- **Two screens:** "Saved" and "Collections" are two screens that replace each other. A tap on the view switch starts the other view fresh, and Back on either shows Feed (decision 24 of `requirements.md`).
 - **Covers:** AC-19, AC-18.
 
 ### A collection
@@ -174,6 +175,8 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 
 - **Components:** `TopAppBar` with `BackButton` and an `IconButton` that opens a `DropdownMenu`. `DesignGrid`. `ColorClouds`.
 - **States:** empty shows the ghost sticker and "This collection is empty", with the line "Long-press a design and pick Add to collection."
+- **Back:** the Back button and system Back show "Collections". With two panes the collection and its Detail leave together (decision 26).
+- **Gone:** the screen of a collection that was deleted closes by itself.
 - **Covers:** AC-20.
 
 ### Sheet "Add to collection"
@@ -190,6 +193,8 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 
 - **Components:** `ModalBottomSheet`. Each collection is a row with a `Checkbox`, the name and the number of designs. The whole row takes the tap. The first row opens the dialog below.
 - **States:** with no collection only the first row and the text "No collections yet" show. A tap on a row changes the mark at once. There is no Done button: the sheet closes by a swipe, by Back or by a tap outside.
+- **New collection:** the dialog opens over the sheet. The new collection is the first row and is not ticked by itself (decision 27).
+- **Where it lies:** over the screen that opened it, also over two panes. The bar or the rail stays as it was.
 - **Covers:** AC-16, AC-17.
 
 ### Dialogs
@@ -198,11 +203,12 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 |---|---|---|
 | New collection | A text field "Name" with a counter up to 30, and an error line | Cancel, Create |
 | Rename collection | The same field with the old name | Cancel, Save |
-| Delete collection | "Delete "Music app"?" and "Its 4 designs stay saved." | Cancel, Delete |
+| Delete collection | "Delete "Music app"?" and "Its designs stay saved." | Cancel, Delete |
 | Remove from saved | "Remove from saved?" and "It also leaves its 2 collections." Only when the design is in a collection | Cancel, Remove |
 | Start fresh | "Remove all saved designs?" and "This can't be undone." | Cancel, Start fresh |
 
-- **Components:** `AlertDialog` with an `OutlinedTextField`. Create and Save are off while the name is empty.
+- **Components:** `AlertDialog` with an `OutlinedTextField`. Create and Save are off while the name is empty. The field takes at most 30 characters.
+- **A name that can't be stored:** the dialog stays open with "Couldn't save." in its error line (decision 30).
 - **Covers:** AC-15, AC-18, AC-20, AC-5.
 
 ### Detail
@@ -230,6 +236,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 
 - **Components:** `StickerToggleButton` for Save and for every lock. An `IconButton` for "Add to collection". `ExtendedFloatingActionButton` in `primary` with the shuffle icon and the word. A `SnackbarHost` for the messages. The Template card is a `Panel` as the others, with the name of the component from the manifest.
 - **Title:** gets smaller when it does not fit the top bar, for example at 360 dp wide and 200% font size.
+- **Add to collection:** opens the sheet for the design on the screen. With changed values that design is saved as a new design first, with its snackbar (decision 23).
 - **Save mark:** on when the design on the screen is a saved design. After a change by a slider, a color or Shuffle it is off, also when the opened design is saved. A tap then keeps the design on the screen as a new saved design, and the mark is on.
 - **Locks:** a lock keeps a value from Shuffle only. The slider or the picker of a locked row still works. The lock of a panel is on when every row of the panel that shows is locked. A tap on it locks all its rows, or opens them all when it was on.
 - **Shuffle button:** stays in place while the panels scroll and while the design is expanded. The panels end with free space, so the button never covers the last row. Under 600 dp wide it shows the icon and the word. In a window under 480 dp high it shows only the icon.
@@ -252,7 +259,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 ```
 
 - **Left pane:** Feed, "Saved" or a collection, with its own top bar. The selected cell has the outline.
-- **Right pane:** Detail without the Back button. With no design in the grid it shows the ghost sticker and "Pick a design".
+- **Right pane:** Detail without the Back button. With no design in the grid it shows the ghost sticker and "Pick a design", when it is still empty after 500 ms (decision 25).
 - **Selection:** the first design is selected by itself when none is. After that it only changes by a tap. A selected design that leaves the grid stays in the right pane, and no cell has the outline then (decision 20 of `requirements.md`).
 - **Space:** none between the panes. Each pane has its own 16 dp.
 - **Smaller window:** the selected design stays open and fills the window, with the Back button (decision 19).
@@ -312,7 +319,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 | Floating button of "Collections" | New collection |
 | Sheet | Add to collection, New collection, No collections yet |
 | Name dialog | New collection, Rename collection, Name, Create, Save, Cancel |
-| Name errors | Enter a name. You already have a collection with this name. |
+| Name errors | Enter a name. You already have a collection with this name. Couldn't save. |
 | Menu of a collection | More options, Rename, Delete |
 | Delete dialog | Delete "%s"? Its designs stay saved. Delete |
 | Remove dialog | Remove from saved? It also leaves its collection. It also leaves its %d collections. Remove |
