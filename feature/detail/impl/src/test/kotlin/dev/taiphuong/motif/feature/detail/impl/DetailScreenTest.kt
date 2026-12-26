@@ -89,6 +89,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
@@ -593,10 +594,10 @@ class DetailScreenTest {
     @Config(qualifiers = "w412dp-h500dp-xhdpi")
     fun `the panels are scrolled where they were after Expand and Collapse`() {
         show(musicCard())
-        val top = bounds(promptHeading).top
+        val top = bounds(templateHeading).top
         composeRule.onNode(firstColorRow).performScrollTo()
         val scrolledTop = bounds(firstColorRow).top
-        assertTrue(bounds(promptHeading).top < top)
+        assertTrue(bounds(templateHeading).top < top)
 
         state = state.copy(isExpanded = true)
         composeRule.waitForIdle()
@@ -622,6 +623,7 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
     fun `a touched phrase is read as selected, a second touch ends that, and another phrase takes over`() {
         showWithViewModel()
         assertEquals(null, promptState())
@@ -916,7 +918,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
     fun `each group is an opaque card with a sticker in the color of the group`() {
         show(musicCard())
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
@@ -1099,7 +1101,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
     fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
         val musicCard = musicCard()
         show(musicCard.copy(swatches = musicCard.recipe!!.distinctColors()))
@@ -1109,7 +1111,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
     fun `each row has a lock with its name and state, and a tap on it asks for the other state`() {
         show(musicCardWithEveryRow())
 
@@ -1132,7 +1134,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
     fun `each panel heading has a lock with its name, and a tap on it asks to lock the panel`() {
         show(musicCard())
 
@@ -1144,7 +1146,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
     fun `the lock of a panel is on when each of its rows is locked, and a tap on it then asks to open the panel`() {
         show(musicCard().copy(lockedTokens = setOf("bg", "surface", "primary", "accent", "text", "radius")))
 
@@ -1155,7 +1157,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4400dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
     fun `each lock has a touch target of at least 48 dp that it shares with no slider and no other control`() {
         show(musicCardWithEveryRow())
 
@@ -1163,6 +1165,25 @@ class DetailScreenTest {
         val locks = composeRule.onAllNodes(hasContentDescription("Lock ", substring = true)).fetchSemanticsNodes()
         val sliders = composeRule.onAllNodes(slider).fetchSemanticsNodes().map { it.boundsInRoot.withRoomForAFinger() }
         assertEquals(emptyList(), locks.map { it.touchBoundsInRoot }.filter { lock -> sliders.any(lock::overlaps) })
+    }
+
+    @Test
+    fun `the first panel names the template and has a lock that is on, and a tap on it asks to open it`() {
+        show(musicCard())
+
+        val name = bounds(hasText("Music player card"))
+        assertTrue(bounds(templateHeading).bottom <= name.top)
+        assertTrue(name.bottom <= bounds(promptHeading).top)
+        composeRule.onNode(templateLock).assertIsLock("Locked").assertIsOn().performClick()
+
+        assertEquals(listOf<DetailAction>(SetTemplateLocked(false)), actions)
+    }
+
+    @Test
+    fun `an open template lock reads as not locked`() {
+        show(musicCard().copy(isTemplateLocked = false))
+
+        composeRule.onNode(templateLock).assertIsLock("Not locked").assertIsOff()
     }
 
     private fun Rect.withRoomForAFinger(): Rect {
@@ -1295,6 +1316,8 @@ class DetailScreenTest {
     private val addToCollection = hasContentDescription("Add to collection")
     private val expand = hasContentDescription("Expand")
     private val shuffle = hasContentDescription("Shuffle")
+    private val templateHeading = hasText("Template")
+    private val templateLock = hasContentDescription("Lock template")
     private val play = hasContentDescription("Play")
     private val promptHeading = hasText("Prompt")
     private val promptText = hasText("Design a music player card", substring = true)

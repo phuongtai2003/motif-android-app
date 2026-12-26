@@ -246,7 +246,7 @@ From here Shuffle works: the template stays and every value changes.
 - [x] 19. `LockButton`, a `StickerToggleButton` with the lock icons, the colors of its panel and the texts "Lock %s", "Locked" and "Not locked". One at the end of the first line of each row, outside the part of a color row that opens the picker, and one at the end of each panel heading (AC-33, AC-49, AC-32). Tests T-24 and T-25.
       Files: `feature/detail/impl/.../LockButton.kt` (new), `ControlPanels.kt`, `ColorRow.kt`, `Panel.kt`, `DetailScreen.kt` (change), `res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
-- [ ] 20. The Template card, the first panel: the cookie sticker in `primaryContainer`, the heading "Template", its lock, and the name of the component with a capital first letter (AC-33, AC-38). Test T-26.
+- [x] 20. The Template card, the first panel: the cookie sticker in `primaryContainer`, the heading "Template", its lock, and the name of the component with a capital first letter (AC-33, AC-38). Test T-26.
       Files: `feature/detail/impl/.../TemplatePanel.kt` (new), `DetailScreen.kt` (change), `res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
 - [ ] 21. The pictures of Detail are recorded again with the locks (AC-31). Two new ones, light and dark, show locked rows, a locked panel and an open template lock. Each changed or new picture is looked at once. Test T-27.
@@ -406,3 +406,4 @@ Choices of this plan:
 - **Step 19, color row:** with the lock there was no room for the word "Background" in the panel of a 600 dp window at 200% font size. So when the hex value has no room beside the label, it goes with its arrow below the whole label, and starts under the color circle. In every other size the row looks as before.
 - **Step 19, slider row:** 2 dp more between the first line and the slider, also in the color picker. The slider takes a touch a little above its line, and that part lay on the touch target of the lock.
 - **Step 19, `ControlPanels`:** it takes the whole `DetailUiState`, because it now needs the locks too. So `ColorPickerTest` changed in one place.
+- **Step 20, older tests of `DetailScreenTest`:** the Template card moves the other panels down. So one test got a higher window, two others an even higher one, and one now looks at the heading "Template" instead of "Prompt".

@@ -55,6 +55,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
@@ -251,6 +252,13 @@ private fun Panels(
         modifier = modifier.padding(bottom = RoomForShuffleButton),
         verticalArrangement = Arrangement.spacedBy(PanelGap),
     ) {
+        if (state.manifest != null) {
+            TemplatePanel(
+                component = state.manifest.component,
+                isLocked = state.isTemplateLocked,
+                onLockedChange = { onAction(SetTemplateLocked(it)) },
+            )
+        }
         if (state.prompt != null) {
             PromptPanel(
                 prompt = state.prompt,
