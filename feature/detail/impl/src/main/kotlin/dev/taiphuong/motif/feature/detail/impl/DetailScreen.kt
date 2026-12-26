@@ -59,7 +59,7 @@ internal val PanelGap = 12.dp
 internal fun DetailScreen(
     state: DetailUiState,
     onAction: (DetailAction) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }

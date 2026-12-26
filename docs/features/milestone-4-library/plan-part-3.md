@@ -268,7 +268,7 @@ Feed and "Saved" select. `LocalShowsTwoPanes` is still false everywhere, so the 
 
 ### Pull request 3d: `milestone-4/3d-detail-pane`
 
-- [ ] 13. Detail as a pane (AC-26, AC-27). `onBack` of `DetailScreen` and `DetailTopBar` can be null, and then there is no Back button. The entry gives null when `LocalShowsTwoPanes` is true. Tests T-19 and T-20. Detail was never drawn under 360 dp wide: when a text or a control is cut at 344 dp, fix it in Detail and say so, or stop when the fix is not small.
+- [x] 13. Detail as a pane (AC-26, AC-27). `onBack` of `DetailScreen` and `DetailTopBar` can be null, and then there is no Back button. The entry gives null when `LocalShowsTwoPanes` is true. Tests T-19 and T-20. Detail was never drawn under 360 dp wide: when a text or a control is cut at 344 dp, fix it in Detail and say so, or stop when the fix is not small.
       Files: `feature/detail/impl/.../DetailEntry.kt`, `DetailScreen.kt`, `DetailTopBar.kt` (change), `feature/detail/impl/test/.../DetailScreenTest.kt`, `DetailSizesScreenshotTest.kt` (change), 6 new pictures
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`, record, look at the six pictures, verify.
 - [ ] 14. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
@@ -422,3 +422,8 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 8:** T-12 has one more case: when another design becomes the first one, `onSelect` gets that one too. When the grid gets empty and the same design comes back, `onSelect` gets it again.
 - **Step 10:** `showDetail` also counts with one pane. A second tap, on another cell, while Detail is still opening now replaces that Detail. Before, it put a second one on top, so Back had to be pressed twice. A single tap works as before.
 - **Step 11:** T-17 counts only the selected cells, not every selected node, because the selected tag chip is read as selected too.
+- **Step 13:** Detail needed no fix at 344 dp wide. No text and no control is cut in the two pictures.
+- **Step 13:** The pictures of 344 and 584 dp end inside the prompt, because the panels scroll. A trial picture of 344 x 2400 dp, which is not kept, showed the color rows and the open color editor with its hex field and three sliders: nothing is cut. It did not reach the Shape panel and the panels below it. The tests for the narrowest side panel (278 dp, at 200% font size) already check the labels, values and choices of every panel, and a pane of 344 dp gives the panels 312 dp.
+- **Step 13:** Without the Back button the title starts at the left edge, 16 dp in, where the button was. Save and Expand stay where they are.
+- **Step 13:** Only the button uses `onBack`. Back of the system while the design is expanded has its own handler, and a design that is gone shows a text and does not leave by itself. So neither changed. When a design is gone in a pane, there is no button to leave: the user taps another design.
+- **Step 13:** The second half of T-19, Back is there and calls `onBack`, is the test that was already there, "a tap on Back goes back".

@@ -83,6 +83,30 @@ class DetailSizesScreenshotTest {
     fun width1600Dark() = capture(darkTheme = true)
 
     @Test
+    @Config(qualifiers = "w344dp-h900dp-xhdpi")
+    fun pane344Light() = capturePane(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w344dp-h900dp-xhdpi")
+    fun pane344Dark() = capturePane(darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w584dp-h800dp-hdpi")
+    fun pane584Light() = capturePane(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w584dp-h800dp-hdpi")
+    fun pane584Dark() = capturePane(darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w704dp-h1000dp-hdpi")
+    fun pane704Light() = capturePane(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w704dp-h1000dp-hdpi")
+    fun pane704Dark() = capturePane(darkTheme = true)
+
+    @Test
     @Config(qualifiers = "w915dp-h412dp-xhdpi")
     fun landscapeLight() = capture(darkTheme = false)
 
@@ -117,7 +141,14 @@ class DetailSizesScreenshotTest {
         }
     }
 
-    private fun capture(darkTheme: Boolean, fontScale: Float = 1f, beforePicture: () -> Unit = {}) {
+    private fun capturePane(darkTheme: Boolean) = capture(darkTheme, onBack = null)
+
+    private fun capture(
+        darkTheme: Boolean,
+        fontScale: Float = 1f,
+        onBack: (() -> Unit)? = {},
+        beforePicture: () -> Unit = {},
+    ) {
         RuntimeEnvironment.setFontScale(fontScale)
         val design = sampleDesign(1, "Tidal Glass")
         val state = DetailUiState(
@@ -130,7 +161,7 @@ class DetailSizesScreenshotTest {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    DetailScreen(state = state, onAction = {}, onBack = {})
+                    DetailScreen(state = state, onAction = {}, onBack = onBack)
                 }
             }
         }

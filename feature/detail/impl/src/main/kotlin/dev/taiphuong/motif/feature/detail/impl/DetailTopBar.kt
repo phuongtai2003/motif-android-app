@@ -25,11 +25,15 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 internal fun DetailTopBar(
     state: DetailUiState,
     onAction: (DetailAction) -> Unit,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
 ) {
     TopAppBar(
         title = { FittingTitle(state.design?.title.orEmpty()) },
-        navigationIcon = { BackButton(onClick = onBack) },
+        navigationIcon = {
+            if (onBack != null) {
+                BackButton(onClick = onBack)
+            }
+        },
         actions = {
             if (state.recipe != null) {
                 SaveButton(isSaved = state.isSaved, onToggle = { onAction(ToggleSave) })
