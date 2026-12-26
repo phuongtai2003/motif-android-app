@@ -223,7 +223,7 @@ Paging is not needed yet. It comes with the paged Feed in Milestone 5.
 
 None that would change what is built. Two are asked when their test comes:
 
-- **A foldable emulator.** A third AVD with a foldable profile can be made from the system image that is already on the computer. Without it, folding is shown by screenshot tests only. Asked before the part with the panes is tested.
+- **A foldable emulator.** Answered on 26 December 2026: a third emulator is made (decision 18).
 - **The vivo.** AC-40 and AC-41 need it once at the end, and the key with StrongBox can only be seen there. The OK is asked when the test comes.
 
 ## Decisions
@@ -259,3 +259,11 @@ From the plan of part 2, by the developer on 26 December 2026:
 After the reports of part 2, by the developer on 26 December 2026:
 
 17. **Two small flaws of part 2 are fixed in part 5,** not before. At 200% font size a long title in a cell breaks inside a word, at 360 and 412 dp wide (`test-report-part-2.md`, question 1). And `saveCopy` reads the stored component type with `ComponentType.valueOf`, which would crash on a name it does not know instead of answering `Failed` (`security-report-part-2.md`, note 3). Part 5 completes AC-31 and adds the template of a shuffle, so both are fixed there.
+
+From the plan of part 3, by the developer on 26 December 2026:
+
+18. **A third emulator, `Motif_Foldable`, shows the fold.** It has the profile `pixel_fold` and the system image that is on the computer. (AC-28)
+19. **A design that the app selected stays open when the window gets small.** After a turn from two panes to one, Detail of the selected design fills the window, and Back shows the grid. It makes no difference who selected the design. (AC-25, AC-29)
+20. **With two panes the selection only changes by a tap.** A selected design that is no longer saved, or that the tag filter hides, stays in the right pane, and no cell has the outline. "Pick a design" shows only when the grid is empty and nothing is selected. (AC-25)
+21. **With two panes a tap on another design takes the place of the open one.** Back never walks through the designs that were looked at. Changes that were not saved are lost with the replaced design, as in decision 1. (AC-25)
+22. **Back with two panes:** on Feed with its Detail the app closes, and on Library with its Detail Feed shows. The rail stays while Detail is the right pane. (AC-22, AC-23)

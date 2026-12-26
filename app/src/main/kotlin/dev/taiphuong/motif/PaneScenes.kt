@@ -1,0 +1,47 @@
+package dev.taiphuong.motif
+
+import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.layout.PaneExpansionAnchor
+import androidx.compose.material3.adaptive.layout.PaneExpansionState
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
+import androidx.compose.material3.adaptive.layout.rememberPaneExpansionState
+import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
+import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.unit.Dp
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.scene.SceneStrategy
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+internal fun rememberPaneSceneStrategy(layout: PaneLayout): SceneStrategy<NavKey> = when (layout) {
+    PaneLayout.OnePane -> rememberListDetailSceneStrategy(directive = PaneScaffoldDirective.Default)
+
+    is PaneLayout.TwoPanes -> rememberListDetailSceneStrategy(
+        directive = PaneScaffoldDirective.Default.copy(
+            maxHorizontalPartitions = 2,
+            defaultPanePreferredWidth = layout.listPaneWidth,
+        ),
+        paneExpansionState = rememberFixedListPane(layout.listPaneWidth),
+    )
+}
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun rememberFixedListPane(width: Dp): PaneExpansionState = key(width) {
+    rememberPaneExpansionState(
+        anchors = listOf(PaneExpansionAnchor.Offset.fromStart(width)),
+        initialAnchoredIndex = 0,
+    )
+}
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun paneMetadata(key: NavKey, destination: NavKey): Map<String, Any> = when (key) {
+    FeedNavKey, LibraryNavKey -> ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign() }
+    is DetailNavKey -> ListDetailSceneStrategy.detailPane(sceneKey = destination)
+    else -> emptyMap()
+}

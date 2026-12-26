@@ -41,6 +41,7 @@ dependencies {
     implementation(projects.domain.settings)
     implementation(projects.feature.feed.api)
     implementation(projects.feature.feed.impl)
+    implementation(projects.feature.detail.api)
     implementation(projects.feature.detail.impl)
     implementation(projects.feature.library.api)
     implementation(projects.feature.library.impl)
@@ -50,7 +51,9 @@ dependencies {
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3.adaptive.layout)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
+    implementation(libs.androidx.compose.material3.adaptive.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.lifecycle.runtime.compose)
@@ -61,7 +64,6 @@ dependencies {
 
     testImplementation(projects.core.testing)
     testImplementation(projects.feature.benchmark.api)
-    testImplementation(projects.feature.detail.api)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
 }

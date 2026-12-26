@@ -234,7 +234,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 - **Locks:** a lock keeps a value from Shuffle only. The slider or the picker of a locked row still works. The lock of a panel is on when every row of the panel that shows is locked. A tap on it locks all its rows, or opens them all when it was on.
 - **Shuffle button:** stays in place while the panels scroll and while the design is expanded. The panels end with free space, so the button never covers the last row. Under 600 dp wide it shows the icon and the word. In a window under 480 dp high it shows only the icon.
 - **Two panes and wide Detail:** the button sits at the bottom end of the Detail pane.
-- **Folded half open:** the top bar, the stage and the size switch are above the fold. The panels and the Shuffle button are below it.
+- **Folded half open:** the top bar, the stage and the size switch are above the fold. The panels and the Shuffle button are below it. Not while the design is expanded or the keyboard is open: then Detail is laid out as without a fold.
 - **States:** a design that was not found shows the text of today, with no save button, no lock and no Shuffle button.
 - **Covers:** AC-12, AC-13, AC-16, AC-28, AC-33 to AC-39, AC-49.
 
@@ -253,6 +253,9 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 
 - **Left pane:** Feed, "Saved" or a collection, with its own top bar. The selected cell has the outline.
 - **Right pane:** Detail without the Back button. With no design in the grid it shows the ghost sticker and "Pick a design".
+- **Selection:** the first design is selected by itself when none is. After that it only changes by a tap. A selected design that leaves the grid stays in the right pane, and no cell has the outline then (decision 20 of `requirements.md`).
+- **Space:** none between the panes. Each pane has its own 16 dp.
+- **Smaller window:** the selected design stays open and fills the window, with the Back button (decision 19).
 - **Covers:** AC-24, AC-25, AC-26.
 
 ### Database error
