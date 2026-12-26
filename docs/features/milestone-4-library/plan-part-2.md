@@ -401,7 +401,7 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
       - `emulator-5556`, release build: save a design, restart the emulator, find it in Library (T-33). Then open Library, press Home, end the process with `adb shell am kill`, open the app and see Library (T-34).
       Files: `docs/features/milestone-4-library/evidence/part-2/` (not in git)
 - [x] 34. The security test of the part: `security-report-part-2.md`. It runs before the tester gives a verdict on what `adb` can read.
-- [ ] 35. The test of the part: `test-report-part-2.md`, with a result for each criterion of this part and each test case.
+- [x] 35. The test of the part: `test-report-part-2.md`, with a result for each criterion of this part and each test case.
 
 ## Test cases
 
@@ -572,3 +572,4 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
   - T-33: "Tidal Glass" was saved on `emulator-5556`, the emulator was restarted with `adb reboot`, and Library showed it again.
   - T-34: with Library open, Home, then `adb shell am kill`. The process was gone. Opened again, the same activity came back in a new process, and Library showed with its saved design. The first try of this check was not valid: the planner started the app with two different intents, so Android put a second activity on top, which showed Feed. The second try used the launcher's intent both times.
   - The saved design stays on `emulator-5556` for the security test.
+- **Steps 34 and 35, the reports:** `security-report-part-2.md` says ready, with 0 problems to fix and 5 notes. `test-report-part-2.md` says ready: the 11 criteria that this part completes pass, the 8 that it covers by half or early hold as far as they go, and all 36 test cases pass. The tester made one device run of its own on `emulator-5556`, for "Back on Feed closes the app". Both reports end with two questions for the developer: the title of a cell that breaks inside a word at 200% font size, and `saveCopy`, which would crash on a component type it does not know.
