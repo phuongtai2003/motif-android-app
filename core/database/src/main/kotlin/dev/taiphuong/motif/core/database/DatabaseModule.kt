@@ -33,4 +33,7 @@ internal object DatabaseModule {
 
     @Provides
     fun provideDesignDao(database: MotifDatabase): DesignDao = database.designDao()
+
+    @Provides
+    fun provideCollectionDao(database: MotifDatabase): CollectionDao = database.collectionDao()
 }
