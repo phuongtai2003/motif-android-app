@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.core.designsystem
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -61,16 +62,34 @@ class StickerToggleButtonTest {
     fun `a toggle is at least 48 dp to the touch`() {
         show(isOn = false)
 
+        assertToggleIsAtLeast48Dp()
+    }
+
+    @Test
+    fun `a toggle with its own colors is read as before`() {
+        showWithOwnColors(isOn = true)
+
+        toggle().assert(isSwitch).assert(hasStateDescription("Saved")).assertIsOn()
+    }
+
+    @Test
+    fun `a toggle with its own colors is at least 48 dp to the touch`() {
+        showWithOwnColors(isOn = false)
+
+        assertToggleIsAtLeast48Dp()
+    }
+
+    private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
+
+    private fun toggle() = composeRule.onNodeWithContentDescription("Save")
+
+    private fun assertToggleIsAtLeast48Dp() {
         val touchBounds = toggle().fetchSemanticsNode().touchBoundsInRoot
 
         val smallestTouchTarget = with(composeRule.density) { 48.dp.toPx() }
         assertTrue(touchBounds.width >= smallestTouchTarget, "$touchBounds is too narrow")
         assertTrue(touchBounds.height >= smallestTouchTarget, "$touchBounds is too low")
     }
-
-    private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
-
-    private fun toggle() = composeRule.onNodeWithContentDescription("Save")
 
     private fun show(isOn: Boolean) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
@@ -81,6 +100,21 @@ class StickerToggleButtonTest {
                 iconWhenOn = MotifIcons.BookmarkFilled,
                 name = "Save",
                 stateName = if (isOn) "Saved" else "Not saved",
+            )
+        }
+    }
+
+    private fun showWithOwnColors(isOn: Boolean) = composeRule.setContent {
+        MotifTheme(darkTheme = false) {
+            StickerToggleButton(
+                isOn = isOn,
+                onChange = changes::add,
+                icon = MotifIcons.Bookmark,
+                iconWhenOn = MotifIcons.BookmarkFilled,
+                name = "Save",
+                stateName = if (isOn) "Saved" else "Not saved",
+                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
             )
         }
     }

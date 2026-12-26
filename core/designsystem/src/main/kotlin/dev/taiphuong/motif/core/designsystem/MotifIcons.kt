@@ -36,4 +36,10 @@ object MotifIcons {
     @DrawableRes val Add: Int = R.drawable.ic_add
 
     @DrawableRes val More: Int = R.drawable.ic_more
+
+    @DrawableRes val Lock: Int = R.drawable.ic_lock
+
+    @DrawableRes val LockOpen: Int = R.drawable.ic_lock_open
+
+    @DrawableRes val Shuffle: Int = R.drawable.ic_shuffle
 }

@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -32,14 +33,15 @@ fun StickerToggleButton(
     name: String,
     stateName: String,
     modifier: Modifier = Modifier,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
 ) {
-    val colors = MaterialTheme.colorScheme
     val cookieFraction by animateFloatAsState(
         targetValue = if (isOn) 1f else 0f,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
     val stickerColor by animateColorAsState(
-        targetValue = if (isOn) colors.primaryContainer else colors.primaryContainer.copy(alpha = 0f),
+        targetValue = if (isOn) containerColor else containerColor.copy(alpha = 0f),
         animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
     )
     Surface(
@@ -55,7 +57,7 @@ fun StickerToggleButton(
             },
         shape = circleToCookieShape(cookieFraction),
         color = stickerColor,
-        contentColor = if (isOn) colors.onPrimaryContainer else colors.onSurfaceVariant,
+        contentColor = if (isOn) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(painter = painterResource(if (isOn) iconWhenOn else icon), contentDescription = null)
