@@ -215,7 +215,7 @@ Rules for every builder and tester of this part:
 
 The module with its tables. Nothing uses it yet.
 
-- [ ] 1. The documents of this plan go in as the first commit: `requirements.md`, `design.md`, `parts.md`, `plan-part-1.md`.
+- [x] 1. The documents of this plan go in as the first commit: `requirements.md`, `design.md`, `parts.md`, `plan-part-1.md`.
       Files: `docs/features/milestone-4-library/*.md`
       Check: `git status` shows nothing else.
 - [x] 2. The libraries and the module. Add Room 3 (`room3-runtime`, `room3-compiler`, the Gradle plugin `androidx.room3`), SQLCipher and `androidx.sqlite` to the catalog, each pinned exactly. Take the `androidx.sqlite` version that Room 3.0.3 resolves to, and not less than 2.7.0. Make `:core:database` with `motif.android.library`, `motif.hilt` and the Room plugin, with its schema folder.
