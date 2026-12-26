@@ -202,7 +202,7 @@ No nav key changes, so no `api` module changes and no ABI dump changes. No table
 **What is kept (AC-29)**
 
 - **A turn, a fold or a new window size** keeps the selected design, the changed values, the selected destination and the scroll position of the grid. The back stacks and the selected destination are saved state already. The changed values live in the ViewModel of the Detail entry.
-- **What goes into saved state** is what goes there today: the nav keys with the ids of designs, the selected destination, the scroll positions and the name of the open color row. This part adds nothing. No value of a design leaves the encrypted database.
+- **What goes into saved state** is what goes there today: the nav keys with the ids of designs, the selected destination, the scroll positions and the name of the open color row. This part adds one thing: the library saves the width of the left pane, as a few numbers of the layout (see "Changes to the plan", step 4). No value of a design leaves the encrypted database.
 
 ## Steps
 
@@ -294,19 +294,19 @@ The panes turn on.
 
 ### Pull request 3g: `milestone-4/3g-part-3-reports`
 
-- [ ] 20. The new flow `.maestro/panes.yaml` (T-25), for a window from 840 dp wide and 480 dp high: Feed and Detail show together, the first design is in Detail, a tap on another design shows that one, there is no Back button, Library shows "Pick a design" when nothing is saved, and Back from Library shows Feed. It runs once on `emulator-5556` with the debug build and the wide window of step 19.
+- [x] 20. The new flow `.maestro/panes.yaml` (T-25), for a window from 840 dp wide and 480 dp high: Feed and Detail show together, the first design is in Detail, a tap on another design shows that one, there is no Back button, Library shows "Pick a design" when nothing is saved, and Back from Library shows Feed. It runs once on `emulator-5556` with the debug build and the wide window of step 19.
       Files: `.maestro/panes.yaml` (new), `.claude/rules/conventions.md` (change: the command)
       Check: `maestro test --device emulator-5556 .maestro/panes.yaml`
-- [ ] 21. The docs say what was built: the libraries, the panes, the tests and the known gaps in `docs/project-overview.md` (the gap about the grid that comes back one row higher now says "one pane with a rail"); the progress line in `docs/motif.md`; a line "Panes" in `.claude/rules/conventions.md` with `PaneScenes.kt`, `LocalShowsTwoPanes`, `SelectFirstDesign` and `selectedDesign`; the status in `parts.md`.
+- [x] 21. The docs say what was built: the libraries, the panes, the tests and the known gaps in `docs/project-overview.md` (the gap about the grid that comes back one row higher now says "one pane with a rail"); the progress line in `docs/motif.md`; a line "Panes" in `.claude/rules/conventions.md` with `PaneScenes.kt`, `LocalShowsTwoPanes`, `SelectFirstDesign` and `selectedDesign`; the status in `parts.md`.
       Files: `docs/project-overview.md`, `docs/motif.md`, `.claude/rules/conventions.md`, `docs/features/milestone-4-library/parts.md` (change)
-- [ ] 22. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-3/end-of-part/` before the testers start: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew :app:assembleRelease --rerun-tasks`, and the tests of the Python scripts. Then the devices, once each:
+- [x] 22. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-3/end-of-part/` before the testers start: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew :app:assembleRelease --rerun-tasks`, and the tests of the Python scripts. Then the devices, once each:
       - `emulator-5554`, debug build over the old one: the flows that need its model file, `smoke.yaml`, `save.yaml`, `slider.yaml`, `slider-ends.yaml` and `blur.yaml`. Before `appearance.yaml` runs there, the picks are set to the defaults by taps and put back after it, or the flow runs on `emulator-5556`.
       - `emulator-5556`, release build, after an uninstall of the debug build: `smoke.yaml`, `save.yaml`, `choose-model.yaml`, `ai-models.yaml` and `appearance.yaml`. Then the wide window again, and `panes.yaml` on the release build (T-27).
       - `emulator-5556`, release build, wide window: scroll the grid, select a design, change a slider, select Library, turn the device and turn it back (T-26). Then the size and the density are reset.
       - The foldable emulator `Motif_Foldable`, which the planner makes with the profile `pixel_fold` and the system image on the computer (decision 18). Debug build: two panes with the device open, one pane after a turn, and Detail around the fold when it is half open (T-28).
       Files: `docs/features/milestone-4-library/evidence/part-3/` (not in git)
-- [ ] 23. The security test of the part: `security-report-part-3.md`. It runs before the tester gives a verdict.
-- [ ] 24. The test of the part: `test-report-part-3.md`, with a result for each criterion of this part and each test case.
+- [x] 23. The security test of the part: `security-report-part-3.md`. It runs before the tester gives a verdict.
+- [x] 24. The test of the part: `test-report-part-3.md`, with a result for each criterion of this part and each test case.
 
 ## Test cases
 
@@ -346,7 +346,7 @@ The panes turn on.
 
 The glue in the three entry builders has no unit test, because an entry builder needs Hilt. T-25 and T-26 show it on the emulator.
 
-AC-29 passes in this part without the locks. Part 5 adds them. AC-31 is completed in part 5.
+AC-29 is shown in this part for two panes and the fold, without the locks: T-7, T-26 and T-28. It does not pass as a whole yet, see "Changes to the plan", step 24. Part 5 adds the locks and completes it. AC-31 is completed in part 5.
 
 No measurement of speed: nothing new draws during a drag or a scroll. The outline is drawn once for one cell.
 
@@ -354,7 +354,7 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 
 | Point | Where | What this plan does |
 |---|---|---|
-| Keep nav keys to ids. Say what goes into saved state | `security-report-part-2.md`, "For part 3", point 1 | No nav key changes. "What is kept" lists the saved state, and it gets nothing new. T-30 checks it |
+| Keep nav keys to ids. Say what goes into saved state | `security-report-part-2.md`, "For part 3", point 1 | No nav key changes. "What is kept" lists the saved state, and it gets only the width of the left pane. T-30 checks it |
 | The new pane libraries: pinned, no permission, no component, OSV | The same, point 2 | Step 2 pins them. The security test checks the merged manifest and OSV (T-30) |
 | `MainActivity` keeps emptying the extras, and no deep link comes | The same, point 3 | `MainActivity` is not touched. `MainActivityTest` stays. T-30 checks the manifest |
 | With a rail, the grid can come back from Detail up to one row higher | `test-report-part-2.md`, point 4 | With two panes the rail stays, so the cause is gone there. In one pane with a rail it stays a known gap. Step 21 says so in the docs |
@@ -440,3 +440,9 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 19:** The look found a flaw. After a turn from one pane to two with Detail open, the panels of Detail were scrolled down. The library moves the focus into the right pane by itself. It landed on the "Surface opacity" slider, and the panels scrolled to show it. `PaneScenes.kt` now switches this off with `shouldAutoFocusCurrentDestination = false`. `copy` of the directive can't set it, so the directive is made with its constructor, and all other values are the ones from before. For a keyboard or a screen reader this means: the app does not move the focus to the right pane. It stays where it was, for example on the tapped cell. `PaneScenesTest` has one more case for it, and its stand-in Detail has a slider.
 - **Step 19:** The second look, on the debug build with the fix: after the turn back the panels of Detail are at the top and nothing has the focus. The keyboard never opened. No pane is cut by a system bar. The folder holds six screenshots, two more than planned: the first start and the turn back after the fix.
 - **Step 19:** "Pick a design" shows for about a third of a second at a cold start, while the grid still loads. Then the first cell has its outline, and the right pane is empty for a moment while Detail loads. A change of the design in the right pane has no fade: the new design is there at once. Both are left as they are, for the developer to decide.
+- **Step 20:** `panes.yaml` passed on its first run, on `emulator-5556` with the debug build and a window of 1280 x 800 dp. The selected cell is read as checked and not as selected, because Compose reports `selected` that way for a node that is not a tab. So the flow looks for a checked node with the title as its child.
+- **Step 22:** every check passed in its first run: 1145 tests with 0 failed, 207 of them screenshot tests, the picture comparison, the release build and the 36 Python tests. All eleven flows passed in 14 runs, each at its first try: seven with the debug build on `emulator-5554`, six with the release build on `emulator-5556`, and `panes.yaml` with the debug build on `emulator-5556`.
+- **Step 22, T-26:** the turn was done twice, because Library with nothing saved has no Detail: once with Feed and its Detail, and once with Library selected. One thing moved after the turn back: the panels of Detail started about 265 dp higher than before, because the same list was at its end in the higher panel area of one pane. The design, the changed value and the place of the grid stayed.
+- **Step 22, T-28:** the foldable emulator showed two panes when open, one pane after a turn, and the design above the fold with the panels below it when half open. A slider changed while half open kept its value after the device was opened and turned back.
+- **Step 23:** the security report says ready: no problem that must or should be fixed, and four notes. Two of the notes were about docs and are done: "What is kept" now names the saved pane width, and `docs/project-overview.md` names `adaptive-navigation`, a fourth library that comes with `adaptive-navigation3`.
+- **Step 24:** the tester asked for one more run, which the plan did not have: Feed in the phone window, turned to landscape and back. After a scroll by two rows the grid kept its place. After a scroll by one row it came back one row higher: "Paper Lantern" was first before the turn and "Tidal Glass" after it. This is the known gap of Milestone 2, and this part did not change the grid. So the scroll sentence of AC-29 does not hold for a turn of the phone yet. `docs/project-overview.md` describes the gap, and part 5 completes AC-29.

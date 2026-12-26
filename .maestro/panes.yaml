@@ -1,0 +1,48 @@
+# Feed and Detail show side by side: the first design is open by itself, and a tap on another one opens it instead.
+# Library with nothing saved shows "Pick a design", and Back from there shows Feed with the design that was open.
+# Run with: maestro test --device <serial> .maestro/panes.yaml (needs an emulator on which nothing is saved)
+# The window has to be at least 840 dp wide and 480 dp high. Maestro can't set that, so set it before the run:
+#   adb -s <serial> shell wm size 1280x800
+#   adb -s <serial> shell wm density 160
+# And put it back after the run, also when the flow fails:
+#   adb -s <serial> shell wm size reset
+#   adb -s <serial> shell wm density reset
+# In a smaller window the first check fails. The flow saves nothing, so it leaves nothing behind.
+# The selected cell is read as checked, but it has no text itself. So it is found by its child, which is read as
+# "Tidal Glass, card". "checked" alone is not enough, because the chosen size button of Detail is checked too.
+# The title of an open design has the same text as its cell. Only the title of Detail is right of "Settings", which is
+# the last button of Feed.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- runFlow: shared/answer-choose-model.yaml
+- assertVisible:
+    checked: true
+    containsChild: "Tidal Glass, card"
+- assertVisible:
+    text: "Tidal Glass"
+    rightOf: "Settings"
+- assertNotVisible: "Back"
+
+- tapOn: "Slow Harbor"
+- assertVisible:
+    checked: true
+    containsChild: "Slow Harbor, card"
+- assertVisible:
+    text: "Slow Harbor"
+    rightOf: "Settings"
+- assertNotVisible: "Back"
+
+- tapOn: "Library"
+- assertVisible: "Nothing saved yet"
+- assertVisible: "Pick a design"
+- assertNotVisible: "Settings"
+
+- back
+- assertVisible:
+    checked: true
+    containsChild: "Slow Harbor, card"
+- assertVisible:
+    text: "Slow Harbor"
+    rightOf: "Settings"
