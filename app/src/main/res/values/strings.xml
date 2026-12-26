@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">Motif</string>
+    <string name="destination_feed">Feed</string>
+    <string name="destination_library">Library</string>
     <string name="database_error_title">Your designs can\'t be opened</string>
     <string name="database_error_explanation">Something is wrong with your saved designs or with the key that protects them. Try again first. If it still fails, Start fresh removes them and makes a new, empty library. Your models and settings stay.</string>
     <string name="database_error_still_unreadable">Still can\'t be opened.</string>

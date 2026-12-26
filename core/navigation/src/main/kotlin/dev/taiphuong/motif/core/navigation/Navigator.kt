@@ -1,18 +1,44 @@
 package dev.taiphuong.motif.core.navigation
 
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavKey
 
-/** Moves through the app's back stack. The first key on the stack is the start screen. */
-class Navigator(private val backStack: MutableList<NavKey>) {
+class Navigator(private val backStacks: Map<NavKey, MutableList<NavKey>>, selected: MutableState<NavKey>) {
+    private val home = backStacks.keys.first()
+
+    var destination: NavKey by selected
+        private set
+
+    val currentKey: NavKey
+        get() = currentBackStack.last()
+
+    val destinationsInUse: List<NavKey>
+        get() = listOf(home, destination).distinct()
+
+    private val currentBackStack: MutableList<NavKey>
+        get() = backStacks.getValue(destination)
+
     fun navigate(key: NavKey) {
-        if (backStack.lastOrNull() != key) backStack.add(key)
+        if (currentKey != key) currentBackStack.add(key)
     }
 
     fun goBack() {
-        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+        if (currentBackStack.size > 1) {
+            currentBackStack.removeAt(currentBackStack.lastIndex)
+        } else {
+            destination = home
+        }
     }
 
     fun replaceCurrent(key: NavKey) {
-        backStack[backStack.lastIndex] = key
+        currentBackStack[currentBackStack.lastIndex] = key
     }
+
+    fun selectDestination(destination: NavKey) {
+        if (destination == this.destination) goToFirstScreen() else this.destination = destination
+    }
+
+    private fun goToFirstScreen() = currentBackStack.subList(1, currentBackStack.size).clear()
 }
