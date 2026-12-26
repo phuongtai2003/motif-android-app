@@ -21,7 +21,7 @@ Every color comes from `MaterialTheme.colorScheme`, every text style from `Mater
 
 | Use | Theme token |
 |---|---|
-| Bar and rail | The stock colors of `NavigationSuiteScaffold`: `surfaceContainer`, with the selected item on `secondaryContainer` |
+| Bar and rail | The stock colors of `NavigationSuiteScaffold`: `surfaceContainer` for the bar and `surface` for the rail, with the selected item on `secondaryContainer` |
 | Screen background of Library and of a collection | `background` with `ColorClouds`, as Feed |
 | Cell card | `surfaceContainerLowest`, as the card of Feed today |
 | Outline of the selected cell in two panes | `primary`, 3 dp, around the card |
@@ -229,6 +229,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 ```
 
 - **Components:** `StickerToggleButton` for Save and for every lock. An `IconButton` for "Add to collection". `ExtendedFloatingActionButton` in `primary` with the shuffle icon and the word. A `SnackbarHost` for the messages. The Template card is a `Panel` as the others, with the name of the component from the manifest.
+- **Title:** gets smaller when it does not fit the top bar, for example at 360 dp wide and 200% font size.
 - **Save mark:** on when the design on the screen is a saved design. After a change by a slider, a color or Shuffle it is off, also when the opened design is saved. A tap then keeps the design on the screen as a new saved design, and the mark is on.
 - **Locks:** a lock keeps a value from Shuffle only. The slider or the picker of a locked row still works. The lock of a panel is on when every row of the panel that shows is locked. A tap on it locks all its rows, or opens them all when it was on.
 - **Shuffle button:** stays in place while the panels scroll and while the design is expanded. The panels end with free space, so the button never covers the last row. Under 600 dp wide it shows the icon and the word. In a window under 480 dp high it shows only the icon.

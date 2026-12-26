@@ -1,0 +1,63 @@
+# Saves the first design of Feed, finds it in Library, also after a restart, and opens it: Detail has no bar.
+# Back in Library shows Feed, and Feed is where the user left it after a look at Library.
+# Run with: maestro test .maestro/save.yaml (needs a phone or an emulator on which nothing is saved)
+# The first check fails when a design is saved already, before the flow changes anything.
+# The flow removes its save mark at the end. When it stops in between, remove the mark of "Tidal Glass" by hand.
+# The title of each screen has the same text as its item in the bar. So "Library" is tapped only from Feed, and "Feed"
+# only from Library, where the item is the only match. "Settings" shows that Feed is there, because only Feed has it.
+# Every cell has a "Save" button. The first one belongs to the first design, "Tidal Glass".
+# "Lemon Press" is the last design of Feed, far enough down that "Tidal Glass" is off the screen.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- runFlow: shared/answer-choose-model.yaml
+- tapOn: "Library"
+- assertVisible: "Nothing saved yet"
+- assertNotVisible: "Settings"
+- tapOn: "Feed"
+- assertVisible: "Settings"
+
+- tapOn:
+    text: "Save"
+    index: 0
+- assertVisible:
+    text: "Save"
+    checked: true
+- tapOn: "Library"
+- assertVisible: "All"
+- assertNotVisible: "Slow Harbor"
+- tapOn: "Tidal Glass"
+- assertVisible: "Expand"
+- assertNotVisible: "Library"
+- tapOn: "Back"
+- assertVisible: "All"
+
+- stopApp
+- launchApp
+- tapOn: "Library"
+- assertVisible: "All"
+- assertNotVisible: "Slow Harbor"
+- assertVisible: "Tidal Glass"
+- back
+- assertVisible: "Settings"
+- assertVisible: "Slow Harbor"
+
+- scrollUntilVisible:
+    element: "Lemon Press"
+    direction: DOWN
+- assertNotVisible: "Tidal Glass"
+- tapOn: "Library"
+- assertVisible: "Tidal Glass"
+- assertNotVisible: "Lemon Press"
+- tapOn: "Feed"
+- assertVisible: "Lemon Press"
+- assertNotVisible: "Tidal Glass"
+
+- tapOn: "Library"
+- assertVisible: "Tidal Glass"
+- assertNotVisible: "Lemon Press"
+- tapOn:
+    text: "Save"
+    checked: true
+- assertVisible: "Nothing saved yet"

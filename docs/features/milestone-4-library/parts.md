@@ -9,7 +9,7 @@ A part is planned just before it is built, because the parts before it change th
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
 | 1 | The designs live in an encrypted database | Nothing | L | Built, tested and security tested on 26 December 2026 |
-| 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | To do |
+| 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | Built, tested and security tested on 26 December 2026 |
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | To do |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | To do |
 | 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | To do |
@@ -165,10 +165,11 @@ Build:
 - In Detail: the Template card, the lock of each row and of each panel, the Shuffle button and its snackbar.
 - Save after a shuffle keeps the new tags and the template.
 - The size pictures of Detail, recorded again with the locks.
+- Two fixes from part 2 (decision 17 of `requirements.md`): the title of a cell no longer breaks inside a word at 200% font size, and `saveCopy` answers `Failed` for a stored component type it does not know.
 
 Leave out: the feel sliders, the taste profile and more palettes (Milestones 5 and 8).
 
-Touches: `:domain:design`, `:data:design`, `:feature:detail:impl`, `:core:designsystem`, `:core:testing`.
+Touches: `:domain:design`, `:data:design`, `:feature:detail:impl`, `:core:designsystem`, `:core:ui`, `:core:testing`.
 
 Completes: AC-33, AC-34, AC-35, AC-36, AC-37, AC-38, AC-39, AC-45, AC-48, AC-49, and with its pictures and tests AC-29, AC-31 and AC-32.
 

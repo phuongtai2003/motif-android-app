@@ -390,18 +390,18 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
 
 ### Pull request 2j: `milestone-4/2j-part-2-reports`
 
-- [ ] 31. The new flow `.maestro/save.yaml` (T-30): save the first design of Feed, find it in Library, open it and see no bar, go back, restart the app, find it in Library again, Back from Library shows Feed, scroll Feed, change to Library and back and find Feed where it was, then remove the save mark so that the device is as before. It runs once on `emulator-5554` with the debug build.
+- [x] 31. The new flow `.maestro/save.yaml` (T-30): save the first design of Feed, find it in Library, open it and see no bar, go back, restart the app, find it in Library again, Back from Library shows Feed, scroll Feed, change to Library and back and find Feed where it was, then remove the save mark so that the device is as before. It runs once on `emulator-5554` with the debug build.
       Files: `.maestro/save.yaml` (new), `.claude/rules/conventions.md` (change: the command)
       Check: `maestro test --device emulator-5554 .maestro/save.yaml`
-- [ ] 32. The docs say what was built: the modules, the library, the tests and the known gaps in `docs/project-overview.md` (the gap about `GridCells.Fixed` goes, the damage inside the database file stays, and a failed save in a cell says nothing); the progress line and the source `EDIT` in `docs/motif.md`; the shared components in `.claude/rules/conventions.md`; the status in `parts.md`.
+- [x] 32. The docs say what was built: the modules, the library, the tests and the known gaps in `docs/project-overview.md` (the gap about `GridCells.Fixed` goes, the damage inside the database file stays, and a failed save in a cell says nothing); the progress line and the source `EDIT` in `docs/motif.md`; the shared components in `.claude/rules/conventions.md`; the status in `parts.md`.
       Files: `docs/project-overview.md`, `docs/motif.md`, `.claude/rules/conventions.md`, `docs/features/milestone-4-library/parts.md` (change)
-- [ ] 33. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-2/end-of-part/` before the testers start: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew :app:assembleRelease --rerun-tasks`, and the tests of the Python scripts. Then the devices, once each:
+- [x] 33. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-2/end-of-part/` before the testers start: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew :app:assembleRelease --rerun-tasks`, and the tests of the Python scripts. Then the devices, once each:
       - `emulator-5554`, debug build: the flows that need its model file, and `save.yaml`. Before `appearance.yaml` runs there, the picks are set to the defaults by taps and put back after it, or the flow runs on `emulator-5556`.
       - `emulator-5556`, release build, after an uninstall of the debug build: `smoke.yaml`, `save.yaml`, `choose-model.yaml`, `ai-models.yaml` and `appearance.yaml` (T-32).
       - `emulator-5556`, release build: save a design, restart the emulator, find it in Library (T-33). Then open Library, press Home, end the process with `adb shell am kill`, open the app and see Library (T-34).
       Files: `docs/features/milestone-4-library/evidence/part-2/` (not in git)
-- [ ] 34. The security test of the part: `security-report-part-2.md`. It runs before the tester gives a verdict on what `adb` can read.
-- [ ] 35. The test of the part: `test-report-part-2.md`, with a result for each criterion of this part and each test case.
+- [x] 34. The security test of the part: `security-report-part-2.md`. It runs before the tester gives a verdict on what `adb` can read.
+- [x] 35. The test of the part: `test-report-part-2.md`, with a result for each criterion of this part and each test case.
 
 ## Test cases
 
@@ -499,7 +499,7 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 | A unit test can't make Android's SQL exception on the computer | The builder tries it first. Fallback: that test class runs with Robolectric, and the pull request says so |
 | Maestro can't tell the ten "Save" buttons apart | The flow takes the first one, which belongs to the first design. Fallback: a position relative to the title |
 | The icons can't be downloaded | Stop and report. No icon is drawn by hand |
-| A flow that stops in the middle leaves a saved design on `emulator-5554` | Harmless. The next run of the flow starts by removing it, and the report says so |
+| A flow that stops in the middle leaves a saved design on `emulator-5554` | Harmless. The next run of the flow stops at its first check and changes nothing. The mark is removed by hand, and the report says so |
 | Two stacks hold the same Detail key | Can't happen in this part. Written down for part 3 in "Behavior" |
 | What can't run here today | Nothing. Both emulators can be started, and the vivo is not needed |
 
@@ -556,3 +556,21 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 28:** the pictures draw a second frame, as those of Feed do. Without it, one of the six was blank.
 - **Step 28:** `docs/project-overview.md` changed too, with one new known gap: in a window with a rail, the grid can come back from Detail or Settings up to one row higher.
 - **Step 30:** on `emulator-5554`, with the debug build of commit `cbb3efa` over the old one: `smoke.yaml` passes with the bar. A tap on Library in the bar opens it, Back there shows Feed, and Back on Feed closes the app. The grid ends at the bar with no empty band. In landscape the rail is on the left, beside the status bar, and Feed has four columns. The model file is still on the emulator. The pictures are in `evidence/part-2/bar-smoke/`.
+- **Step 31:** the flow starts with a look at Library and fails there when a design is saved already. It does not remove an old mark, because that could be one of the developer's. The row in "Risks" says so now.
+- **Step 31:** Feed is scrolled to "Lemon Press", its last design, so that the first row is surely off the screen.
+- **Step 32:** `design.md` changed too: the title of Detail gets smaller when it does not fit the top bar, and the rail has the stock color `surface`.
+- **Step 32:** four known gaps are new in `docs/project-overview.md`: the silent failed save in a cell, `Written` for a design that is gone, the end of the chip row, and no picture of the bar or the rail at 200% font size.
+- **Step 31, the run:** `save.yaml` passed on its first run on `emulator-5554`, with the debug build of the code of commit `cbb3efa`. Every selector matched as written. After the run nothing is saved on the emulator. The output is in `evidence/part-2/save-flow/`.
+- **Step 33, the checks:** the planner ran them, not a builder, on commit `49e6bfd`, the last commit that changes more than documents. The commits after it change only `.md` files, and none of them is `docs/sample-prompts.md`, the one document that a test reads. Results, with the outputs in `evidence/part-2/end-of-part/`:
+  - `./gradlew check --rerun-tasks`: pass. 806 tasks ran. The 144 result files hold 1077 tests, 0 failed, 0 skipped.
+  - `./gradlew verifyRoborazziDebug`: pass, and no file changed. The project has 193 baseline pictures.
+  - `./gradlew :app:assembleRelease --rerun-tasks`: pass. The APK has 76,850,819 bytes.
+  - The tests of the Python scripts: 36 ran, OK.
+- **Step 33, the devices:** every flow passed on its first run.
+  - `emulator-5554`, debug build installed over the old one: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `save.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml`. The model file is still there, and nothing is saved.
+  - `emulator-5556`, release build, after `pm clear`: `choose-model.yaml`, `ai-models.yaml`, `appearance.yaml`, `smoke.yaml` and `save.yaml`. `appearance.yaml` ran only here, so the picks of `emulator-5554` were not touched.
+  - T-33: "Tidal Glass" was saved on `emulator-5556`, the emulator was restarted with `adb reboot`, and Library showed it again.
+  - T-34: with Library open, Home, then `adb shell am kill`. The process was gone. Opened again, the same activity came back in a new process, and Library showed with its saved design. The first try of this check was not valid: the planner started the app with two different intents, so Android put a second activity on top, which showed Feed. The second try used the launcher's intent both times.
+  - The saved design stays on `emulator-5556` for the security test.
+- **Steps 34 and 35, the reports:** `security-report-part-2.md` says ready, with 0 problems to fix and 5 notes. `test-report-part-2.md` says ready: the 11 criteria that this part completes pass, the 8 that it covers by half or early hold as far as they go, and all 36 test cases pass. The tester made one device run of its own on `emulator-5556`, for "Back on Feed closes the app". Both reports end with two questions for the developer: the title of a cell that breaks inside a word at 200% font size, and `saveCopy`, which would crash on a component type it does not know.
+- **After the reports:** the developer decided on 26 December 2026 that both open questions are answered by part 5: the title of a cell that breaks inside a word, and `saveCopy` with a component type it does not know. It is decision 17 of `requirements.md`, and `parts.md` lists both under part 5.

@@ -24,6 +24,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Blur flow: one picture with blur and one without, to look at | `maestro test --test-output-dir <folder> .maestro/blur.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
 | Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Starts from the default picks and sets them again at the end) |
 | AI models flow: Settings opens the list with every model | `maestro test .maestro/ai-models.yaml` (needs a device; passes on an emulator with the `pixel_10_pro_xl` profile and no model file. Scrolls to each model, whichever card is first. Taps no button of a model card, so nothing is downloaded) |
+| Save flow: a saved design is in Library, also after a restart, and Feed stays where the user left it | `maestro test .maestro/save.yaml` (needs a device on which nothing is saved; passes on the `Pixel_10_Pro_XL` emulator. Its first check fails when something is. Removes its save mark at the end) |
 | Choose a model flow: the screen shows every model of the list until "Not now", then Feed is first | `maestro test --device <serial> .maestro/choose-model.yaml` (only for a second emulator with no model file, after `adb -s <serial> shell pm clear dev.taiphuong.motif`. Never clear a device that holds the model file. Taps no button of a model card) |
 | Engine reuse flow: a second run of the test screen finds the model loaded | `maestro test --device <serial> .maestro/engine-reuse.yaml` (needs a debug build and a ready model on the device. Two runs, about 2 minutes on the `Pixel_10_Pro_XL` emulator) |
 | Model benchmark flow: one run of the test screen ends with a result and a saved file | `maestro test --device <serial> .maestro/model-benchmark.yaml` (needs a debug build and Gemma 4 E2B on the device. Passes on the `Pixel_10_Pro_XL` emulator) |
@@ -71,7 +72,9 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Errors:** expected failures are sealed result types, not exceptions. Never catch `CancellationException`.
 - **Strings:** user-facing text goes in the `strings.xml` of the module that shows it.
 - **Theme:** app screens take colors from `MaterialTheme.colorScheme` and text styles from `MaterialTheme.typography` (`MotifTypography`, in Google Sans Flex), both set by `MotifTheme`, and never name a font family. Their panels are opaque Material surfaces, such as a `Card`. Blur is only for the templates in `:core:render`, through `GlassBackdrop`, `glassSource()` and `glassBlur(radius, shape)` of `:core:designsystem`, the only module that imports Haze. The glass panel is a sibling of its source, never inside it. Templates only read `DesignTokens` and never the app theme.
-- **Shared components:** use the ones of `:core:designsystem` before you build your own: `BackButton`, `ChoiceButtons` (one choice out of a few), `SwatchButton` (a color to pick), `Sticker` and `stickerShape()`, `MotifLoadingIndicator`, `MotifIcons` and `DisplayOnly` (content without touch, focus and screen reader). The experimental parts of Material are wrapped in its `ExperimentalMaterial.kt` only, which `ExperimentalRulesTest` checks. Example: `feature/settings/impl/.../AppearanceScreen.kt`.
+- **Shared components:** use the ones of `:core:designsystem` before you build your own: `BackButton`, `ChoiceButtons` (one choice out of a few), `SwatchButton` (a color to pick), `StickerToggleButton` (an icon that is on or off, such as Save), `TitleBadge` (the title of a destination), `Sticker` and `stickerShape()`, `MotifLoadingIndicator`, `MotifIcons` and `DisplayOnly` (content without touch, focus and screen reader). The experimental parts of Material are wrapped in its `ExperimentalMaterial.kt` only, which `ExperimentalRulesTest` checks. Example: `feature/settings/impl/.../AppearanceScreen.kt`.
+- **Lists of designs:** draw them with `DesignGrid` of `:core:ui`, which takes a list of `DesignCell` (made by `toCells`) and sets its columns with `AtLeastColumns`. A design that is only looked at is a `DesignPreview` of `:core:render`. Example: `feature/library/impl/.../LibraryScreen.kt`.
+- **Bar and rail:** only `:app` names the navigation suite, which `NavigationRulesTest` checks. A screen never draws a bar of destinations itself.
 - **Models:** four rules, held by `ModelRulesTest` and `NetworkRulesTest`:
   - Only `data/generation/src/main/assets/models.json` names a model or a model file.
   - Only `ModelSession` calls `ModelEngine`. Everything else asks the session or a use case.
@@ -98,6 +101,6 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - A mocking library.
 - Colors or user-facing strings written directly in a feature composable.
 - A `RemoteMediator`, or anything else that starts generation while scrolling (`docs/motif.md` 4.2).
-- `GridCells.Adaptive` for design grids. It can drop to 1 column. Use `AtLeastColumns` (`docs/motif.md` 4.2).
+- `GridCells.Adaptive` for design grids. It can drop to 1 column. Use `AtLeastColumns` of `:core:ui` (`docs/motif.md` 4.2).
 - Anything in the "Do not build" list of `docs/motif.md` section 1.
 - Starting the next milestone without being asked.
