@@ -8,8 +8,11 @@ import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
 import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.domain.design.SlotSpec
+import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
+import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.CollectionsOpened
@@ -17,7 +20,11 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 import kotlin.test.assertEquals
@@ -32,6 +39,15 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 
+private const val MAX_SHUFFLES = 50
+
+private val cardWithoutBlur = musicCard03.copy(
+    id = "note_card_01",
+    slots = mapOf("title" to SlotSpec(maxLength = 24, default = "Trail Notes")),
+    tokens = musicCard03.tokens - "blur",
+    prompt = "Design a note card on a {bg} background with {radius}.",
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModelTest {
     @get:Rule
@@ -42,7 +58,7 @@ class DetailViewModelTest {
 
     @Test
     fun `the state shows the design from the nav key`() {
-        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
+        val viewModel = viewModel()
 
         assertEquals("Tidal Glass", viewModel.state.value.design?.title)
         assertFalse(viewModel.state.value.isLoading)
@@ -50,7 +66,7 @@ class DetailViewModelTest {
 
     @Test
     fun `the recipe has the values of the design and the defaults of its template`() {
-        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
+        val viewModel = viewModel()
 
         assertEquals(4, design.recipe.tokens.size)
         assertEquals(musicCard03.tokens + design.recipe.tokens, viewModel.state.value.recipe?.tokens)
@@ -58,7 +74,7 @@ class DetailViewModelTest {
 
     @Test
     fun `an unknown design id shows no design`() {
-        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(99)))
+        val viewModel = viewModel(id = 99)
 
         assertNull(viewModel.state.value.design)
         assertFalse(viewModel.state.value.isLoading)
@@ -66,11 +82,7 @@ class DetailViewModelTest {
 
     @Test
     fun `an unknown template id shows no design`() {
-        val viewModel = DetailViewModel(
-            designs,
-            FakeTemplateRepository(templates = emptyList()),
-            DetailNavKey(DesignId(1)),
-        )
+        val viewModel = viewModel(templates = emptyList())
 
         assertNull(viewModel.state.value.design)
         assertNull(viewModel.state.value.recipe)
@@ -391,7 +403,7 @@ class DetailViewModelTest {
 
     @Test
     fun `Save does nothing without a design`() {
-        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(99)))
+        val viewModel = viewModel(id = 99)
 
         viewModel.onAction(ToggleSave)
 
@@ -448,9 +460,136 @@ class DetailViewModelTest {
         assertEquals(1, viewModel.state.value.design?.collectionCount)
     }
 
+    @Test
+    fun `a design that was just opened has its template locked and no token locked`() {
+        val state = viewModel().state.value
+
+        assertTrue(state.isTemplateLocked)
+        assertEquals(emptySet(), state.lockedTokens)
+    }
+
+    @Test
+    fun `the lock of a token closes and opens again`() {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SetTokenLocked("radius", isLocked = true))
+        assertEquals(setOf("radius"), viewModel.state.value.lockedTokens)
+
+        viewModel.onAction(SetTokenLocked("radius", isLocked = false))
+        assertEquals(emptySet(), viewModel.state.value.lockedTokens)
+    }
+
+    @Test
+    fun `the lock of a panel closes and opens every token of the panel that the template has`() {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SetPanelLocked(TokenPanel.SHAPE, isLocked = true))
+        assertEquals(setOf("surfaceAlpha", "radius", "blur", "space"), viewModel.state.value.lockedTokens)
+        assertTrue(viewModel.state.value.isLocked(TokenPanel.SHAPE))
+        assertFalse(viewModel.state.value.isLocked(TokenPanel.COLORS))
+
+        viewModel.onAction(SetPanelLocked(TokenPanel.SHAPE, isLocked = false))
+        assertEquals(emptySet(), viewModel.state.value.lockedTokens)
+        assertFalse(viewModel.state.value.isLocked(TokenPanel.SHAPE))
+    }
+
+    @Test
+    fun `the Motion panel is locked by its Press row alone while the press is a spring`() {
+        val viewModel = viewModel()
+
+        viewModel.onAction(SetTokenLocked("pressEase", isLocked = true))
+        assertTrue(viewModel.state.value.isLocked(TokenPanel.MOTION))
+
+        viewModel.onAction(SetToken("pressEase", TokenValue.Option("smooth")))
+        assertFalse(viewModel.state.value.isLocked(TokenPanel.MOTION))
+    }
+
+    @Test
+    fun `Shuffle changes the recipe and the prompt, keeps a locked token and writes nothing`() {
+        designs.setDesigns(listOf(design.copy(isSaved = true)))
+        val viewModel = viewModel()
+        viewModel.onAction(SetTokenLocked("radius", isLocked = true))
+        val storedBefore = savedDesigns()
+
+        viewModel.onAction(Shuffle)
+
+        val after = viewModel.state.value
+        val recipe = checkNotNull(after.recipe)
+        assertEquals(TokenValue.Number(32), recipe.tokens["radius"])
+        assertEquals(TokenValue.Number(12), recipe.tokens["space"])
+        assertEquals(TokenValue.Color("#C8452B"), recipe.tokens["primary"])
+        assertEquals(compilePrompt(recipe, musicCard03, sampleTokenWording, includeScreenSizes = true), after.prompt)
+        assertFalse(after.isSaved)
+        assertEquals(storedBefore, savedDesigns())
+    }
+
+    @Test
+    fun `Shuffle with everything locked changes nothing and says so`() {
+        val viewModel = viewModel()
+        TokenPanel.entries.forEach { viewModel.onAction(SetPanelLocked(it, isLocked = true)) }
+        val before = viewModel.state.value
+
+        viewModel.onAction(Shuffle)
+        assertEquals(before.copy(message = DetailMessage.EVERYTHING_LOCKED), viewModel.state.value)
+
+        viewModel.onAction(DismissMessage)
+        assertEquals(before, viewModel.state.value)
+    }
+
+    @Test
+    fun `Save after a shuffle keeps the shuffled recipe with its tags as a copy, and the locks stay`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetTokenLocked("radius", isLocked = true))
+        viewModel.onAction(SetTemplateLocked(isLocked = false))
+        viewModel.onAction(Shuffle)
+        val shuffled = checkNotNull(viewModel.state.value.recipe)
+
+        viewModel.onAction(ToggleSave)
+
+        val after = viewModel.state.value
+        assertEquals(listOf("brutalist", "warm", "calm"), shuffled.tags)
+        assertEquals(shuffled, stored(DesignId(2))?.recipe)
+        assertEquals(DesignId(2), after.design?.id)
+        assertTrue(after.isSaved)
+        assertEquals(setOf("radius"), after.lockedTokens)
+        assertFalse(after.isTemplateLocked)
+    }
+
+    @Test
+    fun `a shuffle to another template takes its manifest and texts, and clears a highlight that it lacks`() {
+        val viewModel = viewModel(templates = listOf(musicCard03, cardWithoutBlur))
+        viewModel.onAction(TogglePhrase("blur"))
+        viewModel.onAction(SetTemplateLocked(isLocked = false))
+
+        viewModel.shuffleUntil(template = cardWithoutBlur.id)
+
+        val after = viewModel.state.value
+        assertEquals(cardWithoutBlur, after.manifest)
+        assertEquals(cardWithoutBlur.id, after.recipe?.template)
+        assertEquals(mapOf("title" to "Trail Notes"), after.recipe?.slots)
+        assertNull(after.highlightedToken)
+    }
+
+    private fun savedDesigns(): List<Design> = runBlocking { designs.observeSavedDesigns().first() }
+
     private fun stored(id: DesignId): Design? = runBlocking { designs.observeDesign(id).first() }
 
-    private fun viewModel() = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
+    private fun viewModel(
+        id: Long = 1,
+        templates: List<TemplateManifest> = listOf(musicCard03),
+    ): DetailViewModel {
+        val templateRepository = FakeTemplateRepository(templates)
+        return DetailViewModel(
+            designs,
+            templateRepository,
+            ShuffleDesign(templateRepository),
+            DetailNavKey(DesignId(id)),
+        )
+    }
+
+    private fun DetailViewModel.shuffleUntil(template: String) = repeat(MAX_SHUFFLES) {
+        if (state.value.recipe?.template != template) onAction(Shuffle)
+    }
 
     private fun compiledPrompt(includeScreenSizes: Boolean) =
         compilePrompt(design.recipe, musicCard03, sampleTokenWording, includeScreenSizes)

@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.usesToken
 
 internal data class DetailUiState(
     val design: Design? = null,
@@ -17,6 +18,8 @@ internal data class DetailUiState(
     val size: DesignSize = DesignSize.PHONE,
     val isExpanded: Boolean = false,
     val highlightedToken: String? = null,
+    val lockedTokens: Set<String> = emptySet(),
+    val isTemplateLocked: Boolean = true,
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
     val message: DetailMessage? = null,
@@ -27,7 +30,27 @@ internal data class DetailUiState(
     val isSaved: Boolean get() = design?.isSaved == true && !isChanged
 
     val collectionsToLeave: Int get() = if (isSaved) design?.collectionCount ?: 0 else 0
+
+    fun isLocked(panel: TokenPanel): Boolean {
+        if (recipe == null || manifest == null) return false
+        val shownTokens = manifest.tokensOf(panel).filter { recipe.usesToken(it) }
+        return shownTokens.isNotEmpty() && lockedTokens.containsAll(shownTokens)
+    }
 }
+
+internal fun DetailUiState.withSavedMark(isSaved: Boolean) = copy(design = design?.copy(isSaved = isSaved))
+
+internal fun DetailUiState.withMarksOf(stored: Design) =
+    copy(design = design?.copy(isSaved = stored.isSaved, collectionCount = stored.collectionCount))
+
+internal fun DetailUiState.withTokensLocked(names: Set<String>, isLocked: Boolean) =
+    copy(lockedTokens = if (isLocked) lockedTokens + names else lockedTokens - names)
+
+internal fun DetailUiState.withPanelLocked(panel: TokenPanel, isLocked: Boolean) =
+    withTokensLocked(manifest?.tokensOf(panel).orEmpty(), isLocked)
+
+private fun TemplateManifest.tokensOf(panel: TokenPanel): Set<String> =
+    tokenLabels.filter { (name, label) -> label.panel == panel && name in tokens }.keys
 
 internal fun Recipe.distinctColors(): List<String> = tokenLabels.keys
     .mapNotNull { name -> tokens[name] as? TokenValue.Color }

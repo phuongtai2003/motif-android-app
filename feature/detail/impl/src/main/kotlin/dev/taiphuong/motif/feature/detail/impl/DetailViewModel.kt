@@ -11,12 +11,15 @@ import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.DesignWriteResult
 import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.ShuffleLocks
+import dev.taiphuong.motif.domain.design.ShuffleResult
 import dev.taiphuong.motif.domain.design.TemplateRepository
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.TokenWording
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.CollectionsOpened
@@ -24,7 +27,11 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 import kotlinx.coroutines.Job
@@ -38,6 +45,7 @@ import kotlinx.coroutines.launch
 internal class DetailViewModel @AssistedInject constructor(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
+    private val shuffleDesign: ShuffleDesign,
     @Assisted key: DetailNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
@@ -46,6 +54,7 @@ internal class DetailViewModel @AssistedInject constructor(
     private var tokenWording: Map<String, TokenWording> = emptyMap()
     private var observation: Job? = null
     private var write: Job? = null
+    private var shuffle: Job? = null
 
     init {
         viewModelScope.launch {
@@ -70,6 +79,14 @@ internal class DetailViewModel @AssistedInject constructor(
 
             is SetToken -> _state.update { it.withToken(action.name, action.value) }
 
+            is SetTokenLocked -> _state.update { it.withTokensLocked(setOf(action.name), action.isLocked) }
+
+            is SetPanelLocked -> _state.update { it.withPanelLocked(action.panel, action.isLocked) }
+
+            is SetTemplateLocked -> _state.update { it.copy(isTemplateLocked = action.isLocked) }
+
+            Shuffle -> shuffle()
+
             ToggleSave -> toggleSave()
 
             AddToCollection -> addToCollection()
@@ -90,6 +107,16 @@ internal class DetailViewModel @AssistedInject constructor(
                     else -> _state.update { it.withMarksOf(design) }
                 }
             }
+        }
+    }
+
+    private fun shuffle() {
+        val shown = state.value
+        val recipe = shown.recipe ?: return
+        if (shuffle?.isActive == true) return
+        shuffle = viewModelScope.launch {
+            val result = shuffleDesign(recipe, ShuffleLocks(shown.lockedTokens, shown.isTemplateLocked))
+            _state.update { it.withShuffleResult(result) }
         }
     }
 
@@ -168,15 +195,24 @@ internal class DetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun DetailUiState.withSavedMark(isSaved: Boolean) = copy(design = design?.copy(isSaved = isSaved))
-
-    private fun DetailUiState.withMarksOf(stored: Design) =
-        copy(design = design?.copy(isSaved = stored.isSaved, collectionCount = stored.collectionCount))
-
     private fun DetailUiState.withToken(name: String, value: TokenValue): DetailUiState {
         if (recipe == null || manifest == null) return this
         if (name !in manifest.tokens || !sharedTokens.getValue(name).accepts(value)) return this
         return copy(recipe = recipe.copy(tokens = recipe.tokens + (name to value))).withCompiledPrompt()
+    }
+
+    private fun DetailUiState.withShuffleResult(result: ShuffleResult): DetailUiState = when (result) {
+        is ShuffleResult.Shuffled -> withShuffled(result)
+        ShuffleResult.EverythingLocked -> copy(message = DetailMessage.EVERYTHING_LOCKED)
+    }
+
+    private fun DetailUiState.withShuffled(result: ShuffleResult.Shuffled): DetailUiState {
+        if (design == null) return this
+        return copy(
+            recipe = result.recipe,
+            manifest = result.manifest,
+            highlightedToken = highlightedToken?.takeIf { it in result.manifest.tokens },
+        ).withCompiledPrompt()
     }
 
     private fun DetailUiState.withCompiledPrompt(): DetailUiState {

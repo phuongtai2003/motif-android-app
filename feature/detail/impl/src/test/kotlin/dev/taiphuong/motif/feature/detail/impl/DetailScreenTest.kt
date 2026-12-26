@@ -78,6 +78,7 @@ import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
@@ -254,6 +255,7 @@ class DetailScreenTest {
             DetailMessage.SAVED_AS_NEW to "Saved as a new design",
             DetailMessage.REMOVED_FROM_SAVED to "Removed from saved",
             DetailMessage.COULD_NOT_SAVE to "Couldn't save",
+            DetailMessage.EVERYTHING_LOCKED to "Everything is locked",
         )
 
         DetailMessage.entries.forEach { message ->
@@ -1206,7 +1208,8 @@ class DetailScreenTest {
 
     private fun showWithViewModel() {
         val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
-        val viewModel = DetailViewModel(designs, FakeTemplateRepository(), DetailNavKey(DesignId(1)))
+        val templates = FakeTemplateRepository()
+        val viewModel = DetailViewModel(designs, templates, ShuffleDesign(templates), DetailNavKey(DesignId(1)))
         composeRule.setContent {
             val viewModelState by viewModel.state.collectAsState()
             MotifTheme { DetailScreen(state = viewModelState, onAction = viewModel::onAction, onBack = {}) }
