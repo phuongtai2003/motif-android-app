@@ -5,7 +5,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
+import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
@@ -13,9 +16,16 @@ fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
     entry<LibraryNavKey> {
         val viewModel = hiltViewModel<LibraryViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
+        val showsTwoPanes = LocalShowsTwoPanes.current
+        val openDesign = (navigator.keyAbove(LibraryNavKey) as? DetailNavKey)?.designId
+        val showDesign = { id: DesignId -> navigator.showDetail(DetailNavKey(id)) }
+        if (showsTwoPanes && navigator.currentKey == LibraryNavKey) {
+            SelectFirstDesign(cells = state.cells, onSelect = showDesign)
+        }
         LibraryScreen(
             state = state,
-            onDesignClick = { id -> navigator.navigate(DetailNavKey(id)) },
+            selectedDesign = openDesign.takeIf { showsTwoPanes },
+            onDesignClick = showDesign,
             onSavedChange = viewModel::onSavedChange,
             onTagSelect = viewModel::onTagSelect,
         )

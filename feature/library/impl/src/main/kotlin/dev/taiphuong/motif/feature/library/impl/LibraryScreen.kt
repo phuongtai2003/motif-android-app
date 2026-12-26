@@ -33,6 +33,7 @@ import dev.taiphuong.motif.core.ui.DesignGrid
 @Composable
 internal fun LibraryScreen(
     state: LibraryUiState,
+    selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onTagSelect: (String?) -> Unit,
@@ -49,6 +50,7 @@ internal fun LibraryScreen(
         ) { barPadding ->
             SavedDesigns(
                 state = state,
+                selectedDesign = selectedDesign,
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
                 onTagSelect = onTagSelect,
@@ -61,6 +63,7 @@ internal fun LibraryScreen(
 @Composable
 private fun SavedDesigns(
     state: LibraryUiState,
+    selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onTagSelect: (String?) -> Unit,
@@ -74,6 +77,7 @@ private fun SavedDesigns(
             onDesignClick = onDesignClick,
             onSavedChange = onSavedChange,
             contentPadding = barPadding,
+            selectedDesign = selectedDesign,
             header = if (state.isLoading) {
                 null
             } else {
