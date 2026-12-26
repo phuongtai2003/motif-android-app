@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.library.impl
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.ui.DesignCell
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,22 +17,28 @@ class LibraryScreenScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val cells = savedCells("Tidal Glass", "Slow Harbor", "Rising Tide")
+    private val nothingSaved = LibraryUiState(isLoading = false)
+    private val designsWithSelectedTag = LibraryUiState(
+        cells = savedCells("Tidal Glass", "Slow Harbor", "Rising Tide"),
+        tags = listOf("calm", "glassmorphism", "ocean"),
+        selectedTag = "calm",
+        isLoading = false,
+    )
 
     @Test
-    fun savedLight() = capture(cells, darkTheme = false)
+    fun savedLight() = capture(designsWithSelectedTag, darkTheme = false)
 
     @Test
-    fun savedDark() = capture(cells, darkTheme = true)
+    fun savedDark() = capture(designsWithSelectedTag, darkTheme = true)
 
     @Test
-    fun emptyLight() = capture(emptyList(), darkTheme = false)
+    fun emptyLight() = capture(nothingSaved, darkTheme = false)
 
     @Test
-    fun emptyDark() = capture(emptyList(), darkTheme = true)
+    fun emptyDark() = capture(nothingSaved, darkTheme = true)
 
-    private fun capture(cells: List<DesignCell>, darkTheme: Boolean) {
-        composeRule.showLibraryWithSecondFrame(LibraryUiState(cells, isLoading = false), darkTheme)
+    private fun capture(state: LibraryUiState, darkTheme: Boolean) {
+        composeRule.showLibraryWithSecondFrame(state, darkTheme)
         composeRule.onRoot().captureRoboImage()
     }
 }
