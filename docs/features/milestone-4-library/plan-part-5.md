@@ -212,10 +212,10 @@ No screen uses the presets yet, so the app works as before.
 
 ### Pull request 5d: `milestone-4/5d-lock-icons`
 
-- [ ] 11. Three icons from the public repository `google/material-design-icons`, rounded Material Symbols in the Android vector format, as in parts 2 and 4: `lock` filled (Lock), `lock_open` (LockOpen) and `shuffle` (Shuffle). Each file is read before it is added. `StickerToggleButton` gets a container color and a content color, with the colors of today as defaults. Test T-13.
+- [x] 11. Three icons from the public repository `google/material-design-icons`, rounded Material Symbols in the Android vector format, as in parts 2 and 4: `lock` filled (Lock), `lock_open` (LockOpen) and `shuffle` (Shuffle). Each file is read before it is added. `StickerToggleButton` gets a container color and a content color, with the colors of today as defaults. Test T-13.
       Files: `core/designsystem/src/main/res/drawable/ic_lock.xml`, `ic_lock_open.xml`, `ic_shuffle.xml` (new), `core/designsystem/.../MotifIcons.kt`, `StickerToggleButton.kt` (change), `core/designsystem/test/.../StickerToggleButtonTest.kt`, `StickerSheetScreenshotTest.kt` (change), 2 changed pictures, `MaterialSymbols-NOTICE.txt`, `docs/project-overview.md` (change)
       Check: `./gradlew :core:designsystem:testDebugUnitTest --rerun`, then `./gradlew verifyRoborazziDebug` after the record.
-- [ ] 12. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 12. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5e: `milestone-4/5e-detail-shuffle-state`
 

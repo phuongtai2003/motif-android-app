@@ -48,6 +48,9 @@ class StickerSheetScreenshotTest {
         MotifIcons.AddToCollection,
         MotifIcons.Add,
         MotifIcons.More,
+        MotifIcons.Lock,
+        MotifIcons.LockOpen,
+        MotifIcons.Shuffle,
     )
 
     @get:Rule
