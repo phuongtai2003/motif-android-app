@@ -390,7 +390,7 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
 
 ### Pull request 2j: `milestone-4/2j-part-2-reports`
 
-- [ ] 31. The new flow `.maestro/save.yaml` (T-30): save the first design of Feed, find it in Library, open it and see no bar, go back, restart the app, find it in Library again, Back from Library shows Feed, scroll Feed, change to Library and back and find Feed where it was, then remove the save mark so that the device is as before. It runs once on `emulator-5554` with the debug build.
+- [x] 31. The new flow `.maestro/save.yaml` (T-30): save the first design of Feed, find it in Library, open it and see no bar, go back, restart the app, find it in Library again, Back from Library shows Feed, scroll Feed, change to Library and back and find Feed where it was, then remove the save mark so that the device is as before. It runs once on `emulator-5554` with the debug build.
       Files: `.maestro/save.yaml` (new), `.claude/rules/conventions.md` (change: the command)
       Check: `maestro test --device emulator-5554 .maestro/save.yaml`
 - [x] 32. The docs say what was built: the modules, the library, the tests and the known gaps in `docs/project-overview.md` (the gap about `GridCells.Fixed` goes, the damage inside the database file stays, and a failed save in a cell says nothing); the progress line and the source `EDIT` in `docs/motif.md`; the shared components in `.claude/rules/conventions.md`; the status in `parts.md`.
@@ -560,3 +560,4 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 31:** Feed is scrolled to "Lemon Press", its last design, so that the first row is surely off the screen.
 - **Step 32:** `design.md` changed too: the title of Detail gets smaller when it does not fit the top bar, and the rail has the stock color `surface`.
 - **Step 32:** four known gaps are new in `docs/project-overview.md`: the silent failed save in a cell, `Written` for a design that is gone, the end of the chip row, and no picture of the bar or the rail at 200% font size.
+- **Step 31, the run:** `save.yaml` passed on its first run on `emulator-5554`, with the debug build of the code of commit `cbb3efa`. Every selector matched as written. After the run nothing is saved on the emulator. The output is in `evidence/part-2/save-flow/`.
