@@ -232,13 +232,13 @@ The module with its tables. Nothing uses it yet.
 
 The passphrase, the key and the encrypted open. The app still does not open the database.
 
-- [ ] 5. `PassphraseCipher` with `KeystorePassphraseCipher`, `SealedPassphrase`, and `DatabasePassphrase`, which reads or makes the passphrase (AC-3). Test T-3 with a fake cipher.
+- [x] 5. `PassphraseCipher` with `KeystorePassphraseCipher`, `SealedPassphrase`, and `DatabasePassphrase`, which reads or makes the passphrase (AC-3). Test T-3 with a fake cipher.
       Files: `core/database/src/main/.../PassphraseCipher.kt`, `KeystorePassphraseCipher.kt`, `DatabasePassphrase.kt` (new), `core/database/src/test/.../DatabasePassphraseTest.kt`, `FakePassphraseCipher.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
-- [ ] 6. `EncryptedDriver`, which loads the native library once and opens a file with the raw key. Read the SQLCipher API page for the form of a raw key before writing it. `DatabaseModule` gives `MotifDatabase` and `DesignDao` to Hilt. `DatabaseGate` with `open()` and `startFresh()` (AC-5, the data half). Test T-4 with a fake cipher and a fake try of the file.
+- [x] 6. `EncryptedDriver`, which loads the native library once and opens a file with the raw key. Read the SQLCipher API page for the form of a raw key before writing it. `DatabaseModule` gives `MotifDatabase` and `DesignDao` to Hilt. `DatabaseGate` with `open()` and `startFresh()` (AC-5, the data half). Test T-4 with a fake cipher and a fake try of the file.
       Files: `core/database/src/main/.../EncryptedDriver.kt`, `DatabaseModule.kt`, `DatabaseGate.kt`, `DatabaseOpenResult.kt` (new), `core/database/src/test/.../DatabaseGateTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
-- [ ] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
+- [x] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
       Files: `app/src/main/keepRules/rules.keep` (change)
       Check: `./gradlew assembleRelease`
 - [ ] 8. `DatabaseRulesTest` (AC-6, and the "never logged" of AC-3): only `core/database` names Room, SQLCipher and the Keystore. Only data modules name `core.database`. `core/database` names no log. One test plants a file and shows that the rule finds it. Test T-9.
@@ -364,3 +364,11 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 ## Changes to the plan
 
 - **Step 3:** the DAO tests use `androidx.sqlite:sqlite-bundled-jvm`, not `sqlite-bundled`. In an Android module `sqlite-bundled` resolves to the Android library, and its native library does not load on the computer (`UnsatisfiedLinkError`). The driver is still `BundledSQLiteDriver`.
+- **Step 6:** the try of the file is in its own file, `DatabaseFileCheck.kt`, with the interface and its SQLCipher version. The unit test replaces it.
+- **Step 7:** Room 3.0.3 already brings the same keep rule in its library, so our line in `rules.keep` repeats it. SQLCipher brings its own rules too.
+- **Step 6, T-4:** a "Start fresh" that is cut after the first delete is Ready at the next open only when the passphrase file can be decrypted. With a damaged passphrase file the error screen shows again, and "Start fresh" can be run again.
+- **Step 5:** a `ProviderException` of the Keystore, while the passphrase is read or made, also gives Unreadable, so the user sees the error screen and not a crash (decided by the planner on 26 December 2026, to be shown to the developer).
+- **Step 5:** a key that can't be deleted (`KeyStoreException`) does not stop "Start fresh". Both files are gone by then, and the next first start makes a new key under the same alias (decided by the planner on 26 December 2026, to be shown to the developer).
+- **Step 6:** only the gate makes a passphrase. The driver of Room only reads it, so a read of the database before `open()` fails with an `IllegalStateException`.
+- **Step 6:** the try of the file catches `androidx.sqlite.SQLiteException`, the name of `android.database.SQLException` on Android and the parent of `android.database.sqlite.SQLiteException`, because a statement of SQLCipher's driver can throw it.
+- **Step 6:** the gate makes the folder of the database before the try, because SQLCipher does not.

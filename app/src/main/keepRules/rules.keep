@@ -1,2 +1,3 @@
 -keep class com.google.ai.edge.litertlm.** { *; }
 -keepnames class * implements androidx.navigation3.runtime.NavKey
+-keep class * extends androidx.room3.RoomDatabase { <init>(); }
