@@ -1,0 +1,53 @@
+# Locks "Colors" and taps Shuffle: the colors of the design stay. Then it locks every other panel, and a tap on Shuffle
+# says "Everything is locked". The Template card starts locked.
+# Run with: maestro test .maestro/shuffle.yaml (needs a phone or an emulator)
+# "#FFFFFF" is the value of two rows, "Surface" and "Text".
+# The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
+# The flow saves nothing, and the locks are gone when Detail closes. So it leaves nothing behind.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- runFlow: shared/answer-choose-model.yaml
+- tapOn: "Tidal Glass"
+- assertVisible:
+    text: "Lock template"
+    checked: true
+- runFlow:
+    file: shared/lock-panel.yaml
+    env:
+      PANEL: Colors
+- tapOn: "Shuffle"
+- assertNotVisible: "Everything is locked"
+- repeat:
+    times: 5
+    while:
+      notVisible:
+        text: "Lock Text"
+        above: "Shuffle"
+    commands:
+      - swipe:
+          start: 50%, 88%
+          end: 50%, 78%
+          duration: 2000
+- assertVisible: "#0E2A33"
+- assertVisible: "#2FA8A0"
+- assertVisible: "#F2C38B"
+- assertVisible: "#FFFFFF"
+
+- runFlow:
+    file: shared/lock-panel.yaml
+    env:
+      PANEL: Shape
+- runFlow:
+    file: shared/lock-panel.yaml
+    env:
+      PANEL: Type
+- runFlow:
+    file: shared/lock-panel.yaml
+    env:
+      PANEL: Motion
+- tapOn: "Shuffle"
+- assertVisible: "Everything is locked"
+- tapOn: "Back"
+- assertVisible: "Feed"
