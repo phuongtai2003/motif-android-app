@@ -50,6 +50,10 @@ class DetailScreenScreenshotTest {
     private val smoothPress = stateOf(
         design.recipe.copy(tokens = design.recipe.tokens + ("pressEase" to TokenValue.Option("smooth"))),
     )
+    private val withLocks = smoothPress.copy(
+        lockedTokens = setOf("bg", "surface", "primary", "accent", "text", "radius", "font", "pressDuration"),
+        isTemplateLocked = false,
+    )
 
     @Test
     fun detailLight() = capture(saved, darkTheme = false)
@@ -77,12 +81,20 @@ class DetailScreenScreenshotTest {
     fun tabletSize() = capture(state.copy(size = DesignSize.TABLET), darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3120dp-xhdpi")
+    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
     fun controlsLight() = capture(smoothPress, darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3120dp-xhdpi")
+    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
     fun controlsDark() = capture(smoothPress, darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    fun locksLight() = capture(withLocks, darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    fun locksDark() = capture(withLocks, darkTheme = true)
 
     @Test
     fun colorEditorLight() = capture(state, darkTheme = false) { openPrimaryColor() }

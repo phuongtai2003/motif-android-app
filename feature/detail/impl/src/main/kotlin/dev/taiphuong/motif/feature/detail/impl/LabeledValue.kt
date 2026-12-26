@@ -24,7 +24,7 @@ internal fun LabeledValue(label: String, value: String, modifier: Modifier = Mod
 }
 
 @Composable
-private fun ValuePill(text: String) {
+internal fun ValuePill(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
