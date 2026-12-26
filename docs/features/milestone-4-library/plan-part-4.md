@@ -361,10 +361,10 @@ Everything of Library can be reached.
 
 ### Pull request 4i: `milestone-4/4i-detail-collections`
 
-- [ ] 31. Detail (AC-15, AC-16, AC-17, AC-32). An `IconButton` "Add to collection" in the top bar, between Save and Expand. `AddToCollection` asks for the sheet of the design on the screen, after a save as a new design when values were changed. `DetailEntry` navigates when the state names a design, and answers `CollectionsOpened`. A tap on Save that would remove the mark of a design in a collection opens `RemoveFromSavedDialog` first. The state follows `collectionCount` of the repository. `:feature:detail:impl` gets `:core:ui` and `:feature:library:api`. Every picture of Detail with the top bar is recorded again. Tests T-29 to T-31.
+- [x] 31. Detail (AC-15, AC-16, AC-17, AC-32). An `IconButton` "Add to collection" in the top bar, between Save and Expand. `AddToCollection` asks for the sheet of the design on the screen, after a save as a new design when values were changed. `DetailEntry` navigates when the state names a design, and answers `CollectionsOpened`. A tap on Save that would remove the mark of a design in a collection opens `RemoveFromSavedDialog` first. The state follows `collectionCount` of the repository. `:feature:detail:impl` gets `:core:ui` and `:feature:library:api`. Every picture of Detail with the top bar is recorded again. Tests T-29 to T-31.
       Files: `feature/detail/impl/.../DetailAction.kt`, `DetailUiState.kt`, `DetailViewModel.kt`, `DetailTopBar.kt`, `DetailScreen.kt`, `DetailEntry.kt` (change), `feature/detail/impl/src/main/res/values/strings.xml`, `feature/detail/impl/build.gradle.kts` (change), `feature/detail/impl/test/.../DetailViewModelTest.kt`, `DetailScreenTest.kt` (change), about 41 changed pictures
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest :architecture-tests:test --rerun`, record, look at each, verify. A title or a button that is cut at 360 dp or at 200% font size: a small fix here, else stop.
-- [ ] 32. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 32. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4j: `milestone-4/4j-part-4-reports`
 
@@ -571,3 +571,13 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 28:** Two tests more than T-27 asks for: the last card can be scrolled above "New collection", and the dialog gives the typed name to "Create".
 
 **Pull request 4h:** It went out as three pull requests, because it had about 860 changed lines of code. `milestone-4/4h1-collection-list-view-model` holds the ViewModel of step 28 with its test. `milestone-4/4h2-collections-view` holds step 27 and the screen of step 28, so no pull request shows a view switch that does nothing. `milestone-4/4h3-collections-sizes` holds the size pictures of step 28. Step 29 ran on each of them. So part 4 has fifteen pull requests.
+
+**Step 31:** 39 pictures change, not about 41. The pictures without a design in the top bar stay as they were: "not found", the stage alone, and the low window with the keyboard.
+
+**Step 31:** With three buttons "Sunday Market", the longest title of the sample designs, lost its second line at 360 dp wide and 200% font size. The smallest size of `FittingTitle` is now 11 sp instead of 14 sp, so both lines fit. At 200% that is about as large as a title at 100%. The bar keeps 64 dp. No picture changes by this.
+
+**Step 31:** The number of collections is `design.collectionCount` of the state, which now follows the repository together with the save mark. `DetailUiState.collectionsToLeave` answers how many collections a tap on Save would take the design out of. It is 0 for changed values, so then no question comes.
+
+**Step 31:** Save and "Add to collection" share one function that saves the design as a new one, and one check that no other write runs.
+
+**Step 31:** Two tests more than T-30 asks for: a changed design in a collection is saved without the question, and the open question stays when the screen is made again.
