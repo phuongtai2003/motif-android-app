@@ -185,7 +185,7 @@ No screen uses the presets yet, so the app works as before.
 - [x] 3. `presets.json` with the JSON of section 6.8 of the brief, `parsePresets`, `TemplateRepository.presets()`, and its three implementations. The reading helpers of `TemplateJson.kt` become `internal` where the new parser needs them. `FakeTemplateRepository` gets `samplePresets`: one style and one tone with fixed values, so a test knows the result. Tests T-2 and T-3.
       Files: `data/design/src/main/assets/presets.json`, `data/design/.../PresetsJson.kt` (new), `TemplateJson.kt`, `AssetTemplateRepository.kt` (change), `domain/design/.../TemplateRepository.kt` (change), `core/testing/.../TemplateFixtures.kt`, `FakeTemplateRepository.kt` (change), `data/design/test/.../PresetsJsonTest.kt`, `PresetsFileTest.kt` (new), `AssetFiles.kt` (change)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 4. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 4. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5b: `milestone-4/5b-shuffle`
 
