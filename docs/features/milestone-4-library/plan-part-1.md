@@ -238,7 +238,7 @@ The passphrase, the key and the encrypted open. The app still does not open the 
 - [x] 6. `EncryptedDriver`, which loads the native library once and opens a file with the raw key. Read the SQLCipher API page for the form of a raw key before writing it. `DatabaseModule` gives `MotifDatabase` and `DesignDao` to Hilt. `DatabaseGate` with `open()` and `startFresh()` (AC-5, the data half). Test T-4 with a fake cipher and a fake try of the file.
       Files: `core/database/src/main/.../EncryptedDriver.kt`, `DatabaseModule.kt`, `DatabaseGate.kt`, `DatabaseOpenResult.kt` (new), `core/database/src/test/.../DatabaseGateTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
-- [ ] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
+- [x] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
       Files: `app/src/main/keepRules/rules.keep` (change)
       Check: `./gradlew assembleRelease`
 - [ ] 8. `DatabaseRulesTest` (AC-6, and the "never logged" of AC-3): only `core/database` names Room, SQLCipher and the Keystore. Only data modules name `core.database`. `core/database` names no log. One test plants a file and shows that the rule finds it. Test T-9.
