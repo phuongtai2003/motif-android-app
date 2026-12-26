@@ -226,10 +226,10 @@ The use cases live in `domain.design.usecase`, the first of that package. The na
 |---|---|---|
 | The view of Library, an open collection, an open sheet | Yes, the back stack | Yes, the back stack |
 | The open name dialog and its text | Yes | The text field is restored, the dialog is closed |
-| An open delete dialog or "Remove from saved?" | Yes | No |
+| An open delete dialog or "Remove from saved?" | Yes | Yes. It is a question again, and nothing changes without its tap |
 | An open menu | No | No |
 
-The saved state gets three new things: the ids in the three nav keys, the text of an open name dialog, and the flags of open dialogs. The name of a stored collection is never in it.
+The saved state gets three new things: the ids in the three nav keys, the text of an open name dialog, and the flags of open dialogs, with the id of the design for "Remove from saved?". The name of a stored collection is never in it.
 
 **No log line** names a collection.
 
