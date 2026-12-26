@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -151,10 +153,14 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
     LaunchedEffect(isValid) {
         if (!isValid) bringIntoView.bringIntoView()
     }
+    val isKeyboardOpen = WindowInsets.isImeVisible
     val belongsAtTop = isKeyboardOpenInLowWindow()
     val windowHeight = LocalWindowInfo.current.containerSize.height
-    LaunchedEffect(belongsAtTop) {
-        if (belongsAtTop) bringIntoView.bringToTop(windowHeight)
+    LaunchedEffect(isKeyboardOpen, belongsAtTop) {
+        when {
+            belongsAtTop -> bringIntoView.bringToTop(windowHeight)
+            isKeyboardOpen -> bringIntoView.bringIntoView()
+        }
     }
     OutlinedTextField(
         value = text,
