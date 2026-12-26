@@ -242,6 +242,16 @@ class DetailScreenTest {
     }
 
     @Test
+    fun `as a pane there is no Back button, and Save and Expand have 48 dp each`() {
+        show(musicCard(), onBack = null)
+
+        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeRule.onNode(save).assertIsDisplayed()
+        composeRule.onNode(expand).assertIsDisplayed()
+        composeRule.assertControlsHaveRoomForAFinger(save or expand)
+    }
+
+    @Test
     fun `without a design there is Back and nothing to save or to expand`() {
         show(DetailUiState(isLoading = false))
 
@@ -944,6 +954,7 @@ class DetailScreenTest {
 
     private val title = hasText("Tidal Glass")
     private val save = hasContentDescription("Save")
+    private val expand = hasContentDescription("Expand")
     private val play = hasContentDescription("Play")
     private val promptHeading = hasText("Prompt")
     private val promptText = hasText("Design a music player card", substring = true)
@@ -1026,13 +1037,13 @@ class DetailScreenTest {
         }
     }
 
-    private fun show(shown: DetailUiState) {
+    private fun show(shown: DetailUiState, onBack: (() -> Unit)? = { backTaps++ }) {
         state = shown
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
             MotifTheme {
                 colors = MaterialTheme.colorScheme
-                DetailScreen(state = state, onAction = actions::add, onBack = { backTaps++ })
+                DetailScreen(state = state, onAction = actions::add, onBack = onBack)
             }
         }
     }

@@ -5,6 +5,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 
@@ -14,6 +15,11 @@ fun EntryProviderScope<NavKey>.detailEntry(navigator: Navigator) {
             creationCallback = { factory -> factory.create(key) },
         )
         val state by viewModel.state.collectAsStateWithLifecycle()
-        DetailScreen(state = state, onAction = viewModel::onAction, onBack = navigator::goBack)
+        val showsTwoPanes = LocalShowsTwoPanes.current
+        DetailScreen(
+            state = state,
+            onAction = viewModel::onAction,
+            onBack = if (showsTwoPanes) null else navigator::goBack,
+        )
     }
 }
