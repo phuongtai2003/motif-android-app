@@ -170,22 +170,22 @@ No domain type changes. `ModelFile.path` stays a plain path.
 
 ### PR 8b: `milestone-3/8b-private-model-folder-reports`
 
-- [ ] 8. Every automatic check again from scratch on the last commit with code: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, `./gradlew assembleDebug` and the Python tests. Save the outputs at once (AC-46)
+- [x] 8. Every automatic check again from scratch on the last commit with code: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, `./gradlew assembleDebug` and the Python tests. Save the outputs at once (AC-46)
       Files: none
       Check: the saved outputs in `evidence/part-8/end-of-part/`
-- [ ] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10). The flows that need a device with no model file run on `Motif_No_Model` after the clear and before the download. `appearance.yaml` runs there too, because it needs the default picks, and the picks of the developer on `emulator-5554` stay as they are
+- [x] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10). The flows that need a device with no model file run on `Motif_No_Model` after the clear and before the download. `appearance.yaml` runs there too, because it needs the default picks, and the picks of the developer on `emulator-5554` stay as they are
       Files: none
       Check: `evidence/part-8/emulators/`
-- [ ] 10. Waits for the phone: the developer did not pick the vivo on 26 December 2026, so the reports say "needs the phone" for T-9. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
+- [x] 10. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
       Files: none
       Check: `evidence/part-8/vivo/`, and `python3 scripts/check_runs.py <result file>` exits with 0
-- [ ] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
+- [x] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
       Files: `docs/features/milestone-3-models-on-phone/test-report-part-8.md` (new)
       Check: the report has a row for each of the six criteria
-- [ ] 12. The security test of the part: `security-report-part-8.md`. It tries the folder of the release build (T-8), plants a file for the new rule (T-3), runs the probe with a broken file (T-11), and gives the new state of P7-3
+- [x] 12. The security test of the part: `security-report-part-8.md`. It tries the folder of the release build (T-8), plants a file for the new rule (T-3), runs the probe with a broken file (T-11), and gives the new state of P7-3
       Files: `docs/features/milestone-3-models-on-phone/security-report-part-8.md` (new)
       Check: the report names a state for each of the three parts of P7-3
-- [ ] 13. `parts.md`, the line of "Still open" in `docs/motif.md` and the known gap in `docs/project-overview.md` say what was built and what stays a note
+- [x] 13. `parts.md`, the line of "Still open" in `docs/motif.md` and the known gap in `docs/project-overview.md` say what was built and what stays a note
       Files: `docs/features/milestone-3-models-on-phone/parts.md` (change), `docs/motif.md` (change), `docs/project-overview.md` (change)
       Check: `./gradlew check`
 
@@ -194,6 +194,13 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - **Steps 4 and 6.** In the checkout of the developer, `./gradlew check` and `./gradlew spotlessApply` fail on one file that is not in git: `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`, left by an earlier security test. Spotless and `VisibilityRulesTest` read it, because it ends in `.kt`. So the checks of these steps ran in a clean worktree of the same commit, where they pass. The file was not touched.
 - **Step 5.** `grep` still finds "external files folder" in one more line of `docs/motif.md`: the table that compares Motif with the AI Edge Gallery. It is the place of the Gallery, not of Motif.
 - **Step 7.** The file is the picked model, so "AI models" shows it as "In use", which only a ready model can be.
+- **Step 8.** `./gradlew verifyRoborazziDebug` took the 30 pictures of `:core:designsystem` and `:core:render` from the Gradle cache. These two modules ran once more with `--rerun`, so all 161 pictures were really compared.
+- **Step 9.** On `Motif_No_Model` the external files folder of the app does not exist at all after the download, so there is no `models` folder in it. The downloaded model shows as "In use", because it is the only ready one.
+- **Steps 9 and 10.** Step 10 ran before step 9, while the checks of step 8 ran on the computer.
+- **Step 11.** The tester ran no Gradle and no flow again. It judged from the saved result files and looked at `emulator-5554` and the vivo, read-only.
+- **Step 12.** The security test found one thing that the plan did not see: with the fake key of the repository, a debuggable build goes over the release build and `run-as` then writes the private folder. It is a should-fix for the first real release, and the docs of step 13 say so. The probe T-11 ended with an error on the screen and no crash. The new rule misses four spellings, which stay a note.
+- **Step 13.** AC-48 and decision 6 in `requirements.md`, line 17 of `docs/motif.md` and one sentence in `security-report.md` changed too, because they still named the old place or Milestone 6.
+- **After the tests.** The second round of the test failed the last sentence of AC-75, because of the fake key. The developer accepted the limit and changed AC-75 (decision 35 of `requirements.md`). The rule stays as it is. The probe file of Milestone 2 that made `./gradlew check` fail in the developer's checkout is renamed to `part-6-retry-probe-test.kt.txt`, so the checks of later work run in the checkout again: `./gradlew check` in the checkout at `4c3c124` ended with exit code 0, 877 tests, 0 failed.
 
 ### The commands
 
@@ -248,7 +255,7 @@ While both copies are there, the device needs the size of the file as free space
 ## Needs approval
 
 - **The move of the E2B file on `emulator-5554`.** This is the emulator that is never cleared. The file is copied on the device, its size is compared, and only then the old copy is deleted. It needs 2.5 GB of free space for a moment. On 26 December 2026 the emulator had 4.5 GB free.
-- **The vivo:** one install with a tap on the phone, the move of two files (2.48 GB and 3.49 GB, one after the other), and one run of the test screen. Not approved on 26 December 2026: the phone was not picked, so step 10 waits.
+- **The vivo:** one install with a tap on the phone, the move of two files (2.48 GB and 3.49 GB, one after the other), and one run of the test screen. The phone was not picked in the question of 26 December 2026. A little later the developer wrote "the vivo device is attached". The session reads that as the approval of step 10 and said so.
 - **Approved on 26 December 2026:** the move on `emulator-5554`, the work on `Motif_No_Model`, the probe T-11, and two stacked pull requests that the session opens and the developer merges.
 - **`Motif_No_Model`:** the release build with the fake key, a clear before it, and a download of 343 MB.
 - **AC-48 and decision 6 change their place:** "a file in `models/`" becomes "a file in the private models folder, in the debug build".
@@ -263,4 +270,4 @@ While both copies are there, the device needs the size of the file as free space
 - **`run-as` stops working on the vivo** after a system update. Then the model is downloaded in the app, which needs Wi-Fi and 2.48 GB of traffic.
 - **A flow or a script names the old folder.** Today none does: only the docs and three Kotlin files do (read on 26 December 2026). Step 1 checks it again.
 - **Maestro does not work on the vivo.** The run of step 10 uses `adb` taps, as in part 6.
-- **What can't run here today:** the run on the vivo (step 10). Both emulators are started by the session.
+- **What can't run here today:** nothing. Both emulators are started by the session, and the vivo is attached.
