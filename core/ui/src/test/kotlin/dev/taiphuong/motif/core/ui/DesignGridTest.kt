@@ -14,10 +14,12 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -146,11 +148,36 @@ class DesignGridTest {
         assertEquals(Offset(16.dp.inPixels(), 116.dp.inPixels()), cell.topLeft)
     }
 
+    @Test
+    fun `only the cell of the selected design is read as selected`() {
+        show(tidalGlass, lemonPress, selectedDesign = lemonPress.id)
+
+        composeRule.onAllNodes(isSelected()).assertCountEquals(1)
+        cell("Lemon Press, button").assertIsSelected()
+    }
+
+    @Test
+    fun `no cell is read as selected when no design is`() {
+        show(tidalGlass, lemonPress)
+
+        composeRule.onAllNodes(isSelected()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a tap on the selected cell opens its design`() {
+        show(tidalGlass, lemonPress, selectedDesign = tidalGlass.id)
+
+        cell("Tidal Glass, card").performClick()
+
+        assertEquals(listOf(tidalGlass.id), clickedDesigns)
+    }
+
     private val isSwitch = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch)
 
     private fun show(
         vararg cells: DesignCell,
         contentPadding: PaddingValues = PaddingValues(),
+        selectedDesign: DesignId? = null,
         header: (@Composable () -> Unit)? = null,
     ) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
@@ -159,6 +186,7 @@ class DesignGridTest {
                 onDesignClick = clickedDesigns::add,
                 onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
                 contentPadding = contentPadding,
+                selectedDesign = selectedDesign,
                 header = header,
             )
         }

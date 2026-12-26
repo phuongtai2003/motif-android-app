@@ -9,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.model.DesignId
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +38,13 @@ class DesignGridScreenshotTest {
     @Test
     fun gridDark() = capture(darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
+    @Test
+    fun selectedCellLight() = capture(darkTheme = false, selectedDesign = cells.first().id)
+
+    @Test
+    fun selectedCellDark() = capture(darkTheme = true, selectedDesign = cells.first().id)
+
+    private fun capture(darkTheme: Boolean, selectedDesign: DesignId? = null) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 DesignGrid(
@@ -47,6 +54,7 @@ class DesignGridScreenshotTest {
                     modifier = Modifier
                         .background(MaterialTheme.colorScheme.background)
                         .drawBehind { drawnFrame.intValue },
+                    selectedDesign = selectedDesign,
                 )
             }
         }

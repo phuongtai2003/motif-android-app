@@ -60,6 +60,16 @@ class ColorSchemesTest {
         ownDarkSchemes(RuntimeEnvironment.getApplication()).forEach(::assertTextIsReadable)
     }
 
+    @Test
+    fun `the outline of a selected cell has at least 3 to 1 contrast to its card in every scheme`() {
+        val context = RuntimeEnvironment.getApplication()
+
+        (ownLightSchemes(context) + ownDarkSchemes(context)).forEach { (schemeName, scheme) ->
+            val ratio = contrastRatio(scheme.primary, scheme.surfaceContainerLowest)
+            assertTrue(ratio >= MINIMUM_OUTLINE_CONTRAST, "$schemeName: the outline has a contrast of $ratio to 1")
+        }
+    }
+
     private fun assertTextIsReadable(schemeName: String, scheme: ColorScheme) {
         backgroundsByTextRole.forEach { (text, backgrounds) ->
             backgrounds.forEach { background ->
