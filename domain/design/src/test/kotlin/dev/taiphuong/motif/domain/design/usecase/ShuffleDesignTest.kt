@@ -1,0 +1,37 @@
+package dev.taiphuong.motif.domain.design.usecase
+
+import dev.taiphuong.motif.core.testing.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.samplePresets
+import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.ShuffleLocks
+import dev.taiphuong.motif.domain.design.ShuffleResult
+import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.shuffleRecipe
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlinx.coroutines.test.runTest
+
+private const val SEED = 7
+
+class ShuffleDesignTest {
+    @Test
+    fun `the recipe is shuffled with the templates and presets of the repository`() = runTest {
+        val recipe = Recipe(
+            template = "music_card_03",
+            title = "Tidal Glass",
+            slots = emptyMap(),
+            tokens = emptyMap(),
+            tags = listOf("calm"),
+        ).resolved(musicCard03)
+        val locks = ShuffleLocks(tokens = setOf("radius"))
+        val shuffleDesign = ShuffleDesign(FakeTemplateRepository())
+
+        val result = shuffleDesign(recipe, locks, Random(SEED))
+
+        val expected = shuffleRecipe(recipe, locks, listOf(musicCard03), samplePresets, Random(SEED))
+        assertEquals(expected, assertIs<ShuffleResult.Shuffled>(result))
+    }
+}
