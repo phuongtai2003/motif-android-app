@@ -1,0 +1,101 @@
+package dev.taiphuong.motif.core.database
+
+import java.io.File
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlinx.coroutines.test.runTest
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class DatabaseGateTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val cipher = FakePassphraseCipher()
+    private var fileIsReadable = true
+
+    private lateinit var passphraseFile: File
+    private lateinit var databaseFile: File
+    private lateinit var gate: DatabaseGate
+
+    @Before
+    fun createGate() {
+        passphraseFile = folder.root.resolve("database-passphrase")
+        databaseFile = folder.root.resolve("motif.db")
+        gate = DatabaseGate(
+            databaseFile = { databaseFile },
+            passphrase = DatabasePassphrase({ folder.root }, cipher),
+            fileCheck = { _, _ -> fileIsReadable },
+        )
+    }
+
+    @Test
+    fun `a first start is ready`() = runTest {
+        assertEquals(DatabaseOpenResult.Ready, gate.open())
+    }
+
+    @Test
+    fun `a database without its passphrase file is unreadable, and nothing changes`() = runTest {
+        databaseFile.writeText("rows")
+
+        assertEquals(DatabaseOpenResult.Unreadable, gate.open())
+        assertEquals(listOf("motif.db"), folder.root.list()?.toList())
+        assertEquals("rows", databaseFile.readText())
+    }
+
+    @Test
+    fun `a passphrase file without a database is ready`() = runTest {
+        gate.open()
+
+        assertEquals(DatabaseOpenResult.Ready, gate.open())
+    }
+
+    @Test
+    fun `a damaged passphrase file is unreadable, and nothing changes`() = runTest {
+        val damaged = byteArrayOf(1, 2, 3)
+        passphraseFile.writeBytes(damaged)
+        databaseFile.writeText("rows")
+
+        assertEquals(DatabaseOpenResult.Unreadable, gate.open())
+        assertContentEquals(damaged, passphraseFile.readBytes())
+        assertEquals("rows", databaseFile.readText())
+    }
+
+    @Test
+    fun `a file that SQLCipher can't read is unreadable, and nothing changes`() = runTest {
+        gate.open()
+        val sealed = passphraseFile.readBytes()
+        databaseFile.writeText("rows")
+        fileIsReadable = false
+
+        assertEquals(DatabaseOpenResult.Unreadable, gate.open())
+        assertContentEquals(sealed, passphraseFile.readBytes())
+        assertEquals("rows", databaseFile.readText())
+    }
+
+    @Test
+    fun `starting fresh deletes the database, the passphrase file and the key, and nothing else`() = runTest {
+        gate.open()
+        listOf("motif.db", "motif.db-wal", "motif.db-shm", "motif.db-journal", "settings").forEach {
+            folder.root.resolve(it).writeText("content")
+        }
+
+        gate.startFresh()
+
+        assertEquals(listOf("settings"), folder.root.list()?.toList())
+        assertFalse(cipher.hasKey)
+        assertEquals(DatabaseOpenResult.Ready, gate.open())
+    }
+
+    @Test
+    fun `a start fresh that was cut after the first delete leaves a gate that is ready`() = runTest {
+        gate.open()
+        databaseFile.writeText("rows")
+        databaseFile.delete()
+
+        assertEquals(DatabaseOpenResult.Ready, gate.open())
+    }
+}

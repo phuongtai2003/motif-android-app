@@ -235,7 +235,7 @@ The passphrase, the key and the encrypted open. The app still does not open the 
 - [x] 5. `PassphraseCipher` with `KeystorePassphraseCipher`, `SealedPassphrase`, and `DatabasePassphrase`, which reads or makes the passphrase (AC-3). Test T-3 with a fake cipher.
       Files: `core/database/src/main/.../PassphraseCipher.kt`, `KeystorePassphraseCipher.kt`, `DatabasePassphrase.kt` (new), `core/database/src/test/.../DatabasePassphraseTest.kt`, `FakePassphraseCipher.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
-- [ ] 6. `EncryptedDriver`, which loads the native library once and opens a file with the raw key. Read the SQLCipher API page for the form of a raw key before writing it. `DatabaseModule` gives `MotifDatabase` and `DesignDao` to Hilt. `DatabaseGate` with `open()` and `startFresh()` (AC-5, the data half). Test T-4 with a fake cipher and a fake try of the file.
+- [x] 6. `EncryptedDriver`, which loads the native library once and opens a file with the raw key. Read the SQLCipher API page for the form of a raw key before writing it. `DatabaseModule` gives `MotifDatabase` and `DesignDao` to Hilt. `DatabaseGate` with `open()` and `startFresh()` (AC-5, the data half). Test T-4 with a fake cipher and a fake try of the file.
       Files: `core/database/src/main/.../EncryptedDriver.kt`, `DatabaseModule.kt`, `DatabaseGate.kt`, `DatabaseOpenResult.kt` (new), `core/database/src/test/.../DatabaseGateTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
 - [ ] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
