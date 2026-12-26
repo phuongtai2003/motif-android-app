@@ -329,7 +329,7 @@ The sheet exists and nothing opens it yet.
       Check: `./gradlew :feature:feed:impl:testDebugUnitTest :feature:library:impl:testDebugUnitTest --rerun`
 - [x] 22. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
-### Pull request 4g: `milestone-4/4g-collection-screen`
+### Pull requests 4g1, 4g2 and 4g3: `milestone-4/4g1-collection-view-model`, `milestone-4/4g2-collection-screen`, `milestone-4/4g3-collection-sizes`
 
 The screen of one collection. Nothing opens it yet.
 
@@ -538,7 +538,7 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 
 **Step 18:** The row shows only the number, as in the design. A screen reader reads "4 designs".
 
-**Pull request 4e:** It went out as two pull requests, because it had about 870 changed lines of code against the limit of about 600. `milestone-4/4e1-collection-name-dialog` holds steps 16 and 17. `milestone-4/4e2-add-to-collection-sheet` holds step 18 and sits on it. Step 19 ran on each of them. So part 4 has eleven pull requests.
+**Pull request 4e:** It went out as two pull requests, because it had about 870 changed lines of code against the limit of about 600. `milestone-4/4e1-collection-name-dialog` holds steps 16 and 17. `milestone-4/4e2-add-to-collection-sheet` holds step 18 and sits on it. Step 19 ran on each of them. So part 4 had eleven pull requests at that point.
 
 **Step 20:** The card of a cell no longer takes the tap itself. A column inside it takes the tap and the long press, so the shape of the card cuts the ripple. The very small shadow that Material gives a clickable card under a mouse pointer is gone.
 
@@ -553,3 +553,5 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 24:** A delete or a "Remove from this collection" that fails changes nothing and says nothing, as a failed save mark of a cell. The delete dialog is closed by then.
 
 **Step 25:** At 200% font size a name of 30 letters lost its second line. The bar of a collection is now as high as two lines of its title, and never lower than 64 dp. `FittingTitle` takes that height, and its line height follows the size of its letters. So a title of Detail that has to shrink has its lines closer together. No picture of Detail changes. Its bar keeps 64 dp, so a very long title can still lose a line there at 200%.
+
+**Pull request 4g:** It went out as three pull requests, because step 24 alone had about 810 changed lines of code. `milestone-4/4g1-collection-view-model` holds step 23 and the ViewModel of step 24 with its test. `milestone-4/4g2-collection-screen` holds the rest of step 24. `milestone-4/4g3-collection-sizes` holds step 25. Step 26 ran on each of them. So part 4 has thirteen pull requests.

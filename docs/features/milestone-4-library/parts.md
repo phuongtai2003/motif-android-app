@@ -146,7 +146,7 @@ Touches: `:core:model`, `:core:database`, `:domain:design`, `:data:design`, `:co
 
 Completes: AC-4, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-30.
 
-Hidden by: 4e1, 4e2 and 4g can't be reached when they are merged. Between 4f and 4h a collection can be made and filled, but not looked at.
+Hidden by: 4e1, 4e2, 4g1, 4g2 and 4g3 can't be reached when they are merged. Between 4f and 4h a collection can be made and filled, but not looked at.
 
 Done when: the new flow passes on the emulator, and a release build shows an open collection again after Android ended the process.
 
@@ -161,7 +161,9 @@ Pull requests, as planned in `plan-part-4.md`:
 | 4e1 | Three icons and the name dialog. Nothing opens it yet |
 | 4e2 | The sheet "Add to collection". Nothing opens it yet |
 | 4f | The long-press menu of a cell, the "Remove from saved" dialog, and Feed and "Saved" open the sheet |
-| 4g | The collection screen with its pictures. Nothing opens it yet |
+| 4g1 | `FittingTitle` in the design system, and the ViewModel of a collection. Nothing uses it yet |
+| 4g2 | The screen of a collection, with Rename and Delete. Nothing opens it yet |
+| 4g3 | The pictures of a collection in eight sizes, and a bar with room for two lines of a long name |
 | 4h | The view switch and the "Collections" view. One look on the emulator |
 | 4i | "Add to collection" and the "Remove from saved" dialog in Detail |
 | 4j | The collections flow, the docs, every check from scratch and the reports |
