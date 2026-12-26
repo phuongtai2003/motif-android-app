@@ -17,17 +17,17 @@ class FeedSizesScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val cards = listOf(
-        cardDesign(1, "Tidal Glass"),
-        cardDesign(2, "Slow Harbor").withoutBlur(),
-        cardDesign(3, "Midnight Aquarium Lounge Sessions"),
-        buttonDesign(4, "Lemon Press"),
-        cardDesign(5, "Velvet Signal"),
-        cardDesign(6, "Quiet Orchard"),
-        cardDesign(7, "Concrete Hour"),
-        buttonDesign(8, "Sunday Market"),
-        buttonDesign(9, "Night Shift"),
-        cardDesign(10, "Amber Static"),
+    private val cells = listOf(
+        cardCell(1, "Tidal Glass").copy(isSaved = true),
+        cardCell(2, "Slow Harbor").withoutBlur(),
+        cardCell(3, "Midnight Aquarium Lounge Sessions"),
+        buttonCell(4, "Lemon Press"),
+        cardCell(5, "Velvet Signal"),
+        cardCell(6, "Quiet Orchard"),
+        cardCell(7, "Concrete Hour"),
+        buttonCell(8, "Sunday Market"),
+        buttonCell(9, "Night Shift"),
+        cardCell(10, "Amber Static"),
     )
 
     @Test
@@ -96,7 +96,7 @@ class FeedSizesScreenshotTest {
 
     private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.showFeedWithSecondFrame(cards, darkTheme, onModelBenchmarkClick = {})
+        composeRule.showFeedWithSecondFrame(cells, darkTheme, onModelBenchmarkClick = {})
         composeRule.onRoot().captureRoboImage()
     }
 }

@@ -2,16 +2,11 @@ package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,13 +20,10 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.designsystem.MotifIcons
@@ -40,11 +32,13 @@ import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.designsystem.TitleBadge
 import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.DesignGrid
 
 @Composable
 internal fun FeedScreen(
     state: FeedUiState,
     onDesignClick: (DesignId) -> Unit,
+    onSavedChange: (DesignId, Boolean) -> Unit,
     onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -58,17 +52,32 @@ internal fun FeedScreen(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
-            FeedContent(state = state, onDesignClick = onDesignClick, barPadding = barPadding)
+            FeedContent(
+                state = state,
+                onDesignClick = onDesignClick,
+                onSavedChange = onSavedChange,
+                barPadding = barPadding,
+            )
         }
     }
 }
 
 @Composable
-private fun FeedContent(state: FeedUiState, onDesignClick: (DesignId) -> Unit, barPadding: PaddingValues) {
-    if (state.cards.isEmpty() && !state.isLoading) {
+private fun FeedContent(
+    state: FeedUiState,
+    onDesignClick: (DesignId) -> Unit,
+    onSavedChange: (DesignId, Boolean) -> Unit,
+    barPadding: PaddingValues,
+) {
+    if (state.cells.isEmpty() && !state.isLoading) {
         EmptyFeed(modifier = Modifier.padding(barPadding))
     } else {
-        FeedGrid(cards = state.cards, onDesignClick = onDesignClick, barPadding = barPadding)
+        DesignGrid(
+            cells = state.cells,
+            onDesignClick = onDesignClick,
+            onSavedChange = onSavedChange,
+            contentPadding = barPadding,
+        )
     }
 }
 
@@ -116,29 +125,6 @@ private fun SettingsButton(onClick: () -> Unit) {
 }
 
 @Composable
-private fun FeedGrid(cards: List<FeedCard>, onDesignClick: (DesignId) -> Unit, barPadding: PaddingValues) {
-    BoxWithConstraints {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(feedColumns(maxWidth)),
-            modifier = Modifier.fillMaxSize().endBelow(barPadding),
-            contentPadding = barPadding + PaddingValues(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            items(cards, key = { it.id.value }) { card ->
-                FeedDesignCard(card = card, onClick = { onDesignClick(card.id) })
-            }
-        }
-    }
-}
-
-private fun Modifier.endBelow(barPadding: PaddingValues): Modifier = drawWithContent {
-    clipRect(top = barPadding.calculateTopPadding().toPx()) {
-        this@drawWithContent.drawContent()
-    }
-}
-
-@Composable
 private fun EmptyFeed(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize(),
@@ -152,10 +138,4 @@ private fun EmptyFeed(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-internal fun feedColumns(width: Dp): Int = when {
-    width < 600.dp -> 2
-    width < 840.dp -> 3
-    else -> 4
 }

@@ -3,14 +3,4 @@
     <string name="feed_empty">No designs yet</string>
     <string name="feed_settings">Settings</string>
     <string name="feed_model_benchmark">Model benchmark</string>
-    <string name="feed_design_card">%1$s, card</string>
-    <string name="feed_design_button">%1$s, button</string>
-    <string name="feed_design_input">%1$s, input</string>
-    <string name="feed_design_toggle">%1$s, toggle</string>
-    <string name="feed_design_navigation">%1$s, navigation bar</string>
-    <string name="feed_design_list">%1$s, list</string>
-    <string name="feed_design_chart">%1$s, chart</string>
-    <string name="feed_design_loader">%1$s, loader</string>
-    <string name="feed_design_date_picker">%1$s, date picker</string>
-    <string name="feed_design_empty_state">%1$s, empty state</string>
 </resources>
