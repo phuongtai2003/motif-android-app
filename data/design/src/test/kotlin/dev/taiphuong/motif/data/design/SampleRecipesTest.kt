@@ -1,7 +1,5 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.RawRecipe
-import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.ValidationResult
 import dev.taiphuong.motif.domain.design.validateRecipe
@@ -40,18 +38,4 @@ class SampleRecipesTest {
         assertEquals(TokenValue.Number(24), blurs["Tidal Glass"])
         assertEquals(TokenValue.Number(0), blurs["Paper Lantern"])
     }
-
-    private fun Recipe.toRaw() = RawRecipe(
-        template = template,
-        title = title,
-        slots = slots,
-        tokens = tokens.mapValues { (_, value) ->
-            when (value) {
-                is TokenValue.Color -> value.hex
-                is TokenValue.Number -> value.value.toString()
-                is TokenValue.Option -> value.name
-            }
-        },
-        tags = tags,
-    )
 }
