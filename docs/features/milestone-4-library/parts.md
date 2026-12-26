@@ -8,7 +8,7 @@ A part is planned just before it is built, because the parts before it change th
 
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
-| 1 | The designs live in an encrypted database | Nothing | L | In progress |
+| 1 | The designs live in an encrypted database | Nothing | L | Built, tested and security tested on 26 December 2026 |
 | 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | To do |
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | To do |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | To do |
@@ -24,7 +24,7 @@ Goal: the 10 sample designs are read from an encrypted Room database, and the ap
 Build:
 - The new libraries: Room 3, SQLCipher and `androidx.sqlite`.
 - `:core:database`: the entities and DAOs of `designs`, `collections` and `collection_designs`, the schema file of version 1, the passphrase with its key in the Android Keystore, and the encrypted open.
-- `RoomDesignRepository` in `:data:design` in place of `InMemoryDesignRepository`. The sample recipes become the first content of the database.
+- `RoomDesignRepository` in `:data:design` in place of the repository in memory. The sample recipes become the first content of the database.
 - The database error screen with "Start fresh", as a third start screen of the app.
 - The keep rule for R8, and the check that the native library is aligned for 16 KB pages.
 - Architecture rules: who may name Room, SQLCipher and the Keystore.
@@ -42,7 +42,7 @@ Hidden by: nothing to hide. Feed and Detail look and work as before.
 
 Done when: on the emulator, Feed shows the 10 designs after a new install and after a restart, the database file does not start with `SQLite format 3`, `smoke.yaml` passes on the debug and on the release build, and a damaged passphrase file leads to the error screen and "Start fresh" to a new database.
 
-Pull requests, a first cut:
+Pull requests, as built:
 
 | Name | Holds |
 |---|---|
@@ -51,7 +51,7 @@ Pull requests, a first cut:
 | 1b-2 | The architecture rules of the database |
 | 1c | The open at the start of the app, the database error screen and "Start fresh". Feed still reads from memory |
 | 1d | `RoomDesignRepository`, the first content, and Feed and Detail on the database |
-| 1e | The checks on the emulator, the docs and the reports |
+| 1e | The docs, every check again from scratch, and the reports. The checks on the emulators ran with 1c and 1d |
 
 ## Part 2: the cell, Save and Library
 

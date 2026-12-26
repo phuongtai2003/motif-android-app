@@ -15,7 +15,7 @@ Tick a line when its milestone has been checked (section 11).
 - [x] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The developer left the final test of the milestone out and ticked this line on 23 December 2026, so there is no final test report. Known gaps are in `docs/project-overview.md`)
 - [x] Milestone 2: the app's look in Material 3 Expressive, color themes and the Appearance picker (F15) (built 23 and 24 December 2026 in 6 parts: the expressive theme with four own themes and "Dynamic", Feed, Detail and the test screen in Material components, the color picker, the slider ends and the Appearance screen. The final test on 24 December 2026 passed all 48 criteria: 497 tests, 121 screenshots and five flows on the emulator. On the vivo V2352A, a drag of "Blur", a drag of "Corner radius" and a scroll of Feed draw 98.6% to 100% of their frames within 32 ms on the release build with R8. The reports are `test-report.md` and `security-report-part-6.md` in `docs/features/milestone-2-app-look/`. Known gaps are in `docs/project-overview.md`)
 - [x] Milestone 3: the models on the phone: a list of models to pick from, download inside the app, file check, engine lifetime and the AI models screen (built 24 to 26 December 2026 in 7 parts: the list of five models with the mark "Recommended" by the memory of the phone, the download with resume and a file check, "Choose a model" and "AI models", and the engine that closes after 60 seconds. The final test on 26 December 2026 passed all 73 criteria, six of them by a decision of the developer: 877 tests, 161 screenshots and nine flows on the emulators. Five more criteria were planned after it, for the place of the model files, and built the same day as part 8: the model files are in the app's private folder. Its test passed the five and the changed AC-48. One of them, AC-75, passes as the developer changed it the same day: the folder is closed while the signing key is private, and the release build of today has the fake key (see "Still open"). The test had 877 tests, 161 screenshots, nine flows and one run on the vivo (`test-report-part-8.md`, `security-report-part-8.md`). On the vivo V2352A, Gemma 4 E2B was downloaded in about 3 and a half minutes. With no network it made 10 of 10 valid recipes on the GPU, the slowest in 4.1 seconds, and in a test copy of the release build with R8 the slowest took 5.0 seconds. The reports are `test-report.md` and `security-report.md` in `docs/features/milestone-3-models-on-phone/`. Known gaps are in `docs/project-overview.md`)
-- [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle
+- [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle (in six parts, see `docs/features/milestone-4-library/parts.md`. Part 1 was built on 26 December 2026: the designs are read from the encrypted database. Its test report and its security report say ready)
 - [ ] Milestone 5: presets, onboarding, combo picker, Feed filled by shuffle
 - [ ] Milestone 6: Gemma generator in the app's flow, Create with requests in the user's own words (F4)
 - [ ] Milestone 7: Load more with Gemma, daily worker, notification
@@ -70,7 +70,7 @@ Tick a line when its milestone has been checked (section 11).
 - Picture input (F13) has not been tried in Motif. AI Edge Gallery marks the two Gemma 4 models of the list (section 11) as able to read pictures. The three Qwen models were not checked for this. Milestone 10 first measures the time and the memory on the test phone, before anything else of F13 is built.
 - With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 5.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
-- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. `app/src/main/keepRules/rules.keep` has two rules (7.2). With the one for LiteRT-LM, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. On 26 December 2026 a test copy of the release build, with one changed line that shows the test screen, gave 10 of 10 on the GPU of the vivo. The release build itself has no way to the test screen, so it never ran the engine.
+- The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. `app/src/main/keepRules/rules.keep` has three rules: two of them are in 7.2, and the third keeps the constructor of the Room database class. With the one for LiteRT-LM, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. On 26 December 2026 a test copy of the release build, with one changed line that shows the test screen, gave 10 of 10 on the GPU of the vivo. The release build itself has no way to the test screen, so it never ran the engine.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
@@ -1099,11 +1099,13 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 
 | Table | Main fields |
 |---|---|
-| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `PICTURE`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
-| `collections` | id, name, createdAt |
-| `collection_designs` | collectionId, designId |
+| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`SAMPLE`, `DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `PICTURE`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
+| `collections` | id, name (used once only, and capital and small letters count as the same), createdAt |
+| `collection_designs` | collectionId, designId, addedAt |
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
 | `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
+
+Version 1 of the database has the first three tables, since part 1 of Milestone 4. `tag_weights` and `guess_attempts` come with their milestones, each as a tested schema change. `SAMPLE` is the source of the ten sample designs, which go into an empty database.
 
 Milestone 8 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
 
@@ -1116,9 +1118,9 @@ The three feel sliders, the current onboarding step, the picked model, the appea
 1. On first launch, create an AES-256-GCM key in the Android Keystore under a fixed alias. The key can't leave the Keystore. Ask for StrongBox when the phone has it, and create a normal Keystore key if that throws `StrongBoxUnavailableException`.
 2. Create a random 32-byte passphrase with `SecureRandom`.
 3. Encrypt the passphrase with the Keystore key, and save the result and its IV in a file in `noBackupFilesDir`. The plain passphrase is never written to storage and never logged.
-4. On every launch, read that file, decrypt the passphrase with the Keystore key, and give it to SQLCipher when Room opens the database.
+4. On every launch, read that file, decrypt the passphrase with the Keystore key, and give it to SQLCipher when Room opens the database. It goes there as a raw key (`x'...'` with 64 hex digits), so SQLCipher does not derive a key from it. That would cost start time and add nothing to 32 random bytes.
 
-- Use Room 3 (`androidx.room3`, 3.0.3). Call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(passphrase, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging uses `room3-paging`. Read the SQLCipher and Room 3 docs again before writing this, because both APIs are new.
+- Use Room 3 (`androidx.room3`, 3.0.3). Call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(rawKey, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging uses `room3-paging`. Read the SQLCipher and Room 3 docs again before writing this, because both APIs are new.
 - Don't require user authentication or an unlocked device for the key. `DailyDropWorker` must open the database at night while the phone is locked.
 - Don't use `androidx.security:security-crypto`. It is deprecated in favor of using the Android Keystore directly.
 - All of this lives in `:core:database`. The rest of the app only sees DAOs.
