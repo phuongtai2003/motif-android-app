@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.feature.feed.impl
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -27,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -39,11 +37,9 @@ import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.TitleBadge
 import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
-
-private const val TITLE_TILT_DEGREES = -3f
-private val TitleTiltRoom = 4.dp
 
 @Composable
 internal fun FeedScreen(
@@ -83,7 +79,7 @@ private fun FeedTopBar(
     onModelBenchmarkClick: (() -> Unit)?,
 ) {
     LargeFlexibleTopAppBar(
-        title = { TitleBadge() },
+        title = { TitleBadge(stringResource(R.string.feed_title)) },
         actions = {
             if (onModelBenchmarkClick != null) {
                 IconButton(onClick = onModelBenchmarkClick) {
@@ -117,20 +113,6 @@ private fun SettingsButton(onClick: () -> Unit) {
             contentDescription = stringResource(R.string.feed_settings),
         )
     }
-}
-
-@Composable
-private fun TitleBadge() {
-    Text(
-        text = stringResource(R.string.feed_title),
-        style = MaterialTheme.typography.headlineMediumEmphasized,
-        color = MaterialTheme.colorScheme.onPrimaryContainer,
-        modifier = Modifier
-            .padding(vertical = TitleTiltRoom)
-            .rotate(TITLE_TILT_DEGREES)
-            .background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.large)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-    )
 }
 
 @Composable

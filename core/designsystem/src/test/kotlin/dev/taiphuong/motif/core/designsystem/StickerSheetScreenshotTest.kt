@@ -23,11 +23,12 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val ICONS_PER_ROW = 10
 private const val MILLIS_UNTIL_BARS_MOVED = 1_000L
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w360dp-h400dp-xhdpi")
+@Config(qualifiers = "w360dp-h500dp-xhdpi")
 class StickerSheetScreenshotTest {
     private val icons = listOf(
         MotifIcons.Back,
@@ -40,6 +41,10 @@ class StickerSheetScreenshotTest {
         MotifIcons.Wallpaper,
         MotifIcons.Settings,
         MotifIcons.Model,
+        MotifIcons.Feed,
+        MotifIcons.Library,
+        MotifIcons.Bookmark,
+        MotifIcons.BookmarkFilled,
     )
 
     @get:Rule
@@ -67,7 +72,8 @@ class StickerSheetScreenshotTest {
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             StickerRow()
-            IconRow()
+            icons.chunked(ICONS_PER_ROW).forEach { IconRow(it) }
+            ToggleRow()
             MotifLoadingIndicator()
             ProgressBars()
         }
@@ -85,7 +91,7 @@ class StickerSheetScreenshotTest {
     }
 
     @Composable
-    private fun IconRow() {
+    private fun IconRow(icons: List<Int>) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             icons.forEach { icon ->
                 Icon(
@@ -95,6 +101,26 @@ class StickerSheetScreenshotTest {
                 )
             }
         }
+    }
+
+    @Composable
+    private fun ToggleRow() {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SaveToggle(isOn = false)
+            SaveToggle(isOn = true)
+        }
+    }
+
+    @Composable
+    private fun SaveToggle(isOn: Boolean) {
+        StickerToggleButton(
+            isOn = isOn,
+            onChange = {},
+            icon = MotifIcons.Bookmark,
+            iconWhenOn = MotifIcons.BookmarkFilled,
+            name = "Save",
+            stateName = if (isOn) "Saved" else "Not saved",
+        )
     }
 
     @Composable
