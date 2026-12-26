@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -16,11 +18,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 
 private val StickerSize = 96.dp
+internal val PickADesignWait = 500.milliseconds
 
 @Composable
 internal fun PickADesign(modifier: Modifier = Modifier) {
+    val isWaitOver by produceState(initialValue = false) {
+        delay(PickADesignWait)
+        value = true
+    }
+    if (isWaitOver) StickerWithText(modifier)
+}
+
+@Composable
+private fun StickerWithText(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),

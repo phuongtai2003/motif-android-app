@@ -97,14 +97,42 @@ class PaneScenesTest {
     @Config(qualifiers = "w840dp-h900dp-mdpi")
     fun `a list without a Detail lies beside Pick a design and is as wide as with one`() {
         show()
+        waitForPickADesign()
 
         composeRule.onNodeWithText(PICK_A_DESIGN).assertIsDisplayed()
         assertEquals(400.dp, boundsOf(FEED_LIST).width)
     }
 
     @Test
+    fun `Pick a design shows only after its wait`() {
+        show()
+        composeRule.waitForIdle()
+
+        composeRule.mainClock.advanceTimeBy(PickADesignWait.inWholeMilliseconds / 2)
+
+        composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
+        composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
+
+        waitForPickADesign()
+
+        composeRule.onNodeWithText(PICK_A_DESIGN).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Pick a design never shows when a Detail opens during its wait`() {
+        show()
+
+        open(DetailNavKey(DesignId(1)))
+        waitForPickADesign()
+
+        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
+    }
+
+    @Test
     fun `an opened Detail takes the place of Pick a design`() {
         show()
+        waitForPickADesign()
 
         open(DetailNavKey(DesignId(1)))
 
@@ -118,6 +146,7 @@ class PaneScenesTest {
         show()
 
         open(SettingsNavKey)
+        waitForPickADesign()
 
         composeRule.onNodeWithTag(SETTINGS).assertIsDisplayed()
         composeRule.onNodeWithTag(FEED_LIST).assertDoesNotExist()
@@ -203,6 +232,7 @@ class PaneScenesTest {
         assertEquals(collection.right, boundsOf(DETAIL).left)
 
         pressBack()
+        waitForPickADesign()
 
         val collectionList = boundsOf(COLLECTION_LIST)
         assertEquals(collection.left, collectionList.left)
@@ -225,6 +255,7 @@ class PaneScenesTest {
         showCollectionList()
 
         open(CollectionNavKey(CollectionId(1)))
+        waitForPickADesign()
 
         assertEquals(400.dp, boundsOf(COLLECTION).width)
         composeRule.onNodeWithText(PICK_A_DESIGN).assertIsDisplayed()
@@ -291,6 +322,11 @@ class PaneScenesTest {
 
         composeRule.onNodeWithTag(SHEET).assertIsDisplayed()
         composeRule.onNodeWithTag(LIBRARY_LIST).assertIsDisplayed()
+    }
+
+    private fun waitForPickADesign() {
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(PickADesignWait.inWholeMilliseconds)
     }
 
     private fun showCollectionList() {
