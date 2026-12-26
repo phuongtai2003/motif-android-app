@@ -236,12 +236,12 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 +------------------------------+
 ```
 
-- **Components:** `StickerToggleButton` for Save and for every lock. An `IconButton` for "Add to collection". `ExtendedFloatingActionButton` in `primary` with the shuffle icon and the word. A `SnackbarHost` for the messages. The Template card is a `Panel` as the others, with the name of the component from the manifest.
+- **Components:** `StickerToggleButton` for Save and for every lock. An `IconButton` for "Add to collection". `ExtendedFloatingActionButton` in `primary` with the shuffle icon and the word. A `SnackbarHost` for the messages. The Template card is a `Panel` as the others and the first of them, with the name of the component from the manifest.
 - **Title:** gets smaller when it does not fit the top bar, for example at 360 dp wide and 200% font size.
 - **Add to collection:** opens the sheet for the design on the screen. With changed values that design is saved as a new design first, with its snackbar (decision 23).
 - **Save mark:** on when the design on the screen is a saved design. After a change by a slider, a color or Shuffle it is off, also when the opened design is saved. A tap then keeps the design on the screen as a new saved design, and the mark is on.
-- **Locks:** a lock keeps a value from Shuffle only. The slider or the picker of a locked row still works. The lock of a panel is on when every row of the panel that shows is locked. A tap on it locks all its rows, or opens them all when it was on.
-- **Shuffle button:** stays in place while the panels scroll and while the design is expanded. The panels end with free space, so the button never covers the last row. Under 600 dp wide it shows the icon and the word. In a window under 480 dp high it shows only the icon.
+- **Locks:** a lock keeps a value from Shuffle only. Shuffle changes only rows that show (decision 39 of `requirements.md`). The slider or the picker of a locked row still works. The lock of a panel is on when every row of the panel that shows is locked. A tap on it locks all its rows, or opens them all when it was on.
+- **Shuffle button:** stays in place while the panels scroll and while the design is expanded. The panels end with free space, so the button never covers the last row. Under 600 dp wide it shows the icon and the word. In a window under 480 dp high it shows only the icon. It does not show while the keyboard is open (decision 41).
 - **Two panes and wide Detail:** the button sits at the bottom end of the Detail pane.
 - **Folded half open:** the top bar, the stage and the size switch are above the fold. The panels and the Shuffle button are below it. Not while the design is expanded or the keyboard is open: then Detail is laid out as without a fold.
 - **States:** a design that was not found shows the text of today, with no save button, no lock and no Shuffle button.
@@ -301,7 +301,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 | Tap a lock | It turns on or off | As the save button |
 | Tap the lock of a panel | All its rows lock, or all open | As the save button |
 | Tap Shuffle | The values that are not locked change. Sliders, pills, the design and the prompt show the new values | None. The values jump |
-| Tap Shuffle with everything locked | A snackbar says so | Stock |
+| Tap Shuffle when nothing can change | A snackbar says "Everything is locked" | Stock |
 | Tap Save on a changed design | A snackbar says "Saved as a new design" | Stock |
 
 ## Text

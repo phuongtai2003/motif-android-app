@@ -90,13 +90,13 @@ Navigation and screen sizes (4.3):
 
 Lock and shuffle (F6):
 
-- **AC-33** Given Detail with a design, then every control has a lock, the template has a lock, and there is a Shuffle button that stays in view while the panels scroll and while the design is expanded. Every lock says its state by more than color. A lock only keeps a value from Shuffle: the control of a locked row still works.
+- **AC-33** Given Detail with a design, then every control has a lock, the template has a lock, and there is a Shuffle button that stays in view while the panels scroll and while the design is expanded. It does not show while the keyboard is open (decision 41). Every lock says its state by more than color. A lock only keeps a value from Shuffle: the control of a locked row still works.
 - **AC-34** Given any set of locks, when the user taps Shuffle, then every locked token keeps its value, the template stays when it is locked, and every other token of the template gets a value that its range allows. A unit test runs 100 shuffles for each template with random locks.
-- **AC-35** Given a shuffle, then its result passes the validation of recipes with no repair, and the text has a contrast of at least 4.5 to 1 on what is behind it. This also holds when `text`, `bg` or `surface` is locked.
-- **AC-36** Given a shuffle, then the app picks one style and one color tone of `presets.json` at random. Every token that is not locked and that the style names gets a value inside the range of that style. Every color that is not locked comes from one palette of the tone. A token that the style does not name keeps the range of the shared tokens.
+- **AC-35** Given a shuffle, then its result passes the validation of recipes with no repair, and the text has a contrast of at least 4.5 to 1 on what is behind it. This also holds when `text`, `bg` or `surface` is locked, when a token that is not locked can reach it. When none can, the locked values stay and the contrast may be lower (decision 35). A text that is not locked and can't be read otherwise becomes black or white (decision 43).
+- **AC-36** Given a shuffle, then the app picks one style and one color tone of `presets.json` at random, among the pairs of a style and a tone that keep the text readable (decision 38). Every token that is not locked and that the style names gets a value inside the range of that style. Every color that is not locked comes from one palette of the tone. A token that the style does not name keeps the range of the shared tokens.
 - **AC-37** Given a shuffle, then the design and the prompt change at once, with no call to the model. It works in airplane mode with no model on the phone.
-- **AC-38** Given a design that was just opened, then the lock of the template is on and every other lock is off. Given the lock of the template is off, then a shuffle can pick another template of the same component type, and the texts are then the defaults of that template.
-- **AC-39** Given every token and the template are locked, when the user taps Shuffle, then nothing changes and a message says that everything is locked.
+- **AC-38** Given a design that was just opened, then the lock of the template is on and every other lock is off. Given the lock of the template is off, then a shuffle can pick another template of the same component type, and the texts are then the defaults of that template. The pick is any template of the type, the current one too (decision 36).
+- **AC-39** Given nothing can change, when the user taps Shuffle, then nothing changes and a message says that everything is locked. Nothing can change when every row that shows is locked, and the template is locked or is the only one of its type (decision 39).
 - **AC-49** Given a panel of controls, then its heading has a lock. It is on when every row of the panel that shows is locked. A tap locks every row of the panel, or opens them all when it was on. (Decision 10)
 
 Presets, the tag filter and the cell (added by the decisions):
@@ -104,7 +104,7 @@ Presets, the tag filter and the cell (added by the decisions):
 - **AC-45** Given the app, then `presets.json` holds the 7 styles and the 7 color tones of section 6.8 of the brief, with their values. A unit test shows that every range of a style is inside the range of its shared token, that every option of a style is an option of its shared token, and that every palette has a text contrast of at least 4.5 to 1 with every style.
 - **AC-46** Given "Saved" with at least one saved design, then a row of chips shows "All" and every tag that a saved design has, the tag with the most designs first. One chip is selected at a time, and "All" is the default. Given a selected tag, then only the saved designs with that tag show. Given the last design with the selected tag is no longer saved, then "All" is selected.
 - **AC-47** Given a grid of Feed or Library, then every cell is 4:5, the design in it is laid out at 360 dp wide and scaled to the cell, and the title and the save button are below it. The grid has at least 2 columns in every window and more when cells of 180 dp fit. The type sticker of the card of Milestone 2 is gone (decision 11). A tap on a cell opens the design. A long press offers Save, or "Remove from saved", and "Add to collection". The design in a cell takes no touch.
-- **AC-48** Given a shuffle that gave at least one value of a style, then the style tags of the design are replaced by the picked style. Given a shuffle that gave at least one color, then its tone tags are replaced by the picked tone. Every other tag stays. So a saved copy is found under the tag of what it looks like.
+- **AC-48** Given a shuffle that gave at least one value of a style, then the style tags of the design are replaced by the picked style. Given a shuffle that gave at least one color, then its tone tags are replaced by the picked tone. Every other tag stays. A design keeps at most 4 tags, the picked style and tone first (decision 40). So a saved copy is found under the tag of what it looks like.
 
 Speed:
 
@@ -281,3 +281,16 @@ From the plan of part 4, by the developer on 26 December 2026:
 31. **The sheet has no half stop.** It opens as high as its content, at most as high as the window, and one Back always closes it. The look on the emulator found that the first Back did nothing after a collection was made in the sheet, because Material moved the sheet to its half stop. (AC-16)
 32. **The sheet may lie over "Saved as a new design".** In one pane the sheet of decision 23 covers the snackbar. The user sees the save mark turn on, and that is enough. (AC-17)
 33. **A failed delete of a collection and a failed "Remove from this collection" say so.** The collection shows the snackbar "Couldn't delete" or "Couldn't remove", and nothing changes. (AC-50)
+
+From the plan of part 5, by the developer on 27 December 2026:
+
+34. **A grid keeps its place after a turn.** The test of part 3 saw Feed come back one row higher after a turn to landscape and back. Part 5 fixes it in `DesignGrid`, so also for "Saved" and a collection. It answers question 1 of `test-report-part-3.md`. (AC-29)
+35. **A lock wins over the contrast rule.** A locked value never changes. Given locks with which no style and tone reach a text contrast of 4.5 to 1, for example a gray text on a gray background that the user set by hand and locked, then Shuffle takes the style and tone with the best contrast. (AC-34, AC-35)
+36. **An open template lock picks any template of the same type,** the current one too. With two card templates the template stays in about half of the shuffles. (AC-38)
+37. **The tick that is a moment late in the sheet "Add to collection" is accepted.** It ends by itself and the stored data is right. It answers question 1 of `test-report-part-4.md`. A known gap.
+38. **The pick of a style and a tone is random among the pairs that keep the text readable.** Without a locked color every pair does, so the pick is then random among all 49. With a locked text on a dark design, most shuffles end in the dark tones. (AC-36)
+39. **Shuffle changes only rows that show.** "Press duration" has no row while the press is a spring, so Shuffle leaves it alone then. "Everything is locked" shows when no row can change and the template is locked or is the only one of its type. (AC-34, AC-39)
+40. **A design keeps at most 4 tags after a shuffle,** the limit of the validator. The picked style and tone come first, so a design with 4 other tags loses two of them. (AC-48)
+41. **No Shuffle button while the keyboard is open.** It would lie over the hex field. (AC-33)
+42. **A copy that is saved after a shuffle has the source `EDIT`,** as every copy that Detail makes. No screen reads the source yet.
+43. **A text that can't be read after every try becomes pure black or white.** The near-black and near-white of the validator reach only about 4.2 to 1 on a middle gray. (AC-35)

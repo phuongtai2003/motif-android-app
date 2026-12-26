@@ -12,7 +12,7 @@ A part is planned just before it is built, because the parts before it change th
 | 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | Built, tested and security tested on 26 December 2026 |
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | Built, tested and security tested on 26 December 2026 |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | Built, tested and security tested on 26 December 2026, in sixteen pull requests |
-| 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | To do |
+| 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | Being built, in ten pull requests |
 | 6 | The final test and the docs | 1 to 5 | S | To do |
 
 Parts 3, 4 and 5 don't need each other, but all three change Detail or the app's shell. So they are built one after the other, the one with the most unknowns first.
@@ -182,25 +182,32 @@ Build:
 - Save after a shuffle keeps the new tags and the template.
 - The size pictures of Detail, recorded again with the locks.
 - Two fixes from part 2 (decision 17 of `requirements.md`): the title of a cell no longer breaks inside a word at 200% font size, and `saveCopy` answers `Failed` for a stored component type it does not know.
+- A fix from part 3 (decision 34): a grid keeps its place after a turn.
 
 Leave out: the feel sliders, the taste profile and more palettes (Milestones 5 and 8).
 
-Touches: `:domain:design`, `:data:design`, `:feature:detail:impl`, `:core:designsystem`, `:core:ui`, `:core:testing`.
+Touches: `:domain:design`, `:data:design`, `:feature:detail:impl`, `:core:designsystem`, `:core:ui`, `:core:testing`, `:architecture-tests`, a test of `:app`, `.maestro`.
 
 Completes: AC-33, AC-34, AC-35, AC-36, AC-37, AC-38, AC-39, AC-45, AC-48, AC-49, and with its pictures and tests AC-29, AC-31 and AC-32.
 
-Hidden by: nothing to hide. 5a and 5b have no screen. 5c shows all of it at once.
+Hidden by: nothing to hide. 5a to 5e change no screen. 5f shows the Shuffle button, which works with the locks of a new design. 5g shows the locks.
 
 Done when: 100 shuffles for each template with random locks pass, a flow locks the colors, shuffles and finds the colors unchanged, and a slider drag is measured once on the emulator's release build.
 
-Pull requests, a first cut:
+Pull requests, as planned in `plan-part-5.md`:
 
 | Name | Holds |
 |---|---|
-| 5a | `presets.json`, its reader, the types and their tests |
-| 5b | The shuffle with locks, its tests |
-| 5c | The Template card, the locks and the Shuffle button in Detail |
-| 5d | The flow, the size pictures, the docs and the reports |
+| 5a | The plan documents, the preset types with their rules, `presets.json` and its reader |
+| 5b | The shuffle with locks in the domain, and 100 shuffles of each sample design with the real files |
+| 5c | `saveCopy` answers `Failed` for a component type it does not know |
+| 5d | Three icons, and own colors for `StickerToggleButton` |
+| 5e | The locks and Shuffle in the state and the ViewModel of Detail. No screen changes |
+| 5f | The Shuffle button. From here Shuffle works |
+| 5g | The lock of each row and each panel, the Template card, and the shuffle flow |
+| 5h | The title of a cell no longer breaks inside a word |
+| 5i | A grid keeps its place after a turn |
+| 5j | The runs on the emulators, the docs, every check from scratch and the reports |
 
 ## Part 6: the final test and the docs
 

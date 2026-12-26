@@ -64,7 +64,7 @@ private fun tokenPhrase(phrase: JsonObject) = TokenPhrase(
     option = phrase["option"]?.asText("option"),
 )
 
-private fun <T> namingFailuresAfter(owner: String, parse: () -> T): T = try {
+internal fun <T> namingFailuresAfter(owner: String, parse: () -> T): T = try {
     parse()
 } catch (e: IllegalArgumentException) {
     throw IllegalArgumentException("$owner: ${e.message}", e)
@@ -74,18 +74,20 @@ private fun JsonObject.member(name: String): JsonElement = requireNotNull(this[n
 
 private fun JsonObject.text(name: String): String = member(name).asText(name)
 
-private fun JsonObject.obj(name: String): JsonObject = member(name).asObject(name)
+internal fun JsonObject.obj(name: String): JsonObject = member(name).asObject(name)
 
-private fun JsonObject.list(name: String): JsonArray =
-    requireNotNull(member(name) as? JsonArray) { "\"$name\" is not a list" }
+private fun JsonObject.list(name: String): JsonArray = member(name).asList(name)
 
 internal fun JsonElement.asObject(name: String): JsonObject =
     requireNotNull(this as? JsonObject) { "\"$name\" is not an object" }
 
-private fun JsonElement.asText(name: String): String =
+internal fun JsonElement.asList(name: String): JsonArray =
+    requireNotNull(this as? JsonArray) { "\"$name\" is not a list" }
+
+internal fun JsonElement.asText(name: String): String =
     requireNotNull((this as? JsonPrimitive)?.takeIf { it.isString }?.content) { "\"$name\" is not a text: $this" }
 
-private fun JsonElement.asWholeNumber(name: String): Int =
+internal fun JsonElement.asWholeNumber(name: String): Int =
     requireNotNull((this as? JsonPrimitive)?.takeUnless { it.isString }?.content?.toIntOrNull()) {
         "\"$name\" is not a whole number: $this"
     }

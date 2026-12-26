@@ -1,11 +1,16 @@
 package dev.taiphuong.motif.core.testing
 
 import dev.taiphuong.motif.domain.design.ComponentType
+import dev.taiphuong.motif.domain.design.Palette
+import dev.taiphuong.motif.domain.design.Presets
 import dev.taiphuong.motif.domain.design.SlotSpec
+import dev.taiphuong.motif.domain.design.StylePreset
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenPhrase
+import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.TokenWording
+import dev.taiphuong.motif.domain.design.TonePreset
 
 val musicCard03 = TemplateManifest(
     id = "music_card_03",
@@ -66,4 +71,38 @@ val sampleTokenWording: Map<String, TokenWording> = mapOf(
         "linear" to "a plain, linear press animation ({pressDuration})",
     ),
     "pressDuration" to numberWording("ms", "{value}"),
+)
+
+private fun fixedNumber(value: Int) = TokenSpec.Number(min = value, max = value)
+
+val samplePresets = Presets(
+    styles = listOf(
+        StylePreset(
+            name = "brutalist",
+            ranges = mapOf(
+                "surfaceAlpha" to fixedNumber(100),
+                "blur" to fixedNumber(0),
+                "radius" to fixedNumber(2),
+                "borderWidth" to fixedNumber(4),
+                "space" to fixedNumber(12),
+                "font" to TokenSpec.Option(listOf("mono")),
+            ),
+        ),
+    ),
+    tones = listOf(
+        TonePreset(
+            name = "warm",
+            palettes = listOf(
+                Palette(
+                    mapOf(
+                        "bg" to TokenValue.Color("#FFF4EC"),
+                        "surface" to TokenValue.Color("#FFFFFF"),
+                        "primary" to TokenValue.Color("#C8452B"),
+                        "accent" to TokenValue.Color("#F2A541"),
+                        "text" to TokenValue.Color("#2B1712"),
+                    ),
+                ),
+            ),
+        ),
+    ),
 )

@@ -1,0 +1,20 @@
+{
+  "styles": {
+    "glassmorphism": { "surfaceAlpha": [8, 25], "blur": [16, 32], "radius": [16, 36], "borderWidth": [0, 1], "space": [16, 28], "font": ["sans"] },
+    "minimal": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [4, 16], "borderWidth": [0, 1], "space": [20, 32], "font": ["sans"] },
+    "brutalist": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [0, 2], "borderWidth": [3, 4], "space": [12, 24], "font": ["mono", "sans"] },
+    "playful": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [24, 40], "borderWidth": [0, 3], "space": [16, 28], "font": ["sans"] },
+    "editorial": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [0, 6], "borderWidth": [0, 1], "space": [24, 32], "font": ["serif"] },
+    "retro": { "surfaceAlpha": [100, 100], "blur": [0, 0], "radius": [4, 12], "borderWidth": [2, 3], "space": [12, 24], "font": ["mono"] },
+    "futuristic": { "surfaceAlpha": [20, 60], "blur": [8, 24], "radius": [8, 20], "borderWidth": [1, 1], "space": [12, 24], "font": ["sans", "mono"] }
+  },
+  "tones": {
+    "warm": [{ "bg": "#FFF4EC", "surface": "#FFFFFF", "primary": "#C8452B", "accent": "#F2A541", "text": "#2B1712" }],
+    "cool": [{ "bg": "#EAF2F8", "surface": "#FFFFFF", "primary": "#1F6FB2", "accent": "#3BB7B0", "text": "#10222F" }],
+    "earthy": [{ "bg": "#EFE8DC", "surface": "#FBF7EF", "primary": "#6B7A3A", "accent": "#B5653A", "text": "#2A2418" }],
+    "pastel": [{ "bg": "#FBEFF5", "surface": "#FFFFFF", "primary": "#8E7CC3", "accent": "#F7B7C8", "text": "#33293F" }],
+    "neon": [{ "bg": "#0B0B14", "surface": "#16162A", "primary": "#39FF88", "accent": "#FF3DCB", "text": "#F5F7FF" }],
+    "mono": [{ "bg": "#F4F4F4", "surface": "#FFFFFF", "primary": "#1A1A1A", "accent": "#8A8A8A", "text": "#111111" }],
+    "midnight": [{ "bg": "#14161F", "surface": "#1F2330", "primary": "#8FA3FF", "accent": "#D98BA0", "text": "#EDEFF7" }]
+  }
+}
