@@ -308,16 +308,16 @@ The keys and the proof that the shell can show them. No screen exists yet, so th
 
 The sheet exists and nothing opens it yet.
 
-- [ ] 16. Three icons from the public repository `google/material-design-icons`, rounded Material Symbols in the Android vector format, as in part 2: `library_add` (AddToCollection), `add` (Add) and `more_vert` (More). Each file is read before it is added, and `android:tint` is removed. The sticker sheet shows them.
+- [x] 16. Three icons from the public repository `google/material-design-icons`, rounded Material Symbols in the Android vector format, as in part 2: `library_add` (AddToCollection), `add` (Add) and `more_vert` (More). Each file is read before it is added, and `android:tint` is removed. The sticker sheet shows them.
       Files: `core/designsystem/src/main/res/drawable/ic_add_to_collection.xml`, `ic_add.xml`, `ic_more.xml` (new), `core/designsystem/.../MotifIcons.kt` (change), `core/designsystem/test/.../StickerSheetScreenshotTest.kt` (change), 2 changed pictures, `MaterialSymbols-NOTICE.txt`, `docs/project-overview.md` (change)
       Check: record, look at the two pictures, verify.
-- [ ] 17. `CollectionNameDialog` (AC-18): an `AlertDialog` with the field "Name", a counter up to 30, an error line, Cancel and a confirming button that is off while the name is blank. Its title, its button and its first text come from the caller. Test T-17.
+- [x] 17. `CollectionNameDialog` (AC-18): an `AlertDialog` with the field "Name", a counter up to 30, an error line, Cancel and a confirming button that is off while the name is blank. Its title, its button and its first text come from the caller. Test T-17.
       Files: `feature/library/impl/.../CollectionNameDialog.kt` (new), `feature/library/impl/src/main/res/values/strings.xml` (change), `feature/library/impl/test/.../CollectionNameDialogTest.kt`, `CollectionNameDialogScreenshotTest.kt` (new), 2 new pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look, verify.
-- [ ] 18. The sheet (AC-16, AC-17, AC-32): `AddToCollectionViewModel` with the key as its assisted argument, its state, the content of the sheet and its entry. `:app` lists the entry. Tests T-18 and T-19.
+- [x] 18. The sheet (AC-16, AC-17, AC-32): `AddToCollectionViewModel` with the key as its assisted argument, its state, the content of the sheet and its entry. `:app` lists the entry. Tests T-18 and T-19.
       Files: `feature/library/impl/.../AddToCollectionEntry.kt`, `AddToCollectionSheet.kt`, `AddToCollectionUiState.kt`, `AddToCollectionViewModel.kt` (new), `strings.xml` (change), `app/.../MotifApp.kt` (change), `feature/library/impl/test/.../AddToCollectionViewModelTest.kt`, `AddToCollectionSheetTest.kt`, `AddToCollectionSheetScreenshotTest.kt` (new), 2 new pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest :app:testDebugUnitTest --rerun`, record, look, verify.
-- [ ] 19. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 19. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4f: `milestone-4/4f-cell-menu`
 
@@ -529,3 +529,11 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 14:** The number of collections is added in `CollectionRows.kt`, by one function for every list of designs, and `DesignRows.kt` does not change. The designs and the numbers are two flows of the database. After one write that changes both, a list can show for a moment the new save mark with the old number.
 
 **Step 14:** `DesignCell.collectionCount` has no default, as in "Data and API". So four test files that build a cell change too, two of them in `:feature:feed:impl`.
+
+**Step 17:** The dialog gets the last `CollectionWriteResult` of its caller and picks the text of the error line itself. "Too long" has no text in the design, because the field takes no 31st character. If it ever comes back, the line says "Couldn't save."
+
+**Step 17:** The field is 272 dp wide. Material's own least width is 280 dp, which makes the dialog wider than the 320 dp that Android tries first. In a Robolectric test the dialog then changed between 320 and 328 dp without an end. It is not known whether a device does the same. `AddToCollectionSheetTest` opens the dialog over the sheet and failed before this change.
+
+**Step 18:** `addToCollectionEntry()` takes no `Navigator`, because the sheet opens no other screen and `:app` closes it.
+
+**Step 18:** The row shows only the number, as in the design. A screen reader reads "4 designs".
