@@ -22,4 +22,12 @@ object MotifIcons {
     @DrawableRes val Settings: Int = R.drawable.ic_settings
 
     @DrawableRes val Model: Int = R.drawable.ic_model
+
+    @DrawableRes val Feed: Int = R.drawable.ic_feed
+
+    @DrawableRes val Library: Int = R.drawable.ic_library
+
+    @DrawableRes val Bookmark: Int = R.drawable.ic_bookmark
+
+    @DrawableRes val BookmarkFilled: Int = R.drawable.ic_bookmark_filled
 }
