@@ -1,10 +1,10 @@
 # Milestone 3, part 8: model files in the private folder plan
 
-Status: Waiting for review
+Status: Approved
 
 Part 8 of `parts.md`, in two pull requests: 8a and 8b. It is the fix that the developer asked for on 26 December 2026 for note P7-3 of `security-report.md`, "a checksum does not say that a model file is safe" (decisions 32 and 33 of `requirements.md`).
 
-**It is planned now and built later:** as the first work of Milestone 6, before the app sends text that a user typed to a model. Nothing of this plan is built before the developer says so. The plan was written at commit `79ff431`. Step 1 reads the code again, because Milestones 4 and 5 are built in between.
+**It is built now.** The plan was written at commit `79ff431` for Milestone 6 (decision 33). On 26 December 2026 the developer asked to build it at once and approved the plan (decision 34). No code changed in between: step 1 was checked at commit `33a5f51`, and `getExternalFilesDir` is in the three places that the step names.
 
 It completes AC-74 to AC-78, and it changes the place of AC-48.
 
@@ -135,9 +135,9 @@ No domain type changes. `ModelFile.path` stays a plain path.
 
 ## Steps
 
-The branch names are a proposal. Both pull requests are built on `main` as it is then.
+8a is built on `main`. 8b sits on 8a, and its pull request has the branch of 8a as its base.
 
-### PR 8a: `milestone-6/8a-private-model-folder`
+### PR 8a: `milestone-3/8a-private-model-folder`
 
 - [ ] 1. Read the files of this plan again: `ModelFiles.kt`, `DownloadSpace.kt`, `ModelDownloadWorker.kt`, their tests, `ModelRulesTest.kt`, and the doc lines of step 5. If one of them moved or changed its shape, update this plan first and tell the developer.
       Files: none
@@ -168,15 +168,15 @@ The branch names are a proposal. Both pull requests are built on `main` as it is
       Files: none
       Check: the three results, saved in `evidence/part-8/emulator-5554/`
 
-### PR 8b: `milestone-6/8b-private-model-folder-reports`
+### PR 8b: `milestone-3/8b-private-model-folder-reports`
 
 - [ ] 8. Every automatic check again from scratch on the last commit with code: `./gradlew check --rerun-tasks`, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, `./gradlew assembleDebug` and the Python tests. Save the outputs at once (AC-46)
       Files: none
       Check: the saved outputs in `evidence/part-8/end-of-part/`
-- [ ] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10)
+- [ ] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10). The flows that need a device with no model file run on `Motif_No_Model` after the clear and before the download. `appearance.yaml` runs there too, because it needs the default picks, and the picks of the developer on `emulator-5554` stay as they are
       Files: none
       Check: `evidence/part-8/emulators/`
-- [ ] 10. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
+- [ ] 10. Waits for the phone: the developer did not pick the vivo on 26 December 2026, so the reports say "needs the phone" for T-9. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
       Files: none
       Check: `evidence/part-8/vivo/`, and `python3 scripts/check_runs.py <result file>` exits with 0
 - [ ] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
@@ -237,23 +237,24 @@ While both copies are there, the device needs the size of the file as free space
 5. **The rule for a new checksum** goes into `.claude/rules/conventions.md`. It is a rule for the person who changes the list. No test can check it.
 6. **The probe with a broken file (T-11) is part of the plan.** Part 1 planned it and it never ran. It closes no criterion: it only shows whether the native code fails safely. It uses the smallest model, so the file is 343 MB of zeros. Say so if it should stay out.
 7. **One run on the vivo.** It shows that a real phone loads a model from the private folder on the GPU. If the phone is not at hand, the part can end without it, and the report says so.
-8. **Milestone 6 is not a milestone for hardening.** It is "Gemma generator in the app's flow, Create with requests in the user's own words". This part is its first work because that is when typed text reaches a model for the first time. The reply without a time limit (P5-3) and the log with typed text wait for the same milestone.
+8. **Milestone 6 is not a milestone for hardening.** It is "Gemma generator in the app's flow, Create with requests in the user's own words". This part was first planned as its first work. Since decision 34 it is built now, as the last part of Milestone 3. The reply without a time limit (P5-3) and the log with typed text still wait for Milestone 6.
 
 ## Needs approval
 
 - **The move of the E2B file on `emulator-5554`.** This is the emulator that is never cleared. The file is copied on the device, its size is compared, and only then the old copy is deleted. It needs 2.5 GB of free space for a moment. On 26 December 2026 the emulator had 4.5 GB free.
-- **The vivo:** one install with a tap on the phone, the move of two files (2.48 GB and 3.49 GB, one after the other), and one run of the test screen.
+- **The vivo:** one install with a tap on the phone, the move of two files (2.48 GB and 3.49 GB, one after the other), and one run of the test screen. Not approved on 26 December 2026: the phone was not picked, so step 10 waits.
+- **Approved on 26 December 2026:** the move on `emulator-5554`, the work on `Motif_No_Model`, the probe T-11, and two stacked pull requests that the session opens and the developer merges.
 - **`Motif_No_Model`:** the release build with the fake key, a clear before it, and a download of 343 MB.
 - **AC-48 and decision 6 change their place:** "a file in `models/`" becomes "a file in the private models folder, in the debug build".
 - No new library, no change of the build, no change of a database.
 
 ## Risks
 
-- **The code changes before this is built.** Milestones 4 and 5 come first. Step 1 reads the files again and stops if the plan no longer fits.
-- **Until it is built, the gap is open.** A computer with `adb` can place a file with a name and size of the list, also in the release build. The app is not released, and the phone must have USB debugging on and must trust the computer.
+- **The code changes before this is built.** No longer a risk: the part is built right after the plan, and step 1 found the code as the plan describes it.
+- **Until it is merged, the gap is open.** A computer with `adb` can place a file with a name and size of the list, also in the release build. The app is not released, and the phone must have USB debugging on and must trust the computer.
 - **The copy on the device fails halfway.** The old file is deleted only after the size of the new one is right. A wrong size means: delete the new file and copy again.
 - **Too little free space on a device for two copies.** Then the file is copied from the computer with the first command, after the old one is deleted.
 - **`run-as` stops working on the vivo** after a system update. Then the model is downloaded in the app, which needs Wi-Fi and 2.48 GB of traffic.
 - **A flow or a script names the old folder.** Today none does: only the docs and three Kotlin files do (read on 26 December 2026). Step 1 checks it again.
 - **Maestro does not work on the vivo.** The run of step 10 uses `adb` taps, as in part 6.
-- **What can't run here today:** nothing. Both emulators and the vivo answered on 26 December 2026.
+- **What can't run here today:** the run on the vivo (step 10). Both emulators are started by the session.
