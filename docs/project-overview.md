@@ -372,7 +372,10 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - **The database, after part 1 of Milestone 4:**
   - The Keystore key with StrongBox has not run on a real phone. Only the path without StrongBox ran, on emulators. Part 6 runs it.
   - `KeystorePassphraseCipher`, `EncryptedDriver` and `CipherFileCheck` have no unit test, because they need the Android Keystore and a native library. Runs on the emulators cover them.
-  - When the database can't be read, SQLite itself removes its write-ahead log and its index file (`motif.db-wal` and `motif.db-shm`) as it closes the file. The app's own code deletes nothing before "Start fresh". The developer still decides about this.
+  - When the database can't be read, SQLite itself removes its write-ahead log and its index file (`motif.db-wal` and `motif.db-shm`) as it closes the file. A log that it can read is copied into `motif.db` first. The app's own code deletes nothing before "Start fresh". AC-5 says "the app deletes nothing", so the test report of part 1 holds one clause of it as failed, and the developer decides about the wording. A read-only try was looked at and not built: it can't roll back a journal that a killed app left.
+  - The error screen can show for a database that the next start can read: with a damaged start of `motif.db` and a good log, SQLite repaired the file as it closed it. The screen has no "Try again", and its text says the designs can't be brought back.
+  - The try at the start reads only the start of the database file. Damage further inside is not seen there: a query of Room fails later, nothing catches it, and there is no way to "Start fresh" from there. The developer decides about it before part 2.
+  - `SQLCipherDriver` sets the journal mode to `delete` on each connection it opens, and Room sets it to `WAL` again. So each start leaves the write-ahead log and enters it again. Read from the source of SQLCipher 4.22.0, not measured.
   - The file `motif.db.lck` of Room stays after "Start fresh". It is empty.
   - The start time was measured on an emulator only. Part 6 measures it on a real phone.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.
