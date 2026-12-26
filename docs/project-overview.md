@@ -179,12 +179,12 @@ The app's own text is set in Google Sans Flex. Designs drawn by `:core:render` k
 
 ## App icons
 
-The app's icons are fourteen Material Symbols in the rounded style. Screens take them from `MotifIcons`.
+The app's icons are seventeen Material Symbols in the rounded style. Screens take them from `MotifIcons`.
 
 | | |
 |---|---|
 | Files | `core/designsystem/src/main/res/drawable/ic_*.xml`, 0.5 to 2.1 KB each. Renamed, and their `android:tint` attribute is removed, because it needs a theme attribute the app does not have |
-| Source | `symbols/android/<name>/materialsymbolsrounded/<name>_24px.xml` in `github.com/google/material-design-icons`, downloaded on 23 December 2026, `ic_settings.xml` and `ic_model.xml` on 25 December 2026, `ic_feed.xml`, `ic_library.xml`, `ic_bookmark.xml` and `ic_bookmark_filled.xml` on 26 December 2026. The filled one is `bookmark_fill1_24px.xml` |
+| Source | `symbols/android/<name>/materialsymbolsrounded/<name>_24px.xml` in `github.com/google/material-design-icons`, downloaded on 23 December 2026, `ic_settings.xml` and `ic_model.xml` on 25 December 2026, `ic_feed.xml`, `ic_library.xml`, `ic_bookmark.xml`, `ic_bookmark_filled.xml`, `ic_add_to_collection.xml`, `ic_add.xml` and `ic_more.xml` on 26 December 2026. The filled one is `bookmark_fill1_24px.xml` |
 | License | Apache License 2.0, in `core/designsystem/licenses/MaterialSymbols-NOTICE.txt`, with Google's name of each icon |
 
 ## How one feature works

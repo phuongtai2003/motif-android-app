@@ -30,4 +30,10 @@ object MotifIcons {
     @DrawableRes val Bookmark: Int = R.drawable.ic_bookmark
 
     @DrawableRes val BookmarkFilled: Int = R.drawable.ic_bookmark_filled
+
+    @DrawableRes val AddToCollection: Int = R.drawable.ic_add_to_collection
+
+    @DrawableRes val Add: Int = R.drawable.ic_add
+
+    @DrawableRes val More: Int = R.drawable.ic_more
 }
