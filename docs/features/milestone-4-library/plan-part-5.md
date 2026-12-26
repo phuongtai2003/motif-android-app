@@ -252,7 +252,7 @@ From here Shuffle works: the template stays and every value changes.
 - [x] 21. The pictures of Detail are recorded again with the locks (AC-31). Two new ones, light and dark, show locked rows, a locked panel and an open template lock. Each changed or new picture is looked at once. Test T-27.
       Files: `feature/detail/impl/test/.../DetailScreenScreenshotTest.kt` (change), pictures
       Check: `./gradlew verifyRoborazziDebug`
-- [ ] 22. The flow `shuffle.yaml`: open "Tidal Glass", lock "Colors", tap Shuffle, the three color values of the design are still there and no message shows. Then lock the other panels, tap Shuffle, and "Everything is locked" shows. It saves nothing. Its line in `conventions.md`. Test T-28. The planner runs it once on `emulator-5554`.
+- [x] 22. The flow `shuffle.yaml`: open "Tidal Glass", lock "Colors", tap Shuffle, the three color values of the design are still there and no message shows. Then lock the other panels, tap Shuffle, and "Everything is locked" shows. It saves nothing. Its line in `conventions.md`. Test T-28. The planner runs it once on `emulator-5554`.
       Files: `.maestro/shuffle.yaml` (new), `.claude/rules/conventions.md` (change), `evidence/flows/`
       Check: `maestro test --device emulator-5554 .maestro/shuffle.yaml`
 - [x] 23. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
@@ -408,3 +408,4 @@ Choices of this plan:
 - **Step 19, `ControlPanels`:** it takes the whole `DetailUiState`, because it now needs the locks too. So `ColorPickerTest` changed in one place.
 - **Step 20, older tests of `DetailScreenTest`:** the Template card moves the other panels down. So one test got a higher window, two others an even higher one, and one now looks at the heading "Template" instead of "Prompt".
 - **Step 21:** 40 pictures changed and 2 are new. The pictures of the sizes start at the top of the panels, so most of them show only the lock of the Template card. The rows with their locks at 360 dp, and at 200% font size at 360 and 600 dp, were looked at once in pictures that are not kept. The tests of the labels at 200% font size hold these rows.
+- **Step 22:** the flow passed on `emulator-5554` at its first run, in about 2 minutes, with the debug build of this pull request. The locking of one panel is its own file, `.maestro/shared/lock-panel.yaml`, because the flow needs it four times.
