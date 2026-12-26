@@ -3,12 +3,12 @@ package dev.taiphuong.motif
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
 private val WideWindowWidth = 600.dp
 private val LowWindowHeight = 480.dp
-private val keysWithNavigation = setOf<NavKey>(FeedNavKey, LibraryNavKey)
 
 internal enum class NavigationPlace { BAR, RAIL }
 
@@ -21,4 +21,8 @@ internal fun navigationPlace(window: DpSize): NavigationPlace =
         NavigationPlace.RAIL
     }
 
-internal fun showsNavigation(key: NavKey): Boolean = key in keysWithNavigation
+internal fun showsNavigation(key: NavKey, layout: PaneLayout): Boolean = when (key) {
+    FeedNavKey, LibraryNavKey -> true
+    is DetailNavKey -> layout is PaneLayout.TwoPanes
+    else -> false
+}

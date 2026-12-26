@@ -12,9 +12,13 @@ import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.Test
 
 class NavigationPlaceTest {
+    private val twoPanes = PaneLayout.TwoPanes(listPaneWidth = 400.dp)
+
     @Test
     fun `a narrow window that is not low has a bar`() {
         val windows = listOf(DpSize(599.dp, 480.dp), DpSize(360.dp, 800.dp))
@@ -30,18 +34,26 @@ class NavigationPlaceTest {
     }
 
     @Test
-    fun `only the first screen of a destination shows the navigation`() {
-        val keys = listOf(
-            FeedNavKey,
-            LibraryNavKey,
-            DetailNavKey(DesignId(1)),
-            SettingsNavKey,
-            AppearanceNavKey,
-            AiModelsNavKey,
-            ChooseModelNavKey,
-            BenchmarkNavKey,
-        )
+    fun `Feed and Library show the navigation in both layouts`() {
+        val keys = listOf(FeedNavKey, LibraryNavKey)
 
-        assertEquals(listOf(FeedNavKey, LibraryNavKey), keys.filter(::showsNavigation))
+        assertEquals(keys, keys.filter { showsNavigation(it, PaneLayout.OnePane) })
+        assertEquals(keys, keys.filter { showsNavigation(it, twoPanes) })
+    }
+
+    @Test
+    fun `Detail shows the navigation only with two panes`() {
+        val detail = DetailNavKey(DesignId(1))
+
+        assertFalse(showsNavigation(detail, PaneLayout.OnePane))
+        assertTrue(showsNavigation(detail, twoPanes))
+    }
+
+    @Test
+    fun `every other screen never shows the navigation`() {
+        val keys = listOf(SettingsNavKey, AppearanceNavKey, AiModelsNavKey, ChooseModelNavKey, BenchmarkNavKey)
+
+        assertEquals(emptyList(), keys.filter { showsNavigation(it, PaneLayout.OnePane) })
+        assertEquals(emptyList(), keys.filter { showsNavigation(it, twoPanes) })
     }
 }

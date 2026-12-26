@@ -13,6 +13,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -46,7 +47,16 @@ class MotifNavigationScreenshotTest {
     @Config(qualifiers = "w915dp-h412dp-xhdpi")
     fun railInLandscapeDark() = capture(darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun barLargeFontLight() = capture(darkTheme = false, fontScale = 2f)
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun barLargeFontDark() = capture(darkTheme = true, fontScale = 2f)
+
+    private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
+        RuntimeEnvironment.setFontScale(fontScale)
         val drawnFrame = mutableIntStateOf(0)
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {

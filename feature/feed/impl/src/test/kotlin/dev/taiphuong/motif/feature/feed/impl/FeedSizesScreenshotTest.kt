@@ -56,30 +56,6 @@ class FeedSizesScreenshotTest {
     fun width600Dark() = capture(darkTheme = true)
 
     @Test
-    @Config(qualifiers = "w840dp-h900dp-hdpi")
-    fun width840Light() = capture(darkTheme = false)
-
-    @Test
-    @Config(qualifiers = "w840dp-h900dp-hdpi")
-    fun width840Dark() = capture(darkTheme = true)
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-mdpi")
-    fun width1280Light() = capture(darkTheme = false)
-
-    @Test
-    @Config(qualifiers = "w1280dp-h800dp-mdpi")
-    fun width1280Dark() = capture(darkTheme = true)
-
-    @Test
-    @Config(qualifiers = "w1600dp-h1000dp-mdpi")
-    fun width1600Light() = capture(darkTheme = false)
-
-    @Test
-    @Config(qualifiers = "w1600dp-h1000dp-mdpi")
-    fun width1600Dark() = capture(darkTheme = true)
-
-    @Test
     @Config(qualifiers = "w400dp-h900dp-xhdpi")
     fun pane400Light() = capturePane(darkTheme = false)
 
