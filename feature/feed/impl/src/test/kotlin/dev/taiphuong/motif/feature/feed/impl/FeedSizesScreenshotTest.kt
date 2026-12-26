@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.taiphuong.motif.core.model.DesignId
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,6 +80,30 @@ class FeedSizesScreenshotTest {
     fun width1600Dark() = capture(darkTheme = true)
 
     @Test
+    @Config(qualifiers = "w400dp-h900dp-xhdpi")
+    fun pane400Light() = capturePane(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w400dp-h900dp-xhdpi")
+    fun pane400Dark() = capturePane(darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w600dp-h800dp-hdpi")
+    fun pane600Light() = capturePane(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w600dp-h800dp-hdpi")
+    fun pane600Dark() = capturePane(darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w800dp-h1000dp-hdpi")
+    fun pane800Light() = capturePane(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w800dp-h1000dp-hdpi")
+    fun pane800Dark() = capturePane(darkTheme = true)
+
+    @Test
     @Config(qualifiers = "w915dp-h412dp-xhdpi")
     fun landscapeLight() = capture(darkTheme = false)
 
@@ -94,9 +119,12 @@ class FeedSizesScreenshotTest {
     @Config(qualifiers = "w412dp-h915dp-xhdpi")
     fun largeFontDark() = capture(darkTheme = true, fontScale = 2f)
 
-    private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
+    private fun capturePane(darkTheme: Boolean) =
+        capture(darkTheme, selectedDesign = cells.first().id)
+
+    private fun capture(darkTheme: Boolean, fontScale: Float = 1f, selectedDesign: DesignId? = null) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.showFeedWithSecondFrame(cells, darkTheme, onModelBenchmarkClick = {})
+        composeRule.showFeedWithSecondFrame(cells, darkTheme, selectedDesign, onModelBenchmarkClick = {})
         composeRule.onRoot().captureRoboImage()
     }
 }

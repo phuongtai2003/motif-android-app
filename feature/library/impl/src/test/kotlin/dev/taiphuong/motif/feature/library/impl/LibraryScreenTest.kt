@@ -7,12 +7,15 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -70,6 +73,21 @@ class LibraryScreenTest {
         composeRule.onNodeWithContentDescription("Slow Harbor, card").performClick()
 
         assertEquals(listOf(DesignId(2)), clickedDesigns)
+    }
+
+    @Test
+    fun `only the cell of the selected design is read as selected`() {
+        show(twoSavedDesigns, selectedDesign = DesignId(2))
+
+        composeRule.onAllNodes(isSelectedCell).assertCountEquals(1)
+        composeRule.onNodeWithContentDescription("Slow Harbor, card").assertIsSelected()
+    }
+
+    @Test
+    fun `without a selected design no cell is read as selected`() {
+        show(twoSavedDesigns)
+
+        composeRule.onAllNodes(isSelectedCell).assertCountEquals(0)
     }
 
     @Test
@@ -161,6 +179,7 @@ class LibraryScreenTest {
     }
 
     private val chips = listOf(ALL, "calm", "ocean")
+    private val isSelectedCell = isSelected() and hasContentDescription(", card", substring = true)
     private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 
     private fun hasCheckIcon(label: String): Boolean {
@@ -172,11 +191,12 @@ class LibraryScreenTest {
         return (0..<widthBeforeLabel).any { x -> pixels[x, pixels.height / 2] == checkColor }
     }
 
-    private fun show(state: LibraryUiState) = composeRule.setContent {
+    private fun show(state: LibraryUiState, selectedDesign: DesignId? = null) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             checkColor = MaterialTheme.colorScheme.onSecondaryContainer
             LibraryScreen(
                 state = state,
+                selectedDesign = selectedDesign,
                 onDesignClick = { clickedDesigns += it },
                 onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
                 onTagSelect = { selectedTags += it },
