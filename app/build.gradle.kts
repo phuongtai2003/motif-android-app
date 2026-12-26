@@ -60,6 +60,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(projects.core.testing)
+    testImplementation(projects.feature.benchmark.api)
+    testImplementation(projects.feature.detail.api)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -74,12 +74,18 @@ private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
         },
     )
 
-    NavDisplay(
-        entries = entries,
-        onBack = navigator::goBack,
-        transitionSpec = { fade(fadeMotion) },
-        popTransitionSpec = { fade(fadeMotion) },
-    )
+    MotifNavigation(
+        selected = AppDestination.entries.first { it.key == navigator.destination },
+        isVisible = showsNavigation(navigator.currentKey),
+        onSelect = { navigator.selectDestination(it.key) },
+    ) {
+        NavDisplay(
+            entries = entries,
+            onBack = navigator::goBack,
+            transitionSpec = { fade(fadeMotion) },
+            popTransitionSpec = { fade(fadeMotion) },
+        )
+    }
 }
 
 private fun StartScreen.navKey(): NavKey? = when (this) {
