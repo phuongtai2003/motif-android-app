@@ -12,7 +12,7 @@ A part is planned just before it is built, because the parts before it change th
 | 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | Built, tested and security tested on 26 December 2026 |
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | Built, tested and security tested on 26 December 2026 |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | Built, tested and security tested on 26 December 2026, in sixteen pull requests |
-| 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | Being built, in ten pull requests |
+| 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | Being built, in eleven pull requests |
 | 6 | The final test and the docs | 1 to 5 | S | To do |
 
 Parts 3, 4 and 5 don't need each other, but all three change Detail or the app's shell. So they are built one after the other, the one with the most unknowns first.
@@ -199,7 +199,8 @@ Pull requests, as planned in `plan-part-5.md`:
 | Name | Holds |
 |---|---|
 | 5a | The plan documents, the preset types with their rules, `presets.json` and its reader |
-| 5b | The shuffle with locks in the domain, and 100 shuffles of each sample design with the real files |
+| 5b | The shuffle with locks in the domain, with its use case |
+| 5b2 | 100 shuffles of each sample design with the real templates and presets |
 | 5c | `saveCopy` answers `Failed` for a component type it does not know |
 | 5d | Three icons, and own colors for `StickerToggleButton` |
 | 5e | The locks and Shuffle in the state and the ViewModel of Detail. No screen changes |
