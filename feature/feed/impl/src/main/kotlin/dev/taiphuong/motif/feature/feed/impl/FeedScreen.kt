@@ -37,6 +37,7 @@ import dev.taiphuong.motif.core.ui.DesignGrid
 @Composable
 internal fun FeedScreen(
     state: FeedUiState,
+    selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onSettingsClick: () -> Unit,
@@ -54,6 +55,7 @@ internal fun FeedScreen(
         ) { barPadding ->
             FeedContent(
                 state = state,
+                selectedDesign = selectedDesign,
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
                 barPadding = barPadding,
@@ -65,6 +67,7 @@ internal fun FeedScreen(
 @Composable
 private fun FeedContent(
     state: FeedUiState,
+    selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     barPadding: PaddingValues,
@@ -77,6 +80,7 @@ private fun FeedContent(
             onDesignClick = onDesignClick,
             onSavedChange = onSavedChange,
             contentPadding = barPadding,
+            selectedDesign = selectedDesign,
         )
     }
 }

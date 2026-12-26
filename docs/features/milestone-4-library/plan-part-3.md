@@ -258,7 +258,7 @@ The shared parts of the selection. Nothing uses them yet.
 
 Feed and "Saved" select. `LocalShowsTwoPanes` is still false everywhere, so the app works as before.
 
-- [ ] 10. Feed (AC-25). `FeedScreen` gets `selectedDesign` and hands it to the grid. The entry opens a design with `showDetail`, reads `LocalShowsTwoPanes`, gives the screen the design of `keyAbove(FeedNavKey)` when two panes show, and draws `SelectFirstDesign` when two panes show and Feed is on top. Tests T-15 and T-16.
+- [x] 10. Feed (AC-25). `FeedScreen` gets `selectedDesign` and hands it to the grid. The entry opens a design with `showDetail`, reads `LocalShowsTwoPanes`, gives the screen the design of `keyAbove(FeedNavKey)` when two panes show, and draws `SelectFirstDesign` when two panes show and Feed is on top. Tests T-15 and T-16.
       Files: `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt` (change), `feature/feed/impl/test/.../FeedScreenTest.kt`, `FeedSizesScreenshotTest.kt`, `ShowFeed.kt` (change), 6 new pictures
       Check: `./gradlew :feature:feed:impl:testDebugUnitTest --rerun`, record, look at the six pictures, verify.
 - [ ] 11. Library, the same for "Saved" (AC-25). Tests T-17 and T-18.
@@ -420,3 +420,4 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 4:** T-3 to T-7 draw the panes beside the real rail (`MotifNavigation`), because the widths were wrong only there: 372, 592 and 752 dp with the preferred width alone. T-5 also checks that the left pane is 400 dp wide beside "Pick a design".
 - **Step 8:** `Contrast.kt` in the tests of `:core:designsystem` changes too. It holds the limit of 3 to 1 next to the one for text.
 - **Step 8:** T-12 has one more case: when another design becomes the first one, `onSelect` gets that one too. When the grid gets empty and the same design comes back, `onSelect` gets it again.
+- **Step 10:** `showDetail` also counts with one pane. A second tap on a cell while Detail is still opening now replaces that Detail. Before, it put a second one on top, so Back had to be pressed twice. A single tap works as before.

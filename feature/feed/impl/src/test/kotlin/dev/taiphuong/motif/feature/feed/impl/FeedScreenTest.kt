@@ -3,13 +3,16 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -87,6 +90,21 @@ class FeedScreenTest {
         }
 
         assertEquals(heights.map { lemonPress.id }, clickedDesigns)
+    }
+
+    @Test
+    fun `only the cell of the selected design is read as selected`() {
+        show(FeedUiState(cells = listOf(tidalGlass, lemonPress), isLoading = false), selectedDesign = lemonPress.id)
+
+        composeRule.onAllNodes(isSelected()).assertCountEquals(1)
+        composeRule.onNodeWithContentDescription("Lemon Press, button").assertIsSelected()
+    }
+
+    @Test
+    fun `without a selected design no cell is read as selected`() {
+        show(tidalGlass, lemonPress)
+
+        composeRule.onAllNodes(isSelected()).assertCountEquals(0)
     }
 
     @Test
@@ -186,11 +204,16 @@ class FeedScreenTest {
 
     private fun show(vararg cells: DesignCell) = show(FeedUiState(cells = cells.toList(), isLoading = false))
 
-    private fun show(state: FeedUiState, onModelBenchmarkClick: (() -> Unit)? = null) {
+    private fun show(
+        state: FeedUiState,
+        selectedDesign: DesignId? = null,
+        onModelBenchmarkClick: (() -> Unit)? = null,
+    ) {
         composeRule.setContent {
             MotifTheme {
                 FeedScreen(
                     state = state,
+                    selectedDesign = selectedDesign,
                     onDesignClick = { clickedDesigns += it },
                     onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
                     onSettingsClick = { settingsClicks++ },
