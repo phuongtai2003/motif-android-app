@@ -22,6 +22,7 @@ internal fun ComposeContentTestRule.showLibraryWithSecondFrame(
                 onSavedChange = { _, _ -> },
                 onAddToCollection = {},
                 onTagSelect = {},
+                onShowCollections = {},
                 modifier = Modifier.drawBehind { drawnFrame.intValue },
             )
         }

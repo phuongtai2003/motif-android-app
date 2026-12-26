@@ -1,11 +1,14 @@
 <resources>
     <string name="library_title">Library</string>
+    <string name="library_view_saved">Saved</string>
+    <string name="library_view_collections">Collections</string>
     <string name="library_tag_all">All</string>
     <string name="library_saved_empty">Nothing saved yet</string>
     <string name="library_saved_empty_hint">Tap the bookmark under a design to keep it.</string>
     <string name="library_add_to_collection">Add to collection</string>
     <string name="library_new_collection">New collection</string>
     <string name="library_collections_empty">No collections yet</string>
+    <string name="library_collections_empty_hint">Group saved designs by project or mood.</string>
     <plurals name="library_design_count">
         <item quantity="one">%1$d design</item>
         <item quantity="other">%1$d designs</item>

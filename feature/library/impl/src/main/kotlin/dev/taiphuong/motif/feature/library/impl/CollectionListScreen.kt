@@ -1,0 +1,147 @@
+package dev.taiphuong.motif.feature.library.impl
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.minus
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.plus
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.Sticker
+import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.domain.design.DesignCollection
+
+private val RoomForFloatingButton = 88.dp
+
+@Composable
+internal fun CollectionListScreen(
+    state: CollectionListUiState,
+    onShowSaved: () -> Unit,
+    onCollectionClick: (CollectionId) -> Unit,
+    onNewCollection: () -> Unit,
+    onCreate: (String) -> Unit,
+    onNamingDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LibraryScaffold(
+        modifier = modifier,
+        floatingActionButton = { NewCollectionButton(onNewCollection) },
+    ) { barPadding ->
+        if (state.collections.isEmpty() && !state.isLoading) {
+            Column(Modifier.padding(barPadding)) {
+                LibraryViewSwitch(LibraryView.COLLECTIONS, onShowSaved, Modifier.padding(16.dp))
+                EmptyState(
+                    title = stringResource(R.string.library_collections_empty),
+                    hint = stringResource(R.string.library_collections_empty_hint),
+                    modifier = Modifier.padding(bottom = RoomForFloatingButton),
+                )
+            }
+        } else {
+            CollectionCards(state.collections, onShowSaved, onCollectionClick, barPadding)
+        }
+    }
+    if (state.isNamingCollection) {
+        CollectionNameDialog(
+            title = stringResource(R.string.library_new_collection),
+            confirmLabel = stringResource(R.string.library_name_create),
+            lastResult = state.lastCreateResult,
+            onConfirm = onCreate,
+            onDismiss = onNamingDismiss,
+        )
+    }
+}
+
+@Composable
+private fun NewCollectionButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.library_new_collection)
+    ExtendedFloatingActionButton(
+        text = { Text(label) },
+        icon = { Icon(painterResource(MotifIcons.Add), contentDescription = label) },
+        onClick = onClick,
+        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+    )
+}
+
+@Composable
+private fun CollectionCards(
+    collections: List<DesignCollection>,
+    onShowSaved: () -> Unit,
+    onCollectionClick: (CollectionId) -> Unit,
+    barPadding: PaddingValues,
+) {
+    val belowBar = PaddingValues(top = barPadding.calculateTopPadding())
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(belowBar),
+        contentPadding = barPadding - belowBar +
+            PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = RoomForFloatingButton),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        item(contentType = "switch") { LibraryViewSwitch(LibraryView.COLLECTIONS, onShowSaved) }
+        items(collections, key = { it.id.value }, contentType = { "card" }) { collection ->
+            CollectionCard(collection, onClick = { onCollectionClick(collection.id) })
+        }
+    }
+}
+
+@Composable
+private fun CollectionCard(collection: DesignCollection, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier
+            .widthIn(max = LibraryContentMaxWidth)
+            .fillMaxWidth()
+            .semantics { role = Role.Button },
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Sticker(StickerShape.CLOVER, MaterialTheme.colorScheme.secondaryContainer, Modifier.size(40.dp))
+            NameAndCount(collection)
+        }
+    }
+}
+
+@Composable
+private fun NameAndCount(collection: DesignCollection) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(text = collection.name, style = MaterialTheme.typography.titleMediumEmphasized)
+        Text(
+            text = pluralStringResource(
+                R.plurals.library_design_count,
+                collection.designCount,
+                collection.designCount,
+            ),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
