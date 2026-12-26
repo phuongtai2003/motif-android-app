@@ -221,13 +221,13 @@ No screen uses the presets yet, so the app works as before.
 
 No control sends the new actions yet, so Detail looks and works as before.
 
-- [ ] 13. The state, the four actions and the message (AC-33, AC-37, AC-38, AC-39, AC-49). `DetailViewModel` gets `ShuffleDesign`. The row of `pressDuration` now shows by `Recipe.usesToken`. The text "Everything is locked" and its place in `DetailMessageSnackbar`. Tests T-14 to T-19.
+- [x] 13. The state, the four actions and the message (AC-33, AC-37, AC-38, AC-39, AC-49). `DetailViewModel` gets `ShuffleDesign`. The row of `pressDuration` now shows by `Recipe.usesToken`. The text "Everything is locked" and its place in `DetailMessageSnackbar`. Tests T-14 to T-19.
       Files: `feature/detail/impl/.../DetailUiState.kt`, `DetailAction.kt`, `DetailMessage.kt`, `DetailMessageSnackbar.kt`, `DetailViewModel.kt`, `ControlPanels.kt` (change), `res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailViewModelTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
-- [ ] 14. The rule (T-20): `DetailViewModel` takes no `SavedStateHandle`, so values and locks stay out of the saved state.
+- [x] 14. The rule (T-20): `DetailViewModel` takes no `SavedStateHandle`, so values and locks stay out of the saved state.
       Files: `architecture-tests/.../DetailRulesTest.kt` (change)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 15. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 15. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5f: `milestone-4/5f-shuffle-button`
 
@@ -396,3 +396,5 @@ Choices of this plan:
 - **Step 5:** `Presets` refuses an empty list of styles and an empty list of tones, with one test in `PresetsTest`. Shuffle can't pick from an empty list. Not in the plan before.
 - **Step 7:** `Recipe.toRaw()` moved from `SampleRecipesTest` to `RawRecipes.kt` in the same test folder, because the new test needs it too.
 - **Size of 5b:** with the test of step 7 it had about 700 changed lines without docs, more than the limit of about 600. So it is two pull requests: 5b holds steps 5 and 6, and 5b2 holds steps 7 and 8. `./gradlew check` ran once, on the code of both.
+- **Step 13:** `DetailScreenTest` changed too. It builds a `DetailViewModel`, which now needs `ShuffleDesign`, and its test of the snackbars goes through every message. So that test now also shows "Everything is locked", which is T-23 of step 16.
+- **Step 13, T-19:** the ViewModel takes no `Random`. The test shuffles until the other template comes, at most 50 times. With two templates it fails by chance once in 2^50 runs.
