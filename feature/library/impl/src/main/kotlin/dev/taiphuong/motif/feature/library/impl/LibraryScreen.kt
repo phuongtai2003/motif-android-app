@@ -1,25 +1,13 @@
 package dev.taiphuong.motif.feature.library.impl
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LargeFlexibleTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.ColorClouds
-import dev.taiphuong.motif.core.designsystem.TitleBadge
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
 
@@ -34,26 +22,17 @@ internal fun LibraryScreen(
     onShowCollections: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    Box(modifier) {
-        ColorClouds(Modifier.matchParentSize())
-        Scaffold(
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            topBar = { LibraryTopBar(scrollBehavior) },
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onBackground,
-        ) { barPadding ->
-            SavedDesigns(
-                state = state,
-                selectedDesign = selectedDesign,
-                onDesignClick = onDesignClick,
-                onSavedChange = onSavedChange,
-                onAddToCollection = onAddToCollection,
-                onTagSelect = onTagSelect,
-                onShowCollections = onShowCollections,
-                barPadding = barPadding,
-            )
-        }
+    LibraryScaffold(modifier) { barPadding ->
+        SavedDesigns(
+            state = state,
+            selectedDesign = selectedDesign,
+            onDesignClick = onDesignClick,
+            onSavedChange = onSavedChange,
+            onAddToCollection = onAddToCollection,
+            onTagSelect = onTagSelect,
+            onShowCollections = onShowCollections,
+            barPadding = barPadding,
+        )
     }
 }
 
@@ -99,16 +78,4 @@ private fun SavedHeader(state: LibraryUiState, onTagSelect: (String?) -> Unit, o
         LibraryViewSwitch(LibraryView.SAVED, onShowCollections)
         TagChips(state.tags, state.selectedTag, onTagSelect)
     }
-}
-
-@Composable
-private fun LibraryTopBar(scrollBehavior: TopAppBarScrollBehavior) {
-    LargeFlexibleTopAppBar(
-        title = { TitleBadge(stringResource(R.string.library_title), Modifier.semantics { heading() }) },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = Color.Transparent,
-            scrolledContainerColor = Color.Transparent,
-        ),
-        scrollBehavior = scrollBehavior,
-    )
 }

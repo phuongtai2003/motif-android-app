@@ -11,6 +11,7 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
 fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
@@ -30,7 +31,7 @@ fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
             onSavedChange = viewModel::onSavedChange,
             onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
             onTagSelect = viewModel::onTagSelect,
-            onShowCollections = {},
+            onShowCollections = { navigator.showAsFirstScreen(CollectionListNavKey) },
         )
     }
 }

@@ -8,6 +8,7 @@
     <string name="library_add_to_collection">Add to collection</string>
     <string name="library_new_collection">New collection</string>
     <string name="library_collections_empty">No collections yet</string>
+    <string name="library_collections_empty_hint">Group saved designs by project or mood.</string>
     <plurals name="library_design_count">
         <item quantity="one">%1$d design</item>
         <item quantity="other">%1$d designs</item>
