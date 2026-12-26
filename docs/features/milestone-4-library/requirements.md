@@ -294,3 +294,8 @@ From the plan of part 5, by the developer on 27 December 2026:
 41. **No Shuffle button while the keyboard is open.** It would lie over the hex field. (AC-33)
 42. **A copy that is saved after a shuffle has the source `EDIT`,** as every copy that Detail makes. No screen reads the source yet.
 43. **A text that can't be read after every try becomes pure black or white.** The near-black and near-white of the validator reach only about 4.2 to 1 on a middle gray. (AC-35)
+
+From the build of part 5, by the developer on 27 December 2026:
+
+44. **The title of a cell gets smaller down to 9 sp,** not only down to `labelSmall` (11 sp). With 11 sp two of the ten sample titles, "Quiet Orchard" and "Concrete Hour", still broke inside a word at 360 dp wide and 200% font size. At 200% a title of 9 sp shows as 18 sp. A word that is too long at 9 sp breaks as before. (Decision 17, AC-31)
+45. **A title keeps two lines.** A title with more words than fit in two lines ends with an ellipsis, as before. No sample design has one.

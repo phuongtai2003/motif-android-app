@@ -151,7 +151,7 @@ Detail:
 
 The grid:
 
-- **Cell title:** the title gets smaller, down to `labelSmall`, until no word is broken. A word that is still too long then breaks as today.
+- **Cell title:** the title gets smaller, down to 9 sp (decision 44; the plan first said `labelSmall`), until no word is broken. A word that is still too long then breaks as today. A title keeps two lines (decision 45).
 - **Place:** `DesignGrid` saves the place of the last scroll, not the place that the grid has after a new layout. A new grid starts there.
 
 ## Steps
@@ -259,13 +259,13 @@ From here Shuffle works: the template stays and every value changes.
 
 ### Pull request 5h: `milestone-4/5h-cell-title`
 
-- [ ] 24. The title of a cell no longer breaks inside a word at 200% font size (decision 17). Read first, in the sources of the project's Compose foundation: `TextAutoSize` and `TextAutoSizeLayoutScope`. If an own `TextAutoSize` can lay the text out and look at its lines, the title uses one. If not, the longest word is measured with a `TextMeasurer`. Write which one into "Changes to the plan". Test T-29.
+- [x] 24. The title of a cell no longer breaks inside a word at 200% font size (decision 17). Read first, in the sources of the project's Compose foundation: `TextAutoSize` and `TextAutoSizeLayoutScope`. If an own `TextAutoSize` can lay the text out and look at its lines, the title uses one. If not, the longest word is measured with a `TextMeasurer`. Write which one into "Changes to the plan". Test T-29.
       Files: `core/ui/.../CellTitle.kt` (new), `DesignGridCell.kt` (change), `core/ui/test/.../DesignCellTest.kt` (change)
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`
-- [ ] 25. The pictures that change are recorded again and looked at once: the large font pictures of Feed, "Saved" and a collection, and others only when a title got smaller. Test T-30.
+- [x] 25. The pictures that change are recorded again and looked at once: the large font pictures of Feed, "Saved" and a collection, and others only when a title got smaller. Test T-30.
       Files: changed pictures of `:core:ui`, `:feature:feed:impl`, `:feature:library:impl`
       Check: `./gradlew verifyRoborazziDebug`
-- [ ] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5i: `milestone-4/5i-grid-place`
 
@@ -409,3 +409,6 @@ Choices of this plan:
 - **Step 20, older tests of `DetailScreenTest`:** the Template card moves the other panels down. So one test got a higher window, two others an even higher one, and one now looks at the heading "Template" instead of "Prompt".
 - **Step 21:** 40 pictures changed and 2 are new. The pictures of the sizes start at the top of the panels, so most of them show only the lock of the Template card. The rows with their locks at 360 dp, and at 200% font size at 360 and 600 dp, were looked at once in pictures that are not kept. The tests of the labels at 200% font size hold these rows.
 - **Step 22:** the flow passed on `emulator-5554` at its first run, in about 2 minutes, with the debug build of this pull request. The locking of one panel is its own file, `.maestro/shared/lock-panel.yaml`, because the flow needs it four times.
+- **Step 24, the way:** the title uses an own `TextAutoSize`, `WholeWordsAutoSize` in `CellTitle.kt`. Its scope lays the text out at a font size, and the layout knows the width of its longest word (`minIntrinsicWidth`). So it needs no `TextMeasurer`. It starts at the size of `titleSmallEmphasized` and goes down by 1 sp until that word fits, at most to 9 sp (decision 44). The width of a word that is not the last one includes the space after it, so a title can be 1 sp smaller than it must be. The line height gets smaller with the title, as in `FittingTitle`.
+- **Step 24, the smallest size:** the plan first said `labelSmall`, which is 11 sp. At 360 dp and 200% font size the title has 86 dp, and at 11 sp "Orchard" needs 91 dp and "Concrete" 101 dp. So "Quiet Orchard" and "Concrete Hour" still broke. With 9 sp, the developer's answer (decision 44), T-29 holds for all 10 titles.
+- **Step 25:** 6 pictures changed, light and dark of Feed, "Saved" and a collection at 200% font size. In each only "Midnight Aquarium Lounge" got smaller, to 10 sp. Its three words need three lines, and a title keeps two (decision 45), so it ends in "Aquariu…". It no longer breaks "Midnight". No picture at the normal font size changed.

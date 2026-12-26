@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,7 +26,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerToggleButton
@@ -79,6 +77,7 @@ private fun Modifier.cellSemantics(isSelected: Boolean, actions: List<CellAction
 
 @Composable
 private fun CellContent(cell: DesignCell, onSavedChange: (Boolean) -> Unit) {
+    val description = stringResource(cell.type.descriptionId(), cell.title)
     DesignPreview(
         recipe = cell.recipe,
         modifier = Modifier
@@ -92,21 +91,14 @@ private fun CellContent(cell: DesignCell, onSavedChange: (Boolean) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CellTitle(cell = cell, modifier = Modifier.weight(1f))
+        CellTitle(
+            title = cell.title,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { contentDescription = description },
+        )
         SaveButton(isSaved = cell.isSaved, onSavedChange = onSavedChange)
     }
-}
-
-@Composable
-private fun CellTitle(cell: DesignCell, modifier: Modifier) {
-    val description = stringResource(cell.type.descriptionId(), cell.title)
-    Text(
-        text = cell.title,
-        modifier = modifier.semantics { contentDescription = description },
-        overflow = TextOverflow.Ellipsis,
-        maxLines = 2,
-        style = MaterialTheme.typography.titleSmallEmphasized,
-    )
 }
 
 @Composable
