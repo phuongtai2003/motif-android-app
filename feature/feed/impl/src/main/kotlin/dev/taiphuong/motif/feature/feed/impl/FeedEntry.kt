@@ -18,6 +18,7 @@ fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmar
         FeedScreen(
             state = state,
             onDesignClick = { id -> navigator.navigate(DetailNavKey(id)) },
+            onSavedChange = viewModel::onSavedChange,
             onSettingsClick = { navigator.navigate(SettingsNavKey) },
             onModelBenchmarkClick = if (showModelBenchmark) {
                 { navigator.navigate(BenchmarkNavKey) }

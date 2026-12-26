@@ -11,18 +11,19 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.DesignCell
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -37,16 +38,12 @@ class FeedScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val tidalGlass = cardDesign(1, "Tidal Glass")
-    private val lemonPress = buttonDesign(2, "Lemon Press")
-    private val manyDesigns = Array(30) { index -> cardDesign(index + 1L, "Design $index") }
+    private val tidalGlass = cardCell(1, "Tidal Glass")
+    private val lemonPress = buttonCell(2, "Lemon Press")
+    private val manyDesigns = Array(30) { index -> cardCell(index + 1L, "Design $index") }
     private val clickedDesigns = mutableListOf<DesignId>()
+    private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
     private var settingsClicks = 0
-
-    @Test
-    fun `the columns grow with the width of the window`() {
-        assertEquals(listOf(2, 3, 3, 4), listOf(599.dp, 600.dp, 839.dp, 840.dp).map(::feedColumns))
-    }
 
     @Test
     fun `a screen reader finds each card as one node with its title and type`() {
@@ -90,6 +87,16 @@ class FeedScreenTest {
         }
 
         assertEquals(heights.map { lemonPress.id }, clickedDesigns)
+    }
+
+    @Test
+    fun `a tap on the save button of a card asks to save its design and does not open it`() {
+        show(tidalGlass, lemonPress)
+
+        composeRule.onAllNodesWithContentDescription("Save")[1].performClick()
+
+        assertEquals(listOf(lemonPress.id to true), savedChanges)
+        assertEquals(emptyList(), clickedDesigns)
     }
 
     @Test
@@ -172,12 +179,12 @@ class FeedScreenTest {
 
     @Test
     fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
-        show(FeedUiState(cards = listOf(tidalGlass, lemonPress), isLoading = false), onModelBenchmarkClick = {})
+        show(FeedUiState(cells = listOf(tidalGlass, lemonPress), isLoading = false), onModelBenchmarkClick = {})
 
         composeRule.assertControlsHaveRoomForAFinger()
     }
 
-    private fun show(vararg cards: FeedCard) = show(FeedUiState(cards = cards.toList(), isLoading = false))
+    private fun show(vararg cells: DesignCell) = show(FeedUiState(cells = cells.toList(), isLoading = false))
 
     private fun show(state: FeedUiState, onModelBenchmarkClick: (() -> Unit)? = null) {
         composeRule.setContent {
@@ -185,6 +192,7 @@ class FeedScreenTest {
                 FeedScreen(
                     state = state,
                     onDesignClick = { clickedDesigns += it },
+                    onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
                     onSettingsClick = { settingsClicks++ },
                     onModelBenchmarkClick = onModelBenchmarkClick,
                 )
