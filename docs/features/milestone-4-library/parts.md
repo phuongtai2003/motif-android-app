@@ -47,7 +47,8 @@ Pull requests, a first cut:
 | Name | Holds |
 |---|---|
 | 1a | The libraries, `:core:database` with entities, DAOs, the schema file and DAO tests. Nothing uses it yet |
-| 1b | The passphrase, the Keystore key, the encrypted open, the keep rule and the architecture rules |
+| 1b | The passphrase, the Keystore key, the encrypted open and the keep rule |
+| 1b-2 | The architecture rules of the database |
 | 1c | The open at the start of the app, the database error screen and "Start fresh". Feed still reads from memory |
 | 1d | `RoomDesignRepository`, the first content, and Feed and Detail on the database |
 | 1e | The checks on the emulator, the docs and the reports |
