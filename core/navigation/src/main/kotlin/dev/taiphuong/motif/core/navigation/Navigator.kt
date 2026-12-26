@@ -36,6 +36,15 @@ class Navigator(private val backStacks: Map<NavKey, MutableList<NavKey>>, select
         currentBackStack[currentBackStack.lastIndex] = key
     }
 
+    fun showDetail(key: NavKey) {
+        if (currentKey::class == key::class) replaceCurrent(key) else navigate(key)
+    }
+
+    fun keyAbove(key: NavKey): NavKey? {
+        val backStack = backStacks.values.firstOrNull { key in it } ?: return null
+        return backStack.getOrNull(backStack.indexOf(key) + 1)
+    }
+
     fun selectDestination(destination: NavKey) {
         if (destination == this.destination) goToFirstScreen() else this.destination = destination
     }

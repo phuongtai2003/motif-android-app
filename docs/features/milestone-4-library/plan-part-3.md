@@ -246,7 +246,7 @@ The libraries and the proof that they do what this plan needs. `NavDisplay` of t
 
 The shared parts of the selection. Nothing uses them yet.
 
-- [ ] 7. `Navigator.showDetail` and `Navigator.keyAbove`, and `LocalShowsTwoPanes`. Test T-9.
+- [x] 7. `Navigator.showDetail` and `Navigator.keyAbove`, and `LocalShowsTwoPanes`. Test T-9.
       Files: `core/navigation/.../Navigator.kt` (change), `LocalShowsTwoPanes.kt` (new), `core/navigation/test/.../NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest --rerun`
 - [ ] 8. The selected cell and the first design (AC-25, AC-32). `DesignGrid` gets `selectedDesign`. The cell of that design has the outline and the `selected` state for a screen reader. `SelectFirstDesign` calls `onSelect` with the first design. `AtLeastColumnsTest` gets the three pane widths. `ColorSchemesTest` checks the outline against the card in every own color scheme. Tests T-10 to T-14.

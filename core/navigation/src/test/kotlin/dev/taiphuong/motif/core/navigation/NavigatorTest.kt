@@ -3,6 +3,7 @@ package dev.taiphuong.motif.core.navigation
 import androidx.compose.runtime.mutableStateOf
 import androidx.navigation3.runtime.NavKey
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import org.junit.Test
 
 class NavigatorTest {
@@ -122,6 +123,57 @@ class NavigatorTest {
         navigator.selectDestination(LibraryKey)
 
         assertEquals(listOf<NavKey>(HomeKey, LibraryKey), navigator.destinationsInUse)
+    }
+
+    @Test
+    fun `a detail that is shown lies on the list`() {
+        navigator.showDetail(ItemKey(1))
+
+        assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
+    }
+
+    @Test
+    fun `another detail takes the place of the one on top`() {
+        navigator.showDetail(ItemKey(1))
+
+        navigator.showDetail(ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(2)), homeStack)
+    }
+
+    @Test
+    fun `showing the same detail again changes nothing`() {
+        navigator.showDetail(ItemKey(1))
+
+        navigator.showDetail(ItemKey(1))
+
+        assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
+    }
+
+    @Test
+    fun `the key above a list is the screen that lies directly on it`() {
+        navigator.navigate(ItemKey(1))
+        navigator.navigate(ItemKey(2))
+
+        assertEquals(ItemKey(1), navigator.keyAbove(HomeKey))
+    }
+
+    @Test
+    fun `the key above a list is found while the other destination is selected`() {
+        navigator.navigate(ItemKey(1))
+
+        navigator.selectDestination(LibraryKey)
+
+        assertEquals(ItemKey(1), navigator.keyAbove(HomeKey))
+        assertNull(navigator.keyAbove(LibraryKey))
+    }
+
+    @Test
+    fun `there is no key above the top screen or above a key that is on no stack`() {
+        navigator.navigate(ItemKey(1))
+
+        assertNull(navigator.keyAbove(ItemKey(1)))
+        assertNull(navigator.keyAbove(ItemKey(2)))
     }
 
     private data object HomeKey : NavKey
