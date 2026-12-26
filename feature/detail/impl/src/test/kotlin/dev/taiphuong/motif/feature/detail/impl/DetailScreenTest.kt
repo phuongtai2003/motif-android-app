@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
@@ -10,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -24,6 +26,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -96,6 +99,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val FRAMES_INTO_ANIMATION = 8
 private const val CUTOUT_WIDTH = 100
+private const val HALF_OPEN_WINDOW = "w701dp-h841dp-xhdpi"
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -296,6 +300,118 @@ class DetailScreenTest {
         assertTrue(bounds(play).right <= bounds(promptHeading).left)
         assertTrue(bounds(play).bottom <= bounds(hasText("Phone")).top)
     }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, the top bar, the design and the size switch end above the fold`() {
+        val fold = foldInTheMiddle()
+
+        show(musicCard(), tabletopFold = fold)
+
+        val aboveFold = listOf(hasContentDescription("Back"), title, save, expand, play, hasText("Phone"))
+        aboveFold.forEach { assertTrue(touchBounds(it).bottom <= fold.top) }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun `half open in a narrow window, the size switch ends above the fold and the panels start below it`() {
+        val fold = foldInTheMiddle()
+
+        show(musicCard(), tabletopFold = fold)
+
+        assertEquals(fold.top, touchBounds(hasText("Phone")).bottom)
+        assertTrue(bounds(promptHeading).top >= fold.bottom)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, every panel starts below the fold`() {
+        val fold = foldInTheMiddle()
+
+        show(musicCard(), tabletopFold = fold)
+
+        val headings = TokenPanel.entries.map { hasText(composeRule.activity.getString(it.heading)) }
+        (listOf(promptHeading) + headings).forEach {
+            composeRule.onNode(it).performScrollTo()
+            assertTrue(bounds(it).top >= fold.bottom)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, no control lies on a hinge that hides a strip, also after a scroll`() {
+        val hinge = foldInTheMiddle(height = 40)
+        show(musicCard(), tabletopFold = hinge)
+
+        composeRule.onNode(slider("Corner radius")).performScrollTo()
+
+        val controls = composeRule.onAllNodes(hasClickAction() or slider).fetchSemanticsNodes()
+        assertEquals(emptyList(), controls.map { it.boundsInRoot }.filter { !it.isEmpty && it.overlaps(hinge) })
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, an expanded design is laid out as without a fold`() {
+        var fold by mutableStateOf<Rect?>(null)
+        state = musicCard().copy(isExpanded = true)
+        composeRule.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}, tabletopFold = fold) }
+        }
+        val withoutFold = listOf(play, hasText("Phone")).map { bounds(it) }
+
+        fold = foldInTheMiddle()
+
+        assertEquals(withoutFold, listOf(play, hasText("Phone")).map { bounds(it) })
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `without a fold, a window of that size has the design left of the prompt`() {
+        show(musicCard())
+
+        assertTrue(bounds(play).right <= bounds(promptHeading).left)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, the open keyboard puts the design beside the panels, and the hex field keeps the focus`() {
+        show(musicCard(), tabletopFold = foldInTheMiddle())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+
+        openKeyboard(height = 600)
+
+        composeRule.onNodeWithText("Hex").assertIsFocused().assertIsDisplayed()
+        assertTrue(bounds(play).right <= bounds(hasText("Hex")).left)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `a pane that does not start at the top of the window still ends its size switch above the fold`() {
+        val fold = foldInTheMiddle()
+        composeRule.setContent {
+            MotifTheme {
+                DetailScreen(
+                    state = musicCard(),
+                    onAction = {},
+                    onBack = null,
+                    modifier = Modifier.padding(start = 80.dp, top = 80.dp),
+                    tabletopFold = fold,
+                )
+            }
+        }
+
+        assertEquals(fold.top, touchBounds(hasText("Phone")).bottom)
+    }
+
+    private fun foldInTheMiddle(height: Int = 0): Rect {
+        val window = composeRule.activity.window.decorView
+        val top = (window.height / 2).toFloat()
+        return Rect(0f, top, window.width.toFloat(), top + height)
+    }
+
+    private fun touchBounds(matcher: SemanticsMatcher): Rect =
+        composeRule.onNode(matcher).fetchSemanticsNode().touchBoundsInRoot
 
     @Test
     fun `a tap on a size asks for that size`() {
@@ -1037,13 +1153,13 @@ class DetailScreenTest {
         }
     }
 
-    private fun show(shown: DetailUiState, onBack: (() -> Unit)? = { backTaps++ }) {
+    private fun show(shown: DetailUiState, onBack: (() -> Unit)? = { backTaps++ }, tabletopFold: Rect? = null) {
         state = shown
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
             MotifTheme {
                 colors = MaterialTheme.colorScheme
-                DetailScreen(state = state, onAction = actions::add, onBack = onBack)
+                DetailScreen(state = state, onAction = actions::add, onBack = onBack, tabletopFold = tabletopFold)
             }
         }
     }

@@ -2,15 +2,12 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +26,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,7 +34,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -61,6 +61,7 @@ internal fun DetailScreen(
     onAction: (DetailAction) -> Unit,
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    tabletopFold: Rect? = null,
 ) {
     BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -78,12 +79,20 @@ internal fun DetailScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { barPadding ->
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
-        DetailContent(state, onAction, contentPadding = barPadding + screenPadding)
+        DetailContent(state, onAction, contentPadding = barPadding + screenPadding, tabletopFold)
     }
 }
 
 @Composable
-private fun DetailContent(state: DetailUiState, onAction: (DetailAction) -> Unit, contentPadding: PaddingValues) {
+private fun DetailContent(
+    state: DetailUiState,
+    onAction: (DetailAction) -> Unit,
+    contentPadding: PaddingValues,
+    tabletopFold: Rect?,
+) {
+    var contentPlace by remember { mutableStateOf(Rect.Zero) }
+    val contentFold by remember(tabletopFold) { derivedStateOf { tabletopFold?.asFoldOf(contentPlace) } }
+    val fold = if (WindowInsets.isImeVisible) null else contentFold
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isSideBySide = maxWidth >= 600.dp || maxHeight < LowWindowHeight
         val stageHeight = maxOf(maxHeight * 0.45f, 240.dp)
@@ -93,12 +102,14 @@ private fun DetailContent(state: DetailUiState, onAction: (DetailAction) -> Unit
         val panels: @Composable (Modifier) -> Unit = { panelModifier ->
             Panels(state, openColor, { openColor = it }, onAction, panelModifier.verticalScroll(panelScroll))
         }
-        val contentModifier = Modifier.padding(contentPadding)
+        val contentModifier = Modifier
+            .padding(contentPadding)
+            .onGloballyPositioned { contentPlace = it.placeInWindow() }
         when {
             state.isLoading -> Unit
             state.recipe == null -> NotFound(contentModifier)
-            isSideBySide -> SideBySide(state, state.recipe, onAction, panels, panelWidth, contentModifier)
-            else -> Stacked(state, state.recipe, onAction, panels, stageHeight, contentModifier)
+            isSideBySide -> SideBySide(state, state.recipe, onAction, panels, panelWidth, fold, contentModifier)
+            else -> Stacked(state, state.recipe, onAction, panels, stageHeight, fold, contentModifier)
         }
     }
 }
@@ -110,24 +121,27 @@ private fun SideBySide(
     onAction: (DetailAction) -> Unit,
     panels: @Composable (Modifier) -> Unit,
     panelWidth: Dp,
+    fold: ContentFold?,
     modifier: Modifier = Modifier,
 ) {
-    val motion = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    Row(modifier = modifier) {
-        Column(modifier = Modifier.weight(1f)) {
-            Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-            if (!isKeyboardOpenInLowWindow()) {
-                SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
+    StageAndPanels(
+        fold = fold,
+        stage = {
+            Column {
+                Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
+                if (!isKeyboardOpenInLowWindow()) {
+                    SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
+                }
             }
-        }
-        AnimatedVisibility(
-            visible = !state.isExpanded,
-            enter = expandHorizontally(motion, expandFrom = Alignment.Start),
-            exit = shrinkHorizontally(motion, shrinkTowards = Alignment.Start),
-        ) {
-            panels(Modifier.padding(start = PanelGap).width(panelWidth))
-        }
-    }
+        },
+        panels = {
+            AnimatedVisibility(visible = !state.isExpanded, enter = panelsEnter(fold), exit = panelsExit(fold)) {
+                val besideStage = Modifier.padding(start = PanelGap).width(panelWidth)
+                panels(if (fold == null) besideStage else Modifier.belowFold(fold))
+            }
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -137,15 +151,14 @@ private fun Stacked(
     onAction: (DetailAction) -> Unit,
     panels: @Composable (Modifier) -> Unit,
     stageHeight: Dp,
+    fold: ContentFold?,
     modifier: Modifier = Modifier,
 ) {
     val motion = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    val panelHeight = if (WindowInsets.isImeVisible) {
-        Modifier.fillMaxHeight(
-            0.5f,
-        )
-    } else {
-        Modifier.heightWithout(stageHeight)
+    val panelHeight = when {
+        WindowInsets.isImeVisible -> Modifier.fillMaxHeight(0.5f)
+        fold != null -> Modifier.belowFold(fold)
+        else -> Modifier.heightWithout(stageHeight)
     }
     Column(modifier = modifier) {
         Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))

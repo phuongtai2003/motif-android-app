@@ -275,10 +275,10 @@ Feed and "Saved" select. `LocalShowsTwoPanes` is still false everywhere, so the 
 
 ### Pull request 3e: `milestone-4/3e-detail-fold`
 
-- [ ] 15. Detail around the fold (AC-28). `:feature:detail:impl` gets `adaptive`. `TabletopFold.kt` reads the posture with `currentWindowAdaptiveInfoV2()` and answers the bounds of the level fold when the device is half open, else null. `DetailScreen` gets `tabletopFold`. With a fold, and not expanded, and no keyboard, the content is laid out around it: the design and the size switch end at the top of the fold, the panels start at its bottom. Detail finds its own place in the window with `onGloballyPositioned`. The rule of step 5 grows: outside `:app`, only `TabletopFold.kt` names the adaptive library. Tests T-21, T-22 and T-8.
+- [x] 15. Detail around the fold (AC-28). `:feature:detail:impl` gets `adaptive`. `TabletopFold.kt` reads the posture with `currentWindowAdaptiveInfoV2()` and answers the bounds of the level fold when the device is half open, else null. `DetailScreen` gets `tabletopFold`. With a fold, and not expanded, and no keyboard, the content is laid out around it: the design and the size switch end at the top of the fold, the panels start at its bottom. Detail finds its own place in the window with `onGloballyPositioned`. The rule of step 5 grows: outside `:app`, only `TabletopFold.kt` names the adaptive library. Tests T-21, T-22 and T-8.
       Files: `gradle/libs.versions.toml` (change, when step 2 did not add `adaptive`), `feature/detail/impl/build.gradle.kts`, `feature/detail/impl/.../DetailEntry.kt`, `DetailScreen.kt` (change), `TabletopFold.kt`, `AroundFold.kt` (new), `feature/detail/impl/test/.../DetailScreenTest.kt`, `DetailSizesScreenshotTest.kt` (change), 2 new pictures, `architecture-tests/.../PaneRulesTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest :architecture-tests:test --rerun`, record, look at the two pictures, verify.
-- [ ] 16. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 16. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3f: `milestone-4/3f-two-panes`
 
@@ -427,3 +427,10 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 13:** Without the Back button the title starts at the left edge, 16 dp in, where the button was. Save and Expand stay where they are.
 - **Step 13:** Only the button uses `onBack`. Back of the system while the design is expanded has its own handler, and a design that is gone shows a text and does not leave by itself. So neither changed. When a design is gone in a pane, there is no button to leave: the user taps another design.
 - **Step 13:** The second half of T-19, Back is there and calls `onBack`, is the test that was already there, "a tap on Back goes back".
+- **Step 15:** The sources of `adaptive` 1.3.0 say what the plan says: `currentWindowAdaptiveInfoV2()` needs no opt-in. `isTabletop` only says that some fold is level and half open, so `TabletopFold.kt` takes the bounds of the first fold in `hingeList` that is level and not flat.
+- **Step 15:** The layout has two parts. From 600 dp wide, the row of the design and the panels became an own small layout, `StageAndPanels` in `AroundFold.kt`, that puts the panels beside or below the design. Under 600 dp wide, only the height of the panels changes. The content is never built again when the fold starts or stops to count. If it were, the hex field would lose the focus when the keyboard opens, so the keyboard would close again. No picture that was there changed.
+- **Step 15:** While the design is expanded the fold still sets how the panels slide away: down, not to the side. When they are gone, the layout is the one without a fold.
+- **Step 15:** `ColorPicker.kt` changes too. When the keyboard opens, the hex field is brought into view. With a fold the panels go from below the design to beside it at that moment, and the field was out of view.
+- **Step 15:** The gap at a fold that is a line: the size buttons end 4 dp above it, and their touch area ends at it. The first panel card starts at it, and the first control in the card is about 20 dp below it. Panels that are scrolled are cut at the fold.
+- **Step 15:** T-21 has three more cases: a window of 412 dp wide, a Detail that does not start at the top left of the window, and the open keyboard, where the hex field keeps the focus and stays in view.
+- **Step 15:** Detail knows its place in the window after its first layout, so a Detail that opens while the device is half open can show the layout without a fold for one frame.

@@ -20,6 +20,7 @@ fun EntryProviderScope<NavKey>.detailEntry(navigator: Navigator) {
             state = state,
             onAction = viewModel::onAction,
             onBack = if (showsTwoPanes) null else navigator::goBack,
+            tabletopFold = tabletopFold(),
         )
     }
 }

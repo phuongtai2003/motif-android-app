@@ -8,6 +8,9 @@ private const val APP_MODULE = "app/"
 private const val PANE_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/PaneScenes.kt"
 private const val ADAPTIVE_OPT_IN = "ExperimentalMaterial3AdaptiveApi"
 private const val PANE_LAYOUT = "androidx.compose.material3.adaptive.layout"
+private const val TABLETOP_FOLD =
+    "feature/detail/impl/src/main/kotlin/dev/taiphuong/motif/feature/detail/impl/TabletopFold.kt"
+private const val ADAPTIVE = "androidx.compose.material3.adaptive"
 private const val PANE_NAVIGATION = "androidx.compose.material3.adaptive.navigation3"
 
 class PaneRulesTest {
@@ -40,6 +43,20 @@ class PaneRulesTest {
     }
 
     @Test
+    fun `the rule for the adaptive library reads the file that names it`() {
+        assertTrue(ADAPTIVE in sources.getValue(TABLETOP_FOLD))
+    }
+
+    @Test
+    fun `outside the app module only TabletopFold names the adaptive library`() {
+        assertEquals(
+            emptyList(),
+            otherFilesOutsideAppThatNameTheAdaptiveLibrary(sources),
+            "Detail reads the fold in TabletopFold.kt only and hands it to its screen as a value.",
+        )
+    }
+
+    @Test
     fun `a file that names the opt-in is found, and PaneScenes is not`() {
         val planted = "app/src/main/kotlin/Planted.kt"
         val optIn = "@OptIn($ADAPTIVE_OPT_IN::class)"
@@ -60,6 +77,20 @@ class PaneRulesTest {
 
         assertEquals(listOf(layoutInFeature, navigationInFeature), filesOutsideAppThatNameAPaneLibrary(files))
     }
+
+    @Test
+    fun `a feature that names the adaptive library is found, and TabletopFold and the app module are not`() {
+        val feature = "feature/detail/impl/src/main/kotlin/Planted.kt"
+        val app = "app/src/main/kotlin/Planted.kt"
+        val adaptive = "import $ADAPTIVE.currentWindowAdaptiveInfoV2"
+        val files = listOf(feature, app, TABLETOP_FOLD).associateWith { adaptive }
+
+        assertEquals(listOf(feature), otherFilesOutsideAppThatNameTheAdaptiveLibrary(files))
+    }
+
+    private fun otherFilesOutsideAppThatNameTheAdaptiveLibrary(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> !path.startsWith(APP_MODULE) && path != TABLETOP_FOLD && ADAPTIVE in text }
+        .keys.toList()
 
     private fun otherFilesThatNameTheOptIn(files: Map<String, String>): List<String> = files
         .filter { (path, text) -> path != PANE_SCENES && ADAPTIVE_OPT_IN in text }

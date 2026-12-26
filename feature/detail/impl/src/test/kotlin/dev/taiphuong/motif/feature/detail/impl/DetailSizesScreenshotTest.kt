@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
@@ -107,6 +108,14 @@ class DetailSizesScreenshotTest {
     fun pane704Dark() = capturePane(darkTheme = true)
 
     @Test
+    @Config(qualifiers = "w701dp-h841dp-hdpi")
+    fun halfOpenLight() = captureHalfOpen(darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w701dp-h841dp-hdpi")
+    fun halfOpenDark() = captureHalfOpen(darkTheme = true)
+
+    @Test
     @Config(qualifiers = "w915dp-h412dp-xhdpi")
     fun landscapeLight() = capture(darkTheme = false)
 
@@ -143,10 +152,17 @@ class DetailSizesScreenshotTest {
 
     private fun capturePane(darkTheme: Boolean) = capture(darkTheme, onBack = null)
 
+    private fun captureHalfOpen(darkTheme: Boolean) {
+        val window = composeRule.activity.window.decorView
+        val middle = (window.height / 2).toFloat()
+        capture(darkTheme, tabletopFold = Rect(0f, middle, window.width.toFloat(), middle))
+    }
+
     private fun capture(
         darkTheme: Boolean,
         fontScale: Float = 1f,
         onBack: (() -> Unit)? = {},
+        tabletopFold: Rect? = null,
         beforePicture: () -> Unit = {},
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
@@ -161,7 +177,7 @@ class DetailSizesScreenshotTest {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
                 Surface(color = MaterialTheme.colorScheme.background) {
-                    DetailScreen(state = state, onAction = {}, onBack = onBack)
+                    DetailScreen(state = state, onAction = {}, onBack = onBack, tabletopFold = tabletopFold)
                 }
             }
         }
