@@ -51,6 +51,7 @@ class DesignGridScreenshotTest {
                     cells = cells,
                     onDesignClick = {},
                     onSavedChange = { _, _ -> },
+                    onAddToCollection = {},
                     modifier = Modifier
                         .background(MaterialTheme.colorScheme.background)
                         .drawBehind { drawnFrame.intValue },

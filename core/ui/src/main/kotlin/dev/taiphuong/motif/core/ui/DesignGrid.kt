@@ -8,6 +8,10 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -20,11 +24,14 @@ fun DesignGrid(
     cells: List<DesignCell>,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onAddToCollection: (DesignId) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selectedDesign: DesignId? = null,
+    onRemoveFromCollection: ((DesignId) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
 ) {
+    var designToUnsave by rememberSaveable { mutableStateOf<Long?>(null) }
     LazyVerticalGrid(
         columns = AtLeastColumns(),
         modifier = modifier.fillMaxSize().hideAbove(contentPadding.calculateTopPadding()),
@@ -40,9 +47,27 @@ fun DesignGrid(
                 cell = cell,
                 isSelected = cell.id == selectedDesign,
                 onClick = { onDesignClick(cell.id) },
-                onSavedChange = { isSaved -> onSavedChange(cell.id, isSaved) },
+                onSavedChange = { isSaved ->
+                    if (!isSaved && cell.collectionCount > 0) {
+                        designToUnsave = cell.id.value
+                    } else {
+                        onSavedChange(cell.id, isSaved)
+                    }
+                },
+                onAddToCollection = { onAddToCollection(cell.id) },
+                onRemoveFromCollection = onRemoveFromCollection?.let { remove -> { remove(cell.id) } },
             )
         }
+    }
+    cells.find { it.id.value == designToUnsave && it.collectionCount > 0 }?.let { cell ->
+        RemoveFromSavedDialog(
+            collectionCount = cell.collectionCount,
+            onConfirm = {
+                designToUnsave = null
+                onSavedChange(cell.id, false)
+            },
+            onDismiss = { designToUnsave = null },
+        )
     }
 }
 
