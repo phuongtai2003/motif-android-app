@@ -22,6 +22,7 @@ Tick a line when its milestone has been checked (section 11).
 - [ ] Milestone 8: more templates, whole screens built from sections (F17) and more palettes
 - [ ] Milestone 9: Phase 2 (F7, F8, F9, F10, F16)
 - [ ] Milestone 10: Phase 3 (F11, F12, F13, F14)
+- [ ] Milestone 11: Phase 4: backup of the saved designs and collections to Supabase, with Google sign-in (F18) (added on 27 December 2026 and only researched so far, see section 11)
 
 ## 1. Decisions
 
@@ -29,13 +30,13 @@ Tick a line when its milestone has been checked (section 11).
 |---|---|
 | Platform | Android only, Kotlin, Jetpack Compose |
 | Audience | Personal use, not published to a store |
-| Backend | None. No accounts, sync, analytics or community feed |
+| Backend | No server of Motif's own. From Milestone 11, a backup at Supabase that the user can turn on with a Google sign-in (F18). No sync between phones, no analytics and no community feed |
 | AI | A model on the phone, through LiteRT-LM. The user picks it from a list of five: two Gemma 4 models and three smaller Qwen models. The mark "Recommended" follows the memory of the phone (7.3). Where this file says Gemma, it means the picked model |
 | Rendering | Handwritten Jetpack Compose templates. No WebView, HTML or CSS |
 | What the AI does | Picks a template and fills in values. It never writes code |
 | Main list | Paging 3 with Room, 20 designs per page, grid with at least 2 columns, a component type bar on top, and a Load more button. Scrolling never starts generation (4.2) |
 | Screen sizes | Phones, foldables, tablets and resizable windows. Generated designs adapt too (4.3) |
-| Storage | Room, DataStore and local files, on this phone only. The Room database is encrypted with SQLCipher, and the Android Keystore protects its key. Android backup is off (section 9) |
+| Storage | Room, DataStore and local files on this phone. The Room database is encrypted with SQLCipher, and the Android Keystore protects its key. Android backup is off (section 9). From Milestone 11, a signed-in user also has a copy of the saved designs and collections at Supabase (F18) |
 | Auto generation | WorkManager, while the phone is charging and idle |
 | Architecture | Gradle modules in three layers: presentation, domain and data (section 5) |
 | Dependency injection | Hilt |
@@ -75,12 +76,14 @@ Tick a line when its milestone has been checked (section 11).
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are twelve flows (section 12). At the end of part 4 of Milestone 4, all twelve passed on the emulators: eight ran with the debug build on `emulator-5554` and seven with the release build on `emulator-5556`. `smoke.yaml`, `save.yaml` and `collections.yaml` ran with both builds. No flow has passed on the vivo yet.
-- The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone. See Known gaps in `docs/project-overview.md`.
+- The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 11 in section 11). See Known gaps in `docs/project-overview.md`.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
-- With backup off, uninstalling the app or changing phones loses everything. An "export to file" and "import from file" option would fix this without a server. Ask before building it. An exported file would sit outside the encrypted database, so decide then how to protect it.
+- With backup off, uninstalling the app or changing phones loses everything, until Milestone 11 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
+- The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 11 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
+- With F18 the copied rows can be read at Supabase, because they are not encrypted on the phone first. The developer chose this on 27 December 2026. In return a typed request and a picture are never copied.
 
-**Do not build:** a WebView or HTML renderer, a server, sign-in, sharing feed, open-ended AI chat, or a cloud AI client. Keep the `ModelEngine` interface (7.1), so another model could be put behind it later.
+**Do not build:** a WebView or HTML renderer, a server of Motif's own, a sign-in other than the Google sign-in of the backup (F18), a sharing feed, open-ended AI chat, or a cloud AI client. Keep the `ModelEngine` interface (7.1), so another model could be put behind it later.
 
 ## 2. How it works
 
@@ -100,7 +103,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 
 **F1. Onboarding (no AI)**
 - A short visual journey on first launch: themes, style, color tone and feel, then a quick "this or that" round. Full flow in 4.1.
-- Everything is stored on this phone. There is no account or sign-in.
+- Everything is stored on this phone. Onboarding asks for no account and no sign-in. The backup of F18 is a later choice in Settings.
 - Done when: it takes about a minute, can be skipped, continues where the user left off, and ends with 5 designs that match the picks even if the model isn't installed.
 
 **F2. Feed with Load more and daily drop (AI)**
@@ -224,6 +227,20 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 **F14. Home screen widget (no AI)**
 - Design of the day, built with Glance. Glance can't draw normal composables, so show the saved thumbnail. Tapping it opens the design.
 
+### Phase 4
+
+**F18. Backup with Google sign-in (no AI)**
+- The developer asked for it on 27 December 2026, so that the saved designs survive an uninstall and a new phone. The overview, the libraries and the security rules are under Milestone 11 in section 11.
+- It is a choice. Without a sign-in the app works as before, and its only use of the network is the model download. Settings gets a row "Backup".
+- The user signs in with Google. Android's Credential Manager shows the account sheet and returns an ID token, and Supabase Auth makes a session from it. There is no password, no other way to sign in and no account without a name.
+- **What is copied:** the saved designs (template, component type, title, tokens, slots, tags, source, parent and dates) and the collections with their designs.
+- **What never leaves the phone:** a typed request (`userPrompt`), pictures (F13), thumbnails, designs that are not saved, tastes and tag weights, guess attempts, settings and model files. Before the sign-in, the screen says what is copied, and that the names of the collections are part of it.
+- **Back up:** a "Back up now" button, and by itself about once a day over Wi-Fi while the user is signed in. A switch turns the daily backup off.
+- **Restore:** after a sign-in on a phone whose account has a backup, "Restore" brings the saved designs and the collections back. It adds what is missing, and it never doubles or replaces a design that is already there. Thumbnails are drawn again from the recipes.
+- **Sign out** removes the session from the phone and keeps the backup. **Delete backup** asks first and then removes every row of the user at Supabase.
+- The database on the phone stays the main copy. Save, Library and the collections never wait for the network, and a failed backup shows only on the Backup screen.
+- Done when: after a sign-in and "Back up now", a new install on a second device shows the same saved designs and collections after "Restore", with the same designs in each collection; a second Google account gets none of them; in airplane mode Save works as before, and the next backup takes the new design along; and an app that was never signed in sends no request to Supabase.
+
 ## 4. Screens
 
 | Screen | Contents |
@@ -235,7 +252,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 | Library | Bookmarks, collections, history and tag filters |
 | Practice | Guess the prompt, vague vs specific, glossary |
 | Choose a model | The first screen of a new install until onboarding exists, and then the end of onboarding (4.1) |
-| Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete) and storage. Appearance and AI models are built |
+| Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete), backup (F18) and storage. Appearance and AI models are built |
 
 Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3).
 
@@ -411,7 +428,7 @@ feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
                         Today: feed, detail, library (Saved, Collections, a collection, the sheet
                         Add to collection), benchmark (test screen, debug only), settings (Settings,
                         Appearance, AI models, Choose a model)
-                        Later: create, practice, onboarding
+                        Later: create, practice, onboarding, and Backup in settings (F18)
 
 domain/design           Recipe, Design, template manifests, tokens, presets, validation, contrast,
                         prompt compiler, shuffle, collections
@@ -421,6 +438,8 @@ domain/generation       ModelInfo, ModelRepository, ModelEngine, ModelSession, p
                         Later: ReadDesignRequest, ReadPicture, the order of requests, FillFeedPage
 domain/practice         Guess scoring (Phase 2)
 domain/settings         Appearance and daily drop settings
+domain/backup           BackupRepository, the account and the state of the backup
+                        (F18, Milestone 11)
 
 data/design             Room and asset code behind domain/design, thumbnail files
 data/taste              Room and DataStore code behind domain/taste
@@ -429,6 +448,8 @@ data/generation         models.json, ModelCatalog, HuggingFaceModelRepository, M
                         Later: DailyDropWorker
 data/practice           Room code behind domain/practice
 data/settings           DataStore code behind domain/settings
+data/backup             Supabase client, session storage, upload, restore, BackupWorker
+                        (F18, Milestone 11)
 
 core/model              Kernel model: small types that several domains share, such as DesignId
 core/designsystem       App theme (Material 3 Expressive, light and dark, color themes), shared app components,
@@ -1110,9 +1131,11 @@ Version 1 of the database has the first three tables, since part 1 of Milestone 
 
 Milestone 8 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
 
+Milestone 11 adds `backupId` to `designs` and `collections`, and the table `backup_session`, which holds the session of the backup (F18). Saved designs must survive this change too.
+
 The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
 
-**Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model.
+**Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model and, from Milestone 11, for the backup of F18 after the user has signed in. That backup holds only what F18 lists, and Android's own backup stays off.
 
 **Encrypted database.** The Room database is encrypted with SQLCipher for Android (`net.zetetic:sqlcipher-android`, 4.22.0 on 21 December 2026). The Android Keystore protects its passphrase:
 
@@ -1161,10 +1184,13 @@ Stop after each one so it can be checked on the phone.
 | 8 | More templates, 26 to 30 written by hand in total: 15 sections and 11 to 15 component templates (6.1); 8 screen kinds built from the sections (F17) with the Screens chip; and more palettes | Every template and every screen kind passes validation with 100 random shuffles, F17's "done when" is met, a test adds a screen kind as a JSON file and it is drawn with no new composable, and on the test phone Gemma makes a valid recipe for each of the 8 kinds within the 15-second limit |
 | 9 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
 | 10 | Phase 3: F11, F12, F13, F14. F13 starts with the measurement of picture input on the test phone | Each feature's "done when" is met |
+| 11 | Phase 4: the backup of the saved designs and collections to Supabase with Google sign-in (F18). It starts with a private signing key. The overview and the security rules are below this table | F18's "done when" is met, a second account can't read or change a row of the first, a request without a sign-in gets no row, and neither the log of the release build nor a file outside the database holds a token |
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
 **Milestone 3 was put in on 24 December 2026**, at the developer's request. Every milestone after it moved up by one, so the old Milestone 3 is now 4, and the old 9 is now 10. Only this file was renumbered. The documents in `docs/features/` from before that day still use the old numbers. Two things are different from "one higher": the model download was part of the old Milestone 5 and is now in Milestone 3, and Gemma 4 E4B was measured in part 2 of Milestone 3.
+
+**Milestone 11 was added on 27 December 2026**, at the developer's request. It is the last one, so no milestone was renumbered. It comes last for three reasons. The tables on the phone still change in Milestones 5, 8 and 9, and each change of a copied table would need a second change at Supabase. Typed requests (Milestone 6) and pictures (Milestone 10) exist by then, so the rule about what leaves the phone can be checked against real rows. And the private signing key that it needs is also what a real release still misses. It only needs Milestone 4. If the developer wants it earlier, each later change of a copied table, such as `sectionsJson` in Milestone 8, also needs a migration at Supabase.
 
 **Manual check after Milestone 1:** paste 10 compiled prompts into another AI tool and compare the results with the previews. If they don't look alike, improve the phrases in `tokens.json` before going further. The app's main promise depends on this.
 
@@ -1242,7 +1268,7 @@ Qwen3 0.6B writes odd words, such as "MoorlightRadio", and Qwen3 1.7B wrote the 
 - Only one engine is open at a time, because two models don't fit into memory together. After a new pick, the current recipe is finished first. Then the engine closes, and the next request loads the new model.
 - While one model downloads, Download is off for the others.
 - If the picked model is deleted, another one that is ready is picked. If there is none, the app works as it does without a model (4.2).
-- The tap on Download is the only thing that starts network use. This milestone added the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`. Only `ModelTransfer` opens a connection, and nothing else in the app may use the network. An architecture test holds this too.
+- The tap on Download is the only thing that starts network use. This milestone added the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`. Only `ModelTransfer` opens a connection, and nothing else in the app may use the network. An architecture test holds this too. Milestone 11 adds the backup of F18 as the second use of the network, with rules of its own.
 - Ask for the notification permission at the tap on Download. If the user says no, the download still runs, and only the screen shows the progress.
 - Android can refuse the foreground notification when the job starts while the app is in the background. The job then goes on without it and doesn't fail.
 - Ask the server for the file without compression (`Accept-Encoding: identity`), so the saved bytes match the range that is asked for. Add to the partial file only after a reply 206 with the right range. After a reply 200, start again from the first byte.
@@ -1334,6 +1360,115 @@ No new module was needed. The list, the download and `ModelDownloadWorker` are i
 - **The mark** follows the memory of the phone, and the recommended card comes first. Qwen2.5 1.5B stays before Qwen3 1.7B in the list.
 - **No time limit for a reply.** It stays an open point (section 1).
 
+### Milestone 11: backup with Google sign-in
+
+**Overview.** Until this milestone every design lives only on the phone, so an uninstall or a new phone loses all of them. Now the user can sign in with Google and keep a copy of the saved designs and the collections at Supabase, a hosted Postgres database with its own sign-in service. Motif still runs no server of its own. The rules of the database at Supabase (Row Level Security) decide who can read which row. The database on the phone stays the main copy, and the app works offline as before.
+
+This section was written on 27 December 2026 from the documents in section 14. Nothing of it is built or tried: no build with the new libraries, no sign-in, and there is no Supabase project yet.
+
+**Decided on 27 December 2026**
+- **Supabase with Google sign-in,** in place of the export to a file. With a Google account, a new phone gets the designs back.
+- **Google is the only way to sign in.** No password and no account without a name, because such an account is lost together with the phone.
+- **Rows are copied as they are.** They are not encrypted on the phone first, so Supabase and whoever gets into the developer's Supabase account can read them. In return a typed request and a picture are never copied (F18). Encryption on the phone would need a recovery passphrase, and a lost passphrase would be a lost backup.
+- **A backup, not a sync.** One phone writes the backup at a time (assumed, see "One phone at a time").
+- **The stable client:** supabase-kt 3.9.0, not the alpha of version 4.
+
+**Libraries** (checked on Maven Central and Google's Maven on 27 December 2026)
+
+| Library | Version | Note |
+|---|---|---|
+| `io.github.jan-tennert.supabase:auth-kt` and `postgrest-kt` | 3.9.0 | The last stable release, of 3 November 2026. It was built with Kotlin 2.4.21, the version of this project, and its `minSdk` is 26 or lower |
+| `io.ktor:ktor-client-android` | 3.6.0 | supabase-kt needs one Ktor engine, and 3.6.0 is the Ktor version it was built with. This engine uses `HttpURLConnection`, as `ModelTransfer` does, and brings no HTTP library of its own (assumed to be enough, because Realtime is not used) |
+| `androidx.credentials:credentials` and `credentials-play-services-auth` | 1.6.0 | The Google account sheet of Credential Manager |
+| `com.google.android.libraries.identity.googleid:googleid` | 1.2.1 | The Google ID token |
+
+- Not used: Realtime, Storage, Functions, and the `compose-auth` plugin, which would put the Supabase client into Compose code.
+- supabase-kt became an official Supabase SDK on 1 December 2026. Version 4 has the new group `io.supabase` and is an alpha (`4.0.0-alpha-2` of 22 December 2026), and Supabase says to use the stable version for production. It gives no date for 4.0.0. The move is mostly a change of the group and the imports, so do it when 4.0.0 is stable.
+- `postgrest-kt` brings `kotlin-reflect`. `auth-kt` brings `androidx.browser`, an `androidx.startup` initializer, `multiplatform-settings` and a cryptography library. Compare the size of the release APK and the merged manifest before and after.
+
+**How it works**
+
+1. The user taps "Sign in with Google" in Settings > Backup. The app makes a random nonce and asks Credential Manager for a Google ID token, with the Web client id of the project and the SHA-256 of the nonce.
+2. The app gives the token and the nonce itself to Supabase with `auth.signInWith(IDToken)`. Supabase checks the token and answers with a session: a short access token and a refresh token.
+3. The session is kept in the encrypted Room database.
+4. A backup writes the saved designs and the collections into tables at Supabase. Each row holds the id of its user, and the policies give a user only the own rows.
+5. A restore reads the rows of the user, checks each one as it checks a reply of the model, and adds what the phone does not have.
+
+**Modules.** New are `:domain:backup` (`BackupRepository`, the account, the state of the backup and its result types) and `:data:backup` (the Supabase client, the sign-in, upload, restore and `BackupWorker`). `:data:backup` reads and writes designs through the DAOs of `:core:database`, because a data module can't depend on `:data:design`. The Backup screen is in `:feature:settings:impl`, as "AI models" is. The tables and policies of Supabase are SQL files in `supabase/migrations/` of this repository, so they are reviewed like code.
+
+**Rules for the app**
+- Without a sign-in the app makes no Supabase client and sends no request. The tap on "Sign in with Google" starts it. After that, the daily backup may use the network without a tap, over Wi-Fi only (`NetworkType.UNMETERED`).
+- One file of `:data:backup` names supabase-kt and Ktor, and one file of `:feature:settings:impl` names Credential Manager and `googleid`. `NetworkRulesTest` gets these names, and `ModelTransfer` stays the only file with `java.net`. A wildcard import of these packages is refused. `conventions.md` gets the new rule in the same pull request.
+- supabase-kt would save the session as plain JSON in SharedPreferences. Give it a `sessionManager` that keeps the session in the table `backup_session` of the encrypted database, and a `codeVerifierCache` in memory, so the library writes no file. No second Keystore key is needed, and "Start fresh" (section 9) deletes the session together with the database.
+- The ID token, the session and the address of the account never go into a log, a nav key, the saved state or a file outside the database. The release build sets `defaultLogLevel = LogLevel.NONE`. Version 3.9.0 holds the fix that keeps session values out of the platform log.
+- Each sign-in gets a new nonce of 32 bytes from `SecureRandom`. Google gets its SHA-256, and Supabase gets the nonce itself. "Skip nonce check" stays off at Supabase. Google's own sample does not hash the nonce, so follow the sample of Supabase.
+- Rows from Supabase are input from outside. A restored design passes `validateRecipe` with the template manifests. A row that fails is skipped and counted. It never stops the restore and is not deleted at Supabase. A collection name passes the rules of `CollectionName`, and a name with invisible characters is refused (`security-report-part-4.md` of Milestone 4, note 2). The restore has a limit for the number of rows and for the size of each text.
+- HTTPS only. The project gets no network security file that allows plain HTTP and no trust settings of its own.
+- The address of the project, its publishable key (`sb_publishable_...`) and the Web client id of Google come from `local.properties`, which git ignores. A build without them shows "Backup is not set up in this build", and everything else works, so the tests need none of them. These values are in every APK and are not secrets, but they stay out of the public repository.
+- The secret key (`sb_secret_...`), the old `service_role` key, the password of the database and the client secret of Google are never in the app, in the repository or in `local.properties`. An architecture test fails when a file holds `sb_secret_` or `service_role`.
+- Sign out calls `signOut` of Supabase and `clearCredentialState()` of Credential Manager, and deletes the row of the session.
+- Expected failures are part of the state, not exceptions: no network, a session that Supabase ended, a paused project, a full database and a refused row. A lost connection is not a failure: the job tries again.
+- The save of a design never waits for the backup, and Android's own backup stays off (section 9).
+
+**Rules for Supabase**
+- The tables are `designs`, `collections`, `collection_designs` and `backup_state`. Each row has a `user_id` that is `auth.uid()` by default and points to `auth.users` with `on delete cascade`.
+- The migration that creates a table also turns Row Level Security on for it. A table made with SQL has it off by default.
+- `revoke all` from `anon` and `authenticated` first, then give `authenticated` only what it needs. `anon` gets nothing. In the Data API settings, "Automatically expose new tables" is off.
+- Each table has four policies, for select, insert, update and delete. Each one names `to authenticated` and compares `(select auth.uid())` with `user_id`. Insert and update also have `with check`.
+- No view, no `security definer` function, and no policy that reads `user_metadata`.
+- Check constraints limit the length of every text, so one account can't fill the 500 MB of the Free plan with a few rows.
+- After the first sign-in of the developer, "Allow new users to sign up" is turned off.
+- The Security Advisor of Supabase shows no warning before the first real backup.
+
+**One phone at a time (assumed)**
+- A backup makes the copy at Supabase equal to this phone: it adds and changes rows, and it removes the rows of designs and collections that the user took away on this phone.
+- `backup_state` holds a random id of the phone that wrote last. The id is made at the sign-in and is no id of the hardware. A phone that finds another id there does not write. Its Backup screen offers "Restore here", which adds what is missing and then makes this phone the writer, and "Replace with this phone".
+- Each saved design and each collection gets a `backupId` (a UUID) on the phone, so a restore finds the same row again and doubles nothing.
+
+**Steps that only the developer can do**
+
+1. Make a private signing key for the release build and keep it outside the repository. `app/keystore/fake-release.jks` is public with the repository, so Google must never accept an app that is signed with it as Motif. A new key means a new install of the release build, which deletes its data and its model files on that device.
+2. Create the Supabase project on the Free plan, and turn on multi-factor sign-in for the Supabase account and for the Google account.
+3. In Google Cloud, set up the consent screen with the scopes `openid`, `email` and `profile`, one Web client, and one Android client each for the debug key and for the private release key, with the package `dev.taiphuong.motif` and the SHA-1 of the key. The fake key gets no client.
+4. In the Supabase dashboard, turn on the Google provider and enter the client ids, the Web client first.
+5. Put the three values into `local.properties`.
+6. After the first sign-in, turn the sign-ups off. Add a second Google account for the test with two users.
+
+**Risks that stay**
+- Supabase can read the copied rows, and so can anyone who gets into the developer's Supabase account. Supabase encrypts them on its disks (AES-256) and on the way (TLS). It also gets the address of the Google account, and with the scope `profile` its name and the address of its picture (assumed).
+- The Free plan has no automatic backups and 500 MB for the database, and it pauses a project after 1 week without use. So the phone stays the main copy.
+- An access token works until it runs out, by default after 1 hour, also after a sign-out.
+- Who gets into the Google account gets the backup.
+- A debug build, or a build signed with the fake key, can open the database and so read the session (the carried note of the security reports of Milestone 4).
+
+**First cut of the parts** (the `parts.md` of the milestone decides)
+
+| Row | Build | Checked by |
+|---|---|---|
+| 11a | The steps of the developer above, and the release build signed with the private key | The release build with the new key starts on the vivo |
+| 11b | The tables and policies as SQL migrations | A test with two users: the second reads, changes and deletes no row of the first, and a request without a sign-in gets no row |
+| 11c | `backupId` and `backup_session` in the database of the phone | A tested schema change, and the saved designs are still there |
+| 11d | `:domain:backup` and `:data:backup` with the client, the session in the database, sign-in and sign-out, and the new architecture rules | Unit tests with a fake, and the architecture tests |
+| 11e | The Backup screen in Settings with "Sign in with Google" | Screenshots of each state, and one sign-in by hand on the vivo |
+| 11f | "Back up now" | Unit tests against a small local server, and the rows in the dashboard after one run |
+| 11g | Restore with the checks of every row | Unit tests with rows that break each rule, and one restore on a second emulator that holds no model file |
+| 11h | The daily backup with WorkManager, the rule for a second phone, and "Delete backup" | Unit tests with virtual time, and one run on two devices |
+| 11i | The final test and the security test | F18's "done when", the log and the traffic of the release build, and the Security Advisor |
+
+**Not in this milestone:** a sync between two phones that are used at the same time, sharing a design, another way to sign in, a backup of tastes, settings, thumbnails, typed requests, pictures or model files, encryption on the phone before the upload, Realtime and Storage of Supabase, the export to a file, and the delete of the user at Supabase from inside the app. That delete needs the secret key, so the developer does it in the dashboard.
+
+**Still to find out**
+- Whether "Allow new users to sign up" also stops a Google account that signs in for the first time. The documents do not say. If it does not, add a hook that runs before a user is made, or a table of the users that may write.
+- Whether the "Testing" state of Google's consent screen already limits the sign-in to the listed test users.
+- Whether Supabase needs the client secret of Google for this sign-in on Android.
+- What happens to a paused project that nobody starts again, and whether the daily backup counts as use.
+- Where the private key is kept, and how Gradle reads it without a path or a password in the repository.
+- How the policies are tested: with `supabase test db`, which needs the Supabase CLI and Docker on the development machine, or with one scripted run with two test users. Ask before installing a tool.
+- The keep rules of R8 for Ktor, supabase-kt and Credential Manager. Supabase names one for `androidx.credentials.playservices`. One sign-in and one backup must run in the release build.
+- A saved sample design: a new install has the ten samples again, so the plan decides how a restore matches them.
+- Supabase is "deprecating" the old `anon` and `service_role` keys in early 2027, with no exact date. Use only the new key format.
+- A Maestro flow can't tap the account sheet of Google (assumed), so the sign-in is checked by hand.
+
 ## 12. Tests
 
 **Tools**
@@ -1356,6 +1491,7 @@ No new module was needed. The list, the download and `ModelDownloadWorker` are i
 - **Model download:** against a small local server, never against Hugging Face: a new download, a resume, a server that ignores the range, a connection that ends early, a wrong SHA-256 and too little space.
 - **Model engine:** with `FakeModelEngine` and virtual time, the session loads once for several requests, closes after 60 seconds and never during a reply.
 - **Model list:** the mark for phones with 12, 8, 6, 4 and 3 GB, the pick survives a restart, only a ready model can be picked, a new pick closes the old engine before the new one loads, and deleting the picked model moves the pick.
+- **Backup (F18):** with `FakeBackupRepository`, the Backup screen in each of its states. Against a small local server or a fake, never against the real project: a backup, a restore that skips a row with an unknown template, a text that is too long or a name with invisible characters, a restore that doubles nothing, a session that Supabase ended and a paused project. The schema change with `backupId` keeps the saved designs. The policies at Supabase with two users: the second reads, changes and deletes no row of the first, and a request without a sign-in gets no row. On device: no request to Supabase before the sign-in, and no token in the log or in a file outside the database. The account sheet of Google belongs to Android, so one sign-in by hand on the vivo proves it (assumed).
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
 - **End to end (Maestro), today:** twelve flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). `choose-model.yaml` needs an emulator with no model file, `collections.yaml` needs a device with nothing saved and no collection, `panes.yaml` needs a window of at least 840 x 480 dp, and the last two need a debug build and a model on the device. The commands are in `.claude/rules/conventions.md`.
@@ -1400,3 +1536,12 @@ No new module was needed. The list, the download and `ModelDownloadWorker` are i
 - Android Keystore: https://developer.android.com/privacy-and-security/keystore
 - Material 3 guidance (the expressive look of F17): https://m3.material.io
 - Open source Material 3 Expressive projects (ideas for the screen kinds and small parts of F17 only): https://github.com/topics/material-3-expressive
+- supabase-kt, the stable 3.X line (F18): https://github.com/supabase/supabase-kt/tree/3.X
+- supabase-kt version 4, the announcement: https://supabase.com/changelog/supabase-kt-v4-alpha
+- Sign in with Google at Supabase: https://supabase.com/docs/guides/auth/social-login/auth-google
+- Sign in with Google with Credential Manager: https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation
+- Supabase Row Level Security: https://supabase.com/docs/guides/database/postgres/row-level-security
+- Supabase, securing the Data API: https://supabase.com/docs/guides/api/securing-your-api
+- Supabase API keys: https://supabase.com/docs/guides/api/api-keys
+- Supabase sessions: https://supabase.com/docs/guides/auth/sessions
+- Supabase pricing and limits: https://supabase.com/pricing
