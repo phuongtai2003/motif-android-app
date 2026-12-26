@@ -274,13 +274,13 @@ Feed and Detail read the designs from the database.
 - [x] 14. `DesignSource` in the domain. The sample recipes move to `SampleDesigns.kt`. `DesignRows.kt` turns a row into a design and a recipe into a row. Test T-13: every sample recipe is the same after a way through a row.
       Files: `domain/design/src/main/.../DesignSource.kt` (new), `data/design/src/main/.../SampleDesigns.kt` (new), `DesignRows.kt` (new), `TemplateJson.kt` (change: share the reading of a token value), `data/design/src/test/.../DesignRowsTest.kt` (new), `SampleRecipesTest.kt` (new, from `InMemoryDesignRepositoryTest.kt`), `SamplePromptsTest.kt` (change)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`. `docs/sample-prompts.md` must not change.
-- [ ] 15. `RoomDesignRepository`, bound in place of `InMemoryDesignRepository`, which is deleted with its test. `EncryptedDesignStorage.open()` puts the sample designs in when the table is empty (AC-1). Tests T-14 and T-15.
+- [x] 15. `RoomDesignRepository`, bound in place of `InMemoryDesignRepository`, which is deleted with its test. `EncryptedDesignStorage.open()` puts the sample designs in when the table is empty (AC-1). Tests T-14 and T-15.
       Files: `data/design/src/main/.../RoomDesignRepository.kt` (new), `EncryptedDesignStorage.kt`, `DesignDataModule.kt` (change), `InMemoryDesignRepository.kt` (delete), `data/design/src/test/.../RoomDesignRepositoryTest.kt` (new), `EncryptedDesignStorageTest.kt` (change), `InMemoryDesignRepositoryTest.kt` (delete)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
 - [ ] 16. The devices, once. On `emulator-5554`, with the debug build of this branch installed over the old one, no uninstall and no clear (T-16: AC-1, AC-2): Feed shows the 10 designs, `smoke.yaml` passes, the first 16 bytes of the database file, `sqlite3` on a copy of the file, a restart of the app and the count of rows after it. On `emulator-5556`, behind the guard of step 12, with the debug build (T-17: AC-5): damage the passphrase file with `run-as`, start, see the error screen, see that no file was deleted, tap "Start fresh", confirm, see Feed with the 10 designs. Then the other way: keep the passphrase file, overwrite the start of the database file, start, and see the error screen again. Then the release build there, after an uninstall of the debug build (T-18: AC-8 early): it starts, Feed shows the 10 designs, and `smoke.yaml` passes.
       Files: `docs/features/milestone-4-library/evidence/part-1/` (not in git)
       Check: the outputs and the screenshots are in the folder. If the release build does not start, find the missing keep rule, add it, and run once more. The copy of the database file stays in the evidence folder and is deleted after the security test.
-- [ ] 17. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 17. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 1e: `milestone-4/1e-part-1-reports`
 
