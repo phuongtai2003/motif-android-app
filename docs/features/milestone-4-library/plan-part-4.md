@@ -304,7 +304,7 @@ The keys and the proof that the shell can show them. No screen exists yet, so th
       Check: `./gradlew :data:design:testDebugUnitTest :core:ui:testDebugUnitTest --rerun`
 - [x] 15. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
-### Pull request 4e: `milestone-4/4e-add-to-collection-sheet`
+### Pull requests 4e1 and 4e2: `milestone-4/4e1-collection-name-dialog`, `milestone-4/4e2-add-to-collection-sheet`
 
 The sheet exists and nothing opens it yet.
 
@@ -537,3 +537,5 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 18:** `addToCollectionEntry()` takes no `Navigator`, because the sheet opens no other screen and `:app` closes it.
 
 **Step 18:** The row shows only the number, as in the design. A screen reader reads "4 designs".
+
+**Pull request 4e:** It went out as two pull requests, because it had about 870 changed lines of code against the limit of about 600. `milestone-4/4e1-collection-name-dialog` holds steps 16 and 17. `milestone-4/4e2-add-to-collection-sheet` holds step 18 and sits on it. Step 19 ran on each of them. So part 4 has eleven pull requests.

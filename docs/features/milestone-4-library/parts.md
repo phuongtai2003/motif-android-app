@@ -146,7 +146,7 @@ Touches: `:core:model`, `:core:database`, `:domain:design`, `:data:design`, `:co
 
 Completes: AC-4, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-30.
 
-Hidden by: 4e and 4g can't be reached when they are merged. Between 4f and 4h a collection can be made and filled, but not looked at.
+Hidden by: 4e1, 4e2 and 4g can't be reached when they are merged. Between 4f and 4h a collection can be made and filled, but not looked at.
 
 Done when: the new flow passes on the emulator, and a release build shows an open collection again after Android ended the process.
 
@@ -158,7 +158,8 @@ Pull requests, as planned in `plan-part-4.md`:
 | 4b | `CollectionDao` with its tests. The schema does not change |
 | 4c | Collections in the domain: the repository, the name rule, two use cases, the fake |
 | 4d | Collections in the data layer, and the number of collections of each design |
-| 4e | Three icons, the name dialog and the sheet "Add to collection". Nothing opens it yet |
+| 4e1 | Three icons and the name dialog. Nothing opens it yet |
+| 4e2 | The sheet "Add to collection". Nothing opens it yet |
 | 4f | The long-press menu of a cell, the "Remove from saved" dialog, and Feed and "Saved" open the sheet |
 | 4g | The collection screen with its pictures. Nothing opens it yet |
 | 4h | The view switch and the "Collections" view. One look on the emulator |
