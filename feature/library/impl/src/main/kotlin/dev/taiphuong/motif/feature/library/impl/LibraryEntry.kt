@@ -30,6 +30,7 @@ fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
             onSavedChange = viewModel::onSavedChange,
             onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
             onTagSelect = viewModel::onTagSelect,
+            onShowCollections = {},
         )
     }
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -57,6 +58,7 @@ class LibraryScreenTest {
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
     private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTags = mutableListOf<String?>()
+    private var collectionsTaps = 0
     private var checkColor = Color.Unspecified
 
     @Test
@@ -129,6 +131,29 @@ class LibraryScreenTest {
         composeRule.onNodeWithText(EMPTY_TITLE).assertDoesNotExist()
         composeRule.onNodeWithText(EMPTY_HINT).assertDoesNotExist()
         composeRule.onNodeWithText(ALL).assertDoesNotExist()
+        composeRule.onNodeWithText("Collections").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Saved is the selected view, and only a tap on Collections asks for the other one`() {
+        show(twoSavedDesigns)
+
+        assertSwitchShowsSaved()
+    }
+
+    @Test
+    fun `the view switch shows also without a saved design`() {
+        show(LibraryUiState(isLoading = false))
+
+        assertSwitchShowsSaved()
+    }
+
+    @Test
+    @Config(qualifiers = "w640dp-h320dp-xhdpi")
+    fun `in a low window the empty text can be scrolled into view`() {
+        show(LibraryUiState(isLoading = false))
+
+        composeRule.onNodeWithText(EMPTY_HINT).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -194,6 +219,13 @@ class LibraryScreenTest {
     private val isSelectedCell = isSelected() and hasContentDescription(", card", substring = true)
     private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
 
+    private fun assertSwitchShowsSaved() {
+        composeRule.onNodeWithText("Saved").assert(isRadioButton).assertIsSelected().performClick()
+        assertEquals(0, collectionsTaps)
+        composeRule.onNodeWithText("Collections").assert(isRadioButton).assertIsNotSelected().performClick()
+        assertEquals(1, collectionsTaps)
+    }
+
     private fun hasCheckIcon(label: String): Boolean {
         val chip = composeRule.onNodeWithText(label)
         val chipLeft = chip.fetchSemanticsNode().boundsInRoot.left
@@ -213,6 +245,7 @@ class LibraryScreenTest {
                 onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
                 onAddToCollection = { designsToAdd += it },
                 onTagSelect = { selectedTags += it },
+                onShowCollections = { collectionsTaps++ },
             )
         }
     }
