@@ -2,7 +2,7 @@
 
 Status: Approved
 
-Part 1 of `parts.md`, in five stacked pull requests: 1a to 1e. It completes AC-1, AC-2, AC-3, AC-5, AC-6, AC-7, AC-9 and AC-10 of `requirements.md`, and it shows AC-8 early, because a missing R8 rule or a library that does not load shows only on a device.
+Part 1 of `parts.md`, in six stacked pull requests: 1a, 1b, 1b-2, 1c, 1d and 1e. It completes AC-1, AC-2, AC-3, AC-5, AC-6, AC-7, AC-9 and AC-10 of `requirements.md`, and it shows AC-8 early, because a missing R8 rule or a library that does not load shows only on a device.
 
 After this part the app looks the same as today. The 10 sample designs come from an encrypted database, and a database that can't be opened leads to an error screen with "Start fresh".
 
@@ -241,6 +241,10 @@ The passphrase, the key and the encrypted open. The app still does not open the 
 - [x] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
       Files: `app/src/main/keepRules/rules.keep` (change)
       Check: `./gradlew assembleRelease`
+### Pull request 1b-2: `milestone-4/1b-2-database-rules`
+
+The architecture rules of the database. Split from 1b, which had grown past 600 changed lines.
+
 - [x] 8. `DatabaseRulesTest` (AC-6, and the "never logged" of AC-3): only `core/database` names Room, SQLCipher and the Keystore. Only data modules name `core.database`. `core/database` names no log. One test plants a file and shows that the rule finds it. Test T-9.
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/DatabaseRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`.
@@ -273,7 +277,7 @@ Feed and Detail read the designs from the database.
 - [ ] 15. `RoomDesignRepository`, bound in place of `InMemoryDesignRepository`, which is deleted with its test. `EncryptedDesignStorage.open()` puts the sample designs in when the table is empty (AC-1). Tests T-14 and T-15.
       Files: `data/design/src/main/.../RoomDesignRepository.kt` (new), `EncryptedDesignStorage.kt`, `DesignDataModule.kt` (change), `InMemoryDesignRepository.kt` (delete), `data/design/src/test/.../RoomDesignRepositoryTest.kt` (new), `EncryptedDesignStorageTest.kt` (change), `InMemoryDesignRepositoryTest.kt` (delete)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 16. The devices, once. On `emulator-5554`, with the debug build of this branch installed over the old one, no uninstall and no clear (T-16: AC-1, AC-2): Feed shows the 10 designs, `smoke.yaml` passes, the first 16 bytes of the database file, `sqlite3` on a copy of the file, a restart of the app and the count of rows after it. On `emulator-5556`, behind the guard of step 12, with the debug build (T-17: AC-5): damage the passphrase file with `run-as`, start, see the error screen, see that no file was deleted, tap "Start fresh", confirm, see Feed with the 10 designs. Then the release build there, after an uninstall of the debug build (T-18: AC-8 early): it starts, Feed shows the 10 designs, and `smoke.yaml` passes.
+- [ ] 16. The devices, once. On `emulator-5554`, with the debug build of this branch installed over the old one, no uninstall and no clear (T-16: AC-1, AC-2): Feed shows the 10 designs, `smoke.yaml` passes, the first 16 bytes of the database file, `sqlite3` on a copy of the file, a restart of the app and the count of rows after it. On `emulator-5556`, behind the guard of step 12, with the debug build (T-17: AC-5): damage the passphrase file with `run-as`, start, see the error screen, see that no file was deleted, tap "Start fresh", confirm, see Feed with the 10 designs. Then the other way: keep the passphrase file, overwrite the start of the database file, start, and see the error screen again. Then the release build there, after an uninstall of the debug build (T-18: AC-8 early): it starts, Feed shows the 10 designs, and `smoke.yaml` passes.
       Files: `docs/features/milestone-4-library/evidence/part-1/` (not in git)
       Check: the outputs and the screenshots are in the folder. If the release build does not start, find the missing keep rule, add it, and run once more. The copy of the database file stays in the evidence folder and is deleted after the security test.
 - [ ] 17. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
@@ -306,7 +310,7 @@ Feed and Detail read the designs from the database.
 | T-14 | AC-1 | unit | Given rows in the fake DAO, then the repository gives their designs in the same order, and nothing for an unknown id | `data/design/.../RoomDesignRepositoryTest.kt` |
 | T-15 | AC-1 | unit | Given an empty table, when the storage opens, then the 10 sample designs are in it, in today's order, each with the type of its template, feed 1, its position and the source `SAMPLE`. Given a second open, then nothing is added | `data/design/.../EncryptedDesignStorageTest.kt` |
 | T-16 | AC-1, AC-2 | device | Given the debug build on `emulator-5554`, then Feed shows the 10 designs and `smoke.yaml` passes. The first 16 bytes of the database file are not the header of SQLite, and `sqlite3` can't read a copy. After a restart the table still has 10 rows | Evidence of step 16 |
-| T-17 | AC-5 | device | Given the debug build on `emulator-5556` with a damaged passphrase file, then the error screen shows and every file is still there. Given "Start fresh" and the confirmation, then Feed shows the 10 designs from a new database, and the settings files are as before | Evidence of step 16 |
+| T-17 | AC-5 | device | Given the debug build on `emulator-5556` with a damaged passphrase file, then the error screen shows and every file is still there. Given "Start fresh" and the confirmation, then Feed shows the 10 designs from a new database, and the settings files are as before. Given a good passphrase file and a database file with a damaged start, then the error screen shows too | Evidence of step 16 |
 | T-18 | AC-8 early | device | Given the release build on `emulator-5556`, then it starts, Feed shows the 10 designs and `smoke.yaml` passes | Evidence of step 16 |
 | T-19 | AC-10 | security | Given the release build, when a backup is tried as in part 8 of Milestone 3, then it holds neither the database nor the passphrase file | Security report |
 | T-20 | AC-2, AC-3 | security | Given a debug build and `adb`, then the report says what can be read: the encrypted database file, the sealed passphrase file, and whether the passphrase can be got. Given the logs of a start, then they hold no passphrase | Security report |
@@ -372,3 +376,5 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 - **Step 6:** only the gate makes a passphrase. The driver of Room only reads it, so a read of the database before `open()` fails with an `IllegalStateException`.
 - **Step 6:** the try of the file catches `androidx.sqlite.SQLiteException`, the name of `android.database.SQLException` on Android and the parent of `android.database.sqlite.SQLiteException`, because a statement of SQLCipher's driver can throw it.
 - **Step 6:** the gate makes the folder of the database before the try, because SQLCipher does not.
+- **Step 8:** it is its own pull request, 1b-2, on top of 1b. With the fixes of the review 1b had 677 changed lines, more than the 600 of the builders' rules.
+- **Step 16, T-17:** one more case on the emulator: a database file with a damaged start. No other test runs the real catch of SQLCipher's exception.
