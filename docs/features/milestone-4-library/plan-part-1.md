@@ -221,7 +221,7 @@ The module with its tables. Nothing uses it yet.
 - [x] 2. The libraries and the module. Add Room 3 (`room3-runtime`, `room3-compiler`, the Gradle plugin `androidx.room3`), SQLCipher and `androidx.sqlite` to the catalog, each pinned exactly. Take the `androidx.sqlite` version that Room 3.0.3 resolves to, and not less than 2.7.0. Make `:core:database` with `motif.android.library`, `motif.hilt` and the Room plugin, with its schema folder.
       Files: `gradle/libs.versions.toml` (change), `build-logic/convention/build.gradle.kts` (change), `settings.gradle.kts` (change), `core/database/build.gradle.kts` (new)
       Check: `./gradlew :core:database:assembleDebug`, and `./gradlew :core:database:dependencies --configuration debugRuntimeClasspath` shows one version of `androidx.sqlite`.
-- [ ] 3. Show first that a DAO test runs on the computer: one entity, one DAO, one test with an in-memory database and `BundledSQLiteDriver`. One try and one retry. If it does not run, use Robolectric with `AndroidSQLiteDriver` and write the reason into the pull request.
+- [x] 3. Show first that a DAO test runs on the computer: one entity, one DAO, one test with an in-memory database and `BundledSQLiteDriver`. One try and one retry. If it does not run, use Robolectric with `AndroidSQLiteDriver` and write the reason into the pull request.
       Files: `core/database/src/test/kotlin/dev/taiphuong/motif/core/database/DesignDaoTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
 - [ ] 4. The three entities, `MotifDatabase` of version 1, `DesignDao` with its four functions, and the schema file (AC-9, half of AC-1). Tests T-1 and T-2.

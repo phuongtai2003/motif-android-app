@@ -15,7 +15,7 @@ dependencies {
     implementation(libs.sqlcipher.android)
     ksp(libs.androidx.room3.compiler)
 
-    testImplementation(libs.androidx.sqlite.bundled)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
