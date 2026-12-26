@@ -271,7 +271,7 @@ Feed and "Saved" select. `LocalShowsTwoPanes` is still false everywhere, so the 
 - [x] 13. Detail as a pane (AC-26, AC-27). `onBack` of `DetailScreen` and `DetailTopBar` can be null, and then there is no Back button. The entry gives null when `LocalShowsTwoPanes` is true. Tests T-19 and T-20. Detail was never drawn under 360 dp wide: when a text or a control is cut at 344 dp, fix it in Detail and say so, or stop when the fix is not small.
       Files: `feature/detail/impl/.../DetailEntry.kt`, `DetailScreen.kt`, `DetailTopBar.kt` (change), `feature/detail/impl/test/.../DetailScreenTest.kt`, `DetailSizesScreenshotTest.kt` (change), 6 new pictures
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`, record, look at the six pictures, verify.
-- [ ] 14. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 14. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3e: `milestone-4/3e-detail-fold`
 
