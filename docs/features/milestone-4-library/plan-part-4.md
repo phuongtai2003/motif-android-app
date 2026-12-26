@@ -348,13 +348,13 @@ The screen of one collection. Nothing opens it yet.
 
 Everything of Library can be reached.
 
-- [ ] 27. The view switch (AC-19). "Saved" and "Collections" as `ChoiceButtons`, the first row of the content of both views, also in the empty state and not while "Saved" loads. `LibraryEntry` calls `showAsFirstScreen`. Every picture of "Saved" is recorded again. Test T-27, first half.
+- [x] 27. The view switch (AC-19). "Saved" and "Collections" as `ChoiceButtons`, the first row of the content of both views, also in the empty state and not while "Saved" loads. `LibraryEntry` calls `showAsFirstScreen`. Every picture of "Saved" is recorded again. Test T-27, first half.
       Files: `feature/library/impl/.../LibraryViewSwitch.kt` (new), `LibraryScreen.kt`, `LibraryEntry.kt` (change), `strings.xml` (change), `feature/library/impl/test/.../LibraryScreenTest.kt` and the helper that draws the screen (change), 18 changed pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look at each, verify.
-- [ ] 28. The "Collections" view (AC-19, AC-18, AC-32): `CollectionListViewModel`, its state, the screen and its entry. The large top bar of Library, the view switch, a card with a clover sticker, the name and "%d designs" for each collection, at most 600 dp wide in the middle. The floating button "New collection" in every state, which opens `CollectionNameDialog`. The empty state. A tap on a card navigates to `CollectionNavKey`. `:app` lists the entry. Tests T-26 and T-27, and the pictures of T-28.
+- [x] 28. The "Collections" view (AC-19, AC-18, AC-32): `CollectionListViewModel`, its state, the screen and its entry. The large top bar of Library, the view switch, a card with a clover sticker, the name and "%d designs" for each collection, at most 600 dp wide in the middle. The floating button "New collection" in every state, which opens `CollectionNameDialog`. The empty state. A tap on a card navigates to `CollectionNavKey`. `:app` lists the entry. Tests T-26 and T-27, and the pictures of T-28.
       Files: `feature/library/impl/.../CollectionListEntry.kt`, `CollectionListScreen.kt`, `CollectionListUiState.kt`, `CollectionListViewModel.kt` (new), `strings.xml` (change), `app/.../MotifApp.kt` (change), `feature/library/impl/test/.../CollectionListViewModelTest.kt`, `CollectionListScreenTest.kt`, `CollectionListScreenScreenshotTest.kt`, `CollectionListSizesScreenshotTest.kt` (new), 20 new pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look at each, verify.
-- [ ] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 - [ ] 30. One look on `emulator-5556`, by the planner (T-35). Debug build, a window of 1280 x 800 dp: "Collections" over the full width beside the rail, a collection as the left pane with its first design in Detail, the sheet over both panes, and Back from the collection. Then a phone window: the sheet and the name dialog with the keyboard open. Then the size and the density are reset.
       Files: `docs/features/milestone-4-library/evidence/part-4/panes-look/` (not in git)
       Check: the screenshots are in the folder. No pane is cut, the sheet lies over both panes, and the keyboard does not hide the name field or its buttons. A flaw goes into the report, and its fix is your decision.
@@ -555,3 +555,17 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 25:** At 200% font size a name of 30 letters lost its second line. The bar of a collection is now as high as two lines of its title, and never lower than 64 dp. `FittingTitle` takes that height, and its line height follows the size of its letters. So a title of Detail that has to shrink has its lines closer together. No picture of Detail changes. Its bar keeps 64 dp, so a very long title can still lose a line there at 200%.
 
 **Pull request 4g:** It went out as three pull requests, because step 24 alone had about 810 changed lines of code. `milestone-4/4g1-collection-view-model` holds step 23 and the ViewModel of step 24 with its test. `milestone-4/4g2-collection-screen` holds the rest of step 24. `milestone-4/4g3-collection-sizes` holds step 25. Step 26 ran on each of them. So part 4 has thirteen pull requests.
+
+**Step 27:** "Saved" has 20 pictures, not 18: 4 of `LibraryScreenScreenshotTest` and 16 of `LibrarySizesScreenshotTest`. All 20 are recorded again.
+
+**Step 27:** The switch comes one commit before the screen it leads to. In that commit a tap on "Collections" does nothing, so the app can't open a screen that has no entry yet. The commit of the screen connects it, together with `collectionListEntry`.
+
+**Step 27:** The switch is at most 600 dp wide and in the middle, as the cards of "Collections", so it stays in its place when the view changes. A tap on the view that shows already does nothing.
+
+**Step 27:** `EmptyState` scrolls when its window is too low for it, because the switch takes some of the height. One test more than T-27 asks for checks that. No picture of an empty collection changes.
+
+**Step 28:** The top bar and the clouds of "Saved" moved to `LibraryScaffold.kt`, because both views show them.
+
+**Step 28:** The name of "New collection" is on its plus icon for the screen reader. This button of Material hides its text from the screen reader.
+
+**Step 28:** Two tests more than T-27 asks for: the last card can be scrolled above "New collection", and the dialog gives the typed name to "Create".
