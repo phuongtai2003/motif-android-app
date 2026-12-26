@@ -286,9 +286,9 @@ From here Shuffle works: the template stays and every value changes.
 - [x] 32. The docs say what was built: the progress line, the number of flows and the place of `presets.json` in `docs/motif.md`; the screens, the tests and the known gaps in `docs/project-overview.md`; the shared parts in `.claude/rules/conventions.md`; the status of part 5 in `parts.md`.
       Files: those four files
 - [x] 33. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, and the Python tests. Test T-38.
-- [ ] 34. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
+- [x] 34. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
       Files: `security-report-part-5.md`, `test-report-part-5.md`
-- [ ] 35. The ticks of this plan and the status of part 5.
+- [x] 35. The ticks of this plan and the status of part 5.
 
 ## Test cases
 
@@ -369,7 +369,7 @@ Choices of this plan:
 9. **A copy saved after a shuffle has the source `EDIT`,** as every copy made in Detail. No screen reads the source yet.
 10. **`TemplateRepository` reads the presets.** No repository of its own.
 11. **A text that can't be read after every try becomes pure black or white,** not the near-black and near-white of the validator. Those two reach only 4.2 to 1 on a middle gray.
-12. **Ten pull requests.** The Detail pictures are recorded twice, in 5f and in 5g, because the button and the locks are two pull requests.
+12. **Eleven pull requests** (ten in the first plan, before 5b became two). The Detail pictures are recorded twice, in 5f and in 5g, because the button and the locks are two pull requests.
 
 ## Needs approval
 
@@ -421,3 +421,8 @@ Choices of this plan:
 - **Step 31, the runs:** on 27 December 2026, with the debug build and the release build of the code of 5i. T-34 passed: "Corner radius, 2 dp" and the closed lock of "Colors" were the same after a turn to landscape and back. T-35 passed: `shuffle.yaml` on the release build with airplane mode on and no network. T-36 passed: 95 frames, 96.8% within 32 ms. T-37: all thirteen flows passed, eight with the debug build on `emulator-5554` and eight with the release build on `emulator-5556`. `smoke.yaml`, `save.yaml` and `shuffle.yaml` ran with both builds. Only `slider-ends.yaml` needed its second run. The notes are in `evidence/part-5/device-runs.md`.
 - **Step 31, device time:** about 25 minutes on the two emulators, of which 6 were for the new heights of `slider-ends.yaml`. That is more than the 15 minutes of one pull request.
 - **Step 33:** every automatic check ran from scratch on commit `4342536`, by the planner. `./gradlew check --rerun-tasks`: 806 tasks, all executed, 1411 tests in 18 modules, none failed and none skipped. `./gradlew verifyRoborazziDebug`: passed, no picture differs from its baseline. `./gradlew :app:assembleRelease --rerun-tasks`: passed, 564 tasks, all executed. The 36 tests of the Python scripts: passed. Each ended with exit code 0. The outputs and the result files are in `evidence/part-5/end-of-part/`. The commits after `4342536` change only Markdown files.
+- **Step 34, the security report:** ready. Nothing must be fixed, nothing should be fixed, and it has four notes. One note is new: a slider or a lock that changes while a shuffle runs can be overwritten by its result. The known gaps of `docs/project-overview.md` name it. `saveCopy` and "values and locks stay in the ViewModel" are closed. The security tester used `emulator-5556` for about 8 minutes and ran `./gradlew lintRelease` once.
+- **Step 34, the test report:** ready. All 13 criteria of the part pass, AC-40, AC-42 and AC-43 hold early, and all 38 test cases pass. The tester made one run of its own of 3 minutes on `emulator-5556`, and turned airplane mode on and off there a second time for it. The plan had asked for that once.
+- **Step 34, a weak spot that stays:** `shuffle.yaml` checks that the locked colors stay, and not that an open value changes. So it would also pass if the first tap on Shuffle changed nothing. `DetailViewModelTest` and the tester's run show the change. The flow did not change after the report, because every single value can come out the same by chance.
+- **Step 35:** the ticks, the status of part 5 in `parts.md`, and the results in `docs/motif.md` and `docs/project-overview.md`, by the planner.
+
