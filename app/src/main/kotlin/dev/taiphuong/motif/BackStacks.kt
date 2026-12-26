@@ -34,7 +34,9 @@ internal fun rememberEntriesInUse(
     backStacks: Map<NavKey, NavBackStack<NavKey>>,
     entryProvider: (NavKey) -> NavEntry<NavKey>,
 ): List<NavEntry<NavKey>> {
-    val entries = backStacks.mapValues { (_, backStack) -> rememberDecoratedEntries(backStack, entryProvider) }
+    val entries = backStacks.mapValues { (destination, backStack) ->
+        rememberDecoratedEntries(backStack) { key -> entryProvider(key).inDestination(key, destination) }
+    }
     return navigator.destinationsInUse.flatMap(entries::getValue)
 }
 
@@ -50,3 +52,9 @@ private fun rememberDecoratedEntries(
     ),
     entryProvider = entryProvider,
 )
+
+private fun NavEntry<NavKey>.inDestination(key: NavKey, destination: NavKey): NavEntry<NavKey> = NavEntry(
+    key = key,
+    contentKey = "$destination: $contentKey",
+    metadata = metadata + paneMetadata(key, destination),
+) { Content() }
