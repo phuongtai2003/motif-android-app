@@ -241,7 +241,7 @@ The passphrase, the key and the encrypted open. The app still does not open the 
 - [x] 7. The keep rule of Room for R8. Read the rules that the SQLCipher AAR brings, and add none of our own unless the release run of step 16 fails.
       Files: `app/src/main/keepRules/rules.keep` (change)
       Check: `./gradlew assembleRelease`
-- [ ] 8. `DatabaseRulesTest` (AC-6, and the "never logged" of AC-3): only `core/database` names Room, SQLCipher and the Keystore. Only data modules name `core.database`. `core/database` names no log. One test plants a file and shows that the rule finds it. Test T-9.
+- [x] 8. `DatabaseRulesTest` (AC-6, and the "never logged" of AC-3): only `core/database` names Room, SQLCipher and the Keystore. Only data modules name `core.database`. `core/database` names no log. One test plants a file and shows that the rule finds it. Test T-9.
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/DatabaseRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`.
 
