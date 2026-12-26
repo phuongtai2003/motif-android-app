@@ -262,10 +262,10 @@ From here Shuffle works: the template stays and every value changes.
 - [ ] 24. The title of a cell no longer breaks inside a word at 200% font size (decision 17). Read first, in the sources of the project's Compose foundation: `TextAutoSize` and `TextAutoSizeLayoutScope`. If an own `TextAutoSize` can lay the text out and look at its lines, the title uses one. If not, the longest word is measured with a `TextMeasurer`. Write which one into "Changes to the plan". Test T-29.
       Files: `core/ui/.../CellTitle.kt` (new), `DesignGridCell.kt` (change), `core/ui/test/.../DesignCellTest.kt` (change)
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`
-- [ ] 25. The pictures that change are recorded again and looked at once: the large font pictures of Feed, "Saved" and a collection, and others only when a title got smaller. Test T-30.
+- [x] 25. The pictures that change are recorded again and looked at once: the large font pictures of Feed, "Saved" and a collection, and others only when a title got smaller. Test T-30.
       Files: changed pictures of `:core:ui`, `:feature:feed:impl`, `:feature:library:impl`
       Check: `./gradlew verifyRoborazziDebug`
-- [ ] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5i: `milestone-4/5i-grid-place`
 
@@ -409,3 +409,6 @@ Choices of this plan:
 - **Step 20, older tests of `DetailScreenTest`:** the Template card moves the other panels down. So one test got a higher window, two others an even higher one, and one now looks at the heading "Template" instead of "Prompt".
 - **Step 21:** 40 pictures changed and 2 are new. The pictures of the sizes start at the top of the panels, so most of them show only the lock of the Template card. The rows with their locks at 360 dp, and at 200% font size at 360 and 600 dp, were looked at once in pictures that are not kept. The tests of the labels at 200% font size hold these rows.
 - **Step 22:** the flow passed on `emulator-5554` at its first run, in about 2 minutes, with the debug build of this pull request. The locking of one panel is its own file, `.maestro/shared/lock-panel.yaml`, because the flow needs it four times.
+- **Step 24, the way:** the title uses an own `TextAutoSize`, `WholeWordsAutoSize` in `CellTitle.kt`. Its scope lays the text out at a font size, and the layout knows the width of its longest word (`minIntrinsicWidth`). So it needs no `TextMeasurer`. It starts at the size of `titleSmallEmphasized` and goes down by 1 sp until that word fits, at most to `labelSmall`. The width of a word that is not the last one includes the space after it, so a title can be 1 sp smaller than it must be. The line height gets smaller with the title, as in `FittingTitle`.
+- **Step 24, T-29 does not hold for 2 of the 10 titles, so step 24 has no tick:** at 360 dp and 200% font size the title has 86 dp. At the size of `labelSmall` "Orchard" needs 91 dp and "Concrete" 101 dp, so "Quiet Orchard" and "Concrete Hour" still break. That is what "Behavior" says for a word that is too long at the smallest size, but not what T-29 says. The tests show all 10 titles whole at 412 dp, and the other 8 at 360 dp. Open question for the developer.
+- **Step 25:** 6 pictures changed, light and dark of Feed, "Saved" and a collection at 200% font size. In each only "Midnight Aquarium Lounge" got smaller. Its three words need three lines, and the title has two, so it now ends in "Aquariu…" and no longer breaks "Midnight". No picture at the normal font size changed.
