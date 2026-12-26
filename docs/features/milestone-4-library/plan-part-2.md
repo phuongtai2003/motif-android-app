@@ -297,16 +297,16 @@ Rules for every builder and tester of this part:
 
 Save in the domain and the data layer. No screen uses it yet.
 
-- [ ] 4. The domain: `Design.isSaved`, `DesignSource.EDIT`, `DesignWriteResult` and the four new functions of `DesignRepository`. `FakeDesignRepository` keeps saved designs, makes copies, and can be told to fail its writes.
+- [x] 4. The domain: `Design.isSaved`, `DesignSource.EDIT`, `DesignWriteResult` and the four new functions of `DesignRepository`. `FakeDesignRepository` keeps saved designs, makes copies, and can be told to fail its writes.
       Files: `domain/design/.../Design.kt`, `DesignSource.kt`, `DesignRepository.kt` (change), `DesignWriteResult.kt` (new), `core/testing/.../FakeDesignRepository.kt` (change), `domain/design/test/.../DesignTest.kt` (change)
       Check: `./gradlew :domain:design:test --rerun`
-- [ ] 5. The four new functions of `DesignDao` (T-4). The schema file must not change.
+- [x] 5. The four new functions of `DesignDao` (T-4). The schema file must not change.
       Files: `core/database/.../DesignDao.kt` (change), `core/database/test/.../DesignDaoTest.kt` (change)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`, and `git status` shows no change in `core/database/schemas/`.
-- [ ] 6. `RoomDesignRepository` implements the new functions, with a clock as `EncryptedDesignStorage` has one. `DesignRows.kt` reads `isSaved` from a row. The three writes catch `android.database.SQLException`. Test T-5.
+- [x] 6. `RoomDesignRepository` implements the new functions, with a clock as `EncryptedDesignStorage` has one. `DesignRows.kt` reads `isSaved` from a row. The three writes catch `android.database.SQLException`. Test T-5.
       Files: `data/design/.../RoomDesignRepository.kt`, `DesignRows.kt` (change), `data/design/test/.../RoomDesignRepositoryTest.kt`, `FakeDesignDao.kt`, `DesignRowsTest.kt` (change)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 7. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 7. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2c: `milestone-4/2c-toggle-and-preview`
 
@@ -507,3 +507,5 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 
 - **Step 2:** `core/testing/.../FakeDesignStorage.kt` changed too. It counts the opens, can take time to open, and its state can change between two opens.
 - **Step 2:** `OutlinedButton` of this Material version draws its text in `onSurfaceVariant`. "Start fresh" gets `primary` by hand, as `design.md` says. Its outline is the stock one.
+- **Step 4:** `FakeDesignRepository` also answers the parent of a copy (`parentOf`), for the Detail tests of step 19. Its KDoc is gone, because the project has no comments in code.
+- **Step 6:** the unit tests can make Android's SQL exception on the computer, so the fallback with Robolectric was not needed.
