@@ -1,7 +1,9 @@
 <resources>
     <string name="app_name">Motif</string>
     <string name="database_error_title">Your designs can\'t be opened</string>
-    <string name="database_error_explanation">The key that protects them is gone or damaged, so they can\'t be brought back. Start fresh removes them and makes a new, empty library. Your models and settings stay.</string>
+    <string name="database_error_explanation">Something is wrong with your saved designs or with the key that protects them. Try again first. If it still fails, Start fresh removes them and makes a new, empty library. Your models and settings stay.</string>
+    <string name="database_error_still_unreadable">Still can\'t be opened.</string>
+    <string name="database_error_try_again">Try again</string>
     <string name="database_error_start_fresh">Start fresh</string>
     <string name="database_error_question">Remove all saved designs?</string>
     <string name="database_error_warning">This can\'t be undone.</string>

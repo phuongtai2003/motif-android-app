@@ -22,6 +22,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 private const val QUESTION = "Remove all saved designs?"
+private const val FAILED_TRY = "Still can't be opened."
 
 @RunWith(RobolectricTestRunner::class)
 class DatabaseErrorScreenTest {
@@ -29,7 +30,32 @@ class DatabaseErrorScreenTest {
     val composeRule = createComposeRule()
 
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+    private var tries = 0
     private var freshStarts = 0
+
+    @Test
+    fun `Try again tries once without a question`() {
+        show()
+
+        composeRule.onNodeWithText("Try again").performClick()
+
+        assertEquals(1, tries)
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `before a failed try no line about it shows`() {
+        show()
+
+        composeRule.onNodeWithText(FAILED_TRY).assertDoesNotExist()
+    }
+
+    @Test
+    fun `after a failed try a line says so`() {
+        show(hasTryAgainFailed = true)
+
+        composeRule.onNodeWithText(FAILED_TRY).assertIsDisplayed()
+    }
 
     @Test
     fun `Start fresh asks first`() {
@@ -84,6 +110,7 @@ class DatabaseErrorScreenTest {
     @Test
     fun `the buttons are read as buttons`() {
         show()
+        composeRule.onNodeWithText("Try again").assert(isButton)
         composeRule.onNodeWithText("Start fresh").assert(isButton)
 
         tapStartFresh()
@@ -98,10 +125,10 @@ class DatabaseErrorScreenTest {
         composeRule.onNodeWithText("Start fresh").performClick()
     }
 
-    private fun show() = composeRule.setContent { Screen() }
+    private fun show(hasTryAgainFailed: Boolean = false) = composeRule.setContent { Screen(hasTryAgainFailed) }
 
     @Composable
-    private fun Screen() = MotifTheme(darkTheme = false) {
-        DatabaseErrorScreen(onStartFresh = { freshStarts++ })
+    private fun Screen(hasTryAgainFailed: Boolean = false) = MotifTheme(darkTheme = false) {
+        DatabaseErrorScreen(hasTryAgainFailed, onTryAgain = { tries++ }, onStartFresh = { freshStarts++ })
     }
 }

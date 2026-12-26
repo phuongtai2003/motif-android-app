@@ -39,7 +39,7 @@ Other paths:
 - **Leaving Detail with changes that were not saved:** the changes are lost, as today.
 - **The lock of the template is opened:** the next shuffle can pick another template of the same component type. The texts are then the defaults of that template.
 - **A tag chip in "Saved":** only the saved designs with that tag show. "All" shows every saved design again.
-- **The database can't be opened,** for example because the key in the Android Keystore is gone: the app's own code deletes nothing, and the database file and the passphrase file are kept. It shows an error with a "Start fresh" button. After a tap and a confirmation, the database, the passphrase file and the key are deleted, and the app starts with a new database.
+- **The database can't be opened,** for example because the key in the Android Keystore is gone: the app's own code deletes nothing, and the database file and the passphrase file are kept. It shows an error with a "Try again" button and a "Start fresh" button. "Try again" opens the database once more. After a tap on "Start fresh" and a confirmation, the database, the passphrase file and the key are deleted, and the app starts with a new database.
 
 ## Acceptance criteria
 
@@ -49,7 +49,7 @@ The database:
 - **AC-2** Given the database file of a running install, then its first 16 bytes are not `SQLite format 3` followed by a zero byte, and `sqlite3` on the computer can't read a copy of the file.
 - **AC-3** Given the code, then the passphrase is 32 random bytes from `SecureRandom`. It is stored only encrypted, with its IV, in a file in `noBackupFilesDir`. The key is an AES-256-GCM key in the Android Keystore under a fixed alias, asked for with StrongBox first and without StrongBox when the phone has none. It needs no user authentication and no unlocked device. The plain passphrase is never written to storage and never logged.
 - **AC-4** Given saved designs and collections, when the app is closed and opened again, and when the device is restarted, then they are still there.
-- **AC-5** Given the passphrase file can't be decrypted or the database can't be opened, then the app's own code deletes nothing, the database file and the passphrase file are not deleted before "Start fresh" is confirmed, and the app shows an error screen with "Start fresh" in place of Feed. SQLite may copy its write-ahead log into the database file and remove the log and its index file as it closes the file. Given a tap on "Start fresh" and a confirmation, then the database, the passphrase file and the key are deleted, a new database with the sample designs is made, and Feed opens. The model files and the settings stay.
+- **AC-5** Given the passphrase file can't be decrypted or the database can't be opened, then the app's own code deletes nothing, the database file and the passphrase file are not deleted before "Start fresh" is confirmed, and the app shows an error screen with "Try again" and "Start fresh" in place of Feed. Given a tap on "Try again", then the app tries to open the database again, and it goes on to its first screen when the database can be read (decision 13). SQLite may copy its write-ahead log into the database file and remove the log and its index file as it closes the file. Given a tap on "Start fresh" and a confirmation, then the database, the passphrase file and the key are deleted, a new database with the sample designs is made, and Feed opens. The model files and the settings stay.
 - **AC-6** Given the code, then only `:core:database` names Room's database class, SQLCipher and the Android Keystore, and only data modules use `:core:database`. An architecture test holds both.
 - **AC-7** Given the release APK, then the native library of SQLCipher is aligned for 16 KB pages, and the app opens its database on the emulator, whose system image has 16 KB pages.
 - **AC-8** Given the release build with R8, then the app opens its database, shows the designs, and saves one. `smoke.yaml` and the new save flow pass on it.
@@ -62,6 +62,7 @@ Saving (F5):
 - **AC-12** Given Detail with a design that was not changed, when the user taps Save, then that design is saved. Given a second tap, then it is not saved any more.
 - **AC-13** Given Detail with changed values, when the user taps Save, then a new saved design with the values on the screen is stored, with the opened design as its parent. The opened design keeps its old values. Detail then shows the new design as saved.
 - **AC-14** Given Library, then "Saved" shows every saved design in the grid of Feed, the last saved first. A tap opens the design in Detail. With no saved design it shows an empty state.
+- **AC-50** Given a save, a removed save mark or a saved copy that can't be written, for example because the storage is full, then nothing is stored and the app goes on. Detail says that it couldn't save, and a cell of a grid keeps its mark. (Decision 15)
 - **AC-15** Given a saved design that is in at least one collection, when the user removes the save mark, then the app asks first. Given a yes, then the design is not saved and is in no collection. Given a no, then nothing changes.
 
 Collections (F5):
@@ -247,3 +248,10 @@ From the design round on the same day (`design.md`):
 From the test of part 1, by the developer on 26 December 2026:
 
 12. **AC-5 says what the app really keeps when the database can't be opened:** its own code deletes nothing, and the database file and the passphrase file are not deleted before "Start fresh" is confirmed. SQLite may copy its write-ahead log into the database file and remove the log and its index file. Before this decision AC-5 said "the app deletes nothing", and the test of part 1 saw the two log files go. The read-write try of the file stays. A read-only try was looked at and not built, because it can't roll back a journal that a killed app left, and it can't repair a file from a good log. A "Try again" button on the error screen was offered together with this change and is not built now. (AC-5, `plan-part-1.md`, "Changes to the plan")
+
+From the plan of part 2, by the developer on 26 December 2026:
+
+13. **The database error screen gets a "Try again" button and a softer text.** The screen can show for a database that the next start can read, and from part 2 on "Start fresh" deletes designs that the user saved. "Try again" opens the database once more. The text no longer says that the designs can't be brought back. (AC-5)
+14. **A database that is damaged further inside stays a known gap.** The check at the start reads only the start of the file. A later read that fails is not caught. It was found by reading and never seen.
+15. **A save that can't be written gives a message, not a crash.** Detail shows "Couldn't save" in a snackbar. A cell of Feed or Library keeps its mark. (AC-50)
+16. **The long-press menu of a cell comes with part 4,** as `parts.md` says. AC-47 passes in part 2 without its sentence about the long press, and part 4 shows that sentence.

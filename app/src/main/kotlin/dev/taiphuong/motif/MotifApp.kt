@@ -35,7 +35,9 @@ import dev.taiphuong.motif.feature.settings.impl.settingsEntry
 internal fun MotifApp(
     appearance: Appearance,
     startScreen: StartScreen,
+    hasTryAgainFailed: Boolean,
     showDeveloperTools: Boolean,
+    onTryAgain: () -> Unit,
     onStartFresh: () -> Unit,
 ) {
     val androidReportsDarkMode = isSystemInDarkTheme()
@@ -47,7 +49,7 @@ internal fun MotifApp(
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val startKey = startScreen.navKey()
             if (startKey == null) {
-                DatabaseErrorScreen(onStartFresh)
+                DatabaseErrorScreen(hasTryAgainFailed, onTryAgain, onStartFresh)
             } else {
                 MotifScreens(startKey, showDeveloperTools)
             }

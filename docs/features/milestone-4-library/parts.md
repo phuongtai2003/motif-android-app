@@ -69,23 +69,28 @@ Leave out: panes, collections, the long-press menu, locks and Shuffle. A wide wi
 
 Touches: `:core:ui` (new), `:feature:library` (new), `:core:render`, `:core:designsystem`, `:core:navigation`, `:domain:design`, `:data:design`, `:feature:feed:impl`, `:feature:detail:impl`, `:app`, `.maestro`.
 
-Completes: AC-11, AC-12, AC-13, AC-14, AC-21, AC-22, AC-23, AC-46, AC-47.
+Completes: AC-11, AC-12, AC-13, AC-14, AC-21, AC-22, AC-23, AC-46, AC-47 and AC-50. AC-47 passes without its sentence about the long press, which part 4 shows (decision 16 of `requirements.md`). It also changes AC-5: the error screen gets "Try again" (decision 13).
 
-Also shows, before its part: the half of AC-4 and AC-30 that is about saved designs.
+Also shows, before its part: the half of AC-4 and AC-30 that is about saved designs, and AC-8 with the new save flow on the release build.
 
 Hidden by: the view switch of Library is not drawn while there is only one view. Nothing else is unfinished.
 
 Done when: the new flow passes on the emulator, every Feed picture is recorded again with the new cell, and the existing flows pass with the bar.
 
-Pull requests, a first cut:
+Pull requests, as planned in `plan-part-2.md`:
 
 | Name | Holds |
 |---|---|
-| 2a | `DesignPreview`, `:core:ui` with `DesignGrid`, the 4:5 cell without a save button, Feed on it |
-| 2b | Save in domain and data, `StickerToggleButton`, the save button of the cell and of Detail |
-| 2c | The bar and the rail, the back stack of each destination, an empty Library destination is not merged: 2c and 2d land together |
-| 2d | `:feature:library` with "Saved" and the tag filter |
-| 2e | The flow, the docs and the reports |
+| 2a | The plan documents, and "Try again" on the database error screen |
+| 2b | Save in domain and data: the mark, the copy with its parent, the result of a write |
+| 2c | `StickerToggleButton`, four icons, `TitleBadge`, and `DesignPreview` |
+| 2d | `:core:ui` with `DesignGrid`, the 4:5 cell with its save button, and `AtLeastColumns` |
+| 2e | Feed on `DesignGrid`, with Save. Every Feed picture again. One measurement of a scroll |
+| 2f | Save in Detail, with its snackbars |
+| 2g | `:feature:library` with "Saved". It can't be reached before 2i |
+| 2h | The tag filter of "Saved" |
+| 2i | The back stack of each destination, the bar and the rail |
+| 2j | The save flow, the docs, every check from scratch and the reports |
 
 ## Part 3: two panes and the foldable
 
@@ -206,7 +211,7 @@ Done when: the test report has a result for every criterion, and the security re
 | Part | Criteria |
 |---|---|
 | 1 | AC-1, AC-2, AC-3, AC-5, AC-6, AC-7, AC-9, AC-10 |
-| 2 | AC-11, AC-12, AC-13, AC-14, AC-21, AC-22, AC-23, AC-46, AC-47 |
+| 2 | AC-11, AC-12, AC-13, AC-14, AC-21, AC-22, AC-23, AC-46, AC-47, AC-50 |
 | 3 | AC-24, AC-25, AC-26, AC-27, AC-28 |
 | 4 | AC-4, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-30 |
 | 5 | AC-29, AC-31, AC-32, AC-33 to AC-39, AC-45, AC-48, AC-49 |
