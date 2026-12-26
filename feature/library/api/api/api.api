@@ -1,3 +1,65 @@
+public final class dev/taiphuong/motif/feature/library/api/AddToCollectionNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field Companion Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey$Companion;
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-ttGzLhg ()J
+	public final fun copy-ZXz965w (J)Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey;
+	public static synthetic fun copy-ZXz965w$default (Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey;JILjava/lang/Object;)Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDesignId-ttGzLhg ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/taiphuong/motif/feature/library/api/AddToCollectionNavKey$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/taiphuong/motif/feature/library/api/AddToCollectionNavKey;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/taiphuong/motif/feature/library/api/AddToCollectionNavKey$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/taiphuong/motif/feature/library/api/CollectionListNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/library/api/CollectionListNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class dev/taiphuong/motif/feature/library/api/CollectionNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field Companion Ldev/taiphuong/motif/feature/library/api/CollectionNavKey$Companion;
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-HH5VocY ()J
+	public final fun copy-SObwhqc (J)Ldev/taiphuong/motif/feature/library/api/CollectionNavKey;
+	public static synthetic fun copy-SObwhqc$default (Ldev/taiphuong/motif/feature/library/api/CollectionNavKey;JILjava/lang/Object;)Ldev/taiphuong/motif/feature/library/api/CollectionNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCollectionId-HH5VocY ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/taiphuong/motif/feature/library/api/CollectionNavKey$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/library/api/CollectionNavKey$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/taiphuong/motif/feature/library/api/CollectionNavKey;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/taiphuong/motif/feature/library/api/CollectionNavKey;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/taiphuong/motif/feature/library/api/CollectionNavKey$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
 public final class dev/taiphuong/motif/feature/library/api/LibraryNavKey : androidx/navigation3/runtime/NavKey {
 	public static final field INSTANCE Ldev/taiphuong/motif/feature/library/api/LibraryNavKey;
 	public fun equals (Ljava/lang/Object;)Z

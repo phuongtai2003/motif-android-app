@@ -2,10 +2,14 @@ package dev.taiphuong.motif
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
@@ -34,8 +38,8 @@ class NavigationPlaceTest {
     }
 
     @Test
-    fun `Feed and Library show the navigation in both layouts`() {
-        val keys = listOf(FeedNavKey, LibraryNavKey)
+    fun `Feed, Library, Collections and a collection show the navigation in both layouts`() {
+        val keys = listOf(FeedNavKey, LibraryNavKey, CollectionListNavKey, CollectionNavKey(CollectionId(1)))
 
         assertEquals(keys, keys.filter { showsNavigation(it, PaneLayout.OnePane) })
         assertEquals(keys, keys.filter { showsNavigation(it, twoPanes) })
@@ -55,5 +59,19 @@ class NavigationPlaceTest {
 
         assertEquals(emptyList(), keys.filter { showsNavigation(it, PaneLayout.OnePane) })
         assertEquals(emptyList(), keys.filter { showsNavigation(it, twoPanes) })
+    }
+
+    @Test
+    fun `the screen below a sheet is the key under it`() {
+        val detail = DetailNavKey(DesignId(1))
+
+        assertEquals(detail, listOf(FeedNavKey, detail, AddToCollectionNavKey(DesignId(1))).screenBelowSheets())
+    }
+
+    @Test
+    fun `without a sheet the screen below is the top key`() {
+        val detail = DetailNavKey(DesignId(1))
+
+        assertEquals(detail, listOf(FeedNavKey, detail).screenBelowSheets())
     }
 }

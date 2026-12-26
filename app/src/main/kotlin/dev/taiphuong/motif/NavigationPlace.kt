@@ -5,6 +5,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
 private val WideWindowWidth = 600.dp
@@ -22,7 +24,7 @@ internal fun navigationPlace(window: DpSize): NavigationPlace =
     }
 
 internal fun showsNavigation(key: NavKey, layout: PaneLayout): Boolean = when (key) {
-    FeedNavKey, LibraryNavKey -> true
+    FeedNavKey, LibraryNavKey, CollectionListNavKey, is CollectionNavKey -> true
     is DetailNavKey -> layout is PaneLayout.TwoPanes
     else -> false
 }

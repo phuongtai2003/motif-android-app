@@ -68,6 +68,7 @@ class PaneShellScreenshotTest {
                 Surface(color = MaterialTheme.colorScheme.background) { ShellWithStandInList() }
             }
         }
+        composeRule.mainClock.advanceTimeBy(PickADesignWait.inWholeMilliseconds)
         composeRule.onRoot().captureRoboImage()
     }
 }
