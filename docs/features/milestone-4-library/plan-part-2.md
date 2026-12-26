@@ -400,7 +400,7 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
       - `emulator-5556`, release build, after an uninstall of the debug build: `smoke.yaml`, `save.yaml`, `choose-model.yaml`, `ai-models.yaml` and `appearance.yaml` (T-32).
       - `emulator-5556`, release build: save a design, restart the emulator, find it in Library (T-33). Then open Library, press Home, end the process with `adb shell am kill`, open the app and see Library (T-34).
       Files: `docs/features/milestone-4-library/evidence/part-2/` (not in git)
-- [ ] 34. The security test of the part: `security-report-part-2.md`. It runs before the tester gives a verdict on what `adb` can read.
+- [x] 34. The security test of the part: `security-report-part-2.md`. It runs before the tester gives a verdict on what `adb` can read.
 - [ ] 35. The test of the part: `test-report-part-2.md`, with a result for each criterion of this part and each test case.
 
 ## Test cases
