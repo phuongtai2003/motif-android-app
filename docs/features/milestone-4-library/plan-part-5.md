@@ -151,7 +151,7 @@ Detail:
 
 The grid:
 
-- **Cell title:** the title gets smaller, down to `labelSmall`, until no word is broken. A word that is still too long then breaks as today.
+- **Cell title:** the title gets smaller, down to 9 sp (decision 44; the plan first said `labelSmall`), until no word is broken. A word that is still too long then breaks as today. A title keeps two lines (decision 45).
 - **Place:** `DesignGrid` saves the place of the last scroll, not the place that the grid has after a new layout. A new grid starts there.
 
 ## Steps
