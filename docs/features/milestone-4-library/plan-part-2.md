@@ -335,13 +335,13 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 
 ### Pull request 2e: `milestone-4/2e-feed-on-grid`
 
-- [ ] 15. Feed draws `DesignGrid` and saves. `FeedUiState` holds cells, `FeedViewModel` makes them with `toCells` and has `onSavedChange(id, isSaved)`. `FeedCard.kt`, `FeedDesignCard.kt`, `feedColumns` and the ten type strings of Feed are deleted. Test T-13, and the changed tests of the screen.
+- [x] 15. Feed draws `DesignGrid` and saves. `FeedUiState` holds cells, `FeedViewModel` makes them with `toCells` and has `onSavedChange(id, isSaved)`. `FeedCard.kt`, `FeedDesignCard.kt`, `feedColumns` and the ten type strings of Feed are deleted. Test T-13, and the changed tests of the screen.
       Files: `feature/feed/impl/build.gradle.kts`, `feature/feed/impl/.../FeedScreen.kt`, `FeedUiState.kt`, `FeedViewModel.kt`, `FeedEntry.kt`, `src/main/res/values/strings.xml` (change), `FeedCard.kt`, `FeedDesignCard.kt` (delete), `feature/feed/impl/test/.../FeedViewModelTest.kt`, `FeedScreenTest.kt`, `FeedCards.kt`, `ShowFeed.kt`, `FeedScreenScreenshotTest.kt`, `FeedSizesScreenshotTest.kt` (change)
       Check: `./gradlew :feature:feed:impl:testDebugUnitTest --rerun`
-- [ ] 16. Every Feed picture is recorded again with the new cell: 22 pictures (T-14). Look at each once.
+- [x] 16. Every Feed picture is recorded again with the new cell: 22 pictures (T-14). Look at each once.
       Files: `feature/feed/impl/src/test/screenshots/*.png` (change)
       Check: `./gradlew recordRoborazziDebug`, then `./gradlew verifyRoborazziDebug`. No picture outside Feed may change.
-- [ ] 17. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 17. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 - [ ] 18. One measurement of a Feed scroll, by the planner, on the release build on `emulator-5556` (T-15): `python3 scripts/frame_times.py feed --serial emulator-5556 --out <folder>`. Guard before every call there: `adb -s emulator-5556 emu avd name` answers `Motif_No_Model`.
       Files: `docs/features/milestone-4-library/evidence/part-2/feed-scroll/` (not in git)
       Check: the output is in the folder. Under 90% of the frames within 32 ms: stop and report.
@@ -518,3 +518,10 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 12:** the save button has 12 dp below it and 8 dp beside it. With less room the round corner of the card cuts a piece of its 48 dp.
 - **Step 12:** the save button lies inside its cell, so "shares its touch target with no other" of T-10 is checked in two ways: a tap at two opposite corners of the 48 dp only saves, and two cells never overlap.
 - **Step 12:** `DesignCells.kt` in the tests of `:core:ui` makes the cells for both test classes.
+- **Step 15:** the test helper `FeedCards.kt` is now `FeedCells.kt`, because it makes cells. `TouchTargets.kt` changed too: a save button may share its touch target only with the cell that it lies inside.
+- **Step 15:** the test of `feedColumns` went with the function. `AtLeastColumnsTest` of `:core:ui` checks the columns.
+- **Step 15:** `docs/project-overview.md` changed too: Feed uses `:core:ui` and no longer `:core:render`, and the gap about `GridCells.Fixed` is already gone, so step 32 has one point less.
+- **Step 16:** 20 of the 22 pictures changed. `emptyLight` and `emptyDark` are the same as before, because an empty Feed has no cell. The first cell is saved in the pictures of the sizes and in `feedLight` and `feedDark`, so both states of the save button show.
+- **Step 16:** only `:feature:feed:impl` was recorded again. `verifyRoborazziDebug` ran for the whole project.
+- **Step 16:** at 1600 dp wide there are 8 columns, not up to 7: eight cells of 180 dp fit without a rail.
+- **Step 16:** at 200% font size and 412 dp wide a long word breaks inside the word: "Midnigh" and "t Aqua...". It is in the known gaps of `docs/project-overview.md`.

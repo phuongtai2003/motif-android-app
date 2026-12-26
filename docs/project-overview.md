@@ -348,7 +348,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - TalkBack was not used on any screen. Tests check only the texts, roles and states that it reads. The switches of the model benchmark screen have no name for a screen reader, because their label is a separate text.
 - The contrast of "Dynamic" is not checked, because its colors come from the wallpaper. `ColorSchemesTest` and `ColorCloudsTest` cover the four own themes.
 - An app may keep only 200 dp of each screen edge free of Android's back gesture. When more than four sliders sit at the same end by the same edge, for example in a tall window on a tablet, a drag from the upper ones can still leave Detail. The developer accepted this rare case.
-- At 360 dp wide and 200% font size, some titles in Feed break inside a word. The 200% pictures are drawn at 412 dp, so no test notices it.
+- At 200% font size, a long word in a title of Feed breaks inside the word at 360 and 412 dp wide, because the save button takes 48 dp beside it. The 200% pictures show it: "Midnigh" and "t Aqua...".
 - With a hardware keyboard, the focused card in Feed can sit half behind the top bar. The grid scrolls the card to the edge of the screen and does not count the bar.
 - Feed can go back to its top when the phone is turned to landscape and back. The likely cause is the change of the number of columns.
 - `GlassRulesTest` finds the blur functions of `:core:designsystem` and Haze. It does not notice Compose's own `Modifier.blur`, and it does not check `:core:designsystem` itself.
