@@ -611,3 +611,5 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 32b:** The enum and the snackbar have files of their own, `CollectionMessage.kt` and `CollectionMessageSnackbar.kt`, as in Detail.
 
 **Step 32b:** The test "nothing changes when a write fails, and the name dialog stays" now covers only the new name. The delete and the removal, which it held to say nothing, have the two tests of T-41.
+
+**Step 32a, on the emulator (T-43):** The debug build of 4i2 ran once on `emulator-5556`, in the phone window. A collection was made in the sheet, and one Back closed the sheet and showed Feed. The sheet with five collections opens as high as its content. The screenshots are in `evidence/part-4/sheet-back-look/`.
