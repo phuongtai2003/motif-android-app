@@ -96,11 +96,11 @@ graph TD
 
 | Module | What it holds |
 |---|---|
-| `:app` | Hilt root. `MotifApplication` gives WorkManager the worker factory of Hilt. `MainActivity` keeps the splash screen until `MainViewModel` has read the stored `Appearance` and knows the first screen (`StartScreen.kt`): the database error, "Choose a model" or Feed. The view model opens the database through `DesignStorage` first. When it can't be read, `DatabaseErrorScreen` shows, with "Start fresh" behind a question. It sets the icons of the system bars from the app's mode and tells Android the stored mode (`ApplicationNightMode.kt`), so that Android draws the splash screen of the next start in it. It drops the extras of the intent that starts it, and it asks for the model to be closed when the app goes to the background. `MotifApp` draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
+| `:app` | Hilt root. `MotifApplication` gives WorkManager the worker factory of Hilt. `MainActivity` keeps the splash screen until `MainViewModel` has read the stored `Appearance` and knows the first screen (`StartScreen.kt`): the database error, "Choose a model" or Feed. The view model opens the database through `DesignStorage` first. When it can't be read, `DatabaseErrorScreen` shows, with "Start fresh" behind a question. It sets the icons of the system bars from the app's mode and tells Android the stored mode (`ApplicationNightMode.kt`), so that Android draws the splash screen of the next start in it. It drops the extras of the intent that starts it, and it asks for the model to be closed when the app goes to the background. `MotifApp` draws the app in the picked theme and lists every feature's entries in one `NavDisplay`. `BackStacks.kt` keeps one saved back stack for each destination, Feed and Library, each with its own screens, ViewModels and scroll positions. `MotifNavigation` draws the bar or the rail around the screens, from `AppDestination.kt`. `NavigationPlace.kt` picks bar or rail from the window and says which screens show it. Only this module names the navigation suite |
 | `:feature:feed:api`, `:feature:detail:api`, `:feature:library:api`, `:feature:benchmark:api`, `:feature:settings:api` | The feature's `NavKey`, and four of them in `:feature:settings:api`: `SettingsNavKey`, `AppearanceNavKey`, `AiModelsNavKey` and `ChooseModelNavKey`. Other features navigate with them. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl` | The grid of designs, each cell with a live preview of its design and a save button: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
-| `:feature:library:impl` | Library with "Saved": the grid of the saved designs, the last saved first, a row of chips that filters them by tag, and an empty state. No screen opens it yet |
+| `:feature:library:impl` | Library with "Saved": the grid of the saved designs, the last saved first, a row of chips that filters them by tag, and an empty state. The bar and the rail of `:app` open it |
 | `:feature:benchmark:impl` | The "Model benchmark" screen from Milestone 0, the test screen of the models. It picks one of the ready models, runs the 10 benchmark cases and says whether the model was already loaded. Feed shows its entry in a debuggable build only |
 | `:feature:settings:impl` | Four screens. Settings has two rows, Appearance and AI models, and the button in Feed's top bar opens it. Appearance has two preview tiles, each in the picked theme of its list, the mode in a button group, and one list of theme swatches for light mode and one for dark mode. A pick that cannot be saved shows a message in a snackbar. "AI models" (`AiModelsScreen.kt`) has one card for each model, with its size, its state and its buttons, and the recommended model comes first. "Choose a model" (`ChooseModelScreen.kt`) is the first screen of a new install. Both draw the cards with `ModelList.kt` and `ModelCard.kt` |
 | `:domain:design` | `Design` with its `Recipe`, `DesignSource`, `DesignRepository`, `DesignStorage`, which opens the saved designs or starts fresh, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
@@ -114,9 +114,9 @@ graph TD
 | `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape`, `MotifLoadingIndicator`, `MotifProgressBar` and `MotifBusyProgressBar` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `SwatchButton`, a round color button that turns into a sticker with a check when it is picked, `StickerToggleButton`, a plain icon that turns into a filled sticker when it is on, `TitleBadge`, the tilted title of Feed, `ColorTheme.colorScheme(darkTheme)`, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignPreview`, a design in 4:5 to look at only, laid out at 360 x 450 dp, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
 | `:core:ui` | What several features show in the same way: `DesignGrid`, the grid of designs with a save button on each cell, `DesignCell` with `toCells`, which turns designs into cells, and `AtLeastColumns`, which gives as many columns as cells of 180 dp fit and never fewer than 2. Feed and Library use it |
-| `:core:navigation` | `Navigator`, which opens a screen, goes back, or puts a screen in the place of the current one |
+| `:core:navigation` | `Navigator`, which holds one back stack for each destination and the selected destination. It opens a screen, goes back, puts a screen in the place of the current one, or selects a destination. Back on the first screen of another destination selects the first one, home |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeDesignStorage`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeModelRepository`, two model fixtures (`ModelFixtures.kt`), `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
-| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer, Detail, the models, the network and the database |
+| `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer, Detail, the models, the network, the database and the navigation suite |
 | `build-logic` | Gradle convention plugins, one per module kind, in `build-logic/convention/src/main/kotlin`. `motif.spotless` is applied once, in the root build, and formats every module |
 
 Planned modules are listed in [motif.md](motif.md) section 5. Each one is created when a milestone first needs it.
@@ -137,6 +137,7 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | Background blur | Haze (`haze`, `haze-blur`) | 2.3.0 |
 | App font | Google Sans Flex, one variable font file inside the app (see App font) | 5.000 |
 | Navigation | Navigation 3 | 1.2.2 |
+| Bar and rail | `material3-adaptive-navigation-suite`, in `:app` only. It brings in Material 3 adaptive 1.3.0. The Compose BOM sets both versions | 1.5.0 |
 | Dependency injection | Hilt, hilt-lifecycle-viewmodel-compose | 2.61, 1.4.0 |
 | Async | kotlinx-coroutines | 1.11.0 |
 | Nav key serialization, recipe JSON | kotlinx-serialization (core and json) | 1.13.0 |
@@ -158,7 +159,7 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`) | 2.4.21 |
 | End-to-end tests | Maestro (from mobile.dev's Homebrew tap) | 2.14.0 |
 
-Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
+Not in the version catalog yet, because no milestone has needed them: Paging 3.5.3, the pane layouts of Material 3 adaptive 1.3.0, Glance 1.2.0 and Palette 1.1.0.
 
 ## App font
 
@@ -188,7 +189,7 @@ The app's icons are fourteen Material Symbols in the rounded style. Screens take
 
 The reference feature is Feed, which opens Detail. Paths are shortened: `...` stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`.
 
-1. `app/.../MotifApp.kt` creates the back stack with `ChooseModelNavKey` or `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator, showModelBenchmark)`, `detailEntry(navigator)` and the entries of the other screens inside `entryProvider { }`.
+1. `app/.../MotifApp.kt` creates the back stacks, the one of Feed with `ChooseModelNavKey` or `FeedNavKey` as the start, creates a `Navigator`, and calls `feedEntry(navigator, showModelBenchmark)`, `detailEntry(navigator)` and the entries of the other screens inside `entryProvider { }`.
 2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Hilt, collects its state and calls `FeedScreen`.
 3. `feature/feed/impl/.../FeedViewModel.kt` reads the templates once, collects `DesignRepository.observeDesigns()`, turns the designs into cells with `toCells` of `:core:ui`, and writes them into `FeedUiState` with `_state.update { }`. A design whose template is missing gets no cell. `FeedScreen.kt` draws the cells with `DesignGrid` of `:core:ui`. A tap on a save button calls `onSavedChange`, which saves the design or removes its save mark. The mark changes when the repository sends the designs again, so a write that fails leaves it as it is.
 4. `domain/design/.../DesignRepository.kt` is the interface. `data/design/.../RoomDesignRepository.kt` implements it with `DesignDao` of `:core:database`, and `DesignDataModule.kt` binds it with Hilt. `MainViewModel` has opened the database with `DesignStorage` before Feed shows.
@@ -264,6 +265,7 @@ Run the last line only when the size of the new file is the one of the list.
 | How the engine is called | `data/generation/.../LiteRtModelEngine.kt` |
 | "AI models" or "Choose a model" | `AiModelsScreen.kt` and `ChooseModelScreen.kt` in `feature/settings/impl` |
 | The list of screens in the app | `app/.../MotifApp.kt` |
+| The items of the bar and the rail, or the screens that show them | `AppDestination.kt` and `NavigationPlace.kt` in `app` |
 | A library version | `gradle/libs.versions.toml` |
 | How a kind of module is built | `build-logic/convention` |
 | The format rules of the code | `.editorconfig`, and `motif.spotless.gradle.kts` in `build-logic/convention` for which files they cover |
@@ -360,6 +362,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - An app may keep only 200 dp of each screen edge free of Android's back gesture. When more than four sliders sit at the same end by the same edge, for example in a tall window on a tablet, a drag from the upper ones can still leave Detail. The developer accepted this rare case.
 - At 200% font size, a long word in a title of Feed breaks inside the word at 360 and 412 dp wide, because the save button takes 48 dp beside it. The 200% pictures show it: "Midnigh" and "t Aqua...".
 - With a hardware keyboard, the focused card in Feed can sit half behind the top bar. The grid scrolls the card to the edge of the screen and does not count the bar.
+- In a window with a rail, Feed and Library can come back from Detail or Settings up to one row higher than the user left them. The rail goes away on those screens, so the grid that fades out is wider for a moment and can get one more column. A change between Feed and Library keeps the exact position.
 - Feed can go back to its top when the phone is turned to landscape and back. The likely cause is the change of the number of columns.
 - `GlassRulesTest` finds the blur functions of `:core:designsystem` and Haze. It does not notice Compose's own `Modifier.blur`, and it does not check `:core:designsystem` itself.
 - DataStore, LiteRT-LM and the libraries of Milestone 3 were looked up at osv.dev on 24 and 25 December 2026. guava was the only one with a known vulnerability, and it is pinned to a fixed version. On 26 December 2026 all 201 libraries of the release were asked again, and none had a known one. Nothing asks again by itself, and Gradle does not compare checksums of libraries.

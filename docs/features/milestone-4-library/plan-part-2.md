@@ -374,16 +374,16 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
 
 ### Pull request 2i: `milestone-4/2i-bar-and-rail`
 
-- [ ] 26. The library. Add `androidx.compose.material3:material3-adaptive-navigation-suite` to the catalog, with the version of the Compose BOM, and to `:app`. Read its sources before any code: the parameter for bar or rail, the way to show no bar, and whether it needs an opt-in. An opt-in goes into one file of `:app` only, and the pull request says so.
+- [x] 26. The library. Add `androidx.compose.material3:material3-adaptive-navigation-suite` to the catalog, with the version of the Compose BOM, and to `:app`. Read its sources before any code: the parameter for bar or rail, the way to show no bar, and whether it needs an opt-in. An opt-in goes into one file of `:app` only, and the pull request says so.
       Files: `gradle/libs.versions.toml`, `app/build.gradle.kts` (change)
       Check: `./gradlew :app:assembleDebug`
-- [ ] 27. `Navigator` with a back stack for each destination (AC-22). Test T-25.
+- [x] 27. `Navigator` with a back stack for each destination (AC-22). Test T-25.
       Files: `core/navigation/.../Navigator.kt` (change), `core/navigation/test/.../NavigatorTest.kt` (change)
       Check: `./gradlew :core:navigation:testDebugUnitTest --rerun`
-- [ ] 28. The shell of the app (AC-21, AC-22, AC-23). `AppDestination`, `navigationPlace` and the list of keys that show the navigation. `MotifNavigation` draws the bar or the rail around its content and takes no ViewModel. `MotifApp` keeps the two back stacks and the selected destination, decorates the entries of each stack, and gives `NavDisplay` the entries in use. The texts "Feed" and "Library" are in the strings of `:app`. Tests T-26, T-27 and T-28, and the rule T-29: only `:app` names the navigation suite.
+- [x] 28. The shell of the app (AC-21, AC-22, AC-23). `AppDestination`, `navigationPlace` and the list of keys that show the navigation. `MotifNavigation` draws the bar or the rail around its content and takes no ViewModel. `MotifApp` keeps the two back stacks and the selected destination, decorates the entries of each stack, and gives `NavDisplay` the entries in use. The texts "Feed" and "Library" are in the strings of `:app`. Tests T-26, T-27 and T-28, and the rule T-29: only `:app` names the navigation suite.
       Files: `app/.../MotifApp.kt` (change), `AppDestination.kt`, `NavigationPlace.kt`, `MotifNavigation.kt` (new), `app/src/main/res/values/strings.xml` (change), `app/test/.../NavigationPlaceTest.kt`, `MotifNavigationTest.kt`, `MotifNavigationScreenshotTest.kt` (new), 6 new pictures, `architecture-tests/.../NavigationRulesTest.kt` (new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`, `./gradlew :architecture-tests:test --rerun`, record, look at the six pictures, verify.
-- [ ] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 - [ ] 30. One look on a device, by the planner: the debug build of this branch goes over the old one on `emulator-5554`, with no uninstall and no clear, and `smoke.yaml` runs once with the bar.
       Files: `docs/features/milestone-4-library/evidence/part-2/bar/` (not in git)
       Check: the flow passes, and one screenshot of Feed with the bar is in the folder. Feed must not be cut by the bar and must not have an empty band above it.
@@ -546,3 +546,12 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 24:** 2 of the 4 pictures of step 22 changed: `savedLight` and `savedDark`, now with the tag "calm" selected. The 16 pictures of the sizes have "All" selected. Only `:feature:library:impl` was recorded again.
 - **Step 24:** at 200% font size the pictures show the known gap of the cell: "Midnigh" and "t Aqua...".
 - **Step 24:** `docs/project-overview.md` changed too: the line of `:feature:library:impl` names the chips.
+- **Step 26:** the catalog names the library without a version, as it does for Material 3, so the Compose BOM pins it at 1.5.0. It brings in `androidx.compose.material3.adaptive:adaptive`, which the BOM pins at 1.3.0, and no pane library. It needs no opt-in.
+- **Step 27:** `Navigator` has `destinationsInUse`, a list of destinations, instead of `backStacksInUse`. `:app` decorates every back stack, also the one that does not show, and needs to know which of them to draw.
+- **Step 28:** `BackStacks.kt` in `:app` is new. It keeps the back stacks, the selected destination and the decorated entries.
+- **Step 28:** the bar is the short bar and the rail the collapsed wide rail, the two that the sources of the library recommend. The stock rail is `surface`, not `surfaceContainer` as the table of `design.md` says. The bar is `surfaceContainer`.
+- **Step 28:** a screen without navigation uses the type `None`, not the hidden state of the scaffold. So the bar goes away at once, and the screen is not measured again in every frame of an animation.
+- **Step 28:** the scaffold takes the space of the system bars that its bar or rail covers away from the screens. `FeedScreen` and `LibraryScreen` did not change.
+- **Step 28:** `:app` uses `:feature:detail:api` and `:feature:benchmark:api` in its tests, for the keys of T-26.
+- **Step 28:** the pictures draw a second frame, as those of Feed do. Without it, one of the six was blank.
+- **Step 28:** `docs/project-overview.md` changed too, with one new known gap: in a window with a rail, the grid can come back from Detail or Settings up to one row higher.
