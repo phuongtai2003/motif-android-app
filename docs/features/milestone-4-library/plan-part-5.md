@@ -198,10 +198,10 @@ No screen uses the presets yet, so the app works as before.
 
 ### Pull request 5b2: `milestone-4/5b2-shuffle-samples`
 
-- [ ] 7. The test of AC-34 with the real files: 100 shuffles with a seed for each of the 10 sample designs, so at least 300 for each template, with random locks. Test T-10.
+- [x] 7. The test of AC-34 with the real files: 100 shuffles with a seed for each of the 10 sample designs, so at least 300 for each template, with random locks. Test T-10.
       Files: `data/design/test/.../ShuffleOfSamplesTest.kt` (new)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 8. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 8. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5c: `milestone-4/5c-save-copy-type`
 
@@ -394,4 +394,5 @@ Choices of this plan:
 
 - **Step 3:** `TemplateRepository` has two implementations, not three: `AssetTemplateRepository` and `FakeTemplateRepository`. Nothing else had to change.
 - **Step 5:** `Presets` refuses an empty list of styles and an empty list of tones, with one test in `PresetsTest`. Shuffle can't pick from an empty list. Not in the plan before.
+- **Step 7:** `Recipe.toRaw()` moved from `SampleRecipesTest` to `RawRecipes.kt` in the same test folder, because the new test needs it too.
 - **Size of 5b:** with the test of step 7 it had about 700 changed lines without docs, more than the limit of about 600. So it is two pull requests: 5b holds steps 5 and 6, and 5b2 holds steps 7 and 8. `./gradlew check` ran once, on the code of both.
