@@ -28,6 +28,7 @@ internal fun DesignEntity.toDesign(): Design? = try {
             tokens = parseTokens(tokensJson),
             tags = Json.decodeFromString(texts, tagsJson),
         ),
+        isSaved = bookmarkedAt != null,
     )
 } catch (_: IllegalArgumentException) {
     null

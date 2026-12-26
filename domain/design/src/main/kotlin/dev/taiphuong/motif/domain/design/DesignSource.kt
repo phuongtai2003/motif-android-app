@@ -8,4 +8,5 @@ enum class DesignSource {
     SHUFFLE,
     MIX,
     PICTURE,
+    EDIT,
 }

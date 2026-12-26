@@ -69,7 +69,63 @@ class DesignDaoTest {
         assertEquals(2, dao.count())
     }
 
-    private fun designRow(title: String, feedId: Long? = 1, position: Long? = 0, hiddenAt: Long? = null) = DesignEntity(
+    @Test
+    fun `a row is saved from the time it gets until the time is taken away`() = runTest {
+        dao.insertAll(listOf(designRow(title = "Saved"), designRow(title = "Not saved")))
+        val id = dao.observeFeed().first().single { it.title == "Saved" }.id
+
+        dao.observeSaved().test {
+            assertEquals(emptyList(), awaitItem())
+
+            dao.setBookmarkedAt(id, bookmarkedAt = 5)
+            assertEquals(listOf("Saved" to 5L), awaitItem().map { it.title to it.bookmarkedAt })
+
+            dao.setBookmarkedAt(id, bookmarkedAt = null)
+            assertEquals(emptyList(), awaitItem())
+        }
+    }
+
+    @Test
+    fun `the last saved row comes first, and the newer row when two were saved at the same time`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Saved second", bookmarkedAt = 20),
+                designRow(title = "Saved last", bookmarkedAt = 30),
+                designRow(title = "Saved first", bookmarkedAt = 10),
+                designRow(title = "Saved second, newer row", bookmarkedAt = 20),
+            ),
+        )
+
+        val titles = dao.observeSaved().first().map { it.title }
+
+        assertEquals(listOf("Saved last", "Saved second, newer row", "Saved second", "Saved first"), titles)
+    }
+
+    @Test
+    fun `an insert answers the id of the new row`() = runTest {
+        dao.insertAll(listOf(designRow(title = "First")))
+
+        val id = dao.insert(designRow(title = "New"))
+
+        assertEquals("New", dao.observeDesign(id).first()?.title)
+    }
+
+    @Test
+    fun `a row is read once by its id, and an unknown id gives nothing`() = runTest {
+        dao.insertAll(listOf(designRow(title = "First")))
+        val first = dao.observeFeed().first().single()
+
+        assertEquals(first, dao.design(first.id))
+        assertNull(dao.design(id = 99))
+    }
+
+    private fun designRow(
+        title: String,
+        feedId: Long? = 1,
+        position: Long? = 0,
+        bookmarkedAt: Long? = null,
+        hiddenAt: Long? = null,
+    ) = DesignEntity(
         templateId = "sampler_01",
         componentType = "SAMPLER",
         title = title,
@@ -83,7 +139,7 @@ class DesignDaoTest {
         position = position,
         createdAt = 0,
         seenAt = null,
-        bookmarkedAt = null,
+        bookmarkedAt = bookmarkedAt,
         hiddenAt = hiddenAt,
         thumbnailPath = null,
     )

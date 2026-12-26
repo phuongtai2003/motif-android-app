@@ -36,6 +36,12 @@ class DesignRowsTest {
     }
 
     @Test
+    fun `a design is saved when its row has the time of a save`() {
+        assertEquals(true, row.copy(bookmarkedAt = 9).toDesign()?.isSaved)
+        assertEquals(false, row.copy(bookmarkedAt = null).toDesign()?.isSaved)
+    }
+
+    @Test
     fun `a row with JSON that does not parse gives no design`() {
         val unreadableRows = listOf(
             row.copy(tokensJson = "{"),

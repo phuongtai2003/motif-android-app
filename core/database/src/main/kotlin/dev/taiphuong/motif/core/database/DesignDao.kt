@@ -18,4 +18,16 @@ interface DesignDao {
 
     @Insert
     suspend fun insertAll(designs: List<DesignEntity>)
+
+    @Query("SELECT * FROM designs WHERE bookmarkedAt IS NOT NULL ORDER BY bookmarkedAt DESC, id DESC")
+    fun observeSaved(): Flow<List<DesignEntity>>
+
+    @Query("SELECT * FROM designs WHERE id = :id")
+    suspend fun design(id: Long): DesignEntity?
+
+    @Query("UPDATE designs SET bookmarkedAt = :bookmarkedAt WHERE id = :id")
+    suspend fun setBookmarkedAt(id: Long, bookmarkedAt: Long?)
+
+    @Insert
+    suspend fun insert(design: DesignEntity): Long
 }
