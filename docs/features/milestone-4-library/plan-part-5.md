@@ -236,7 +236,7 @@ From here Shuffle works: the template stays and every value changes.
 - [x] 16. The Shuffle button in the `Scaffold` of Detail, an `ExtendedFloatingActionButton` in `primary`, with the rules of "Behavior" (AC-33, AC-37, AC-39). The free space at the end of the panels. Tests T-21 to T-23.
       Files: `feature/detail/impl/.../ShuffleButton.kt` (new), `DetailScreen.kt` (change), `res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
-- [ ] 17. The pictures of Detail are recorded again with the button, and each changed one is looked at once: the button is whole, at the bottom end, and covers no row that can't scroll clear.
+- [x] 17. The pictures of Detail are recorded again with the button, and each changed one is looked at once: the button is whole, at the bottom end, and covers no row that can't scroll clear.
       Files: changed pictures under `feature/detail/impl/src/test/screenshots/`
       Check: `./gradlew verifyRoborazziDebug`
 - [ ] 18. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
@@ -402,3 +402,4 @@ Choices of this plan:
 - **Step 16, expanded design:** the button would lie over the size switch, which does not scroll. So on a phone the design ends one button higher while it is expanded. When the design is beside the panels, the size switch keeps the width it has with the panels, and the button is at its right. There the button covers 8 dp of the lower right corner of the design, but no control. `Stage.kt` and `LowWindow.kt` changed too.
 - **Step 16, free space:** it is 72 dp, the button and one margin. The other margin is the padding that the screen already has below the panels.
 - **Step 16, two older tests of `DetailScreenTest`:** a row that is only just scrolled into view can be under the button. So one test now scrolls the panels to their end before its tap, and one opens the color row by its action and not by a touch.
+- **Step 17:** 39 pictures changed. In `controlsLight` and `controlsDark` the button covers the end of "Press duration", because the panels are not scrolled there. The row scrolls clear in the app. Step 21 makes that window higher, as the Template card needs more height too.
