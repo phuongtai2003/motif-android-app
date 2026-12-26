@@ -231,7 +231,7 @@ The libraries and the proof that they do what this plan needs. `NavDisplay` of t
 - [x] 2. The libraries. Add `androidx.compose.material3.adaptive:adaptive`, `adaptive-layout` and `adaptive-navigation3` to the catalog and the last two to `:app`. When the Compose BOM sets their version, they get no version, as the navigation suite. When it does not, one pinned version `1.3.0`. `:app` gets `:feature:detail:api` as `implementation`. Read the sources of the two libraries before any code: `rememberListDetailSceneStrategy`, the metadata functions, the opt-in, how one or two panes are picked, and how the left pane gets its width. Write what differs from "What the library gives" into "Changes to the plan".
       Files: `gradle/libs.versions.toml`, `app/build.gradle.kts` (change)
       Check: `./gradlew :app:assembleDebug`, and `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` shows 1.3.0 for the three.
-- [ ] 3. `PaneLayout` and `paneLayout(window)` (AC-24, AC-26). Test T-1.
+- [x] 3. `PaneLayout` and `paneLayout(window)` (AC-24, AC-26). Test T-1.
       Files: `app/.../PaneLayout.kt` (new), `app/test/.../PaneLayoutTest.kt` (new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`
 - [ ] 4. The strategy, proven (AC-24, AC-25, AC-26, AC-22). `PaneScenes.kt` holds `rememberPaneSceneStrategy` and `paneMetadata`, and is the only file with the opt-in. `PickADesign` draws the ghost sticker and the text, which is a string of `:app`. `BackStacks.kt` gives each entry the name of its destination in its content key and the pane metadata of its key. Tests T-3 to T-7 draw `NavDisplay` with the real strategy, the real back stacks and stand-in screens.
