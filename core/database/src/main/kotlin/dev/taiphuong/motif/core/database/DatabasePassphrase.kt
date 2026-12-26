@@ -7,6 +7,8 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.GeneralSecurityException
+import java.security.KeyStoreException
+import java.security.ProviderException
 import java.security.SecureRandom
 
 private const val FILE_NAME = "database-passphrase"
@@ -18,22 +20,44 @@ internal class DatabasePassphrase(
     private val folder: () -> File,
     private val cipher: PassphraseCipher,
 ) {
+    private var keptPassphrase: ByteArray? = null
+
     fun exists(): Boolean = file().exists()
 
-    fun readOrCreate(): ByteArray? = try {
-        if (exists()) read() else create()
+    @Synchronized
+    fun read(): ByteArray? = keptPassphrase ?: keep { if (exists()) unsealFile() else null }
+
+    @Synchronized
+    fun readOrCreate(): ByteArray? = if (exists()) read() else keep { create() }
+
+    @Synchronized
+    fun delete() {
+        keptPassphrase = null
+        file().delete()
+        deleteKeyIfPossible()
+    }
+
+    private fun keep(source: () -> ByteArray?): ByteArray? {
+        keptPassphrase = nullWhenUnreadable(source)
+        return keptPassphrase
+    }
+
+    private fun nullWhenUnreadable(source: () -> ByteArray?): ByteArray? = try {
+        source()
     } catch (_: GeneralSecurityException) {
+        null
+    } catch (_: ProviderException) {
         null
     } catch (_: IOException) {
         null
     }
 
-    fun delete() {
-        file().delete()
+    private fun deleteKeyIfPossible() = try {
         cipher.deleteKey()
+    } catch (_: KeyStoreException) {
     }
 
-    private fun read(): ByteArray {
+    private fun unsealFile(): ByteArray {
         val stored = file().readBytes()
         if (stored.size <= IV_BYTES) throw EOFException("The passphrase file is too short")
         return cipher.unseal(

@@ -364,3 +364,6 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 ## Changes to the plan
 
 - **Step 3:** the DAO tests use `androidx.sqlite:sqlite-bundled-jvm`, not `sqlite-bundled`. In an Android module `sqlite-bundled` resolves to the Android library, and its native library does not load on the computer (`UnsatisfiedLinkError`). The driver is still `BundledSQLiteDriver`.
+- **Step 6:** the try of the file is in its own file, `DatabaseFileCheck.kt`, with the interface and its SQLCipher version. The unit test replaces it.
+- **Step 7:** Room 3.0.3 already brings the same keep rule in its library, so our line in `rules.keep` repeats it. SQLCipher brings its own rules too.
+- **Step 6, T-4:** a "Start fresh" that is cut after the first delete is Ready at the next open only when the passphrase file can be decrypted. With a damaged passphrase file the error screen shows again, and "Start fresh" can be run again.

@@ -28,7 +28,7 @@ internal object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context, passphrase: DatabasePassphrase): MotifDatabase =
         Room.databaseBuilder<MotifDatabase>(context, DATABASE_FILE)
-            .setDriver(EncryptedDriver(passphrase::readOrCreate))
+            .setDriver(EncryptedDriver(passphrase::read))
             .build()
 
     @Provides

@@ -74,6 +74,43 @@ class DatabasePassphraseTest {
         assertContentEquals(cutShort, passphraseFile(folder).readBytes())
     }
 
+    @Test
+    fun `two reads unseal the passphrase once`() {
+        val folder = temporaryFolder.newFolder()
+        passphraseIn(folder).readOrCreate()
+        val passphrase = passphraseIn(folder)
+
+        passphrase.read()
+        passphrase.read()
+
+        assertEquals(1, cipher.unsealCount)
+    }
+
+    @Test
+    fun `a deleted passphrase is not given again`() {
+        val passphrase = passphraseIn(temporaryFolder.newFolder())
+        passphrase.readOrCreate()
+
+        passphrase.delete()
+
+        assertNull(passphrase.read())
+    }
+
+    @Test
+    fun `a read without a file gives nothing and writes no file`() {
+        val folder = temporaryFolder.newFolder()
+
+        assertNull(passphraseIn(folder).read())
+        assertEquals(emptyList(), folder.list()?.toList())
+    }
+
+    @Test
+    fun `a broken Keystore gives no passphrase`() {
+        cipher.keystoreIsBroken = true
+
+        assertNull(passphraseIn(temporaryFolder.newFolder()).readOrCreate())
+    }
+
     private fun passphraseIn(folder: File) = DatabasePassphrase({ folder }, cipher)
 
     private fun passphraseFile(folder: File) = folder.resolve("database-passphrase")
