@@ -11,6 +11,8 @@ import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.CollectionsOpened
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
@@ -394,6 +396,56 @@ class DetailViewModelTest {
         viewModel.onAction(ToggleSave)
 
         assertEquals(DetailUiState(isLoading = false), viewModel.state.value)
+    }
+
+    @Test
+    fun `Add to collection names the design on the screen until the sheet is open`() {
+        val viewModel = viewModel()
+        val before = viewModel.state.value
+
+        viewModel.onAction(AddToCollection)
+        assertEquals(before.copy(designForCollections = design.id), viewModel.state.value)
+
+        viewModel.onAction(CollectionsOpened)
+        assertEquals(before, viewModel.state.value)
+    }
+
+    @Test
+    fun `Add to collection on a changed design saves a copy first and names the copy`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val changed = viewModel.state.value
+
+        viewModel.onAction(AddToCollection)
+
+        val copy = Design(DesignId(2), checkNotNull(changed.recipe), isSaved = true)
+        assertEquals(copy, stored(copy.id))
+        assertEquals(copy, viewModel.state.value.design)
+        assertEquals(copy.id, viewModel.state.value.designForCollections)
+        assertEquals(DetailMessage.SAVED_AS_NEW, viewModel.state.value.message)
+    }
+
+    @Test
+    fun `Add to collection names no design when the copy can't be written`() {
+        val viewModel = viewModel()
+        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val changed = viewModel.state.value
+        designs.failsWrites = true
+
+        viewModel.onAction(AddToCollection)
+
+        assertEquals(changed.copy(message = DetailMessage.COULD_NOT_SAVE), viewModel.state.value)
+    }
+
+    @Test
+    fun `the state follows the number of collections of the design`() {
+        val saved = design.copy(isSaved = true)
+        designs.setDesigns(listOf(saved.copy(collectionCount = 2)))
+        val viewModel = viewModel()
+        assertEquals(2, viewModel.state.value.design?.collectionCount)
+
+        designs.setDesigns(listOf(saved.copy(collectionCount = 1)))
+        assertEquals(1, viewModel.state.value.design?.collectionCount)
     }
 
     private fun stored(id: DesignId): Design? = runBlocking { designs.observeDesign(id).first() }
