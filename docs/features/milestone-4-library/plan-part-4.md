@@ -383,7 +383,7 @@ It comes from the look of step 30 and your three answers to it (decisions 31 to 
 - [ ] 33. The new flow `.maestro/collections.yaml` (T-32), for a device on which nothing is saved and no collection exists: make "Music app" in "Collections", put "Tidal Glass" into it by a long press in Feed, see that it is saved, find it in the collection, restart the app and find it again, delete the collection, see that the design is still in "Saved", and remove its save mark. It runs once on `emulator-5554` with the debug build.
       Files: `.maestro/collections.yaml` (new), `.claude/rules/conventions.md` (change: the command)
       Check: `maestro test --device emulator-5554 .maestro/collections.yaml`
-- [ ] 34. The docs say what was built: the progress line and the number of flows in `docs/motif.md`; the screens, the tests, the icons and the known gaps in `docs/project-overview.md`; in `.claude/rules/conventions.md` the sheet (`SheetScenes.kt`, a screen that is a sheet), `RemoveFromSavedDialog`, `FittingTitle` and the two views; the status in `parts.md`.
+- [x] 34. The docs say what was built: the progress line and the number of flows in `docs/motif.md`; the screens, the tests, the icons and the known gaps in `docs/project-overview.md`; in `.claude/rules/conventions.md` the sheet (`SheetScenes.kt`, a screen that is a sheet), `RemoveFromSavedDialog`, `FittingTitle` and the two views; the status in `parts.md`.
       Files: `docs/motif.md`, `docs/project-overview.md`, `.claude/rules/conventions.md`, `docs/features/milestone-4-library/parts.md` (change)
 - [ ] 35. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-4/end-of-part/` before the testers start: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew :app:assembleRelease --rerun-tasks`, and the tests of the Python scripts. Then the devices, once each:
       - `emulator-5554`, debug build over the old one: `smoke.yaml`, `save.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml`. Before `appearance.yaml` runs there, the picks are set to the defaults by taps and put back after it, or the flow runs on `emulator-5556`.
@@ -613,3 +613,9 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 32b:** The test "nothing changes when a write fails, and the name dialog stays" now covers only the new name. The delete and the removal, which it held to say nothing, have the two tests of T-41.
 
 **Step 32a, on the emulator (T-43):** The debug build of 4i2 ran once on `emulator-5556`, in the phone window. A collection was made in the sheet, and one Back closed the sheet and showed Feed. The sheet with five collections opens as high as its content. The screenshots are in `evidence/part-4/sheet-back-look/`.
+
+**Step 34:** `:feature:library:api` depends on `:core:model` since step 2, for the two ids in its keys. The module map did not show it and does now.
+
+**Step 34:** Two known gaps of earlier parts changed with this part, so their lines in `docs/project-overview.md` changed too: "Pick a design" at a cold start, and the title of a cell that breaks inside a word, which a collection has as well.
+
+**Step 34:** `docs/motif.md` says that there are twelve flows, and that the eleven of part 3 passed on the emulators. The run of `collections.yaml` belongs to steps 33 and 35.
