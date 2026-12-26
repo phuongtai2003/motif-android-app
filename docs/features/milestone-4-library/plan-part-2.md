@@ -351,10 +351,10 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 - [x] 19. `DetailViewModel` saves (AC-12, AC-13, AC-50): the two new actions, the mark, the message, and the copy that Detail then observes. Test T-16.
       Files: `feature/detail/impl/.../DetailViewModel.kt`, `DetailUiState.kt`, `DetailAction.kt` (change), `DetailMessage.kt` (new), `feature/detail/impl/test/.../DetailViewModelTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
-- [ ] 20. The Save button in the top bar of Detail, before Expand, and the snackbars. Test T-17. Every Detail picture with the top bar is recorded again (T-18). Look at each once.
+- [x] 20. The Save button in the top bar of Detail, before Expand, and the snackbars. Test T-17. Every Detail picture with the top bar is recorded again (T-18). Look at each once.
       Files: `feature/detail/impl/.../DetailTopBar.kt`, `DetailScreen.kt`, `DetailEntry.kt`, `src/main/res/values/strings.xml` (change), `feature/detail/impl/test/.../DetailScreenTest.kt` (change), `feature/detail/impl/src/test/screenshots/*.png` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`, record, verify. No picture outside Detail may change.
-- [ ] 21. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 21. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2g: `milestone-4/2g-library-saved`
 
@@ -530,3 +530,6 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 19:** Detail sets the mark and opens the copy as soon as the write is done, and does not wait for the row from the database. A quick second tap then removes the mark instead of saving again or making a second copy.
 - **Step 19:** after "Saved as a new design" the swatches "From this design" are the colors of the copy, because the copy is now the opened design.
 - **Step 19:** `FakeDesignRepository` can take time to write (`writeMillis`), for the test of a second tap.
+- **Step 20:** `DetailMessageSnackbar.kt` is new. It works as `SaveFailureMessage` of Settings, but a new message takes the place of the one that shows. In a queue, "Saved" would still show after a second tap removed the mark. `DetailEntry.kt` did not change.
+- **Step 20:** the title in the top bar of Detail gets smaller when it does not fit the 64 dp of the bar. With the save button beside it, 7 of the 10 sample titles broke into two lines at 360 dp wide and 200% font size, and the bar cut them (T-18). Where the title fits, it looks as before.
+- **Step 20:** 37 of the 45 pictures changed. The other 8 have no save button: the two of a design that was not found, the four of the stage alone, and the two in landscape with the keyboard open, where the top bar is hidden. The design is saved in `detailLight` and `detailDark`, so both states of the save button show.
