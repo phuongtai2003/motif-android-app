@@ -1,0 +1,11 @@
+package dev.taiphuong.motif.domain.design
+
+enum class DesignSource {
+    SAMPLE,
+    DAILY,
+    PROMPT,
+    REMIX,
+    SHUFFLE,
+    MIX,
+    PICTURE,
+}

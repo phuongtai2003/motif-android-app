@@ -271,7 +271,7 @@ The app opens the encrypted file at its start and has the error screen. Feed sti
 
 Feed and Detail read the designs from the database.
 
-- [ ] 14. `DesignSource` in the domain. The sample recipes move to `SampleDesigns.kt`. `DesignRows.kt` turns a row into a design and a recipe into a row. Test T-13: every sample recipe is the same after a way through a row.
+- [x] 14. `DesignSource` in the domain. The sample recipes move to `SampleDesigns.kt`. `DesignRows.kt` turns a row into a design and a recipe into a row. Test T-13: every sample recipe is the same after a way through a row.
       Files: `domain/design/src/main/.../DesignSource.kt` (new), `data/design/src/main/.../SampleDesigns.kt` (new), `DesignRows.kt` (new), `TemplateJson.kt` (change: share the reading of a token value), `data/design/src/test/.../DesignRowsTest.kt` (new), `SampleRecipesTest.kt` (new, from `InMemoryDesignRepositoryTest.kt`), `SamplePromptsTest.kt` (change)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`. `docs/sample-prompts.md` must not change.
 - [ ] 15. `RoomDesignRepository`, bound in place of `InMemoryDesignRepository`, which is deleted with its test. `EncryptedDesignStorage.open()` puts the sample designs in when the table is empty (AC-1). Tests T-14 and T-15.

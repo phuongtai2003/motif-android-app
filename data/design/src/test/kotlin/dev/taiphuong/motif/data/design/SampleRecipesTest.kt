@@ -7,46 +7,35 @@ import dev.taiphuong.motif.domain.design.ValidationResult
 import dev.taiphuong.motif.domain.design.validateRecipe
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
-class InMemoryDesignRepositoryTest {
-    private val repository = InMemoryDesignRepository()
-
+class SampleRecipesTest {
     @Test
-    fun `every sample design is valid with no repairs`() = runTest {
+    fun `every sample recipe is valid with no repairs`() {
         val templates = readManifests()
 
-        repository.observeDesigns().first().forEach { design ->
-            val result = assertIs<ValidationResult.Valid>(validateRecipe(design.recipe.toRaw(), templates))
-            assertEquals(emptyList(), result.repairs, design.title)
+        sampleRecipes.forEach { recipe ->
+            val result = assertIs<ValidationResult.Valid>(validateRecipe(recipe.toRaw(), templates))
+            assertEquals(emptyList(), result.repairs, recipe.title)
         }
     }
 
     @Test
-    fun `sample designs have unique ids`() = runTest {
-        val ids = repository.observeDesigns().first().map { it.id }
-
-        assertEquals(10, ids.distinct().size)
-        assertEquals(ids.distinct(), ids)
+    fun `the 10 sample recipes have different titles`() {
+        assertEquals(10, sampleRecipes.map { it.title }.distinct().size)
     }
 
     @Test
-    fun `there are 4 music cards, 3 samplers and 3 buttons`() = runTest {
-        val templates = repository.observeDesigns().first().map { it.recipe.template }
-
+    fun `there are 4 music cards, 3 samplers and 3 buttons`() {
         assertEquals(
             mapOf("music_card_03" to 4, "sampler_01" to 3, "cta_button_01" to 3),
-            templates.groupingBy {
-                it
-            }.eachCount(),
+            sampleRecipes.groupingBy { it.template }.eachCount(),
         )
     }
 
     @Test
-    fun `Tidal Glass is blurred and Paper Lantern is not`() = runTest {
-        val blurs = repository.observeDesigns().first().associate { it.title to it.recipe.tokens["blur"] }
+    fun `Tidal Glass is blurred and Paper Lantern is not`() {
+        val blurs = sampleRecipes.associate { it.title to it.tokens["blur"] }
 
         assertEquals(TokenValue.Number(24), blurs["Tidal Glass"])
         assertEquals(TokenValue.Number(0), blurs["Paper Lantern"])
