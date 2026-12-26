@@ -331,6 +331,8 @@ Done when: `./gradlew check` passes, the test report holds the three runs of eve
 
 Planned on 26 December 2026, after the final test of the milestone, first for Milestone 6 (decision 33). The developer then asked to build it at once (decision 34).
 
+Built on 26 December 2026 in two pull requests: 8a with the code, the rule and the docs, and 8b with the checks from scratch, the device runs and both reports. `test-report-part-8.md`: AC-74 to AC-78 and the changed AC-48 pass. `security-report-part-8.md`: no must-fix problem, and one should-fix: the folder is closed only while the signing key is private, and the release build of today has the fake key of the repository. The files on `emulator-5554` and on the vivo are moved.
+
 Goal: a model file is in a folder that only the app can write. In the release build a file gets there only through the download job, after its size and its SHA-256 match. This closes the first part of note P7-3 of `security-report.md`.
 
 Build:

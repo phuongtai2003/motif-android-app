@@ -61,7 +61,7 @@ The list and the pick:
 - **AC-5** Given a pick, when the app is closed and opened again, then the same model is picked.
 - **AC-6** Given the picked model is deleted and another model is ready, then that one is picked. Given none is ready, then no model is picked.
 - **AC-7** Given two ready models and a loaded engine, when the user picks the other model, then a reply in progress ends with the old model, the engine closes, and the next request loads the new model. At no time are two engines open.
-- **AC-48** Given a file in `models/` that was not downloaded by the app, with a file name of the list, then it is Ready when its size is exactly the size of the list. With another size it is never given to the engine.
+- **AC-48** Given a file in the private models folder that was not downloaded by the app (since part 8 this is possible in the debug build only, see AC-75 and AC-76; before part 8 the place was `models/` in the external files folder), with a file name of the list, then it is Ready when its size is exactly the size of the list. With another size it is never given to the engine.
 
 The download:
 
@@ -335,7 +335,7 @@ All by the developer on 24 December 2026, except decisions 14 to 26, which are f
 3. **New libraries are approved:** `androidx.work:work-runtime` 2.12.0, `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler` 1.4.0, and `androidx.work:work-testing` 2.12.0 for tests. The brief names `work-runtime-ktx`, which is empty since WorkManager 2.9.0.
 4. **The way into "AI models" is a Settings screen.** Feed's Appearance button becomes a Settings button. Settings has two rows: Appearance and AI models.
 5. **Free space:** the missing bytes plus 500 MB. The measurement of E4B also measures the engine's cache, and the number changes if it is far off.
-6. **A file pushed with `adb` is still used** when its name and its exact size are in the list (AC-48). Only downloads get the SHA-256 check.
+6. **A file pushed with `adb` is still used** when its name and its exact size are in the list (AC-48). Only downloads get the SHA-256 check. Since part 8 this holds for the private models folder, which only the debug build opens to `adb` (decision 32).
 7. **The device run of the worker uses the real E2B file** from Hugging Face on the emulator, closed after about 300 MB (AC-50). No test server and no test-only code in the app. This replaces "a small test file" of the brief.
 8. **A new install has no model, and the user chooses.** When the app starts and no model is ready, it opens on "Choose a model". The screen shows at each start until the user taps Download on a model or taps "Not now". After that it never shows by itself again, and the offer stays in Settings under "AI models". The app works without a model.
 9. **The list of models stays in the app.** The name, address, size and SHA-256 of Gemma 4 E2B and E4B are in one file inside the app (decision 12). No model file is in the APK. A list from a server was turned down: it needs a hosted file, a network at the first start and a check that nobody changed it.

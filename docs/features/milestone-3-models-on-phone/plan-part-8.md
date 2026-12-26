@@ -179,13 +179,13 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - [x] 10. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
       Files: none
       Check: `evidence/part-8/vivo/`, and `python3 scripts/check_runs.py <result file>` exits with 0
-- [ ] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
+- [x] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
       Files: `docs/features/milestone-3-models-on-phone/test-report-part-8.md` (new)
       Check: the report has a row for each of the six criteria
-- [ ] 12. The security test of the part: `security-report-part-8.md`. It tries the folder of the release build (T-8), plants a file for the new rule (T-3), runs the probe with a broken file (T-11), and gives the new state of P7-3
+- [x] 12. The security test of the part: `security-report-part-8.md`. It tries the folder of the release build (T-8), plants a file for the new rule (T-3), runs the probe with a broken file (T-11), and gives the new state of P7-3
       Files: `docs/features/milestone-3-models-on-phone/security-report-part-8.md` (new)
       Check: the report names a state for each of the three parts of P7-3
-- [ ] 13. `parts.md`, the line of "Still open" in `docs/motif.md` and the known gap in `docs/project-overview.md` say what was built and what stays a note
+- [x] 13. `parts.md`, the line of "Still open" in `docs/motif.md` and the known gap in `docs/project-overview.md` say what was built and what stays a note
       Files: `docs/features/milestone-3-models-on-phone/parts.md` (change), `docs/motif.md` (change), `docs/project-overview.md` (change)
       Check: `./gradlew check`
 
@@ -197,6 +197,9 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - **Step 8.** `./gradlew verifyRoborazziDebug` took the 30 pictures of `:core:designsystem` and `:core:render` from the Gradle cache. These two modules ran once more with `--rerun`, so all 161 pictures were really compared.
 - **Step 9.** On `Motif_No_Model` the external files folder of the app does not exist at all after the download, so there is no `models` folder in it. The downloaded model shows as "In use", because it is the only ready one.
 - **Steps 9 and 10.** Step 10 ran before step 9, while the checks of step 8 ran on the computer.
+- **Step 11.** The tester ran no Gradle and no flow again. It judged from the saved result files and looked at `emulator-5554` and the vivo, read-only.
+- **Step 12.** The security test found one thing that the plan did not see: with the fake key of the repository, a debuggable build goes over the release build and `run-as` then writes the private folder. It is a should-fix for the first real release, and the docs of step 13 say so. The probe T-11 ended with an error on the screen and no crash. The new rule misses four spellings, which stay a note.
+- **Step 13.** AC-48 and decision 6 in `requirements.md`, line 17 of `docs/motif.md` and one sentence in `security-report.md` changed too, because they still named the old place or Milestone 6.
 
 ### The commands
 
