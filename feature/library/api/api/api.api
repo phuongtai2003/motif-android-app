@@ -1,0 +1,8 @@
+public final class dev/taiphuong/motif/feature/library/api/LibraryNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/library/api/LibraryNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+

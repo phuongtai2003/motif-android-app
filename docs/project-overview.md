@@ -6,7 +6,7 @@ Motif is a personal Android app that generates interactive UI components for des
 
 ## Modules
 
-The app has three layers: presentation, domain and data. Presentation and data both depend on domain. `core` holds what is shared inside a layer. The modules that exist today are below. To keep the diagram readable, it leaves out `:core:testing`, `:architecture-tests`, some direct dependencies on `:core:model` and `:domain:design`, and those of `:app` on `:feature:feed:api`, `:feature:settings:api`, `:core:designsystem` and `:core:navigation`.
+The app has three layers: presentation, domain and data. Presentation and data both depend on domain. `core` holds what is shared inside a layer. The modules that exist today are below. To keep the diagram readable, it leaves out `:core:testing`, `:architecture-tests`, some direct dependencies on `:core:model` and `:domain:design`, and those of `:app` on `:feature:feed:api`, `:feature:library:api`, `:feature:settings:api`, `:core:designsystem` and `:core:navigation`.
 
 ```mermaid
 graph TD
@@ -14,10 +14,12 @@ graph TD
     subgraph Presentation
         feedImpl[":feature:feed:impl"]
         detailImpl[":feature:detail:impl"]
+        libraryImpl[":feature:library:impl"]
         benchmarkImpl[":feature:benchmark:impl"]
         settingsImpl[":feature:settings:impl"]
         feedApi[":feature:feed:api"]
         detailApi[":feature:detail:api"]
+        libraryApi[":feature:library:api"]
         benchmarkApi[":feature:benchmark:api"]
         settingsApi[":feature:settings:api"]
         designsystem[":core:designsystem"]
@@ -39,6 +41,7 @@ graph TD
     end
     app --> feedImpl
     app --> detailImpl
+    app --> libraryImpl
     app --> dataDesign
     app --> benchmarkImpl
     app --> settingsImpl
@@ -59,6 +62,12 @@ graph TD
     detailImpl --> designsystem
     detailImpl --> navigation
     detailImpl --> render
+    libraryImpl --> libraryApi
+    libraryImpl --> detailApi
+    libraryImpl --> domainDesign
+    libraryImpl --> designsystem
+    libraryImpl --> navigation
+    libraryImpl --> ui
     designsystem --> model
     render --> designsystem
     render --> domainDesign
@@ -88,9 +97,10 @@ graph TD
 | Module | What it holds |
 |---|---|
 | `:app` | Hilt root. `MotifApplication` gives WorkManager the worker factory of Hilt. `MainActivity` keeps the splash screen until `MainViewModel` has read the stored `Appearance` and knows the first screen (`StartScreen.kt`): the database error, "Choose a model" or Feed. The view model opens the database through `DesignStorage` first. When it can't be read, `DatabaseErrorScreen` shows, with "Start fresh" behind a question. It sets the icons of the system bars from the app's mode and tells Android the stored mode (`ApplicationNightMode.kt`), so that Android draws the splash screen of the next start in it. It drops the extras of the intent that starts it, and it asks for the model to be closed when the app goes to the background. `MotifApp` draws the app in the picked theme and lists every feature's entries in one `NavDisplay` |
-| `:feature:feed:api`, `:feature:detail:api`, `:feature:benchmark:api`, `:feature:settings:api` | The feature's `NavKey`, and four of them in `:feature:settings:api`: `SettingsNavKey`, `AppearanceNavKey`, `AiModelsNavKey` and `ChooseModelNavKey`. Other features navigate with them. Pure Kotlin, with an ABI dump in `api/api.api` |
+| `:feature:feed:api`, `:feature:detail:api`, `:feature:library:api`, `:feature:benchmark:api`, `:feature:settings:api` | The feature's `NavKey`, and four of them in `:feature:settings:api`: `SettingsNavKey`, `AppearanceNavKey`, `AiModelsNavKey` and `ChooseModelNavKey`. Other features navigate with them. Pure Kotlin, with an ABI dump in `api/api.api` |
 | `:feature:feed:impl` | The grid of designs, each cell with a live preview of its design and a save button: screen, ViewModel, UiState and the entry builder |
 | `:feature:detail:impl` | The same for one design, plus the top bar with Back and Expand, the stage with the size switch, the prompt card with the Copy button, and a card for each control group, with the color picker |
+| `:feature:library:impl` | Library with "Saved": the grid of the saved designs, the last saved first, and an empty state. No screen opens it yet |
 | `:feature:benchmark:impl` | The "Model benchmark" screen from Milestone 0, the test screen of the models. It picks one of the ready models, runs the 10 benchmark cases and says whether the model was already loaded. Feed shows its entry in a debuggable build only |
 | `:feature:settings:impl` | Four screens. Settings has two rows, Appearance and AI models, and the button in Feed's top bar opens it. Appearance has two preview tiles, each in the picked theme of its list, the mode in a button group, and one list of theme swatches for light mode and one for dark mode. A pick that cannot be saved shows a message in a snackbar. "AI models" (`AiModelsScreen.kt`) has one card for each model, with its size, its state and its buttons, and the recommended model comes first. "Choose a model" (`ChooseModelScreen.kt`) is the first screen of a new install. Both draw the cards with `ModelList.kt` and `ModelCard.kt` |
 | `:domain:design` | `Design` with its `Recipe`, `DesignSource`, `DesignRepository`, `DesignStorage`, which opens the saved designs or starts fresh, `TemplateRepository`, `TemplateManifest`, `TokenWording`, `Recipe.resolved`, the shared tokens, `validateRecipe`, `compilePrompt` with `CompiledPrompt`, `colorName` and the contrast helpers. Pure Kotlin. The compiled prompt of every sample design is in [sample-prompts.md](sample-prompts.md) |
@@ -103,7 +113,7 @@ graph TD
 | `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app and `DYNAMIC`, the colors of the wallpaper, and `ThemeMode` (System, Light or Dark) |
 | `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape`, `MotifLoadingIndicator`, `MotifProgressBar` and `MotifBusyProgressBar` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `SwatchButton`, a round color button that turns into a sticker with a check when it is picked, `StickerToggleButton`, a plain icon that turns into a filled sticker when it is on, `TitleBadge`, the tilted title of Feed, `ColorTheme.colorScheme(darkTheme)`, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignPreview`, a design in 4:5 to look at only, laid out at 360 x 450 dp, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
-| `:core:ui` | What several features show in the same way: `DesignGrid`, the grid of designs with a save button on each cell, `DesignCell` with `toCells`, which turns designs into cells, and `AtLeastColumns`, which gives as many columns as cells of 180 dp fit and never fewer than 2. Feed uses it |
+| `:core:ui` | What several features show in the same way: `DesignGrid`, the grid of designs with a save button on each cell, `DesignCell` with `toCells`, which turns designs into cells, and `AtLeastColumns`, which gives as many columns as cells of 180 dp fit and never fewer than 2. Feed and Library use it |
 | `:core:navigation` | `Navigator`, which opens a screen, goes back, or puts a screen in the place of the current one |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeDesignStorage`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeModelRepository`, two model fixtures (`ModelFixtures.kt`), `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer, Detail, the models, the network and the database |
