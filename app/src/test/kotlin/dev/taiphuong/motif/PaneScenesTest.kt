@@ -11,7 +11,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
@@ -28,7 +27,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.Navigator
@@ -211,16 +209,17 @@ class PaneScenesTest {
 
     private fun show() = composeRule.runOnUiThread {
         composeRule.activity.setContent {
-            MotifTheme(darkTheme = false) { Shell(onNavigator = { navigator = it }) }
+            MotifTheme(darkTheme = false) { StandInShell(onNavigator = { navigator = it }) }
         }
     }
 }
 
 @Composable
-private fun Shell(onNavigator: (Navigator) -> Unit) {
+private fun StandInShell(onNavigator: (Navigator) -> Unit) {
     val backStacks = rememberBackStacks(FeedNavKey)
     val navigator = rememberNavigator(backStacks).also(onNavigator)
-    val entries = rememberEntriesInUse(
+
+    MotifShell(
         navigator = navigator,
         backStacks = backStacks,
         entryProvider = entryProvider {
@@ -230,19 +229,6 @@ private fun Shell(onNavigator: (Navigator) -> Unit) {
             entry<SettingsNavKey> { StandIn(SETTINGS) }
         },
     )
-    val layout = paneLayout(LocalWindowInfo.current.containerDpSize)
-
-    MotifNavigation(
-        selected = AppDestination.entries.first { it.key == navigator.destination },
-        isVisible = layout is PaneLayout.TwoPanes,
-        onSelect = { navigator.selectDestination(it.key) },
-    ) {
-        NavDisplay(
-            entries = entries,
-            sceneStrategies = listOf(rememberPaneSceneStrategy(layout)),
-            onBack = navigator::goBack,
-        )
-    }
 }
 
 @Composable

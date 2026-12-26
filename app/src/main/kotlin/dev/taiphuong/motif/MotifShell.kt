@@ -1,0 +1,46 @@
+package dev.taiphuong.motif
+
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.ui.NavDisplay
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
+import dev.taiphuong.motif.core.navigation.Navigator
+
+@Composable
+internal fun MotifShell(
+    navigator: Navigator,
+    backStacks: Map<NavKey, NavBackStack<NavKey>>,
+    entryProvider: (NavKey) -> NavEntry<NavKey>,
+) {
+    val layout = paneLayout(LocalWindowInfo.current.containerDpSize)
+    val entries = rememberEntriesInUse(navigator, backStacks, entryProvider)
+    val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+
+    MotifNavigation(
+        selected = AppDestination.entries.first { it.key == navigator.destination },
+        isVisible = showsNavigation(navigator.currentKey, layout),
+        onSelect = { navigator.selectDestination(it.key) },
+    ) {
+        CompositionLocalProvider(LocalShowsTwoPanes provides (layout is PaneLayout.TwoPanes)) {
+            NavDisplay(
+                entries = entries,
+                sceneStrategies = listOf(rememberPaneSceneStrategy(layout)),
+                onBack = navigator::goBack,
+                transitionSpec = { fade(fadeMotion) },
+                popTransitionSpec = { fade(fadeMotion) },
+            )
+        }
+    }
+}
+
+private fun fade(motion: FiniteAnimationSpec<Float>): ContentTransform = fadeIn(motion) togetherWith fadeOut(motion)

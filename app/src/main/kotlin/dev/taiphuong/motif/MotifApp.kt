@@ -1,10 +1,5 @@
 package dev.taiphuong.motif
 
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.core.FiniteAnimationSpec
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
@@ -57,9 +51,8 @@ internal fun MotifApp(
 private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
     val backStacks = rememberBackStacks(startKey)
     val navigator = rememberNavigator(backStacks)
-    val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
-    val entries = rememberEntriesInUse(
+    MotifShell(
         navigator = navigator,
         backStacks = backStacks,
         entryProvider = entryProvider {
@@ -73,19 +66,6 @@ private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
             chooseModelEntry(navigator)
         },
     )
-
-    MotifNavigation(
-        selected = AppDestination.entries.first { it.key == navigator.destination },
-        isVisible = showsNavigation(navigator.currentKey),
-        onSelect = { navigator.selectDestination(it.key) },
-    ) {
-        NavDisplay(
-            entries = entries,
-            onBack = navigator::goBack,
-            transitionSpec = { fade(fadeMotion) },
-            popTransitionSpec = { fade(fadeMotion) },
-        )
-    }
 }
 
 private fun StartScreen.navKey(): NavKey? = when (this) {
@@ -93,5 +73,3 @@ private fun StartScreen.navKey(): NavKey? = when (this) {
     StartScreen.CHOOSE_MODEL -> ChooseModelNavKey
     StartScreen.FEED -> FeedNavKey
 }
-
-private fun fade(motion: FiniteAnimationSpec<Float>): ContentTransform = fadeIn(motion) togetherWith fadeOut(motion)
