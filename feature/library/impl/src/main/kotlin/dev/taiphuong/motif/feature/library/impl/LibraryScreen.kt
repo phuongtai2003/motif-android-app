@@ -35,6 +35,7 @@ internal fun LibraryScreen(
     state: LibraryUiState,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onTagSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -50,6 +51,7 @@ internal fun LibraryScreen(
                 state = state,
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
+                onTagSelect = onTagSelect,
                 barPadding = barPadding,
             )
         }
@@ -61,6 +63,7 @@ private fun SavedDesigns(
     state: LibraryUiState,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
+    onTagSelect: (String?) -> Unit,
     barPadding: PaddingValues,
 ) {
     if (state.cells.isEmpty() && !state.isLoading) {
@@ -71,6 +74,11 @@ private fun SavedDesigns(
             onDesignClick = onDesignClick,
             onSavedChange = onSavedChange,
             contentPadding = barPadding,
+            header = if (state.isLoading) {
+                null
+            } else {
+                { TagChips(state.tags, state.selectedTag, onTagSelect) }
+            },
         )
     }
 }

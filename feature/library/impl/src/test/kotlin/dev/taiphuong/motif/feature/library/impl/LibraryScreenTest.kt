@@ -1,32 +1,58 @@
 package dev.taiphuong.motif.feature.library.impl
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
+private const val ALL = "All"
 private const val EMPTY_TITLE = "Nothing saved yet"
 private const val EMPTY_HINT = "Tap the bookmark under a design to keep it."
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h915dp-xhdpi")
 class LibraryScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val twoSavedDesigns = LibraryUiState(savedCells("Tidal Glass", "Slow Harbor"), isLoading = false)
+    private val twoSavedDesigns = LibraryUiState(
+        cells = savedCells("Tidal Glass", "Slow Harbor"),
+        tags = listOf("calm", "ocean"),
+        isLoading = false,
+    )
     private val clickedDesigns = mutableListOf<DesignId>()
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
+    private val selectedTags = mutableListOf<String?>()
+    private var checkColor = Color.Unspecified
 
     @Test
     fun `the grid shows the saved designs`() {
@@ -62,6 +88,7 @@ class LibraryScreenTest {
 
         composeRule.onNodeWithText(EMPTY_TITLE).assertIsDisplayed()
         composeRule.onNodeWithText(EMPTY_HINT).assertIsDisplayed()
+        composeRule.onNodeWithText(ALL).assertDoesNotExist()
     }
 
     @Test
@@ -71,6 +98,7 @@ class LibraryScreenTest {
         composeRule.onNodeWithText("Library").assertIsDisplayed()
         composeRule.onNodeWithText(EMPTY_TITLE).assertDoesNotExist()
         composeRule.onNodeWithText(EMPTY_HINT).assertDoesNotExist()
+        composeRule.onNodeWithText(ALL).assertDoesNotExist()
     }
 
     @Test
@@ -80,12 +108,78 @@ class LibraryScreenTest {
         composeRule.onNodeWithText("Library").assert(isHeading())
     }
 
+    @Test
+    fun `without a selected tag only the chip All is read as selected and has the check icon`() {
+        show(twoSavedDesigns)
+
+        chips.forEach { composeRule.onNodeWithText(it).assert(isRadioButton) }
+        composeRule.onNodeWithText(ALL).assertIsSelected()
+        composeRule.onNodeWithText("calm").assertIsNotSelected()
+        composeRule.onNodeWithText("ocean").assertIsNotSelected()
+        assertEquals(listOf(ALL), chips.filter { hasCheckIcon(it) })
+    }
+
+    @Test
+    fun `with a selected tag only its chip is read as selected and has the check icon`() {
+        show(twoSavedDesigns.copy(selectedTag = "ocean"))
+
+        composeRule.onNodeWithText("ocean").assertIsSelected()
+        composeRule.onNodeWithText(ALL).assertIsNotSelected()
+        composeRule.onNodeWithText("calm").assertIsNotSelected()
+        assertEquals(listOf("ocean"), chips.filter { hasCheckIcon(it) })
+    }
+
+    @Test
+    fun `a tap on a chip asks for its tag, and a tap on All asks for no tag`() {
+        show(twoSavedDesigns)
+
+        composeRule.onNodeWithText("ocean").performClick()
+        composeRule.onNodeWithText(ALL).performClick()
+
+        assertEquals(listOf("ocean", null), selectedTags)
+    }
+
+    @Test
+    fun `every chip has room for a finger and shares it with no other chip`() {
+        show(twoSavedDesigns)
+
+        val minimum = with(composeRule.density) { 48.dp.toPx() }
+        val touchTargets = chips.map { composeRule.onNodeWithText(it).fetchSemanticsNode().touchBoundsInRoot }
+        assertTrue(touchTargets.all { it.width >= minimum && it.height >= minimum })
+        assertTrue(touchTargets.zipWithNext().none { (left, right) -> left.overlaps(right) })
+    }
+
+    @Test
+    fun `the chips scroll away with the designs`() {
+        val titles = Array(12) { "Design $it" }
+        show(twoSavedDesigns.copy(cells = savedCells(*titles)))
+        composeRule.onNodeWithText(ALL).assertIsDisplayed()
+
+        composeRule.onRoot().performTouchInput { swipeUp() }
+
+        composeRule.onNodeWithText(ALL).assertIsNotDisplayed()
+    }
+
+    private val chips = listOf(ALL, "calm", "ocean")
+    private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
+
+    private fun hasCheckIcon(label: String): Boolean {
+        val chip = composeRule.onNodeWithText(label)
+        val chipLeft = chip.fetchSemanticsNode().boundsInRoot.left
+        val labelLeft = composeRule.onNodeWithText(label, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.left
+        val pixels = chip.captureToImage().toPixelMap()
+        val widthBeforeLabel = (labelLeft - chipLeft).toInt()
+        return (0..<widthBeforeLabel).any { x -> pixels[x, pixels.height / 2] == checkColor }
+    }
+
     private fun show(state: LibraryUiState) = composeRule.setContent {
-        MotifTheme {
+        MotifTheme(darkTheme = false) {
+            checkColor = MaterialTheme.colorScheme.onSecondaryContainer
             LibraryScreen(
                 state = state,
                 onDesignClick = { clickedDesigns += it },
                 onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
+                onTagSelect = { selectedTags += it },
             )
         }
     }

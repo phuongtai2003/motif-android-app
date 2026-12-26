@@ -17,6 +17,7 @@ fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
             state = state,
             onDesignClick = { id -> navigator.navigate(DetailNavKey(id)) },
             onSavedChange = viewModel::onSavedChange,
+            onTagSelect = viewModel::onTagSelect,
         )
     }
 }

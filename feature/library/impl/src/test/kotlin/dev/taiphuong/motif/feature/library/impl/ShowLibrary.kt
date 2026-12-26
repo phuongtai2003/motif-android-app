@@ -14,6 +14,7 @@ internal fun ComposeContentTestRule.showLibraryWithSecondFrame(state: LibraryUiS
                 state = state,
                 onDesignClick = {},
                 onSavedChange = { _, _ -> },
+                onTagSelect = {},
                 modifier = Modifier.drawBehind { drawnFrame.intValue },
             )
         }
