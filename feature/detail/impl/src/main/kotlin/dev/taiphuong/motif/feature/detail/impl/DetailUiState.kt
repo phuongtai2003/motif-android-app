@@ -25,6 +25,8 @@ internal data class DetailUiState(
     val isChanged: Boolean get() = recipe != manifest?.let { design?.recipe?.resolved(it) }
 
     val isSaved: Boolean get() = design?.isSaved == true && !isChanged
+
+    val collectionsToLeave: Int get() = if (isSaved) design?.collectionCount ?: 0 else 0
 }
 
 internal fun Recipe.distinctColors(): List<String> = tokenLabels.keys

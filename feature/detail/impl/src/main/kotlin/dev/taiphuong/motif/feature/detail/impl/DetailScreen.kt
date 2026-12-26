@@ -44,12 +44,14 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 
 private val ScreenPadding = 16.dp
 private val VerticalPaddingAboveKeyboard = 8.dp
@@ -64,6 +66,7 @@ internal fun DetailScreen(
     tabletopFold: Rect? = null,
 ) {
     BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
+    var asksToUnsave by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     DetailMessageSnackbar(state.message, snackbarHostState, onMessageDismiss = { onAction(DismissMessage) })
     val hasLittleHeight = isKeyboardOpenInLowWindow()
@@ -72,7 +75,12 @@ internal fun DetailScreen(
         modifier = modifier,
         topBar = {
             if (!hasLittleHeight) {
-                DetailTopBar(state, onAction, onBack)
+                DetailTopBar(
+                    state = state,
+                    onAction = onAction,
+                    onSaveClick = { if (state.collectionsToLeave > 0) asksToUnsave = true else onAction(ToggleSave) },
+                    onBack = onBack,
+                )
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -80,6 +88,16 @@ internal fun DetailScreen(
     ) { barPadding ->
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
         DetailContent(state, onAction, contentPadding = barPadding + screenPadding, tabletopFold)
+    }
+    if (asksToUnsave && state.collectionsToLeave > 0) {
+        RemoveFromSavedDialog(
+            collectionCount = state.collectionsToLeave,
+            onConfirm = {
+                asksToUnsave = false
+                onAction(ToggleSave)
+            },
+            onDismiss = { asksToUnsave = false },
+        )
     }
 }
 

@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
@@ -14,13 +15,14 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.designsystem.StickerToggleButton
 import dev.taiphuong.motif.core.designsystem.stickerShape
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 
 @Composable
 internal fun DetailTopBar(
     state: DetailUiState,
     onAction: (DetailAction) -> Unit,
+    onSaveClick: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
     TopAppBar(
@@ -32,7 +34,8 @@ internal fun DetailTopBar(
         },
         actions = {
             if (state.recipe != null) {
-                SaveButton(isSaved = state.isSaved, onToggle = { onAction(ToggleSave) })
+                SaveButton(isSaved = state.isSaved, onToggle = onSaveClick)
+                AddToCollectionButton(onClick = { onAction(AddToCollection) })
                 ExpandButton(state.isExpanded, onExpandedChange = { onAction(SetExpanded(it)) })
             }
         },
@@ -49,6 +52,16 @@ private fun SaveButton(isSaved: Boolean, onToggle: () -> Unit) {
         name = stringResource(R.string.detail_save),
         stateName = stringResource(if (isSaved) R.string.detail_saved else R.string.detail_not_saved),
     )
+}
+
+@Composable
+private fun AddToCollectionButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(
+            painter = painterResource(MotifIcons.AddToCollection),
+            contentDescription = stringResource(R.string.detail_add_to_collection),
+        )
+    }
 }
 
 @Composable
