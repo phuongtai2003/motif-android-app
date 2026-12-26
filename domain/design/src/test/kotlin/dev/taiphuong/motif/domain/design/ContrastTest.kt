@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.design
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ContrastTest {
@@ -33,5 +34,29 @@ class ContrastTest {
         listOf("#1F6FB2", "#F2A541", "#8E7CC3", "#39FF88").forEach { behind ->
             assertTrue(contrastRatio(readableTextColor(behind), behind) >= 4.5, behind)
         }
+    }
+
+    @Test
+    fun `the color behind the text is the surface over the background at its opacity`() {
+        val tokens = mapOf(
+            "bg" to TokenValue.Color("#000000"),
+            "surface" to TokenValue.Color("#FFFFFF"),
+            "surfaceAlpha" to TokenValue.Number(50),
+        )
+
+        assertEquals("#808080", colorBehindText(tokens))
+    }
+
+    @Test
+    fun `without a surface or its opacity the background is behind the text`() {
+        val background = mapOf("bg" to TokenValue.Color("#1B1740"))
+
+        assertEquals("#1B1740", colorBehindText(background))
+        assertEquals("#1B1740", colorBehindText(background + ("surface" to TokenValue.Color("#FFFFFF"))))
+    }
+
+    @Test
+    fun `without a background no color is behind the text`() {
+        assertNull(colorBehindText(mapOf("surface" to TokenValue.Color("#FFFFFF"))))
     }
 }
