@@ -255,7 +255,7 @@ From here Shuffle works: the template stays and every value changes.
 - [ ] 22. The flow `shuffle.yaml`: open "Tidal Glass", lock "Colors", tap Shuffle, the three color values of the design are still there and no message shows. Then lock the other panels, tap Shuffle, and "Everything is locked" shows. It saves nothing. Its line in `conventions.md`. Test T-28. The planner runs it once on `emulator-5554`.
       Files: `.maestro/shuffle.yaml` (new), `.claude/rules/conventions.md` (change), `evidence/flows/`
       Check: `maestro test --device emulator-5554 .maestro/shuffle.yaml`
-- [ ] 23. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 23. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5h: `milestone-4/5h-cell-title`
 
