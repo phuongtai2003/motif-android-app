@@ -1,8 +1,11 @@
 package dev.taiphuong.motif.core.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.Role
@@ -15,6 +18,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
@@ -32,6 +36,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
@@ -272,6 +277,34 @@ class DesignGridTest {
         restoration.emulateSavedInstanceStateRestore()
 
         composeRule.onNodeWithText("It also leaves its 2 collections.").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the design that was scrolled to is first again after a turn to 4 columns and back`() {
+        val cells = List(12) { index -> cardCell(index + 1L, "Design ${index + 1}") }
+        var gridWidth = 412.dp
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Box(Modifier.width(gridWidth)) { Grid(cells) } }
+        scrollByOneRow()
+        val placeBeforeTurn = boundsOf(cell("Design 3, card"))
+
+        gridWidth = 800.dp
+        restoration.emulateSavedInstanceStateRestore()
+        gridWidth = 412.dp
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBeforeTurn, boundsOf(cell("Design 3, card")))
+        cell("Design 1, card").assertIsNotDisplayed()
+    }
+
+    private fun scrollByOneRow() {
+        val rowHeight = boundsOf(cell("Design 3, card")).top - boundsOf(cell("Design 1, card")).top
+        composeRule.onRoot().performTouchInput {
+            val start = Offset(200.dp.toPx(), height * 0.9f)
+            swipe(start, start.copy(y = start.y - rowHeight - viewConfiguration.touchSlop), durationMillis = 2_000)
+        }
+        cell("Design 1, card").assertIsNotDisplayed()
     }
 
     private fun openMenu(description: String) = cell(description).performTouchInput { longClick() }

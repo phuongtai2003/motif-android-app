@@ -269,12 +269,12 @@ From here Shuffle works: the template stays and every value changes.
 
 ### Pull request 5i: `milestone-4/5i-grid-place`
 
-- [ ] 27. `DesignGrid` keeps its place after a turn (AC-29). The test first: a grid of 2 columns is scrolled by one row, restored with 4 columns, and restored with 2 columns again. It fails first, and that output is saved. Then the fix of "Behavior". Test T-31.
+- [x] 27. `DesignGrid` keeps its place after a turn (AC-29). The test first: a grid of 2 columns is scrolled by one row, restored with 4 columns, and restored with 2 columns again. It fails first, and that output is saved. Then the fix of "Behavior". Test T-31.
       Files: `core/ui/.../DesignGridPlace.kt` (new), `DesignGrid.kt` (change), `core/ui/test/.../DesignGridTest.kt` (change), `evidence/fail-first/grid-place.txt`
       Check: `./gradlew :core:ui:testDebugUnitTest --rerun`, then `./gradlew verifyRoborazziDebug`: no picture changes.
-- [ ] 28. One run on `emulator-5554`, by the planner: Feed scrolled by one row, a turn to landscape and back, and "Paper Lantern" is the first title again. Test T-32.
+- [x] 28. One run on `emulator-5554`, by the planner: Feed scrolled by one row, a turn to landscape and back, and "Paper Lantern" is the first title again. Test T-32.
       Files: `evidence/grid-place/`
-- [ ] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 5j: `milestone-4/5j-part-5-reports`
 
@@ -412,3 +412,6 @@ Choices of this plan:
 - **Step 24, the way:** the title uses an own `TextAutoSize`, `WholeWordsAutoSize` in `CellTitle.kt`. Its scope lays the text out at a font size, and the layout knows the width of its longest word (`minIntrinsicWidth`). So it needs no `TextMeasurer`. It starts at the size of `titleSmallEmphasized` and goes down by 1 sp until that word fits, at most to 9 sp (decision 44). The width of a word that is not the last one includes the space after it, so a title can be 1 sp smaller than it must be. The line height gets smaller with the title, as in `FittingTitle`.
 - **Step 24, the smallest size:** the plan first said `labelSmall`, which is 11 sp. At 360 dp and 200% font size the title has 86 dp, and at 11 sp "Orchard" needs 91 dp and "Concrete" 101 dp. So "Quiet Orchard" and "Concrete Hour" still broke. With 9 sp, the developer's answer (decision 44), T-29 holds for all 10 titles.
 - **Step 25:** 6 pictures changed, light and dark of Feed, "Saved" and a collection at 200% font size. In each only "Midnight Aquarium Lounge" got smaller, to 10 sp. Its three words need three lines, and a title keeps two (decision 45), so it ends in "Aquariu…". It no longer breaks "Midnight". No picture at the normal font size changed.
+- **Step 27, a turn during a fling:** while the grid still moves, it saves the place it has at that moment and not the end of the scroll before. Without this a turn or a tap on the bar in the middle of a fling would go back to an old place.
+- **Step 27, not covered:** the saved place is an index, not a design. When a design is added or removed above the place and the grid is not scrolled after it, a new grid starts one design off. Before, the grid followed its first design while it was on the screen. No test holds this.
+- **Step 28:** the run passed at its first try, with the debug build of 5i before decision 44, which has the same grid code. Feed was scrolled past its first row, so "Paper Lantern" was the first title, at y 711 px. In landscape the grid showed the row of four with "Tidal Glass" first. After the turn back "Paper Lantern" was first again at y 711 px. The texts, their places and three screenshots are in `evidence/part-5/grid-place/`.
