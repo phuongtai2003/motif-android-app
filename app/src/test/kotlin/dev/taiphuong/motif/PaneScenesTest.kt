@@ -24,6 +24,8 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
@@ -291,6 +293,19 @@ class PaneScenesTest {
         composeRule.onNodeWithTag(SHEET).assertDoesNotExist()
         composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
         assertFalse(composeRule.activity.isFinishing)
+    }
+
+    @Test
+    @Config(qualifiers = PHONE_WINDOW)
+    fun `one Back closes a high sheet that was pulled up`() {
+        show()
+        open(AddToCollectionNavKey(DesignId(1)))
+
+        composeRule.onNodeWithTag(SHEET).performTouchInput { swipeUp() }
+        pressBackOnSheet()
+
+        composeRule.onNodeWithTag(SHEET).assertDoesNotExist()
+        composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
     }
 
     @Test
