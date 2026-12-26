@@ -5,6 +5,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Button
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,9 +13,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -169,6 +172,18 @@ class PaneScenesTest {
         assertEquals(600.dp, boundsOf(FEED_LIST).width)
     }
 
+    @Test
+    @Config(qualifiers = ONE_PANE_WINDOW)
+    fun `nothing in Detail gets the focus by itself when the window turns to two panes`() {
+        show()
+        open(DetailNavKey(DesignId(1)))
+
+        turnTo(TWO_PANES_WINDOW)
+
+        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onAllNodes(isFocused()).assertCountEquals(0)
+    }
+
     private fun assertPanes(listWidth: Dp) {
         show()
         open(DetailNavKey(DesignId(1)))
@@ -237,6 +252,7 @@ private fun StandIn(name: String) = Box(Modifier.fillMaxSize().testTag(name))
 @Composable
 private fun StandInDetail(key: DetailNavKey, viewModel: StandInViewModel = viewModel()) {
     Box(Modifier.fillMaxSize().testTag(DETAIL)) {
+        Slider(value = 0f, onValueChange = {})
         Text("Design ${key.designId.value}")
         Button(onClick = { viewModel.changes++ }) { Text("Changes: ${viewModel.changes}") }
     }

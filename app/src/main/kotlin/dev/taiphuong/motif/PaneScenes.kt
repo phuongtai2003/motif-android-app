@@ -22,11 +22,23 @@ internal fun rememberPaneSceneStrategy(layout: PaneLayout): SceneStrategy<NavKey
     PaneLayout.OnePane -> rememberListDetailSceneStrategy(directive = PaneScaffoldDirective.Default)
 
     is PaneLayout.TwoPanes -> rememberListDetailSceneStrategy(
-        directive = PaneScaffoldDirective.Default.copy(
-            maxHorizontalPartitions = 2,
-            defaultPanePreferredWidth = layout.listPaneWidth,
-        ),
+        directive = twoPanesDirective(layout.listPaneWidth),
         paneExpansionState = rememberFixedListPane(layout.listPaneWidth),
+    )
+}
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+private fun twoPanesDirective(listPaneWidth: Dp): PaneScaffoldDirective {
+    val default = PaneScaffoldDirective.Default
+    return PaneScaffoldDirective(
+        maxHorizontalPartitions = 2,
+        horizontalPartitionSpacerSize = default.horizontalPartitionSpacerSize,
+        maxVerticalPartitions = default.maxVerticalPartitions,
+        verticalPartitionSpacerSize = default.verticalPartitionSpacerSize,
+        defaultPanePreferredWidth = listPaneWidth,
+        defaultPanePreferredHeight = default.defaultPanePreferredHeight,
+        excludedBounds = default.excludedBounds,
+        shouldAutoFocusCurrentDestination = false,
     )
 }
 
