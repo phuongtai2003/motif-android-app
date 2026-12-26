@@ -74,7 +74,7 @@ Tick a line when its milestone has been checked (section 11).
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- Maestro 2.14.0 is installed on the development machine. There are twelve flows (section 12). At the end of part 3 of Milestone 4, the eleven of that time passed on the emulators: seven ran with the debug build on `emulator-5554`, six with the release build on `emulator-5556`, and `panes.yaml` also with the debug build there. `smoke.yaml` and `save.yaml` ran with both builds. No flow has passed on the vivo yet.
+- Maestro 2.14.0 is installed on the development machine. There are twelve flows (section 12). At the end of part 4 of Milestone 4, all twelve passed on the emulators: eight ran with the debug build on `emulator-5554` and seven with the release build on `emulator-5556`. `smoke.yaml`, `save.yaml` and `collections.yaml` ran with both builds. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone. See Known gaps in `docs/project-overview.md`.
 - Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
@@ -408,9 +408,10 @@ architecture-tests/     Konsist rules for the whole project
 
 feature/<name>/api      NavKey, and any interface another feature needs
 feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
-                        Today: feed, detail, benchmark (test screen, debug only), settings (Settings,
+                        Today: feed, detail, library (Saved, Collections, a collection, the sheet
+                        Add to collection), benchmark (test screen, debug only), settings (Settings,
                         Appearance, AI models, Choose a model)
-                        Later: create, library, practice, onboarding
+                        Later: create, practice, onboarding
 
 domain/design           Recipe, Design, template manifests, tokens, presets, validation, contrast,
                         prompt compiler, shuffle, collections
