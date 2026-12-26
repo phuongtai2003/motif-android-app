@@ -12,6 +12,7 @@ import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 
 fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmark: Boolean) {
@@ -29,6 +30,7 @@ fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmar
             selectedDesign = openDesign.takeIf { showsTwoPanes },
             onDesignClick = showDesign,
             onSavedChange = viewModel::onSavedChange,
+            onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
             onSettingsClick = { navigator.navigate(SettingsNavKey) },
             onModelBenchmarkClick = if (showModelBenchmark) {
                 { navigator.navigate(BenchmarkNavKey) }

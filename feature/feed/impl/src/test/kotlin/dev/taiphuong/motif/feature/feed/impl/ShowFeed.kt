@@ -22,6 +22,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
                 selectedDesign = selectedDesign,
                 onDesignClick = {},
                 onSavedChange = { _, _ -> },
+                onAddToCollection = {},
                 onSettingsClick = {},
                 onModelBenchmarkClick = onModelBenchmarkClick,
                 modifier = Modifier.drawBehind { drawnFrame.intValue },

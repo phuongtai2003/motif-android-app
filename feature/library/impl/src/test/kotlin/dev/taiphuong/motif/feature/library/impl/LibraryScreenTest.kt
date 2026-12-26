@@ -17,6 +17,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -54,6 +55,7 @@ class LibraryScreenTest {
     )
     private val clickedDesigns = mutableListOf<DesignId>()
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
+    private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTags = mutableListOf<String?>()
     private var checkColor = Color.Unspecified
 
@@ -98,6 +100,16 @@ class LibraryScreenTest {
 
         assertEquals(listOf(DesignId(2) to false), savedChanges)
         assertEquals(emptyList(), clickedDesigns)
+    }
+
+    @Test
+    fun `Add to collection in the menu of a design asks for the sheet of that design`() {
+        show(twoSavedDesigns)
+
+        composeRule.onNodeWithContentDescription("Slow Harbor, card").performTouchInput { longClick() }
+        composeRule.onNodeWithText("Add to collection").performClick()
+
+        assertEquals(listOf(DesignId(2)), designsToAdd)
     }
 
     @Test
@@ -199,6 +211,7 @@ class LibraryScreenTest {
                 selectedDesign = selectedDesign,
                 onDesignClick = { clickedDesigns += it },
                 onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
+                onAddToCollection = { designsToAdd += it },
                 onTagSelect = { selectedTags += it },
             )
         }
