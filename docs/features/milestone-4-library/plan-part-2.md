@@ -367,10 +367,10 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
 
 ### Pull request 2h: `milestone-4/2h-tag-filter`
 
-- [ ] 24. The tag filter of "Saved" (AC-46): the tags and the selected tag in `LibraryViewModel`, and the row of `FilterChip` as the header of the grid. Tests T-22 and T-23. Then the size pictures of "Saved" (T-24): 16 pictures.
+- [x] 24. The tag filter of "Saved" (AC-46): the tags and the selected tag in `LibraryViewModel`, and the row of `FilterChip` as the header of the grid. Tests T-22 and T-23. Then the size pictures of "Saved" (T-24): 16 pictures.
       Files: `feature/library/impl/.../LibraryViewModel.kt`, `LibraryUiState.kt`, `LibraryScreen.kt`, `src/main/res/values/strings.xml` (change), `TagChips.kt` (new), `feature/library/impl/test/.../LibraryViewModelTest.kt`, `LibraryScreenTest.kt` (change), `LibrarySizesScreenshotTest.kt` (new), 16 new and up to 4 changed pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look at each new or changed picture, verify.
-- [ ] 25. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 25. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 2i: `milestone-4/2i-bar-and-rail`
 
@@ -539,3 +539,10 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 22:** the two lines of the empty state are both `bodyMedium`, as the table of `design.md` says. The one line of the empty Feed is `bodyLarge`.
 - **Step 22:** T-19 also checks that the list stays as it is when a save mark can't be removed (AC-50), as T-13 does for Feed.
 - **Step 22:** `docs/project-overview.md` changed too: the two new modules are in the module map.
+- **Step 24:** a chip reads as a radio button, not as the checkbox of the stock `FilterChip`, because exactly one is selected. `ChoiceButtons` does the same.
+- **Step 24:** a tag that one design holds twice counts once.
+- **Step 24:** the row of chips ends at the 16 dp around the grid, not at the edge of the screen, because it is a row of `DesignGrid`. A row that is too long is cut there.
+- **Step 24:** the 48 dp of the chips are checked in `LibraryScreenTest.kt`. `TouchTargets.kt` of Feed is still not copied.
+- **Step 24:** 2 of the 4 pictures of step 22 changed: `savedLight` and `savedDark`, now with the tag "calm" selected. The 16 pictures of the sizes have "All" selected. Only `:feature:library:impl` was recorded again.
+- **Step 24:** at 200% font size the pictures show the known gap of the cell: "Midnigh" and "t Aqua...".
+- **Step 24:** `docs/project-overview.md` changed too: the line of `:feature:library:impl` names the chips.

@@ -1,13 +1,16 @@
 package dev.taiphuong.motif.feature.library.impl
 
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.ui.toCells
+import dev.taiphuong.motif.domain.design.Design
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -64,4 +67,82 @@ class LibraryViewModelTest {
         assertEquals(listOf(tidalGlass.id), stateBefore.cells.map { it.id })
         assertEquals(stateBefore, viewModel.state.value)
     }
+
+    @Test
+    fun `the tags of the saved designs are ordered by their number of designs and then by name`() = runTest {
+        repository.setDesigns(
+            listOf(
+                savedDesign(1, "ocean", "warm"),
+                savedDesign(2, "warm", "calm"),
+                savedDesign(3, "night", "night"),
+                sampleDesign(4, "Not saved").withTags("night", "retro"),
+            ),
+        )
+
+        val viewModel = LibraryViewModel(repository, templates)
+
+        assertEquals(listOf("warm", "calm", "night", "ocean"), viewModel.state.value.tags)
+        assertNull(viewModel.state.value.selectedTag)
+    }
+
+    @Test
+    fun `a selected tag leaves only its designs, and every tag stays`() = runTest {
+        val viewModel = viewModelWithTwoTags()
+
+        viewModel.onTagSelect("warm")
+
+        assertEquals("warm", viewModel.state.value.selectedTag)
+        assertEquals(listOf(1L, 2L), viewModel.savedIds())
+        assertEquals(listOf("warm", "ocean"), viewModel.state.value.tags)
+    }
+
+    @Test
+    fun `without a selected tag every saved design is back`() = runTest {
+        val viewModel = viewModelWithTwoTags()
+        viewModel.onTagSelect("ocean")
+
+        viewModel.onTagSelect(null)
+
+        assertNull(viewModel.state.value.selectedTag)
+        assertEquals(listOf(1L, 2L, 3L), viewModel.savedIds())
+    }
+
+    @Test
+    fun `a selected tag stays while another saved design has it`() = runTest {
+        val viewModel = viewModelWithTwoTags()
+        viewModel.onTagSelect("warm")
+
+        viewModel.onSavedChange(DesignId(1), isSaved = false)
+
+        assertEquals("warm", viewModel.state.value.selectedTag)
+        assertEquals(listOf(2L), viewModel.savedIds())
+    }
+
+    @Test
+    fun `when no saved design has the selected tag any more, no tag is selected, also not later`() = runTest {
+        val viewModel = viewModelWithTwoTags()
+        viewModel.onTagSelect("ocean")
+
+        viewModel.onSavedChange(DesignId(3), isSaved = false)
+
+        assertNull(viewModel.state.value.selectedTag)
+        assertEquals(listOf(1L, 2L), viewModel.savedIds())
+        assertEquals(listOf("warm"), viewModel.state.value.tags)
+
+        viewModel.onSavedChange(DesignId(3), isSaved = true)
+
+        assertNull(viewModel.state.value.selectedTag)
+    }
+
+    private fun viewModelWithTwoTags(): LibraryViewModel {
+        repository.setDesigns(listOf(savedDesign(1, "warm"), savedDesign(2, "warm"), savedDesign(3, "ocean")))
+        return LibraryViewModel(repository, templates)
+    }
+
+    private fun LibraryViewModel.savedIds(): List<Long> = state.value.cells.map { it.id.value }
+
+    private fun savedDesign(id: Long, vararg tags: String): Design =
+        sampleDesign(id, "Design $id").withTags(*tags).copy(isSaved = true)
+
+    private fun Design.withTags(vararg tags: String): Design = copy(recipe = recipe.copy(tags = tags.toList()))
 }
