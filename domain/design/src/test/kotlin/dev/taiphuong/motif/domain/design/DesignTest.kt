@@ -29,4 +29,11 @@ class DesignTest {
     fun `a design is not saved until it is marked as saved`() {
         assertFalse(Design(DesignId(1), recipe(title = "Tidal Glass")).isSaved)
     }
+
+    @Test
+    fun `a negative number of collections is rejected`() {
+        assertFailsWith<IllegalArgumentException> {
+            Design(DesignId(1), recipe(title = "Tidal Glass"), collectionCount = -1)
+        }
+    }
 }
