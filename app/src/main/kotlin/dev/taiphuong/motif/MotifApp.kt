@@ -32,7 +32,12 @@ import dev.taiphuong.motif.feature.settings.impl.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.settingsEntry
 
 @Composable
-internal fun MotifApp(appearance: Appearance, startScreen: StartScreen, showDeveloperTools: Boolean) {
+internal fun MotifApp(
+    appearance: Appearance,
+    startScreen: StartScreen,
+    showDeveloperTools: Boolean,
+    onStartFresh: () -> Unit,
+) {
     val androidReportsDarkMode = isSystemInDarkTheme()
 
     MotifTheme(
@@ -40,14 +45,19 @@ internal fun MotifApp(appearance: Appearance, startScreen: StartScreen, showDeve
         colorTheme = appearance.themeInUse(androidReportsDarkMode),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            MotifScreens(startScreen, showDeveloperTools)
+            val startKey = startScreen.navKey()
+            if (startKey == null) {
+                DatabaseErrorScreen(onStartFresh)
+            } else {
+                MotifScreens(startKey, showDeveloperTools)
+            }
         }
     }
 }
 
 @Composable
-private fun MotifScreens(startScreen: StartScreen, showDeveloperTools: Boolean) {
-    val backStack = rememberNavBackStack(startScreen.navKey())
+private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
+    val backStack = rememberNavBackStack(startKey)
     val navigator = remember(backStack) { Navigator(backStack) }
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
@@ -72,7 +82,8 @@ private fun MotifScreens(startScreen: StartScreen, showDeveloperTools: Boolean) 
     )
 }
 
-private fun StartScreen.navKey(): NavKey = when (this) {
+private fun StartScreen.navKey(): NavKey? = when (this) {
+    StartScreen.DATABASE_ERROR -> null
     StartScreen.CHOOSE_MODEL -> ChooseModelNavKey
     StartScreen.FEED -> FeedNavKey
 }

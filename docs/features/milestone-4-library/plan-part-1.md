@@ -259,13 +259,13 @@ The app opens the encrypted file at its start and has the error screen. Feed sti
 - [x] 10. `DesignStorage` and `DesignStorageState` in the domain, `EncryptedDesignStorage` in the data module with its binding, and `FakeDesignStorage`. Test T-5.
       Files: `domain/design/src/main/.../DesignStorage.kt` (new), `data/design/src/main/.../EncryptedDesignStorage.kt` (new), `DesignDataModule.kt` (change), `data/design/build.gradle.kts` (change), `core/testing/src/main/.../FakeDesignStorage.kt` (new), `data/design/src/test/.../EncryptedDesignStorageTest.kt`, `FakeDesignDao.kt` (new)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 11. The start of the app (AC-5): `MainViewModel` asks the storage before the model question and has `onStartFresh()`. `StartScreen.DATABASE_ERROR`. `MotifApp` shows `DatabaseErrorScreen` for it, and starts its screens again after "Start fresh". The screen and its dialog follow `design.md`, with their texts in the strings of `:app`. `:app` gets the screenshot plugin. Tests T-6, T-7 and T-8.
+- [x] 11. The start of the app (AC-5): `MainViewModel` asks the storage before the model question and has `onStartFresh()`. `StartScreen.DATABASE_ERROR`. `MotifApp` shows `DatabaseErrorScreen` for it, and starts its screens again after "Start fresh". The screen and its dialog follow `design.md`, with their texts in the strings of `:app`. `:app` gets the screenshot plugin. Tests T-6, T-7 and T-8.
       Files: `app/src/main/kotlin/dev/taiphuong/motif/MainViewModel.kt`, `StartScreen.kt`, `MotifApp.kt` (change), `DatabaseErrorScreen.kt` (new), `app/src/main/res/values/strings.xml` (change), `app/build.gradle.kts` (change), `app/src/test/.../MainViewModelTest.kt` (change), `DatabaseErrorScreenTest.kt`, `DatabaseErrorScreenScreenshotTest.kt` (new), `app/src/test/screenshots/*.png` (new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`, `./gradlew recordRoborazziDebug`, look at each new picture once, then `./gradlew verifyRoborazziDebug` in its own call.
 - [ ] 12. The risky things that need no Room, once. On the release APK, with no device (T-12: AC-7, AC-10): `zipalign -c -P 16 -v 4`, the alignment of `libsqlcipher.so`, and the permissions of the merged manifest before and after. On `emulator-5556`, whose image has 16 KB pages, with the debug build (T-11: AC-7): the app starts and shows Feed, which it does only after SQLCipher opened the file. Guard before every call there: `adb -s emulator-5556 emu avd name` answers `Motif_No_Model`. The release build of step 9 is uninstalled first, which this emulator allows.
       Files: `docs/features/milestone-4-library/evidence/part-1/` (not in git)
       Check: the outputs and one screenshot are in the folder. If the library is not aligned or does not load: stop and report.
-- [ ] 13. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 13. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 1d: `milestone-4/1d-designs-from-database`
 
