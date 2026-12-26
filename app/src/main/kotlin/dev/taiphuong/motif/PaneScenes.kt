@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.SceneStrategy
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
@@ -53,7 +54,10 @@ private fun rememberFixedListPane(width: Dp): PaneExpansionState = key(width) {
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun paneMetadata(key: NavKey, destination: NavKey): Map<String, Any> = when (key) {
-    FeedNavKey, LibraryNavKey -> ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign() }
+    FeedNavKey, LibraryNavKey, is CollectionNavKey ->
+        ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign() }
+
     is DetailNavKey -> ListDetailSceneStrategy.detailPane(sceneKey = destination)
+
     else -> emptyMap()
 }

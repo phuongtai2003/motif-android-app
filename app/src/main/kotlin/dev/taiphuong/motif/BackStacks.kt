@@ -56,5 +56,5 @@ private fun rememberDecoratedEntries(
 private fun NavEntry<NavKey>.inDestination(key: NavKey, destination: NavKey): NavEntry<NavKey> = NavEntry(
     key = key,
     contentKey = "$destination: $contentKey",
-    metadata = metadata + paneMetadata(key, destination),
+    metadata = metadata + paneMetadata(key, destination) + sheetMetadata(key),
 ) { Content() }
