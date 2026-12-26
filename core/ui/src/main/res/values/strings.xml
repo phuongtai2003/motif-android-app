@@ -1,0 +1,15 @@
+<resources>
+    <string name="design_grid_card">%1$s, card</string>
+    <string name="design_grid_button">%1$s, button</string>
+    <string name="design_grid_input">%1$s, input</string>
+    <string name="design_grid_toggle">%1$s, toggle</string>
+    <string name="design_grid_navigation">%1$s, navigation bar</string>
+    <string name="design_grid_list">%1$s, list</string>
+    <string name="design_grid_chart">%1$s, chart</string>
+    <string name="design_grid_loader">%1$s, loader</string>
+    <string name="design_grid_date_picker">%1$s, date picker</string>
+    <string name="design_grid_empty_state">%1$s, empty state</string>
+    <string name="design_grid_save">Save</string>
+    <string name="design_grid_saved">Saved</string>
+    <string name="design_grid_not_saved">Not saved</string>
+</resources>

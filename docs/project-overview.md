@@ -23,6 +23,7 @@ graph TD
         designsystem[":core:designsystem"]
         navigation[":core:navigation"]
         render[":core:render"]
+        ui[":core:ui"]
     end
     subgraph Domain
         domainDesign[":domain:design"]
@@ -61,6 +62,9 @@ graph TD
     designsystem --> model
     render --> designsystem
     render --> domainDesign
+    ui --> render
+    ui --> designsystem
+    ui --> domainDesign
     detailApi --> model
     benchmarkImpl --> benchmarkApi
     benchmarkImpl --> domainGeneration
@@ -99,6 +103,7 @@ graph TD
 | `:core:model` | Kernel model: `DesignId`, `ColorTheme`, the four color themes of the app and `DYNAMIC`, the colors of the wallpaper, and `ThemeMode` (System, Light or Dark) |
 | `:core:designsystem` | `MotifTheme`, a light and a dark Material color scheme for each `ColorTheme`, those of `DYNAMIC` made by Android (`ColorSchemes.kt`), the app font and `MotifTypography`, `MotifIcons`, the wrapped experimental parts of Material (`Sticker`, `stickerShape`, `MotifLoadingIndicator`, `MotifProgressBar` and `MotifBusyProgressBar` in `ExperimentalMaterial.kt`), `BackButton`, `ChoiceButtons`, a connected button group for one choice out of a few, `SwatchButton`, a round color button that turns into a sticker with a check when it is picked, `StickerToggleButton`, a plain icon that turns into a filled sticker when it is on, `TitleBadge`, the tilted title of Feed, `ColorTheme.colorScheme(darkTheme)`, `DisplayOnly`, which shows its content without touch, focus and screen reader, `ColorClouds`, the soft clouds in the three container colors of the theme behind Feed, and the blur functions `GlassBackdrop`, `glassSource` and `glassBlur`, which only `:core:render` uses. The only module that uses Haze |
 | `:core:render` | Draws a recipe: `DesignView`, `DesignFrame`, which scales a design so that a given size fits, by changing the density, and lays it out to fill its whole bounds, `DesignPreview`, a design in 4:5 to look at only, laid out at 360 x 450 dp, `DesignTokens`, `Slots`, `part()`, `TemplateRegistry` and the templates in `templates/`: `MusicCard03`, `Sampler01` and `CtaButton01`. Its tests check the template sources against the manifest files of `:data:design` |
+| `:core:ui` | What several features show in the same way: `DesignGrid`, the grid of designs with a save button on each cell, `DesignCell` with `toCells`, which turns designs into cells, and `AtLeastColumns`, which gives as many columns as cells of 180 dp fit and never fewer than 2. No screen uses it yet. Feed is the first |
 | `:core:navigation` | `Navigator`, which opens a screen, goes back, or puts a screen in the place of the current one |
 | `:core:testing` | `MainDispatcherRule`, `FakeDesignRepository`, `FakeDesignStorage`, `FakeTemplateRepository`, `sampleDesign()`, the `musicCard03` manifest and `sampleTokenWording` fixtures, `FakeModelEngine`, `FakeModelRepository`, two model fixtures (`ModelFixtures.kt`), `FakeBenchmarkRepository` and `FakeAppearanceRepository`. Pure Kotlin |
 | `:architecture-tests` | Konsist rules for the whole project: layers, modules, visibility, ViewModels, use cases, Gradle files, glass, typography, experimental Material, the renderer, Detail, the models, the network and the database |
