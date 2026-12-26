@@ -138,7 +138,7 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | App font | Google Sans Flex, one variable font file inside the app (see App font) | 5.000 |
 | Navigation | Navigation 3 | 1.2.2 |
 | Bar and rail | `material3-adaptive-navigation-suite`, in `:app` only. The Compose BOM sets its version | 1.5.0 |
-| Two panes | Material 3 adaptive: `adaptive-layout` and `adaptive-navigation3`, named in `PaneScenes.kt` of `:app` only. The Compose BOM sets the version | 1.3.0 |
+| Two panes | Material 3 adaptive: `adaptive-layout` and `adaptive-navigation3`, named in `PaneScenes.kt` of `:app` only. `adaptive-navigation3` brings `adaptive-navigation` with it. The Compose BOM sets the version | 1.3.0 |
 | The fold of a foldable | Material 3 adaptive: `adaptive`, named in `TabletopFold.kt` of `:feature:detail:impl` only. The Compose BOM sets the version | 1.3.0 |
 | Dependency injection | Hilt, hilt-lifecycle-viewmodel-compose | 2.61, 1.4.0 |
 | Async | kotlinx-coroutines | 1.11.0 |

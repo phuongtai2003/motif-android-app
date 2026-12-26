@@ -202,7 +202,7 @@ No nav key changes, so no `api` module changes and no ABI dump changes. No table
 **What is kept (AC-29)**
 
 - **A turn, a fold or a new window size** keeps the selected design, the changed values, the selected destination and the scroll position of the grid. The back stacks and the selected destination are saved state already. The changed values live in the ViewModel of the Detail entry.
-- **What goes into saved state** is what goes there today: the nav keys with the ids of designs, the selected destination, the scroll positions and the name of the open color row. This part adds nothing. No value of a design leaves the encrypted database.
+- **What goes into saved state** is what goes there today: the nav keys with the ids of designs, the selected destination, the scroll positions and the name of the open color row. This part adds one thing: the library saves the width of the left pane, as a few numbers of the layout (see "Changes to the plan", step 4). No value of a design leaves the encrypted database.
 
 ## Steps
 
@@ -354,7 +354,7 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 
 | Point | Where | What this plan does |
 |---|---|---|
-| Keep nav keys to ids. Say what goes into saved state | `security-report-part-2.md`, "For part 3", point 1 | No nav key changes. "What is kept" lists the saved state, and it gets nothing new. T-30 checks it |
+| Keep nav keys to ids. Say what goes into saved state | `security-report-part-2.md`, "For part 3", point 1 | No nav key changes. "What is kept" lists the saved state, and it gets only the width of the left pane. T-30 checks it |
 | The new pane libraries: pinned, no permission, no component, OSV | The same, point 2 | Step 2 pins them. The security test checks the merged manifest and OSV (T-30) |
 | `MainActivity` keeps emptying the extras, and no deep link comes | The same, point 3 | `MainActivity` is not touched. `MainActivityTest` stays. T-30 checks the manifest |
 | With a rail, the grid can come back from Detail up to one row higher | `test-report-part-2.md`, point 4 | With two panes the rail stays, so the cause is gone there. In one pane with a rail it stays a known gap. Step 21 says so in the docs |
