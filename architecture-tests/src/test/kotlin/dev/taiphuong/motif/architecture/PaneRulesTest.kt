@@ -1,0 +1,71 @@
+package dev.taiphuong.motif.architecture
+
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import org.junit.Test
+
+private const val APP_MODULE = "app/"
+private const val PANE_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/PaneScenes.kt"
+private const val ADAPTIVE_OPT_IN = "ExperimentalMaterial3AdaptiveApi"
+private const val PANE_LAYOUT = "androidx.compose.material3.adaptive.layout"
+private const val PANE_NAVIGATION = "androidx.compose.material3.adaptive.navigation3"
+
+class PaneRulesTest {
+    private val sources = productionCodeFiles.associate { pathInProject(it) to it.readText() }
+
+    @Test
+    fun `the rules read the file that names the opt-in and both pane libraries`() {
+        val paneScenes = sources.getValue(PANE_SCENES)
+
+        assertTrue(listOf(ADAPTIVE_OPT_IN, PANE_LAYOUT, PANE_NAVIGATION).all { it in paneScenes })
+    }
+
+    @Test
+    fun `only PaneScenes names the adaptive opt-in`() {
+        assertEquals(
+            emptyList(),
+            otherFilesThatNameTheOptIn(sources),
+            "The experimental parts of the pane libraries are wrapped in PaneScenes.kt in :app, " +
+                "so an update that changes them breaks one file.",
+        )
+    }
+
+    @Test
+    fun `only the app module names a pane library`() {
+        assertEquals(
+            emptyList(),
+            filesOutsideAppThatNameAPaneLibrary(sources),
+            "Which screen is a pane is decided in :app, by paneMetadata. A feature only draws its screen.",
+        )
+    }
+
+    @Test
+    fun `a file that names the opt-in is found, and PaneScenes is not`() {
+        val planted = "app/src/main/kotlin/Planted.kt"
+        val optIn = "@OptIn($ADAPTIVE_OPT_IN::class)"
+
+        assertEquals(listOf(planted), otherFilesThatNameTheOptIn(mapOf(planted to optIn, PANE_SCENES to optIn)))
+    }
+
+    @Test
+    fun `a feature that names a pane library is found, and a file of the app module is not`() {
+        val layoutInFeature = "feature/feed/impl/src/main/kotlin/PlantedLayout.kt"
+        val navigationInFeature = "feature/feed/impl/src/main/kotlin/PlantedNavigation.kt"
+        val app = "app/src/main/kotlin/Planted.kt"
+        val files = mapOf(
+            layoutInFeature to "import $PANE_LAYOUT.AnimatedPane",
+            navigationInFeature to "import $PANE_NAVIGATION.ListDetailSceneStrategy",
+            app to "import $PANE_LAYOUT.AnimatedPane",
+        )
+
+        assertEquals(listOf(layoutInFeature, navigationInFeature), filesOutsideAppThatNameAPaneLibrary(files))
+    }
+
+    private fun otherFilesThatNameTheOptIn(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> path != PANE_SCENES && ADAPTIVE_OPT_IN in text }
+        .keys.toList()
+
+    private fun filesOutsideAppThatNameAPaneLibrary(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> !path.startsWith(APP_MODULE) && (PANE_LAYOUT in text || PANE_NAVIGATION in text) }
+        .keys.toList()
+}

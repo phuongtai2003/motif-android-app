@@ -237,7 +237,7 @@ The libraries and the proof that they do what this plan needs. `NavDisplay` of t
 - [x] 4. The strategy, proven (AC-24, AC-25, AC-26, AC-22). `PaneScenes.kt` holds `rememberPaneSceneStrategy` and `paneMetadata`, and is the only file with the opt-in. `PickADesign` draws the ghost sticker and the text, which is a string of `:app`. `BackStacks.kt` gives each entry the name of its destination in its content key and the pane metadata of its key. Tests T-3 to T-7 draw `NavDisplay` with the real strategy, the real back stacks and stand-in screens.
       Files: `app/.../PaneScenes.kt`, `PickADesign.kt` (new), `BackStacks.kt` (change), `app/src/main/res/values/strings.xml` (change), `app/test/.../PaneScenesTest.kt` (new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`. If T-3 to T-7 can't pass with the parameters of the library: stop and report. No own scene strategy without a yes.
-- [ ] 5. The rules (T-8): the opt-in `ExperimentalMaterial3AdaptiveApi` is named only in `PaneScenes.kt`, and only `:app` names the pane libraries.
+- [x] 5. The rules (T-8): the opt-in `ExperimentalMaterial3AdaptiveApi` is named only in `PaneScenes.kt`, and only `:app` names the pane libraries.
       Files: `architecture-tests/.../PaneRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`
 - [ ] 6. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
