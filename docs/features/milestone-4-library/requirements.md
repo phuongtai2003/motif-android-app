@@ -278,3 +278,6 @@ From the plan of part 4, by the developer on 26 December 2026:
 28. **A design without a save mark is in no collection.** The data layer takes a design out of its collections whenever its save mark goes, and the UI asks first. A design that leaves its last collection stays saved. (AC-15, AC-17)
 29. **Names are compared without regard to case for every letter,** not only for A to Z. A collection may be renamed to its own name in other letters. (AC-18)
 30. **A collection that can't be written gives a message, not a crash.** The name dialog shows "Couldn't save." in its error line, and a row of the sheet keeps its mark. (AC-50)
+31. **The sheet has no half stop.** It opens as high as its content, at most as high as the window, and one Back always closes it. The look on the emulator found that the first Back did nothing after a collection was made in the sheet, because Material moved the sheet to its half stop. (AC-16)
+32. **The sheet may lie over "Saved as a new design".** In one pane the sheet of decision 23 covers the snackbar. The user sees the save mark turn on, and that is enough. (AC-17)
+33. **A failed delete of a collection and a failed "Remove from this collection" say so.** The collection shows the snackbar "Couldn't delete" or "Couldn't remove", and nothing changes. (AC-50)

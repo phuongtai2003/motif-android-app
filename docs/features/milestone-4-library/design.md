@@ -177,6 +177,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 - **States:** empty shows the ghost sticker and "This collection is empty", with the line "Long-press a design and pick Add to collection."
 - **Back:** the Back button and system Back show "Collections". With two panes the collection and its Detail leave together (decision 26).
 - **Gone:** the screen of a collection that was deleted closes by itself.
+- **A write that fails:** a snackbar says "Couldn't delete" or "Couldn't remove", and nothing changes (decision 33).
 - **Covers:** AC-20.
 
 ### Sheet "Add to collection"
@@ -193,6 +194,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 
 - **Components:** `ModalBottomSheet`. Each collection is a row with a `Checkbox`, the name and the number of designs. The whole row takes the tap. The first row opens the dialog below.
 - **States:** with no collection only the first row and the text "No collections yet" show. A tap on a row changes the mark at once. There is no Done button: the sheet closes by a swipe, by Back or by a tap outside.
+- **Height:** as high as its content, at most as high as the window, where the rows scroll. It has no half stop, so one Back always closes it (decision 31).
 - **New collection:** the dialog opens over the sheet. The new collection is the first row and is not ticked by itself (decision 27).
 - **Where it lies:** over the screen that opened it, also over two panes. The bar or the rail stays as it was.
 - **Covers:** AC-16, AC-17.
@@ -328,6 +330,7 @@ As today, with the new cell. The grid is `DesignGrid`. The bar or rail is new. T
 | Locks | Lock %s, with the name of the row, the panel or "template". State: Locked, Not locked |
 | Shuffle | Shuffle |
 | Snackbars of Detail | Saved. Saved as a new design. Removed from saved. Couldn't save. Everything is locked. |
+| Snackbars of a collection | Couldn't delete. Couldn't remove. |
 | Right pane with no design | Pick a design |
 | Database error | Your designs can't be opened. Something is wrong with your saved designs or with the key that protects them. Try again first. If it still fails, Start fresh removes them and makes a new, empty library. Your models and settings stay. Try again, Start fresh. After a failed try: Still can't be opened. |
 | Start fresh dialog | Remove all saved designs? This can't be undone. Start fresh, Cancel |
