@@ -348,7 +348,7 @@ The shared parts of the cell. Nothing uses them yet, except Feed with the moved 
 
 ### Pull request 2f: `milestone-4/2f-save-in-detail`
 
-- [ ] 19. `DetailViewModel` saves (AC-12, AC-13, AC-50): the two new actions, the mark, the message, and the copy that Detail then observes. Test T-16.
+- [x] 19. `DetailViewModel` saves (AC-12, AC-13, AC-50): the two new actions, the mark, the message, and the copy that Detail then observes. Test T-16.
       Files: `feature/detail/impl/.../DetailViewModel.kt`, `DetailUiState.kt`, `DetailAction.kt` (change), `DetailMessage.kt` (new), `feature/detail/impl/test/.../DetailViewModelTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`
 - [ ] 20. The Save button in the top bar of Detail, before Expand, and the snackbars. Test T-17. Every Detail picture with the top bar is recorded again (T-18). Look at each once.
@@ -526,3 +526,7 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 16:** at 1600 dp wide there are 8 columns, not up to 7: eight cells of 180 dp fit without a rail.
 - **Step 16:** at 200% font size and 412 dp wide a long word breaks inside the word: "Midnigh" and "t Aqua...". It is in the known gaps of `docs/project-overview.md`.
 - **Step 18:** the emulator `Motif_No_Model` runs with `-gpu host` for the measurement. Started with `-no-window` alone, it draws with software graphics (`gles_mode_selected:swangle` in its log), and the first try could not run: Feed moved by 11% of the screen after the five swipes of the script, so the script stopped with exit code 2. With host graphics, on the release build of commit `0f37681`: 102 frames, 100.0% within 32 ms, 90th percentile 20 ms. `conventions.md` now says how to start a headless emulator for a measurement.
+- **Step 19:** `isSaved` of `DetailUiState` is computed from the opened design and the recipe on the screen, not stored, so the mark can't disagree with the values.
+- **Step 19:** Detail sets the mark and opens the copy as soon as the write is done, and does not wait for the row from the database. A quick second tap then removes the mark instead of saving again or making a second copy.
+- **Step 19:** after "Saved as a new design" the swatches "From this design" are the colors of the copy, because the copy is now the opened design.
+- **Step 19:** `FakeDesignRepository` can take time to write (`writeMillis`), for the test of a second tap.

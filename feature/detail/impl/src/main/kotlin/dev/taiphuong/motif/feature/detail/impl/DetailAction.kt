@@ -12,4 +12,8 @@ internal sealed interface DetailAction {
     data class SetIncludeScreenSizes(val include: Boolean) : DetailAction
 
     data class SetToken(val name: String, val value: TokenValue) : DetailAction
+
+    data object ToggleSave : DetailAction
+
+    data object DismissMessage : DetailAction
 }

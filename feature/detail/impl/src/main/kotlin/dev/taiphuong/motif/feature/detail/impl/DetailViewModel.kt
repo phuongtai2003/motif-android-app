@@ -6,8 +6,11 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
+import dev.taiphuong.motif.domain.design.DesignWriteResult
+import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TemplateRepository
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.TokenWording
@@ -15,11 +18,14 @@ import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,7 +34,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
 internal class DetailViewModel @AssistedInject constructor(
-    designRepository: DesignRepository,
+    private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     @Assisted key: DetailNavKey,
 ) : ViewModel() {
@@ -36,16 +42,13 @@ internal class DetailViewModel @AssistedInject constructor(
     val state: StateFlow<DetailUiState> = _state.asStateFlow()
 
     private var tokenWording: Map<String, TokenWording> = emptyMap()
+    private var observation: Job? = null
+    private var write: Job? = null
 
     init {
         viewModelScope.launch {
             tokenWording = templateRepository.tokenWording()
-            designRepository.observeDesign(key.designId).collect { design ->
-                when {
-                    design == null -> _state.update { DetailUiState(isLoading = false) }
-                    state.value.design == null -> open(design)
-                }
-            }
+            observe(key.designId)
         }
     }
 
@@ -64,7 +67,66 @@ internal class DetailViewModel @AssistedInject constructor(
             }
 
             is SetToken -> _state.update { it.withToken(action.name, action.value) }
+
+            ToggleSave -> toggleSave()
+
+            DismissMessage -> _state.update { it.copy(message = null) }
         }
+    }
+
+    private fun observe(id: DesignId) {
+        observation?.cancel()
+        observation = viewModelScope.launch {
+            designRepository.observeDesign(id).collect { design ->
+                when {
+                    design == null -> _state.update { DetailUiState(isLoading = false) }
+                    state.value.design == null -> open(design)
+                    else -> _state.update { it.withSavedMark(design.isSaved) }
+                }
+            }
+        }
+    }
+
+    private fun toggleSave() {
+        val design = state.value.design ?: return
+        val recipe = state.value.recipe ?: return
+        if (write?.isActive == true) return
+        write = viewModelScope.launch {
+            when {
+                state.value.isChanged -> showCopy(designRepository.saveCopy(design.id, recipe), recipe)
+
+                design.isSaved -> showMark(
+                    result = designRepository.unsave(design.id),
+                    isSaved = false,
+                    message = DetailMessage.REMOVED_FROM_SAVED,
+                )
+
+                else -> showMark(
+                    result = designRepository.save(design.id),
+                    isSaved = true,
+                    message = DetailMessage.SAVED,
+                )
+            }
+        }
+    }
+
+    private fun showMark(result: DesignWriteResult, isSaved: Boolean, message: DetailMessage) = when (result) {
+        is DesignWriteResult.Written -> _state.update { it.withSavedMark(isSaved).copy(message = message) }
+        DesignWriteResult.Failed -> showCouldNotSave()
+    }
+
+    private fun showCopy(result: DesignWriteResult, recipe: Recipe) = when (result) {
+        is DesignWriteResult.Written -> openCopy(Design(result.id, recipe, isSaved = true))
+        DesignWriteResult.Failed -> showCouldNotSave()
+    }
+
+    private fun showCouldNotSave() = _state.update { it.copy(message = DetailMessage.COULD_NOT_SAVE) }
+
+    private fun openCopy(copy: Design) {
+        _state.update {
+            it.copy(design = copy, swatches = copy.recipe.distinctColors(), message = DetailMessage.SAVED_AS_NEW)
+        }
+        observe(copy.id)
     }
 
     private suspend fun open(design: Design) {
@@ -84,6 +146,8 @@ internal class DetailViewModel @AssistedInject constructor(
             }
         }
     }
+
+    private fun DetailUiState.withSavedMark(isSaved: Boolean) = copy(design = design?.copy(isSaved = isSaved))
 
     private fun DetailUiState.withToken(name: String, value: TokenValue): DetailUiState {
         if (recipe == null || manifest == null) return this
