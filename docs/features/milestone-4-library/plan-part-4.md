@@ -344,7 +344,7 @@ The screen of one collection. Nothing opens it yet.
       Check: record, look at each, verify. A text or control that is cut: a small fix here, else stop.
 - [x] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
-### Pull request 4h: `milestone-4/4h-collections-view`
+### Pull requests 4h1, 4h2 and 4h3: `milestone-4/4h1-collection-list-view-model`, `milestone-4/4h2-collections-view`, `milestone-4/4h3-collections-sizes`
 
 Everything of Library can be reached.
 
@@ -554,7 +554,7 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 
 **Step 25:** At 200% font size a name of 30 letters lost its second line. The bar of a collection is now as high as two lines of its title, and never lower than 64 dp. `FittingTitle` takes that height, and its line height follows the size of its letters. So a title of Detail that has to shrink has its lines closer together. No picture of Detail changes. Its bar keeps 64 dp, so a very long title can still lose a line there at 200%.
 
-**Pull request 4g:** It went out as three pull requests, because step 24 alone had about 810 changed lines of code. `milestone-4/4g1-collection-view-model` holds step 23 and the ViewModel of step 24 with its test. `milestone-4/4g2-collection-screen` holds the rest of step 24. `milestone-4/4g3-collection-sizes` holds step 25. Step 26 ran on each of them. So part 4 has thirteen pull requests.
+**Pull request 4g:** It went out as three pull requests, because step 24 alone had about 810 changed lines of code. `milestone-4/4g1-collection-view-model` holds step 23 and the ViewModel of step 24 with its test. `milestone-4/4g2-collection-screen` holds the rest of step 24. `milestone-4/4g3-collection-sizes` holds step 25. Step 26 ran on each of them. So part 4 had thirteen pull requests at that point.
 
 **Step 27:** "Saved" has 20 pictures, not 18: 4 of `LibraryScreenScreenshotTest` and 16 of `LibrarySizesScreenshotTest`. All 20 are recorded again.
 
@@ -569,3 +569,5 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 28:** The name of "New collection" is on its plus icon for the screen reader. This button of Material hides its text from the screen reader.
 
 **Step 28:** Two tests more than T-27 asks for: the last card can be scrolled above "New collection", and the dialog gives the typed name to "Create".
+
+**Pull request 4h:** It went out as three pull requests, because it had about 860 changed lines of code. `milestone-4/4h1-collection-list-view-model` holds the ViewModel of step 28 with its test. `milestone-4/4h2-collections-view` holds step 27 and the screen of step 28, so no pull request shows a view switch that does nothing. `milestone-4/4h3-collections-sizes` holds the size pictures of step 28. Step 29 ran on each of them. So part 4 has fifteen pull requests.
