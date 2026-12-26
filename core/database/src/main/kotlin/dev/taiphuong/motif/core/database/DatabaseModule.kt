@@ -22,7 +22,7 @@ internal object DatabaseModule {
     @Provides
     @Singleton
     fun provideGate(@ApplicationContext context: Context, passphrase: DatabasePassphrase): DatabaseGate =
-        DatabaseGate({ context.getDatabasePath(DATABASE_FILE) }, passphrase, CipherFileCheck())
+        EncryptedDatabaseGate({ context.getDatabasePath(DATABASE_FILE) }, passphrase, CipherFileCheck())
 
     @Provides
     @Singleton

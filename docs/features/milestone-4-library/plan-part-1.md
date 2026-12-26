@@ -256,7 +256,7 @@ The app opens the encrypted file at its start and has the error screen. Feed sti
 - [ ] 9. The start time before the database, for AC-41: the release build of `main` on `emulator-5556`, five cold starts with `adb shell am start -W`. Save the output.
       Files: `docs/features/milestone-4-library/evidence/part-1/start-time-before.txt` (new, not in git)
       Check: five `TotalTime` values are in the file.
-- [ ] 10. `DesignStorage` and `DesignStorageState` in the domain, `EncryptedDesignStorage` in the data module with its binding, and `FakeDesignStorage`. Test T-5.
+- [x] 10. `DesignStorage` and `DesignStorageState` in the domain, `EncryptedDesignStorage` in the data module with its binding, and `FakeDesignStorage`. Test T-5.
       Files: `domain/design/src/main/.../DesignStorage.kt` (new), `data/design/src/main/.../EncryptedDesignStorage.kt` (new), `DesignDataModule.kt` (change), `data/design/build.gradle.kts` (change), `core/testing/src/main/.../FakeDesignStorage.kt` (new), `data/design/src/test/.../EncryptedDesignStorageTest.kt`, `FakeDesignDao.kt` (new)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
 - [ ] 11. The start of the app (AC-5): `MainViewModel` asks the storage before the model question and has `onStartFresh()`. `StartScreen.DATABASE_ERROR`. `MotifApp` shows `DatabaseErrorScreen` for it, and starts its screens again after "Start fresh". The screen and its dialog follow `design.md`, with their texts in the strings of `:app`. `:app` gets the screenshot plugin. Tests T-6, T-7 and T-8.
@@ -378,3 +378,4 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 - **Step 6:** the gate makes the folder of the database before the try, because SQLCipher does not.
 - **Step 8:** it is its own pull request, 1b-2, on top of 1b. With the fixes of the review 1b had 677 changed lines, more than the 600 of the builders' rules.
 - **Step 16, T-17:** one more case on the emulator: a database file with a damaged start. No other test runs the real catch of SQLCipher's exception.
+- **Step 10:** `DatabaseGate` is now a public interface, and its class is the internal `EncryptedDatabaseGate`. So the test of the storage uses a fake gate, and `:core:database` shows nothing more than before.

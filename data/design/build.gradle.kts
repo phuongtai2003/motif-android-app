@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.core.database)
     implementation(projects.domain.design)
     implementation(projects.core.model)
     implementation(libs.kotlinx.coroutines.core)
