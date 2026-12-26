@@ -224,7 +224,7 @@ The module with its tables. Nothing uses it yet.
 - [x] 3. Show first that a DAO test runs on the computer: one entity, one DAO, one test with an in-memory database and `BundledSQLiteDriver`. One try and one retry. If it does not run, use Robolectric with `AndroidSQLiteDriver` and write the reason into the pull request.
       Files: `core/database/src/test/kotlin/dev/taiphuong/motif/core/database/DesignDaoTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`
-- [ ] 4. The three entities, `MotifDatabase` of version 1, `DesignDao` with its four functions, and the schema file (AC-9, half of AC-1). Tests T-1 and T-2.
+- [x] 4. The three entities, `MotifDatabase` of version 1, `DesignDao` with its four functions, and the schema file (AC-9, half of AC-1). Tests T-1 and T-2.
       Files: `core/database/src/main/kotlin/dev/taiphuong/motif/core/database/DesignEntity.kt`, `CollectionEntity.kt`, `CollectionDesignEntity.kt`, `DesignDao.kt`, `MotifDatabase.kt` (all new), `core/database/schemas/**/1.json` (new, written by the build), `core/database/src/test/.../DesignDaoTest.kt`, `SchemaFileTest.kt` (new)
       Check: `./gradlew :core:database:testDebugUnitTest --rerun`, then `./gradlew spotlessApply` and `./gradlew check`.
 
@@ -360,3 +360,7 @@ No frame times in this part: nothing new draws during a drag or a scroll. The st
 | A debuggable build can use the key of the app | Decided in Milestone 3: a debuggable build gives its data to whoever has `adb`. The security report says what that means for the database |
 | The start gets slower | Steps 9 and 19 measure it on the emulator. Part 6 measures it on the vivo |
 | A copy of the database file in the evidence folder | The folder is not in git. The copy holds only sample designs, and it is deleted after the security test |
+
+## Changes to the plan
+
+- **Step 3:** the DAO tests use `androidx.sqlite:sqlite-bundled-jvm`, not `sqlite-bundled`. In an Android module `sqlite-bundled` resolves to the Android library, and its native library does not load on the computer (`UnsatisfiedLinkError`). The driver is still `BundledSQLiteDriver`.

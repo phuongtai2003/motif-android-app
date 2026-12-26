@@ -19,5 +19,10 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.kotlinx.serialization.json)
     testImplementation(libs.turbine)
+}
+
+tasks.withType<Test>().configureEach {
+    inputs.dir("schemas").withPathSensitivity(PathSensitivity.RELATIVE)
 }
