@@ -50,7 +50,7 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         return id
     }
 
-    private fun checkWritable() {
+    fun checkWritable() {
         if (failsWrites) throw SQLException()
     }
 
