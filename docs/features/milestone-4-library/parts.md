@@ -116,13 +116,17 @@ Hidden by: nothing to hide.
 
 Done when: screenshot tests hold Feed and "Saved" with Detail at 840, 1280 and 1600 dp, one run on a wide emulator window shows two panes and a turn keeps the selected design, and one run on the foldable emulator shows the design above the fold.
 
-Pull requests, a first cut:
+Pull requests, as planned in `plan-part-3.md`:
 
 | Name | Holds |
 |---|---|
-| 3a | The libraries, the scene strategy, the pane widths, the selected design |
-| 3b | Detail as a pane and on a foldable |
-| 3c | The size pictures, the runs on the emulators, the docs and the reports |
+| 3a | The plan documents, the pane libraries, the rule for one or two panes, and the scene strategy with the tests that prove it. The app does not use it yet |
+| 3b | The selected cell of `DesignGrid`, the first design selected by itself, and the two new functions of `Navigator` |
+| 3c | Feed and "Saved" select a design, with their pictures as panes |
+| 3d | Detail as a pane, without a Back button, with its pictures as a pane |
+| 3e | Detail around the fold of a foldable that is half open |
+| 3f | The panes turn on: the strategy in `NavDisplay`, the rail beside Detail, the pictures of the shell |
+| 3g | The panes flow, the docs, every check from scratch, the runs on the emulators and the reports |
 
 ## Part 4: collections
 
