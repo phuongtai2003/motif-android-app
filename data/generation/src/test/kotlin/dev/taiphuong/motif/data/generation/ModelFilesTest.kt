@@ -12,7 +12,7 @@ import org.junit.rules.TemporaryFolder
 
 class ModelFilesTest {
     @get:Rule
-    val externalFiles = TemporaryFolder()
+    val filesFolder = TemporaryFolder()
 
     @get:Rule
     val cache = TemporaryFolder()
@@ -28,10 +28,10 @@ class ModelFilesTest {
         memoryGb = 8,
     )
 
-    private val files = ModelFiles(cacheFolder = { cache.root }, externalFilesFolder = { externalFiles.root })
+    private val files = ModelFiles(cacheFolder = { cache.root }, filesFolder = { filesFolder.root })
 
     private fun writeModelFile(sizeBytes: Int): File =
-        File(externalFiles.newFolder("models"), model.fileName).apply { writeBytes(ByteArray(sizeBytes)) }
+        File(filesFolder.newFolder("models"), model.fileName).apply { writeBytes(ByteArray(sizeBytes)) }
 
     @Test
     fun `a file with the exact size is ready`() {
@@ -48,13 +48,8 @@ class ModelFilesTest {
     }
 
     @Test
-    fun `no model is ready without the external files folder`() {
-        assertNull(ModelFiles { null }.readyFile(model))
-    }
-
-    @Test
     fun `a folder with the name and the size of the model file is not ready`() {
-        val folder = externalFiles.newFolder("models", model.fileName)
+        val folder = filesFolder.newFolder("models", model.fileName)
 
         assertNull(files.readyFile(model.copy(sizeBytes = folder.length())))
     }
@@ -66,7 +61,7 @@ class ModelFilesTest {
 
     @Test
     fun `the models folder is made when the partial file is asked for`() {
-        val modelsFolder = File(externalFiles.root, "models")
+        val modelsFolder = File(filesFolder.root, "models")
 
         val partialFile = files.partialFile(model)
 
@@ -76,7 +71,7 @@ class ModelFilesTest {
 
     @Test
     fun `the saved bytes are the size of the partial file`() {
-        files.partialFile(model)!!.writeBytes(ByteArray(7))
+        files.partialFile(model).writeBytes(ByteArray(7))
 
         assertEquals(7, files.partialBytes(model))
     }
@@ -84,7 +79,7 @@ class ModelFilesTest {
     @Test
     fun `an installed partial file replaces the file with the final name`() {
         val oldFile = writeModelFile(sizeBytes = 9)
-        val partialFile = files.partialFile(model)!!.apply { writeBytes(ByteArray(10)) }
+        val partialFile = files.partialFile(model).apply { writeBytes(ByteArray(10)) }
 
         assertTrue(files.install(model))
 
@@ -100,7 +95,7 @@ class ModelFilesTest {
     @Test
     fun `a deleted partial file is gone and the file with the final name stays`() {
         val file = writeModelFile(sizeBytes = 10)
-        val partialFile = files.partialFile(model)!!.apply { writeBytes(ByteArray(7)) }
+        val partialFile = files.partialFile(model).apply { writeBytes(ByteArray(7)) }
 
         files.deletePartial(model)
 
@@ -111,7 +106,7 @@ class ModelFilesTest {
     @Test
     fun `a deleted model has no file with the final name and no partial file`() {
         val file = writeModelFile(sizeBytes = 10)
-        val partialFile = files.partialFile(model)!!.apply { writeBytes(ByteArray(7)) }
+        val partialFile = files.partialFile(model).apply { writeBytes(ByteArray(7)) }
 
         files.delete(model)
 
