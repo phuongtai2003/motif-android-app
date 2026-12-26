@@ -53,7 +53,7 @@ Tick a line when its milestone has been checked (section 11).
 - In most of their runs the Qwen models needed more repairs than Gemma 4 E2B, and Qwen3 0.6B writes odd words. The developer keeps all three. Before Milestone 6, look at their recipes with more than one template.
 - A reply has no time limit. If the engine hangs, every later request, a change of the model and a delete wait for it. The developer left this open on 26 December 2026 (`security-report-part-5.md`, note 3). Milestone 6 sends the first requests of users, so decide it there.
 - When the user leaves the app while a model loads, Android can freeze the app. The model then stays half loaded until the app is opened again. The developer keeps this as a known gap (`test-report.md` of Milestone 3).
-- A model file that somebody copies onto the phone with `adb` is taken by its name and its exact size, also in the release build. The fix is planned and not built: the model files move into the app's private folder, which only the app can write (`plan-part-8.md` of Milestone 3, decisions 32 and 33 of its `requirements.md`). It is the first work of Milestone 6, before text that a user typed reaches a model.
+- A model file that somebody copies onto the phone with `adb` is taken by its name and its exact size, also in the release build. The fix is planned and not built: the model files move into the app's private folder, which only the app can write (`plan-part-8.md` of Milestone 3, decisions 32 and 34 of its `requirements.md`). It is being built as part 8 of Milestone 3.
 - What the native code of LiteRT-LM writes to the log was read on the GPU of the vivo, with the 10 fixed requests: no request and no reply was in it. The log with text that a user typed, and the log of a failed reply, have not been read. Check both in Milestone 6, before Create sends typed text.
 - A download can still be drawn out by a hostile server, with traffic that the app does not count or with a very slow file. Stop ends it. The developer keeps this as built (`security-report-part-4.md`, notes 6a to 6c).
 - The SHA-256 says that a file is the one of the list. It does not say that the file is safe for the engine.
@@ -960,7 +960,7 @@ The app has a list of five models, in `data/generation/src/main/assets/models.js
 - **No real phone with 4 GB was tried.** The 4 GB of the three Qwen models come from runs on an emulator with 4 GB of memory.
 - "Recommended" goes to the first model of the list that may have the mark and fits the memory of the phone: Gemma 4 E2B from 8 GB on, Qwen2.5 1.5B with 4 to 7 GB, and none below 4 GB. Gemma 4 E4B never has it.
 - The app downloads a file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
-- During development, a file can also be pushed with `adb` to `models/` in the app's external files folder. It counts as ready when its name and its exact size are those of the list. The commands are in `docs/project-overview.md`.
+- During development, a file can also be copied with `adb` into `models/` in the app's private files folder. This works in the debug build only. The file counts as ready when its name and its exact size are those of the list. The commands are in `docs/project-overview.md`.
 - Published speed of Gemma 4 E2B on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
 
 ### 7.4 Generating one recipe
@@ -1224,7 +1224,7 @@ Qwen3 0.6B writes odd words, such as "MoorlightRadio", and Qwen3 1.7B wrote the 
 | Transfer | `HttpURLConnection`, a temporary file, a `Range` header to resume, and a new name at the end | The same, so no network library is needed |
 | Slow connection | Measures the speed and connects again | Left out. The time limits and the resume are enough |
 | File check | The number of bytes. No checksum was found in its download code | The number of bytes and the SHA-256, so a damaged file is found before the engine loads it |
-| Place | The app's external files folder, with a folder for each model and revision | `models/{file}` in the same folder. Every model in the list has its own file name |
+| Place | The app's external files folder, with a folder for each model and revision | `models/{file}` in the app's private files folder, which only the app can write. Every model in the list has its own file name |
 | Engine | One LiteRT-LM engine for the open model, loaded off the main thread, on the backend the user picked | One engine for the picked model, GPU first and then CPU, in `LiteRtModelEngine` |
 | Conversation | One for the whole chat, and the reply appears word by word | A new one for each recipe, and the whole reply at once, because a recipe can only be used when it is complete and valid |
 | Second way | Gemini Nano through Android's AICore, where the system owns the model | Left out |
@@ -1242,7 +1242,7 @@ Qwen3 0.6B writes odd words, such as "MoorlightRadio", and Qwen3 1.7B wrote the 
 - Stop keeps the partial file, and the screen then offers Continue and Delete. Delete asks first, closes the engine if it uses this model, and removes both the file and the partial file.
 - A download ends as a server error after 10 runs in a row without progress, or when it has loaded more than 3 times the size of the file.
 - A reply is taken only with the exact length that is missing and without a `Transfer-Encoding` header. It must start within 30 seconds, and Stop ends the connection at once.
-- If the file check fails, delete the file and show an error with Retry. Never load a downloaded file that was not checked. A file pushed with `adb` counts by its name and exact size.
+- If the file check fails, delete the file and show an error with Retry. Never load a downloaded file that was not checked. In the debug build, a file copied with `adb` counts by its name and exact size.
 - Expected failures are part of the state, not exceptions: no space, no access, a failed check, and a server error. A lost connection is not a failure: the job tries again.
 
 ```kotlin

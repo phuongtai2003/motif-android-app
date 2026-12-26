@@ -179,7 +179,7 @@ No model file is in the APK or in git. The user downloads one in the app.
 
 **The list.** `data/generation/src/main/assets/models.json` names five models, in the order of the list: Gemma 4 E2B, Gemma 4 E4B, Qwen2.5 1.5B, Qwen3 1.7B and Qwen3 0.6B. It is the only place in the app's code that names a model. It has the format of the list in the Google AI Edge Gallery, plus three keys of Motif: `sha256`, `recommended` and `slow`. The mark "Recommended" goes to the first model that may have it and whose memory fits the phone: Gemma 4 E2B from 8 GB on, Qwen2.5 1.5B from 4 GB on, and no model below that.
 
-**The files.** A model file lives in the app's external files folder, in `models/`. A file that is not complete ends in `.part`. A model is ready when a file with the right name and the exact size is there. Delete also removes the files that the engine made for the model in the app's cache folder.
+**The files.** A model file lives in the app's private files folder, in `files/models`. Only the app can write there. In the debug build, `adb shell run-as` can write there too. A file that is not complete ends in `.part`. A model is ready when a file with the right name and the exact size is there. Delete also removes the files that the engine made for the model in the app's cache folder.
 
 **The download.**
 
@@ -203,17 +203,25 @@ Model close failed: <name> (<exception class>)
 adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ docs/features/<feature>/evidence/
 ```
 
-**A pushed file, for development.** Download the file at the revision that `models.json` names into the git-ignored `models/` folder, then push it. The app takes it when its name and size are right. The SHA-256 is checked for downloads in the app only, so compare it yourself.
+**A copied file, for development.** Only the debug build takes a file from the computer, because `run-as` does not work with a release build. Download the file at the revision that `models.json` names into the git-ignored `models/` folder, then copy it into the private folder of the app. The app takes it when its name and size are right. The SHA-256 is checked for downloads in the app only, so compare it yourself.
 
 ```
-adb shell mkdir -p /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
-adb shell chmod 2775 /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
-adb push models/<file name> /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/
+adb shell run-as dev.taiphuong.motif mkdir -p files/models
+adb exec-in run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>' < models/<file name>
 ```
 
-The `chmod` line is needed because a `models` folder made with `adb shell mkdir` belongs to `shell`, and on Android 17 the app can't read it until its mode is 2775.
+An open "AI models" screen shows a copied file only after the screen is opened again.
 
-After a new install, open the app once before the push, so that it makes its own files folder. An open "AI models" screen shows a pushed file only after the screen is opened again.
+Until part 8 of Milestone 3, the model files were in the app's folder on the shared storage. The app does not read or delete a file there any more. To move one, read the free space first with `adb shell df -h /data`, because both copies are on the device for a moment. The shell reads the file and `run-as` writes it, because `run-as` can't read the old place:
+
+```
+adb shell run-as dev.taiphuong.motif mkdir -p files/models
+adb shell "cat /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/<file name> | run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>'"
+adb shell run-as dev.taiphuong.motif ls -l files/models
+adb shell rm /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/<file name>
+```
+
+Run the last line only when the size of the new file is the one of the list.
 
 ## Where to find things
 
@@ -341,7 +349,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - Three small models ask for 4 GB of memory. They ran on emulators with 4 and 6 GB and on the vivo, which has more. No real phone with 4 GB was tried.
 - A reply has no time limit. If the engine hangs, every later request, a change of the model and a delete wait for it (note 3 of the security report of part 5).
 - While Gemma 4 E4B loads on the vivo, the screen can stand still for about 4.5 seconds. Part 2 and the final test both measured it. Android did not say that the app does not respond, also after a tap.
-- A pushed model file is taken by name and size, without a checksum. Also, a right SHA-256 says that the file is the one of the list, not that its content is safe for the engine. For the pushed file a fix is planned and not built: `docs/features/milestone-3-models-on-phone/plan-part-8.md` moves the model files into the app's private folder. It is built with Milestone 6.
+- A pushed model file is taken by name and size, without a checksum. Also, a right SHA-256 says that the file is the one of the list, not that its content is safe for the engine. For the pushed file a fix is planned and not built: `docs/features/milestone-3-models-on-phone/plan-part-8.md` moves the model files into the app's private folder. It is being built as part 8 of Milestone 3.
 - The limits of a download count the bytes that the app reads. A hostile server could send traffic that the app does not see, or send a file very slowly. Stop ends both. The developer keeps this as built (notes 6a, 6b and 6c of the security report of part 4).
 - A server reply without a length is refused, so a model that is sent that way can't be downloaded.
 - LiteRT-LM holds a downloader of its own, `ModelSync`. The app never calls it, and `NetworkRulesTest` fails when a file names it. The network rules read the Kotlin and Java files of every source folder that is not a test folder, in every module. Only a module in the `docs` folder at the top of the project would not be read. They do not see ways that take intent: a service asked for by a string, reflection, an address built without the text `java.net`, and classes that the rules do not name.

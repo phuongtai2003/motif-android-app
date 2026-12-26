@@ -18,6 +18,12 @@ class ModelRulesTest {
         RegexOption.IGNORE_CASE,
     )
     private val developmentFolder = Regex("/data/local/tmp/motif")
+    private val externalFolder = Regex(
+        """\b(get)?(External(Files|Cache|Media)Dirs?|ObbDirs?)\b|\bEnvironment\s*\.\s*getExternal""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val fileThatMayNameTheExternalFolder =
+        "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/FileBenchmarkRepository.kt"
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
     private val libraryName = Regex("""\bcom\W+google\W+ai\W+edge\W+litertlm\b""")
@@ -67,7 +73,16 @@ class ModelRulesTest {
         assertEquals(
             emptyList(),
             filesWith(developmentFolder),
-            "A model file is only looked for in models/ of the app's external files folder.",
+            "A model file is only looked for in models/ of the app's private files folder.",
+        )
+    }
+
+    @Test
+    fun `only the benchmark results name the external files folder`() {
+        assertEquals(
+            emptyList(),
+            filesWith(externalFolder) - fileThatMayNameTheExternalFolder,
+            "A computer with adb can write the external files folder. Keep the files of the app in context.filesDir.",
         )
     }
 

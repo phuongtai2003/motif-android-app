@@ -61,8 +61,7 @@ internal class ModelDownloadWorker @AssistedInject constructor(
         val missingBytes = space.missingBytes(info, savedBytes)
         if (missingBytes > 0) return RunEnding.Failed(DownloadFailure.NoSpace(missingBytes))
         show(info, DownloadProgress.Transferring(savedBytes))
-        val partialFile = files.partialFile(info) ?: return RunEnding.TryAgain
-        return loadFile(info, partialFile)
+        return loadFile(info, files.partialFile(info))
     }
 
     private suspend fun loadFile(info: ModelInfo, partialFile: File): RunEnding {

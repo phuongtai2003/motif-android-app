@@ -46,7 +46,7 @@ The pull requests are named by part and letter, as in Milestone 2. The row names
 | 7. Smaller models | The list has models for phones with less memory, and the "Recommended" mark follows the memory of the phone | 1, 3, 4, 5 | M | 5 | `plan-part-7.md` | Built, tested and security tested on 25 and 26 December 2026: `test-report-part-7.md` and `security-report-part-7.md`, both Ready at `4ae3b16`. The plan is in #117, which is merged. Pull requests #118 (7a) to #121 (7d) are merged. The reports of the first round are in #122, and 7e (#123) fixes note 1 of the security report, as the developer asked on 26 December 2026, and holds the reports of the second round. Both are merged. Qwen2.5 1.5B, Qwen3 1.7B and Qwen3 0.6B stay in the list, each for phones with 4 GB, and SmolLM2 360M left it (decision 24). Of the three notes of the security report, note 1 is fixed, note 2 is kept by the developer's decision, and note 3 is open with no question |
 | 8. Model files in the private folder | A model file is in a folder that only the app can write, so in the release build every ready file is a checked file | 3, 6 | S | 2 | `plan-part-8.md` | Planned on 26 December 2026, not built. The plan waits for review. Built as the first work of Milestone 6 (decisions 32 and 33) |
 
-The parts are built one after the other, in this order: 1, 3, 4, 5, 7, 6. Part 8 was planned after the final test and waits for Milestone 6. They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
+The parts are built one after the other, in this order: 1, 3, 4, 5, 7, 6. Part 8 was planned after the final test and is built last (decision 34). They share `:data:generation`, `:core:testing` and `:app`, so no two of them run at the same time. Part 2 is work on the phone with almost no code. It can be done at any time after part 1 and before part 6, when the developer has the phone free.
 
 Each part is planned just before it is built, because the parts before it change the code it builds on. All seven parts have a plan.
 
@@ -329,7 +329,7 @@ Done when: `./gradlew check` passes, the test report holds the three runs of eve
 
 ## Part 8: Model files in the private folder
 
-Planned on 26 December 2026, after the final test of the milestone. Not built: it is the first work of Milestone 6 (decision 33).
+Planned on 26 December 2026, after the final test of the milestone, first for Milestone 6 (decision 33). The developer then asked to build it at once (decision 34).
 
 Goal: a model file is in a folder that only the app can write. In the release build a file gets there only through the download job, after its size and its SHA-256 match. This closes the first part of note P7-3 of `security-report.md`.
 

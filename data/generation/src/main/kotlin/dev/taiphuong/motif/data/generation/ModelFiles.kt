@@ -11,40 +11,40 @@ private const val PARTIAL_FILE_ENDING = ".part"
 
 internal class ModelFiles(
     private val cacheFolder: () -> File? = { null },
-    private val externalFilesFolder: () -> File?,
+    private val filesFolder: () -> File,
 ) {
     @Inject
     constructor(@ApplicationContext context: Context) : this(
         cacheFolder = { context.cacheDir },
-        externalFilesFolder = { context.getExternalFilesDir(null) },
+        filesFolder = { context.filesDir },
     )
 
     fun readyFile(info: ModelInfo): File? =
-        modelsFolder()?.resolve(info.fileName)?.takeIf { it.isCompleteFileOf(info) }
+        modelsFolder().resolve(info.fileName).takeIf { it.isCompleteFileOf(info) }
 
-    fun partialFile(info: ModelInfo): File? = modelsFolder()?.also { it.mkdirs() }?.resolve(info.partialFileName)
+    fun partialFile(info: ModelInfo): File = modelsFolder().also { it.mkdirs() }.resolve(info.partialFileName)
 
-    fun partialBytes(info: ModelInfo): Long = modelsFolder()?.resolve(info.partialFileName)?.length() ?: 0
+    fun partialBytes(info: ModelInfo): Long = modelsFolder().resolve(info.partialFileName).length()
 
     fun install(info: ModelInfo): Boolean {
-        val folder = modelsFolder() ?: return false
+        val folder = modelsFolder()
         return folder.resolve(info.partialFileName).renameTo(folder.resolve(info.fileName))
     }
 
     fun deletePartial(info: ModelInfo) {
-        modelsFolder()?.resolve(info.partialFileName)?.delete()
+        modelsFolder().resolve(info.partialFileName).delete()
     }
 
     fun delete(info: ModelInfo) {
         deletePartial(info)
-        modelsFolder()?.resolve(info.fileName)?.delete()
+        modelsFolder().resolve(info.fileName).delete()
         engineCacheFiles(info).forEach { it.delete() }
     }
 
     private fun engineCacheFiles(info: ModelInfo): List<File> =
         cacheFolder()?.listFiles().orEmpty().filter { it.isFile && it.name.startsWith("${info.fileName}_") }
 
-    private fun modelsFolder(): File? = externalFilesFolder()?.resolve(MODELS_FOLDER)
+    private fun modelsFolder(): File = filesFolder().resolve(MODELS_FOLDER)
 
     private val ModelInfo.partialFileName get() = fileName + PARTIAL_FILE_ENDING
 
