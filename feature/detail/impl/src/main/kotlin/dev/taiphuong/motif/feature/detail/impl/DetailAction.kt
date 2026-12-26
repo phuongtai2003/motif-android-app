@@ -13,6 +13,14 @@ internal sealed interface DetailAction {
 
     data class SetToken(val name: String, val value: TokenValue) : DetailAction
 
+    data class SetTokenLocked(val name: String, val isLocked: Boolean) : DetailAction
+
+    data class SetPanelLocked(val panel: TokenPanel, val isLocked: Boolean) : DetailAction
+
+    data class SetTemplateLocked(val isLocked: Boolean) : DetailAction
+
+    data object Shuffle : DetailAction
+
     data object ToggleSave : DetailAction
 
     data object AddToCollection : DetailAction

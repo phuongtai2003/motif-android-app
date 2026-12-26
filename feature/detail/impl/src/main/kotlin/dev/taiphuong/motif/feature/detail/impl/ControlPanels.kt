@@ -28,6 +28,7 @@ import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.usesToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 
 private val RowGap = 8.dp
@@ -52,7 +53,7 @@ internal fun ControlPanels(
             Panel(heading = { TokenPanelHeading(panel) }) {
                 tokens.forEach { (name, label) ->
                     val value = recipe.tokens[name]
-                    ExpandingRow(isVisible = name != "pressDuration" || !recipe.hasSpringPress()) {
+                    ExpandingRow(isVisible = recipe.usesToken(name)) {
                         TokenRow(
                             name = name,
                             label = label,
@@ -68,8 +69,6 @@ internal fun ControlPanels(
         }
     }
 }
-
-private fun Recipe.hasSpringPress(): Boolean = tokens["pressEase"] == TokenValue.Option("spring")
 
 @Composable
 private fun TokenPanelHeading(panel: TokenPanel) {

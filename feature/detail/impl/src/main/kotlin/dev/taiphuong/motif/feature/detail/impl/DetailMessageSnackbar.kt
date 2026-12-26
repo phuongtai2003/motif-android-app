@@ -31,4 +31,5 @@ private val DetailMessage.text: Int
         DetailMessage.SAVED_AS_NEW -> R.string.detail_saved_as_new
         DetailMessage.REMOVED_FROM_SAVED -> R.string.detail_removed_from_saved
         DetailMessage.COULD_NOT_SAVE -> R.string.detail_could_not_save
+        DetailMessage.EVERYTHING_LOCKED -> R.string.detail_everything_locked
     }
