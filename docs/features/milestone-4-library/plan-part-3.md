@@ -278,7 +278,7 @@ Feed and "Saved" select. `LocalShowsTwoPanes` is still false everywhere, so the 
 - [x] 15. Detail around the fold (AC-28). `:feature:detail:impl` gets `adaptive`. `TabletopFold.kt` reads the posture with `currentWindowAdaptiveInfoV2()` and answers the bounds of the level fold when the device is half open, else null. `DetailScreen` gets `tabletopFold`. With a fold, and not expanded, and no keyboard, the content is laid out around it: the design and the size switch end at the top of the fold, the panels start at its bottom. Detail finds its own place in the window with `onGloballyPositioned`. The rule of step 5 grows: outside `:app`, only `TabletopFold.kt` names the adaptive library. Tests T-21, T-22 and T-8.
       Files: `gradle/libs.versions.toml` (change, when step 2 did not add `adaptive`), `feature/detail/impl/build.gradle.kts`, `feature/detail/impl/.../DetailEntry.kt`, `DetailScreen.kt` (change), `TabletopFold.kt`, `AroundFold.kt` (new), `feature/detail/impl/test/.../DetailScreenTest.kt`, `DetailSizesScreenshotTest.kt` (change), 2 new pictures, `architecture-tests/.../PaneRulesTest.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest :architecture-tests:test --rerun`, record, look at the two pictures, verify.
-- [ ] 16. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 16. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3f: `milestone-4/3f-two-panes`
 
