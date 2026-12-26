@@ -4,6 +4,7 @@ import dev.taiphuong.motif.core.model.DesignId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 class DesignTest {
     private fun recipe(title: String) = Recipe(
@@ -22,5 +23,10 @@ class DesignTest {
     @Test
     fun `a design has the title of its recipe`() {
         assertEquals("Tidal Glass", Design(DesignId(1), recipe(title = "Tidal Glass")).title)
+    }
+
+    @Test
+    fun `a design is not saved until it is marked as saved`() {
+        assertFalse(Design(DesignId(1), recipe(title = "Tidal Glass")).isSaved)
     }
 }

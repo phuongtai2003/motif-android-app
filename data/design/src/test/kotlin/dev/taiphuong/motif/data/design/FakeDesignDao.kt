@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.data.design
 
+import android.database.SQLException
 import dev.taiphuong.motif.core.database.DesignDao
 import dev.taiphuong.motif.core.database.DesignEntity
 import kotlinx.coroutines.flow.Flow
@@ -13,8 +14,10 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     val rows: List<DesignEntity> get() = table.value
     var insertCalls = 0
         private set
+    var failsWrites = false
 
-    override fun observeFeed(): Flow<List<DesignEntity>> = table
+    override fun observeFeed(): Flow<List<DesignEntity>> =
+        table.map { rows -> rows.filter { it.feedId != null } }
 
     override fun observeDesign(id: Long): Flow<DesignEntity?> = table.map { rows -> rows.find { it.id == id } }
 
@@ -26,6 +29,30 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override suspend fun insertAll(designs: List<DesignEntity>) {
         insertCalls++
-        table.update { it + designs.mapIndexed { index, design -> design.copy(id = it.size + index + 1L) } }
+        table.update { it + designs.mapIndexed { index, design -> design.copy(id = nextId(it) + index) } }
     }
+
+    override fun observeSaved(): Flow<List<DesignEntity>> = table.map { rows ->
+        rows.filter { it.bookmarkedAt != null }.sortedByDescending { it.bookmarkedAt }
+    }
+
+    override suspend fun design(id: Long): DesignEntity? = rows.find { it.id == id }
+
+    override suspend fun setBookmarkedAt(id: Long, bookmarkedAt: Long?) {
+        checkWritable()
+        table.update { rows -> rows.map { if (it.id == id) it.copy(bookmarkedAt = bookmarkedAt) else it } }
+    }
+
+    override suspend fun insert(design: DesignEntity): Long {
+        checkWritable()
+        val id = nextId(rows)
+        table.update { it + design.copy(id = id) }
+        return id
+    }
+
+    private fun checkWritable() {
+        if (failsWrites) throw SQLException()
+    }
+
+    private fun nextId(rows: List<DesignEntity>): Long = (rows.maxOfOrNull { it.id } ?: 0) + 1
 }

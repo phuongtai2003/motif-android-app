@@ -4,17 +4,27 @@ import dev.taiphuong.motif.core.database.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.DesignSource
+import dev.taiphuong.motif.domain.design.DesignWriteResult
+import dev.taiphuong.motif.domain.design.TokenValue
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
+private const val NOW = 1_800_000_000_000
+
 class RoomDesignRepositoryTest {
     private val firstRow = row(id = 4, title = "Tidal Glass")
     private val secondRow = row(id = 2, title = "Lemon Press")
     private val unreadableRow = row(id = 3, title = "Broken").copy(tokensJson = "{")
-    private val repository = RoomDesignRepository(FakeDesignDao(listOf(firstRow, unreadableRow, secondRow)))
+    private val designDao = FakeDesignDao(listOf(firstRow, unreadableRow, secondRow))
+    private var now = NOW
+    private val repository = RoomDesignRepository(designDao, currentTimeMillis = { now })
+    private val changedRecipe = sampleRecipes.first().copy(
+        title = "Another title",
+        tokens = mapOf("radius" to TokenValue.Number(8)),
+    )
 
     @Test
     fun `the readable rows come back as designs in the order of the feed`() = runTest {
@@ -38,7 +48,82 @@ class RoomDesignRepositoryTest {
         assertNull(repository.observeDesign(DesignId(3)).first())
     }
 
+    @Test
+    fun `a saved design has the time of the save in its row and reads as saved`() = runTest {
+        val result = repository.save(DesignId(4))
+
+        assertEquals(DesignWriteResult.Written(DesignId(4)), result)
+        assertEquals(listOf(firstRow.copy(bookmarkedAt = NOW), unreadableRow, secondRow), designDao.rows)
+        assertEquals(true, repository.observeDesign(DesignId(4)).first()?.isSaved)
+    }
+
+    @Test
+    fun `a design that is no longer saved has no time in its row and reads as not saved`() = runTest {
+        designDao.setBookmarkedAt(id = 4, bookmarkedAt = NOW)
+
+        val result = repository.unsave(DesignId(4))
+
+        assertEquals(DesignWriteResult.Written(DesignId(4)), result)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
+        assertEquals(false, repository.observeDesign(DesignId(4)).first()?.isSaved)
+    }
+
+    @Test
+    fun `the readable saved designs come back with the last saved first`() = runTest {
+        listOf(4L, 3L, 2L).forEach {
+            now++
+            repository.save(DesignId(it))
+        }
+
+        val titles = repository.observeSavedDesigns().first().map { it.title }
+
+        assertEquals(listOf("Lemon Press", "Tidal Glass"), titles)
+    }
+
+    @Test
+    fun `a copy is a new saved row with the given recipe, and the title and the type of its parent`() = runTest {
+        val result = repository.saveCopy(DesignId(4), changedRecipe)
+
+        val copy = changedRecipe.copy(title = "Tidal Glass")
+            .toRow(ComponentType.LIST, DesignSource.EDIT, createdAt = NOW)
+            .copy(id = 5, parentId = 4, bookmarkedAt = NOW)
+        assertEquals(DesignWriteResult.Written(DesignId(5)), result)
+        assertEquals(copy, designDao.rows.last())
+    }
+
+    @Test
+    fun `a copy leaves the row of its parent as it was and is not in the feed`() = runTest {
+        repository.saveCopy(DesignId(4), changedRecipe)
+
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows.dropLast(1))
+        assertEquals(
+            listOf(DesignId(4), DesignId(2)),
+            repository.observeDesigns().first().map { it.id },
+        )
+        assertEquals(listOf(DesignId(5)), repository.observeSavedDesigns().first().map { it.id })
+    }
+
+    @Test
+    fun `a write that the database refuses fails and changes nothing`() = runTest {
+        designDao.failsWrites = true
+
+        val results = listOf(
+            repository.save(DesignId(4)),
+            repository.unsave(DesignId(4)),
+            repository.saveCopy(DesignId(4), changedRecipe),
+        )
+
+        assertEquals(List(3) { DesignWriteResult.Failed }, results)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
+    }
+
+    @Test
+    fun `a copy of an unknown design fails and writes nothing`() = runTest {
+        assertEquals(DesignWriteResult.Failed, repository.saveCopy(DesignId(99), changedRecipe))
+        assertEquals(3, designDao.rows.size)
+    }
+
     private fun row(id: Long, title: String): DesignEntity = sampleRecipes.first().copy(title = title)
-        .toRow(ComponentType.CARD, DesignSource.SAMPLE, createdAt = 0)
-        .copy(id = id)
+        .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = 0)
+        .copy(id = id, feedId = 1, position = 0)
 }

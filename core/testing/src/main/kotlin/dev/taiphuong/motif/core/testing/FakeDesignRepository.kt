@@ -3,20 +3,60 @@ package dev.taiphuong.motif.core.testing
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
+import dev.taiphuong.motif.domain.design.DesignWriteResult
+import dev.taiphuong.motif.domain.design.Recipe
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
-/** Holds designs in memory. Call [setDesigns] to change what observers see. */
 class FakeDesignRepository(designs: List<Design> = emptyList()) : DesignRepository {
-    private val designs = MutableStateFlow(designs)
+    private val storedDesigns = MutableStateFlow(designs.map { StoredDesign(it) })
+    private var saveCount = 0
+    var failsWrites = false
 
     fun setDesigns(designs: List<Design>) {
-        this.designs.value = designs
+        storedDesigns.value = designs.map { StoredDesign(it) }
     }
 
-    override fun observeDesigns(): Flow<List<Design>> = designs
+    fun parentOf(id: DesignId): DesignId? = find(id)?.parent
+
+    override fun observeDesigns(): Flow<List<Design>> =
+        storedDesigns.map { stored -> stored.filter { it.parent == null }.map { it.design } }
 
     override fun observeDesign(id: DesignId): Flow<Design?> =
-        designs.map { list -> list.find { it.id == id } }
+        storedDesigns.map { stored -> stored.find { it.design.id == id }?.design }
+
+    override fun observeSavedDesigns(): Flow<List<Design>> = storedDesigns.map { stored ->
+        stored.filter { it.design.isSaved }.sortedByDescending { it.saveNumber }.map { it.design }
+    }
+
+    override suspend fun save(id: DesignId): DesignWriteResult = setSaved(id, isSaved = true)
+
+    override suspend fun unsave(id: DesignId): DesignWriteResult = setSaved(id, isSaved = false)
+
+    override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult {
+        if (failsWrites || find(parent) == null) return DesignWriteResult.Failed
+        val copy = StoredDesign(Design(nextId(), recipe, isSaved = true), parent, saveNumber = ++saveCount)
+        storedDesigns.update { it + copy }
+        return DesignWriteResult.Written(copy.design.id)
+    }
+
+    private fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult {
+        if (failsWrites) return DesignWriteResult.Failed
+        val saveNumber = ++saveCount
+        storedDesigns.update { stored ->
+            stored.map { if (it.design.id == id) it.withSaved(isSaved, saveNumber) else it }
+        }
+        return DesignWriteResult.Written(id)
+    }
+
+    private fun find(id: DesignId): StoredDesign? = storedDesigns.value.find { it.design.id == id }
+
+    private fun nextId() = DesignId(storedDesigns.value.maxOf { it.design.id.value } + 1)
+
+    private data class StoredDesign(val design: Design, val parent: DesignId? = null, val saveNumber: Int = 0) {
+        fun withSaved(isSaved: Boolean, saveNumber: Int) =
+            copy(design = design.copy(isSaved = isSaved), saveNumber = saveNumber)
+    }
 }
