@@ -10,16 +10,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
@@ -60,19 +55,13 @@ internal fun MotifApp(
 
 @Composable
 private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
-    val backStack = rememberNavBackStack(startKey)
-    val navigator = remember(backStack) { Navigator(backStack) }
+    val backStacks = rememberBackStacks(startKey)
+    val navigator = rememberNavigator(backStacks)
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
-    NavDisplay(
-        backStack = backStack,
-        onBack = navigator::goBack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        transitionSpec = { fade(fadeMotion) },
-        popTransitionSpec = { fade(fadeMotion) },
+    val entries = rememberEntriesInUse(
+        navigator = navigator,
+        backStacks = backStacks,
         entryProvider = entryProvider {
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
@@ -83,6 +72,13 @@ private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
             aiModelsEntry(navigator)
             chooseModelEntry(navigator)
         },
+    )
+
+    NavDisplay(
+        entries = entries,
+        onBack = navigator::goBack,
+        transitionSpec = { fade(fadeMotion) },
+        popTransitionSpec = { fade(fadeMotion) },
     )
 }
 
