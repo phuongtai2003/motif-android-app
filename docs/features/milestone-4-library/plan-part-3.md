@@ -264,7 +264,7 @@ Feed and "Saved" select. `LocalShowsTwoPanes` is still false everywhere, so the 
 - [x] 11. Library, the same for "Saved" (AC-25). Tests T-17 and T-18.
       Files: `feature/library/impl/.../LibraryEntry.kt`, `LibraryScreen.kt` (change), `feature/library/impl/test/.../LibraryScreenTest.kt`, `LibrarySizesScreenshotTest.kt`, `ShowLibrary.kt` (change), 6 new pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look at the six pictures, verify.
-- [ ] 12. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 12. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3d: `milestone-4/3d-detail-pane`
 
@@ -420,5 +420,5 @@ No measurement of speed: nothing new draws during a drag or a scroll. The outlin
 - **Step 4:** T-3 to T-7 draw the panes beside the real rail (`MotifNavigation`), because the widths were wrong only there: 372, 592 and 752 dp with the preferred width alone. T-5 also checks that the left pane is 400 dp wide beside "Pick a design".
 - **Step 8:** `Contrast.kt` in the tests of `:core:designsystem` changes too. It holds the limit of 3 to 1 next to the one for text.
 - **Step 8:** T-12 has one more case: when another design becomes the first one, `onSelect` gets that one too. When the grid gets empty and the same design comes back, `onSelect` gets it again.
-- **Step 10:** `showDetail` also counts with one pane. A second tap on a cell while Detail is still opening now replaces that Detail. Before, it put a second one on top, so Back had to be pressed twice. A single tap works as before.
+- **Step 10:** `showDetail` also counts with one pane. A second tap, on another cell, while Detail is still opening now replaces that Detail. Before, it put a second one on top, so Back had to be pressed twice. A single tap works as before.
 - **Step 11:** T-17 counts only the selected cells, not every selected node, because the selected tag chip is read as selected too.
