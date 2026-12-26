@@ -25,10 +25,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
@@ -59,21 +63,18 @@ internal fun DetailScreen(
     modifier: Modifier = Modifier,
 ) {
     BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    DetailMessageSnackbar(state.message, snackbarHostState, onMessageDismiss = { onAction(DismissMessage) })
     val hasLittleHeight = isKeyboardOpenInLowWindow()
     val verticalPadding = if (hasLittleHeight) VerticalPaddingAboveKeyboard else ScreenPadding
     Scaffold(
         modifier = modifier,
         topBar = {
             if (!hasLittleHeight) {
-                DetailTopBar(
-                    title = state.design?.title.orEmpty(),
-                    canExpand = state.recipe != null,
-                    isExpanded = state.isExpanded,
-                    onBack = onBack,
-                    onExpandedChange = { onAction(SetExpanded(it)) },
-                )
+                DetailTopBar(state, onAction, onBack)
             }
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { barPadding ->
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)

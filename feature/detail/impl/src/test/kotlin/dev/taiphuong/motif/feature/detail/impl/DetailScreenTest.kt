@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -31,6 +33,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.isRoot
@@ -72,11 +75,13 @@ import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.resolved
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -163,14 +168,68 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `the top bar has Back, the title and Expand above the design`() {
+    fun `the top bar has Back, the title, Save and Expand in this order above the design`() {
         show(musicCard())
+        val bar = listOf(hasContentDescription("Back"), title, save, hasContentDescription("Expand"))
 
-        listOf(hasContentDescription("Back"), hasText("Tidal Glass"), hasContentDescription("Expand")).forEach {
+        bar.forEach {
             composeRule.onNode(it).assertIsDisplayed()
             assertTrue(bounds(it).bottom <= bounds(hasText("Phone")).top)
         }
-        assertTrue(bounds(hasContentDescription("Expand")).left >= bounds(hasText("Tidal Glass")).right)
+        bar.zipWithNext { first, second -> assertTrue(bounds(first).right <= bounds(second).left) }
+    }
+
+    @Test
+    fun `Save is a switch with its state, and a tap on it asks to save`() {
+        show(musicCard())
+        composeRule.onNode(save).assertIsOff().assert(hasStateDescription("Not saved")).performClick()
+
+        state = state.copy(design = state.design?.copy(isSaved = true))
+        composeRule.onNode(save).assertIsOn().assert(hasStateDescription("Saved")).performClick()
+
+        assertEquals(listOf<DetailAction>(ToggleSave, ToggleSave), actions)
+    }
+
+    @Test
+    fun `each message shows in a snackbar in place of the one before, and is dismissed once`() {
+        show(musicCard())
+        val texts = mapOf(
+            DetailMessage.SAVED to "Saved",
+            DetailMessage.SAVED_AS_NEW to "Saved as a new design",
+            DetailMessage.REMOVED_FROM_SAVED to "Removed from saved",
+            DetailMessage.COULD_NOT_SAVE to "Couldn't save",
+        )
+
+        DetailMessage.entries.forEach { message ->
+            state = state.copy(message = message)
+            composeRule.onNodeWithText(texts.getValue(message)).assertIsDisplayed()
+            (texts - message).values.forEach { composeRule.onNodeWithText(it).assertDoesNotExist() }
+        }
+
+        assertEquals(List(DetailMessage.entries.size) { DismissMessage }, actions.toList())
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone the top bar cuts nothing`() = assertTopBarIsNotCut()
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone the top bar cuts nothing at the largest font size`() {
+        RuntimeEnvironment.setFontScale(2f)
+        assertTopBarIsNotCut()
+    }
+
+    private fun assertTopBarIsNotCut() {
+        val longTitle = hasText("Sunday Market")
+        show(musicCard().copy(design = sampleDesign(1, "Sunday Market")))
+
+        val layout = textLayout(longTitle)
+        val barHeight = with(composeRule.density) { TopAppBarDefaults.TopAppBarExpandedHeight.toPx() }
+        assertTrue(layout.size.height <= barHeight, "The title is ${layout.size.height} px high in $barHeight px")
+        assertFalse(layout.didOverflowHeight || layout.breaksInsideWord())
+        assertTrue(bounds(longTitle).right <= bounds(save).left)
+        assertTrue(bounds(hasContentDescription("Expand")).right <= screen().right)
     }
 
     @Test
@@ -183,10 +242,11 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `without a design there is Back and nothing to expand`() {
+    fun `without a design there is Back and nothing to save or to expand`() {
         show(DetailUiState(isLoading = false))
 
         composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+        composeRule.onNode(save).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
     }
 
@@ -882,6 +942,8 @@ class DetailScreenTest {
     private fun DetailUiState.withManifest(manifest: TemplateManifest): DetailUiState =
         copy(manifest = manifest, recipe = design?.recipe?.copy(template = manifest.id)?.resolved(manifest))
 
+    private val title = hasText("Tidal Glass")
+    private val save = hasContentDescription("Save")
     private val play = hasContentDescription("Play")
     private val promptHeading = hasText("Prompt")
     private val promptText = hasText("Design a music player card", substring = true)
