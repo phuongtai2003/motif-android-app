@@ -14,7 +14,7 @@ import javax.inject.Singleton
 internal abstract class DesignDataModule {
     @Binds
     @Singleton
-    abstract fun bindDesignRepository(repository: InMemoryDesignRepository): DesignRepository
+    abstract fun bindDesignRepository(repository: RoomDesignRepository): DesignRepository
 
     @Binds
     @Singleton

@@ -51,7 +51,7 @@ private fun slotSpec(slot: JsonObject) = SlotSpec(
     default = slot.text("default"),
 )
 
-private fun tokenValue(name: String, value: JsonElement): TokenValue =
+internal fun tokenValue(name: String, value: JsonElement): TokenValue =
     when (requireNotNull(sharedTokens[name]) { "unknown token \"$name\"" }) {
         TokenSpec.Color -> TokenValue.Color(value.asText(name))
         is TokenSpec.Number -> TokenValue.Number(value.asWholeNumber(name))
@@ -79,7 +79,7 @@ private fun JsonObject.obj(name: String): JsonObject = member(name).asObject(nam
 private fun JsonObject.list(name: String): JsonArray =
     requireNotNull(member(name) as? JsonArray) { "\"$name\" is not a list" }
 
-private fun JsonElement.asObject(name: String): JsonObject =
+internal fun JsonElement.asObject(name: String): JsonObject =
     requireNotNull(this as? JsonObject) { "\"$name\" is not an object" }
 
 private fun JsonElement.asText(name: String): String =

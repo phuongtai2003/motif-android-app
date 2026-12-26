@@ -2,18 +2,56 @@ package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.database.DatabaseGate
 import dev.taiphuong.motif.core.database.DatabaseOpenResult
+import dev.taiphuong.motif.core.database.DesignDao
+import dev.taiphuong.motif.core.database.DesignEntity
+import dev.taiphuong.motif.domain.design.DesignSource
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
+import dev.taiphuong.motif.domain.design.TemplateRepository
 import javax.inject.Inject
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
-internal class EncryptedDesignStorage @Inject constructor(private val gate: DatabaseGate) : DesignStorage {
-    override suspend fun open(): DesignStorageState = when (gate.open()) {
-        DatabaseOpenResult.Ready -> DesignStorageState.Ready
+private const val FIRST_FEED_ID = 1L
+
+internal class EncryptedDesignStorage(
+    private val gate: DatabaseGate,
+    private val designDao: DesignDao,
+    private val templateRepository: TemplateRepository,
+    private val currentTimeMillis: () -> Long,
+) : DesignStorage {
+    @Inject
+    constructor(gate: DatabaseGate, designDao: DesignDao, templateRepository: TemplateRepository) :
+        this(gate, designDao, templateRepository, System::currentTimeMillis)
+
+    private val mutex = Mutex()
+
+    override suspend fun open(): DesignStorageState = mutex.withLock { openGate() }
+
+    override suspend fun startFresh(): DesignStorageState = mutex.withLock {
+        gate.startFresh()
+        openGate()
+    }
+
+    private suspend fun openGate(): DesignStorageState = when (gate.open()) {
+        DatabaseOpenResult.Ready -> {
+            addSamplesToEmptyTable()
+            DesignStorageState.Ready
+        }
+
         DatabaseOpenResult.Unreadable -> DesignStorageState.Unreadable
     }
 
-    override suspend fun startFresh(): DesignStorageState {
-        gate.startFresh()
-        return open()
+    private suspend fun addSamplesToEmptyTable() {
+        if (designDao.count() == 0) designDao.insertAll(sampleRows())
+    }
+
+    private suspend fun sampleRows(): List<DesignEntity> {
+        val types = templateRepository.templates().associate { it.id to it.type }
+        val now = currentTimeMillis()
+        return sampleRecipes.mapIndexed { index, recipe ->
+            recipe.toRow(types.getValue(recipe.template), DesignSource.SAMPLE, createdAt = now)
+                .copy(feedId = FIRST_FEED_ID, position = index.toLong())
+        }
     }
 }

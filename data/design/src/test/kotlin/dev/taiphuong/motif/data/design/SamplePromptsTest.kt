@@ -3,8 +3,6 @@ package dev.taiphuong.motif.data.design
 import dev.taiphuong.motif.domain.design.compilePrompt
 import java.io.File
 import kotlin.test.assertEquals
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class SamplePromptsTest {
@@ -20,13 +18,13 @@ class SamplePromptsTest {
     """.trimIndent()
 
     @Test
-    fun `docs sample-prompts holds the compiled prompt of every sample design`() = runTest {
+    fun `docs sample-prompts holds the compiled prompt of every sample design`() {
         val manifests = readManifests().associateBy { it.id }
         val wording = parseTokenWording(tokensFile.readText())
-        val prompts = InMemoryDesignRepository().observeDesigns().first().map { design ->
-            val manifest = manifests.getValue(design.recipe.template)
-            val prompt = compilePrompt(design.recipe, manifest, wording, includeScreenSizes = true)
-            "## ${design.title} (`${manifest.id}`)\n\n${prompt.text}"
+        val prompts = sampleRecipes.map { recipe ->
+            val manifest = manifests.getValue(recipe.template)
+            val prompt = compilePrompt(recipe, manifest, wording, includeScreenSizes = true)
+            "## ${recipe.title} (`${manifest.id}`)\n\n${prompt.text}"
         }
         val expected = (listOf(intro) + prompts).joinToString("\n\n", postfix = "\n")
         val saved = if (savedFile.exists()) savedFile.readText() else ""
