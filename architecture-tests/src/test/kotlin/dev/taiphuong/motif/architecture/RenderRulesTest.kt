@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.architecture
 
 import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import com.lemonappdev.konsist.api.ext.list.withPackage
 import com.lemonappdev.konsist.api.verify.assertFalse
 import org.junit.Test
@@ -20,9 +21,16 @@ class RenderRulesTest {
         files.withPackage("$ROOT.core.render..").assertFalse(
             additionalMessage =
                 "The renderer draws a recipe. It must not know which screen shows it or where it is stored.",
-        ) { file ->
-            file.imports.any { it.name.startsWith("$ROOT.feature.") || it.name.startsWith("$ROOT.data.") }
-        }
+        ) { file -> file.importsFeatureOrData() }
+    }
+
+    @Test
+    fun `the shared grid imports nothing from features or data`() {
+        files.withPackage("$ROOT.core.ui..").assertFalse(
+            additionalMessage =
+                "The grid shows the cells it is given and hands the taps back. It must not know which screen " +
+                    "shows it or where a design is stored.",
+        ) { file -> file.importsFeatureOrData() }
     }
 
     @Test
@@ -38,4 +46,7 @@ class RenderRulesTest {
             }
         }
     }
+
+    private fun KoFileDeclaration.importsFeatureOrData(): Boolean =
+        imports.any { it.name.startsWith("$ROOT.feature.") || it.name.startsWith("$ROOT.data.") }
 }
