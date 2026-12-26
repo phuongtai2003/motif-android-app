@@ -11,7 +11,7 @@ A part is planned just before it is built, because the parts before it change th
 | 1 | The designs live in an encrypted database | Nothing | L | Built, tested and security tested on 26 December 2026 |
 | 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | Built, tested and security tested on 26 December 2026 |
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | Built, tested and security tested on 26 December 2026 |
-| 4 | Collections | 2. Built after 3, because its screens are panes too | M | To do |
+| 4 | Collections | 2. Built after 3, because its screens are panes too | M | Built, tested and security tested on 26 December 2026, in sixteen pull requests |
 | 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | To do |
 | 6 | The final test and the docs | 1 to 5 | S | To do |
 
