@@ -6,6 +6,7 @@ import java.io.File
 private val assets = File("src/main/assets")
 
 internal val tokensFile = assets.resolve("tokens.json")
+internal val presetsFile = assets.resolve("presets.json")
 
 internal fun templateFiles(): List<File> = assets.resolve("templates").listFiles().orEmpty().sorted()
 

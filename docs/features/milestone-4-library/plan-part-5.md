@@ -182,7 +182,7 @@ No screen uses the presets yet, so the app works as before.
 - [x] 2. The preset types with their rules in `init {}` (AC-45). A style: a name, and for each token a range that lies inside its shared token, or options that its shared token has. A tone: a name and at least one palette. A palette: exactly the five color tokens. Test T-1.
       Files: `domain/design/.../Presets.kt` (new), `domain/design/test/.../PresetsTest.kt` (new)
       Check: `./gradlew :domain:design:test --rerun`
-- [ ] 3. `presets.json` with the JSON of section 6.8 of the brief, `parsePresets`, `TemplateRepository.presets()`, and its three implementations. The reading helpers of `TemplateJson.kt` become `internal` where the new parser needs them. `FakeTemplateRepository` gets `samplePresets`: one style and one tone with fixed values, so a test knows the result. Tests T-2 and T-3.
+- [x] 3. `presets.json` with the JSON of section 6.8 of the brief, `parsePresets`, `TemplateRepository.presets()`, and its three implementations. The reading helpers of `TemplateJson.kt` become `internal` where the new parser needs them. `FakeTemplateRepository` gets `samplePresets`: one style and one tone with fixed values, so a test knows the result. Tests T-2 and T-3.
       Files: `data/design/src/main/assets/presets.json`, `data/design/.../PresetsJson.kt` (new), `TemplateJson.kt`, `AssetTemplateRepository.kt` (change), `domain/design/.../TemplateRepository.kt` (change), `core/testing/.../TemplateFixtures.kt`, `FakeTemplateRepository.kt` (change), `data/design/test/.../PresetsJsonTest.kt`, `PresetsFileTest.kt` (new), `AssetFiles.kt` (change)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
 - [ ] 4. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
@@ -389,4 +389,4 @@ Choices of this plan:
 
 ## Changes to the plan
 
-None yet.
+- **Step 3:** `TemplateRepository` has two implementations, not three: `AssetTemplateRepository` and `FakeTemplateRepository`. Nothing else had to change.
