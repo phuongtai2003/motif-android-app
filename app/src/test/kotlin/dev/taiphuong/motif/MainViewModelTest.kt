@@ -17,7 +17,9 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
@@ -110,6 +112,95 @@ class MainViewModelTest {
         val viewModel = viewModel(designStorage = unreadableStorage(), modelRepository = SilentModelRepository())
 
         assertEquals(StartScreen.DATABASE_ERROR, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `the first open that fails is not a failed try`() = runTest {
+        val viewModel = viewModel(designStorage = unreadableStorage())
+
+        assertFalse(viewModel.state.value.hasTryAgainFailed)
+    }
+
+    @Test
+    fun `Try again opens the storage once more`() = runTest {
+        val storage = unreadableStorage()
+        val viewModel = viewModel(designStorage = storage)
+
+        viewModel.onTryAgain()
+
+        assertEquals(2, storage.openCount)
+        assertEquals(0, storage.startFreshCount)
+    }
+
+    @Test
+    fun `after a try that works the app goes on to Choose a model`() = runTest {
+        val storage = unreadableStorage()
+        val viewModel = viewModel(designStorage = storage)
+        storage.state = DesignStorageState.Ready
+
+        viewModel.onTryAgain()
+
+        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `after a try that works with a ready model the app goes on to Feed`() = runTest {
+        val storage = unreadableStorage()
+        val viewModel = viewModel(
+            designStorage = storage,
+            modelRepository = FakeModelRepository(readyModels = listOf(smallModel)),
+        )
+        storage.state = DesignStorageState.Ready
+
+        viewModel.onTryAgain()
+
+        assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `after a try that fails the database error stays and says so`() = runTest {
+        val viewModel = viewModel(designStorage = unreadableStorage())
+
+        viewModel.onTryAgain()
+
+        assertEquals(StartScreen.DATABASE_ERROR, viewModel.state.value.startScreen)
+        assertTrue(viewModel.state.value.hasTryAgainFailed)
+    }
+
+    @Test
+    fun `while a try runs a second try and a fresh start do nothing`() = runTest {
+        val storage = unreadableStorage()
+        val viewModel = viewModel(designStorage = storage)
+        storage.openMillis = 1_000
+
+        viewModel.onTryAgain()
+        viewModel.onTryAgain()
+        viewModel.onStartFresh()
+        advanceUntilIdle()
+
+        assertEquals(2, storage.openCount)
+        assertEquals(0, storage.startFreshCount)
+    }
+
+    @Test
+    fun `while a fresh start runs a try does nothing`() = runTest {
+        val storage = unreadableStorage().apply { startFreshMillis = 1_000 }
+        val viewModel = viewModel(designStorage = storage)
+
+        viewModel.onStartFresh()
+        viewModel.onTryAgain()
+        advanceUntilIdle()
+
+        assertEquals(1, storage.openCount)
+    }
+
+    @Test
+    fun `a readable storage is not opened again`() = runTest {
+        val storage = FakeDesignStorage()
+
+        viewModel(designStorage = storage).onTryAgain()
+
+        assertEquals(1, storage.openCount)
     }
 
     @Test

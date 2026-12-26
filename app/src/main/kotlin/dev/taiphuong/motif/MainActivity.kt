@@ -42,7 +42,14 @@ class MainActivity : ComponentActivity() {
             } else {
                 SideEffect { drawBehindSystemBars(appearance.usesDarkMode(androidReportsDarkMode)) }
                 LaunchedEffect(appearance.mode) { tellAndroidTheMode(appearance.mode) }
-                MotifApp(appearance, startScreen, showsDeveloperTools, viewModel::onStartFresh)
+                MotifApp(
+                    appearance = appearance,
+                    startScreen = startScreen,
+                    hasTryAgainFailed = state.hasTryAgainFailed,
+                    showDeveloperTools = showsDeveloperTools,
+                    onTryAgain = viewModel::onTryAgain,
+                    onStartFresh = viewModel::onStartFresh,
+                )
             }
         }
     }

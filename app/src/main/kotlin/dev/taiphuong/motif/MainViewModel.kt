@@ -26,7 +26,7 @@ internal class MainViewModel @Inject constructor(
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
 
-    private var freshStart: Job? = null
+    private var storageRequest: Job? = null
 
     init {
         viewModelScope.launch {
@@ -39,15 +39,24 @@ internal class MainViewModel @Inject constructor(
         }
     }
 
+    fun onTryAgain() {
+        if (!canRequestStorage()) return
+        storageRequest = viewModelScope.launch {
+            val storageState = designStorage.open()
+            _state.update { it.copy(hasTryAgainFailed = storageState == DesignStorageState.Unreadable) }
+            showStartScreen(storageState)
+        }
+    }
+
     fun onStartFresh() {
-        if (!canStartFresh()) return
-        freshStart = viewModelScope.launch { showStartScreen(designStorage.startFresh()) }
+        if (!canRequestStorage()) return
+        storageRequest = viewModelScope.launch { showStartScreen(designStorage.startFresh()) }
     }
 
     fun onAppWentToBackground() = modelSession.closeAfterCurrentReply()
 
-    private fun canStartFresh(): Boolean =
-        state.value.startScreen == StartScreen.DATABASE_ERROR && freshStart?.isActive != true
+    private fun canRequestStorage(): Boolean =
+        state.value.startScreen == StartScreen.DATABASE_ERROR && storageRequest?.isActive != true
 
     private suspend fun showStartScreen(storageState: DesignStorageState) {
         val startScreen = startScreenFor(storageState)

@@ -285,10 +285,10 @@ Rules for every builder and tester of this part:
 
 ### Pull request 2a: `milestone-4/2a-try-again`
 
-- [ ] 1. The documents of this plan go in as the first commit: `requirements.md` (decisions 13 to 16, AC-5, AC-50), `design.md` (the error screen, the snackbar "Couldn't save"), `parts.md` and `plan-part-2.md`.
+- [x] 1. The documents of this plan go in as the first commit: `requirements.md` (decisions 13 to 16, AC-5, AC-50), `design.md` (the error screen, the snackbar "Couldn't save"), `parts.md` and `plan-part-2.md`.
       Files: `docs/features/milestone-4-library/*.md`
       Check: `git status` shows nothing else.
-- [ ] 2. "Try again" on the database error screen (AC-5). `MainViewModel.onTryAgain()` opens the storage again, guarded as `onStartFresh()` is. `MainUiState` says whether a try failed. The screen gets the second button, the new text and the line after a failed try. Tests T-1, T-2 and T-3.
+- [x] 2. "Try again" on the database error screen (AC-5). `MainViewModel.onTryAgain()` opens the storage again, guarded as `onStartFresh()` is. `MainUiState` says whether a try failed. The screen gets the second button, the new text and the line after a failed try. Tests T-1, T-2 and T-3.
       Files: `app/.../MainViewModel.kt`, `MainUiState.kt`, `DatabaseErrorScreen.kt`, `MotifApp.kt`, `MainActivity.kt` (change), `app/src/main/res/values/strings.xml` (change), `app/test/.../MainViewModelTest.kt`, `DatabaseErrorScreenTest.kt`, `DatabaseErrorScreenScreenshotTest.kt` (change), `app/src/test/screenshots/*.png` (2 changed, 2 new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`, `./gradlew recordRoborazziDebug`, look at the four pictures, then `./gradlew verifyRoborazziDebug`.
 - [ ] 3. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
@@ -505,4 +505,5 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 
 ## Changes to the plan
 
-None yet.
+- **Step 2:** `core/testing/.../FakeDesignStorage.kt` changed too. It counts the opens, can take time to open, and its state can change between two opens.
+- **Step 2:** `OutlinedButton` of this Material version draws its text in `onSurfaceVariant`. "Start fresh" gets `primary` by hand, as `design.md` says. Its outline is the stock one.

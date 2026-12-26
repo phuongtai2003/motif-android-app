@@ -12,7 +12,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,11 +36,16 @@ private val ContentMaxWidth = 600.dp
 private val StickerSize = 96.dp
 
 @Composable
-internal fun DatabaseErrorScreen(onStartFresh: () -> Unit, modifier: Modifier = Modifier) {
+internal fun DatabaseErrorScreen(
+    hasTryAgainFailed: Boolean,
+    onTryAgain: () -> Unit,
+    onStartFresh: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     var showsQuestion by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
-        DatabaseError(onStartFreshClick = { showsQuestion = true })
+        DatabaseError(hasTryAgainFailed, onTryAgain, onStartFreshClick = { showsQuestion = true })
     }
     if (showsQuestion) {
         StartFreshQuestion(
@@ -52,7 +59,7 @@ internal fun DatabaseErrorScreen(onStartFresh: () -> Unit, modifier: Modifier = 
 }
 
 @Composable
-private fun DatabaseError(onStartFreshClick: () -> Unit) {
+private fun DatabaseError(hasTryAgainFailed: Boolean, onTryAgain: () -> Unit, onStartFreshClick: () -> Unit) {
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
@@ -74,7 +81,20 @@ private fun DatabaseError(onStartFreshClick: () -> Unit) {
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
         )
-        Button(onClick = onStartFreshClick) { Text(stringResource(R.string.database_error_start_fresh)) }
+        if (hasTryAgainFailed) {
+            Text(
+                text = stringResource(R.string.database_error_still_unreadable),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Button(onClick = onTryAgain) { Text(stringResource(R.string.database_error_try_again)) }
+        OutlinedButton(
+            onClick = onStartFreshClick,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
+        ) {
+            Text(stringResource(R.string.database_error_start_fresh))
+        }
     }
 }
 

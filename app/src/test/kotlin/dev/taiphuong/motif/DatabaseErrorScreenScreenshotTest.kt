@@ -26,10 +26,18 @@ class DatabaseErrorScreenScreenshotTest {
     @Test
     fun databaseErrorDark() = capture(darkTheme = true)
 
-    private fun capture(darkTheme: Boolean) {
+    @Test
+    fun databaseErrorAfterFailedTryLight() = capture(darkTheme = false, hasTryAgainFailed = true)
+
+    @Test
+    fun databaseErrorAfterFailedTryDark() = capture(darkTheme = true, hasTryAgainFailed = true)
+
+    private fun capture(darkTheme: Boolean, hasTryAgainFailed: Boolean = false) {
         composeRule.setContent {
             MotifTheme(darkTheme = darkTheme) {
-                Surface(color = MaterialTheme.colorScheme.background) { DatabaseErrorScreen(onStartFresh = {}) }
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    DatabaseErrorScreen(hasTryAgainFailed, onTryAgain = {}, onStartFresh = {})
+                }
             }
         }
         composeRule.onRoot().captureRoboImage()
