@@ -25,6 +25,7 @@ import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
+import dev.taiphuong.motif.feature.library.impl.libraryEntry
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.impl.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
@@ -75,6 +76,7 @@ private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
         entryProvider = entryProvider {
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
+            libraryEntry(navigator)
             benchmarkEntry(navigator)
             settingsEntry(navigator)
             appearanceEntry(navigator)

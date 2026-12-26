@@ -1,0 +1,5 @@
+<resources>
+    <string name="library_title">Library</string>
+    <string name="library_saved_empty">Nothing saved yet</string>
+    <string name="library_saved_empty_hint">Tap the bookmark under a design to keep it.</string>
+</resources>
