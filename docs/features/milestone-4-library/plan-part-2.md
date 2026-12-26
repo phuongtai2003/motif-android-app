@@ -393,7 +393,7 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
 - [ ] 31. The new flow `.maestro/save.yaml` (T-30): save the first design of Feed, find it in Library, open it and see no bar, go back, restart the app, find it in Library again, Back from Library shows Feed, scroll Feed, change to Library and back and find Feed where it was, then remove the save mark so that the device is as before. It runs once on `emulator-5554` with the debug build.
       Files: `.maestro/save.yaml` (new), `.claude/rules/conventions.md` (change: the command)
       Check: `maestro test --device emulator-5554 .maestro/save.yaml`
-- [ ] 32. The docs say what was built: the modules, the library, the tests and the known gaps in `docs/project-overview.md` (the gap about `GridCells.Fixed` goes, the damage inside the database file stays, and a failed save in a cell says nothing); the progress line and the source `EDIT` in `docs/motif.md`; the shared components in `.claude/rules/conventions.md`; the status in `parts.md`.
+- [x] 32. The docs say what was built: the modules, the library, the tests and the known gaps in `docs/project-overview.md` (the gap about `GridCells.Fixed` goes, the damage inside the database file stays, and a failed save in a cell says nothing); the progress line and the source `EDIT` in `docs/motif.md`; the shared components in `.claude/rules/conventions.md`; the status in `parts.md`.
       Files: `docs/project-overview.md`, `docs/motif.md`, `.claude/rules/conventions.md`, `docs/features/milestone-4-library/parts.md` (change)
 - [ ] 33. Every automatic check again from scratch on the last commit with code, with the outputs saved in `evidence/part-2/end-of-part/` before the testers start: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew :app:assembleRelease --rerun-tasks`, and the tests of the Python scripts. Then the devices, once each:
       - `emulator-5554`, debug build: the flows that need its model file, and `save.yaml`. Before `appearance.yaml` runs there, the picks are set to the defaults by taps and put back after it, or the flow runs on `emulator-5556`.
@@ -499,7 +499,7 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 | A unit test can't make Android's SQL exception on the computer | The builder tries it first. Fallback: that test class runs with Robolectric, and the pull request says so |
 | Maestro can't tell the ten "Save" buttons apart | The flow takes the first one, which belongs to the first design. Fallback: a position relative to the title |
 | The icons can't be downloaded | Stop and report. No icon is drawn by hand |
-| A flow that stops in the middle leaves a saved design on `emulator-5554` | Harmless. The next run of the flow starts by removing it, and the report says so |
+| A flow that stops in the middle leaves a saved design on `emulator-5554` | Harmless. The next run of the flow stops at its first check and changes nothing. The mark is removed by hand, and the report says so |
 | Two stacks hold the same Detail key | Can't happen in this part. Written down for part 3 in "Behavior" |
 | What can't run here today | Nothing. Both emulators can be started, and the vivo is not needed |
 
@@ -556,3 +556,7 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 28:** the pictures draw a second frame, as those of Feed do. Without it, one of the six was blank.
 - **Step 28:** `docs/project-overview.md` changed too, with one new known gap: in a window with a rail, the grid can come back from Detail or Settings up to one row higher.
 - **Step 30:** on `emulator-5554`, with the debug build of commit `cbb3efa` over the old one: `smoke.yaml` passes with the bar. A tap on Library in the bar opens it, Back there shows Feed, and Back on Feed closes the app. The grid ends at the bar with no empty band. In landscape the rail is on the left, beside the status bar, and Feed has four columns. The model file is still on the emulator. The pictures are in `evidence/part-2/bar-smoke/`.
+- **Step 31:** the flow starts with a look at Library and fails there when a design is saved already. It does not remove an old mark, because that could be one of the developer's. The row in "Risks" says so now.
+- **Step 31:** Feed is scrolled to "Lemon Press", its last design, so that the first row is surely off the screen.
+- **Step 32:** `design.md` changed too: the title of Detail gets smaller when it does not fit the top bar, and the rail has the stock color `surface`.
+- **Step 32:** four known gaps are new in `docs/project-overview.md`: the silent failed save in a cell, `Written` for a design that is gone, the end of the chip row, and no picture of the bar or the rail at 200% font size.
