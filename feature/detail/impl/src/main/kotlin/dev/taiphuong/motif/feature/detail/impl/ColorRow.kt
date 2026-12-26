@@ -78,7 +78,7 @@ private fun ColorSummary(
             .heightIn(min = 48.dp)
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(ColorRowGap),
-        verticalArrangement = Arrangement.Center,
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         ColorLabel(label, hex, Modifier.weight(1f))
