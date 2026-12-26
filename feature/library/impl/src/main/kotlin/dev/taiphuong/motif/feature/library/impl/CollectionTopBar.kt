@@ -5,6 +5,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -15,25 +16,36 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import dev.taiphuong.motif.core.designsystem.BackButton
 import dev.taiphuong.motif.core.designsystem.FittingTitle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 
 @Composable
 internal fun CollectionTopBar(name: String, onBack: () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+    val height = maxOf(TopAppBarDefaults.TopAppBarExpandedHeight, twoTitleLines())
     TopAppBar(
-        title = { FittingTitle(name, Modifier.semantics { heading() }) },
+        title = { FittingTitle(name, Modifier.semantics { heading() }, maxHeight = height) },
         navigationIcon = { BackButton(onClick = onBack) },
         actions = { MoreOptions(onRename, onDelete) },
+        expandedHeight = height,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = Color.Transparent,
             scrolledContainerColor = Color.Transparent,
         ),
     )
+}
+
+@Composable
+private fun twoTitleLines(): Dp {
+    val style = MaterialTheme.typography.titleLargeEmphasized
+    val fontSize = with(LocalDensity.current) { style.fontSize.toDp() }
+    return fontSize * (style.lineHeight.value / style.fontSize.value) * 2
 }
 
 @Composable
