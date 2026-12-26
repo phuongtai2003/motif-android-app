@@ -5,9 +5,11 @@ Devices: `emulator-5554` (`Pixel_10_Pro_XL`, debug build of this part, read-only
 
 Security tester: Claude (Opus), did not build the feature. Everything below was checked by this test, not taken from the builder or the planner.
 
+**Second round (26 December 2026).** Note 2 and question 2 are rewritten. The first round offered a **read-only** try of the database file; I checked the SQLite and SQLCipher source and a third T-17 case and found the read-only idea **wrong** — a read-only try would lose recoverable data that today's read-write try saves. The recommendation is withdrawn and the data-loss concern is moved to where it really is: the error screen can show for a database the next start would read. The withdrawn "null error handler" finding and its section are unchanged. Verdict unchanged: Ready.
+
 ## Verdict
 
-**Ready.** 0 must-fix, 0 should-fix, 4 notes.
+**Ready.** 0 must-fix, 0 should-fix, 4 notes. One note (note 2) is a data-loss risk in the error-screen wording, for the developer to weigh; it is not a security hole and the content at risk today is regenerable samples.
 
 The encryption works. A copy of the database file can't be read by `sqlite3` on the computer, its first bytes are not the SQLite header, and no sample text is in it in the clear. The passphrase is 32 random bytes, sealed with an AES-256-GCM Keystore key, kept only in `no_backup`, and never written in the clear or logged. No new permission, no new open door, no cleartext network. Both kinds of backup are refused or empty.
 
@@ -18,7 +20,7 @@ The Milestone-3 condition still holds and is not fixed here: the "release" prote
 | # | Finding | Severity | State | Blocks merge? |
 |---|---|---|---|---|
 | 1 | Passphrase and encrypted content are obtainable with a debug build, or with a fake-key re-sign over the release build | Note | Carried from Milestone 3 part 8, problem 1 | No |
-| 2 | On a failed open, SQLite removes `motif.db-wal`/`-shm`; AC-5's literal "deletes nothing" is slightly broader than the code | Note | New | No |
+| 2 | The error screen can show for a database the next start would read, and its text ("can't be brought back", only "Start fresh") could lead a user to delete recoverable designs | Note (data-loss risk) | New | No |
 | 3 | The plain passphrase stays in memory for the app's whole life and is never zeroed | Note | New, accepted by the plan | No |
 | 4 | SQLCipher writes `Database keying operation returned:0` to Logcat on every open | Note | New, harmless | No |
 
@@ -67,16 +69,20 @@ This matches the behaviour the planner observed (`t17` case 2): after a damaged-
 - **The fake key extends this to the "release" build.** Milestone 3 part 8 (problem 1, `security-report-part-8.md`) demonstrated that a debuggable build signed with the public fake key in `app/keystore/fake-release.jks` can be installed over the release build and run as the app. The same path gives that code the Keystore key and therefore the passphrase and all content. I confirmed both APKs here are signed with the same fake certificate (`apksigner verify --print-certs`: the release APK and a fake-key-signed APK share the same SHA-256 certificate digest). This holds **only while the signing key is private**; the first real release must use a key that is not in the repository.
 - **What I could not execute:** I did not run in-process code that unseals the passphrase and decrypts the database. Building and signing such a probe was stopped by a safety classifier, and it is not needed — the mechanism is clear from the code (a no-user-auth key, usable by app-uid code) and from Milestone 3 part 8, which already proved the fake-key re-sign gives app-uid code execution.
 
-### Note 2 (new): SQLite removes its side files on a failed open; AC-5 wording
+### Note 2 (new, data-loss risk): the error screen can show for a database the next start would read
 
-The app's own code deletes nothing before "Start fresh": `EncryptedDatabaseGate.kt:33-37` deletes only inside `startFresh()`, which I confirmed by reading it. But the file check (`CipherFileCheck.canRead`) opens the file **read-write** (SQLCipher's driver uses flags `0x10000000` = `OPEN_READWRITE | OPEN_CREATE`; there is no read-only open path in `:core:database`). The planner saw (`t17` case 2) that after a damaged-database open, `motif.db-wal` and `motif.db-shm` were gone while `motif.db` stayed.
+The app's own code deletes nothing before "Start fresh": `EncryptedDatabaseGate.kt:33-37` deletes only inside `startFresh()`, confirmed by reading it. The file check (`CipherFileCheck.canRead`) opens the file **read-write** (SQLCipher's driver uses flags `0x10000000` = `OPEN_READWRITE | OPEN_CREATE`; there is no read-only path in `:core:database`), and that read-write open sometimes removes the side files `motif.db-wal`/`-shm`. The first round of this report floated opening the file check **read-only** to make "deletes nothing" literal. I checked the source and a new test case and that idea is **wrong**: a read-write try is the data-preserving choice, and read-only would cause loss.
 
-**Does this lose data that could still be read? No, in practice:**
-- When the database **can** be opened, the last connection's clean close checkpoints the `-wal` into the main file and then removes `-wal`/`-shm`; committed data is moved into `motif.db` first, so nothing readable is lost.
-- When it **cannot** be opened (the error-screen case), the content was unreadable anyway and the main file is preserved for "Start fresh". For readable committed data to be lost you would need a readable `-wal` with the correct key while the main file's first page is unreadable — but with the correct key a WAL-mode database normally just opens, so you would not be on the error screen. In the planner's test the `-wal`'s own header had been zeroed, so SQLite read it as empty and removed it; there were no readable frames to lose.
-- When only the **passphrase** file is damaged (`t17` case 1), SQLCipher is never called and every file is left untouched (sha256 identical before and after) — verified by re-reading the evidence.
+**Does today's read-write try lose data that could still be read? No — in all three T-17 cases:**
+- **Case 1 (damaged passphrase):** SQLCipher is never called; every file is untouched (sha256 identical before and after). The database was never openable (no key). Nothing readable is lost by the code.
+- **Case 3 (damaged first page, good log — `t17-case3-good-log-5556.txt`):** the first open fails to decrypt the main file's page 1 and shows the error screen, but on close SQLite checkpoints the good write-ahead log into the main file, which repairs it: `motif.db` grew from 4,096 to 49,152 bytes and the **next start showed all 10 designs**. The read-write try **recovered** the data. A read-only try could not have written the main file, so it would have left page 1 broken and shown the error screen at every start — and then "Start fresh" would delete designs that were recoverable.
+- **Case 2 (damaged first page + damaged log header):** both the main file's page 1 and the log's own header were zeroed, so SQLite read the log as empty, could not replay it, and removed it. The raw bytes of ~10 designs were in that log, but with its header corrupt **SQLite cannot restore them**, so they are not app-readable; removing an unreadable log loses nothing the app could have brought back. (The first-round test report counts those raw bytes as data; the difference is whether a corrupted-header log is "readable". By the app it is not.) This is a doubly-damaged synthetic case.
 
-So no recoverable user data is lost; SQLite is managing its own two transient files. The only gap is that AC-5's literal "the app deletes nothing" is slightly broader than what happens: SQLite removes `-wal`/`-shm` during a read-write open attempt. Severity: note. **Fix, only if the developer wants the invariant to be exact:** open the file check `OPEN_READONLY`, so SQLite neither creates nor removes side files; otherwise reword AC-5 to say the main file is preserved and SQLite may remove its own side files on a failed open.
+**Why read-only would be worse, from the source** (builder's reading, checked by me in `build/builder-tmp/sqlsrc/`):
+- `pager.c:5509` — when a hot rollback journal exists, `if (pPager->readOnly) { rc = SQLITE_READONLY_ROLLBACK; goto failed; }`. A read-only connection cannot roll a hot journal back; a read-write one takes the exclusive lock and recovers. SQLCipher surfaces this as `SQLiteReadOnlyDatabaseException`, which the check would read as "can't read" → the error screen for a recoverable database.
+- Such a rollback journal can exist even though the steady state is WAL: in the 4.22.0 `SQLiteConnection.setWalModeFromConfiguration`, when no WAL flag is passed (SQLCipher's driver passes flags `0x10000000`, no `0x20000000`), it calls `setJournalMode(getDefaultJournalMode())` = `delete`, while Room then re-enables `WAL`; each switch rewrites page 1 under a rollback journal.
+
+**So the real risk is not the files — it is the message.** In case 3 the file was already repaired while the error screen was up; a plain relaunch shows Feed. But the screen says the designs "can't be brought back" and offers only "Start fresh" (no "Try again"). A user who believes it and taps "Start fresh" deletes designs that a relaunch would have opened. The first-round **test report** raises the same for a transient Keystore `ProviderException` that the next start may pass (`test-report-part-1.md`, its question 2). Severity: a data-loss risk, worth fixing, but a product/UX decision, not a security hole, and the content at risk today is the regenerable samples — so it does not block merge. **Keep the read-write try** (do not switch to read-only). Possible fix: add a "Try again" that re-runs `open()` before the destructive "Start fresh", and soften the wording so it does not promise the data is unrecoverable.
 
 ### Note 3 (new, accepted by the plan): the passphrase stays in memory, never zeroed
 
@@ -98,7 +104,7 @@ On every open SQLCipher's Java writes `I SQLiteConnection: Database keying opera
 |---|---|---|
 | AC-2: file unreadable off-device | PASS | `sqlite3` on a copy of the real db: `file is not a database (26)`; first 16 bytes `8381 deb0 40cc 526d …`; `strings` found 0 sample titles |
 | AC-3: key and passphrase | PASS | Code review T-10 |
-| AC-5: deletes nothing before confirm | PASS | App's own code deletes only in `startFresh()`; SQLCipher's default handler deletes nothing (codec build); SQLite removes only its `-wal`/`-shm` on a failed open, main file preserved (note 2) |
+| AC-5: deletes nothing before confirm | PASS | App's own code deletes only in `startFresh()`; SQLCipher's default handler deletes nothing (codec build). The read-write try can recover an unclean database (case 3 repaired the main file); SQLite removes only its own `-wal`/`-shm`, after folding their readable contents into the main file. The open data-loss risk is the error-screen wording, not the files (note 2) |
 | AC-10: no new permission, backup off | PASS | Merged release manifest: same 7 uses-permissions as `main` (+ the dynamic-receiver one); `allowBackup=false`; both backups refused/empty |
 | Secrets | PASS | Added lines and test fixtures: no password, key, token, email, home path or serial. The schema file is only table DDL. The fake keystore is note 1 |
 | Logs / analytics | PASS | Start and error logs carry no secret or design content; `:core:database` has no log line |
@@ -143,5 +149,5 @@ On every open SQLCipher's Java writes `I SQLiteConnection: Database keying opera
 ## Questions for the developer
 
 1. **Note 1 / fake key:** confirmed again — one sentence in the docs and a private key before the first real release, as decided in Milestone 3? Or bring the private key forward now?
-2. **Note 2 (AC-5 wording):** make the file check read-only so the invariant is exact, or accept that SQLite removes its own `-wal`/`-shm` on a failed open and reword AC-5 to say the main file is preserved?
+2. **Note 2 (error-screen wording):** the file handling is fine and should stay read-write (read-only would lose recoverable data). The open question is the screen: it can appear for a database the next start would read (a repaired file, or a transient Keystore error), yet it says the designs "can't be brought back" and offers only "Start fresh". Add a "Try again" that re-runs `open()` before the destructive action, and soften the text? (Same as the test report's question 2.)
 3. **Note 3 (passphrase in memory):** accept that the plain passphrase is not zeroed, given the raw-key design? (I recommend accept.)
