@@ -278,17 +278,17 @@ From here Shuffle works: the template stays and every value changes.
 
 ### Pull request 5j: `milestone-4/5j-part-5-reports`
 
-- [ ] 30. The test that "Try again" has 48 dp to the touch (AC-32, open since part 2). Test T-33.
+- [x] 30. The test that "Try again" has 48 dp to the touch (AC-32, open since part 2). Test T-33.
       Files: `app/test/.../DatabaseErrorScreenTest.kt` (change)
       Check: `./gradlew :app:testDebugUnitTest --rerun`
-- [ ] 31. The device runs, by the planner, each once. On `emulator-5554`: a locked panel and a changed value stay after a turn (T-34). On `Motif_No_Model` with the release build: `shuffle.yaml` in airplane mode (T-35), and one drag of "Blur" with `scripts/frame_times.py` (T-36). Then all thirteen flows (T-37).
+- [x] 31. The device runs, by the planner, each once. On `emulator-5554`: a locked panel and a changed value stay after a turn (T-34). On `Motif_No_Model` with the release build: `shuffle.yaml` in airplane mode (T-35), and one drag of "Blur" with `scripts/frame_times.py` (T-36). Then all thirteen flows (T-37).
       Files: `evidence/device-runs.md`, `evidence/flows/`, `evidence/frame-times/`
-- [ ] 32. The docs say what was built: the progress line, the number of flows and the place of `presets.json` in `docs/motif.md`; the screens, the tests and the known gaps in `docs/project-overview.md`; the shared parts in `.claude/rules/conventions.md`; the status of part 5 in `parts.md`.
+- [x] 32. The docs say what was built: the progress line, the number of flows and the place of `presets.json` in `docs/motif.md`; the screens, the tests and the known gaps in `docs/project-overview.md`; the shared parts in `.claude/rules/conventions.md`; the status of part 5 in `parts.md`.
       Files: those four files
-- [ ] 33. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, and the Python tests. Test T-38.
-- [ ] 34. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
+- [x] 33. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, and the Python tests. Test T-38.
+- [x] 34. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
       Files: `security-report-part-5.md`, `test-report-part-5.md`
-- [ ] 35. The ticks of this plan and the status of part 5.
+- [x] 35. The ticks of this plan and the status of part 5.
 
 ## Test cases
 
@@ -369,7 +369,7 @@ Choices of this plan:
 9. **A copy saved after a shuffle has the source `EDIT`,** as every copy made in Detail. No screen reads the source yet.
 10. **`TemplateRepository` reads the presets.** No repository of its own.
 11. **A text that can't be read after every try becomes pure black or white,** not the near-black and near-white of the validator. Those two reach only 4.2 to 1 on a middle gray.
-12. **Ten pull requests.** The Detail pictures are recorded twice, in 5f and in 5g, because the button and the locks are two pull requests.
+12. **Eleven pull requests** (ten in the first plan, before 5b became two). The Detail pictures are recorded twice, in 5f and in 5g, because the button and the locks are two pull requests.
 
 ## Needs approval
 
@@ -415,3 +415,14 @@ Choices of this plan:
 - **Step 27, a turn during a fling:** while the grid still moves, it saves the place it has at that moment and not the end of the scroll before. Without this a turn or a tap on the bar in the middle of a fling would go back to an old place.
 - **Step 27, not covered:** the saved place is an index, not a design. When a design is added or removed above the place and the grid is not scrolled after it, a new grid starts one design off. Before, the grid followed its first design while it was on the screen. No test holds this.
 - **Step 28:** the run passed at its first try, with the debug build of 5i before decision 44, which has the same grid code. Feed was scrolled past its first row, so "Paper Lantern" was the first title, at y 711 px. In landscape the grid showed the row of four with "Tidal Glass" first. After the turn back "Paper Lantern" was first again at y 711 px. The texts, their places and three screenshots are in `evidence/part-5/grid-place/`.
+- **Step 32, known gaps of earlier parts:** the line about Feed that comes back one row higher after a turn is gone from `docs/project-overview.md`, because step 27 fixed it. The line about a title that breaks inside a word now says what is left of it. The late tick in the sheet (decision 37) is new there.
+- **Step 32, a window with one pane and a rail:** Feed could come back from Detail one row higher there too. The saved place of step 27 may have changed that. Nobody tried it, so the known gap stays and says so.
+- **Step 31, `slider-ends.yaml`:** the flow failed on `emulator-5554`, because its fixed heights did not fit the higher rows with their locks. It changed in 5j and not in 5g, because 5g ran only `shuffle.yaml`. The planner measured the new heights on the emulator. "Corner radius" in portrait is dragged at 80% and not at 79%, and the extra swipe before it is gone, because one swipe now brings the slider there. "Hue" is dragged at 76% and not at 81%. "Corner radius" in landscape is dragged at 50% and not at 60%. The second run of the flow passed.
+- **Step 31, the runs:** on 27 December 2026, with the debug build and the release build of the code of 5i. T-34 passed: "Corner radius, 2 dp" and the closed lock of "Colors" were the same after a turn to landscape and back. T-35 passed: `shuffle.yaml` on the release build with airplane mode on and no network. T-36 passed: 95 frames, 96.8% within 32 ms. T-37: all thirteen flows passed, eight with the debug build on `emulator-5554` and eight with the release build on `emulator-5556`. `smoke.yaml`, `save.yaml` and `shuffle.yaml` ran with both builds. Only `slider-ends.yaml` needed its second run. The notes are in `evidence/part-5/device-runs.md`.
+- **Step 31, device time:** about 25 minutes on the two emulators, of which 6 were for the new heights of `slider-ends.yaml`. That is more than the 15 minutes of one pull request.
+- **Step 33:** every automatic check ran from scratch on commit `4342536`, by the planner. `./gradlew check --rerun-tasks`: 806 tasks, all executed, 1411 tests in 18 modules, none failed and none skipped. `./gradlew verifyRoborazziDebug`: passed, no picture differs from its baseline. `./gradlew :app:assembleRelease --rerun-tasks`: passed, 564 tasks, all executed. The 36 tests of the Python scripts: passed. Each ended with exit code 0. The outputs and the result files are in `evidence/part-5/end-of-part/`. The commits after `4342536` change only Markdown files.
+- **Step 34, the security report:** ready. Nothing must be fixed, nothing should be fixed, and it has four notes. One note is new: a slider or a lock that changes while a shuffle runs can be overwritten by its result. The known gaps of `docs/project-overview.md` name it. `saveCopy` and "values and locks stay in the ViewModel" are closed. The security tester used `emulator-5556` for about 8 minutes and ran `./gradlew lintRelease` once.
+- **Step 34, the test report:** ready. All 13 criteria of the part pass, AC-40, AC-42 and AC-43 hold early, and all 38 test cases pass. The tester made one run of its own of 3 minutes on `emulator-5556`, and turned airplane mode on and off there a second time for it. The plan had asked for that once.
+- **Step 34, a weak spot that stays:** `shuffle.yaml` checks that the locked colors stay, and not that an open value changes. So it would also pass if the first tap on Shuffle changed nothing. `DetailViewModelTest` and the tester's run show the change. The flow did not change after the report, because every single value can come out the same by chance.
+- **Step 35:** the ticks, the status of part 5 in `parts.md`, and the results in `docs/motif.md` and `docs/project-overview.md`, by the planner.
+

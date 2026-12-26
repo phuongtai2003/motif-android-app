@@ -6,6 +6,7 @@
 # In landscape only the right end of a slider is near the edge of the screen, and only with this orientation:
 # in the other one the camera is on that side.
 # The swipes that scroll are slow, so that the panels do not fling and every slider ends up at the same height.
+# The heights of the drags depend on the rows of Detail. When a row changes its height, measure them again.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 onFlowComplete:
@@ -24,29 +25,25 @@ onFlowComplete:
           start: 50%, 90%
           end: 50%, 70%
           duration: 5000
-- swipe:
-    start: 50%, 90%
-    end: 50%, 70%
-    duration: 5000
 - waitForAnimationToEnd
 - swipe:
-    start: 50%, 79%
-    end: 1%, 79%
+    start: 50%, 80%
+    end: 1%, 80%
     duration: 1500
 - assertVisible: "Corner radius, 0 dp"
 - swipe:
-    start: 5%, 79%
-    end: 50%, 79%
+    start: 5%, 80%
+    end: 50%, 80%
     duration: 1000
 - assertVisible: "Corner radius, (1|2)\\d dp"
 - swipe:
-    start: 50%, 79%
-    end: 99%, 79%
+    start: 50%, 80%
+    end: 99%, 80%
     duration: 1500
 - assertVisible: "Corner radius, 40 dp"
 - swipe:
-    start: 95%, 79%
-    end: 50%, 79%
+    start: 95%, 80%
+    end: 50%, 80%
     duration: 1000
 - assertVisible: "Corner radius, (1|2)\\d dp"
 
@@ -69,23 +66,23 @@ onFlowComplete:
     duration: 5000
 - waitForAnimationToEnd
 - swipe:
-    start: 50%, 81%
-    end: 1%, 81%
+    start: 50%, 76%
+    end: 1%, 76%
     duration: 1500
 - assertVisible: "Hue, 0°"
 - swipe:
-    start: 5%, 81%
-    end: 50%, 81%
+    start: 5%, 76%
+    end: 50%, 76%
     duration: 1000
 - assertVisible: "Hue, (1|2)\\d\\d°"
 - swipe:
-    start: 50%, 81%
-    end: 99%, 81%
+    start: 50%, 76%
+    end: 99%, 76%
     duration: 1500
 - assertVisible: "Hue, 360°"
 - swipe:
-    start: 95%, 81%
-    end: 50%, 81%
+    start: 95%, 76%
+    end: 50%, 76%
     duration: 1000
 - assertVisible: "Hue, (1|2)\\d\\d°"
 
@@ -107,12 +104,12 @@ onFlowComplete:
     duration: 4000
 - waitForAnimationToEnd
 - swipe:
-    start: 75%, 60%
-    end: 99%, 60%
+    start: 75%, 50%
+    end: 99%, 50%
     duration: 1500
 - assertVisible: "Corner radius, 40 dp"
 - swipe:
-    start: 97%, 60%
-    end: 75%, 60%
+    start: 97%, 50%
+    end: 75%, 50%
     duration: 1000
 - assertVisible: "Corner radius, (1|2)\\d dp"
