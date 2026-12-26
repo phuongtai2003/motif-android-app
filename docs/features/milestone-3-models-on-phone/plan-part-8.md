@@ -139,28 +139,28 @@ No domain type changes. `ModelFile.path` stays a plain path.
 
 ### PR 8a: `milestone-3/8a-private-model-folder`
 
-- [ ] 1. Read the files of this plan again: `ModelFiles.kt`, `DownloadSpace.kt`, `ModelDownloadWorker.kt`, their tests, `ModelRulesTest.kt`, and the doc lines of step 5. If one of them moved or changed its shape, update this plan first and tell the developer.
+- [x] 1. Read the files of this plan again: `ModelFiles.kt`, `DownloadSpace.kt`, `ModelDownloadWorker.kt`, their tests, `ModelRulesTest.kt`, and the doc lines of step 5. If one of them moved or changed its shape, update this plan first and tell the developer.
       Files: none
       Check: `grep -rn "getExternalFilesDir" --include='*.kt' data app feature core domain` lists the three places of today: `ModelFiles.kt`, `DownloadSpace.kt`, `FileBenchmarkRepository.kt`
-- [ ] 2. The model files live in the private files folder. Rename `externalFilesFolder` to `filesFolder`, give it `context.filesDir`, and remove the case "no folder": `partialFile` returns a `File`, `install` loses its early return, and the worker loses `?: return RunEnding.TryAgain`. In `ModelFilesTest` the test "no model is ready without the external files folder" goes, because the case does not exist any more. The other tests keep their names and pass (AC-74, AC-76, AC-77)
+- [x] 2. The model files live in the private files folder. Rename `externalFilesFolder` to `filesFolder`, give it `context.filesDir`, and remove the case "no folder": `partialFile` returns a `File`, `install` loses its early return, and the worker loses `?: return RunEnding.TryAgain`. In `ModelFilesTest` the test "no model is ready without the external files folder" goes, because the case does not exist any more. The other tests keep their names and pass (AC-74, AC-76, AC-77)
       Files: `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/ModelFiles.kt` (change), `.../ModelDownloadWorker.kt` (change), `data/generation/src/test/kotlin/dev/taiphuong/motif/data/generation/ModelFilesTest.kt` (change), and every test that builds a `ModelFiles` (change of one parameter name)
       Check: `./gradlew :data:generation:testDebugUnitTest --rerun`
-- [ ] 3. The free space is read from the private files folder (AC-74)
+- [x] 3. The free space is read from the private files folder (AC-74)
       Files: `data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/DownloadSpace.kt` (change)
       Check: `./gradlew :data:generation:testDebugUnitTest --rerun`. `DownloadSpaceTest` does not change, because it gives its own number
-- [ ] 4. The architecture rule: only `FileBenchmarkRepository.kt` names the external files folder (AC-77)
+- [x] 4. The architecture rule: only `FileBenchmarkRepository.kt` names the external files folder (AC-77)
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/ModelRulesTest.kt` (change)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 5. The docs say where the files are, how a file is copied in the debug build, and what is left of the note (AC-78):
+- [x] 5. The docs say where the files are, how a file is copied in the debug build, and what is left of the note (AC-78):
       - `docs/project-overview.md`: "The files", "A pushed file, for development" with the commands of "The commands" below, and the line about the pushed file in the list of known gaps.
       - `docs/motif.md`: the three lines that name the external files folder for models (in sections 9 and 11 today), and the line of "Still open" that this plan adds.
       - `.claude/rules/conventions.md`, under "Code": "**Model list:** a new entry or a new checksum goes into `models.json` only together with a look at what changed at its source, and with the new values in the test that pins them."
       Files: `docs/project-overview.md` (change), `docs/motif.md` (change), `.claude/rules/conventions.md` (change)
       Check: `grep -n "external files folder" docs/project-overview.md docs/motif.md` names the benchmark results only
-- [ ] 6. `./gradlew spotlessApply`, read what it changed, then `./gradlew check` (AC-46)
+- [x] 6. `./gradlew spotlessApply`, read what it changed, then `./gradlew check` (AC-46)
       Files: none
       Check: `./gradlew check`
-- [ ] 7. `emulator-5554`, once, with the debug build of this branch installed over the old one. No uninstall and no clear:
+- [x] 7. `emulator-5554`, once, with the debug build of this branch installed over the old one. No uninstall and no clear:
       1. "AI models" shows Gemma 4 E2B with "Download", although the file is still in the old place (T-4).
       2. Move the file with the command of "The commands". Compare the size of the new file with the list, and only then delete the old file.
       3. "AI models", opened again, shows it as Ready (T-5).
@@ -188,6 +188,12 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - [ ] 13. `parts.md`, the line of "Still open" in `docs/motif.md` and the known gap in `docs/project-overview.md` say what was built and what stays a note
       Files: `docs/features/milestone-3-models-on-phone/parts.md` (change), `docs/motif.md` (change), `docs/project-overview.md` (change)
       Check: `./gradlew check`
+
+### Changes to the plan
+
+- **Steps 4 and 6.** In the checkout of the developer, `./gradlew check` and `./gradlew spotlessApply` fail on one file that is not in git: `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`, left by an earlier security test. Spotless and `VisibilityRulesTest` read it, because it ends in `.kt`. So the checks of these steps ran in a clean worktree of the same commit, where they pass. The file was not touched.
+- **Step 5.** `grep` still finds "external files folder" in one more line of `docs/motif.md`: the table that compares Motif with the AI Edge Gallery. It is the place of the Gallery, not of Motif.
+- **Step 7.** The file is the picked model, so "AI models" shows it as "In use", which only a ready model can be.
 
 ### The commands
 

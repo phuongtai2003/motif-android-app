@@ -77,6 +77,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
   - Only `ModelSession` calls `ModelEngine`. Everything else asks the session or a use case.
   - Only `LiteRtModelEngine` names the LiteRT-LM library.
   - Only `ModelTransfer` opens a connection. No file has a wildcard import of `com.google.ai.edge.litertlm` or `android.app`, because it would hide another way to download.
+- **Model list:** a new entry or a new checksum goes into `models.json` only together with a look at what changed at its source, and with the new values in the test that pins them.
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`.
 - **Format:** when a feature is complete, run `./gradlew spotlessApply`, read what it changed, then run the final `./gradlew check`, which includes `spotlessCheck`. The style is ktlint's `android_studio` with lines up to 120 characters, set in `.editorconfig`. When ktlint can't fix a line, change it by hand instead of switching a rule off.

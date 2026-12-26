@@ -179,7 +179,7 @@ No model file is in the APK or in git. The user downloads one in the app.
 
 **The list.** `data/generation/src/main/assets/models.json` names five models, in the order of the list: Gemma 4 E2B, Gemma 4 E4B, Qwen2.5 1.5B, Qwen3 1.7B and Qwen3 0.6B. It is the only place in the app's code that names a model. It has the format of the list in the Google AI Edge Gallery, plus three keys of Motif: `sha256`, `recommended` and `slow`. The mark "Recommended" goes to the first model that may have it and whose memory fits the phone: Gemma 4 E2B from 8 GB on, Qwen2.5 1.5B from 4 GB on, and no model below that.
 
-**The files.** A model file lives in the app's external files folder, in `models/`. A file that is not complete ends in `.part`. A model is ready when a file with the right name and the exact size is there. Delete also removes the files that the engine made for the model in the app's cache folder.
+**The files.** A model file lives in the app's private files folder, in `files/models`. Only the app can write there. In the debug build, `adb shell run-as` can write there too. A file that is not complete ends in `.part`. A model is ready when a file with the right name and the exact size is there. Delete also removes the files that the engine made for the model in the app's cache folder.
 
 **The download.**
 
@@ -203,17 +203,25 @@ Model close failed: <name> (<exception class>)
 adb pull /storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/ docs/features/<feature>/evidence/
 ```
 
-**A pushed file, for development.** Download the file at the revision that `models.json` names into the git-ignored `models/` folder, then push it. The app takes it when its name and size are right. The SHA-256 is checked for downloads in the app only, so compare it yourself.
+**A copied file, for development.** Only the debug build takes a file from the computer, because `run-as` does not work with a release build. Download the file at the revision that `models.json` names into the git-ignored `models/` folder, then copy it into the private folder of the app. The app takes it when its name and size are right. The SHA-256 is checked for downloads in the app only, so compare it yourself.
 
 ```
-adb shell mkdir -p /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
-adb shell chmod 2775 /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models
-adb push models/<file name> /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/
+adb shell run-as dev.taiphuong.motif mkdir -p files/models
+adb exec-in run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>' < models/<file name>
 ```
 
-The `chmod` line is needed because a `models` folder made with `adb shell mkdir` belongs to `shell`, and on Android 17 the app can't read it until its mode is 2775.
+An open "AI models" screen shows a copied file only after the screen is opened again.
 
-After a new install, open the app once before the push, so that it makes its own files folder. An open "AI models" screen shows a pushed file only after the screen is opened again.
+Until part 8 of Milestone 3, the model files were in the app's folder on the shared storage. The app does not read or delete a file there any more. To move one, read the free space first with `adb shell df -h /data`, because both copies are on the device for a moment. The shell reads the file and `run-as` writes it, because `run-as` can't read the old place:
+
+```
+adb shell run-as dev.taiphuong.motif mkdir -p files/models
+adb shell "cat /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/<file name> | run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>'"
+adb shell run-as dev.taiphuong.motif ls -l files/models
+adb shell rm /storage/emulated/0/Android/data/dev.taiphuong.motif/files/models/<file name>
+```
+
+Run the last line only when the size of the new file is the one of the list.
 
 ## Where to find things
 
