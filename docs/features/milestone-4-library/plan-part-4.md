@@ -333,16 +333,16 @@ The sheet exists and nothing opens it yet.
 
 The screen of one collection. Nothing opens it yet.
 
-- [ ] 23. `FittingTitle` moves from Detail to `:core:designsystem`, so the title of a collection gets smaller when it does not fit, as the one of Detail.
+- [x] 23. `FittingTitle` moves from Detail to `:core:designsystem`, so the title of a collection gets smaller when it does not fit, as the one of Detail.
       Files: `core/designsystem/.../FittingTitle.kt` (new), `feature/detail/impl/.../DetailTopBar.kt` (change)
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest --rerun`, then `./gradlew verifyRoborazziDebug`: no picture of Detail changes.
-- [ ] 24. The collection screen (AC-20, AC-25, AC-32): `CollectionViewModel` with the key as its assisted argument, its state, the screen and its entry. A small top bar with `BackButton`, the name as a heading, and "More options" with Rename and Delete. `DesignGrid` with `onRemoveFromCollection`, the selected cell and `SelectFirstDesign` as "Saved". The empty state. The delete dialog. Rename uses `CollectionNameDialog`. The entry leaves the screen when the collection is gone. `:app` lists the entry. Tests T-23 and T-24, and the 4 pictures of T-25.
+- [x] 24. The collection screen (AC-20, AC-25, AC-32): `CollectionViewModel` with the key as its assisted argument, its state, the screen and its entry. A small top bar with `BackButton`, the name as a heading, and "More options" with Rename and Delete. `DesignGrid` with `onRemoveFromCollection`, the selected cell and `SelectFirstDesign` as "Saved". The empty state. The delete dialog. Rename uses `CollectionNameDialog`. The entry leaves the screen when the collection is gone. `:app` lists the entry. Tests T-23 and T-24, and the 4 pictures of T-25.
       Files: `feature/library/impl/.../CollectionEntry.kt`, `CollectionScreen.kt`, `CollectionUiState.kt`, `CollectionViewModel.kt`, `CollectionAction.kt` (new, only with more than about 5 actions), `strings.xml` (change), `app/.../MotifApp.kt` (change), `feature/library/impl/test/.../CollectionViewModelTest.kt`, `CollectionScreenTest.kt`, `CollectionScreenScreenshotTest.kt` (new), 4 new pictures
       Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, record, look, verify.
-- [ ] 25. The size pictures of a collection (AC-31): 360, 412 and 600 dp wide, as a pane of 400, 600 and 800 dp with a selected cell, 915 x 412 dp, and 200% font size, in light and dark mode. The other 16 pictures of T-25.
+- [x] 25. The size pictures of a collection (AC-31): 360, 412 and 600 dp wide, as a pane of 400, 600 and 800 dp with a selected cell, 915 x 412 dp, and 200% font size, in light and dark mode. The other 16 pictures of T-25.
       Files: `feature/library/impl/test/.../CollectionSizesScreenshotTest.kt` (new), 16 new pictures
       Check: record, look at each, verify. A text or control that is cut: a small fix here, else stop.
-- [ ] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 26. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4h: `milestone-4/4h-collections-view`
 
@@ -545,3 +545,11 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 20:** The open question "Remove from saved?" also comes back after a process end, not only after a turn of the device. `rememberSaveable` keeps both. It is still only a question, so nothing changes without a tap on "Remove".
 
 **Step 21:** The diagram in `docs/project-overview.md` gets the new dependency of `:feature:feed:impl` on `:feature:library:api`.
+
+**Step 24:** The top bar has a file of its own, `CollectionTopBar.kt`. The ghost sticker with its two lines moved from `LibraryScreen.kt` to `EmptyState.kt`, because "Saved" and a collection both show it.
+
+**Step 24:** `CollectionNameDialog` keeps only a typed text in the saved state. Before the first letter it shows the name that its caller gives, so the name of a stored collection is not written there by opening the dialog.
+
+**Step 24:** A delete or a "Remove from this collection" that fails changes nothing and says nothing, as a failed save mark of a cell. The delete dialog is closed by then.
+
+**Step 25:** At 200% font size a name of 30 letters lost its second line. The bar of a collection is now as high as two lines of its title, and never lower than 64 dp. `FittingTitle` takes that height, and its line height follows the size of its letters. So a title of Detail that has to shrink has its lines closer together. No picture of Detail changes. Its bar keeps 64 dp, so a very long title can still lose a line there at 200%.
