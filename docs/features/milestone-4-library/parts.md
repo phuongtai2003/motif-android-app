@@ -9,7 +9,7 @@ A part is planned just before it is built, because the parts before it change th
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
 | 1 | The designs live in an encrypted database | Nothing | L | Built, tested and security tested on 26 December 2026 |
-| 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | To do |
+| 2 | The 4:5 cell, Save, and Library with "Saved", behind a bar or a rail | 1 | L | Built on 26 December 2026, waiting for its tests |
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | To do |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | To do |
 | 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | To do |

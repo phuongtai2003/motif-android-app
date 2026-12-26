@@ -72,7 +72,9 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Errors:** expected failures are sealed result types, not exceptions. Never catch `CancellationException`.
 - **Strings:** user-facing text goes in the `strings.xml` of the module that shows it.
 - **Theme:** app screens take colors from `MaterialTheme.colorScheme` and text styles from `MaterialTheme.typography` (`MotifTypography`, in Google Sans Flex), both set by `MotifTheme`, and never name a font family. Their panels are opaque Material surfaces, such as a `Card`. Blur is only for the templates in `:core:render`, through `GlassBackdrop`, `glassSource()` and `glassBlur(radius, shape)` of `:core:designsystem`, the only module that imports Haze. The glass panel is a sibling of its source, never inside it. Templates only read `DesignTokens` and never the app theme.
-- **Shared components:** use the ones of `:core:designsystem` before you build your own: `BackButton`, `ChoiceButtons` (one choice out of a few), `SwatchButton` (a color to pick), `Sticker` and `stickerShape()`, `MotifLoadingIndicator`, `MotifIcons` and `DisplayOnly` (content without touch, focus and screen reader). The experimental parts of Material are wrapped in its `ExperimentalMaterial.kt` only, which `ExperimentalRulesTest` checks. Example: `feature/settings/impl/.../AppearanceScreen.kt`.
+- **Shared components:** use the ones of `:core:designsystem` before you build your own: `BackButton`, `ChoiceButtons` (one choice out of a few), `SwatchButton` (a color to pick), `StickerToggleButton` (an icon that is on or off, such as Save), `TitleBadge` (the title of a destination), `Sticker` and `stickerShape()`, `MotifLoadingIndicator`, `MotifIcons` and `DisplayOnly` (content without touch, focus and screen reader). The experimental parts of Material are wrapped in its `ExperimentalMaterial.kt` only, which `ExperimentalRulesTest` checks. Example: `feature/settings/impl/.../AppearanceScreen.kt`.
+- **Lists of designs:** draw them with `DesignGrid` of `:core:ui`, which takes a list of `DesignCell` (made by `toCells`) and sets its columns with `AtLeastColumns`. A design that is only looked at is a `DesignPreview` of `:core:render`. Example: `feature/library/impl/.../LibraryScreen.kt`.
+- **Bar and rail:** only `:app` names the navigation suite, which `NavigationRulesTest` checks. A screen never draws a bar of destinations itself.
 - **Models:** four rules, held by `ModelRulesTest` and `NetworkRulesTest`:
   - Only `data/generation/src/main/assets/models.json` names a model or a model file.
   - Only `ModelSession` calls `ModelEngine`. Everything else asks the session or a use case.
@@ -99,6 +101,6 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - A mocking library.
 - Colors or user-facing strings written directly in a feature composable.
 - A `RemoteMediator`, or anything else that starts generation while scrolling (`docs/motif.md` 4.2).
-- `GridCells.Adaptive` for design grids. It can drop to 1 column. Use `AtLeastColumns` (`docs/motif.md` 4.2).
+- `GridCells.Adaptive` for design grids. It can drop to 1 column. Use `AtLeastColumns` of `:core:ui` (`docs/motif.md` 4.2).
 - Anything in the "Do not build" list of `docs/motif.md` section 1.
 - Starting the next milestone without being asked.
