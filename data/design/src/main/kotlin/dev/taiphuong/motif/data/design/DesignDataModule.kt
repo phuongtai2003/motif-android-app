@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.taiphuong.motif.domain.design.DesignRepository
+import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.TemplateRepository
 import javax.inject.Singleton
 
@@ -14,6 +15,10 @@ internal abstract class DesignDataModule {
     @Binds
     @Singleton
     abstract fun bindDesignRepository(repository: InMemoryDesignRepository): DesignRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDesignStorage(storage: EncryptedDesignStorage): DesignStorage
 
     @Binds
     @Singleton

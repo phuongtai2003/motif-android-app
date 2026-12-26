@@ -3,10 +3,13 @@ package dev.taiphuong.motif
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.taiphuong.motif.domain.design.DesignStorage
+import dev.taiphuong.motif.domain.design.DesignStorageState
 import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,11 +19,14 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 internal class MainViewModel @Inject constructor(
     appearanceRepository: AppearanceRepository,
-    isModelChoicePending: IsModelChoicePending,
+    private val designStorage: DesignStorage,
+    private val isModelChoicePending: IsModelChoicePending,
     private val modelSession: ModelSession,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
+
+    private var freshStart: Job? = null
 
     init {
         viewModelScope.launch {
@@ -29,10 +35,28 @@ internal class MainViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            val startScreen = if (isModelChoicePending()) StartScreen.CHOOSE_MODEL else StartScreen.FEED
-            _state.update { it.copy(startScreen = startScreen) }
+            showStartScreen(designStorage.open())
         }
     }
 
+    fun onStartFresh() {
+        if (!canStartFresh()) return
+        freshStart = viewModelScope.launch { showStartScreen(designStorage.startFresh()) }
+    }
+
     fun onAppWentToBackground() = modelSession.closeAfterCurrentReply()
+
+    private fun canStartFresh(): Boolean =
+        state.value.startScreen == StartScreen.DATABASE_ERROR && freshStart?.isActive != true
+
+    private suspend fun showStartScreen(storageState: DesignStorageState) {
+        val startScreen = startScreenFor(storageState)
+        _state.update { it.copy(startScreen = startScreen) }
+    }
+
+    private suspend fun startScreenFor(storageState: DesignStorageState): StartScreen = when {
+        storageState == DesignStorageState.Unreadable -> StartScreen.DATABASE_ERROR
+        isModelChoicePending() -> StartScreen.CHOOSE_MODEL
+        else -> StartScreen.FEED
+    }
 }

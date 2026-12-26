@@ -2,6 +2,7 @@ plugins {
     id("motif.android.application")
     id("motif.android.compose")
     id("motif.hilt")
+    id("motif.android.screenshot")
 }
 
 android {
@@ -18,7 +19,6 @@ android {
             keyPassword = "fake-release"
         }
     }
-    testOptions.unitTests.isIncludeAndroidResources = true
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("fakeRelease")
@@ -36,6 +36,7 @@ dependencies {
     implementation(projects.data.design)
     implementation(projects.data.generation)
     implementation(projects.data.settings)
+    implementation(projects.domain.design)
     implementation(projects.domain.generation)
     implementation(projects.domain.settings)
     implementation(projects.feature.feed.api)
@@ -56,8 +57,6 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(projects.core.testing)
-    testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.robolectric)
 }

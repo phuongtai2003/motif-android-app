@@ -11,7 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
-class DatabaseGateTest {
+class EncryptedDatabaseGateTest {
     @get:Rule
     val folder = TemporaryFolder()
 
@@ -26,7 +26,7 @@ class DatabaseGateTest {
     fun createGate() {
         passphraseFile = folder.root.resolve("database-passphrase")
         databaseFile = folder.root.resolve("motif.db")
-        gate = DatabaseGate(
+        gate = EncryptedDatabaseGate(
             databaseFile = { databaseFile },
             passphrase = DatabasePassphrase({ folder.root }, cipher),
             fileCheck = { _, _ -> fileIsReadable },
