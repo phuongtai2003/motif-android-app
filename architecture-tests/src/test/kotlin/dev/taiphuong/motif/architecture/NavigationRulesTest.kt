@@ -6,6 +6,10 @@ import org.junit.Test
 
 private const val APP_MODULE = "app/"
 private const val NAVIGATION_SUITE = "androidx.compose.material3.adaptive.navigationsuite"
+private const val COLLECTION_NAV_KEY =
+    "feature/library/api/src/main/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
+private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\s*:[^{=]*\bNavKey\b""")
+private val textProperty = Regex("""\bva[lr]\s+\w+\s*:[^=,)\n]*\bString\b""")
 
 class NavigationRulesTest {
     private val sources = productionCodeFiles.associate { pathInProject(it) to it.readText() }
@@ -35,6 +39,43 @@ class NavigationRulesTest {
             filesOutsideAppThatNameTheNavigationSuite(mapOf(feature to import, app to import)),
         )
     }
+
+    @Test
+    fun `the rule for the nav keys reads the key of a collection`() {
+        assertTrue(navKeyDeclaration.containsMatchIn(sources.getValue(COLLECTION_NAV_KEY)))
+    }
+
+    @Test
+    fun `no nav key holds a text`() {
+        assertEquals(
+            emptyList(),
+            navKeysThatHoldAText(sources),
+            "A nav key is in the saved state and in the name of its screen. " +
+                "It holds an id, and the screen reads the text itself.",
+        )
+    }
+
+    @Test
+    fun `a nav key with a text is found, and a key with an id or a class that is no key is not`() {
+        val textKey = "feature/feed/api/src/main/kotlin/PlantedTextKey.kt"
+        val textInSecondLine = "feature/feed/api/src/main/kotlin/PlantedLongKey.kt"
+        val textInBody = "feature/feed/api/src/main/kotlin/PlantedObjectKey.kt"
+        val idKey = "feature/feed/api/src/main/kotlin/PlantedIdKey.kt"
+        val noKey = "domain/design/src/main/kotlin/Planted.kt"
+        val files = mapOf(
+            textKey to "data class PlantedTextKey(val name: String?) : NavKey",
+            textInSecondLine to "data class PlantedLongKey(\n    val id: Long,\n    val name: String,\n) : NavKey",
+            textInBody to "data object PlantedObjectKey : NavKey {\n    val name: String = \"\"\n}",
+            idKey to "data class PlantedIdKey(val id: Long) : NavKey",
+            noKey to "data class Planted(val name: String)",
+        )
+
+        assertEquals(listOf(textKey, textInSecondLine, textInBody), navKeysThatHoldAText(files))
+    }
+
+    private fun navKeysThatHoldAText(files: Map<String, String>): List<String> = files
+        .filter { (_, text) -> navKeyDeclaration.containsMatchIn(text) && textProperty.containsMatchIn(text) }
+        .keys.toList()
 
     private fun filesOutsideAppThatNameTheNavigationSuite(files: Map<String, String>): List<String> = files
         .filter { (path, text) -> !path.startsWith(APP_MODULE) && NAVIGATION_SUITE in text }
