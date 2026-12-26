@@ -35,17 +35,6 @@ class DesignCellTest {
         design.copy(recipe = design.recipe.copy(template = buttonTemplate.id))
     }
 
-    private val titlesThatFitAt360dp = listOf(
-        "Tidal Glass",
-        "Slow Harbor",
-        "Paper Lantern",
-        "Velvet Signal",
-        "Amber Static",
-        "Sunday Market",
-        "Night Shift",
-        "Lemon Press",
-    )
-
     @Test
     fun `a design becomes a cell with its type, resolved recipe, save mark and number of collections`() {
         val cells = listOf(button, card).toCells(templates)
@@ -74,23 +63,23 @@ class DesignCellTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h2000dp-xhdpi")
-    fun `no sample title breaks inside a word at 412 dp and 200 percent font size`() {
-        val titles = titlesThatFitAt360dp + listOf("Quiet Orchard", "Concrete Hour")
+    fun `no title breaks inside a word at 360 dp and 200 percent font size`() {
+        val titles = listOf(
+            "Tidal Glass",
+            "Slow Harbor",
+            "Paper Lantern",
+            "Velvet Signal",
+            "Quiet Orchard",
+            "Amber Static",
+            "Concrete Hour",
+            "Sunday Market",
+            "Night Shift",
+            "Lemon Press",
+        )
 
         showWithLargeFont(titles)
 
         assertEquals(titles.associateWith { it.split(" ") }, titles.associateWith(::linesOf))
-    }
-
-    @Test
-    fun `no title that fits at the smallest size breaks inside a word at 360 dp and 200 percent font size`() {
-        showWithLargeFont(titlesThatFitAt360dp)
-
-        assertEquals(
-            titlesThatFitAt360dp.associateWith { it.split(" ") },
-            titlesThatFitAt360dp.associateWith(::linesOf),
-        )
     }
 
     @Test

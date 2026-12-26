@@ -14,6 +14,8 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
+private val SmallestTitleSize = 9.sp
+
 @Composable
 internal fun CellTitle(title: String, modifier: Modifier = Modifier) {
     val style = MaterialTheme.typography.titleSmallEmphasized
@@ -21,7 +23,7 @@ internal fun CellTitle(title: String, modifier: Modifier = Modifier) {
         text = title,
         modifier = modifier,
         autoSize = WholeWordsAutoSize(
-            minFontSize = MaterialTheme.typography.labelSmall.fontSize,
+            minFontSize = SmallestTitleSize,
             maxFontSize = style.fontSize,
         ),
         overflow = TextOverflow.Ellipsis,
