@@ -45,6 +45,9 @@ class StickerSheetScreenshotTest {
         MotifIcons.Library,
         MotifIcons.Bookmark,
         MotifIcons.BookmarkFilled,
+        MotifIcons.AddToCollection,
+        MotifIcons.Add,
+        MotifIcons.More,
     )
 
     @get:Rule
