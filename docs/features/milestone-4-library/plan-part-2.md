@@ -384,7 +384,7 @@ Library with "Saved". `:app` lists its entry, but nothing opens it before 2i.
       Files: `app/.../MotifApp.kt` (change), `AppDestination.kt`, `NavigationPlace.kt`, `MotifNavigation.kt` (new), `app/src/main/res/values/strings.xml` (change), `app/test/.../NavigationPlaceTest.kt`, `MotifNavigationTest.kt`, `MotifNavigationScreenshotTest.kt` (new), 6 new pictures, `architecture-tests/.../NavigationRulesTest.kt` (new)
       Check: `./gradlew :app:testDebugUnitTest --rerun`, `./gradlew :architecture-tests:test --rerun`, record, look at the six pictures, verify.
 - [x] 29. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
-- [ ] 30. One look on a device, by the planner: the debug build of this branch goes over the old one on `emulator-5554`, with no uninstall and no clear, and `smoke.yaml` runs once with the bar.
+- [x] 30. One look on a device, by the planner: the debug build of this branch goes over the old one on `emulator-5554`, with no uninstall and no clear, and `smoke.yaml` runs once with the bar.
       Files: `docs/features/milestone-4-library/evidence/part-2/bar/` (not in git)
       Check: the flow passes, and one screenshot of Feed with the bar is in the folder. Feed must not be cut by the bar and must not have an empty band above it.
 
@@ -555,3 +555,4 @@ One measurement of speed: the Feed scroll of T-15, because the cell is new. Noth
 - **Step 28:** `:app` uses `:feature:detail:api` and `:feature:benchmark:api` in its tests, for the keys of T-26.
 - **Step 28:** the pictures draw a second frame, as those of Feed do. Without it, one of the six was blank.
 - **Step 28:** `docs/project-overview.md` changed too, with one new known gap: in a window with a rail, the grid can come back from Detail or Settings up to one row higher.
+- **Step 30:** on `emulator-5554`, with the debug build of commit `cbb3efa` over the old one: `smoke.yaml` passes with the bar. A tap on Library in the bar opens it, Back there shows Feed, and Back on Feed closes the app. The grid ends at the bar with no empty band. In landscape the rail is on the left, beside the status bar, and Feed has four columns. The model file is still on the emulator. The pictures are in `evidence/part-2/bar-smoke/`.
