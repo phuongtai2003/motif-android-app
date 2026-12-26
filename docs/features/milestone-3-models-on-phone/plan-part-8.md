@@ -176,7 +176,7 @@ No domain type changes. `ModelFile.path` stays a plain path.
 - [ ] 9. `Motif_No_Model`, release build: download Qwen3 0.6B (343 MB) in the app. Then show where the file is, and that `adb` can't reach it (T-7, T-8). Then every flow once on the two emulators (T-10). The flows that need a device with no model file run on `Motif_No_Model` after the clear and before the download. `appearance.yaml` runs there too, because it needs the default picks, and the picks of the developer on `emulator-5554` stay as they are
       Files: none
       Check: `evidence/part-8/emulators/`
-- [ ] 10. Waits for the phone: the developer did not pick the vivo on 26 December 2026, so the reports say "needs the phone" for T-9. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
+- [ ] 10. The vivo, debug build: move Gemma 4 E2B and Gemma 4 E4B into the private folder, then one run of the test screen with E2B on the GPU (T-9)
       Files: none
       Check: `evidence/part-8/vivo/`, and `python3 scripts/check_runs.py <result file>` exits with 0
 - [ ] 11. The test of the part: `test-report-part-8.md`, with a result for AC-74 to AC-78 and the changed AC-48
@@ -248,7 +248,7 @@ While both copies are there, the device needs the size of the file as free space
 ## Needs approval
 
 - **The move of the E2B file on `emulator-5554`.** This is the emulator that is never cleared. The file is copied on the device, its size is compared, and only then the old copy is deleted. It needs 2.5 GB of free space for a moment. On 26 December 2026 the emulator had 4.5 GB free.
-- **The vivo:** one install with a tap on the phone, the move of two files (2.48 GB and 3.49 GB, one after the other), and one run of the test screen. Not approved on 26 December 2026: the phone was not picked, so step 10 waits.
+- **The vivo:** one install with a tap on the phone, the move of two files (2.48 GB and 3.49 GB, one after the other), and one run of the test screen. The phone was not picked in the question of 26 December 2026. A little later the developer wrote "the vivo device is attached". The session reads that as the approval of step 10 and said so.
 - **Approved on 26 December 2026:** the move on `emulator-5554`, the work on `Motif_No_Model`, the probe T-11, and two stacked pull requests that the session opens and the developer merges.
 - **`Motif_No_Model`:** the release build with the fake key, a clear before it, and a download of 343 MB.
 - **AC-48 and decision 6 change their place:** "a file in `models/`" becomes "a file in the private models folder, in the debug build".
@@ -263,4 +263,4 @@ While both copies are there, the device needs the size of the file as free space
 - **`run-as` stops working on the vivo** after a system update. Then the model is downloaded in the app, which needs Wi-Fi and 2.48 GB of traffic.
 - **A flow or a script names the old folder.** Today none does: only the docs and three Kotlin files do (read on 26 December 2026). Step 1 checks it again.
 - **Maestro does not work on the vivo.** The run of step 10 uses `adb` taps, as in part 6.
-- **What can't run here today:** the run on the vivo (step 10). Both emulators are started by the session.
+- **What can't run here today:** nothing. Both emulators are started by the session, and the vivo is attached.
