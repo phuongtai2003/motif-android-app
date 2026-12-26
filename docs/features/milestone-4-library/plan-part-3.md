@@ -252,7 +252,7 @@ The shared parts of the selection. Nothing uses them yet.
 - [x] 8. The selected cell and the first design (AC-25, AC-32). `DesignGrid` gets `selectedDesign`. The cell of that design has the outline and the `selected` state for a screen reader. `SelectFirstDesign` calls `onSelect` with the first design. `AtLeastColumnsTest` gets the three pane widths. `ColorSchemesTest` checks the outline against the card in every own color scheme. Tests T-10 to T-14.
       Files: `core/ui/.../DesignGrid.kt`, `DesignGridCell.kt` (change), `SelectFirstDesign.kt` (new), `core/ui/test/.../DesignGridTest.kt`, `DesignGridScreenshotTest.kt`, `AtLeastColumnsTest.kt` (change), `SelectFirstDesignTest.kt` (new), `core/ui/src/test/screenshots/*.png` (2 new), `core/designsystem/test/.../ColorSchemesTest.kt` (change)
       Check: `./gradlew :core:ui:testDebugUnitTest :core:designsystem:testDebugUnitTest --rerun`, record, look at the two pictures, verify.
-- [ ] 9. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 9. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 3c: `milestone-4/3c-lists-select`
 
