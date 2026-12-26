@@ -46,7 +46,7 @@ Other paths:
 - **A new pick while a recipe is written:** the recipe is finished with the old model. Then the old model closes, and the next request loads the new one.
 - **No model is ready:** the test screen says so and points to "AI models".
 - **Restart:** the pick, the ready files and the partial files are found again. A download that was running goes on.
-- **A file pushed with `adb`:** a file in `models/` with a name and the exact size of the list shows as Ready, with no download.
+- **A file pushed with `adb`:** a file in `models/` with a name and the exact size of the list shows as Ready, with no download. Since part 8 the place is `files/models` in the app's private folder, and the file is copied with `adb shell run-as` (AC-76).
 - **A model that is slow on the test phone:** its row carries the note "Slow on this phone". It can still be downloaded and picked.
 - **A phone with little memory:** the "Recommended" mark is on a smaller model. A larger model can still be downloaded, after the memory warning. On a phone with less memory than every model asks for, no model is marked.
 
@@ -61,7 +61,7 @@ The list and the pick:
 - **AC-5** Given a pick, when the app is closed and opened again, then the same model is picked.
 - **AC-6** Given the picked model is deleted and another model is ready, then that one is picked. Given none is ready, then no model is picked.
 - **AC-7** Given two ready models and a loaded engine, when the user picks the other model, then a reply in progress ends with the old model, the engine closes, and the next request loads the new model. At no time are two engines open.
-- **AC-48** Given a file in the private models folder that was not downloaded by the app (since part 8 this is possible in the debug build only, see AC-75 and AC-76; before part 8 the place was `models/` in the external files folder), with a file name of the list, then it is Ready when its size is exactly the size of the list. With another size it is never given to the engine.
+- **AC-48** Given a file in the private models folder that was not downloaded by the app (since part 8 this needs a build that `adb` can open with `run-as`, which is the debug build, see AC-75 and AC-76; before part 8 the place was `models/` in the external files folder), with a file name of the list, then it is Ready when its size is exactly the size of the list. With another size it is never given to the engine.
 
 The download:
 
@@ -114,7 +114,7 @@ The engine:
 - **AC-34** Given a loaded engine, when the app goes to the background, then the engine closes after the reply in progress, if there is one.
 - **AC-35** Given no model is ready, when a request comes, then it fails with "model missing" and nothing is loaded.
 - **AC-36** Given the test screen, then it shows the name of the picked model, lets the developer pick among the ready models, and loads the engine the same way as every other request. Its result file names the model that ran.
-- **AC-37** Given the code, then `/data/local/tmp/motif/` is no longer read. A model file is only looked for in `models/` of the app's external files folder.
+- **AC-37** Given the code, then `/data/local/tmp/motif/` is no longer read. A model file is only looked for in `models/` of the app's external files folder. Since part 8 it is `models/` of the app's private files folder (AC-74).
 
 Gemma 4 E4B:
 
@@ -143,7 +143,7 @@ Fixes before the final test (part 6):
 - **AC-72** Given the user confirmed Delete on "AI models" and the delete still waits for the engine, when the screen is left, then the model is closed and deleted all the same. Given the process ends during the wait, then the file stays, as today.
 - **AC-73** Given a production file in Java, or a production file in a source folder other than `src/main`, such as `src/debug` or `src/release`, when it names a network library or another way to download, or has a wildcard import of AC-70, then the architecture tests fail and name the file. A file in a test folder does not count. No file of today is such a file. The rules read every module, whatever its folder is called: only the `docs` folder at the top of the project, the build outputs and the folders of tools are left out.
 
-Planned after the final test, and built with Milestone 6 (decisions 32 and 33). The final test of the milestone did not judge these five, and `plan-part-8.md` holds their test cases:
+Planned after the final test, and built on the same day as part 8 (decisions 32 to 34). The final test of the milestone did not judge these five, and `plan-part-8.md` holds their test cases:
 
 - **AC-74** Given a model that the app downloads, then its partial file and its ready file are in `files/models` of the app's own data, which only the app can write. Nothing is written to `models/` in the app's external files folder. The free space for a download is read from the same place.
 - **AC-75** Given the release build, when a computer with `adb` tries to list, read or write the private models folder, then Android refuses. So a model file gets there only through the app, after the check of AC-19.
@@ -173,7 +173,7 @@ The project:
 - **No model in a new install:** no model file is in the APK, and no model is picked or downloaded before the user chooses one. The list in the app holds names, addresses, sizes and checksums only (decision 9).
 - **The app works without a model:** "Choose a model" can be left with "Not now". Feed, Detail and Appearance never need a model.
 - **One at a time:** one download at a time, and one engine at a time, because two models don't fit into memory together.
-- **Files:** `models/{file}` in the app's external files folder, as today. The file names come from the list only. Android backup stays off.
+- **Files:** `models/{file}` in the app's external files folder, as today. Since part 8: `models/{file}` in the app's private files folder. The file names come from the list only. Android backup stays off.
 - **Never load an unchecked download:** a downloaded file gets its final name only after the size and the SHA-256 match. A file pushed with `adb` is checked by its size only (decision 6).
 - **Errors:** no space, no access, a failed check and a server error are states of a model, not exceptions.
 - **Same prompt for every model:** the prompt, the parser, the validation and the 10 requests of the benchmark do not change, so the numbers stay comparable with Milestone 0.
@@ -335,7 +335,7 @@ All by the developer on 24 December 2026, except decisions 14 to 26, which are f
 3. **New libraries are approved:** `androidx.work:work-runtime` 2.12.0, `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler` 1.4.0, and `androidx.work:work-testing` 2.12.0 for tests. The brief names `work-runtime-ktx`, which is empty since WorkManager 2.9.0.
 4. **The way into "AI models" is a Settings screen.** Feed's Appearance button becomes a Settings button. Settings has two rows: Appearance and AI models.
 5. **Free space:** the missing bytes plus 500 MB. The measurement of E4B also measures the engine's cache, and the number changes if it is far off.
-6. **A file pushed with `adb` is still used** when its name and its exact size are in the list (AC-48). Only downloads get the SHA-256 check. Since part 8 this holds for the private models folder, which only the debug build opens to `adb` (decision 32).
+6. **A file pushed with `adb` is still used** when its name and its exact size are in the list (AC-48). Only downloads get the SHA-256 check. Since part 8 this holds for the private models folder, which a debuggable build opens to `adb` (decision 32). `security-report-part-8.md` shows what that means while the release build has the fake key.
 7. **The device run of the worker uses the real E2B file** from Hugging Face on the emulator, closed after about 300 MB (AC-50). No test server and no test-only code in the app. This replaces "a small test file" of the brief.
 8. **A new install has no model, and the user chooses.** When the app starts and no model is ready, it opens on "Choose a model". The screen shows at each start until the user taps Download on a model or taps "Not now". After that it never shows by itself again, and the offer stays in Settings under "AI models". The app works without a model.
 9. **The list of models stays in the app.** The name, address, size and SHA-256 of Gemma 4 E2B and E4B are in one file inside the app (decision 12). No model file is in the APK. A list from a server was turned down: it needs a hosted file, a network at the first start and a check that nobody changed it.

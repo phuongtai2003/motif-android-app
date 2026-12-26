@@ -1,6 +1,7 @@
 # Milestone 3, part 8: Model files in the private folder test report
 
-- 26 December 2026. Judged at `0d227e5`. The last commit with code is `c82388f`, and the checks ran on `3694ed9`. Only docs changed after `c82388f`
+- 26 December 2026. Judged at `a2bb5ee`. The last commit with code is `c82388f`, and the checks ran on `3694ed9`. Only docs changed after `c82388f`
+- **Round 1** judged `0d227e5`. **Round 2** read the docs of step 13 (`a2bb5ee`) and the finished `security-report-part-8.md`. It changed two results: T-12 now passes, and AC-75 no longer does
 - Tester: Claude (Opus 5.6), did not build the part
 - **How this test worked:**
   - The builder ran the checks, the flows and the device runs. The tester ran none of them again, and ran no Gradle. The tester opened the saved files, counted the tests from the XML files, and read the changed code and its tests.
@@ -11,8 +12,12 @@
 
 ## Verdict
 
-**Ready. AC-74 to AC-78 and the changed AC-48 pass.** One test case is still open: T-12 also asks the docs to say what is left of the note, and today two of them still say that the fix is not built. Step 13 of the plan changes that, so it has to land before 8b is merged.
+**Not ready without a decision of the developer. AC-74, AC-76, AC-77, AC-78 and the changed AC-48 pass. The last sentence of AC-75 does not hold with the signing key of today.**
 
+- **What fails:** AC-75 says that in the release build "a model file gets there only through the app, after the check of AC-19". The release build is signed with the fake key of the public repository. With that key the security test got a file of zeros into the folder through `adb`, and the release build showed it as "Ready". See "Why AC-75 does not pass".
+- **What holds:** on the release build itself Android refused every direct try to list, read or write the folder.
+- **What is needed:** no change of the code of this part. The developer either accepts the limit until the first real release, or gives the release build a private key now.
+- **T-12 passes** since step 13.
 - **Tests:** 877 passed, 0 failed, 0 skipped. All 161 pictures match their baselines.
 - **Flows:** all nine passed on their first run.
 - **The engine loads the file from the private folder,** on the emulator and on the vivo. The tester found a direct proof: see "Which file the engine loaded".
@@ -23,11 +28,11 @@ T-3's planted file and T-11 are in `security-report-part-8.md`.
 
 | AC | Result | The proof | Limits |
 |---|---|---|---|
-| AC-74 | **PASS** | `ModelFiles` gets `context.filesDir`, and every path of it is inside `models` there. `ModelFilesTest` and `ModelDownloadWorkerTest` cover the partial and the ready file. In the release build Qwen3 0.6B was downloaded in the app in 49 seconds and is "In use", and the app has no external files folder at all ([6-external-folder.txt](evidence/part-8/emulators/no-model/6-external-folder.txt)) | The free space is shown by one line of code only, `StatFs(context.filesDir.path)`. No test covers that line. The `.part` file was not seen on a device |
-| AC-75 | **PASS** | On the release build Android refuses `run-as`, `ls` and `touch` ([7-adb-refused.txt](evidence/part-8/emulators/no-model/7-adb-refused.txt)). The builder did not try to read the file. The security tester did, on the same APK, and `cat`, `head`, `cp` and `adb pull` are refused ([access.txt](evidence/part-8/security/t8-access/access.txt)). After AC-19: only the worker gives a file its final name, and `ModelDownloadWorkerTest` deletes a file with another SHA-256 | On one emulator with a `user` image. A phone with root is not covered. The release build was not tried on the vivo |
+| AC-74 | **PASS** | `ModelFiles` gets `context.filesDir`, and every path of it is inside `models` there. `ModelFilesTest` and `ModelDownloadWorkerTest` cover the partial and the ready file. In the release build Qwen3 0.6B was downloaded in the app in 49 seconds and is "In use", and the app has no external files folder at all ([6-external-folder.txt](evidence/part-8/emulators/no-model/6-external-folder.txt)) | The free space is shown by one line of code only, `StatFs(context.filesDir.path)`. No test covers that line. The `.part` file was not seen on a device. "Only the app can write" has the same condition as AC-75 |
+| AC-75 | **FAIL**, in its last sentence, with the fake key. The first sentence passes | On the release build Android refuses `run-as`, `ls` and `touch` ([7-adb-refused.txt](evidence/part-8/emulators/no-model/7-adb-refused.txt)). The builder did not try to read the file. The security tester did, on the same APK, and `cat`, `head`, `cp` and `adb pull` are refused ([access.txt](evidence/part-8/security/t8-access/access.txt)). After AC-19: only the worker gives a file its final name, and `ModelDownloadWorkerTest` deletes a file with another SHA-256 | See "Why AC-75 does not pass". Tried on one emulator with a `user` image. A phone with root is not covered. The release build was not tried on the vivo |
 | AC-76 | **PASS** | On `emulator-5554` the E2B file was copied with `run-as`, and "AI models" shows it as "In use" with no download ([6-moved-file-is-ready.txt](evidence/part-8/emulator-5554/6-moved-file-is-ready.txt)). On the vivo E2B is "In use" and E4B is "Ready". The tester saw both screens | The files were copied from the old place on the device. The command that copies from the computer was tried by the builder with 11 bytes only |
 | AC-77 | **PASS** | With the file of the exact size only in the old place, Gemma 4 E2B shows "Not installed" and "Download" ([4-old-place-shows-download.txt](evidence/part-8/emulator-5554/4-old-place-shows-download.txt)). The path of the engine comes from `readyFile`, which only looks in the private folder. The new rule passes, and only `FileBenchmarkRepository.kt` matches its pattern | That the rule fails on a planted file: `security-report-part-8.md` |
-| AC-78 | **PASS** | `docs/project-overview.md` names `files/models` and gives the commands. `docs/motif.md` names the place, says that a copy works in the debug build only, and points to the commands. `conventions.md` has the rule for a new checksum | Two lines about the open gap are out of date: see T-12 |
+| AC-78 | **PASS** | `docs/project-overview.md` names `files/models` and gives the commands. `docs/motif.md` names the place, says that a copy works in the debug build only, and points to the commands. `conventions.md` has the rule for a new checksum | Older lines in two other files are out of date: see "Problems found" |
 | AC-48, at the new place | **PASS** | A file with the exact size is ready: AC-76. A file one byte short is not ready: `ModelFilesTest`. The code asks for an equal size, so a longer file is not ready either | A wrong size was not tried on a device, and no test has a longer file |
 
 ## Test cases
@@ -45,7 +50,22 @@ T-3's planted file and T-11 are in `security-report-part-8.md`.
 | T-9 | PASS | GPU, 10 of 10 valid, slowest 5.2 s. See "The run on the vivo" |
 | T-10 | PASS | See "Test runs" |
 | T-11 | Not judged here | See `security-report-part-8.md` |
-| T-12 | **Open until step 13** | The place and the commands are in the docs. What is left of the note is not right yet. "Still open" in `docs/motif.md` and the known gaps in `docs/project-overview.md` say that the fix is "planned and not built". The first one also says that a copied file is taken "also in the release build", which is no longer true |
+| T-12 | PASS | Round 2. The place and the commands were right before. `docs/motif.md` now lists what is left: the fake key, the copied file in the debug build, the checksum and the native code, and the gaps of the rule. `docs/project-overview.md` names the first three. The tester compared these lines with the saved files of the security test, and they match |
+
+## Why AC-75 does not pass
+
+From the saved run of the security test on `emulator-5556`, read by the tester ([probe.txt](evidence/part-8/security/t8-install-over/probe.txt)):
+
+| Step | Answer |
+|---|---|
+| A debuggable build with the fake key, installed over the release build | `Success`, and the data stays |
+| `run-as` makes a file of zeros with the name and the size of Qwen3 1.7B | exit 0 |
+| The normal release build, installed over it again | `Success` |
+| "AI models" in the release build | Qwen3 1.7B is "Ready" |
+
+- **With another key Android refuses the first step.** So a private key should close this way. No build with a private key exists, so it was not tried.
+- **Why this report calls it a FAIL:** the last sentence of AC-75 has no condition about the key, and a run showed the opposite. T-8 still passes, because its three commands were refused.
+- **How bad it is today:** the security report calls it a should-fix before the first real release. The app is not released, and the phone must trust the computer.
 
 ## Which file the engine loaded
 
@@ -60,10 +80,12 @@ The old copy on the emulator had a time of 21 December. So the engine read the n
 
 ## The file of the release build
 
-Nobody outside the app can read the size or the SHA-256 of the downloaded file, which is what AC-75 asks for. Two things in the app stand for it:
+The builder could not read the size or the SHA-256 of the downloaded file, because the release build refuses it. The security test read both later, with the debuggable build over it, before it planted anything:
 
-- "In use" needs a file with exactly 343,490,560 bytes.
-- The worker gives a file its final name only after the SHA-256 matches. This is shown by unit tests, not by this download.
+- 343,490,560 bytes, and the SHA-256 `bf1aba9c...ce83e0`. Both are the values of `models.json`.
+- The time of the file is 12:42, the time of the builder's download.
+
+So the file that the release build downloaded is the file of the list.
 
 ## The run on the vivo
 
@@ -115,11 +137,16 @@ The tester changed nothing on them. Both apps were left on Feed.
 
 ## Problems found
 
-None in the app. Four points around it:
+The one of AC-75, above. Four points around the part:
 
 - **`./gradlew check` fails in the developer's checkout.** The cause is not this part: the file `docs/features/milestone-2-app-look/evidence/security/part-6-retry-probe-test.kt`, which is not in git, is read by Spotless and by `VisibilityRulesTest`. In a clean worktree everything passes. The file is still there.
-- **The text of AC-48 still says "a file in `models/`".** AC-76 gives the new place, but AC-48 itself does not name it.
-- **The two outdated lines of T-12.**
+- **AC-48 now names the new place,** which was a gap of round 1. Its new words say that a copied file is possible "in the debug build only", and decision 6 says that "only the debug build opens" the folder to `adb`. With the fake key that is too strong, as for AC-75.
+- **Docs that are still wrong at `a2bb5ee`:**
+  - `docs/motif.md`, line 17: "Its test passed all five" criteria. AC-75 does not pass.
+  - `parts.md`, the section of part 8: "AC-74 to AC-78 and the changed AC-48 pass", for the same reason.
+  - `parts.md`, the table of the parts: part 8 is "not built" and "the plan waits for review". The rows 8a and 8b say "Planned, not built" and name branches that start with `milestone-6/`.
+  - `requirements.md`, above AC-74: "built with Milestone 6 (decisions 32 and 33)". Decision 34 replaced that.
+  - `requirements.md`, AC-37, the line "Files" of the constraints and the line about a pushed file above the criteria: they still name `models/`, two of them in the external files folder.
 - **`Motif_No_Model` was uninstalled and installed again,** not only cleared as the plan says. A clean start is the same, and the evidence shows it openly.
 
 ## Not verified
@@ -129,9 +156,10 @@ None in the app. Four points around it:
 - A copy of a whole model file from the computer with the first command of the docs.
 - A file with a wrong size in the private folder of a real device.
 - A run of the test screen with the downloaded file: the release build has no test screen.
-- The release build on the vivo, and a phone with root.
+- The release build on the vivo, a phone with root, and a release build with a private key.
 - Gemma 4 E4B from the private folder. It is "Ready" on the vivo, but it was not run.
 
 ## Questions for the developer
 
-1. May the file `part-6-retry-probe-test.kt` be deleted or renamed, so that `./gradlew check` passes in your checkout again?
+1. AC-75: do you accept the limit until the first real release, with the sentence that is now in the docs? Or should the release build get a private key from outside the repository now?
+2. May the file `part-6-retry-probe-test.kt` be deleted or renamed, so that `./gradlew check` passes in your checkout again?
