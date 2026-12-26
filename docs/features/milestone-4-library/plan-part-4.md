@@ -366,6 +366,18 @@ Everything of Library can be reached.
       Check: `./gradlew :feature:detail:impl:testDebugUnitTest :architecture-tests:test --rerun`, record, look at each, verify. A title or a button that is cut at 360 dp or at 200% font size: a small fix here, else stop.
 - [x] 32. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
+### Pull request 4i2: `milestone-4/4i2-sheet-back-and-messages`
+
+It comes from the look of step 30 and your three answers to it (decisions 31 to 33).
+
+- [x] 32a. The sheet has no half stop (decision 31). `ModalBottomSheet` gets a sheet state with `skipPartiallyExpanded = true`, so it opens as high as its content and one Back closes it. Test T-40, which fails before the change.
+      Files: `app/.../SheetScenes.kt` (change), `app/src/test/.../PaneScenesTest.kt` (change)
+      Check: `./gradlew :app:testDebugUnitTest --rerun`. Then one look on `emulator-5556`, by the planner (T-43).
+- [x] 32b. A failed delete and a failed "Remove from this collection" say so (decision 33, AC-50). `CollectionMessage` with `COULD_NOT_DELETE` and `COULD_NOT_REMOVE`, `CollectionUiState.message`, `CollectionAction.DismissMessage`, and a snackbar in the `Scaffold` of the collection, in the way of Detail. Tests T-41 and T-42.
+      Files: `feature/library/impl/.../CollectionUiState.kt`, `CollectionAction.kt`, `CollectionViewModel.kt`, `CollectionScreen.kt` (change), `feature/library/impl/src/main/res/values/strings.xml`, `CollectionViewModelTest.kt`, `CollectionScreenTest.kt`
+      Check: `./gradlew :feature:library:impl:testDebugUnitTest --rerun`. No picture changes.
+- [x] 32c. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`, then `./gradlew verifyRoborazziDebug` in its own call.
+
 ### Pull request 4j: `milestone-4/4j-part-4-reports`
 
 - [ ] 33. The new flow `.maestro/collections.yaml` (T-32), for a device on which nothing is saved and no collection exists: make "Music app" in "Collections", put "Tidal Glass" into it by a long press in Feed, see that it is saved, find it in the collection, restart the app and find it again, delete the collection, see that the design is still in "Saved", and remove its save mark. It runs once on `emulator-5554` with the debug build.
@@ -424,6 +436,10 @@ Everything of Library can be reached.
 | T-37 | AC-43, early | e2e | Given the last commit with code, then the eleven existing flows pass | Evidence of step 35 |
 | T-38 | Security | security | Given a collection with a made-up name on a device, then the report says: the name is in no file of the data folder as plain text, in no log line and in no nav key; every text reaches SQL as a bound parameter; the saved state holds ids, and the typed text only while the name dialog is open; `MainActivity` still empties the extras of its intent; and the part adds no permission, no component and no library | Security report |
 | T-39 | The project | all | Given the last commit with code, then `./gradlew check --rerun-tasks`, the picture comparison, the release build and the Python tests pass | Evidence of step 35 |
+| T-40 | Decision 31, AC-16 | UI | Given a sheet whose content is taller than half of the window, when the user pulls it up and presses Back once, then the sheet is gone and the screen below shows. It fails before the change | `app/src/test/.../PaneScenesTest.kt` |
+| T-41 | Decision 33, AC-50 | unit | Given a delete that can't be written, then the message is `COULD_NOT_DELETE`, the collection is still there, and `DismissMessage` clears the message. Given "Remove from this collection" that can't be written, then the message is `COULD_NOT_REMOVE` and the design is still in the collection | `feature/library/impl/.../CollectionViewModelTest.kt` |
+| T-42 | Decision 33 | UI | Given a state with each message, then the snackbar shows "Couldn't delete" or "Couldn't remove" | `feature/library/impl/.../CollectionScreenTest.kt` |
+| T-43 | Decision 31 | device | Given the debug build on `emulator-5556`, when a collection is made in the sheet and Back is pressed once, then the sheet is gone | Evidence of step 32a |
 
 The glue in the entry builders has no unit test, because an entry builder needs Hilt. T-32 and T-35 show it on the emulator.
 
@@ -576,6 +592,8 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 
 **Step 30, a flaw:** After a collection is made in the sheet ("New collection", a name, "Create"), the first Back does nothing and the second one closes the sheet. It happened in both windows, each time. Without the name dialog one Back closes the sheet, and after the same dialog on "Collections" one Back works. The log of that first Back has no line of the keyboard and no change of a window, so the press reaches the sheet. While the keyboard is open the sheet is taller than half of the window, and Material answers Back on such a sheet with its half stop instead of closing it. This is the rule of the note of step 4, on a path that every user takes. `design.md` says that the sheet closes by Back. The fix is your decision.
 
+**After step 30, your answers:** Three questions went to you, and each answer is a decision in `requirements.md`. The sheet loses its half stop, so one Back always closes it (decision 31). The sheet may lie over "Saved as a new design" (decision 32). A failed delete of a collection and a failed "Remove from this collection" show a snackbar (decision 33). Decisions 31 and 33 are the new pull request 4i2, between 4i and 4j, with steps 32a to 32c and the test cases T-40 to T-43. So part 4 has sixteen pull requests. The note of step 4 about the half stop holds only up to 4i.
+
 **Step 31, on the emulator:** The debug build of 4i ran once on `emulator-5556`, in the phone window. The bar shows Save, "Add to collection" and Expand, and a tap opens the sheet of the design. With a changed value the copy is saved first, and the sheet is the one of the copy. After a turn of the device one sheet shows, and one Back closes it. Save on a design in a collection asks "Remove from saved?". One thing differs from what the plan expected: in one pane the sheet lies over the message "Saved as a new design", so the user sees the save mark turn on but not the message. Whether the message waits for the sheet is your decision.
 
 **Step 31:** 39 pictures change, not about 41. The pictures without a design in the top bar stay as they were: "not found", the stage alone, and the low window with the keyboard.
@@ -587,3 +605,11 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 31:** Save and "Add to collection" share one function that saves the design as a new one, and one check that no other write runs.
 
 **Step 31:** Two tests more than T-30 asks for: a changed design in a collection is saved without the question, and the open question stays when the screen is made again.
+
+**Step 32a:** `rememberModalBottomSheetState(skipPartiallyExpanded = true)` is deprecated in Material 1.5.0. `rememberBottomSheetState` with only `Hidden` and `Expanded` as its values makes the same state without the warning.
+
+**Step 32b:** The enum and the snackbar have files of their own, `CollectionMessage.kt` and `CollectionMessageSnackbar.kt`, as in Detail.
+
+**Step 32b:** The test "nothing changes when a write fails, and the name dialog stays" now covers only the new name. The delete and the removal, which it held to say nothing, have the two tests of T-41.
+
+**Step 32a, on the emulator (T-43):** The debug build of 4i2 ran once on `emulator-5556`, in the phone window. A collection was made in the sheet, and one Back closed the sheet and showed Feed. The sheet with five collections opens as high as its content. The screenshots are in `evidence/part-4/sheet-back-look/`.

@@ -168,6 +168,7 @@ Pull requests, as planned in `plan-part-4.md`:
 | 4h2 | The view switch, and the "Collections" view with "New collection". From here a collection can be looked at |
 | 4h3 | The pictures of "Collections" in eight sizes. One look on the emulator |
 | 4i | "Add to collection" and the "Remove from saved" dialog in Detail |
+| 4i2 | One Back closes the sheet, and a failed delete or remove says so. From the look on the emulator and your answers to it |
 | 4j | The collections flow, the docs, every check from scratch and the reports |
 
 ## Part 5: presets, locks and Shuffle

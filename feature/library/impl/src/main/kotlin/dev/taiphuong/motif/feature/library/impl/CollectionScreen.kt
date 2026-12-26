@@ -6,11 +6,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,6 +34,12 @@ internal fun CollectionScreen(
     modifier: Modifier = Modifier,
 ) {
     var asksToDelete by rememberSaveable { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectionMessageSnackbar(
+        message = state.message,
+        snackbarHostState = snackbarHostState,
+        onMessageDismiss = { onAction(CollectionAction.DismissMessage) },
+    )
     Box(modifier) {
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
@@ -42,6 +51,7 @@ internal fun CollectionScreen(
                     onDelete = { asksToDelete = true },
                 )
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->

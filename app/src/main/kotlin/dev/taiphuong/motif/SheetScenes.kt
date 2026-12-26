@@ -2,6 +2,8 @@ package dev.taiphuong.motif
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,7 +51,13 @@ private class SheetScene(
 @Composable
 private fun Sheet(entry: NavEntry<NavKey>, onDismiss: () -> Unit) {
     val sceneLifecycleOwner = LocalLifecycleOwner.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
+    ) {
         CompositionLocalProvider(LocalLifecycleOwner provides sceneLifecycleOwner) { entry.Content() }
     }
 }
