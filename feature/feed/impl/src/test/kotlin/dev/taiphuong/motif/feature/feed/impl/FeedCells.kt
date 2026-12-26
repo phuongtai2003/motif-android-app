@@ -11,7 +11,7 @@ import dev.taiphuong.motif.domain.design.resolved
 internal fun cardCell(id: Long, title: String): DesignCell {
     val slots = mapOf("title" to "After Midnight", "subtitle" to "Velvet Room Sessions")
     val recipe = sampleDesign(id, title).recipe.copy(slots = slots).resolved(musicCard03)
-    return DesignCell(DesignId(id), title, ComponentType.CARD, recipe, isSaved = false)
+    return DesignCell(DesignId(id), title, ComponentType.CARD, recipe, isSaved = false, collectionCount = 0)
 }
 
 internal fun DesignCell.withoutBlur(): DesignCell =

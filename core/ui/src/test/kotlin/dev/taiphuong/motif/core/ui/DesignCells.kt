@@ -8,7 +8,14 @@ import dev.taiphuong.motif.domain.design.resolved
 
 internal fun cardCell(id: Long, title: String, isSaved: Boolean = false): DesignCell {
     val design = sampleDesign(id, title)
-    return DesignCell(design.id, title, ComponentType.CARD, design.recipe.resolved(musicCard03), isSaved)
+    return DesignCell(
+        design.id,
+        title,
+        ComponentType.CARD,
+        design.recipe.resolved(musicCard03),
+        isSaved,
+        collectionCount = 0,
+    )
 }
 
 internal fun buttonCell(id: Long, title: String): DesignCell {

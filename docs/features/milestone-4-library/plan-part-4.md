@@ -296,13 +296,13 @@ The keys and the proof that the shell can show them. No screen exists yet, so th
 
 ### Pull request 4d: `milestone-4/4d-collection-data`
 
-- [ ] 13. `RoomCollectionRepository`, bound in `DesignDataModule` (AC-16, AC-17, AC-19, AC-20). A write that throws `SQLException` answers `Failed`. Test T-15, with `FakeCollectionDao`.
+- [x] 13. `RoomCollectionRepository`, bound in `DesignDataModule` (AC-16, AC-17, AC-19, AC-20). A write that throws `SQLException` answers `Failed`. Test T-15, with `FakeCollectionDao`.
       Files: `data/design/.../RoomCollectionRepository.kt`, `CollectionRows.kt` (new), `DesignDataModule.kt` (change), `data/design/test/.../FakeCollectionDao.kt`, `RoomCollectionRepositoryTest.kt` (new)
       Check: `./gradlew :data:design:testDebugUnitTest --rerun`
-- [ ] 14. `RoomDesignRepository` gives every design its `collectionCount`, and `unsave` uses the transaction of step 8 (AC-15). `toCells` carries the number into `DesignCell`. Test T-16.
+- [x] 14. `RoomDesignRepository` gives every design its `collectionCount`, and `unsave` uses the transaction of step 8 (AC-15). `toCells` carries the number into `DesignCell`. Test T-16.
       Files: `data/design/.../RoomDesignRepository.kt`, `DesignRows.kt` (change), `data/design/test/.../RoomDesignRepositoryTest.kt`, `FakeDesignDao.kt` (change), `core/ui/.../DesignCell.kt` (change), `core/ui/test/.../DesignCellTest.kt` (change), `core/testing/.../FakeDesignRepository.kt` (change, only if a test needs it)
       Check: `./gradlew :data:design:testDebugUnitTest :core:ui:testDebugUnitTest --rerun`
-- [ ] 15. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 15. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 4e: `milestone-4/4e-add-to-collection-sheet`
 
@@ -521,3 +521,11 @@ No measurement of speed: nothing new draws during a drag or a scroll. A cell get
 **Step 10:** `DesignCollection` refuses a blank name and a negative number of designs, as `Recipe` refuses a blank title. It does not check the length, so a stored name never stops the app for that.
 
 **Step 11:** `domain/design/build.gradle.kts` gets `javax.inject` for the use cases, and `kotlinx-coroutines-test` for their tests. It had `:core:testing` already.
+
+**Step 13:** `writeOr` in `DatabaseWrites.kt` turns a refused write into the failed result of either repository. It takes the place of the private function of `RoomDesignRepository`.
+
+**Step 13:** `FakeCollectionDao` works on a `FakeDesignDao` and has no switch of its own for failing writes. One database holds both tables, so `failsWrites` of `FakeDesignDao` stops the writes of both.
+
+**Step 14:** The number of collections is added in `CollectionRows.kt`, by one function for every list of designs, and `DesignRows.kt` does not change. The designs and the numbers are two flows of the database. After one write that changes both, a list can show for a moment the new save mark with the old number.
+
+**Step 14:** `DesignCell.collectionCount` has no default, as in "Data and API". So four test files that build a cell change too, two of them in `:feature:feed:impl`.
