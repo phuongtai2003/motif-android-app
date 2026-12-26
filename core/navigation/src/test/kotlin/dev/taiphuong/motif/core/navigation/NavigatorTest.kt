@@ -176,6 +176,40 @@ class NavigatorTest {
         assertNull(navigator.keyAbove(ItemKey(2)))
     }
 
+    @Test
+    fun `a key that is shown as the first screen becomes the only one of the selected destination`() {
+        navigator.navigate(ItemKey(1))
+        navigator.selectDestination(LibraryKey)
+        navigator.navigate(ItemKey(2))
+        navigator.navigate(ItemKey(3))
+
+        navigator.showAsFirstScreen(ItemKey(4))
+
+        assertEquals(listOf<NavKey>(ItemKey(4)), libraryStack)
+        assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
+    }
+
+    @Test
+    fun `going back from a screen also leaves every screen above it`() {
+        navigator.navigate(ItemKey(1))
+        navigator.navigate(ItemKey(2))
+        navigator.navigate(ItemKey(3))
+
+        navigator.goBackFrom(ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
+    }
+
+    @Test
+    fun `going back from the first screen of a stack or from a screen that is not on it changes nothing`() {
+        navigator.navigate(ItemKey(1))
+
+        navigator.goBackFrom(HomeKey)
+        navigator.goBackFrom(ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
+    }
+
     private data object HomeKey : NavKey
 
     private data object LibraryKey : NavKey
