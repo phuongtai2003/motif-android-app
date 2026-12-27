@@ -67,10 +67,11 @@ sequenceDiagram
     Note over Koin: nothing is built yet
     Android->>Activity: onCreate
     Activity->>Koin: MainViewModel
-    Koin-->>Activity: built with its repositories, the gate and ModelSession
+    Koin-->>Activity: built with its repositories and the gate, ModelSession only as Lazy (1f)
     Activity->>Entry: the first screen
     Entry->>Koin: koinViewModel, with the nav key when the screen has one
     Koin-->>Entry: a ViewModel in the store of this entry
+    Activity->>WorkManager: resumeDownloads, when the first screen is known, on a background thread (1f)
     WorkManager->>Application: workManagerConfiguration, at its first use
     Application-->>WorkManager: the worker factory of Koin
     WorkManager->>Koin: ModelDownloadWorker
@@ -78,7 +79,7 @@ sequenceDiagram
 
     alt a part has no definition
         Koin-->>Entry: an exception at run time
-        Note over Koin: MotifGraphTest and MotifApplicationTest fail before that, in ./gradlew check
+        Note over Koin: MotifGraphTest, MotifApplicationTest and DefinitionRulesTest fail before that, in ./gradlew check
     end
 ```
 
@@ -113,7 +114,7 @@ Every module file has one public property with its type written out, for example
 | `feature/library/impl/.../LibraryFeatureModule.kt`, `libraryFeatureModule` | `LibraryViewModel`, `CollectionListViewModel`, `CollectionViewModel`, `AddToCollectionViewModel` | `viewModelOf` |
 | `feature/settings/impl/.../SettingsFeatureModule.kt`, `settingsFeatureModule` | `AppearanceViewModel`, `AiModelsViewModel`, `ChooseModelViewModel` | `viewModelOf` |
 | `feature/benchmark/impl/.../BenchmarkFeatureModule.kt`, `benchmarkFeatureModule` | `BenchmarkViewModel` | `viewModelOf` |
-| `app/.../MotifModules.kt`, `appModule` and `motifModules` | `MainViewModel`. The list holds `appModule` and the ten modules above that `:app` can name. `databaseModule` comes in through `designDataModule`, because only a data module may depend on `:core:database` | `viewModelOf` |
+| `app/.../MotifModules.kt`, `appModule` and `motifModules` | `MainViewModel`. The list holds `appModule` and the ten modules above that `:app` can name. `databaseModule` comes in through `designDataModule`, because only a data module may depend on `:core:database` | `viewModel` with a lambda since 1f, because `viewModelOf` gives no `Lazy` |
 
 How a definition is written:
 
@@ -292,6 +293,8 @@ What is true before it: no definition is built when Koin starts. Each one is bui
 - [x] 39. By the planner: the flows again on the new release build, the download that goes on after a force stop (T-28), and the start time of the build before and after, measured in turns (T-29).
 - [x] 39a. Not planned: `MainActivityTest` no longer opens the real database. Its exception reached the next test in one full run.
       Files: `MainActivityTest.kt`, `MainViewModelTest.kt`, `SilentDesignStorage.kt` (new, from a class inside `MainViewModelTest`)
+- [x] 39b. After the test report on 1f (Problem 2: no test holds the lazy wiring): a test opens the real wiring of the app and fails when Koin builds `ModelSession` or WorkManager with `MainViewModel` (T-30).
+      Files: `MotifApplicationTest.kt`
 - [ ] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
 - [ ] 41. The ticks of this plan and the status of part 1 in `parts.md`.
 
@@ -327,6 +330,7 @@ What is true before it: no definition is built when Koin starts. Each one is bui
 | T-27 | Lazy parts | architecture | Given the code, when the rule runs, then no Koin definition is built at the start of Koin. A made-up module with `createdAtStart` is found | `architecture-tests/test/.../DefinitionRulesTest.kt` |
 | T-28 | Android stays whole, AC-50 of Milestone 3 | manual, emulator | Given a download that `am force-stop` cut off, when the app is opened and nothing is tapped, then the job of the download is there again | `evidence/lazy-parts.md` |
 | T-29 | AC-5 | manual, emulator, and the vivo with the developer's OK | Given the release build before and after this pull request, when both start cold in turns, then both medians are written down | `evidence/lazy-parts.md` |
+| T-30 | Lazy parts | unit, Robolectric | Given the started app, when Koin builds `MainViewModel` and the storage has not answered yet, then `ModelSession` and WorkManager are not built. With `lazyOf(get())` in place of `inject()` for either of them, the test fails | `app/test/.../MotifApplicationTest.kt` |
 
 No frame times are measured. This part draws nothing in another way.
 
