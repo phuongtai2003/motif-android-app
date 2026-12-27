@@ -2,6 +2,10 @@ plugins {
     id("motif.feature.api")
 }
 
-dependencies {
-    implementation(projects.core.model)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.model)
+        }
+    }
 }

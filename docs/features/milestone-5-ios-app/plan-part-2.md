@@ -215,12 +215,12 @@ The ten modules become shared modules with the Android target only. Their files 
 
 - [x] 2. `parts.md` says what this plan decided for part 2: Kotlin stays, and the Compose plugins come in part 5. The list of part 5 gets them.
       Files: `docs/features/milestone-5-ios-app/parts.md`
-- [ ] 3. The list of libraries of the release build, before any change.
+- [x] 3. The list of libraries of the release build, before any change.
       Files: `evidence/release-classpath-before.txt`
       Check: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`
-- [ ] 4. The plugin `motif.shared.library`, with the Android target only and the task `test`. `MotifBuild.kt` gets the three SDK numbers as constants, and `configureAndroid()` reads them. `motif.feature.api` applies the new plugin and keeps `abiValidation()` and its two libraries, now in `commonMain`.
+- [x] 4. The plugin `motif.shared.library`, with the Android target only and the task `test`. `MotifBuild.kt` gets the three SDK numbers as constants, and `configureAndroid()` reads them. `motif.feature.api` applies the new plugin and keeps `abiValidation()` and its two libraries, now in `commonMain`.
       Files: `build-logic/convention/src/main/kotlin/motif.shared.library.gradle.kts` (new), `MotifBuild.kt`, `motif.feature.api.gradle.kts` (change)
-- [ ] 5. The ten build files apply the new plugin and name their libraries in `commonMain` and `commonTest`: `:core:model`, `:core:testing`, the three domain modules and the five feature `api` modules. `:core:testing` keeps JUnit for now.
+- [x] 5. The ten build files apply the new plugin and name their libraries in `commonMain` and `commonTest`: `:core:model`, `:core:testing`, the three domain modules and the five feature `api` modules. `:core:testing` keeps JUnit for now.
       Files: `core/model/build.gradle.kts`, `core/testing/build.gradle.kts`, `domain/*/build.gradle.kts`, `feature/*/api/build.gradle.kts`
 - [ ] 6. The moves, with `git mv` and no changed line: `src/main` to `src/commonMain` in the ten modules (77 files), `src/test` to `src/commonTest` in the three domain modules (29 files), and `api/api.api` to `api/android/api.api` in the five `api` modules.
       Check: `git diff -M --stat` shows every one of the 111 files as a rename of 100%. `./gradlew checkKotlinAbi` passes with the moved dumps.

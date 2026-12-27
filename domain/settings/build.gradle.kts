@@ -1,11 +1,16 @@
 plugins {
-    id("motif.jvm.library")
+    id("motif.shared.library")
 }
 
-dependencies {
-    implementation(projects.core.model)
-    implementation(libs.kotlinx.coroutines.core)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.model)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.junit)
+            implementation(libs.kotlin.test)
+        }
+    }
 }
