@@ -18,6 +18,7 @@ internal data class TestRequest(val path: String, val headers: Map<String, Strin
 internal sealed interface ServerAnswer {
     data object RequestedBytes : ServerAnswer
     data class RequestedBytesCutAfter(val sentBytes: Int) : ServerAnswer
+    data class RequestedBytesInTwoParts(val firstPart: Int, val beforeSecondPart: suspend () -> Unit) : ServerAnswer
     data object RequestedBytesInAChunk : ServerAnswer
     data object RequestedBytesAfterARedirect : ServerAnswer
     data class RedirectTo(val address: String) : ServerAnswer
@@ -69,6 +70,12 @@ internal class TestFileServer(
         ServerAnswer.RequestedBytes -> sendRequestedBytes(request.firstByte())
 
         is ServerAnswer.RequestedBytesCutAfter -> sendRequestedBytes(request.firstByte(), answer.sentBytes)
+
+        is ServerAnswer.RequestedBytesInTwoParts -> {
+            sendRequestedBytes(request.firstByte(), answer.firstPart)
+            answer.beforeSecondPart()
+            send(bytes.copyOfRange((request.firstByte() ?: 0) + answer.firstPart, bytes.size))
+        }
 
         ServerAnswer.RequestedBytesInAChunk -> sendRequestedBytesInAChunk(request.firstByte() ?: 0)
 
