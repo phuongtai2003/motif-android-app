@@ -8,6 +8,8 @@ private const val APP_MODULE = "app/"
 private const val NAVIGATION_SUITE = "androidx.compose.material3.adaptive.navigationsuite"
 private const val COLLECTION_NAV_KEY =
     "feature/library/api/src/main/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
+private const val SHEET_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/SheetScenes.kt"
+private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
 private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\s*:[^{=]*\bNavKey\b""")
 private val textProperty = Regex("""\bva[lr]\s+\w+\s*:[^=,)\n]*\bString\b""")
 
@@ -72,6 +74,40 @@ class NavigationRulesTest {
 
         assertEquals(listOf(textKey, textInSecondLine, textInBody), navKeysThatHoldAText(files))
     }
+
+    @Test
+    fun `the rule for the sheets reads the file that names ModalBottomSheet`() {
+        assertTrue(modalBottomSheet.containsMatchIn(sources.getValue(SHEET_SCENES)))
+    }
+
+    @Test
+    fun `only SheetScenes names ModalBottomSheet`() {
+        assertEquals(
+            emptyList(),
+            otherFilesThatNameModalBottomSheet(sources),
+            "A sheet is a destination with its own nav key, and SheetScenes.kt in :app draws the sheet around it. " +
+                "A screen draws only its content.",
+        )
+    }
+
+    @Test
+    fun `a file that names ModalBottomSheet is found, and SheetScenes and a string are not`() {
+        val import = "feature/feed/impl/src/main/kotlin/PlantedImport.kt"
+        val call = "app/src/main/kotlin/PlantedCall.kt"
+        val string = "feature/feed/impl/src/main/kotlin/PlantedString.kt"
+        val files = mapOf(
+            import to "import androidx.compose.material3.ModalBottomSheet",
+            call to "    Titled(\"Sheet\") { ModalBottomSheet(onDismissRequest = onDismiss) {} }",
+            string to "val name = \"ModalBottomSheet\"",
+            SHEET_SCENES to "import androidx.compose.material3.ModalBottomSheet",
+        )
+
+        assertEquals(listOf(import, call), otherFilesThatNameModalBottomSheet(files))
+    }
+
+    private fun otherFilesThatNameModalBottomSheet(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> path != SHEET_SCENES && modalBottomSheet.containsMatchIn(text) }
+        .keys.toList()
 
     private fun navKeysThatHoldAText(files: Map<String, String>): List<String> = files
         .filter { (_, text) -> navKeyDeclaration.containsMatchIn(text) && textProperty.containsMatchIn(text) }
