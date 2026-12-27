@@ -58,7 +58,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - Reference feature: Feed opens Detail. `...` below stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`. Copy its shape for a new feature:
   `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../RoomDesignRepository.kt`.
 - Create a module only when a milestone needs it. Apply a convention plugin from `build-logic/convention/src/main/kotlin/`, add the module to `settings.gradle.kts`, and add it to `docs/project-overview.md`.
-- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.hilt`, `motif.jvm.library` (includes the serialization plugin), `motif.feature.api`, `motif.feature.impl`. `motif.spotless` goes on the root build only and covers every module.
+- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.jvm.library` (includes the serialization plugin), `motif.feature.api`, `motif.feature.impl`. `motif.spotless` goes on the root build only and covers every module.
 
 ## Code
 
@@ -70,10 +70,10 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Nav key arguments:** the whole nav key is a constructor parameter of the ViewModel, and the entry passes it with `koinViewModel<XxxViewModel> { parametersOf(key) }`. Koin fills a parameter by its type, so each nav key type exists once. Example: `feature/detail/impl/.../DetailEntry.kt`.
 - **UiState:** one immutable data class with defaults, in `XxxUiState.kt`.
 - **Domain models** check their rules in `init {}`. Example: `domain/design/.../Design.kt`.
-- **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `DataStoreAppearanceRepository`, not `DesignRepositoryImpl`), and bound with `@Binds` in `XxxDataModule` (assumed).
-- **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with `@Inject constructor` and one `operator fun invoke`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).
+- **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `DataStoreAppearanceRepository`, not `DesignRepositoryImpl`), and bound to its interface in the Koin module of its data module, `XxxDataModule.kt`.
+- **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with a plain constructor and one `operator fun invoke`, and listed in the Koin module of its domain module, `XxxDomainModule.kt`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).
 - **Use case package:** `domain.x.usecase` holds use case classes only. Result types and helpers go one package up, in `domain.x`, because the Konsist rule fails on any other declaration there.
-- **Dependency injection:** Koin. `MotifApplication` starts it with `motifModules`. The Hilt modules and the `javax.inject` annotations of the data and domain modules are still in the code, not used, until pull request 1d of Milestone 5.
+- **Dependency injection:** Koin only, which `InjectionRulesTest` checks. `MotifApplication` starts it with `motifModules`. A domain module names Koin only in its `XxxDomainModule.kt`, so its other classes are plain Kotlin.
 - **Errors:** expected failures are sealed result types, not exceptions. Never catch `CancellationException`.
 - **Message of a failed write:** an enum value in a nullable `message` field of the UiState. A composable shows it in a snackbar and sends the action `DismissMessage`, which clears the field. Example: `feature/library/impl/.../CollectionMessageSnackbar.kt`.
 - **Strings:** user-facing text goes in the `strings.xml` of the module that shows it.
