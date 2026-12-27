@@ -1,0 +1,4 @@
+language = Objective-C
+package = litertlm
+headers = CLiteRTLM/engine.h CLiteRTLM/conversation.h CLiteRTLM/error_reporter.h
+headerFilter = CLiteRTLM/engine.h CLiteRTLM/conversation.h CLiteRTLM/error_reporter.h

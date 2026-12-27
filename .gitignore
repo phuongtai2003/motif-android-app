@@ -14,5 +14,8 @@ xcuserdata/
 # Model files for on-device tests. Never commit them.
 models/
 
+# The library of the model engine for iOS. The task fetchEngineLibrary puts it there. Never commit it.
+/engine/
+
 # Test evidence (screenshots, videos, logs, result files) stays on the developer's machine.
 docs/features/*/evidence/
