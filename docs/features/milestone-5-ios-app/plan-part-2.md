@@ -276,9 +276,9 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 21. The Xcode project, from the two files of the probe. `.gitignore` gets the user files of Xcode.
       Files: `iosApp/iosApp.xcodeproj/project.pbxproj`, `iosApp/iosApp/MotifApp.swift` (new), `.gitignore`
       Check: `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath iosApp/build build` ends with "BUILD SUCCEEDED". `git status` shows no file that Xcode wrote.
-- [ ] 22. The one command. It builds as step 21, boots the simulator when it is off, installs the app and starts it. The name of the simulator is its one argument, with `iPhone 18 Pro` when none is given.
+- [x] 22. The one command. It builds as step 21, boots the simulator when it is off, installs the app and starts it. The name of the simulator is its one argument, with `iPhone 18 Pro` when none is given.
       Files: `scripts/run_ios.sh` (new)
-- [ ] 23. By the builder, on the simulator: `scripts/run_ios.sh`, one picture of the screen, which is looked at once, then the simulator is shut down (T-6).
+- [x] 23. By the builder, on the simulator: `scripts/run_ios.sh`, one picture of the screen, which is looked at once, then the simulator is shut down (T-6).
       Files: `evidence/ios-app.png`, `evidence/ios-app.md`
 - [ ] 24. `SharedCodeRulesTest` also holds that `:shared` is the only module that makes a framework. `.claude/rules/conventions.md`: the row of `:shared` in the table, the commands for iOS, and where the Xcode project is.
       Files: `architecture-tests/.../SharedCodeRulesTest.kt`, `.claude/rules/conventions.md`
