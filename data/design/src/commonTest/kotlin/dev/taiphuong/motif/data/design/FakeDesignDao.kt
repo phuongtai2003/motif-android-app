@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.design
 
-import android.database.SQLException
+import androidx.sqlite.throwSQLiteException
 import dev.taiphuong.motif.core.database.DesignDao
 import dev.taiphuong.motif.core.database.DesignEntity
 import kotlinx.coroutines.flow.Flow
@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.yield
+
+private const val SQLITE_FULL = 13
 
 internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao {
     private val table = MutableStateFlow(rows)
@@ -51,7 +53,7 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     }
 
     fun checkWritable() {
-        if (failsWrites) throw SQLException()
+        if (failsWrites) throwSQLiteException(SQLITE_FULL, "the disk is full")
     }
 
     private fun nextId(rows: List<DesignEntity>): Long = (rows.maxOfOrNull { it.id } ?: 0) + 1

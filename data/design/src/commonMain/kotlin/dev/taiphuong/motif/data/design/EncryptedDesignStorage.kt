@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.design.DesignSource
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
 import dev.taiphuong.motif.domain.design.TemplateRepository
+import kotlin.time.Clock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -20,7 +21,7 @@ internal class EncryptedDesignStorage(
     private val currentTimeMillis: () -> Long,
 ) : DesignStorage {
     constructor(gate: DatabaseGate, designDao: DesignDao, templateRepository: TemplateRepository) :
-        this(gate, designDao, templateRepository, System::currentTimeMillis)
+        this(gate, designDao, templateRepository, { Clock.System.now().toEpochMilliseconds() })
 
     private val mutex = Mutex()
 

@@ -4,6 +4,7 @@ import dev.taiphuong.motif.domain.design.TokenPhrase
 import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenWording
 import dev.taiphuong.motif.domain.design.sharedTokens
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -13,10 +14,9 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Test
 
 class TokenWordingFileTest {
-    private val json = tokensFile.readText()
+    private val json = TOKENS_JSON
     private val wording by lazy { parseTokenWording(json) }
 
     @Test
@@ -26,7 +26,7 @@ class TokenWordingFileTest {
     }
 
     @Test
-    fun `type, range and options equal the shared tokens`() {
+    fun `type and range and options equal the shared tokens`() {
         val specs = Json.parseToJsonElement(json).jsonObject.mapValues { (_, value) ->
             val token = value.jsonObject
             when (token.getValue("type").jsonPrimitive.content) {
@@ -45,7 +45,7 @@ class TokenWordingFileTest {
     }
 
     @Test
-    fun `number phrases rise and end at the largest value, and every option has a phrase`() {
+    fun `number phrases rise and end at the largest value and every option has a phrase`() {
         sharedTokens.forEach { (name, spec) ->
             val phrases = wording.getValue(name).phrases
             when (spec) {
@@ -63,7 +63,7 @@ class TokenWordingFileTest {
     }
 
     @Test
-    fun `a placeholder in a phrase is value, name for a color, or a shared token`() {
+    fun `a placeholder in a phrase is value or name for a color or a shared token`() {
         wording.forEach { (name, token) ->
             val own = if (sharedTokens[name] == TokenSpec.Color) setOf("value", "name") else setOf("value")
             token.phrases.forEach { phrase ->

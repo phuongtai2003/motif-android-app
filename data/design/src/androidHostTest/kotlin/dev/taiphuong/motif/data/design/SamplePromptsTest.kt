@@ -14,13 +14,13 @@ class SamplePromptsTest {
 
         The prompt that Motif writes for each sample design, with the screen sizes sentence. Paste one into an AI tool and compare the result with the design in the app.
 
-        A test in `:data:design` keeps this file equal to what the app makes. Don't edit it by hand: change the wording in `data/design/src/main/assets/` and copy the new file that the test writes.
+        A test in `:data:design` keeps this file equal to what the app makes. Don't edit it by hand: change the wording in `data/design/assets/` and copy the new file that the test writes.
     """.trimIndent()
 
     @Test
     fun `docs sample-prompts holds the compiled prompt of every sample design`() {
         val manifests = readManifests().associateBy { it.id }
-        val wording = parseTokenWording(tokensFile.readText())
+        val wording = parseTokenWording(TOKENS_JSON)
         val prompts = sampleRecipes.map { recipe ->
             val manifest = manifests.getValue(recipe.template)
             val prompt = compilePrompt(recipe, manifest, wording, includeScreenSizes = true)

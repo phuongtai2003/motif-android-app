@@ -7,11 +7,11 @@ import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.DesignSource
 import dev.taiphuong.motif.domain.design.DesignWriteResult
 import dev.taiphuong.motif.domain.design.TokenValue
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 private const val NOW = 1_800_000_000_000
 
@@ -118,7 +118,7 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
-    fun `a copy is a new saved row with the given recipe, and the title and the type of its parent`() = runTest {
+    fun `a copy is a new saved row with the given recipe and the title and the type of its parent`() = runTest {
         val result = repository.saveCopy(DesignId(4), changedRecipe)
 
         val copy = changedRecipe.copy(title = "Tidal Glass")
@@ -173,7 +173,7 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
-    fun `a copy keeps the template and the tags of its recipe, and the title of its parent`() = runTest {
+    fun `a copy keeps the template and the tags of its recipe and the title of its parent`() = runTest {
         val shuffledRecipe = changedRecipe.copy(template = "sampler_01", tags = listOf("brutalist", "neon"))
 
         repository.saveCopy(DesignId(4), shuffledRecipe)

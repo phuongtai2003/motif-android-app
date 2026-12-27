@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.data.design
 
-import android.content.Context
 import dev.taiphuong.motif.domain.design.Presets
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TemplateRepository
@@ -8,22 +7,16 @@ import dev.taiphuong.motif.domain.design.TokenWording
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal class AssetTemplateRepository(
-    private val context: Context,
-) : TemplateRepository {
-    private val manifests by lazy {
-        context.assets.list("templates").orEmpty().map { parseTemplateManifest(readAsset("templates/$it")) }
-    }
-    private val wording by lazy { parseTokenWording(readAsset("tokens.json")) }
-    private val presets by lazy { parsePresets(readAsset("presets.json")) }
+internal class AssetTemplateRepository : TemplateRepository {
+    private val manifests by lazy { TEMPLATE_JSON_BY_FILE.values.map(::parseTemplateManifest) }
+    private val wording by lazy { parseTokenWording(TOKENS_JSON) }
+    private val presets by lazy { parsePresets(PRESETS_JSON) }
 
-    override suspend fun templates(): List<TemplateManifest> = withContext(Dispatchers.IO) { manifests }
+    override suspend fun templates(): List<TemplateManifest> = withContext(Dispatchers.Default) { manifests }
 
     override suspend fun template(id: String): TemplateManifest? = templates().find { it.id == id }
 
-    override suspend fun tokenWording(): Map<String, TokenWording> = withContext(Dispatchers.IO) { wording }
+    override suspend fun tokenWording(): Map<String, TokenWording> = withContext(Dispatchers.Default) { wording }
 
-    override suspend fun presets(): Presets = withContext(Dispatchers.IO) { presets }
-
-    private fun readAsset(path: String): String = context.assets.open(path).bufferedReader().use { it.readText() }
+    override suspend fun presets(): Presets = withContext(Dispatchers.Default) { presets }
 }

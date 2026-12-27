@@ -23,7 +23,7 @@ internal val templateSourceNames: Set<String> = templatesFolder.listFiles().orEm
     .toSet()
 
 internal val templateFiles: List<TemplateFile> =
-    projectRoot.resolve("data/design/src/main/assets/templates").listFiles().orEmpty().sorted().map(::TemplateFile)
+    projectRoot.resolve("data/design/assets/templates").listFiles().orEmpty().sorted().map(::TemplateFile)
 
 internal class TemplateFile(manifest: File) {
     private val json = Json.parseToJsonElement(manifest.readText()).jsonObject

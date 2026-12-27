@@ -4,11 +4,11 @@ import dev.taiphuong.motif.core.database.DatabaseGate
 import dev.taiphuong.motif.core.database.DatabaseOpenResult
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.domain.design.DesignStorageState
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 private const val NOW = 1_800_000_000_000
 
@@ -24,7 +24,7 @@ class EncryptedDesignStorageTest {
     }
 
     @Test
-    fun `an unreadable database makes the storage unreadable, and nothing is deleted or written`() = runTest {
+    fun `an unreadable database makes the storage unreadable and nothing is deleted or written`() = runTest {
         gate.result = DatabaseOpenResult.Unreadable
 
         assertEquals(DesignStorageState.Unreadable, storage.open())
@@ -50,7 +50,7 @@ class EncryptedDesignStorageTest {
     }
 
     @Test
-    fun `a sample design is in feed 1, with its source and the time of the insert`() = runTest {
+    fun `a sample design is in feed 1 with its source and the time of the insert`() = runTest {
         storage.open()
 
         assertEquals(setOf<Long?>(1L), designDao.rows.map { it.feedId }.toSet())

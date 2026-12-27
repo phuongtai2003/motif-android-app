@@ -3,9 +3,9 @@ package dev.taiphuong.motif.data.design
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.ValidationResult
 import dev.taiphuong.motif.domain.design.validateRecipe
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import org.junit.Test
 
 class SampleRecipesTest {
     @Test
@@ -24,7 +24,7 @@ class SampleRecipesTest {
     }
 
     @Test
-    fun `there are 4 music cards, 3 samplers and 3 buttons`() {
+    fun `there are 4 music cards and 3 samplers and 3 buttons`() {
         assertEquals(
             mapOf("music_card_03" to 4, "sampler_01" to 3, "cta_button_01" to 3),
             sampleRecipes.groupingBy { it.template }.eachCount(),

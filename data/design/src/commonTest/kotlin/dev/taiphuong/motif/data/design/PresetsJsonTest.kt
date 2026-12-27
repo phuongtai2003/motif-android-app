@@ -6,10 +6,10 @@ import dev.taiphuong.motif.domain.design.StylePreset
 import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.TonePreset
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import org.junit.Test
 
 class PresetsJsonTest {
     private val validJson = """

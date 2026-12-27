@@ -2,11 +2,11 @@ package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.design.ComponentType
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class TemplateFilesTest {
     private val validJson = """
@@ -30,9 +30,9 @@ class TemplateFilesTest {
     }
 
     @Test
-    fun `every template file parses, is named after its id, and the ids are the known templates`() {
-        val ids = templateFiles().map { file ->
-            parseTemplateManifest(file.readText()).id.also { assertEquals(file.nameWithoutExtension, it) }
+    fun `every template file parses and is named after its id and the ids are the known templates`() {
+        val ids = TEMPLATE_JSON_BY_FILE.map { (file, json) ->
+            parseTemplateManifest(json).id.also { assertEquals(file, "$it.json") }
         }
 
         assertEquals(setOf("music_card_03", "sampler_01", "cta_button_01"), ids.toSet())
@@ -79,7 +79,7 @@ class TemplateFilesTest {
     }
 
     @Test
-    fun `music_card_03 has the values Milestone 0 measured, in the same order`() {
+    fun `music_card_03 has the values Milestone 0 measured in the same order`() {
         val fromFile = readManifests().single { it.id == "music_card_03" }
 
         assertEquals(musicCard03, fromFile)

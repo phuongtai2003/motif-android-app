@@ -15,18 +15,18 @@ import dev.taiphuong.motif.domain.design.shuffleRecipe
 import dev.taiphuong.motif.domain.design.usesToken
 import dev.taiphuong.motif.domain.design.validateRecipe
 import kotlin.random.Random
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import org.junit.Test
 
 private const val SHUFFLES_PER_DESIGN = 100
 private const val MIN_TEXT_CONTRAST = 4.5
 
 class ShuffleOfSamplesTest {
     private val templates = readManifests()
-    private val presets = parsePresets(presetsFile.readText())
+    private val presets = parsePresets(PRESETS_JSON)
     private val styledTokens = presets.styles.flatMap { it.ranges.keys }.toSet()
     private val shuffles by lazy { sampleRecipes.flatMap(::shufflesOf) }
 

@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.design
 
-import android.database.SQLException
+import androidx.sqlite.SQLiteException
 
 internal inline fun <Result> writeOr(failed: Result, write: () -> Result): Result = try {
     write()
-} catch (_: SQLException) {
+} catch (_: SQLiteException) {
     failed
 }

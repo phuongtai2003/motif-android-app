@@ -9,6 +9,7 @@ import dev.taiphuong.motif.domain.design.CollectionRepository
 import dev.taiphuong.motif.domain.design.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignCollection
+import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -16,7 +17,7 @@ internal class RoomCollectionRepository(
     private val collectionDao: CollectionDao,
     private val currentTimeMillis: () -> Long,
 ) : CollectionRepository {
-    constructor(collectionDao: CollectionDao) : this(collectionDao, System::currentTimeMillis)
+    constructor(collectionDao: CollectionDao) : this(collectionDao, { Clock.System.now().toEpochMilliseconds() })
 
     override fun observeCollections(): Flow<List<DesignCollection>> =
         collectionDao.observeCollections().map { rows -> rows.map { it.toCollection() } }

@@ -8,11 +8,11 @@ import dev.taiphuong.motif.domain.design.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.DesignCollection
 import dev.taiphuong.motif.domain.design.DesignSource
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Test
 
 private const val NOW = 1_800_000_000_000
 
@@ -48,7 +48,7 @@ class RoomCollectionRepositoryTest {
     }
 
     @Test
-    fun `the designs of a collection come back in the order of the table, saved and with their collections`() =
+    fun `the designs of a collection come back in the order of the table and are saved and with their collections`() =
         runTest {
             createMusicAndTravel()
             repository.addDesign(travel, tidalGlass)
@@ -86,7 +86,7 @@ class RoomCollectionRepositoryTest {
     }
 
     @Test
-    fun `a rename, a removed design and a delete answer the id of the collection`() = runTest {
+    fun `a rename and a removed design and a delete answer the id of the collection`() = runTest {
         createMusicAndTravel()
         repository.addDesign(music, tidalGlass)
 

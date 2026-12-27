@@ -198,8 +198,8 @@ Rules for every builder and tester:
 
 ### Pull request 4h: `milestone-5/4h-design-data-shared` (about 250 lines, 32 moved files)
 
-- [ ] 17. `:data:design` becomes a shared module, all code in `commonMain`. The five JSON files move to `data/design/assets/`. A task `generateAssetConstants` writes them into constants. `AssetTemplateRepository` loses its `Context`. `DatabaseWrites.kt` catches `androidx.sqlite.SQLiteException`. The three clocks are `kotlin.time.Clock`.
-- [ ] 18. 15 test files move to `commonTest`: `kotlin.test`, no comma in the 14 names that have one, the constants in place of files, `throwSQLiteException` in the two fake DAOs. `SamplePromptsTest` stays in `androidHostTest`. Its intro names the new folder, so `docs/sample-prompts.md` is copied again. `:core:render` and `scripts/benchmark_results.py` name the new folder.
+- [x] 17. `:data:design` becomes a shared module, all code in `commonMain`. The five JSON files move to `data/design/assets/`. A task `generateAssetConstants` writes them into constants. `AssetTemplateRepository` loses its `Context`. `DatabaseWrites.kt` catches `androidx.sqlite.SQLiteException`. The three clocks are `kotlin.time.Clock`.
+- [x] 18. 15 test files move to `commonTest`: `kotlin.test`, no comma in the 14 names that have one, the constants in place of files, `throwSQLiteException` in the two fake DAOs. `SamplePromptsTest` stays in `androidHostTest`. Its intro names the new folder, so `docs/sample-prompts.md` is copied again. `:core:render` and `scripts/benchmark_results.py` name the new folder.
       Files: `data/design/**`, `core/render/build.gradle.kts`, `core/render/src/test/.../TemplateFiles.kt`, `scripts/benchmark_results.py`, `docs/sample-prompts.md`, `SharedCodeRulesTest.kt`
       Check: `./gradlew check`. 79 tests on Android and 78 on iOS. The Python tests. `git diff docs/sample-prompts.md` shows the intro only.
 

@@ -8,14 +8,14 @@ import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.compilePrompt
 import dev.taiphuong.motif.domain.design.sharedTokens
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import org.junit.Test
 
 class PromptCoverageTest {
     private val manifests = readManifests()
-    private val wording = parseTokenWording(tokensFile.readText())
+    private val wording = parseTokenWording(TOKENS_JSON)
 
     private fun compile(manifest: TemplateManifest, tokens: Map<String, TokenValue> = emptyMap()): CompiledPrompt =
         compilePrompt(
@@ -26,7 +26,7 @@ class PromptCoverageTest {
         )
 
     @Test
-    fun `every token of a template has a phrase, except the press duration`() {
+    fun `every token of a template has a phrase except the press duration`() {
         assertEquals(3, manifests.size)
         manifests.forEach { manifest ->
             val tokens = compile(manifest).segments.filterIsInstance<PromptSegment.Phrase>().map { it.token }.toSet()

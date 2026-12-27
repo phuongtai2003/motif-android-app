@@ -7,15 +7,15 @@ import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.TonePreset
 import dev.taiphuong.motif.domain.design.blendColors
 import dev.taiphuong.motif.domain.design.contrastRatio
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import org.junit.Test
 
 private const val MIN_TEXT_CONTRAST = 4.5
 
 class PresetsFileTest {
-    private val presets by lazy { parsePresets(presetsFile.readText()) }
+    private val presets by lazy { parsePresets(PRESETS_JSON) }
 
     @Test
     fun `the file has the styles and tones of the brief`() {

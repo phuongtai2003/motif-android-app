@@ -4,9 +4,9 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.DesignSource
 import dev.taiphuong.motif.domain.design.TokenValue
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import org.junit.Test
 
 class DesignRowsTest {
     private val row = sampleRecipes.first().toRow(ComponentType.CARD, DesignSource.SAMPLE, createdAt = 5)
@@ -21,7 +21,7 @@ class DesignRowsTest {
     }
 
     @Test
-    fun `a row holds its tokens, slots and tags as JSON`() {
+    fun `a row holds its tokens and slots and tags as JSON`() {
         assertEquals(
             """{"bg":"#0E2A33","primary":"#2FA8A0","accent":"#F2C38B","radius":32,"blur":24}""",
             row.tokensJson,

@@ -14,6 +14,6 @@ dependencies {
 }
 
 tasks.withType<Test>().configureEach {
-    inputs.files("src/main/kotlin", rootDir.resolve("data/design/src/main/assets"))
+    inputs.files("src/main/kotlin", rootDir.resolve("data/design/assets"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }
