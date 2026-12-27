@@ -33,7 +33,7 @@ private val MODEL_ID = ModelId("Small model")
 class DownloadJobsTest {
     private val context = RuntimeEnvironment.getApplication()
     private val workManager by lazy { WorkManager.getInstance(context) }
-    private val jobs by lazy { DownloadJobs(lazyOf(workManager)) }
+    private val jobs by lazy { WorkManagerDownloadJobs(lazyOf(workManager)) }
 
     @Before
     fun startWorkManager() = WorkManagerTestInitHelper.initializeTestWorkManager(context)

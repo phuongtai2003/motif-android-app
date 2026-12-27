@@ -14,6 +14,11 @@ internal fun Path.writeBytes(bytes: ByteArray) {
     FileSystem.SYSTEM.write(this) { write(bytes) }
 }
 
+internal fun Path.writeModel(sizeBytes: Long) {
+    FileSystem.SYSTEM.createDirectories(checkNotNull(parent))
+    writeBytes(ByteArray(sizeBytes.toInt()))
+}
+
 internal fun Path.readBytes(): ByteArray = FileSystem.SYSTEM.read(this) { readByteArray() }
 
 internal fun Path.exists(): Boolean = FileSystem.SYSTEM.exists(this)

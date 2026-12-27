@@ -2,34 +2,24 @@ package dev.taiphuong.motif.data.generation
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.work.WorkManager
-import androidx.work.testing.WorkManagerTestInitHelper
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
-import java.io.File
-import java.io.IOException
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import okio.Path.Companion.toOkioPath
-import org.junit.Before
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
+import okio.FileSystem
+import okio.IOException
 
 private const val BYTES_PER_GB = 1024L * 1024 * 1024
 
@@ -61,24 +51,20 @@ internal const val TWO_MODELS = """
     }
 """
 
-@RunWith(RobolectricTestRunner::class)
 class HuggingFaceModelRepositoryTest {
-    @get:Rule
-    val folder = TemporaryFolder()
-
-    private val context = RuntimeEnvironment.getApplication()
+    private val folder = newTestFolder()
     private val catalog = ModelCatalog { TWO_MODELS }
     private val first = catalog.models.first()
     private val second = catalog.models.last()
-    private val firstFile by lazy { File(folder.root, "models/first.model") }
-    private val secondFile by lazy { File(folder.root, "models/second.model") }
-    private val storeFile by lazy { File(folder.root, "models.preferences_pb") }
+    private val firstFile = folder / "models" / "first.model"
+    private val secondFile = folder / "models" / "second.model"
+    private val storeFile = folder / "models.preferences_pb"
 
-    @Before
-    fun startWorkManager() = WorkManagerTestInitHelper.initializeTestWorkManager(context)
+    @AfterTest
+    fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
 
     @Test
-    fun `the only ready model is picked and stored, and stays when an earlier one becomes ready`() = runTest {
+    fun `the only ready model is picked and stored and stays when an earlier one becomes ready`() = runTest {
         val store = openStore()
         val repository = openRepository(store)
         secondFile.writeModel(sizeBytes = 20)
@@ -106,7 +92,7 @@ class HuggingFaceModelRepositoryTest {
 
     @Test
     fun `a model that is not installed has the saved bytes of its partial file`() = runTest {
-        File(folder.root, "models/first.model.part").writeModel(sizeBytes = 7)
+        (folder / "models" / "first.model.part").writeModel(sizeBytes = 7)
 
         val states = openRepository().models.first().map { it.state }
 
@@ -124,7 +110,7 @@ class HuggingFaceModelRepositoryTest {
         val reopened = openRepository()
 
         assertEquals(second.id, reopened.pickedId())
-        assertEquals(ModelFile(second, secondFile.path), reopened.pickedFile())
+        assertEquals(ModelFile(second, secondFile.toString()), reopened.pickedFile())
     }
 
     @Test
@@ -134,7 +120,7 @@ class HuggingFaceModelRepositoryTest {
         val repository = openRepository()
         repository.pick(second.id)
 
-        secondFile.delete()
+        FileSystem.SYSTEM.delete(secondFile)
 
         assertEquals(first.id, repository.pickedId())
     }
@@ -145,7 +131,7 @@ class HuggingFaceModelRepositoryTest {
         val repository = openRepository()
         repository.pick(first.id)
 
-        firstFile.delete()
+        FileSystem.SYSTEM.delete(firstFile)
 
         assertNull(repository.pickedId())
         assertNull(repository.pickedFile())
@@ -165,7 +151,7 @@ class HuggingFaceModelRepositoryTest {
     fun `a pick that cannot be written keeps the old pick`() = runTest {
         firstFile.writeModel(sizeBytes = 10)
         secondFile.writeModel(sizeBytes = 20)
-        val dataStore = FakeFailingDataStore(openDataStore())
+        val dataStore = FakeFailingDataStore(openDataStore(storeFile))
         val store = ModelChoiceStore(dataStore)
         val repository = openRepository(store)
         assertEquals(ModelPickResult.Picked, repository.pick(second.id))
@@ -176,7 +162,7 @@ class HuggingFaceModelRepositoryTest {
 
         assertEquals(ModelPickResult.NotSaved, result)
         assertEquals(second.id, repository.pickedId())
-        assertEquals(ModelFile(second, secondFile.path), repository.pickedFile())
+        assertEquals(ModelFile(second, secondFile.toString()), repository.pickedFile())
     }
 
     @Test
@@ -206,17 +192,15 @@ class HuggingFaceModelRepositoryTest {
     }
 
     @Test
-    fun `the answer to the model choice is read without WorkManager`() = runTest {
-        val workManager = lazy { WorkManager.getInstance(context) }
+    fun `phones with 12 and 8 and 6 and 4 and 3 GB follow the table of recommended models`() = runTest {
+        val store = openStore()
 
-        openRepository(workManager = workManager).isModelChoiceAnswered.first()
+        val recommendedNames = listOf(12, 8, 6, 4, 3).map { memoryGb ->
+            val items = openRepository(store, memoryGb, ModelCatalog()).models.first()
+            items.singleOrNull { it.isRecommended }?.info?.name
+        }
 
-        assertFalse(workManager.isInitialized())
-    }
-
-    private fun File.writeModel(sizeBytes: Int) {
-        parentFile?.mkdirs()
-        writeBytes(ByteArray(sizeBytes))
+        assertEquals(listOf("Gemma 4 E2B", "Gemma 4 E2B", "Qwen2.5 1.5B", "Qwen2.5 1.5B", null), recommendedNames)
     }
 
     private suspend fun ModelRepository.pickedId(): ModelId? = models.first().singleOrNull { it.isPicked }?.info?.id
@@ -224,22 +208,19 @@ class HuggingFaceModelRepositoryTest {
     private fun TestScope.openRepository(
         store: ModelChoiceStore = openStore(),
         phoneMemoryGb: Int = 8,
-        workManager: Lazy<WorkManager> = lazy { WorkManager.getInstance(context) },
+        catalog: ModelCatalog = this@HuggingFaceModelRepositoryTest.catalog,
     ) = HuggingFaceModelRepository(
         catalog = catalog,
-        files = ModelFiles { folder.root.toOkioPath() },
+        files = ModelFiles { folder },
         choiceStore = store,
         space = DownloadSpace { 0 },
-        jobs = DownloadJobs(workManager),
+        jobs = FakeDownloadJobs(),
         failures = DownloadFailures(),
         phoneMemory = PhoneMemory { phoneMemoryGb * BYTES_PER_GB },
     )
 
     private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) =
-        ModelChoiceStore(openDataStore(job))
-
-    private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job) =
-        createPreferencesDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { storeFile }
+        ModelChoiceStore(openDataStore(storeFile, job))
 }
 
 private class FakeFailingDataStore(private val dataStore: DataStore<Preferences>) :
