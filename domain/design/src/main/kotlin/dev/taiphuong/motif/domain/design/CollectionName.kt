@@ -4,6 +4,7 @@ const val COLLECTION_NAME_MAX_LENGTH = 30
 
 private const val ZERO_WIDTH_JOINER = 0x200D
 private const val EMOJI_SELECTOR = 0xFE0F
+private const val LEFT_RIGHT_ARROW = 0x2194
 private const val SYMBOL_TYPE = Character.OTHER_SYMBOL.toInt()
 private const val SKIN_TONE_TYPE = Character.MODIFIER_SYMBOL.toInt()
 
@@ -44,8 +45,11 @@ private fun String.hasInvisibleCharacter(): Boolean {
 
 private fun IntArray.hasEmojiJoinerAt(index: Int): Boolean {
     if (this[index] != ZERO_WIDTH_JOINER || index == 0 || index == lastIndex) return false
-    return endsEmoji(this[index - 1]) && Character.getType(this[index + 1]) == SYMBOL_TYPE
+    return endsEmoji(this[index - 1]) && startsEmoji(this[index + 1])
 }
 
 private fun endsEmoji(codePoint: Int): Boolean =
     codePoint == EMOJI_SELECTOR || Character.getType(codePoint) in setOf(SYMBOL_TYPE, SKIN_TONE_TYPE)
+
+private fun startsEmoji(codePoint: Int): Boolean =
+    codePoint == LEFT_RIGHT_ARROW || Character.getType(codePoint) == SYMBOL_TYPE
