@@ -17,7 +17,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 |---|---|---|---|---|
 | 1 | Koin in place of Hilt, on Android | Nothing | L | Done |
 | 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | Done |
-| 3 | The models on iOS: files, download and engine | 2 | L | To do |
+| 3 | The models on iOS: files, download and engine | 2 | L | Done |
 | 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | To do |
 | 5 | Feed and Detail on the simulator | 4 | L | To do |
 | 6 | Library, collections, panes and sheets on iOS | 5 | L | To do |
@@ -219,6 +219,7 @@ Build:
 - The graph test of part 1, for the iOS graph too.
 
 From part 3:
+- **The words of AC-28, before this part is judged by it.** It asks that the card says "Ready" after the download. The first downloaded model is picked at once, so its card says "In use", and only another ready model says "Ready". Android does the same. The developer decides about the words (problem 2 of the test report of part 3).
 - **The time of the file check.** SHA-256 of the 2.48 GB took 49.5 seconds in a debug test on the simulator. Measure the release build. If it is too slow, the check gets a form of its own for iOS.
 - **The free space.** The check keeps 500 MB spare, and the engine writes a cache of 788 MB at the first load. Decide whether the check counts it.
 - **One real download over `https`.** Every download test on iOS used a server on the Mac with `http`.
@@ -247,6 +248,9 @@ Build:
 - The security test of the iOS app.
 - The docs: `docs/motif.md` (decisions, "Still open", progress, one line for the iOS side of each later milestone), `docs/project-overview.md`, `.claude/rules/conventions.md`, and `.claude/rules/preferences.md` if the developer agrees.
 - The list of what no simulator can show, under "Not verified" in the test report and in "Known gaps".
+
+From part 3:
+- **The words of AC-1.** It reads as if `./gradlew check` compared the pictures. Only `./gradlew verifyRoborazziDebug` does, so AC-1 needs both runs, and the developer decides about its words.
 
 Leave out: new code, except fixes that the tests ask for.
 

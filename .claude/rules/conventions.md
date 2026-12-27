@@ -8,14 +8,14 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 |---|---|
 | Build | `./gradlew assembleDebug` |
 | Release build, with R8 and signed with the fake key in `app/keystore/` | `./gradlew assembleRelease` |
-| Unit, screenshot and architecture tests on the computer (debug variant only, each test runs once) | `./gradlew test` |
+| Unit, screenshot and architecture tests on the computer (debug variant only, each test runs once). It draws the pictures and does not compare them, `verifyRoborazziDebug` does | `./gradlew test` |
 | Tests of the shared modules on the iOS simulator (needs Xcode, and no booted simulator) | `./gradlew iosSimulatorArm64Test` |
 | Fetch the library of the model engine for iOS, or check the one that is there | `./gradlew :data:generation:fetchEngineLibrary` (every build for iOS that needs `:data:generation` runs it by itself. The first one downloads 100 MB into the git-ignored `engine/`. With the folder in place it needs no network) |
 | Benchmark of the engine on the iOS simulator: 10 recipes, a cancelled reply and a reply with a JSON schema | `SIMCTL_CHILD_MOTIF_MODEL=<model file> SIMCTL_CHILD_MOTIF_WORK=<folder> ./gradlew :data:generation:iosSimulatorArm64Test --tests "*EngineBenchmarkTest*" --rerun -i` (needs Xcode and the file of Gemma 4 E2B. Both paths are absolute. Prints one row for each recipe and saves the result in `<folder>/benchmarks/`. The engine leaves a cache of 788 MB in the folder, so delete it after the run. Without the two variables the test only prints that it is skipped) |
 | Run the tests of one module again | `./gradlew :domain:design:testAndroidHostTest --rerun` for a shared module on the computer, `./gradlew :domain:design:iosSimulatorArm64Test --rerun` for a shared module on the iOS simulator, `./gradlew :feature:feed:impl:testDebugUnitTest --rerun` for an Android module |
 | Lint | `./gradlew lint` |
 | Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |
-| All of the above plus the ABI check. Needs Xcode, because it also compiles the shared modules for the iPhone, runs their tests on the iOS simulator and links the iOS framework | `./gradlew check` |
+| The tests, lint and the format check above, plus the ABI check. It compares no pictures, builds no APK and skips the benchmark of the engine. Needs Xcode, because it also compiles the shared modules for the iPhone, runs their tests on the iOS simulator and links the iOS framework | `./gradlew check` |
 | Build the iOS app, install it and start it on the iPhone 18 Pro simulator | `scripts/run_ios.sh` (needs Xcode. The name of another simulator is its one argument. It boots the simulator without a window, and `open -a Simulator` shows it. After: `xcrun simctl shutdown "iPhone 18 Pro"`) |
 | Fix the format of all Kotlin and Gradle files | `./gradlew spotlessApply` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |

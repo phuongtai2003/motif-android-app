@@ -433,8 +433,13 @@ The fixes for `security-report-part-3.md`, one commit each. This is step 44. It 
 - [x] 44f. Note 8, a deletion that follows links, from the second round of the security test. The three places that delete a folder use `deleteRecursively` of `kotlin.io.path`, which deletes a link and not what is behind it. `.gitignore` also gets `*.p8`, a key for App Store Connect.
       Files: `EngineLibrary.kt`, `.gitignore`
       Check: a link inside the library, the whole library as a link to a changed copy, and the folder `unfinished` as a link. Before the fix all files behind the links were gone (2, 31 and 2). With it the build stops, the link is gone, and all files behind it are there. A changed binary still stops the build, the right library passes, and a missing `engine/` still ends with the message about the network. `./gradlew spotlessCheck :architecture-tests:test :data:generation:compileKotlinIosSimulatorArm64` passes.
-- [ ] 45. Final test, after the security report: everything from scratch, `./gradlew check --rerun-tasks`, every picture, every Maestro flow on the emulators, and step 31 once more. One verdict per criterion. Report: `test-report-part-3.md`.
-- [ ] 46. The status of part 3 in `parts.md`.
+- [x] 45. Final test, after the security report: everything from scratch, `./gradlew check --rerun-tasks`, every picture, every Maestro flow on the emulators, and step 31 once more. One verdict per criterion. Report: `test-report-part-3.md`.
+      Result, on commit `3506a2e`: ready. AC-29, AC-30 and AC-32 pass, with 27 of 27 test cases, 1501 tests on the computer, 365 on the simulator, 253 unchanged pictures, 13 of 13 flows and 10 of 10 recipes. It found three low problems: 45a closes the first, the second waits in `parts.md` for part 7, and the third stays open.
+- [x] 45a. Not planned: problem 1 of the test report. With memory 0 in the Koin module of iOS no model was recommended, and every test passed. `GenerationDataModuleTest` (T-14) now has one more test for AC-32: a model is recommended for the memory of the simulator. It does not name the model, because the memory is that of the Mac.
+      Files: `GenerationDataModuleTest.kt`
+      Check: with memory 0 the new test fails and the other three pass. Without the fault all four pass. `./gradlew :data:generation:iosSimulatorArm64Test --rerun :architecture-tests:test --rerun spotlessCheck` passes, with 146 and 105 tests.
+- [x] 46. The status of part 3 in `parts.md`.
+      Result: part 3 is "Done". Parts 7 and 8 have the words of AC-28 and AC-1, which the developer decides. `requirements.md` did not change.
 
 ## Test cases
 
@@ -654,3 +659,5 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 44b, the early moments are real now.** `withTimeoutOrNull` rounds a time up to whole milliseconds. So the tries of the security report at 0.2, 0.5 and 0.8 ms were all at 1 ms. The case now sleeps on the thread of the test and then cancels. At 0.2 ms the reply had not reached the library yet and ended at once. At 0.5 ms it was so in some runs. So the lost moments begin at about 0.5 ms.
 - **Step 44c, three names more than the report asks for.** `teamID`, `signingCertificate` and `provisioningProfiles` are the names in the `.plist` file that an export of the app takes. `team-identifier` is the name in an `.entitlements` file.
 - **Step 44f, a link above the library is still followed.** When `engine/` itself is a link to the folder of another worktree, a failed check deletes the library there. This was tried once after the fix. Nothing in the project makes such a link, and `docs/project-overview.md` says not to make one.
+- **After the test report, problem 3 stays open.** When a file has the wrong content, some tests fail without a reason, because the message holds the bytes of both files and Gradle throws it away. Compare the bytes with a yes-or-no check when somebody works on these tests.
+- **After the test report, `conventions.md`.** The rows of `./gradlew test` and `./gradlew check` now say that neither of them compares the pictures, and that `check` builds no APK and skips the benchmark of the engine.
