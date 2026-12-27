@@ -78,8 +78,8 @@ Tick a line when its milestone has been checked (section 11).
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
-- Kotlin is 2.4.21, not 2.5.0. Part 2 of Milestone 5 decides about 2.5.0.
-- Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
+- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: the shared modules build with AGP 9.5.3 and Xcode 27.3, and their 220 tests pass on the computer and on the iOS simulator. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gate G2, at the start of part 3, looks at the version again.
+- Feature `api` modules are shared modules for Android and iOS since part 2 of Milestone 5. Kotlin ABI validation works there, with one dump for Android and one for iOS. It does not work in an Android library with built-in Kotlin, so an `api` module can't become one.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
 - The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 12 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
 - With F18 the copied rows can be read at Supabase, because they are not encrypted on the phone first. The developer chose this on 27 December 2026. In return a typed request and a picture are never copied.
@@ -481,11 +481,14 @@ core/database           Encrypted Room database, entities, DAOs and the Keystore
 core/datastore          DataStore
 core/common             Coroutine dispatchers
 core/testing            Fakes and test rules
+
+shared/                 The iOS framework Shared, made from the shared modules (Milestone 5)
+iosApp/                 The Xcode project of the iOS app, not a Gradle module (Milestone 5)
 ```
 
 - Presentation is `feature/*`, `core/designsystem`, `core/navigation`, `core/render` and `core/ui`. Domain is `domain/*` and `core/model`. Data is `data/*`, `core/database` and `core/datastore`.
 - Presentation and data both depend on domain. Domain depends on neither.
-- Domain modules are pure Kotlin and must not import Android classes. The one exception is `androidx.paging` from `paging-common`, which is plain Kotlin.
+- Domain modules are shared modules for Android and iOS. Their shared code is pure Kotlin and must not import Android classes. The one exception is `androidx.paging` from `paging-common`, which is plain Kotlin. A function that needs the platform has one file for Android and one for iOS, such as `CharacterCategory` in `:domain:design`.
 - Domain objects check their own rules in `init {}` and can't exist in an invalid state.
 - Expected failures use sealed result types, not exceptions.
 - Each screen has one immutable `UiState`, exposed as a `StateFlow`.
@@ -1494,11 +1497,11 @@ This section was written on 27 December 2026 from the documents in section 14. N
 ## 12. Tests
 
 **Tools**
-- **Unit tests:** JUnit 4, `kotlinx-coroutines-test` and Turbine. Use fakes from `:core:testing`, not a mocking library.
+- **Unit tests:** JUnit 4, `kotlinx-coroutines-test` and Turbine. Use fakes from `:core:testing`, not a mocking library. The tests of the shared modules use `kotlin.test` without JUnit, because they run on the computer and on the iOS simulator.
 - **Screenshot tests:** Roborazzi. They run on the computer with Robolectric, so no phone is needed.
 - **End-to-end tests:** Maestro flows in `.maestro/`, run against a phone or an emulator.
 - **Architecture tests:** Konsist rules in `:architecture-tests` check the layer and naming rules of section 5 for the whole project.
-- **ABI check:** each `feature:*:api` module has a saved ABI dump. The build fails when the public API changes and the dump was not updated.
+- **ABI check:** each `feature:*:api` module has two saved ABI dumps, one for Android and one for iOS. The build fails when the public API changes and the dumps were not updated.
 
 **What to test**
 - **Unit:** validator, JSON parser (fences, extra text, cut-off JSON), prompt compiler, combo picker weights, contrast fix, shuffle with locks, and each ViewModel.
