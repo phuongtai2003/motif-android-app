@@ -21,7 +21,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -320,10 +319,6 @@ class MainViewModelTest {
     }
 
     private fun unreadableStorage() = FakeDesignStorage(DesignStorageState.Unreadable)
-
-    private class SilentDesignStorage : DesignStorage by FakeDesignStorage() {
-        override suspend fun open(): DesignStorageState = awaitCancellation()
-    }
 
     private class SilentModelRepository(repository: ModelRepository = FakeModelRepository()) :
         ModelRepository by repository {
