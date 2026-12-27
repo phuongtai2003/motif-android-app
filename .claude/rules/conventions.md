@@ -13,7 +13,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Run the tests of one module again | `./gradlew :domain:design:testAndroidHostTest --rerun` for a shared module on the computer, `./gradlew :domain:design:iosSimulatorArm64Test --rerun` for a shared module on the iOS simulator, `./gradlew :feature:feed:impl:testDebugUnitTest --rerun` for an Android module |
 | Lint | `./gradlew lint` |
 | Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |
-| All of the above plus the ABI check. Needs Xcode, because it also runs the tests on the iOS simulator and links the iOS framework | `./gradlew check` |
+| All of the above plus the ABI check. Needs Xcode, because it also compiles the shared modules for the iPhone, runs their tests on the iOS simulator and links the iOS framework | `./gradlew check` |
 | Build the iOS app, install it and start it on the iPhone 18 Pro simulator | `scripts/run_ios.sh` (needs Xcode. The name of another simulator is its one argument. It boots the simulator without a window, and `open -a Simulator` shows it. After: `xcrun simctl shutdown "iPhone 18 Pro"`) |
 | Fix the format of all Kotlin and Gradle files | `./gradlew spotlessApply` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |

@@ -19,3 +19,5 @@ kotlin {
 }
 
 tasks.register("test") { dependsOn("testAndroidHostTest") }
+
+tasks.check { dependsOn("compileKotlinIosArm64") }
