@@ -163,7 +163,7 @@ New libraries are marked. Each needs the developer's yes.
 | Files in shared code | okio, kotlinx-io | okio (new as a named library) | DataStore for iOS already brings it |
 | Connection on iOS | `NSURLSession` in iOS code, or Ktor on both | `NSURLSession`. Android keeps its code | The Android download is security tested. No new library |
 | Engine on iOS | The C library called from Kotlin, or an own Swift class that wraps the Swift package and is handed to Kotlin | The C library from Kotlin (new, native: `CLiteRTLM.xcframework` 0.21.0). The Swift class only if G2 fails with it | No Swift code of our own, and Konsist can check who names the library |
-| JSON files of the data layer | Compose resources, or own loaders for each platform | Compose resources | One way for every resource |
+| JSON files of the data layer | Compose resources, own loaders for each platform, or a generated constant | Compose resources. The model list is a generated constant since part 3 | One way for every resource. The model list is needed before the Compose plugin comes in part 5 |
 | iOS pictures | Roborazzi for iOS | It (new: `roborazzi-compose-ios`, and 1.84.0 in place of 1.82.0) | Decided by the developer |
 | iOS flows | Maestro with steps for each platform, or XCUITest | Maestro | The thirteen flows exist |
 
@@ -211,3 +211,4 @@ Answers of the developer on 27 December 2026.
 11. The lowest iOS version is 18.0.
 12. The last part may change `.claude/rules/preferences.md` for two platforms. The developer reviews the lines in its pull request.
 13. Part 1 is built first, so the gates stay inside parts 2 to 5. The developer asked for part 1 on 27 December 2026.
+14. The engine on iOS runs on the CPU only until there is a real iPhone, because the GPU backend ends the app in the simulator. The build downloads the engine library for iOS and checks its pinned SHA-256 (approved with the plan of part 3).
