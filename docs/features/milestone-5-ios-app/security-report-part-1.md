@@ -26,6 +26,33 @@ Security tester: Claude (Opus), did not build the part. File names such as `s05`
 | 5 | A second start of the app makes SQLCipher log the path of the database | Note | By the code older than part 1. Not named in the docs | No |
 | 6 | A debug build or a build signed with the public fake key can open the database | Note | Carried. Milestone 12 | No |
 
+## After fix round 1
+
+27 December 2026, commit `1001ed7`, compared with `813a96a`. No device was used.
+
+**The verdict stays: Ready.** 0 must fix, 0 should fix. Notes 1 to 5 are done, note 6 is carried. The rest of this report is the record of what was found first.
+
+| # | State | What was checked |
+|---|---|---|
+| 1 | **Done.** The rule against `loadModules(` and `declare(` is left on purpose | "Behavior" and decision 6 of the plan now say "in another module file", and "Behavior" also names a module that is loaded after the start. The overview says the same in its known gaps. A search finds no `loadModules`, `loadKoinModules` or `declare(` in the Kotlin files |
+| 2 | **Done** | `DatabaseModuleTest` holds the passphrase, the gate and the database. The trial for the gate was made here: with `factory` in place of `single`, `the gate is one instance` fails and the other 46 tests pass (`r2-s04`). Without the change all 47 pass (`r2-s05`). The trials for the passphrase and the database are the builder's, read and not run again |
+| 3 | **Done** | The line and its second test are still there. The plan says why the screens need the line, and names Milestone 3 as the source |
+| 4 | **Done** | The overview says 245, and keeps the older numbers with their dates |
+| 5 | **Done** | The overview names the log line and its path, and says that the build of Milestone 4 was not tried |
+| 6 | **Carried** | Milestone 12, as before |
+
+**The corrected sentences say what this report found, no more and no less.** The two rows of "Points of earlier reports" are right now too.
+
+**The round opened nothing new:**
+
+- **Code:** no file in `src/main`, no keep rule and no version changed. The release APK has the same SHA-256 as the one tested first (`645297d0...`).
+- **Libraries:** the release still has the same 245. Robolectric and JUnit are not among them (`r2-s02`).
+- **The new test:** a scratch copy of its steps left no new file in the data folder of the app, no database file, no passphrase file and no passphrase in memory (`r2-s06`). By the code, the constructors do not touch the Keystore. Only `seal`, `unseal` and `deleteKey` do, and the test calls none of them.
+- **Commits:** the four new ones hold no secret and no word that looks like a serial number (`r2-s07`).
+- **All tests:** the saved results of `1001ed7` hold 1442 tests with 0 failures (read, not run again).
+
+**Still open, and small:** no test holds that `DataStore` is one instance. Note 2 named it, but did not ask for a test.
+
 ## What needs protecting
 
 - **The saved designs and the names of collections,** and **the passphrase of the database with its Keystore key.** Part 1 builds the classes that hold them in a new way.
@@ -253,6 +280,7 @@ In `docs/features/milestone-5-ios-app/evidence/part-1/security/`, git-ignored.
 | `s07-tests.txt`, `s08-lint-release.txt` | The tests without any change, and release lint |
 | `s09-secrets-serial.txt` | The search of the commits |
 | `s10-device-5556.txt` | The starts on the emulator, and every log line of the app |
+| `r2-s01` to `r2-s07` | Fix round 1: the libraries, the change of the gate and its result, the tests without it, the files of the new test, the search of the commits |
 | `scripts/` | The scratch tests, the list of libraries and the device script |
 
 ## Questions for the developer
