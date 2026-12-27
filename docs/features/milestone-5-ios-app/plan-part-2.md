@@ -297,7 +297,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
       Files: `evidence/flows/`
 - [x] 30. The security report, by a new Opus 5.6 agent. It covers at least: the libraries of the framework, asked at osv.dev, and the changes of the Android list if step 9 found any; the build phase of Xcode that runs Gradle, with the script sandbox off; what the Xcode project holds (no team, no name, no key, no entitlement, no network use); what `.gitignore` keeps out; and the new function per platform in the name check.
       Files: `security-report-part-2.md`
-- [ ] 31. The test report, by a new Opus 5.6 agent, after the security report.
+- [x] 31. The test report, by a new Opus 5.6 agent, after the security report.
       Files: `test-report-part-2.md`
 - [x] 32. Fix rounds, if a report asks for one. Then step 28 again.
 - [ ] 33. The ticks of this plan and the status of part 2 in `parts.md`.
