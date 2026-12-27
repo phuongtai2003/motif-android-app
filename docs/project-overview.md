@@ -297,27 +297,30 @@ Run the last line only when the size of the new file is the one of the list.
 
 ## Tests
 
-The final test of Milestone 3 ran every test again from scratch on 26 December 2026, on the last commit with code (`89a1cd9`): 877 tests, all passed. 161 of them are screenshot tests, with one baseline image each. The 36 tests of the Python scripts passed too.
+The final test of Milestone 4 ran every test again from scratch on 27 December 2026, on commit `520bc6f`: 1417 tests, all passed. 253 of them are screenshot tests, with one baseline image each. The 36 tests of the Python scripts passed too.
 
 | Module | Tests | Of these, screenshots |
 |---|---|---|
-| `:app` | 11 | |
-| `:domain:design` | 47 | |
+| `:app` | 94 | 20 |
+| `:domain:design` | 105 | |
 | `:domain:generation` | 113 | |
 | `:domain:settings` | 2 | |
-| `:data:design` | 23 | |
-| `:data:generation` | 144 | |
+| `:data:design` | 79 | |
+| `:data:generation` | 143 | |
 | `:data:settings` | 8 | |
-| `:core:designsystem` | 33 | 12 |
-| `:core:render` | 47 | 18 |
-| `:core:navigation` | 5 | |
-| `:feature:feed:impl` | 41 | 22 |
-| `:feature:detail:impl` | 152 | 45 |
+| `:core:database` | 44 | |
+| `:core:designsystem` | 41 | 12 |
+| `:core:render` | 51 | 18 |
+| `:core:ui` | 38 | 4 |
+| `:core:navigation` | 21 | |
+| `:feature:feed:impl` | 47 | 22 |
+| `:feature:library:impl` | 146 | 64 |
+| `:feature:detail:impl` | 212 | 49 |
 | `:feature:benchmark:impl` | 35 | 6 |
 | `:feature:settings:impl` | 184 | 58 |
-| `:architecture-tests` | 32 | |
+| `:architecture-tests` | 54 | |
 
-- Milestone 4 added these tests. The table above does not count them:
+- Milestone 4 added these tests. The table above counts them:
   - `:core:database`: `DesignDaoTest` and `CollectionDaoTest` on an in-memory database, `SchemaFileTest`, `DatabasePassphraseTest` and `EncryptedDatabaseGateTest`.
   - `:domain:design`: `CollectionNameTest`, also for invisible characters and for emoji that are glued from several, `CreateCollectionTest` and `RenameCollectionTest`, which show that a refused name writes nothing, `PresetsTest`, `ShuffleTest` and `ShuffleDesignTest`. New cases in `DesignTest`, `ContrastTest` and `RecipeResolvedTest`.
   - `:data:design`: `DesignRowsTest`, `RoomDesignRepositoryTest`, `RoomCollectionRepositoryTest`, `EncryptedDesignStorageTest`, `SampleRecipesTest`, `PresetsJsonTest`, `PresetsFileTest`, which checks the names in `presets.json`, the values of one style and one tone, and the text contrast of every pair, and `ShuffleOfSamplesTest`, which shuffles each sample design 100 times with random locks.
@@ -353,11 +356,12 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   - `engine-reuse.yaml`: a second run finds the model loaded. It needs a debug build and a ready model on the device.
 - `shared/answer-choose-model.yaml` and `shared/lock-panel.yaml` are parts of other flows and do not run alone.
 - The flows use two emulators. `emulator-5554` (`Pixel_10_Pro_XL`) holds Gemma 4 E2B. **Never clear it and never uninstall the app there,** because that deletes the model file. `emulator-5556` (`Motif_No_Model`) has no model file. `choose-model.yaml` runs only there, after `adb -s emulator-5556 shell pm clear dev.taiphuong.motif`.
+- In the final test of Milestone 3 (26 December 2026, commit `89a1cd9`), every check ran again from scratch: 877 tests, all passed, 161 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All nine flows of that time passed with the debug build. With the release build, seven passed on `emulator-5556`. The other two, `model-benchmark.yaml` and `engine-reuse.yaml`, need the test screen, which the release build does not show.
 - At the end of part 2 of Milestone 4 (26 December 2026, code of commit `49e6bfd`), every check ran again from scratch: 1077 tests, all passed, 193 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All ten flows passed, each on its first run: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `save.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, and `choose-model.yaml`, `ai-models.yaml`, `appearance.yaml`, `smoke.yaml` and `save.yaml` with the release build on `emulator-5556`.
 - At the end of part 3 of Milestone 4 (26 December 2026, code of commit `1888875`), every check ran again from scratch: 1145 tests, all passed, 207 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All eleven flows passed in 14 runs, each at its first try: `smoke.yaml`, `save.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, `choose-model.yaml`, `smoke.yaml`, `save.yaml`, `ai-models.yaml`, `appearance.yaml` and `panes.yaml` with the release build on `emulator-5556`, and `panes.yaml` with the debug build there too. The foldable emulator `Motif_Foldable` showed two panes when open, and Detail around the fold when half open.
-- At the end of part 5 of Milestone 4 (27 December 2026, commit `4342536`), every check ran again from scratch: 1411 tests, all passed, 253 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All thirteen flows passed: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `save.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, and `choose-model.yaml`, `smoke.yaml`, `save.yaml`, `collections.yaml`, `ai-models.yaml`, `appearance.yaml`, `shuffle.yaml` and `panes.yaml` with the release build on `emulator-5556`. Each passed at its first try, apart from `slider-ends.yaml`: its fixed drag heights no longer fitted the rows of Detail, which are higher with their locks, and it passed after they were measured again. `shuffle.yaml` ran with the release build in airplane mode. A drag of "Blur" with the release build had 96.8% of its frames within 32 ms.
 - At the end of part 4 of Milestone 4 (26 December 2026, commit `33dbef9`), every check ran again from scratch: 1316 tests, all passed, 251 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All twelve flows passed in 15 runs, each at its first try: `collections.yaml`, `smoke.yaml`, `save.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, and `choose-model.yaml`, `ai-models.yaml`, `appearance.yaml`, `smoke.yaml`, `save.yaml`, `collections.yaml` and `panes.yaml` with the release build on `emulator-5556`. With the release build a collection and its design were still there after a restart of the emulator, and an open collection showed again after Android ended the process in the background.
-- In the final test of Milestone 3, all nine flows of that time passed with the debug build. With the release build, seven passed on `emulator-5556`. The other two, `model-benchmark.yaml` and `engine-reuse.yaml`, need the test screen, which the release build does not show.
+- At the end of part 5 of Milestone 4 (27 December 2026, commit `4342536`), every check ran again from scratch: 1411 tests, all passed, 253 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All thirteen flows passed: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `save.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, and `choose-model.yaml`, `smoke.yaml`, `save.yaml`, `collections.yaml`, `ai-models.yaml`, `appearance.yaml`, `shuffle.yaml` and `panes.yaml` with the release build on `emulator-5556`. Each passed at its first try, apart from `slider-ends.yaml`: its fixed drag heights no longer fitted the rows of Detail, which are higher with their locks, and it passed after they were measured again. `shuffle.yaml` ran with the release build in airplane mode. A drag of "Blur" with the release build had 96.8% of its frames within 32 ms.
+- At the end of part 6 of Milestone 4, its final test (27 December 2026, commit `520bc6f`), every check ran again from scratch, with the numbers above. All thirteen flows passed: `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, and `choose-model.yaml`, `smoke.yaml`, `save.yaml`, `collections.yaml`, `shuffle.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` and `panes.yaml` with a new install of the release build on `emulator-5556`. Each passed at its first try, apart from `panes.yaml`: the commands that set the wide window had failed, so its first run was in the normal phone window. It passed at the second run, with the window set. Both builds were from commit `ac61bdd`, the last one that changed code of the app.
 - `scripts/frame_times.py` drags a slider or scrolls Feed on a device for 2 seconds and reads the frame times that Android recorded.
 - Frame times of the final test of Milestone 2, measured on 24 December 2026 on the vivo V2352A (Android 16, 120 Hz) with the build of `./gradlew assembleRelease`, with R8. One run of 2 seconds each. The goal is 90% of the frames within 32 ms:
 
@@ -368,6 +372,22 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   | Scroll of Feed | 140 | 98.6% | 22 ms |
 
   The phone already had a release build with the fake key, so the new build went over it with `adb install -r` and the data of the app stayed.
+- Frame times of the final test of Milestone 4, measured on 27 December 2026 on the vivo V2352A with the release build of commit `ac61bdd`, with R8. One run of 2 seconds each, with the same goal:
+
+  | Measured | Frames | Within 32 ms | 90th percentile |
+  |---|---|---|---|
+  | "Blur" of "Tidal Glass" | 119 | 99.2% | 26 ms |
+  | Scroll of Feed | 136 | 100% | 12 ms |
+
+- Start times on the vivo V2352A, measured on 27 December 2026 before and after the encrypted database came in. Both are release builds with R8. Six cold starts each, `TotalTime` of `am start -W`:
+
+  | Build | Six starts | Median |
+  |---|---|---|
+  | Before the database, commit `3e38494` | 231, 223, 233, 223, 234 and 233 ms | 232 ms |
+  | With the database, commit `ac61bdd` | 260, 247, 251, 271, 256 and 260 ms | 258 ms |
+
+  The first start with the database made the key and the database. It took 287 ms and is not one of the six.
+- For both measurements of Milestone 4 the release builds were signed with the debug key of the development machine instead of the fake key. So they went over the debug build on the phone, nothing was uninstalled, and the model files stayed.
 
 ## Known gaps
 
@@ -384,7 +404,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - The release build is signed with a fake key, `app/keystore/fake-release.jks`. The key and its password are in the repository, which is public, so anyone can sign with it. Never publish the app with it. A build signed with it can't be installed over a debug build: the app must be uninstalled first, which deletes the saved designs, the model file and the saved results in its files folder.
 - R8 works on the whole app in a release build. `app/src/main/keepRules/rules.keep` holds three rules. One keeps LiteRT-LM as it is: its native code finds Java classes by name, and the library ships no rules. The second keeps the names of the nav keys: Navigation 3 saves the name of each key on the back stack and finds the class by that name when the app comes back. The third keeps the constructor of the Room database class, which Room calls by name. Room brings the same rule itself. A new library that finds classes by name may need a rule too. Such a crash shows only in a release build, so run the Maestro flows on one after adding a library. Crash logs of a release build need `app/build/outputs/mapping/release/mapping.txt` of the same build to be readable.
 - Do not set `packageScope` in `app/build.gradle.kts` again. With `androidx.**`, `kotlin.**` and `kotlinx.**` in it, R8 left the classes that other code uses in their package and moved the rest away, and the app stopped at startup with `IllegalAccessError: Class kotlin.collections.l extended by class gq is inaccessible`.
-- Frame times of Milestone 1: a 2-second slider drag on the vivo V2352A, "Tidal Glass", measured on a release build with R8 switched off and signed with the debug key. The numbers of Milestone 2, with R8, are in "Tests". The goal is 90% of the frames within 32 ms:
+- Frame times of Milestone 1: a 2-second slider drag on the vivo V2352A, "Tidal Glass", measured on a release build with R8 switched off and signed with the debug key. The numbers of Milestones 2 and 4, with R8, are in "Tests". The goal is 90% of the frames within 32 ms:
 
   | Code | Frames within 32 ms | 90th percentile |
   |---|---|---|
@@ -395,7 +415,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   An earlier measurement before the fix gave 51% to 83%. The cause of the one slow run after it is not known. A fresh start of the app did not repeat it. The debug build is several times slower: 5% to 27% before the fix. It was not measured again after it.
 - The stage is always filled with the design's own background. In a low stage, Phone and Foldable look nearly the same, because the height limits both.
 - The phrases of the prompt are not links for a screen reader. It gets one action for each phrase instead, and hears the selected phrase as the state of the prompt. TalkBack was not tested, and neither was reaching a phrase with a hardware keyboard.
-- The nine Maestro flows of Milestone 3 pass on the emulators, `choose-model.yaml` on `Motif_No_Model` and the others on `Pixel_10_Pro_XL`. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 `smoke.yaml`, `slider.yaml` and `blur.yaml` ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). They were not tried there again in the final test of Milestone 3. Every install on the vivo needs a tap on the phone.
+- The nine Maestro flows of Milestone 3 pass on the emulators, `choose-model.yaml` on `Motif_No_Model` and the others on `Pixel_10_Pro_XL`. No Maestro flow has passed on the vivo: in part 1 of Milestone 1 its helper app stopped answering there, and a later install of it was declined. On 23 December 2026 `smoke.yaml`, `slider.yaml` and `blur.yaml` ran there with the final code and all failed, because the helper stopped answering again (`DeviceServerDiedException`). They were not tried there again in the final tests of Milestones 3 and 4. Every install on the vivo needs a tap on the phone.
 - The final test of Milestone 1 ran on the emulator only. Its verdict is "not ready" by the rule that every criterion must pass: AC-25 (Maestro on the phone) is FAIL and AC-29 (frame times on the phone, measured before the last stage change) is INCONCLUSIVE. The milestone was ticked in the brief by the developer before that test.
 - The filled stage has been seen on the emulator only, not on the phone. The size screenshots are drawn on the computer.
 - The color picker and Appearance have been tried on the emulator only, not on the phone.
@@ -407,7 +427,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - With a hardware keyboard, the focused card in Feed can sit half behind the top bar. The grid scrolls the card to the edge of the screen and does not count the bar.
 - In a window with one pane and a rail, Feed and Library can come back from Detail or Settings up to one row higher than the user left them. The rail goes away on those screens, so the grid that fades out is wider for a moment and can get one more column. A change between Feed and Library keeps the exact position. With two panes the rail stays beside Detail. Since part 5 of Milestone 4 the grid saves the place of its last scroll. This case was not tried again after that.
 - `GlassRulesTest` finds the blur functions of `:core:designsystem` and Haze. It does not notice Compose's own `Modifier.blur`, and it does not check `:core:designsystem` itself.
-- DataStore, LiteRT-LM and the libraries of Milestone 3 were looked up at osv.dev on 24 and 25 December 2026. guava was the only one with a known vulnerability, and it is pinned to a fixed version. On 26 December 2026 all 201 libraries of the release were asked again, and none had a known one. Nothing asks again by itself, and Gradle does not compare checksums of libraries.
+- DataStore, LiteRT-LM and the libraries of Milestone 3 were looked up at osv.dev on 24 and 25 December 2026. guava was the only one with a known vulnerability, and it is pinned to a fixed version. On 26 December 2026 all 201 libraries of the release were asked again, and none had a known one. On 27 December 2026 all 218 library entries of the release were asked, and none had a known one. Nothing asks again by itself, and Gradle does not compare checksums of libraries.
 - The app tells Android its stored mode with `UiModeManager.setApplicationNightMode`. So `isSystemInDarkTheme()` gives the mode of the app, which is the mode of the phone only when System is picked. `MainActivity` takes a change of the mode itself (`android:configChanges="uiMode"`) and is not created again for it. The first start after an update from a build without this still shows the splash screen in the mode of the phone. Seen on the emulator only.
 - **Not shown on a device yet, after the final test of Milestone 3:**
   - The engine in the release build itself, because that build does not show the test screen. A test copy of it, with one changed line, ran Gemma 4 E2B with R8 on the GPU of the vivo: 10 of 10 valid.
@@ -429,14 +449,17 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
 - LiteRT-LM holds a downloader of its own, `ModelSync`. The app never calls it, and `NetworkRulesTest` fails when a file names it. The network rules read the Kotlin and Java files of every source folder that is not a test folder, in every module. Only a module in the `docs` folder at the top of the project would not be read. They do not see ways that take intent: a service asked for by a string, reflection, an address built without the text `java.net`, and classes that the rules do not name.
 - In part 4, Android stopped two of three downloads on the vivo once, both with the screen off (`device_idle`). Both finished. One waited about 52 seconds before it went on, and the cause is not known. A Wi-Fi cut in deep idle was not tested. In the final test a download with the screen off was not stopped, but the phone was on USB power, so it was not in deep idle.
 - **The database, after part 1 of Milestone 4:**
-  - The Keystore key with StrongBox has not run on a real phone. Only the path without StrongBox ran, on emulators. Part 6 runs it.
-  - `KeystorePassphraseCipher`, `EncryptedDriver` and `CipherFileCheck` have no unit test, because they need the Android Keystore and a native library. Runs on the emulators cover them.
+  - The Keystore key with StrongBox has run on no device. The vivo V2352A names no StrongBox feature, so the path without StrongBox ran there too, as on the emulators. Its key has the security level 1, the trusted environment.
+  - `KeystorePassphraseCipher`, `EncryptedDriver` and `CipherFileCheck` have no unit test, because they need the Android Keystore and a native library. Runs on the emulators and on the vivo cover them.
   - When the database can't be read, SQLite itself removes its write-ahead log and its index file (`motif.db-wal` and `motif.db-shm`) as it closes the file. A log that it can read is copied into `motif.db` first. The app's own code deletes nothing before "Start fresh". AC-5 says so since 26 December 2026 (decision 12 of the requirements of Milestone 4). A read-only try was looked at and not built: it can't roll back a journal that a killed app left.
   - The error screen can show for a database that the next start can read: with a damaged start of `motif.db` and a good log, SQLite repaired the file as it closed it. "Try again" is on the screen for this since part 2. It was not tried with such a file.
   - The try at the start reads only the start of the database file. Damage further inside is not seen there: a query of Room fails later, nothing catches it, and there is no way to "Start fresh" from there. The developer keeps this as a known gap (decision 14 of the requirements of Milestone 4).
   - `SQLCipherDriver` sets the journal mode to `delete` on each connection it opens, and Room sets it to `WAL` again. So each start leaves the write-ahead log and enters it again. Read from the source of SQLCipher 4.22.0, not measured.
   - The file `motif.db.lck` of Room stays after "Start fresh". It is empty.
-  - The start time was measured on an emulator only. Part 6 measures it on a real phone.
+  - The start time was measured on one real phone only, with six starts of each build, signed with the debug key. The numbers are in "Tests". A slower phone was not tried.
+  - The passphrase of the database stays in the memory of the app while it runs, and is not overwritten (`DatabasePassphrase.kt`). Accepted.
+  - SQLCipher writes the line `Database keying operation returned:0` to the log when it opens the database. The number is a result code, not the key. Accepted.
+  - The log of a write that fails on a device was never seen. The app logs nothing there (`DatabaseWrites.kt`). What SQLCipher logs then is not known.
 - **Save and Library, after part 2 of Milestone 4:**
   - A save that fails in a cell of Feed or Library says nothing. The mark only stays as it was. Detail says "Couldn't save" (decision 15 of the requirements of Milestone 4).
   - `save` and `unsave` answer `Written` also for a design that is gone. Nothing in the app deletes a single design yet. `saveCopy` answers `Failed` when the parent is gone, and since part 5 also when the app does not know its component type.
@@ -453,11 +476,13 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   - A row of the sheet keeps its mark without a message when a write fails, as the save mark of a cell does (decision 30).
   - After a tap in the sheet, a row can show the new number of designs with the old tick for a moment. It ends by itself, and the stored data is right. The developer accepted this (decision 37).
   - The 30 characters of a name are counted as Kotlin counts them, so most emoji count as 2.
-  - A name can still draw nothing. A letter or symbol without a picture, such as the Hangul filler U+3164 or the blank Braille pattern U+2800, is accepted, and so is a name of only a selector or an accent. The rule refuses control and format characters, line and paragraph separators, and half of a surrogate pair (decision 46).
+  - A name can still draw nothing. A letter or symbol without a picture, such as the Hangul filler U+3164 or the blank Braille pattern U+2800, is accepted, and so is a name of only a selector or an accent. Such a character can also hide in a normal name: "Jazz" with an emoji selector at its end is accepted beside "Jazz". So is "Jazz" with a letter of another script that looks the same, such as a Cyrillic "а". The rule refuses control and format characters, line and paragraph separators, and half of a surrogate pair (decision 46).
+  - The joiner U+200D is also accepted between two symbols that are no emoji, such as two stars. So two names can look the same.
   - The flags of England, Scotland and Wales are refused in a name, because they are built from tag characters, which are format characters.
   - Words that need U+200C or U+200D between letters, as in Persian and in some Indian scripts, are refused in a name.
   - The unit tests use the Unicode tables of the JDK, and a phone those of Android. An emoji that is newer than the tables of an old phone has no kind there, so a joiner next to it is refused.
   - A name that was stored before the rule for invisible characters is not checked again.
+  - When Android ends the process while the name dialog is open, the typed name stays in the saved state. After the restart the dialog is closed, and the next name dialog on that screen shows the old text (`CollectionNameDialog.kt`). Accepted.
   - A title much longer than those of the sample designs can lose a line in the top bar of Detail at 360 dp wide and 200% font size. Not tried with such a title.
   - The code that connects the parts in the entry builders, such as `CollectionEntry.kt`, has no unit test, because the real entries need Hilt. `collections.yaml` and the looks on the emulator cover it.
 - **Presets, locks and Shuffle, after part 5 of Milestone 4:**
@@ -469,5 +494,10 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   - While the design is expanded beside the place of the panels, the Shuffle button covers about 8 dp of its lower right corner. On a foldable that is half open, the size switch changes its width at once when the design is expanded.
   - Most pictures of the sizes of Detail show only the lock of the Template card, because they start at the top of the panels. Only those at 600 dp and in a pane of 704 dp show locks of "Colors". No picture shows the rows in a pane of 344 dp.
   - No test covers a second tap on Shuffle while a shuffle runs. The ViewModel ignores it.
+- **From the security reports of Milestone 4:**
+  - With an unlocked phone, `adb` can read what is on the screen, also of the release build. This is true for every app. Accepted.
+  - For Milestone 5: a new way to store a shuffled design must keep its template and its component type together. Today only `saveCopy` stores one, and it takes the type from the parent.
+  - For Milestone 6: a typed request must not stay in the saved state without a decision, as a typed collection name can today.
+  - For Milestone 6, when a model makes designs in the app: the first design, which opens by itself beside Feed or Library, must start no generation. Today it can't, because Detail does not know the generation module (`DetailRulesTest`).
 - `DatabaseErrorScreenScreenshotTest.databaseErrorLight` gave a blank picture once and passed on the retry. The cause is not known.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.

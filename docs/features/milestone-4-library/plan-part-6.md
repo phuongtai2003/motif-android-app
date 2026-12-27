@@ -200,19 +200,19 @@ Each step reads its file from top to bottom against the code. Every name in back
 
 ### Pull request 6e: `milestone-4/6e-final-test`
 
-- [ ] 13. The runner runs every automatic check from scratch on the last commit of 6d and saves the four outputs with the commit (AC-42, AC-43).
+- [x] 13. The runner runs every automatic check from scratch on the last commit of 6d and saves the four outputs with the commit (AC-42, AC-43).
       Files: `evidence/end-of-part/`
       Check: T-8
-- [ ] 14. The runner runs the flows, each once. On `emulator-5554`, after `adb install -r` of the debug build: `engine-reuse.yaml` and `model-benchmark.yaml`. On `Motif_No_Model`, after an uninstall and a new install of the release build: `choose-model.yaml` first, then `smoke`, `save`, `collections`, `shuffle`, `slider`, `slider-ends`, `blur`, `appearance`, `ai-models` and `panes`, with the window of `panes.yaml` set before and reset after. The two pictures of `blur.yaml` are looked at once (AC-8, AC-43).
+- [x] 14. The runner runs the flows, each once. On `emulator-5554`, after `adb install -r` of the debug build: `engine-reuse.yaml` and `model-benchmark.yaml`. On `Motif_No_Model`, after an uninstall and a new install of the release build: `choose-model.yaml` first, then `smoke`, `save`, `collections`, `shuffle`, `slider`, `slider-ends`, `blur`, `appearance`, `ai-models` and `panes`, with the window of `panes.yaml` set before and reset after. The two pictures of `blur.yaml` are looked at once (AC-8, AC-43).
       Files: `evidence/flows/`
       Check: T-9, T-10
 - [x] 15. The planner runs the block on the vivo, steps 1 to 7 of "Behavior" (AC-40, AC-41, and the key of AC-3). **The planner asks the developer for the phone at that time.**
       Files: `evidence/vivo/`
       Check: T-11, T-12, T-13, T-16
-- [ ] 16. The security test of the milestone, by a new Opus 5.6 agent: the name rule, the files of the phone, the release APK against the one of part 5, one question to OSV for the libraries of the release, and one table with the state of every note of parts 1 to 5.
+- [x] 16. The security test of the milestone, by a new Opus 5.6 agent: the name rule, the files of the phone, the release APK against the one of part 5, one question to OSV for the libraries of the release, and one table with the state of every note of parts 1 to 5.
       Files: `docs/features/milestone-4-library/security-report.md` (new), `evidence/security/`
       Check: T-15. No must-fix problem is open
-- [ ] 17. The test report of the milestone, by a new Opus 5.6 agent that reads the finished security report. It has a result for each of the 51 criteria, judged from the saved files. The tester runs no Gradle command.
+- [x] 17. The test report of the milestone, by a new Opus 5.6 agent that reads the finished security report. It has a result for each of the 51 criteria, judged from the saved files. The tester runs no Gradle command.
       Files: `docs/features/milestone-4-library/test-report.md` (new)
       Check: T-14. 51 rows, each with its proof, or with the report it is carried over from and the reason
 - [ ] 18. The numbers go into the docs: the test counts by module, the flows and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the two gaps "Part 6 runs it" with what the phone showed, the status in `parts.md`, and the ticks of this plan. **The tick of Milestone 4 in `docs/motif.md` only when both reports say "Ready". Otherwise the developer decides.**
@@ -328,3 +328,8 @@ Choices of this plan:
 - **Two more gaps of the name rule,** found by the builder of 6a. The flags of England, Scotland and Wales are refused, because they are built from tag characters, which are format characters. Words that need U+200C or U+200D between letters, as in Persian and in some Indian scripts, are refused too. Step 9 puts both into the known gaps.
 - **Step 10 also changes the lines around the named sections.** Row 5 of section 11 and the progress line of Milestone 5 say that the presets exist, and what is new on top of them (decision 2). Section 4 says which destinations exist today. Section 8 and three other places name `templateRegistry` as the code does.
 - **Step 11 adds a rule for the database** to "Code", because `DatabaseRulesTest` holds one and no bullet named it.
+- **The numbers of step 18 were written before the test report,** from the same saved files, so that the tester judges the docs as they stay. The tick of Milestone 4 and the status in `parts.md` come after the report.
+- **`panes.yaml` passed at its second run.** The runner had not set the wide window before the first run, because its commands for it failed. So that run was in the normal phone window (`evidence/flows/final/`).
+- **The release APK of the last commit equals the one that the flows and the phone ran,** except for the file that names the commit (`evidence/end-of-part/apk-compare.txt`). On the phone it had the signature of the debug key.
+- **Notes 1, 2, 5 and 6 of the security report became lines in the known gaps** of `docs/project-overview.md`. Its question to OSV is there too.
+- **The test report says "Not ready": 49 of 51 criteria pass.** AC-42 fails on one clause, because three rules of `conventions.md` have no architecture test: only `SheetScenes.kt` names `ModalBottomSheet`, in `:app` only `PaneScenes.kt` names the pane libraries, and only `CreateCollection` and `RenameCollection` call `checkCollectionName`. AC-51 fails on one clause, because the joiner U+200D is also accepted between two symbols that are no emoji, as this plan describes the rule, while the criterion says "between two emoji". So step 18 stays open: Milestone 4 gets no tick and `parts.md` keeps its status. A sixth pull request, 6f on `milestone-4/6f-fix-round`, adds the three rules, holds the developer's decision for AC-51, runs the checks again and brings the second test report.
