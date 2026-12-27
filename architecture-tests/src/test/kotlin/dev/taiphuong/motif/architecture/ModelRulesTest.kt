@@ -35,6 +35,8 @@ class ModelRulesTest {
     private val definitionOfTheCLibrary = "data/generation/src/nativeInterop/cinterop/litertlm.def"
     private val headersThatMayBeBound =
         setOf("CLiteRTLM/engine.h", "CLiteRTLM/conversation.h", "CLiteRTLM/error_reporter.h")
+    private val definitionOfTheCipherLibrary = "core/database/src/nativeInterop/cinterop/sqlcipher.def"
+    private val headersOfTheCipherLibrary = setOf("SQLCipher/sqlite3.h")
     private val boundHeader = Regex("""[\w/.]*(\.h\b|\*)|\bmodules\b""")
     private val headerName = Regex("""\w\.h\b""")
     private val frameworkName = Regex("LiteRT-?LM", RegexOption.IGNORE_CASE)
@@ -137,12 +139,15 @@ class ModelRulesTest {
     }
 
     @Test
-    fun `only the definition of the C library binds headers, and only three`() {
+    fun `only the definitions of the two C libraries bind headers, and only the ones that are needed`() {
         assertEquals(
-            mapOf(definitionOfTheCLibrary to headersThatMayBeBound),
+            mapOf(
+                definitionOfTheCLibrary to headersThatMayBeBound,
+                definitionOfTheCipherLibrary to headersOfTheCipherLibrary,
+            ),
             headersByDefinition(readAll(cinteropDefinitions)),
-            "LiteRtModelEngine needs these three headers only. Take the others out of the .def file: model_sync.h " +
-                "downloads, and the app has its own download. Another C library gets its own entry in this rule.",
+            "LiteRtModelEngine needs three headers only, and the driver of the database one. Take the others out of " +
+                "the .def file: model_sync.h downloads, and the app has its own download. Another C library gets its own entry in this rule.",
         )
         assertEquals(
             emptyList(),

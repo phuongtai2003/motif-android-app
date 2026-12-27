@@ -238,15 +238,16 @@ class NetworkRulesTest {
     }
 
     @Test
-    fun `folders named docs and engine are skipped only at the top of the project`() {
+    fun `folders named docs, engine and cipher are skipped only at the top of the project`() {
         val foldersWithProductionCode = listOf(
             "domain/docs",
             "core/engine",
+            "core/cipher",
             "domain/docs/src/main/kotlin",
             "core/render/src/main/kotlin/dev/taiphuong/motif/build",
             "core/render/src/main/kotlin/dev/taiphuong/motif/docs",
         )
-        val skippedFolders = listOf("docs", "engine", "core/model/build", ".git")
+        val skippedFolders = listOf("docs", "engine", "cipher", "core/model/build", ".git")
 
         assertEquals(
             foldersWithProductionCode,

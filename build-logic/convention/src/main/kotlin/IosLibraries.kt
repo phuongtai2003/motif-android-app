@@ -11,43 +11,77 @@ import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.tasks.TaskProvider
 
-private const val RELEASES = "https://github.com/google-ai-edge/LiteRT-LM/releases/download"
-private const val ARCHIVE_SHA256 = "1bc82b9f478bd4dff4435adf8c23ebf499aa1891c44240a79476b916c7fa5ec5"
-private const val LIBRARY_SHA256 = "45650db5a5012db342c76a8ada99c609aac86e80258b22c4ca1a7fce222e5549"
+private const val ENGINE_RELEASES = "https://github.com/google-ai-edge/LiteRT-LM/releases/download"
+private const val ENGINE_ARCHIVE_SHA256 = "1bc82b9f478bd4dff4435adf8c23ebf499aa1891c44240a79476b916c7fa5ec5"
+private const val ENGINE_LIBRARY_SHA256 = "45650db5a5012db342c76a8ada99c609aac86e80258b22c4ca1a7fce222e5549"
+
+private const val CIPHER_RELEASES = "https://github.com/sqlcipher/SQLCipher.swift/releases/download"
+private const val CIPHER_ARCHIVE_SHA256 = "6f9bb444b0044ef5d05dd4fdcc85c0b4d4b5ce4ed938d7b6684c6b23fd4d960a"
+private const val CIPHER_LIBRARY_SHA256 = "475be81eb26868d936de01d282c0233896633ef89db4512a0506acc5ebbffa3d"
 
 fun Project.engineLibraryFolder(): File =
-    rootDir.resolve("engine/ios/${engineLibraryVersion()}/CLiteRTLM.xcframework")
+    rootDir.resolve("engine/ios/${versionOf("litertlm-android")}/CLiteRTLM.xcframework")
 
-fun Project.registerFetchEngineLibrary(): TaskProvider<Task> {
-    val library = engineLibraryFolder()
-    val address = "$RELEASES/v${engineLibraryVersion()}/${library.name}.zip"
-    return tasks.register("fetchEngineLibrary") {
-        doLast {
-            if (!library.exists()) fetchLibrary(address, library)
-            checkLibrary(library)
-        }
+fun Project.cipherLibraryFolder(): File =
+    rootDir.resolve("cipher/ios/${versionOf("sqlcipher-android")}/SQLCipher.xcframework")
+
+fun Project.registerFetchEngineLibrary(): TaskProvider<Task> = registerFetchLibrary(
+    taskName = "fetchEngineLibrary",
+    address = "$ENGINE_RELEASES/v${versionOf("litertlm-android")}/CLiteRTLM.xcframework.zip",
+    archiveSha256 = ENGINE_ARCHIVE_SHA256,
+    library = engineLibraryFolder(),
+    librarySha256 = ENGINE_LIBRARY_SHA256,
+    entries = listOf("*"),
+)
+
+fun Project.registerFetchCipherLibrary(): TaskProvider<Task> = registerFetchLibrary(
+    taskName = "fetchCipherLibrary",
+    address = "$CIPHER_RELEASES/${versionOf("sqlcipher-android")}/SQLCipher.xcframework.zip",
+    archiveSha256 = CIPHER_ARCHIVE_SHA256,
+    library = cipherLibraryFolder(),
+    librarySha256 = CIPHER_LIBRARY_SHA256,
+    entries = listOf("SQLCipher.xcframework/ios-arm64/*", "SQLCipher.xcframework/ios-arm64_x86_64-simulator/*"),
+)
+
+private fun Project.versionOf(alias: String): String? = lib(alias).get().version
+
+private fun Project.registerFetchLibrary(
+    taskName: String,
+    address: String,
+    archiveSha256: String,
+    library: File,
+    librarySha256: String,
+    entries: List<String>,
+): TaskProvider<Task> = tasks.register(taskName) {
+    doLast {
+        if (!library.exists()) fetchLibrary(address, archiveSha256, library, entries)
+        checkLibrary(library, librarySha256)
     }
 }
 
-private fun Project.engineLibraryVersion(): String? = lib("litertlm-android").get().version
-
-private fun fetchLibrary(address: String, library: File) {
+private fun fetchLibrary(address: String, archiveSha256: String, library: File, entries: List<String>) {
     val unfinished = library.resolveSibling("unfinished")
     unfinished.toPath().deleteRecursively()
     unfinished.mkdirs()
     try {
         val archive = unfinished.resolve("${library.name}.zip")
         val unpacked = unfinished.resolve("unpacked")
-        download(address, archive, library)
-        checkSha256(archive, ARCHIVE_SHA256)
-        runCommand("unzip", "-q", archive.path, "-d", unpacked.path, failure = "$archive can't be unpacked.")
+        download(address, archiveSha256, archive, library, entries)
+        checkSha256(archive, archiveSha256)
+        unpack(archive, entries, unpacked)
         unpacked.resolve(library.name).toPath().moveTo(library.toPath())
     } finally {
         unfinished.toPath().deleteRecursively()
     }
 }
 
-private fun download(address: String, archive: File, library: File) = runCommand(
+private fun download(
+    address: String,
+    archiveSha256: String,
+    archive: File,
+    library: File,
+    entries: List<String>,
+) = runCommand(
     "curl",
     "--fail",
     "--location",
@@ -56,18 +90,28 @@ private fun download(address: String, archive: File, library: File) = runCommand
     "--output",
     archive.path,
     address,
-    failure = "The build for iOS needs the library of the model engine in $library, and it could not be fetched. " +
-        "Run the build again with a network, or load $address by hand, check that its SHA-256 is $ARCHIVE_SHA256, " +
-        "and unpack it into ${library.parent}.",
+    failure = "The build for iOS needs the library $library, and it could not be fetched. Run the build again with a " +
+        "network, or load $address by hand, check that its SHA-256 is $archiveSha256, " +
+        "and unpack ${entries.joinToString(" and ")} of it into ${library.parent}.",
 )
 
-private fun checkLibrary(library: File) {
+private fun unpack(archive: File, entries: List<String>, folder: File) = runCommand(
+    "unzip",
+    "-q",
+    archive.path,
+    *entries.toTypedArray(),
+    "-d",
+    folder.path,
+    failure = "$archive can't be unpacked.",
+)
+
+private fun checkLibrary(library: File, expected: String) {
     val actual = sha256OfAllFiles(library)
-    if (actual != LIBRARY_SHA256) {
+    if (actual != expected) {
         library.toPath().deleteRecursively()
         throw GradleException(
             "A file in $library was changed, removed or added, so the whole library was deleted. The next build " +
-                "fetches it again. The SHA-256 of all its files is $actual, not $LIBRARY_SHA256.",
+                "fetches it again. The SHA-256 of all its files is $actual, not $expected.",
         )
     }
 }

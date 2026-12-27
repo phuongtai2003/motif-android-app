@@ -31,7 +31,7 @@ tasks.test {
             include("gradle/libs.versions.toml", "**/*.pro", "**/*.keep", "**/src/**/AndroidManifest.xml")
             include("**/*.swift", "**/project.pbxproj", "**/*.def")
             include("**/*.plist", "**/*.xcconfig", "**/*.entitlements")
-            exclude("**/.gradle/**", "**/.kotlin/**", "engine/**")
+            exclude("**/.gradle/**", "**/.kotlin/**", "engine/**", "cipher/**")
             exclude { it.name == "build" && "src" !in it.relativePath.segments }
         },
     ).withPathSensitivity(PathSensitivity.RELATIVE)
