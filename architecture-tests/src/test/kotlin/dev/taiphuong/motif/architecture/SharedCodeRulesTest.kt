@@ -5,17 +5,19 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class SharedCodeRulesTest {
-    private val sharedSource = Regex("""(core/model|domain/[^/]+|data/generation|feature/[^/]+/api)/src/.+""")
+    private val sharedSource =
+        Regex("""(core/(model|database)|domain/[^/]+|data/generation|feature/[^/]+/api)/src/.+""")
     private val allowedPlace =
         Regex(""".+/src/(commonMain/.+|androidMain/.+\.android\.kt|iosMain/.+\.ios\.kt)""")
     private val sharedBuildFile =
-        Regex("""(core/model|core/testing|domain/[^/]+|data/generation|feature/[^/]+/api)/build\.gradle\.kts""")
+        Regex("""(core/(model|testing|database)|domain/[^/]+|data/generation|feature/[^/]+/api)/build\.gradle\.kts""")
     private val sharedPlugin = Regex("""\bid\("motif\.(shared\.library|feature\.api)"\)""")
     private val frameworkDeclaration = Regex("""\b(XCF|f)ramework\s*[({]""")
     private val projectBuildFiles = readAll(buildFiles)
     private val platformFileOfTheDomain = Regex("""(core/model|domain/[^/]+)/src/.+\.(android|ios)\.kt""")
     private val typeDeclaration = Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w""")
-    private val iosSource = Regex("""(core/model|domain/[^/]+|data/generation|feature/[^/]+/api)/src/iosMain/.+""")
+    private val iosSource =
+        Regex("""(core/(model|database)|domain/[^/]+|data/generation|feature/[^/]+/api)/src/iosMain/.+""")
     private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|litertlm(?=\.))""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
     private val iosLibrariesOfTheModelCode =

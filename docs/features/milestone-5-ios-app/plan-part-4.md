@@ -153,7 +153,7 @@ Rules for every builder and tester:
 
 ### Pull request 4b: `milestone-5/4b-database-shared-module` (about 90 lines, 26 moved files)
 
-- [ ] 2. `:core:database` applies `motif.shared.library`, `com.android.lint`, KSP and the Room plugin, with KSP for Android only. The nine files without Android code (the two DAOs, the three entities, `CollectionRow`, `DesignCollectionCount`, `DatabaseGate`, `DatabaseOpenResult`) move to `src/commonMain`. The other eight move to `src/androidMain` with the ending `.android.kt`. The tests move to `src/androidHostTest`. No line of them changes. `SharedCodeRulesTest` lists the module.
+- [x] 2. `:core:database` applies `motif.shared.library`, `com.android.lint`, KSP and the Room plugin, with KSP for Android only. The nine files without Android code (the two DAOs, the three entities, `CollectionRow`, `DesignCollectionCount`, `DatabaseGate`, `DatabaseOpenResult`) move to `src/commonMain`. The other eight move to `src/androidMain` with the ending `.android.kt`. The tests move to `src/androidHostTest`. No line of them changes. `SharedCodeRulesTest` lists the module.
       Files: `core/database/build.gradle.kts`, `core/database/src/**`, `architecture-tests/.../SharedCodeRulesTest.kt`
       Check: `./gradlew check` and `./gradlew assembleRelease` pass. 47 tests in `:core:database:testAndroidHostTest`. `git status` shows no change under `core/database/schemas`.
 
