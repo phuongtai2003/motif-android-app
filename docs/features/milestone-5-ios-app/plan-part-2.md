@@ -266,7 +266,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
       Check: `./gradlew :architecture-tests:test --rerun`
 - [x] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the commands (`check` needs Xcode, `test`, `iosSimulatorArm64Test`, the two tasks to run one test again), "Unit" (no JUnit import and no comma in a test of a shared module), the two dumps in "ABI", and a new line "Code for one platform" with `CharacterCategory.android.kt` as the example.
       Files: `.claude/rules/conventions.md`
-- [ ] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`, with its time in `evidence/check-times.md`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
+- [x] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`, with its time in `evidence/check-times.md`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
 
 ### Pull request 2d: `milestone-5/2d-ios-app` (about 200 lines, and the project file of Xcode)
 
@@ -408,3 +408,7 @@ The last pull request runs from scratch: every unit, screenshot and architecture
 - **27 December 2026, pull request 2b, one more file in step 7.** `scripts/blind_comparison.py` reads `BenchmarkCases.kt` of `:domain:generation` by its path. The plan did not name it. It got the new folder, because 10 of the 36 Python tests failed without it.
 - **27 December 2026, pull request 2b, the order of the commits.** The build files alone do not build without the moves, and the moves alone do not build without the build files. So `motif.shared.library` read the old folders too, in the one commit between them. The commit after the moves took that out.
 - **27 December 2026, pull request 2b, two fixes after the review.** `motif.jvm.library.gradle.kts` loses three comments, because only `:architecture-tests` uses it now, and the rule for use cases in `UseCaseRulesTest` no longer allows an empty list.
+- **27 December 2026, pull request 2c, steps 14 and 15 in one commit.** With iOS on and without the iOS dumps, `checkKotlinAbi` fails.
+- **27 December 2026, pull request 2c, a stale class after step 13.** The incremental Kotlin compiler lost `MainDispatcherRule` when its file moved between two source folders of `:core:testing`, and the Android tests did not compile. `./gradlew :core:testing:compileAndroidMain --rerun` once made it right, and no file changed for it. A build from scratch does not have the problem.
+- **27 December 2026, pull request 2c, the lines "could not open ... stdlib-per-file-cache".** They come at every link from scratch and not only at the first one on a machine. The build passes.
+- **27 December 2026, pull request 2c, what `check` compiles for the iPhone.** Without the framework it compiles only `:core:model` and the five `api` modules for `iosArm64`. The framework of step 20 adds `:domain:design`. `:domain:generation`, `:domain:settings` and `:core:testing` are compiled for the simulator only. All ten passed `./gradlew compileKotlinIosArm64` once in this pull request.
