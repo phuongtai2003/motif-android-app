@@ -66,6 +66,7 @@ dependencies {
 
     testImplementation(projects.core.testing)
     testImplementation(projects.feature.benchmark.api)
+    testImplementation(libs.koin.android.test)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
 }
