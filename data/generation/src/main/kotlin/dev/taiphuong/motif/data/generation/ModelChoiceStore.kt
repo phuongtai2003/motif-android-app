@@ -8,11 +8,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.ModelId
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,10 +22,8 @@ private const val CHOICES_FILE = "models"
 private val pickKey = stringPreferencesKey("picked_model")
 private val answeredKey = booleanPreferencesKey("choice_answered")
 
-@Singleton
 internal class ModelChoiceStore(private val dataStore: DataStore<Preferences>) {
-    @Inject
-    constructor(@ApplicationContext context: Context) : this(
+    constructor(context: Context) : this(
         createPreferencesDataStore(CoroutineScope(Dispatchers.IO + SupervisorJob())) {
             context.preferencesDataStoreFile(CHOICES_FILE)
         },

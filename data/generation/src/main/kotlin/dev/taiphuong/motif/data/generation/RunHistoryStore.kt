@@ -8,11 +8,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.ModelId
 import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,10 +17,8 @@ import kotlinx.coroutines.flow.first
 
 private const val HISTORY_FILE = "run_history"
 
-@Singleton
 internal class RunHistoryStore(private val dataStore: DataStore<Preferences>) {
-    @Inject
-    constructor(@ApplicationContext context: Context) : this(
+    constructor(context: Context) : this(
         createPreferencesDataStore(CoroutineScope(Dispatchers.IO + SupervisorJob())) {
             context.preferencesDataStoreFile(HISTORY_FILE)
         },

@@ -1,9 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.ModelInfo
-import javax.inject.Inject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -14,8 +12,7 @@ import kotlinx.serialization.json.booleanOrNull
 private const val MODELS_ASSET = "models.json"
 
 internal class ModelCatalog(private val readJson: () -> String) {
-    @Inject
-    constructor(@ApplicationContext context: Context) : this({
+    constructor(context: Context) : this({
         context.assets.open(MODELS_ASSET).bufferedReader().use { it.readText() }
     })
 

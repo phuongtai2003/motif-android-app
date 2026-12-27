@@ -2,7 +2,6 @@ package dev.taiphuong.motif.data.generation
 
 import android.content.Context
 import android.os.Build
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.BenchmarkReport
 import dev.taiphuong.motif.domain.generation.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.SaveResult
@@ -10,12 +9,11 @@ import java.io.File
 import java.io.IOException
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal class FileBenchmarkRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class FileBenchmarkRepository(
+    private val context: Context,
 ) : BenchmarkRepository {
     override suspend fun save(report: BenchmarkReport): SaveResult = withContext(Dispatchers.IO) {
         val folder = context.getExternalFilesDir(null)?.let { File(it, "benchmarks") }

@@ -10,7 +10,6 @@ import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.DesignSource
 import dev.taiphuong.motif.domain.design.DesignWriteResult
 import dev.taiphuong.motif.domain.design.Recipe
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,7 +18,6 @@ internal class RoomDesignRepository(
     private val collectionDao: CollectionDao,
     private val currentTimeMillis: () -> Long,
 ) : DesignRepository {
-    @Inject
     constructor(designDao: DesignDao, collectionDao: CollectionDao) :
         this(designDao, collectionDao, System::currentTimeMillis)
 

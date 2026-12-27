@@ -1,10 +1,8 @@
 package dev.taiphuong.motif.data.generation
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import java.io.File
-import javax.inject.Inject
 
 private const val MODELS_FOLDER = "models"
 private const val PARTIAL_FILE_ENDING = ".part"
@@ -13,8 +11,7 @@ internal class ModelFiles(
     private val cacheFolder: () -> File? = { null },
     private val filesFolder: () -> File,
 ) {
-    @Inject
-    constructor(@ApplicationContext context: Context) : this(
+    constructor(context: Context) : this(
         cacheFolder = { context.cacheDir },
         filesFolder = { context.filesDir },
     )

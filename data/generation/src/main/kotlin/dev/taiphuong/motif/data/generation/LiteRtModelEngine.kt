@@ -16,7 +16,6 @@ import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
 import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.ThinkingConfig
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
@@ -25,8 +24,6 @@ import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToLong
 import kotlinx.coroutines.Dispatchers
@@ -44,9 +41,8 @@ private const val MODEL_CLOSED = "Model closed"
 private const val MODEL_CLOSE_FAILED = "Model close failed"
 
 @OptIn(ExperimentalApi::class)
-@Singleton
-internal class LiteRtModelEngine @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+internal class LiteRtModelEngine(
+    private val context: Context,
 ) : ModelEngine {
     private val mutex = Mutex()
     private var engine: Engine? = null

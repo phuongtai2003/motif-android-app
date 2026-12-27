@@ -1,17 +1,15 @@
 package dev.taiphuong.motif.data.design
 
 import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.design.Presets
 import dev.taiphuong.motif.domain.design.TemplateManifest
 import dev.taiphuong.motif.domain.design.TemplateRepository
 import dev.taiphuong.motif.domain.design.TokenWording
-import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal class AssetTemplateRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+internal class AssetTemplateRepository(
+    private val context: Context,
 ) : TemplateRepository {
     private val manifests by lazy {
         context.assets.list("templates").orEmpty().map { parseTemplateManifest(readAsset("templates/$it")) }

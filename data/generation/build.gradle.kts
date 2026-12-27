@@ -1,6 +1,5 @@
 plugins {
     id("motif.android.library")
-    id("motif.hilt")
 }
 
 android {
