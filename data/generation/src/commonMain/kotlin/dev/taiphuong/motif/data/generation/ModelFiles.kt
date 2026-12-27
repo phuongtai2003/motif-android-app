@@ -5,7 +5,7 @@ import okio.FileSystem
 import okio.IOException
 import okio.Path
 
-private const val MODELS_FOLDER = "models"
+internal const val MODELS_FOLDER = "models"
 private const val PARTIAL_FILE_ENDING = ".part"
 
 internal class ModelFiles(
