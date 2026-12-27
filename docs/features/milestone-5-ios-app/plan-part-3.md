@@ -273,11 +273,11 @@ The files, the check, the list, the space and the memory become shared.
 
 ### Pull request 3d: `milestone-5/3d-shared-stores` (about 350 lines)
 
-- [ ] 11. `ModelChoiceStore` and `RunHistoryStore` go to `commonMain`. Their one constructor takes a `DataStore<Preferences>`. `PreferencesDataStore.android.kt` keeps making the two stores of Android with `preferencesDataStoreFile`, so the files keep their place. They catch `okio.IOException`, which is `java.io.IOException` on Android.
+- [x] 11. `ModelChoiceStore` and `RunHistoryStore` go to `commonMain`. Their one constructor takes a `DataStore<Preferences>`. `PreferencesDataStore.android.kt` keeps making the two stores of Android with `preferencesDataStoreFile`, so the files keep their place. They catch `okio.IOException`, which is `java.io.IOException` on Android.
       Files: `ModelChoiceStore.kt`, `RunHistoryStore.kt`, `PreferencesDataStore.android.kt`, `GenerationDataModule.android.kt`
-- [ ] 12. `FileBenchmarkRepository` goes to `commonMain`: it takes the folder, the device and the time as functions and writes with okio. `AndroidDevice.android.kt` gives the external files folder, `Build` and the time of `java.time`, in the same two formats as today. `DeviceInfo` keeps its keys (decision 7).
+- [x] 12. `FileBenchmarkRepository` goes to `commonMain`: it takes the folder, the device and the time as functions and writes with okio. `AndroidDevice.android.kt` gives the external files folder, `Build` and the time of `java.time`, in the same two formats as today. `DeviceInfo` keeps its keys (decision 7).
       Files: `FileBenchmarkRepository.kt`, `AndroidDevice.android.kt`, `GenerationDataModule.android.kt`
-- [ ] 13. Tests to `commonTest`: `ModelChoiceStoreTest`, `RunHistoryStoreTest`, `BenchmarkJsonTest`, `BackendFallbackTest`, `EngineCloseTest`, `DownloadFailuresTest`. The store tests make their DataStore with `PreferenceDataStoreFactory.createWithPath` in a test folder. One Android test stays and reads that the two files of Android are still `datastore/models.preferences_pb` and `datastore/run_history.preferences_pb`.
+- [x] 13. Tests to `commonTest`: `ModelChoiceStoreTest`, `RunHistoryStoreTest`, `BenchmarkJsonTest`, `BackendFallbackTest`, `EngineCloseTest`, `DownloadFailuresTest`. The store tests make their DataStore with `PreferenceDataStoreFactory.createWithPath` in a test folder. One Android test stays and reads that the two files of Android are still `datastore/models.preferences_pb` and `datastore/run_history.preferences_pb`.
       Files: the six test files, `src/androidHostTest/.../PreferencesDataStoreTest.kt` (new)
       Check: as step 10, for these classes.
 
@@ -514,3 +514,8 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 7, a link is not a ready file.** okio does not follow a link that has the name of a model file, and `File` did. The app makes no links.
 - **Step 9, one more file.** `architecture-tests/build.gradle.kts` names the new place of `models.json`, or the rules would not run again after a change of the list.
 - **Step 10, one test stays for Android.** The case about the size that Android has rounded up reads `ActivityManager`, so it is in the new `AndroidDeviceTest`. `TestFolder.kt` in `commonTest` is new too: it makes the folder of a shared test.
+- **Step 12, the folder can be missing.** `FileBenchmarkRepository` takes `benchmarksFolder: () -> Path?`, not `() -> Path`. Android gives no external files folder when the storage is not there, and the test screen says so today.
+- **Step 12, the rule about the external files folder names another file.** `ModelRulesTest` now allows `AndroidDevice.android.kt`, because that file asks Android for the folder, and not `FileBenchmarkRepository.kt`, as the table "Rules that read a path or a folder" says. `AndroidDevice` also gives the folder of the model files, so a new case in `AndroidDeviceTest` checks that this one is the private folder of the app.
+- **Step 12, one text of a failure.** When the folder `benchmarks` can't be made, the test screen shows `IOException: failed to create directory`, where it showed `FileNotFoundException: ... (No such file or directory)`. Name, place, times and content of the file are the same, and so are the texts of the other three failures that were compared.
+- **Step 13, one more test for Android.** `BackendFallbackTest` threw the exception of the Android library. In `commonTest` it throws one of Kotlin, and the new `BackendFallbackOnAndroidTest` keeps the case with the exception of the library.
+- **Step 13, one more shared file.** `TestDataStore.kt` in `commonTest` opens the DataStore of both store tests.
