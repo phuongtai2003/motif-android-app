@@ -46,7 +46,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 
 | Module | Layer | May depend on |
 |---|---|---|
-| `:app` | | Every module. Only `:app` depends on `impl` and `data` modules |
+| `:app` | | Every module. Only `:app` depends on `impl` modules, and only `:app` and `:shared` depend on `data` modules |
 | `:feature:x:impl` | Presentation | Its own `api`, other features' `api`, `:domain:*`, presentation `core` modules, `:core:model` |
 | `:feature:x:api` | Presentation | `:core:model` only. A shared module (`motif.feature.api`), because ABI validation does not work in an Android library |
 | `:core:designsystem`, `:core:navigation` | Presentation | Other `core` modules |
@@ -56,7 +56,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | `:data:x` | Data | `:domain:*`, `:core:model`, `:core:database`, `:core:datastore`, `:core:common`. `:data:generation` is a shared module |
 | `:core:database` | Data | No module of the project. Only `:data:*` modules may depend on it |
 | `:core:testing` | Tests | `:domain:*`, `:core:model`. A shared module |
-| `:shared` | | `:domain:*`, `:core:model`. For iOS only. It makes the framework of the iOS app, and no other module makes one, which `SharedCodeRulesTest` checks |
+| `:shared` | | `:domain:*`, `:core:model`, `:data:generation`. For iOS only. It makes the framework of the iOS app, and no other module makes one, which `SharedCodeRulesTest` checks |
 
 - The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
 - Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.
@@ -104,7 +104,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`. In a shared module `src/commonMain/kotlin` and `src/commonTest/kotlin`, and `src/androidHostTest/kotlin` for tests that need Android.
 - **Code for one platform:** a shared module declares an `expect` function in `src/commonMain`. Its `actual` functions are in `src/androidMain/kotlin`, in a file that ends in `.android.kt`, and in `src/iosMain/kotlin`, in a file that ends in `.ios.kt`. A class that only one platform has is in a file with the same ending, and the class keeps its name without it. `SharedCodeRulesTest` checks the places. Examples: `domain/design/src/androidMain/.../CharacterCategory.android.kt`, `data/generation/src/androidMain/.../ModelDownloadWorker.android.kt`.
-- **iOS app:** the Xcode project is `iosApp/iosApp.xcodeproj`, and its Swift files are in `iosApp/iosApp/`. A new Swift file needs no line in the project file. A build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, so a build with Xcode counts as a Gradle command. No team, name or signing identity goes into the project file. Example: `iosApp/iosApp/MotifApp.swift`.
+- **iOS app:** the Xcode project is `iosApp/iosApp.xcodeproj`, and its Swift files are in `iosApp/iosApp/`. A new Swift file needs no line in the project file. A build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode :shared:embedEngineForXcode`, so a build with Xcode counts as a Gradle command. The second task copies the library of the model engine into the app. No team, name or signing identity goes into the project file. Example: `iosApp/iosApp/MotifApp.swift`.
 - **Format:** when a feature is complete, run `./gradlew spotlessApply`, read what it changed, then run the final `./gradlew check`, which includes `spotlessCheck`. The style is ktlint's `android_studio` with lines up to 120 characters, set in `.editorconfig`. When ktlint can't fix a line, change it by hand instead of switching a rule off.
 
 ## Tests

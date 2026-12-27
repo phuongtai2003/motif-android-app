@@ -42,8 +42,8 @@ class LayerRulesTest {
     @Test
     fun `features import nothing from data`() {
         files.withPackage("$ROOT.feature..").assertFalse(
-            additionalMessage = "Features talk to domain interfaces. Only :app wires in the data modules, " +
-                "so a storage change never touches a screen.",
+            additionalMessage = "Features talk to domain interfaces. Only :app and :shared wire in the data " +
+                "modules, so a storage change never touches a screen.",
         ) { file -> file.imports.any { it.name.startsWith("$ROOT.data.") } }
     }
 }
