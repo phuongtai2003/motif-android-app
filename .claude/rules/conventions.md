@@ -8,11 +8,12 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 |---|---|
 | Build | `./gradlew assembleDebug` |
 | Release build, with R8 and signed with the fake key in `app/keystore/` | `./gradlew assembleRelease` |
-| Unit, screenshot and architecture tests (debug variant only, each test runs once) | `./gradlew test` |
-| Run the tests of one module again | `./gradlew :domain:design:testAndroidHostTest --rerun` for a shared module, `./gradlew :feature:feed:impl:testDebugUnitTest --rerun` for an Android module |
+| Unit, screenshot and architecture tests on the computer (debug variant only, each test runs once) | `./gradlew test` |
+| Tests of the shared modules on the iOS simulator (needs Xcode, and no booted simulator) | `./gradlew iosSimulatorArm64Test` |
+| Run the tests of one module again | `./gradlew :domain:design:testAndroidHostTest --rerun` for a shared module on the computer, `./gradlew :domain:design:iosSimulatorArm64Test --rerun` for a shared module on the iOS simulator, `./gradlew :feature:feed:impl:testDebugUnitTest --rerun` for an Android module |
 | Lint | `./gradlew lint` |
 | Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |
-| All of the above plus the ABI check | `./gradlew check` |
+| All of the above plus the ABI check. Needs Xcode, because it runs the tests on the iOS simulator too | `./gradlew check` |
 | Fix the format of all Kotlin and Gradle files | `./gradlew spotlessApply` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
@@ -55,11 +56,11 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | `:core:testing` | Tests | `:domain:*`, `:core:model`. A shared module |
 
 - The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
-- Domain modules are pure Kotlin in a shared module (`motif.shared.library`). No `android.*` or `androidx.*` imports, except `androidx.paging`.
+- Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.
 - Reference feature: Feed opens Detail. `...` below stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`, and in a shared module for `src/commonMain/kotlin/dev/taiphuong/motif/<module path>`. Copy its shape for a new feature:
   `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../RoomDesignRepository.kt`.
 - Create a module only when a milestone needs it. Apply a convention plugin from `build-logic/convention/src/main/kotlin/`, add the module to `settings.gradle.kts`, and add it to `docs/project-overview.md`.
-- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.shared.library` (Kotlin Multiplatform with the Android target, includes the serialization plugin), `motif.jvm.library` (for `:architecture-tests` only), `motif.feature.api`, `motif.feature.impl`. `motif.spotless` goes on the root build only and covers every module.
+- Convention plugins: `motif.android.application`, `motif.android.library`, `motif.android.compose`, `motif.android.screenshot`, `motif.shared.library` (Kotlin Multiplatform for Android and iOS, includes the serialization plugin), `motif.jvm.library` (for `:architecture-tests` only), `motif.feature.api`, `motif.feature.impl`. `motif.spotless` goes on the root build only and covers every module.
 
 ## Code
 
@@ -99,16 +100,17 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Model list:** a new entry or a new checksum goes into `models.json` only together with a look at what changed at its source, and with the new values in the test that pins them.
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`. In a shared module `src/commonMain/kotlin` and `src/commonTest/kotlin`.
+- **Code for one platform:** a shared module declares an `expect` function in `src/commonMain`. Its `actual` functions are in `src/androidMain/kotlin`, in a file that ends in `.android.kt`, and in `src/iosMain/kotlin`, in a file that ends in `.ios.kt`. `SharedCodeRulesTest` checks the places. Example: `domain/design/src/androidMain/.../CharacterCategory.android.kt`.
 - **Format:** when a feature is complete, run `./gradlew spotlessApply`, read what it changed, then run the final `./gradlew check`, which includes `spotlessCheck`. The style is ktlint's `android_studio` with lines up to 120 characters, set in `.editorconfig`. When ktlint can't fix a line, change it by hand instead of switching a rule off.
 
 ## Tests
 
-- **Unit:** JUnit 4 (`org.junit.Test` in Android modules) with `kotlin.test` assertions, `kotlinx-coroutines-test` and Turbine. Named `XxxTest`, with test names as sentences in backticks. Example: `feature/feed/impl/src/test/.../FeedViewModelTest.kt`. Every `impl` module needs at least one test, or Gradle fails with "did not discover any tests".
+- **Unit:** JUnit 4 (`org.junit.Test` in Android modules) with `kotlin.test` assertions, `kotlinx-coroutines-test` and Turbine. Named `XxxTest`, with test names as sentences in backticks. Example: `feature/feed/impl/src/test/.../FeedViewModelTest.kt`. A test of a shared module also runs on the iOS simulator, so it imports `kotlin.test.Test` and nothing of JUnit, and its name has no comma. Example: `domain/design/src/commonTest/.../CollectionNameTest.kt`. Every `impl` module needs at least one test, or Gradle fails with "did not discover any tests".
 - **Fakes, not mocks:** `FakeXxx` classes live in `:core:testing`. Example: `core/testing/.../FakeDesignRepository.kt`.
 - **Screenshots:** Roborazzi with Robolectric, named `XxxScreenshotTest`, one image for light and one for dark. Baselines are saved in the module's `src/test/screenshots/`. Robolectric runs SDK 37, set in `src/test/resources/robolectric.properties`. Example: `feature/feed/impl/src/test/.../FeedScreenScreenshotTest.kt`.
 - **Shell:** tests of the panes in `:app` draw `MotifShell` with stand-in screens, because the real entries need the started graph of the app. Example: `app/src/test/.../PaneScenesTest.kt`.
 - **Architecture:** Konsist rules in `architecture-tests/src/test/kotlin/`. When a rule in this file or in `preferences.md` can be checked by code, add it there.
-- **ABI:** dumps of `feature:*:api` are saved in `feature/x/api/api/android/api.api`. `check` runs `checkKotlinAbi`. Run `updateKotlinAbi` only when the change is intended.
+- **ABI:** each `feature:*:api` has two dumps, `feature/x/api/api/android/api.api` for Android and `feature/x/api/api/api.klib.api` for iOS. `check` runs `checkKotlinAbi`. Run `updateKotlinAbi` only when the change is intended.
 - **Sample prompts:** `docs/sample-prompts.md` holds the compiled prompt of every sample design, and `SamplePromptsTest` in `:data:design` compares it. After an intended change to the wording, a manifest or a sample design, run `./gradlew :data:design:test`, read the new prompts, then run `cp data/design/build/sample-prompts.md docs/sample-prompts.md`.
 - **End to end:** one Maestro flow per user journey in `.maestro/`. Example: `.maestro/smoke.yaml`.
 - **Evidence:** `docs/features/<feature>/evidence/` is git-ignored. Copy the numbers that matter into the test report, because the evidence files are not in the repository. A Kotlin file that is saved there gets the ending `.kt.txt`, because Spotless reads every `*.kt` file outside `build/` and `.claude/`, and `./gradlew check` fails on its format.

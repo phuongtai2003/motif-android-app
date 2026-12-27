@@ -264,7 +264,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 17. The rule of AC-9 for the moved modules. Every production file of `:core:model`, a domain module and a feature `api` module is in `src/commonMain`, or its name ends in `.android.kt` or `.ios.kt` and it is in the folder of that platform. The build file of each of the ten modules applies `motif.shared.library` or `motif.feature.api`. A second test gives the rule a made-up use case in `src/androidMain` and a build file with `motif.jvm.library`, and both are found (T-4).
       Files: `architecture-tests/.../SharedCodeRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the commands (`check` needs Xcode, `test`, `iosSimulatorArm64Test`, the two tasks to run one test again), "Unit" (no JUnit import and no comma in a test of a shared module), the two dumps in "ABI", and a new line "Code for one platform" with `CharacterCategory.android.kt` as the example.
+- [x] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the commands (`check` needs Xcode, `test`, `iosSimulatorArm64Test`, the two tasks to run one test again), "Unit" (no JUnit import and no comma in a test of a shared module), the two dumps in "ABI", and a new line "Code for one platform" with `CharacterCategory.android.kt` as the example.
       Files: `.claude/rules/conventions.md`
 - [ ] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`, with its time in `evidence/check-times.md`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
 
