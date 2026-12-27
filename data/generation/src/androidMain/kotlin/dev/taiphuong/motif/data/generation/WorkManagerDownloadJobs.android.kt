@@ -47,8 +47,3 @@ internal fun WorkInfo.toDownloadJobState(): DownloadJobState = when (state) {
     WorkInfo.State.RUNNING -> progress.toDownloadProgress().toDownloadJobState()
     WorkInfo.State.SUCCEEDED, WorkInfo.State.FAILED, WorkInfo.State.CANCELLED -> DownloadJobState.Idle
 }
-
-private fun DownloadProgress.toDownloadJobState(): DownloadJobState = when (this) {
-    is DownloadProgress.Transferring -> DownloadJobState.Transferring(savedBytes)
-    DownloadProgress.Checking -> DownloadJobState.Checking
-}
