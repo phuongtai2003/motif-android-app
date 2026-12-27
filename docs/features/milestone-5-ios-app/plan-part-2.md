@@ -273,7 +273,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 20. The module `:shared` with `sharedCodeProof()`. Its `check` links the debug framework for `iosArm64` and for `iosSimulatorArm64`.
       Files: `settings.gradle.kts`, `shared/build.gradle.kts`, `shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/SharedCodeProof.kt` (new)
       Check: `./gradlew :shared:check` (T-5)
-- [ ] 21. The Xcode project, from the two files of the probe. `.gitignore` gets the user files of Xcode.
+- [x] 21. The Xcode project, from the two files of the probe. `.gitignore` gets the user files of Xcode.
       Files: `iosApp/iosApp.xcodeproj/project.pbxproj`, `iosApp/iosApp/MotifApp.swift` (new), `.gitignore`
       Check: `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath iosApp/build build` ends with "BUILD SUCCEEDED". `git status` shows no file that Xcode wrote.
 - [ ] 22. The one command. It builds as step 21, boots the simulator when it is off, installs the app and starts it. The name of the simulator is its one argument, with `iPhone 18 Pro` when none is given.
