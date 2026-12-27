@@ -233,7 +233,7 @@ The ten modules become shared modules with the Android target only. Their files 
       Check: `./gradlew :architecture-tests:test --rerun`
 - [x] 8. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the rows of the domain, `api` and testing modules in the table, "Domain modules are pure Kotlin", the list of convention plugins, "Source folders", the reference feature paths, the line "ABI", and how one test is run again.
       Files: `.claude/rules/conventions.md`
-- [ ] 9. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added. Then the list of step 3 again: the same libraries in the same versions, and `graphics-shapes` at 1.0.1 (T-11).
+- [x] 9. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added. Then the list of step 3 again: the same libraries in the same versions, and `graphics-shapes` at 1.0.1 (T-11).
       Files: `evidence/release-classpath-after.txt`
 
 ### Pull request 2c: `milestone-5/2c-ios-targets` (about 350 lines, and five dumps that a tool writes)
