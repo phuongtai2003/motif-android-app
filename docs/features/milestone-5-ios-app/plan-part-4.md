@@ -182,9 +182,9 @@ Rules for every builder and tester:
 
 ### Pull request 4f: `milestone-5/4f-ios-passphrase-and-files` (about 380 lines)
 
-- [ ] 11. `KeychainPassphrase.ios.kt`, the only file that names `platform.Security`.
-- [ ] 12. `DatabaseFiles.ios.kt` makes the folder `database` with the backup flag at each call. `DatabaseModule.ios.kt` as the Android one, with the Keychain, the own driver and `onClose`.
-- [ ] 13. Tests in `iosTest`: T-4, T-5 and T-6. They give a test folder and a store in memory. No test calls the Keychain, because it answers -25291 there.
+- [x] 11. `KeychainPassphrase.ios.kt`, the only file that names `platform.Security`.
+- [x] 12. `DatabaseFiles.ios.kt` makes the folder `database` with the backup flag at each call. `DatabaseModule.ios.kt` as the Android one, with the Keychain, the own driver and `onClose`.
+- [x] 13. Tests in `iosTest`: T-4, T-5 and T-6. They give a test folder and a store in memory. No test calls the Keychain, because it answers -25291 there.
       Files: three new files in `core/database/src/iosMain`, three in `src/iosTest`, `SharedCodeRulesTest.kt` (the module may name `platform.Security` and `platform.CoreFoundation`)
       Check: `./gradlew check`.
 
@@ -313,3 +313,4 @@ The developer approved the plan with these points and the picks above on 28 Dece
 
 - **4c, step 4:** `app/src/test/kotlin/dev/taiphuong/motif/MotifGraphTest.kt` changes too. Its two lists get `CoroutineDispatcher` and `Function1`, because `EncryptedDatabaseGate` and `CipherFileCheck` now take one of each and the module file writes them in place. The test is in `:app` and can't name these internal classes, so an exception for only those two is not possible. The cost: a missing dispatcher or a missing function with one parameter is no longer reported in any module.
 - **4c, step 4:** `EncryptedDatabaseGate` has the small function `goOnWhenItFails`. okio throws an `IOException` where `java.io.File` returned `false`, so the gate catches it and behaves as before. No test covers a delete that fails.
+- **4f, steps 11 to 13:** `KeychainPassphrase` treats an item that does not hold 32 bytes as a failed read, so it gives no passphrase and the item stays, as a damaged file does on Android. `src/iosTest` has two small helper files more, `FakePassphraseStore.kt` and `TestFolder.kt`, and `EncryptedDriverTest` uses the second one. `core/database/build.gradle.kts` gets `koin-core` for iOS.

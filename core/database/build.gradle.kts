@@ -44,6 +44,9 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.sqlcipher.android)
         }
+        iosMain.dependencies {
+            implementation(libs.koin.core)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
