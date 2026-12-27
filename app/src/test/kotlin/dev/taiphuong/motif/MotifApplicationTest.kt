@@ -1,0 +1,74 @@
+package dev.taiphuong.motif
+
+import dev.taiphuong.motif.domain.design.CollectionRepository
+import dev.taiphuong.motif.domain.design.DesignRepository
+import dev.taiphuong.motif.domain.design.DesignStorage
+import dev.taiphuong.motif.domain.design.TemplateRepository
+import dev.taiphuong.motif.domain.design.usecase.CreateCollection
+import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.generation.BenchmarkRepository
+import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.ModelSession
+import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
+import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
+import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
+import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import kotlin.reflect.KClass
+import kotlin.test.assertIs
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.android.ext.android.getKoin
+import org.koin.androidx.workmanager.factory.KoinWorkerFactory
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+private val partsWithOneInstance: List<KClass<*>> = listOf(
+    DesignRepository::class,
+    CollectionRepository::class,
+    DesignStorage::class,
+    TemplateRepository::class,
+    ModelRepository::class,
+    AppearanceRepository::class,
+    ModelSession::class,
+)
+
+private val useCases: List<KClass<*>> = listOf(
+    ShuffleDesign::class,
+    CreateCollection::class,
+    RenameCollection::class,
+    DeleteModel::class,
+    DownloadModel::class,
+    GenerateRecipe::class,
+    GenerateRecipeBatch::class,
+    IsModelChoicePending::class,
+    PickModel::class,
+    RunModelBenchmark::class,
+)
+
+@RunWith(RobolectricTestRunner::class)
+class MotifApplicationTest {
+    private val application = RuntimeEnvironment.getApplication() as MotifApplication
+    private val koin = application.getKoin()
+
+    @Test
+    fun `the started app builds every repository, the storage, the session and every use case`() =
+        (partsWithOneInstance + BenchmarkRepository::class + useCases).forEach { part ->
+            assertTrue(part.isInstance(koin.get<Any>(part)), part.simpleName)
+        }
+
+    @Test
+    fun `the parts that keep a state are one instance`() =
+        partsWithOneInstance.forEach { part -> assertSame(koin.get<Any>(part), koin.get<Any>(part), part.simpleName) }
+
+    @Test
+    fun `WorkManager gets the worker factory of Koin`() {
+        assertIs<KoinWorkerFactory>(application.workManagerConfiguration.workerFactory)
+    }
+}
