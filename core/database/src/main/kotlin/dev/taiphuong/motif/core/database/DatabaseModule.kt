@@ -9,6 +9,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -44,11 +45,11 @@ internal object DatabaseModule {
 val databaseModule: org.koin.core.module.Module = module {
     single {
         val context = androidContext()
-        DatabasePassphrase({ context.noBackupFilesDir }, KeystorePassphraseCipher())
+        DatabasePassphrase({ context.noBackupFilesDir }, get())
     }
     single {
         val context = androidContext()
-        EncryptedDatabaseGate({ context.getDatabasePath(DATABASE_FILE) }, get(), CipherFileCheck())
+        EncryptedDatabaseGate({ context.getDatabasePath(DATABASE_FILE) }, get(), get())
     } bind DatabaseGate::class
     single {
         Room.databaseBuilder<MotifDatabase>(androidContext(), DATABASE_FILE)
@@ -57,4 +58,6 @@ val databaseModule: org.koin.core.module.Module = module {
     }
     factory { get<MotifDatabase>().designDao() }
     factory { get<MotifDatabase>().collectionDao() }
+    factoryOf(::KeystorePassphraseCipher) bind PassphraseCipher::class
+    factoryOf(::CipherFileCheck) bind DatabaseFileCheck::class
 }

@@ -18,15 +18,9 @@ import org.koin.test.verify.MissingKoinDefinitionException
 private val navKeys: List<KClass<*>> =
     listOf(DetailNavKey::class, AddToCollectionNavKey::class, CollectionNavKey::class)
 
-private val typesOfTestConstructors: List<KClass<*>> =
-    listOf(Function0::class, CoroutineScope::class, TimeSource::class)
+private val typesOfTestConstructors: List<KClass<*>> = listOf(CoroutineScope::class, TimeSource::class)
 
-private val typesThatDatabaseModuleBuilds: List<KClass<*>> =
-    listOf(
-        Function0::class,
-        Class.forName("dev.taiphuong.motif.core.database.PassphraseCipher").kotlin,
-        Class.forName("dev.taiphuong.motif.core.database.DatabaseFileCheck").kotlin,
-    )
+private val typeOfFunctionsWrittenInPlace: List<KClass<*>> = listOf(Function0::class)
 
 class MotifGraphTest {
     @Test
@@ -41,7 +35,7 @@ class MotifGraphTest {
 
     @OptIn(KoinExperimentalAPI::class)
     private fun checkGraph(graph: Module) =
-        graph.verify(extraTypes = navKeys + typesOfTestConstructors + typesThatDatabaseModuleBuilds)
+        graph.verify(extraTypes = navKeys + typesOfTestConstructors + typeOfFunctionsWrittenInPlace)
 }
 
 private class MissingPart
