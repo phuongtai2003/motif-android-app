@@ -170,11 +170,11 @@ Rules for every builder and tester of this part:
 
 ### Pull request 6b: `milestone-4/6b-shuffle-flow`
 
-- [ ] 5. `shuffle.yaml` reads the prompt before and after the first tap on Shuffle and fails when both are equal. The header of the flow, its row in `conventions.md` and its line in `docs/project-overview.md` say so. One run on `emulator-5554` with the build that is installed there. Then one run of a copy of the flow without the tap on Shuffle, kept in `build/builder-tmp/`: it must fail at the new check.
+- [x] 5. `shuffle.yaml` reads the prompt before and after the first tap on Shuffle and fails when both are equal. The header of the flow, its row in `conventions.md` and its line in `docs/project-overview.md` say so. One run on `emulator-5554` with the build that is installed there. Then one run of a copy of the flow without the tap on Shuffle, kept in `build/builder-tmp/`: it must fail at the new check.
       Files: `.maestro/shuffle.yaml`, `.claude/rules/conventions.md`, `docs/project-overview.md` (change). Evidence: `evidence/flows/shuffle-check/`
       Check: T-4, T-5
       If Maestro can't read the text of the prompt, the flow compares the values of "Corner radius", "Blur" and "Spacing" and fails when all three are equal. Say so in the report.
-- [ ] 6. `./gradlew check`.
+- [x] 6. `./gradlew check`.
 
 ### Pull request 6c: `milestone-4/6c-appearance-flow`
 
