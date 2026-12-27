@@ -1,0 +1,23 @@
+package dev.taiphuong.motif.domain.generation
+
+import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
+import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
+import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
+import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
+import org.koin.dsl.module
+
+val generationDomainModule: Module = module {
+    single { ModelSession(get(), get()) }
+    factoryOf(::DeleteModel)
+    factoryOf(::DownloadModel)
+    factoryOf(::GenerateRecipe)
+    factoryOf(::GenerateRecipeBatch)
+    factory { RunModelBenchmark(get(), get(), get(), get(), get()) }
+    factoryOf(::IsModelChoicePending)
+    factoryOf(::PickModel)
+}
