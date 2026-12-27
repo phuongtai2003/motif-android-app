@@ -18,10 +18,11 @@ class SharedCodeRulesTest {
     private val typeDeclaration = Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w""")
     private val iosSource =
         Regex("""(core/(model|database)|domain/[^/]+|data/generation|feature/[^/]+/api)/src/iosMain/.+""")
-    private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|litertlm(?=\.))""")
+    private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|(litertlm|sqlcipher)(?=\.))""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
     private val iosLibrariesOfTheModelCode =
         iosLibrariesOfTheDomain + setOf("platform.darwin", "platform.posix", "litertlm")
+    private val iosLibrariesOfTheDatabase = iosLibrariesOfTheDomain + "sqlcipher"
 
     @Test
     fun `every production file of a shared module is in commonMain or is named for its platform`() {
@@ -76,7 +77,8 @@ class SharedCodeRulesTest {
             emptyMap(),
             otherIosLibraries(codeIn(iosSource)),
             "A domain module uses only platform.Foundation, with kotlinx.cinterop. Move code that needs more of iOS " +
-                "to a data module or to the app. A library that the model code needs goes into the list of this rule.",
+                "to a data module or to the app. A library that the model code or the database needs goes into the " +
+                "list of this rule.",
         )
     }
 
@@ -130,18 +132,25 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `a domain file with UIKit and a data file with a web view are found`() {
+    fun `a domain file with UIKit or SQLCipher and a data file with a web view are found`() {
         val domainFile = "domain/design/src/iosMain/kotlin/Planted.ios.kt"
+        val domainFileWithDatabase = "domain/settings/src/iosMain/kotlin/Planted.ios.kt"
         val dataFile = "data/generation/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
             domainFile to "import platform.Foundation.NSString\nimport platform.UIKit.UIDevice",
+            domainFileWithDatabase to "import sqlcipher.sqlite3_open_v2",
             dataFile to "import platform.posix.uname\nval view = platform.WebKit.WKWebView()",
             "domain/settings/src/iosMain/kotlin/Language.ios.kt" to "import platform.Foundation.NSLocale",
             "data/generation/src/iosMain/kotlin/Engine.ios.kt" to "import litertlm.litert_lm_engine_create",
+            "core/database/src/iosMain/kotlin/Driver.ios.kt" to "import sqlcipher.sqlite3_open_v2",
         )
 
         assertEquals(
-            mapOf(domainFile to setOf("platform.UIKit"), dataFile to setOf("platform.WebKit")),
+            mapOf(
+                domainFile to setOf("platform.UIKit"),
+                domainFileWithDatabase to setOf("sqlcipher"),
+                dataFile to setOf("platform.WebKit"),
+            ),
             otherIosLibraries(sources),
         )
     }
@@ -155,8 +164,11 @@ class SharedCodeRulesTest {
 
     private fun iosLibrariesIn(text: String): Set<String> = iosLibrary.findAll(text).map { it.value }.toSet()
 
-    private fun allowedIosLibraries(path: String): Set<String> =
-        if (path.startsWith("data/generation/")) iosLibrariesOfTheModelCode else iosLibrariesOfTheDomain
+    private fun allowedIosLibraries(path: String): Set<String> = when {
+        path.startsWith("data/generation/") -> iosLibrariesOfTheModelCode
+        path.startsWith("core/database/") -> iosLibrariesOfTheDatabase
+        else -> iosLibrariesOfTheDomain
+    }
 
     private fun sourcesInTheWrongPlace(sources: List<String>): List<String> =
         sources.filterNot { allowedPlace.matches(it) }
