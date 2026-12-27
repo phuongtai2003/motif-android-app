@@ -355,7 +355,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   - `smoke.yaml`: Feed to Detail and back.
   - `save.yaml`: a saved design is in Library, also after a restart, and Feed stays where the user left it. It needs a device on which nothing is saved, and removes its save mark at the end.
   - `collections.yaml`: a design that is put into a collection is saved and is still there after a restart, and it stays saved when the collection is deleted. It needs a device on which nothing is saved and no collection exists, and removes its collection and its save mark at the end.
-  - `shuffle.yaml`: Shuffle keeps the colors of a locked panel, and says "Everything is locked" when every panel is locked. It saves nothing.
+  - `shuffle.yaml`: Shuffle keeps the colors of a locked panel, and says "Everything is locked" when every panel is locked. It also fails when Shuffle leaves the prompt as it was. It saves nothing.
   - `panes.yaml`: Feed and Detail side by side, and "Pick a design" in Library. It needs an emulator on which nothing is saved, with a wide window. The top of the file says how to set it.
   - `slider.yaml`: a slider changes the prompt.
   - `slider-ends.yaml`: a drag from the end of a slider does not leave Detail. It needs gesture navigation.
