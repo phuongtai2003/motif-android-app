@@ -60,10 +60,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.hilt.work)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.workmanager)
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(projects.core.testing)
     testImplementation(projects.feature.benchmark.api)
+    testImplementation(libs.koin.android.test)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
 }

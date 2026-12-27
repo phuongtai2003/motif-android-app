@@ -99,7 +99,7 @@ Every module file has one public property with its type written out, for example
 | File | Definition | Kind |
 |---|---|---|
 | `core/database/.../DatabaseModule.kt`, `databaseModule` | `DatabasePassphrase`, `EncryptedDatabaseGate` as `DatabaseGate`, `MotifDatabase` | `single` |
-| | `DesignDao`, `CollectionDao` | `factory` |
+| | `DesignDao`, `CollectionDao`, `KeystorePassphraseCipher` as `PassphraseCipher`, `CipherFileCheck` as `DatabaseFileCheck` | `factory` |
 | `data/design/.../DesignDataModule.kt`, `designDataModule`, which includes `databaseModule` | `RoomDesignRepository` as `DesignRepository`, `RoomCollectionRepository` as `CollectionRepository`, `EncryptedDesignStorage` as `DesignStorage`, `AssetTemplateRepository` as `TemplateRepository` | `single` |
 | `data/generation/.../GenerationDataModule.kt`, `generationDataModule` | `LiteRtModelEngine` as `ModelEngine`, `HuggingFaceModelRepository` as `ModelRepository`, `RunHistoryStore`, `ModelChoiceStore`, `DownloadFailures` | `single` |
 | | `FileBenchmarkRepository` as `BenchmarkRepository`, `PhoneMemory`, `ModelFiles`, `ModelCatalog`, `DownloadSpace`, `ModelTransfer`, `DownloadJobs`, `DownloadNotification`, `WorkManager` | `factory` |
@@ -184,36 +184,39 @@ Rules for every builder and tester of this part:
 
 ### Pull request 1b: `milestone-5/1b-koin-modules`
 
-- [ ] 3. Koin in the version catalog, and the proof that it builds with the versions of the project. The libraries that the release build holds are listed before and after.
+- [x] 3. Koin in the version catalog, and the proof that it builds with the versions of the project. The libraries that the release build holds are listed before and after.
       Files: `gradle/libs.versions.toml`, `app/build.gradle.kts`, `evidence/dependencies.md`
       Check: `./gradlew :app:assembleDebug`. `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` before and after, with the new libraries named in the evidence file.
-- [ ] 4. The Koin module of the database, beside the Hilt module in the same file.
+- [x] 4. The Koin module of the database, beside the Hilt module in the same file.
       Files: `core/database/.../DatabaseModule.kt` (change), `core/database/build.gradle.kts`
       Check: `./gradlew :core:database:testDebugUnitTest`
-- [ ] 5. The Koin modules of the three data modules, each beside its Hilt module in the same file, with the kinds of the table.
+- [x] 5. The Koin modules of the three data modules, each beside its Hilt module in the same file, with the kinds of the table.
       Files: `data/design/.../DesignDataModule.kt`, `data/generation/.../GenerationDataModule.kt`, `data/settings/.../SettingsDataModule.kt` (change), their three `build.gradle.kts`
       Check: `./gradlew :data:design:testDebugUnitTest :data:generation:testDebugUnitTest :data:settings:testDebugUnitTest`
-- [ ] 6. The worker is built by the worker factory of Koin, and the five parts that Hilt kept as one instance are one instance. Tests T-4 and T-5.
+- [x] 6. The worker is built by the worker factory of Koin, and the five parts that Hilt kept as one instance are one instance. Tests T-4 and T-5.
       Files: `data/generation/test/.../GenerationDataModuleTest.kt` (new)
       Check: `./gradlew :data:generation:testDebugUnitTest --rerun`
-- [ ] 7. The Koin modules of the two domain modules, one package above `usecase`.
+- [x] 7. The Koin modules of the two domain modules, one package above `usecase`.
       Files: `domain/design/.../DesignDomainModule.kt`, `domain/generation/.../GenerationDomainModule.kt` (new), their two `build.gradle.kts`
       Check: `./gradlew :domain:design:test :domain:generation:test`
-- [ ] 8. The Koin modules of the five feature modules. `motif.feature.impl` adds `koin-compose-viewmodel`.
+- [x] 8. The Koin modules of the five feature modules. `motif.feature.impl` adds `koin-compose-viewmodel`.
       Files: the five `XxxFeatureModule.kt` of the table (new), `build-logic/convention/src/main/kotlin/motif.feature.impl.gradle.kts`
       Check: `./gradlew assembleDebug`
-- [ ] 9. `appModule` and the list `motifModules`.
+- [x] 9. `appModule` and the list `motifModules`.
       Files: `app/.../MotifModules.kt` (new)
       Check: `./gradlew :app:assembleDebug`
-- [ ] 10. The graph check (AC-8). It reads every constructor of the list. A second test gives it a class whose part has no definition, and it must throw. The extra types of the check are only the nav keys and the types of the test constructors, each list in a constant with a name that says so. `DataStore` is not among them. Tests T-1 and T-2.
+- [x] 10. The graph check (AC-8). It reads every constructor of the list. A second test gives it a class whose part has no definition, and it must throw. The extra types of the check are in three lists, each a constant with a name that says what it holds: the nav keys, the types that only test constructors take, and the function type, for a function that a definition or a test writes in place, such as the one that gives the folder of the database. `DataStore` is not among them, and no type is named as text. Tests T-1 and T-2.
       Files: `app/test/.../MotifGraphTest.kt` (new), `app/build.gradle.kts`
       Check: `./gradlew :app:testDebugUnitTest --rerun`
-- [ ] 11. The rules. An `impl` or data module may have one more public declaration: a property of the type `Module`. Koin is named only in the files of "Behavior". Tests T-10 and T-11.
+- [x] 11. The rules. An `impl` or data module may have one more public declaration: a property of the type `Module`. Koin is named only in the files of "Behavior". Tests T-10 and T-11.
       Files: `architecture-tests/.../VisibilityRulesTest.kt` (change), `architecture-tests/.../InjectionRulesTest.kt` (new), `ModelRulesTest.kt` only when its list of files needs the new module file
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 12. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: "Entry builder" and a new line "Koin module".
+- [x] 12. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: "Entry builder" and a new line "Koin module".
       Files: `.claude/rules/conventions.md`
-- [ ] 13. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`.
+- [x] 12a. `androidx.graphics:graphics-shapes` is held at 1.0.1 in every module that draws, with its version in the catalog. `MotifGraphTest` names no type as text: the cipher of the passphrase and the file check get their own definitions in `databaseModule`.
+      Files: `gradle/libs.versions.toml`, the convention plugin for Compose in `build-logic/convention/src/main/kotlin/`, `core/database/.../DatabaseModule.kt`, `app/test/.../MotifGraphTest.kt`, `evidence/dependencies.md`
+      Check: `./gradlew :app:dependencyInsight --dependency graphics-shapes --configuration releaseRuntimeClasspath` names 1.0.1. `./gradlew :app:testDebugUnitTest --rerun`
+- [x] 13. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug` in its own call: no picture differs.
 
 ### Pull request 1c: `milestone-5/1c-switch-to-koin`
 
@@ -231,7 +234,7 @@ Rules for every builder and tester of this part:
       Check: `./gradlew :app:testDebugUnitTest --rerun`
 - [ ] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: "ViewModel", "Nav key arguments" and "Shell".
       Files: `.claude/rules/conventions.md`
-- [ ] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`.
+- [ ] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug` in its own call: no picture differs.
 - [ ] 20. By the planner: the debug build goes over the build on the `Pixel_10_Pro_XL` emulator, and `smoke.yaml` runs once. Test T-13.
       Files: `evidence/flows/`
 
@@ -251,7 +254,7 @@ Rules for every builder and tester of this part:
       Check: `./gradlew :architecture-tests:test --rerun`
 - [ ] 25. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the list of convention plugins, "Repository", "Use case" and "Dependency injection".
       Files: `.claude/rules/conventions.md`
-- [ ] 26. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`.
+- [ ] 26. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug` in its own call: no picture differs.
 
 ### Pull request 1e: `milestone-5/1e-part-1-reports`
 
@@ -316,7 +319,7 @@ No earlier report has a point about injection itself.
 2. **An `impl` or data module gets a second public declaration,** its Koin module. Today the entry builder is the only one. `VisibilityRulesTest` and `conventions.md` get the new words.
 3. **A ViewModel, a use case and a repository name no injection library.** Koin is named only in module files, entry files, `MotifApplication.kt` and `MainActivity.kt`, and a rule holds it.
 4. **The graph check has three tests, not one.** The check of Koin (T-1) reads constructors and does not look into a lambda. So T-3 builds the real parts in the started app, and T-4 builds the worker. No test builds the ten ViewModels of the features through Koin, because `:app` can't name them. T-1 reads their constructors, and the flows open every screen.
-5. **The check gets a list of types it does not look for:** the three nav keys, and the types that only the test constructors take, such as a function that gives the time. A real part of one of these types would not be missed, because no production constructor takes one.
+5. **The check gets three lists of types it does not look for:** the three nav keys, the two types that only test constructors take, and the function type. A function is written in place: the clock of a test constructor, or the folder that `databaseModule` gives to the passphrase. T-3 builds the parts of that module for real, so a mistake there still fails a test.
 6. **A second definition of one type stops the start of the app.** It is a crash at the first start of a wrong build, in place of a silent wrong part.
 7. **Classes with two constructors stay as they are.** Twelve classes have a constructor for tests. Their definitions are lambdas, which the check reads less well than a constructor reference.
 8. **No Koin compiler plugin, and not the Navigation 3 artifact of Koin.** The plugin does not list Kotlin 2.4.21. The artifact is marked experimental, and the entry builders work without it.
@@ -327,6 +330,7 @@ No earlier report has a point about injection itself.
 13. **Only the decision "Dependency injection" changes in `docs/motif.md` in this part.** The other rows, such as "Platform", change in the part that builds them.
 14. **No full download in this part.** T-15 starts one and clears the app. A full download of the smallest model would show more and needs your OK.
 15. **AC-7 reads code, build files and manifests.** A document may still say that the project had Hilt.
+16. **`androidx.graphics:graphics-shapes` is held at 1.0.1.** Koin asks for the Compose of JetBrains, which asks for 1.1.0, and 1.1.0 draws the edges of the round and flower shapes a little differently: 105 of the 253 pictures change, each by less than 1%. The Material and foundation libraries of Android were built with 1.0.1. The other way is to take 1.1.0 and record 105 new baselines, which AC-1 does not allow. Part 2 meets the same question, because Compose Multiplatform 1.13.0 asks for 1.1.0 too.
 
 ## Needs approval
 
@@ -344,7 +348,7 @@ No earlier report has a point about injection itself.
 |---|---|
 | Koin 4.2.2 was built with Kotlin 2.3.20, Compose 1.10.2 and Navigation 3 1.0.1, and nobody has shown it with our newer versions | Step 3 is the first step of the code, and it only adds the library and builds. If it fails: stop and report. Koin 4.3.0-Beta1 is the second try, with your OK |
 | The check of Koin reads Kotlin by reflection, and its reflection library is older than our Kotlin | Step 10 shows it. T-2 proves that the check can fail. If the check can't read our classes: stop and report |
-| The check complains about the test constructors more than expected | The list of step 10 grows only by types of test constructors. If a real part would have to go on the list: stop and report |
+| The check complains about the test constructors more than expected | The lists of step 10 grow only by types of test constructors. If any other part would have to go on a list: stop and report |
 | Robolectric does not call `onTerminate`, and the second test of `:app` finds Koin started | Step 14 shows it at once, because `:app` has seven Robolectric test classes. Stop and report |
 | A `single` is written where Hilt had no scope, or the other way round | The table of "Data and API" is the contract. T-3 and T-5 hold the parts that must be one instance. The planner reads every module file against the table |
 | WorkManager does not find the worker and falls back without a message | T-4, T-6 and the device run T-15 |
@@ -356,3 +360,8 @@ No earlier report has a point about injection itself.
 | A flow fails on the emulator for a reason of the emulator | One retry, then stop and report |
 
 ## Changes to the plan
+
+- **27 December 2026, before 1b started.** The graph check of step 10 gets a third list of extra types: the types that a definition of `databaseModule` builds itself in its lambda. The check of Koin reads the constructor of `DatabasePassphrase` and `EncryptedDatabaseGate`, and both take a function and a helper that the module creates in place, as the Hilt module does today. Step 10, decision 5 and one risk say so. T-3 builds these parts for real.
+- **27 December 2026, while 1b was built.** The four files that hold a Hilt module and a Koin module write the type of the Koin module with its full name, `org.koin.core.module.Module`, because Hilt's `Module` is already imported there. `VisibilityRulesTest` takes both names. Step 21 can shorten them. `MotifGraphTest` names no type as text since step 12a.
+- **27 December 2026, after the report of 1b.** Three changes, by the planner. First: `graphics-shapes` is held at 1.0.1 (decision 16, step 12a), so the pictures stay as AC-1 asks. Gradle named the cause: `koin-compose` asks for `org.jetbrains.compose.foundation`, which resolves to 1.13.0 and asks for `graphics-shapes` 1.1.0, while `androidx.compose.foundation` 1.13.1 and `material3` 1.5.0 ask for 1.0.1. Second: every pull request with code ends with `./gradlew verifyRoborazziDebug` (steps 13, 19 and 26), because `./gradlew check` does not compare pictures. Third: the cipher of the passphrase and the file check get their own definitions in `databaseModule`, so the graph check needs no type named as text (step 12a, step 10, decision 5, the table of "Data and API").
+- **27 December 2026, the pictures of 1b.** Before step 12a, `./gradlew verifyRoborazziDebug` found 105 of the 253 pictures changed, because Koin brought in `graphics-shapes` 1.1.0. With the strict version 1.0.1 in `motif.android.compose` all 253 match their baselines, and none was recorded again.

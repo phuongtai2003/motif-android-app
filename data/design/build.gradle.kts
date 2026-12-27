@@ -7,6 +7,7 @@ dependencies {
     implementation(projects.core.database)
     implementation(projects.domain.design)
     implementation(projects.core.model)
+    implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
 
