@@ -1,26 +1,25 @@
 package dev.taiphuong.motif.core.database
 
 import androidx.room3.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import app.cash.turbine.test
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.After
-import org.junit.Test
 
 class DesignDaoTest {
     private val database = Room.inMemoryDatabaseBuilder<MotifDatabase>()
-        .setDriver(BundledSQLiteDriver())
+        .setDriver(testDriver())
         .build()
     private val dao = database.designDao()
 
-    @After
+    @AfterTest
     fun closeDatabase() = database.close()
 
     @Test
-    fun `the feed holds the rows of a feed that are not hidden, by feed and position`() = runTest {
+    fun `the feed holds the rows of a feed that are not hidden by feed and position`() = runTest {
         dao.insertAll(
             listOf(
                 designRow(title = "Feed 2, position 0", feedId = 2, position = 0),
@@ -86,7 +85,7 @@ class DesignDaoTest {
     }
 
     @Test
-    fun `the last saved row comes first, and the newer row when two were saved at the same time`() = runTest {
+    fun `the last saved row comes first and the newer row when two were saved at the same time`() = runTest {
         dao.insertAll(
             listOf(
                 designRow(title = "Saved second", bookmarkedAt = 20),
@@ -111,7 +110,7 @@ class DesignDaoTest {
     }
 
     @Test
-    fun `a row is read once by its id, and an unknown id gives nothing`() = runTest {
+    fun `a row is read once by its id and an unknown id gives nothing`() = runTest {
         dao.insertAll(listOf(designRow(title = "First")))
         val first = dao.observeFeed().first().single()
 

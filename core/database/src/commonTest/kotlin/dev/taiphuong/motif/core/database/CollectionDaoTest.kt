@@ -1,31 +1,30 @@
 package dev.taiphuong.motif.core.database
 
-import android.database.SQLException
 import androidx.room3.Room
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.SQLiteException
 import app.cash.turbine.test
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.After
-import org.junit.Test
 
 private const val UNKNOWN_ID = 99L
 
 class CollectionDaoTest {
     private val database = Room.inMemoryDatabaseBuilder<MotifDatabase>()
-        .setDriver(BundledSQLiteDriver())
+        .setDriver(testDriver())
         .build()
     private val dao = database.collectionDao()
     private val designDao = database.designDao()
 
-    @After
+    @AfterTest
     fun closeDatabase() = database.close()
 
     @Test
-    fun `the newest collection comes first, each with its number of designs`() = runTest {
+    fun `the newest collection comes first each with its number of designs`() = runTest {
         val designs = List(3) { insertDesign("Design $it") }
         val old = insertCollection("Old", createdAt = 10)
         insertCollection("Empty", createdAt = 20)
@@ -39,7 +38,7 @@ class CollectionDaoTest {
     }
 
     @Test
-    fun `one collection is found by its id, and an unknown id gives none`() = runTest {
+    fun `one collection is found by its id and an unknown id gives none`() = runTest {
         val id = insertCollection("Music app")
         add(insertDesign("Design"), to = id)
 
@@ -48,7 +47,7 @@ class CollectionDaoTest {
     }
 
     @Test
-    fun `the last added design comes first, and the newer row when two were added at the same time`() = runTest {
+    fun `the last added design comes first and the newer row when two were added at the same time`() = runTest {
         val collection = insertCollection("Music app")
         val other = insertCollection("Other")
         add(insertDesign("Added last"), to = collection, addedAt = 30)
@@ -62,7 +61,7 @@ class CollectionDaoTest {
     }
 
     @Test
-    fun `a design answers its collections, and each design in a collection how many it has`() = runTest {
+    fun `a design answers its collections and each design in a collection how many it has`() = runTest {
         val inTwo = insertDesign("In two")
         val inOne = insertDesign("In one")
         val inNone = insertDesign("In none")
@@ -100,7 +99,7 @@ class CollectionDaoTest {
     fun `the table refuses a name that differs only in upper and lower case`() = runTest {
         insertCollection("Music app")
 
-        assertFailsWith<SQLException> { insertCollection("music APP") }
+        assertFailsWith<SQLiteException> { insertCollection("music APP") }
         assertEquals(listOf("Music app"), dao.observeCollections().first().map { it.name })
     }
 
@@ -172,7 +171,7 @@ class CollectionDaoTest {
     fun `a design that can't be added gets no save mark`() = runTest {
         val design = insertDesign("Design")
 
-        assertFailsWith<SQLException> { add(design, to = UNKNOWN_ID) }
+        assertFailsWith<SQLiteException> { add(design, to = UNKNOWN_ID) }
         assertNull(bookmarkedAt(design))
     }
 

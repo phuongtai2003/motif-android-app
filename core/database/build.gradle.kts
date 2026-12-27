@@ -44,14 +44,16 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.sqlcipher.android)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
         getByName("androidHostTest").dependencies {
             implementation(libs.androidx.sqlite.bundled.jvm)
             implementation(libs.junit)
-            implementation(libs.kotlin.test)
-            implementation(libs.kotlinx.coroutines.test)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.robolectric)
-            implementation(libs.turbine)
         }
     }
 }

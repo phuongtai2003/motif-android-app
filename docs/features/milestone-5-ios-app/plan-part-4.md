@@ -174,9 +174,9 @@ Rules for every builder and tester:
 
 ### Pull request 4e: `milestone-5/4e-ios-driver` (about 420 lines)
 
-- [ ] 8. `EncryptedDriver.ios.kt`: driver, connection and statement over the C API, as in "Behavior". It is the only file that names `sqlcipher`.
-- [ ] 9. `DesignDaoTest`, `CollectionDaoTest` and `DesignRow.kt` move to `commonTest`: `kotlin.test`, `SQLiteException`, no comma in the 7 names that have one, and `expect fun testDriver()`. On the computer it is the bundled driver, on iOS the own driver with a fixed key.
-- [ ] 10. `EncryptedDriverTest` in `iosTest` (T-1 to T-3). Its files go into a new folder under okio's temporary folder, deleted after each test.
+- [x] 8. `EncryptedDriver.ios.kt`: driver, connection and statement over the C API, as in "Behavior". It is the only file that names `sqlcipher`.
+- [x] 9. `DesignDaoTest`, `CollectionDaoTest` and `DesignRow.kt` move to `commonTest`: `kotlin.test`, `SQLiteException`, no comma in the 7 names that have one, and `expect fun testDriver()`. On the computer it is the bundled driver, on iOS the own driver with a fixed key.
+- [x] 10. `EncryptedDriverTest` in `iosTest` (T-1 to T-3). Its files go into a new folder under okio's temporary folder, deleted after each test.
       Files: `core/database/src/iosMain/.../EncryptedDriver.ios.kt` (new), `core/database/src/commonTest/**`, `src/androidHostTest/.../TestDriver.android.kt` (new), `src/iosTest/**` (new), `SharedCodeRulesTest.kt` (the module may name `sqlcipher`)
       Check: `./gradlew check`. 22 DAO tests on each platform.
 
