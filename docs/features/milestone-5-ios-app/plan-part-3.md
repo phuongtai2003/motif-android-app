@@ -427,8 +427,8 @@ The fixes for `security-report-part-3.md`, one commit each. This is step 44. It 
 - [x] 41. On the last commit, before the testers start: the outputs of `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` go into `evidence/part-3/3k/`.
       Check, on commit `a62617b`: all three pass. The 253 pictures match, and the checksums of their baselines are those of `main`. The 36 Python tests pass.
 - [x] 42. The library task, by hand, once each: with one changed character in the pinned sum the task fails and names both sums; with the folder in place and the network off, `./gradlew :data:generation:compileKotlinIosSimulatorArm64` passes (T-22). Take the change back.
-- [x] 43. Security test, with the list below. Report: `security-report-part-3.md`. Three rounds: the part, the fixes of 3j2, and note 8. Verdict: ready, no problem, notes 4 and 7 open on purpose.
-- [x] 44. Fixes for what the security tester found: steps 44a to 44d in pull request 3j2, and here 44e and 44f. Notes 4 and 7 stay open, as the report says.
+- [x] 43. Security test, with the list below. Report: `security-report-part-3.md`. Three rounds: the part, the fixes of 3j2, and note 8. Verdict: ready, no problem. Notes 4 and 7 are open on purpose, and of note 3 the rare ways to connect.
+- [x] 44. Fixes for what the security tester found: steps 44a to 44d in pull request 3j2, and here 44e and 44f. Notes 4 and 7 stay open, and of note 3 the rare ways to connect, as the report says.
 - [x] 44e. Note 5, two sentences of this plan: the one about a cancel right after the start is right now, and the one about the signature was corrected before. The documents follow the fixes, and `parts.md` has the new points of the report: the page "Licenses", a prompt that is too long, and the raw reason of a failed load.
 - [x] 44f. Note 8, a deletion that follows links, from the second round of the security test. The three places that delete a folder use `deleteRecursively` of `kotlin.io.path`, which deletes a link and not what is behind it. `.gitignore` also gets `*.p8`, a key for App Store Connect.
       Files: `EngineLibrary.kt`, `.gitignore`
@@ -498,7 +498,7 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 | Security report 2: which iOS libraries a domain file may import | Step 39 |
 | Security report 2: a library outside Maven has a pinned SHA-256, and OSV is asked in another way | Step 26, and the security list below |
 | Security report 3: notes 1, 2, 3, 5, 6 and 8 | Step 44 |
-| Security report 3: notes 4 and 7 | Open. Note 4 is in `parts.md` for Create, and note 7 is Milestone 12 |
+| Security report 3: notes 4 and 7, and the rare ways of note 3 | Open. Note 4 is in `parts.md` for Create, note 7 is Milestone 12, and the table of note 3 says when each way is worth closing |
 | Test report 1: compare the pictures with `--rerun` | The checks of 3b, 3c, 3f and step 41 |
 | Test report 2: the four rule places, and Problem 1 | Steps 35 to 39 |
 | `project-overview.md`: the Keychain rule | Not here. It is part 4, with the database |
@@ -566,7 +566,7 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - A real iPhone or iPad: GPU, memory limits, speed, the signature, the backup itself.
 - Compose resources for the model list.
 - Kotlin 2.5.0 with cinterop.
-- Whether the library connects to a server while a model runs. The app of step 34 had no connection, but it loads no model. The security test looks at it.
+- Whether the library connects to a server on a real iPhone, or only after days. In the simulator the security test saw no connection in five runs with the model.
 - App Transport Security inside the app. The tests use `http://127.0.0.1` in a test binary. The app only uses `https`.
 - The error that iOS gives when only mobile data or a hotspot is there. Apple's documentation names it, and the tests make it up. It can only be seen on a real iPhone, which Milestone 5 does not have.
 - The iOS transfer over `https` and HTTP/2, and with the real server. The tests use HTTP/1.1 on the Mac.
