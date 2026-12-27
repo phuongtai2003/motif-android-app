@@ -59,18 +59,17 @@ Goal: the build knows Android and iOS, the modules without Android code run thei
 Gate G1 first: one module builds for both platforms, and its test runs on the simulator, with AGP 9.5.3 and Xcode 27.3.
 
 Build:
-- Kotlin 2.5.0, if the gate needs it.
-- The Compose Multiplatform plugin, and new convention plugins for a shared library, a shared Compose library, a feature `api` and a feature `impl`.
+- Kotlin stays at 2.4.21. Gate G1 passed with it on 27 December 2026, and gate G2 looks at the version again.
+- The new convention plugin `motif.shared.library`, and `motif.feature.api` on top of it. The Compose plugins come in part 5, with the first modules that use them.
 - `:core:model`, the three domain modules, the five feature `api` modules and `:core:testing` as shared modules. Their tests move to the shared test folder and run on the computer and on the simulator.
 - The ABI check of the `api` modules for both targets.
 - The new module `:shared`, which makes the iOS framework, and the Xcode project `iosApp/` with one screen that shows a value from shared code.
 - The architecture rules read the new source folders.
 - The commands for iOS in `.claude/rules/conventions.md`: build, start on a simulator, tests.
-- `androidx.graphics:graphics-shapes` stays held at 1.0.1 for Android, as since part 1. Compose Multiplatform 1.13.0 asks for 1.1.0, and 1.1.0 changes 105 of the 253 Android pictures.
 
 Leave out: every module with Android code, Compose screens on iOS, the database, the engine.
 
-Touches: `build-logic`, `settings.gradle.kts`, `gradle/libs.versions.toml`, `:core:model`, `:domain:*`, `:feature:*:api`, `:core:testing`, `:shared` (new), `iosApp/` (new), `:architecture-tests`.
+Touches: `build-logic`, `settings.gradle.kts`, `:core:model`, `:domain:*`, `:feature:*:api`, `:core:testing`, `:shared` (new), `iosApp/` (new), `:architecture-tests`.
 
 Completes: AC-12.
 
@@ -144,6 +143,9 @@ Goal: the iOS app shows Feed with the 10 sample designs and opens Detail, drawn 
 Gate G4 first: Maestro sees and taps a Compose screen on iOS, and Roborazzi records one picture there.
 
 Build:
+- The Compose Multiplatform plugin, and new convention plugins for a shared Compose library and a shared feature `impl`.
+- `androidx.graphics:graphics-shapes` stays held at 1.0.1 for Android, as since part 1. Compose Multiplatform 1.13.0 asks for 1.1.0, and 1.1.0 changes 105 of the 253 Android pictures.
+- The question to osv.dev about the new libraries and versions that come with Compose Multiplatform.
 - `:core:designsystem`, `:core:navigation`, `:core:render` and `:core:ui` as shared Compose modules. Texts, icons and the font move to Compose resources.
 - `:feature:feed:impl` and `:feature:detail:impl` as shared modules, with their ViewModels and their tests.
 - The shell in `:shared`: the navigation, the back stacks, the start screens and the Koin modules. `:app` and `iosApp/` only start it. The nav keys are listed for saving.
@@ -155,7 +157,7 @@ Build:
 
 Leave out: Library, collections, the bar and the rail, panes, sheets, Settings and the model screens.
 
-Touches: the four presentation `core` modules, `:feature:feed:impl`, `:feature:detail:impl`, `:shared`, `:app`, `iosApp/`, `.maestro/`, `:architecture-tests`, `build-logic`.
+Touches: the four presentation `core` modules, `:feature:feed:impl`, `:feature:detail:impl`, `:shared`, `:app`, `iosApp/`, `.maestro/`, `:architecture-tests`, `build-logic`, `gradle/libs.versions.toml`.
 
 Completes: AC-14, AC-15, AC-16, AC-17, AC-20, AC-26.
 

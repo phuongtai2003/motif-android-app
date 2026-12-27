@@ -68,11 +68,17 @@ class NetworkRulesTest {
             "app/src/main/java/dev/taiphuong/motif/Example.java",
             "app/src/debug/kotlin/dev/taiphuong/motif/Example.kt",
             "app/src/release/kotlin/dev/taiphuong/motif/Example.kt",
+            "domain/design/src/commonMain/kotlin/dev/taiphuong/motif/domain/design/Example.kt",
+            "domain/design/src/androidMain/kotlin/dev/taiphuong/motif/domain/design/Example.android.kt",
+            "domain/design/src/iosMain/kotlin/dev/taiphuong/motif/domain/design/Example.ios.kt",
         )
         val otherPaths = listOf(
             "app/src/test/kotlin/dev/taiphuong/motif/ExampleTest.kt",
             "app/src/testDebug/kotlin/dev/taiphuong/motif/ExampleTest.kt",
             "app/src/androidTest/kotlin/dev/taiphuong/motif/ExampleTest.kt",
+            "domain/design/src/commonTest/kotlin/dev/taiphuong/motif/domain/design/ExampleTest.kt",
+            "domain/design/src/androidHostTest/kotlin/dev/taiphuong/motif/domain/design/ExampleTest.kt",
+            "domain/design/src/iosSimulatorArm64Test/kotlin/dev/taiphuong/motif/domain/design/ExampleTest.kt",
             "app/build.gradle.kts",
         )
 

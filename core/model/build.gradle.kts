@@ -1,7 +1,11 @@
 plugins {
-    id("motif.jvm.library")
+    id("motif.shared.library")
 }
 
-dependencies {
-    implementation(libs.kotlinx.serialization.core)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.kotlinx.serialization.core)
+        }
+    }
 }

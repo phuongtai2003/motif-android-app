@@ -213,27 +213,27 @@ Rules for every builder and tester of this part:
 
 The ten modules become shared modules with the Android target only. Their files move and no line of them changes.
 
-- [ ] 2. `parts.md` says what this plan decided for part 2: Kotlin stays, and the Compose plugins come in part 5. The list of part 5 gets them.
+- [x] 2. `parts.md` says what this plan decided for part 2: Kotlin stays, and the Compose plugins come in part 5. The list of part 5 gets them.
       Files: `docs/features/milestone-5-ios-app/parts.md`
-- [ ] 3. The list of libraries of the release build, before any change.
+- [x] 3. The list of libraries of the release build, before any change.
       Files: `evidence/release-classpath-before.txt`
       Check: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath`
-- [ ] 4. The plugin `motif.shared.library`, with the Android target only and the task `test`. `MotifBuild.kt` gets the three SDK numbers as constants, and `configureAndroid()` reads them. `motif.feature.api` applies the new plugin and keeps `abiValidation()` and its two libraries, now in `commonMain`.
+- [x] 4. The plugin `motif.shared.library`, with the Android target only and the task `test`. `MotifBuild.kt` gets the three SDK numbers as constants, and `configureAndroid()` reads them. `motif.feature.api` applies the new plugin and keeps `abiValidation()` and its two libraries, now in `commonMain`.
       Files: `build-logic/convention/src/main/kotlin/motif.shared.library.gradle.kts` (new), `MotifBuild.kt`, `motif.feature.api.gradle.kts` (change)
-- [ ] 5. The ten build files apply the new plugin and name their libraries in `commonMain` and `commonTest`: `:core:model`, `:core:testing`, the three domain modules and the five feature `api` modules. `:core:testing` keeps JUnit for now.
+- [x] 5. The ten build files apply the new plugin and name their libraries in `commonMain` and `commonTest`: `:core:model`, `:core:testing`, the three domain modules and the five feature `api` modules. `:core:testing` keeps JUnit for now.
       Files: `core/model/build.gradle.kts`, `core/testing/build.gradle.kts`, `domain/*/build.gradle.kts`, `feature/*/api/build.gradle.kts`
-- [ ] 6. The moves, with `git mv` and no changed line: `src/main` to `src/commonMain` in the ten modules (77 files), `src/test` to `src/commonTest` in the three domain modules (29 files), and `api/api.api` to `api/android/api.api` in the five `api` modules.
+- [x] 6. The moves, with `git mv` and no changed line: `src/main` to `src/commonMain` in the ten modules (77 files), `src/test` to `src/commonTest` in the three domain modules (29 files), and `api/api.api` to `api/android/api.api` in the five `api` modules.
       Check: `git diff -M --stat` shows every one of the 111 files as a rename of 100%. `./gradlew checkKotlinAbi` passes with the moved dumps.
-- [ ] 7. The architecture rules get the new folders.
+- [x] 7. The architecture rules get the new folders.
       - `ProductionFiles.kt`: a test folder is `test`, `test` with a variant, or a name that ends in `Test`, such as `commonTest`, `androidHostTest` and `iosSimulatorArm64Test`. The test of `NetworkRulesTest` about source folders gets these names, with `commonMain`, `androidMain` and `iosMain` as production (T-7).
       - `LayerRulesTest`: a file is a test when the name of its source set ends in `Test`, not only when it is `test`.
       - `CollectionRulesTest`, `NavigationRulesTest` and `ModelRulesTest`: the paths of `CollectionName.kt`, the two use cases, `CollectionNavKey.kt`, `ModelEngine.kt` and `ModelSession.kt`. The made-up paths in the tests of these rules get the new folder too.
       - `UseCaseRulesTest`: one more test, which fails when the rule finds no use case (T-8).
       Files: those six files in `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/`
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 8. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the rows of the domain, `api` and testing modules in the table, "Domain modules are pure Kotlin", the list of convention plugins, "Source folders", the reference feature paths, the line "ABI", and how one test is run again.
+- [x] 8. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the rows of the domain, `api` and testing modules in the table, "Domain modules are pure Kotlin", the list of convention plugins, "Source folders", the reference feature paths, the line "ABI", and how one test is run again.
       Files: `.claude/rules/conventions.md`
-- [ ] 9. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added. Then the list of step 3 again: the same libraries in the same versions, and `graphics-shapes` at 1.0.1 (T-11).
+- [x] 9. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added. Then the list of step 3 again: the same libraries in the same versions, and `graphics-shapes` at 1.0.1 (T-11).
       Files: `evidence/release-classpath-after.txt`
 
 ### Pull request 2c: `milestone-5/2c-ios-targets` (about 350 lines, and five dumps that a tool writes)
@@ -405,3 +405,6 @@ The last pull request runs from scratch: every unit, screenshot and architecture
 ## Changes to the plan
 
 - **27 December 2026, the review.** You approved the plan with every recommendation: Kotlin stays at 2.4.21, the name check gets one function per platform, and all thirteen flows run at the end. The count of test names with a comma is corrected: 156 in Android modules and 21 in `:architecture-tests`, not 177 in Android modules.
+- **27 December 2026, pull request 2b, one more file in step 7.** `scripts/blind_comparison.py` reads `BenchmarkCases.kt` of `:domain:generation` by its path. The plan did not name it. It got the new folder, because 10 of the 36 Python tests failed without it.
+- **27 December 2026, pull request 2b, the order of the commits.** The build files alone do not build without the moves, and the moves alone do not build without the build files. So `motif.shared.library` read the old folders too, in the one commit between them. The commit after the moves took that out.
+- **27 December 2026, pull request 2b, two fixes after the review.** `motif.jvm.library.gradle.kts` loses three comments, because only `:architecture-tests` uses it now, and the rule for use cases in `UseCaseRulesTest` no longer allows an empty list.

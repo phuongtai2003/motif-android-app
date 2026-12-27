@@ -9,6 +9,10 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.getByType
 
+const val COMPILE_SDK = 37
+const val COMPILE_SDK_MINOR = 1
+const val MIN_SDK = 31
+
 /** A library from gradle/libs.versions.toml, for example `lib("androidx-compose-ui")`. */
 fun Project.lib(alias: String): Provider<MinimalExternalModuleDependency> =
     extensions.getByType<VersionCatalogsExtension>().named("libs").findLibrary(alias).get()
@@ -20,9 +24,9 @@ fun Project.motifNamespace(): String =
 /** Settings shared by the app and every Android library. */
 fun Project.configureAndroid() {
     extensions.configure(CommonExtension::class.java) {
-        compileSdk = 37
-        compileSdkMinor = 1
-        defaultConfig.minSdk = 31
+        compileSdk = COMPILE_SDK
+        compileSdkMinor = COMPILE_SDK_MINOR
+        defaultConfig.minSdk = MIN_SDK
         compileOptions.sourceCompatibility = JavaVersion.VERSION_11
         compileOptions.targetCompatibility = JavaVersion.VERSION_11
     }
