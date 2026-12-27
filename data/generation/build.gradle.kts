@@ -11,14 +11,12 @@ dependencies {
     implementation(projects.domain.generation)
     implementation(projects.domain.design)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.androidx.hilt.work)
     implementation(libs.androidx.work.runtime)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.workmanager)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.litertlm.android)
-    ksp(libs.androidx.hilt.compiler)
 
     constraints {
         implementation(libs.guava) {

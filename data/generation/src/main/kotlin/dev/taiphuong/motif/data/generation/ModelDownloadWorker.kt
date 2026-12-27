@@ -1,12 +1,9 @@
 package dev.taiphuong.motif.data.generation
 
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import java.io.File
@@ -19,10 +16,9 @@ import kotlinx.coroutines.withContext
 private const val MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW = 10
 private const val MAX_LOADS_OF_THE_FILE = 3
 
-@HiltWorker
-internal class ModelDownloadWorker @AssistedInject constructor(
-    @Assisted context: Context,
-    @Assisted parameters: WorkerParameters,
+internal class ModelDownloadWorker(
+    context: Context,
+    parameters: WorkerParameters,
     private val catalog: ModelCatalog,
     private val files: ModelFiles,
     private val space: DownloadSpace,
