@@ -213,7 +213,7 @@ Rules for every builder and tester of this part:
 
 The ten modules become shared modules with the Android target only. Their files move and no line of them changes.
 
-- [ ] 2. `parts.md` says what this plan decided for part 2: Kotlin stays, and the Compose plugins come in part 5. The list of part 5 gets them.
+- [x] 2. `parts.md` says what this plan decided for part 2: Kotlin stays, and the Compose plugins come in part 5. The list of part 5 gets them.
       Files: `docs/features/milestone-5-ios-app/parts.md`
 - [ ] 3. The list of libraries of the release build, before any change.
       Files: `evidence/release-classpath-before.txt`
