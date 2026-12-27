@@ -166,9 +166,9 @@ Rules for every builder and tester:
 
 ### Pull request 4d: `milestone-5/4d-ios-cipher-library` (about 200 lines)
 
-- [ ] 5. `EngineLibrary.kt` is renamed to `IosLibraries.kt`. Its fetch, its two checks and its unpack become one private function with the address, the two sums, the folder and the entries to unpack as parameters. The engine keeps its values.
-- [ ] 6. `registerFetchCipherLibrary()` and `cipherLibraryFolder()` with the values of "Data and API". The version is `sqlcipher` of the catalog, which is now the version for both platforms. `.gitignore` gets `/cipher/`. `ProductionFiles.kt` and the inputs of the architecture tests leave the folder out.
-- [ ] 7. `sqlcipher.def`: package `sqlcipher`, header `SQLCipher/sqlite3.h` only, `-DSQLITE_HAS_CODEC`. The build file gives both iOS targets the binding, and the test binary the linker options and the run path. `ModelRulesTest` allows this second definition with its one header. `NetworkRulesTest` names the new file name.
+- [x] 5. `EngineLibrary.kt` is renamed to `IosLibraries.kt`. Its fetch, its two checks and its unpack become one private function with the address, the two sums, the folder and the entries to unpack as parameters. The engine keeps its values.
+- [x] 6. `registerFetchCipherLibrary()` and `cipherLibraryFolder()` with the values of "Data and API". The version is `sqlcipher` of the catalog, which is now the version for both platforms. `.gitignore` gets `/cipher/`. `ProductionFiles.kt` and the inputs of the architecture tests leave the folder out.
+- [x] 7. `sqlcipher.def`: package `sqlcipher`, header `SQLCipher/sqlite3.h` only, `-DSQLITE_HAS_CODEC`. The build file gives both iOS targets the binding, and the test binary the linker options and the run path. `ModelRulesTest` allows this second definition with its one header. `NetworkRulesTest` names the new file name.
       Files: `build-logic/convention/src/main/kotlin/IosLibraries.kt`, `.gitignore`, `core/database/src/nativeInterop/cinterop/sqlcipher.def` (new), `core/database/build.gradle.kts`, `ModelRulesTest.kt`, `NetworkRulesTest.kt`, `ProductionFiles.kt`, `architecture-tests/build.gradle.kts`
       Check: `./gradlew check`. A dry run of `assembleDebug` and of `test` does not name the task. A wrong sum fails with both sums. With the folder in place the task passes with `--offline`.
 

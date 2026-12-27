@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
 plugins {
     id("motif.shared.library")
     id("com.android.lint")
@@ -9,9 +11,26 @@ room3 {
     schemaDirectory("$projectDir/schemas")
 }
 
+val fetchCipherLibrary = registerFetchCipherLibrary()
+
 kotlin {
     compilerOptions {
         freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    targets.withType<KotlinNativeTarget>().configureEach {
+        val slice = if (name == "iosArm64") "ios-arm64" else "ios-arm64_x86_64-simulator"
+        val frameworkFolder = cipherLibraryFolder().resolve(slice)
+        val cipherLibrary = compilations.getByName("main").cinterops.create("sqlcipher") {
+            compilerOpts("-F$frameworkFolder")
+        }
+        tasks.named(cipherLibrary.interopProcessingTaskName) {
+            dependsOn(fetchCipherLibrary)
+            inputs.dir("$frameworkFolder/SQLCipher.framework/Headers").withPathSensitivity(PathSensitivity.RELATIVE)
+        }
+        binaries.all {
+            linkerOpts("-F$frameworkFolder", "-framework", "SQLCipher", "-rpath", "$frameworkFolder")
+        }
     }
 
     sourceSets {

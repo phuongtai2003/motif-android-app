@@ -1,0 +1,5 @@
+language = Objective-C
+package = sqlcipher
+headers = SQLCipher/sqlite3.h
+headerFilter = SQLCipher/sqlite3.h
+compilerOpts = -DSQLITE_HAS_CODEC
