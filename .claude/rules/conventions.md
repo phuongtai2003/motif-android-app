@@ -10,6 +10,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Release build, with R8 and signed with the fake key in `app/keystore/` | `./gradlew assembleRelease` |
 | Unit, screenshot and architecture tests on the computer (debug variant only, each test runs once) | `./gradlew test` |
 | Tests of the shared modules on the iOS simulator (needs Xcode, and no booted simulator) | `./gradlew iosSimulatorArm64Test` |
+| Benchmark of the engine on the iOS simulator: 10 recipes, a cancelled reply and a reply with a JSON schema | `SIMCTL_CHILD_MOTIF_MODEL=<model file> SIMCTL_CHILD_MOTIF_WORK=<folder> ./gradlew :data:generation:iosSimulatorArm64Test --tests "*EngineBenchmarkTest*" --rerun -i` (needs Xcode and the file of Gemma 4 E2B. Both paths are absolute. Prints one row for each recipe and saves the result in `<folder>/benchmarks/`. The engine leaves a cache of 788 MB in the folder, so delete it after the run. Without the two variables the test only prints that it is skipped) |
 | Run the tests of one module again | `./gradlew :domain:design:testAndroidHostTest --rerun` for a shared module on the computer, `./gradlew :domain:design:iosSimulatorArm64Test --rerun` for a shared module on the iOS simulator, `./gradlew :feature:feed:impl:testDebugUnitTest --rerun` for an Android module |
 | Lint | `./gradlew lint` |
 | Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |

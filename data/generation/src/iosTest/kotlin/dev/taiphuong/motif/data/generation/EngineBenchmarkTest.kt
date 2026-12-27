@@ -1,0 +1,114 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.core.testing.FakeModelRepository
+import dev.taiphuong.motif.core.testing.FakeTemplateRepository
+import dev.taiphuong.motif.domain.generation.BenchmarkProgress
+import dev.taiphuong.motif.domain.generation.EngineLoadResult
+import dev.taiphuong.motif.domain.generation.EngineReply
+import dev.taiphuong.motif.domain.generation.EngineSettings
+import dev.taiphuong.motif.domain.generation.GATE_MIN_VALID
+import dev.taiphuong.motif.domain.generation.ModelFile
+import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.ModelSession
+import dev.taiphuong.motif.domain.generation.ReplyFormat
+import dev.taiphuong.motif.domain.generation.SaveResult
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
+import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.measureTime
+import kotlin.time.measureTimedValue
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.toKString
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import okio.Path
+import okio.Path.Companion.toPath
+import platform.posix.getenv
+
+private const val LONG_REQUEST = "Write a very long story about the sea, 500 words."
+private const val COLOR_SCHEMA =
+    """{"type":"object","properties":{"color":{"type":"string"}},"required":["color"],"additionalProperties":false}"""
+
+class EngineBenchmarkTest {
+    private val modelPath = pathOfVariable("MOTIF_MODEL")
+    private val workFolder = pathOfVariable("MOTIF_WORK")
+
+    @Test
+    fun `at least 8 of 10 recipes are valid and the result is saved`() = runWithModel { modelFile, device ->
+        val session = ModelSession(LiteRtModelEngine(device::engineCacheFolder), RepositoryOf(modelFile))
+        val benchmark = RunModelBenchmark(
+            session,
+            GenerateRecipe(session),
+            GenerateRecipeBatch(session),
+            FileBenchmarkRepository(device::benchmarksFolder, device::deviceInfo, device::saveTime),
+            FakeTemplateRepository(),
+        )
+
+        val progress = benchmark(EngineSettings()).onEach(::printRow).toList()
+        session.close()
+
+        val finished = assertIs<BenchmarkProgress.Finished>(progress.last())
+        println("${finished.report.summary} ${finished.save}")
+        assertIs<SaveResult.Saved>(finished.save)
+        assertTrue(finished.report.summary.validCount >= GATE_MIN_VALID)
+    }
+
+    @Test
+    fun `a cancelled reply ends early and the next reply works`() = runWithModel { modelFile, device ->
+        val engine = LiteRtModelEngine(device::engineCacheFolder)
+        assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings()))
+        val wholeTime = measureTime { assertIs<EngineReply.Text>(engine.reply(LONG_REQUEST, seed = 1)) }
+
+        val (cancelledReply, cancelledTime) = measureTimedValue {
+            withTimeoutOrNull(wholeTime / 4) { engine.reply(LONG_REQUEST, seed = 1) }
+        }
+        val nextReply = engine.reply("Answer with one word: what color is grass?", seed = 2)
+        engine.close()
+
+        println("whole reply $wholeTime, cancelled after ${wholeTime / 4}, ended after $cancelledTime, then $nextReply")
+        assertNull(cancelledReply)
+        assertTrue(cancelledTime < wholeTime / 2)
+        assertIs<EngineReply.Text>(nextReply)
+    }
+
+    @Test
+    fun `a reply with a JSON schema follows the schema`() = runWithModel { modelFile, device ->
+        val engine = LiteRtModelEngine(device::engineCacheFolder)
+        assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings(replyFormat = ReplyFormat.JSON_SCHEMA)))
+
+        val reply = engine.reply("What color is grass?", seed = 1, jsonSchema = COLOR_SCHEMA)
+        engine.close()
+
+        println("reply with a schema: $reply")
+        assertEquals(setOf("color"), Json.parseToJsonElement(assertIs<EngineReply.Text>(reply).text).jsonObject.keys)
+    }
+
+    private fun runWithModel(test: suspend (ModelFile, IosDevice) -> Unit) = runBlocking {
+        if (modelPath == null || workFolder == null) {
+            println("EngineBenchmarkTest is skipped, because MOTIF_MODEL and MOTIF_WORK are not set.")
+        } else {
+            val info = ModelCatalog().models.first { it.fileName == modelPath.name }
+            test(ModelFile(info, modelPath.toString()), IosDevice(workFolder, cachesFolder = workFolder))
+        }
+    }
+
+    private fun printRow(progress: BenchmarkProgress) {
+        if (progress !is BenchmarkProgress.Finished) println(progress)
+    }
+}
+
+private class RepositoryOf(private val modelFile: ModelFile) : ModelRepository by FakeModelRepository() {
+    override suspend fun pickedFile(): ModelFile = modelFile
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun pathOfVariable(name: String): Path? = getenv(name)?.toKString()?.toPath()

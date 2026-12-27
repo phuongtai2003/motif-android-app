@@ -34,7 +34,9 @@ class ModelRulesTest {
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
         fileThatMayNameTheLibrary,
+        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.ios.kt",
         "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.android.kt",
+        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.ios.kt",
     )
 
     @Test

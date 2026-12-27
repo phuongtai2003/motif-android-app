@@ -1,0 +1,66 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.ModelRepository
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertSame
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import okio.FileSystem
+import org.koin.dsl.koinApplication
+import org.koin.dsl.module
+
+class GenerationDataModuleTest {
+    private val folder = newTestFolder()
+    private val testDeviceModule = module {
+        factory { IosDevice(folder / "Application Support", cachesFolder = folder / "Caches") }
+    }
+    private val application = koinApplication { modules(generationDataModule, testDeviceModule) }
+    private val koin = application.koin
+
+    @AfterTest
+    fun closeKoinAndDeleteFolder() {
+        application.close()
+        FileSystem.SYSTEM.deleteRecursively(folder)
+    }
+
+    @Test
+    fun `the repository reads the list of models and the engine is built`() = runTest {
+        val models = koin.get<ModelRepository>().models.first()
+
+        assertEquals(ModelCatalog().models, models.map { it.info })
+        assertIs<LiteRtModelEngine>(koin.get<ModelEngine>())
+    }
+
+    @Test
+    fun `the parts that keep a state are one instance`() {
+        assertSame(koin.get<ModelEngine>(), koin.get<ModelEngine>())
+        assertSame(koin.get<ModelRepository>(), koin.get<ModelRepository>())
+        assertSame(koin.get<DownloadJobs>(), koin.get<DownloadJobs>())
+        assertSame(koin.get<RunHistoryStore>(), koin.get<RunHistoryStore>())
+        assertSame(koin.get<ActiveDownloadStore>(), koin.get<ActiveDownloadStore>())
+        assertSame(koin.get<ModelChoiceStore>(), koin.get<ModelChoiceStore>())
+        assertSame(koin.get<DownloadFailures>(), koin.get<DownloadFailures>())
+    }
+
+    @Test
+    fun `the run history and the active download share one file and the model choice has its own`() = runTest {
+        val id = ModelId("Small model")
+
+        koin.get<ActiveDownloadStore>().remember(id)
+        koin.get<RunHistoryStore>().addLoadedBytes(id, 5)
+        koin.get<ModelChoiceStore>().savePick(id)
+
+        assertEquals(id, koin.get<ActiveDownloadStore>().read())
+        assertEquals(5, koin.get<RunHistoryStore>().loadedBytes(id))
+        assertEquals(id, koin.get<ModelChoiceStore>().readPick())
+        assertEquals(
+            listOf("models.preferences_pb", "run_history.preferences_pb"),
+            FileSystem.SYSTEM.list(koin.get<IosDevice>().dataStoreFolder()).map { it.name },
+        )
+    }
+}
