@@ -219,6 +219,23 @@ Each step reads its file from top to bottom against the code. Every name in back
       Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
       Check: the numbers in the docs are the numbers of the test report
 
+### Pull request 6f: `milestone-4/6f-fix-round`
+
+Added on 27 December 2026, after the test report said "Not ready" for AC-42 and AC-51.
+
+- [ ] 19. The three rules that had no test become architecture tests: only `SheetScenes.kt` names `ModalBottomSheet`, in `:app` only `PaneScenes.kt` names a pane library, and only `CreateCollection` and `RenameCollection` call `checkCollectionName`. Each rule also has a test that shows that it reads the right files and finds a planted break, as the other rule files do. `conventions.md` and `docs/project-overview.md` name the tests (AC-42).
+      Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/` (change), `.claude/rules/conventions.md`, `docs/project-overview.md`
+      Check: `./gradlew :architecture-tests:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`
+- [ ] 20. AC-51, as the developer decides: new words for the criterion and decision 46, or a rule in the code that knows emoji.
+      Files: by the decision
+      Check: by the decision
+- [ ] 21. Every automatic check again from scratch on the last commit with code, with the outputs saved (AC-42, AC-43). The flows run again only when code of the app changed.
+      Files: `evidence/fix-round/`
+      Check: T-8 again
+- [ ] 22. The second test report, by the same kind of tester, for what changed. Then step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
+      Files: `docs/features/milestone-4-library/test-report.md`, `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
+      Check: 51 rows, and the numbers in the docs are the numbers of the report
+
 ## Test cases
 
 | ID | Covers | Level | Given / when / then | Test file |
