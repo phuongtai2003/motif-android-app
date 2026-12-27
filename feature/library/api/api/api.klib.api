@@ -1,0 +1,75 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <Motif.feature.library:api>
+final class dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey : androidx.navigation3.runtime/NavKey { // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey|null[0]
+    constructor <init>(dev.taiphuong.motif.core.model/DesignId) // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.<init>|<init>(dev.taiphuong.motif.core.model.DesignId){}[0]
+
+    final val designId // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.designId|{}designId[0]
+        final fun <get-designId>(): dev.taiphuong.motif.core.model/DesignId // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.designId.<get-designId>|<get-designId>(){}[0]
+
+    final fun component1(): dev.taiphuong.motif.core.model/DesignId // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.component1|component1(){}[0]
+    final fun copy(dev.taiphuong.motif.core.model/DesignId = ...): dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.copy|copy(dev.taiphuong.motif.core.model.DesignId){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey> { // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.$serializer|null[0]
+        final val descriptor // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey) // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey){}[0]
+    }
+
+    final object Companion { // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey> // dev.taiphuong.motif.feature.library.api/AddToCollectionNavKey.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final class dev.taiphuong.motif.feature.library.api/CollectionNavKey : androidx.navigation3.runtime/NavKey { // dev.taiphuong.motif.feature.library.api/CollectionNavKey|null[0]
+    constructor <init>(dev.taiphuong.motif.core.model/CollectionId) // dev.taiphuong.motif.feature.library.api/CollectionNavKey.<init>|<init>(dev.taiphuong.motif.core.model.CollectionId){}[0]
+
+    final val collectionId // dev.taiphuong.motif.feature.library.api/CollectionNavKey.collectionId|{}collectionId[0]
+        final fun <get-collectionId>(): dev.taiphuong.motif.core.model/CollectionId // dev.taiphuong.motif.feature.library.api/CollectionNavKey.collectionId.<get-collectionId>|<get-collectionId>(){}[0]
+
+    final fun component1(): dev.taiphuong.motif.core.model/CollectionId // dev.taiphuong.motif.feature.library.api/CollectionNavKey.component1|component1(){}[0]
+    final fun copy(dev.taiphuong.motif.core.model/CollectionId = ...): dev.taiphuong.motif.feature.library.api/CollectionNavKey // dev.taiphuong.motif.feature.library.api/CollectionNavKey.copy|copy(dev.taiphuong.motif.core.model.CollectionId){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.library.api/CollectionNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.library.api/CollectionNavKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.library.api/CollectionNavKey.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<dev.taiphuong.motif.feature.library.api/CollectionNavKey> { // dev.taiphuong.motif.feature.library.api/CollectionNavKey.$serializer|null[0]
+        final val descriptor // dev.taiphuong.motif.feature.library.api/CollectionNavKey.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // dev.taiphuong.motif.feature.library.api/CollectionNavKey.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // dev.taiphuong.motif.feature.library.api/CollectionNavKey.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): dev.taiphuong.motif.feature.library.api/CollectionNavKey // dev.taiphuong.motif.feature.library.api/CollectionNavKey.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, dev.taiphuong.motif.feature.library.api/CollectionNavKey) // dev.taiphuong.motif.feature.library.api/CollectionNavKey.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;dev.taiphuong.motif.feature.library.api.CollectionNavKey){}[0]
+    }
+
+    final object Companion { // dev.taiphuong.motif.feature.library.api/CollectionNavKey.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.library.api/CollectionNavKey> // dev.taiphuong.motif.feature.library.api/CollectionNavKey.Companion.serializer|serializer(){}[0]
+    }
+}
+
+final object dev.taiphuong.motif.feature.library.api/CollectionListNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.library.api/CollectionListNavKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.library.api/CollectionListNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.library.api/CollectionListNavKey.hashCode|hashCode(){}[0]
+    final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.library.api/CollectionListNavKey> // dev.taiphuong.motif.feature.library.api/CollectionListNavKey.serializer|serializer(){}[0]
+    final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.library.api/CollectionListNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.library.api/CollectionListNavKey.toString|toString(){}[0]
+}
+
+final object dev.taiphuong.motif.feature.library.api/LibraryNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.library.api/LibraryNavKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.library.api/LibraryNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.library.api/LibraryNavKey.hashCode|hashCode(){}[0]
+    final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.library.api/LibraryNavKey> // dev.taiphuong.motif.feature.library.api/LibraryNavKey.serializer|serializer(){}[0]
+    final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.library.api/LibraryNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.library.api/LibraryNavKey.toString|toString(){}[0]
+}

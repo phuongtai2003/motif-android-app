@@ -253,10 +253,10 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 13. `MainDispatcherRule.kt` moves to `src/androidMain` of `:core:testing` with `git mv`, and JUnit becomes a library of `androidMain` there.
       Files: `core/testing/build.gradle.kts`, the moved file
       Check: `./gradlew testDebugUnitTest`
-- [ ] 14. iOS on: `iosArm64()` and `iosSimulatorArm64()` in `motif.shared.library`, and `CharacterCategory.ios.kt`.
+- [x] 14. iOS on: `iosArm64()` and `iosSimulatorArm64()` in `motif.shared.library`, and `CharacterCategory.ios.kt`.
       Files: `motif.shared.library.gradle.kts`, `domain/design/src/iosMain/.../CharacterCategory.ios.kt` (new)
       Check: `./gradlew iosSimulatorArm64Test`: 220 tests on the simulator, no failure (T-3).
-- [ ] 15. The iOS dumps of the five `api` modules, written by `./gradlew updateKotlinAbi`. The five Android dumps must not change.
+- [x] 15. The iOS dumps of the five `api` modules, written by `./gradlew updateKotlinAbi`. The five Android dumps must not change.
       Files: `feature/*/api/api/api.klib.api` (new)
       Check: `git status` shows five new files and no changed one. Then `./gradlew checkKotlinAbi` in its own call.
 - [ ] 16. AC-12, shown once: `CollectionNavKey` gets a second parameter, `./gradlew :feature:library:api:check` fails and names the Android dump and the iOS dump, and the change is taken back (T-1).

@@ -14,6 +14,8 @@ kotlin {
         withHostTest {}
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
     }
+    iosArm64()
+    iosSimulatorArm64()
 }
 
 tasks.register("test") { dependsOn("testAndroidHostTest") }
