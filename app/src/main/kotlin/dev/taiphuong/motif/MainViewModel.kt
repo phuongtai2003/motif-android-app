@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
+import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
@@ -18,7 +19,8 @@ internal class MainViewModel(
     appearanceRepository: AppearanceRepository,
     private val designStorage: DesignStorage,
     private val isModelChoicePending: IsModelChoicePending,
-    private val modelSession: ModelSession,
+    private val modelRepository: ModelRepository,
+    private val modelSession: Lazy<ModelSession>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -33,6 +35,7 @@ internal class MainViewModel(
         }
         viewModelScope.launch {
             showStartScreen(designStorage.open())
+            modelRepository.resumeDownloads()
         }
     }
 
@@ -50,7 +53,7 @@ internal class MainViewModel(
         storageRequest = viewModelScope.launch { showStartScreen(designStorage.startFresh()) }
     }
 
-    fun onAppWentToBackground() = modelSession.closeAfterCurrentReply()
+    fun onAppWentToBackground() = modelSession.value.closeAfterCurrentReply()
 
     private fun canRequestStorage(): Boolean =
         state.value.startScreen == StartScreen.DATABASE_ERROR && storageRequest?.isActive != true

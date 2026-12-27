@@ -54,8 +54,14 @@ class MainViewModelTest {
         appearanceRepository: AppearanceRepository = FakeAppearanceRepository(picked),
         designStorage: DesignStorage = FakeDesignStorage(),
         modelRepository: ModelRepository = this@MainViewModelTest.modelRepository,
-        modelSession: ModelSession = readySession(),
-    ) = MainViewModel(appearanceRepository, designStorage, IsModelChoicePending(modelRepository), modelSession)
+        modelSession: Lazy<ModelSession> = lazy { readySession() },
+    ) = MainViewModel(
+        appearanceRepository,
+        designStorage,
+        IsModelChoicePending(modelRepository),
+        modelRepository,
+        modelSession,
+    )
 
     @Test
     fun `a new mode keeps the theme of each mode`() = runTest {
@@ -246,9 +252,49 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `the downloads wait until the first screen is known`() = runTest {
+        viewModel(modelRepository = SilentModelRepository(modelRepository))
+
+        assertEquals(0, modelRepository.resumeDownloadsCount)
+    }
+
+    @Test
+    fun `the downloads resume once when the first screen is known`() = runTest {
+        viewModel()
+
+        assertEquals(1, modelRepository.resumeDownloadsCount)
+    }
+
+    @Test
+    fun `the downloads resume when the first screen is the database error`() = runTest {
+        viewModel(designStorage = unreadableStorage())
+
+        assertEquals(1, modelRepository.resumeDownloadsCount)
+    }
+
+    @Test
+    fun `Try again and a fresh start do not resume the downloads again`() = runTest {
+        val viewModel = viewModel(designStorage = unreadableStorage())
+
+        viewModel.onTryAgain()
+        viewModel.onStartFresh()
+
+        assertEquals(1, modelRepository.resumeDownloadsCount)
+    }
+
+    @Test
+    fun `the opening does not build the model session`() = runTest {
+        val session = lazy { readySession() }
+
+        viewModel(modelSession = session)
+
+        assertFalse(session.isInitialized())
+    }
+
+    @Test
     fun `the engine closes when the app goes to the background`() = runTest {
         val session = readySession()
-        val viewModel = viewModel(modelSession = session)
+        val viewModel = viewModel(modelSession = lazy { session })
         session.load(EngineSettings())
 
         viewModel.onAppWentToBackground()
@@ -260,7 +306,7 @@ class MainViewModelTest {
     @Test
     fun `the engine closes after the reply in progress when the app goes to the background`() = runTest {
         val session = readySession()
-        val viewModel = viewModel(modelSession = session)
+        val viewModel = viewModel(modelSession = lazy { session })
         engine.replyMillis = 1_000
         val request = launch { session.reply(EngineSettings(), "a prompt", seed = 1) }
         runCurrent()
@@ -279,7 +325,8 @@ class MainViewModelTest {
         override suspend fun open(): DesignStorageState = awaitCancellation()
     }
 
-    private class SilentModelRepository : ModelRepository by FakeModelRepository() {
+    private class SilentModelRepository(repository: ModelRepository = FakeModelRepository()) :
+        ModelRepository by repository {
         override val isModelChoiceAnswered: Flow<Boolean> = MutableSharedFlow()
     }
 
