@@ -424,7 +424,8 @@ The fixes for `security-report-part-3.md`, one commit each. This is step 44. It 
 ### Pull request 3k: `milestone-5/3k-part-3-reports`
 
 - [x] 40. Documents with the final facts: `docs/project-overview.md` (the module, the library, the rules that are closed), `.claude/rules/conventions.md` (commands, the rules for models and for one platform), `docs/motif.md` section 7 (the engine on iOS, CPU only, the cache), `parts.md` (what this plan decided, and the points for parts 4, 5 and 7 from the risks below).
-- [ ] 41. On the last commit, before the testers start: the outputs of `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` go into `evidence/part-3/`.
+- [x] 41. On the last commit, before the testers start: the outputs of `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` go into `evidence/part-3/3k/`.
+      Check, on commit `a62617b`: all three pass. The 253 pictures match, and the checksums of their baselines are those of `main`. The 36 Python tests pass.
 - [x] 42. The library task, by hand, once each: with one changed character in the pinned sum the task fails and names both sums; with the folder in place and the network off, `./gradlew :data:generation:compileKotlinIosSimulatorArm64` passes (T-22). Take the change back.
 - [ ] 43. Security test, with the list below. Report: `security-report-part-3.md`.
 - [x] 44. Fixes for what the security tester found: steps 44a to 44d in pull request 3j2, and here 44e. Notes 4 and 7 stay open, as the report says.
