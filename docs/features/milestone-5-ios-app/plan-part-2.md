@@ -259,9 +259,9 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 15. The iOS dumps of the five `api` modules, written by `./gradlew updateKotlinAbi`. The five Android dumps must not change.
       Files: `feature/*/api/api/api.klib.api` (new)
       Check: `git status` shows five new files and no changed one. Then `./gradlew checkKotlinAbi` in its own call.
-- [ ] 16. AC-12, shown once: `CollectionNavKey` gets a second parameter, `./gradlew :feature:library:api:check` fails and names the Android dump and the iOS dump, and the change is taken back (T-1).
+- [x] 16. AC-12, shown once: `CollectionNavKey` gets a second parameter, `./gradlew :feature:library:api:check` fails and names the Android dump and the iOS dump, and the change is taken back (T-1).
       Files: `evidence/abi-check-fails.txt`
-- [ ] 17. The rule of AC-9 for the moved modules. Every production file of `:core:model`, a domain module and a feature `api` module is in `src/commonMain`, or its name ends in `.android.kt` or `.ios.kt` and it is in the folder of that platform. The build file of each of the ten modules applies `motif.shared.library` or `motif.feature.api`. A second test gives the rule a made-up use case in `src/androidMain` and a build file with `motif.jvm.library`, and both are found (T-4).
+- [x] 17. The rule of AC-9 for the moved modules. Every production file of `:core:model`, a domain module and a feature `api` module is in `src/commonMain`, or its name ends in `.android.kt` or `.ios.kt` and it is in the folder of that platform. The build file of each of the ten modules applies `motif.shared.library` or `motif.feature.api`. A second test gives the rule a made-up use case in `src/androidMain` and a build file with `motif.jvm.library`, and both are found (T-4).
       Files: `architecture-tests/.../SharedCodeRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`
 - [ ] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the commands (`check` needs Xcode, `test`, `iosSimulatorArm64Test`, the two tasks to run one test again), "Unit" (no JUnit import and no comma in a test of a shared module), the two dumps in "ABI", and a new line "Code for one platform" with `CharacterCategory.android.kt` as the example.
