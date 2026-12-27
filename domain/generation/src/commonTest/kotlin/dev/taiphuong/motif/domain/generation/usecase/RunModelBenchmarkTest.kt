@@ -62,7 +62,7 @@ class RunModelBenchmarkTest {
         filterIsInstance<BenchmarkProgress.ModelLoaded>().single()
 
     @Test
-    fun `loading emits LoadingModel, then ModelLoaded with the load time and the backend`() = runTest {
+    fun `loading emits LoadingModel and then ModelLoaded with the load time and the backend`() = runTest {
         engine.loadMillis = 3_000
         engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = "no OpenCL")
 
@@ -76,7 +76,7 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `10 first prompts for music_card_03 are sent one at a time, each row before the next prompt`() = runTest {
+    fun `10 first prompts for music_card_03 are sent one at a time and each row before the next prompt`() = runTest {
         engine.replyMillis = 100
 
         runBenchmark()(EngineSettings()).collect { if (it is BenchmarkProgress.RowFinished) engine.events += "row" }
@@ -265,7 +265,7 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `reply stats are kept in the row, and a reply without stats is still valid`() = runTest {
+    fun `reply stats are kept in the row and a reply without stats is still valid`() = runTest {
         val stats = ReplyStats(outputTokens = 90, tokensPerSecond = 30.0, firstTokenMillis = 400)
         engine.queueReplies(EngineReply.Text(SHORT_RECIPE_JSON, stats))
 
@@ -277,7 +277,7 @@ class RunModelBenchmarkTest {
     }
 
     @Test
-    fun `two runs in a row load once, with no close between them`() = runTest {
+    fun `two runs in a row load once with no close between them`() = runTest {
         val runBenchmark = runBenchmark()
 
         runBenchmark(EngineSettings()).toList()

@@ -19,7 +19,7 @@ class CollectionNameTest {
     }
 
     @Test
-    fun `a name has at most 30 characters, without the spaces around it`() {
+    fun `a name has at most 30 characters without the spaces around it`() {
         assertEquals(null, problemOf(" ${"a".repeat(30)} "))
         assertEquals(CollectionNameProblem.TOO_LONG, problemOf("a".repeat(31)))
     }
@@ -47,7 +47,7 @@ class CollectionNameTest {
     }
 
     @Test
-    fun `a name with accents or emoji is good, also when an emoji is glued from several`() {
+    fun `a name with accents or emoji is good also when an emoji is glued from several`() {
         val goodNames = listOf(
             "Jazz",
             "Música 2",

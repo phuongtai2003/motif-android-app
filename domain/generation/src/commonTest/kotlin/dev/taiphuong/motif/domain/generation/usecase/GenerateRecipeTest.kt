@@ -46,7 +46,7 @@ class GenerateRecipeTest {
     }
 
     @Test
-    fun `a reply that can't be parsed is retried with its error, and a valid retry succeeds`() = runTest {
+    fun `a reply that can't be parsed is retried with its error and a valid retry succeeds`() = runTest {
         engine.queueReplies(EngineReply.Text("Sure! Here you go:", null), EngineReply.Text(VALID_RECIPE_JSON, null))
 
         val result = assertIs<GenerationResult.Success>(generate())
@@ -112,7 +112,7 @@ class GenerateRecipeTest {
     }
 
     @Test
-    fun `a short reply gives a recipe for the only template, and a bad one is retried`() = runTest {
+    fun `a short reply gives a recipe for the only template and a bad one is retried`() = runTest {
         engine.queueReplies(EngineReply.Text("nope", null), EngineReply.Text(SHORT_RECIPE_JSON, null))
 
         val result = assertIs<GenerationResult.Success>(generate(EngineSettings(ReplyFormat.SHORT)))
@@ -125,7 +125,7 @@ class GenerateRecipeTest {
     }
 
     @Test
-    fun `with JSON format on, every request carries the schema`() = runTest {
+    fun `with JSON format on every request carries the schema`() = runTest {
         engine.queueReplies(EngineReply.Text("bad", null))
 
         generate(EngineSettings(ReplyFormat.JSON_SCHEMA))
@@ -138,7 +138,7 @@ class GenerateRecipeTest {
     }
 
     @Test
-    fun `with JSON format off, no request carries a schema`() = runTest {
+    fun `with JSON format off no request carries a schema`() = runTest {
         engine.queueReplies(EngineReply.Text("bad", null))
 
         generate(EngineSettings(ReplyFormat.FULL))

@@ -41,7 +41,7 @@ class BenchmarkSummaryTest {
     }
 
     @Test
-    fun `the counts, the slowest and the median are right`() {
+    fun `the counts and the slowest and the median are right`() {
         val millis = listOf(9_000L, 1_000L, 2_000L, 3_000L, 4_000L, 5_000L, 6_000L, 7_000L, 8_000L, 10_000L)
 
         val summary = summarize(rows(valid = 9, millis = millis, retried = 3))

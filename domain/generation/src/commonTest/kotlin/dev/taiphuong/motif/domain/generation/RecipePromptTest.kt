@@ -46,7 +46,7 @@ class RecipePromptTest {
     )
 
     @Test
-    fun `the prompt names the goal, the template, its slots and its token ranges`() {
+    fun `the prompt names the goal and the template and its slots and its token ranges`() {
         val prompt = buildRecipePrompt(request, listOf(template))
 
         assertTrue(
@@ -83,7 +83,7 @@ class RecipePromptTest {
     }
 
     @Test
-    fun `the example title is a design name, not the text of any slot`() {
+    fun `the example title is a design name and not the text of any slot`() {
         val example = buildRecipePrompt(request, listOf(template)).substringAfter("Example:\n")
         val raw = assertIs<ParseResult.Parsed>(parseRecipe(example)).raw
 
@@ -101,7 +101,7 @@ class RecipePromptTest {
     }
 
     @Test
-    fun `the schema names the template id, every slot and every token`() {
+    fun `the schema names the template id and every slot and every token`() {
         val schema = Json.parseToJsonElement(buildRecipeSchema(listOf(template))).jsonObject
         val properties = schema.getValue("properties").jsonObject
 

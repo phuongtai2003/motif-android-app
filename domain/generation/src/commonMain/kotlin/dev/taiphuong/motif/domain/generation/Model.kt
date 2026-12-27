@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.domain.generation
 
+import kotlin.jvm.JvmInline
+
 private const val FOLDER_SEPARATORS = "/\\"
 private val FOLDER_NAMES = setOf(".", "..")
 private val REPOSITORY = Regex("[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*")

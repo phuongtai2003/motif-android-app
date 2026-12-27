@@ -1,0 +1,33 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <Motif.feature.detail:api>
+final class dev.taiphuong.motif.feature.detail.api/DetailNavKey : androidx.navigation3.runtime/NavKey { // dev.taiphuong.motif.feature.detail.api/DetailNavKey|null[0]
+    constructor <init>(dev.taiphuong.motif.core.model/DesignId) // dev.taiphuong.motif.feature.detail.api/DetailNavKey.<init>|<init>(dev.taiphuong.motif.core.model.DesignId){}[0]
+
+    final val designId // dev.taiphuong.motif.feature.detail.api/DetailNavKey.designId|{}designId[0]
+        final fun <get-designId>(): dev.taiphuong.motif.core.model/DesignId // dev.taiphuong.motif.feature.detail.api/DetailNavKey.designId.<get-designId>|<get-designId>(){}[0]
+
+    final fun component1(): dev.taiphuong.motif.core.model/DesignId // dev.taiphuong.motif.feature.detail.api/DetailNavKey.component1|component1(){}[0]
+    final fun copy(dev.taiphuong.motif.core.model/DesignId = ...): dev.taiphuong.motif.feature.detail.api/DetailNavKey // dev.taiphuong.motif.feature.detail.api/DetailNavKey.copy|copy(dev.taiphuong.motif.core.model.DesignId){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.detail.api/DetailNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.detail.api/DetailNavKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.detail.api/DetailNavKey.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<dev.taiphuong.motif.feature.detail.api/DetailNavKey> { // dev.taiphuong.motif.feature.detail.api/DetailNavKey.$serializer|null[0]
+        final val descriptor // dev.taiphuong.motif.feature.detail.api/DetailNavKey.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // dev.taiphuong.motif.feature.detail.api/DetailNavKey.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // dev.taiphuong.motif.feature.detail.api/DetailNavKey.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): dev.taiphuong.motif.feature.detail.api/DetailNavKey // dev.taiphuong.motif.feature.detail.api/DetailNavKey.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, dev.taiphuong.motif.feature.detail.api/DetailNavKey) // dev.taiphuong.motif.feature.detail.api/DetailNavKey.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;dev.taiphuong.motif.feature.detail.api.DetailNavKey){}[0]
+    }
+
+    final object Companion { // dev.taiphuong.motif.feature.detail.api/DetailNavKey.Companion|null[0]
+        final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.detail.api/DetailNavKey> // dev.taiphuong.motif.feature.detail.api/DetailNavKey.Companion.serializer|serializer(){}[0]
+    }
+}

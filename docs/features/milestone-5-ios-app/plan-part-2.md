@@ -240,33 +240,33 @@ The ten modules become shared modules with the Android target only. Their files 
 
 iOS is turned on, and the code gets what Kotlin/Native asks for.
 
-- [ ] 10. The time of `./gradlew check --rerun-tasks` before this pull request, written down once.
+- [x] 10. The time of `./gradlew check --rerun-tasks` before this pull request, written down once.
       Files: `evidence/check-times.md`
-- [ ] 11. What Kotlin/Native refuses, while the build is still Android only, so each change is checked alone:
+- [x] 11. What Kotlin/Native refuses, while the build is still Android only, so each change is checked alone:
       - `import kotlin.jvm.JvmInline` in `DesignId.kt`, `CollectionId.kt` and `Model.kt`.
       - `AppearanceTest.kt` imports `kotlin.test.Test`. `ColorNamesTest.kt` builds its hex text without `String.format`.
       - The 26 test names with a comma lose it, or get "and" where the sentence needs it. Nothing else of a test changes. They are in `CollectionNameTest`, `ColorNamesTest`, `RecipeValidatorTest`, `BenchmarkSummaryTest`, `ModelSessionTest`, `RecipeParserTest`, `RecipePromptTest`, `ShortRecipeTest`, `GenerateRecipeTest` and `RunModelBenchmarkTest`.
       Check: `./gradlew :domain:design:test :domain:generation:test :domain:settings:test`: 220 tests, as before.
-- [ ] 12. The name check with one function per platform. `CollectionName.kt` walks the name by whole characters and asks `categoryOf`. The Android function is added here, the iOS function in step 14.
+- [x] 12. The name check with one function per platform. `CollectionName.kt` walks the name by whole characters and asks `categoryOf`. The Android function is added here, the iOS function in step 14.
       Files: `domain/design/.../CollectionName.kt` (change), `CharacterCategory.kt` in `commonMain`, `CharacterCategory.android.kt` in `androidMain` (new)
       Check: `./gradlew :domain:design:testAndroidHostTest --rerun`: the 7 tests of `CollectionNameTest` pass without a changed line in them, except the two names of step 11 (T-9).
-- [ ] 13. `MainDispatcherRule.kt` moves to `src/androidMain` of `:core:testing` with `git mv`, and JUnit becomes a library of `androidMain` there.
+- [x] 13. `MainDispatcherRule.kt` moves to `src/androidMain` of `:core:testing` with `git mv`, and JUnit becomes a library of `androidMain` there.
       Files: `core/testing/build.gradle.kts`, the moved file
       Check: `./gradlew testDebugUnitTest`
-- [ ] 14. iOS on: `iosArm64()` and `iosSimulatorArm64()` in `motif.shared.library`, and `CharacterCategory.ios.kt`.
+- [x] 14. iOS on: `iosArm64()` and `iosSimulatorArm64()` in `motif.shared.library`, and `CharacterCategory.ios.kt`.
       Files: `motif.shared.library.gradle.kts`, `domain/design/src/iosMain/.../CharacterCategory.ios.kt` (new)
       Check: `./gradlew iosSimulatorArm64Test`: 220 tests on the simulator, no failure (T-3).
-- [ ] 15. The iOS dumps of the five `api` modules, written by `./gradlew updateKotlinAbi`. The five Android dumps must not change.
+- [x] 15. The iOS dumps of the five `api` modules, written by `./gradlew updateKotlinAbi`. The five Android dumps must not change.
       Files: `feature/*/api/api/api.klib.api` (new)
       Check: `git status` shows five new files and no changed one. Then `./gradlew checkKotlinAbi` in its own call.
-- [ ] 16. AC-12, shown once: `CollectionNavKey` gets a second parameter, `./gradlew :feature:library:api:check` fails and names the Android dump and the iOS dump, and the change is taken back (T-1).
+- [x] 16. AC-12, shown once: `CollectionNavKey` gets a second parameter, `./gradlew :feature:library:api:check` fails and names the Android dump and the iOS dump, and the change is taken back (T-1).
       Files: `evidence/abi-check-fails.txt`
-- [ ] 17. The rule of AC-9 for the moved modules. Every production file of `:core:model`, a domain module and a feature `api` module is in `src/commonMain`, or its name ends in `.android.kt` or `.ios.kt` and it is in the folder of that platform. The build file of each of the ten modules applies `motif.shared.library` or `motif.feature.api`. A second test gives the rule a made-up use case in `src/androidMain` and a build file with `motif.jvm.library`, and both are found (T-4).
+- [x] 17. The rule of AC-9 for the moved modules. Every production file of `:core:model`, a domain module and a feature `api` module is in `src/commonMain`, or its name ends in `.android.kt` or `.ios.kt` and it is in the folder of that platform. The build file of each of the ten modules applies `motif.shared.library` or `motif.feature.api`. A second test gives the rule a made-up use case in `src/androidMain` and a build file with `motif.jvm.library`, and both are found (T-4).
       Files: `architecture-tests/.../SharedCodeRulesTest.kt` (new)
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the commands (`check` needs Xcode, `test`, `iosSimulatorArm64Test`, the two tasks to run one test again), "Unit" (no JUnit import and no comma in a test of a shared module), the two dumps in "ABI", and a new line "Code for one platform" with `CharacterCategory.android.kt` as the example.
+- [x] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the commands (`check` needs Xcode, `test`, `iosSimulatorArm64Test`, the two tasks to run one test again), "Unit" (no JUnit import and no comma in a test of a shared module), the two dumps in "ABI", and a new line "Code for one platform" with `CharacterCategory.android.kt` as the example.
       Files: `.claude/rules/conventions.md`
-- [ ] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`, with its time in `evidence/check-times.md`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
+- [x] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`, with its time in `evidence/check-times.md`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
 
 ### Pull request 2d: `milestone-5/2d-ios-app` (about 200 lines, and the project file of Xcode)
 
@@ -408,3 +408,7 @@ The last pull request runs from scratch: every unit, screenshot and architecture
 - **27 December 2026, pull request 2b, one more file in step 7.** `scripts/blind_comparison.py` reads `BenchmarkCases.kt` of `:domain:generation` by its path. The plan did not name it. It got the new folder, because 10 of the 36 Python tests failed without it.
 - **27 December 2026, pull request 2b, the order of the commits.** The build files alone do not build without the moves, and the moves alone do not build without the build files. So `motif.shared.library` read the old folders too, in the one commit between them. The commit after the moves took that out.
 - **27 December 2026, pull request 2b, two fixes after the review.** `motif.jvm.library.gradle.kts` loses three comments, because only `:architecture-tests` uses it now, and the rule for use cases in `UseCaseRulesTest` no longer allows an empty list.
+- **27 December 2026, pull request 2c, steps 14 and 15 in one commit.** With iOS on and without the iOS dumps, `checkKotlinAbi` fails.
+- **27 December 2026, pull request 2c, a stale class after step 13.** The incremental Kotlin compiler lost `MainDispatcherRule` when its file moved between two source folders of `:core:testing`, and the Android tests did not compile. `./gradlew :core:testing:compileAndroidMain --rerun` once made it right, and no file changed for it. A build from scratch does not have the problem.
+- **27 December 2026, pull request 2c, the lines "could not open ... stdlib-per-file-cache".** They come at every link from scratch and not only at the first one on a machine. The build passes.
+- **27 December 2026, pull request 2c, what `check` compiles for the iPhone.** Without the framework it compiles only `:core:model` and the five `api` modules for `iosArm64`. The framework of step 20 adds `:domain:design`. `:domain:generation`, `:domain:settings` and `:core:testing` are compiled for the simulator only. All ten passed `./gradlew compileKotlinIosArm64` once in this pull request.

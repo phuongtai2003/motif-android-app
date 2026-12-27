@@ -101,7 +101,7 @@ class ColorNamesTest {
     }
 
     @Test
-    fun `a color with little saturation, or almost black or white, is neutral`() {
+    fun `a color with little saturation or almost black or white is neutral`() {
         assertEquals("gray", colorName(hex(220.0, 0.13, 0.5)))
         assertEquals("muted blue", colorName(hex(220.0, 0.17, 0.5)))
         assertEquals("black", colorName(hex(220.0, 1.0, 0.04)))
@@ -144,7 +144,7 @@ class ColorNamesTest {
     }
 
     @Test
-    fun `small letters give the same name, and a text that is no color fails`() {
+    fun `small letters give the same name and a text that is no color fails`() {
         assertEquals("soft violet", colorName("#6c5ce7"))
         assertContains(assertFailsWith<IllegalArgumentException> { colorName("violet") }.message.orEmpty(), "violet")
     }
@@ -163,5 +163,6 @@ class ColorNamesTest {
         return hexOf(r, g, b)
     }
 
-    private fun hexOf(r: Int, g: Int, b: Int) = "#%02X%02X%02X".format(r, g, b)
+    private fun hexOf(r: Int, g: Int, b: Int) =
+        "#" + listOf(r, g, b).joinToString("") { it.toString(16).padStart(2, '0').uppercase() }
 }
