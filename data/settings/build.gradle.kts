@@ -7,6 +7,7 @@ dependencies {
     implementation(projects.domain.settings)
     implementation(projects.core.model)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.junit)
