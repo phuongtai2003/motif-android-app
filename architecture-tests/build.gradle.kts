@@ -28,6 +28,7 @@ tasks.test {
     inputs.files(
         fileTree(rootDir) {
             include("**/*.kt", "**/*.kts", "**/*.java", "**/src/**/strings.xml", "**/src/**/models.json")
+            include("gradle/libs.versions.toml", "**/*.pro", "**/*.keep", "**/src/**/AndroidManifest.xml")
             exclude("**/.gradle/**", "**/.kotlin/**")
             exclude { it.name == "build" && "src" !in it.relativePath.segments }
         },
