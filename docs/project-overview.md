@@ -478,7 +478,7 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - After a tap in the sheet, a row can show the new number of designs with the old tick for a moment. It ends by itself, and the stored data is right. The developer accepted this (decision 37).
   - The 30 characters of a name are counted as Kotlin counts them, so most emoji count as 2.
   - A name can still draw nothing. A letter or symbol without a picture, such as the Hangul filler U+3164 or the blank Braille pattern U+2800, is accepted, and so is a name of only a selector or an accent. Such a character can also hide in a normal name: "Jazz" with an emoji selector at its end is accepted beside "Jazz". So is "Jazz" with a letter of another script that looks the same, such as a Cyrillic "а". The rule refuses control and format characters, line and paragraph separators, and half of a surrogate pair (decision 46).
-  - The joiner U+200D is also accepted between two characters of the Unicode kind "other symbol" that are no emoji, such as two stars. So two names can look the same.
+  - The joiner U+200D is also accepted between two characters of the Unicode kind "other symbol" that are no emoji, such as two stars, and after a sign of the kind "modifier symbol" that is no skin tone, such as ^. So two names can look the same.
   - The flags of England, Scotland and Wales are refused in a name, because they are built from tag characters, which are format characters.
   - Words that need U+200C or U+200D between letters, as in Persian and in some Indian scripts, are refused in a name.
   - The unit tests use the Unicode tables of the JDK, and a phone those of Android. An emoji that is newer than the tables of an old phone has no kind there, so a joiner next to it is refused.
