@@ -1,16 +1,30 @@
 plugins {
-    id("motif.android.library")
+    id("motif.shared.library")
 }
 
-dependencies {
-    implementation(projects.domain.settings)
-    implementation(projects.core.model)
-    implementation(libs.androidx.datastore.preferences)
-    implementation(libs.koin.android)
-    implementation(libs.kotlinx.coroutines.core)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test)
-    testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.turbine)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.domain.settings)
+            implementation(projects.core.model)
+            implementation(libs.androidx.datastore.preferences)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.okio)
+        }
+        androidMain.dependencies {
+            implementation(libs.koin.android)
+        }
+        iosMain.dependencies {
+            implementation(projects.core.datastore)
+            implementation(libs.koin.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit)
+        }
+    }
 }

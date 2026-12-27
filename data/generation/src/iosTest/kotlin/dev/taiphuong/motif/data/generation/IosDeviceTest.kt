@@ -24,14 +24,14 @@ class IosDeviceTest {
     private val device = IosDevice(supportFolder, cachesFolder = folder / "Caches")
     private val modelsFolder = supportFolder / "models"
     private val dataStoreFolder = supportFolder / "datastore"
-    private val foldersWithoutBackup = listOf(modelsFolder, dataStoreFolder, supportFolder / "benchmarks")
+    private val foldersWithoutBackup = listOf(modelsFolder, supportFolder / "benchmarks")
     private val id = ModelId("Small model")
 
     @AfterTest
     fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
 
     @Test
-    fun `the folders of the models and the stores and the benchmarks are left out of the backup`() {
+    fun `the folders of the models and the benchmarks are left out of the backup`() {
         makeFolders()
 
         foldersWithoutBackup.forEach { assertTrue(it.isLeftOutOfBackup(), "$it") }
@@ -83,7 +83,8 @@ class IosDeviceTest {
 
     @Test
     fun `a damaged store file is replaced by an empty one`() = runTest {
-        (device.dataStoreFolder() / "run_history.preferences_pb").writeBytes(ByteArray(100) { -1 })
+        FileSystem.SYSTEM.createDirectories(dataStoreFolder)
+        (dataStoreFolder / "run_history.preferences_pb").writeBytes(ByteArray(100) { -1 })
         val runHistory = RunHistoryStore(createRunHistoryDataStore(device, backgroundScope))
 
         assertEquals(0, runHistory.loadedBytes(id))
@@ -113,7 +114,6 @@ class IosDeviceTest {
 
     private fun makeFolders() {
         device.filesFolder()
-        device.dataStoreFolder()
         device.benchmarksFolder()
     }
 }

@@ -68,7 +68,7 @@ class GenerationDataModuleTest {
         assertEquals(id, koin.get<ModelChoiceStore>().readPick())
         assertEquals(
             listOf("models.preferences_pb", "run_history.preferences_pb"),
-            FileSystem.SYSTEM.list(koin.get<IosDevice>().dataStoreFolder()).map { it.name },
+            FileSystem.SYSTEM.list(folder / "Application Support" / "datastore").map { it.name },
         )
     }
 }

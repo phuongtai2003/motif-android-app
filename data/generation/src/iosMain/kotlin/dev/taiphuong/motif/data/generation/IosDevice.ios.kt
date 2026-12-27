@@ -26,21 +26,18 @@ import platform.Foundation.NSUserDomainMask
 import platform.posix.uname
 import platform.posix.utsname
 
-private const val DATA_STORE_FOLDER = "datastore"
 private const val BENCHMARKS_FOLDER = "benchmarks"
 private const val ENGINE_CACHE_FOLDER = "engine"
 private const val LOCALE_FOR_FIXED_FORMATS = "en_US_POSIX"
 
 @OptIn(ExperimentalForeignApi::class)
 internal class IosDevice(
-    private val supportFolder: Path = systemFolder(NSApplicationSupportDirectory),
+    val supportFolder: Path = systemFolder(NSApplicationSupportDirectory),
     private val cachesFolder: Path = systemFolder(NSCachesDirectory),
 ) {
     private val fileManager = NSFileManager.defaultManager
 
     fun filesFolder(): Path = supportFolder.also { makeFolderWithoutBackup(it / MODELS_FOLDER) }
-
-    fun dataStoreFolder(): Path = (supportFolder / DATA_STORE_FOLDER).also(::makeFolderWithoutBackup)
 
     fun benchmarksFolder(): Path = (supportFolder / BENCHMARKS_FOLDER).also(::makeFolderWithoutBackup)
 

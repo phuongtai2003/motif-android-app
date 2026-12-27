@@ -60,6 +60,7 @@ kotlin {
             implementation(libs.litertlm.android)
         }
         iosMain.dependencies {
+            implementation(projects.core.datastore)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {
