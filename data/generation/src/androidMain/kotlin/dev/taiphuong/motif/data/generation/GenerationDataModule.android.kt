@@ -31,6 +31,7 @@ val generationDataModule: Module = module {
     factory { ModelCatalog() }
     factory { DownloadSpace(get<AndroidDevice>()::freeBytes) }
     factory { HttpModelTransfer() } bind ModelTransfer::class
+    factoryOf(::DownloadRun)
     factory { DownloadJobs(inject()) }
     factoryOf(::DownloadNotification)
     factory { WorkManager.getInstance(androidContext()) }

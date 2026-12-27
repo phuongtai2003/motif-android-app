@@ -366,11 +366,13 @@ class ModelDownloadWorkerTest {
                 context = context,
                 parameters = parameters,
                 catalog = ModelCatalog { modelList(sha256) },
-                files = ModelFiles { folder.root.toOkioPath() },
-                space = DownloadSpace { freeBytes },
-                transfer = HttpModelTransfer(server.address),
+                downloadRun = DownloadRun(
+                    files = ModelFiles { folder.root.toOkioPath() },
+                    space = DownloadSpace { freeBytes },
+                    transfer = HttpModelTransfer(server.address),
+                    runHistory = runHistory,
+                ),
                 failures = failures,
-                runHistory = runHistory,
                 notification = DownloadNotification(context),
             )
         }
