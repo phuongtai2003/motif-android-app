@@ -206,7 +206,7 @@ Each step reads its file from top to bottom against the code. Every name in back
 - [ ] 14. The runner runs the flows, each once. On `emulator-5554`, after `adb install -r` of the debug build: `engine-reuse.yaml` and `model-benchmark.yaml`. On `Motif_No_Model`, after an uninstall and a new install of the release build: `choose-model.yaml` first, then `smoke`, `save`, `collections`, `shuffle`, `slider`, `slider-ends`, `blur`, `appearance`, `ai-models` and `panes`, with the window of `panes.yaml` set before and reset after. The two pictures of `blur.yaml` are looked at once (AC-8, AC-43).
       Files: `evidence/flows/`
       Check: T-9, T-10
-- [ ] 15. The planner runs the block on the vivo, steps 1 to 7 of "Behavior" (AC-40, AC-41, and the key of AC-3). **The planner asks the developer for the phone at that time.**
+- [x] 15. The planner runs the block on the vivo, steps 1 to 7 of "Behavior" (AC-40, AC-41, and the key of AC-3). **The planner asks the developer for the phone at that time.**
       Files: `evidence/vivo/`
       Check: T-11, T-12, T-13, T-16
 - [ ] 16. The security test of the milestone, by a new Opus 5.6 agent: the name rule, the files of the phone, the release APK against the one of part 5, one question to OSV for the libraries of the release, and one table with the state of every note of parts 1 to 5.
@@ -322,3 +322,7 @@ Choices of this plan:
 ## Changes to the plan
 
 - Step 2 also touches `CollectionNameDialog.kt`: the new problem shows "Couldn't save." in that commit, so the app compiles between steps 2 and 3. Step 3 gives it its own text.
+- **The block on the vivo ran after 6a, not in 6e.** The developer said so on 27 December 2026: the phone was attached, and no code of the app changes after 6a, because 6b to 6d change only flows and docs. The four APK files were built in the scratch worktree from `ac61bdd`, the last commit of 6a, and from `3e38494`. The phone keeps the debug build of `ac61bdd`. Step 13 shows that no source file of the app changed after `ac61bdd`.
+- **The vivo has no StrongBox.** Android names no such feature there, and the key of the database has the security level 1, the trusted environment. So the fallback ran on a real phone, and the path with StrongBox has still run on no device.
+- **The flows of step 14 ran while 6d was written,** with the release build and the debug build of `ac61bdd` from the scratch worktree. Step 13 compares them with the builds of the last commit.
+- **Two more gaps of the name rule,** found by the builder of 6a. The flags of England, Scotland and Wales are refused, because they are built from tag characters, which are format characters. Words that need U+200C or U+200D between letters, as in Persian and in some Indian scripts, are refused too. Step 9 puts both into the known gaps.
