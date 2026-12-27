@@ -15,7 +15,6 @@ import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SessionLoadResult
 import dev.taiphuong.motif.domain.generation.benchmarkCases
 import dev.taiphuong.motif.domain.generation.summarize
-import javax.inject.Inject
 import kotlin.time.TimeSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
@@ -31,7 +30,6 @@ class RunModelBenchmark(
     private val templateRepository: TemplateRepository,
     private val timeSource: TimeSource,
 ) {
-    @Inject
     constructor(
         session: ModelSession,
         generateRecipe: GenerateRecipe,

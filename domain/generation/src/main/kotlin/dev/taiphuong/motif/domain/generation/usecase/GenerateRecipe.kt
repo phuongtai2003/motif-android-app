@@ -16,9 +16,8 @@ import dev.taiphuong.motif.domain.generation.buildShortPrompt
 import dev.taiphuong.motif.domain.generation.checkReply
 import dev.taiphuong.motif.domain.generation.parseRecipe
 import dev.taiphuong.motif.domain.generation.parseShortRecipe
-import javax.inject.Inject
 
-class GenerateRecipe @Inject constructor(
+class GenerateRecipe(
     private val session: ModelSession,
 ) {
     suspend operator fun invoke(

@@ -1,7 +1,5 @@
 package dev.taiphuong.motif.domain.generation
 
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -16,13 +14,11 @@ import kotlinx.coroutines.withContext
 
 private val IDLE_TIME_BEFORE_CLOSE = 60.seconds
 
-@Singleton
 class ModelSession(
     private val engine: ModelEngine,
     private val modelRepository: ModelRepository,
     private val scope: CoroutineScope,
 ) {
-    @Inject
     constructor(engine: ModelEngine, modelRepository: ModelRepository) : this(
         engine,
         modelRepository,
