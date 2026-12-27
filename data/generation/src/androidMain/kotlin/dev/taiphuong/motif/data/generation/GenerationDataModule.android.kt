@@ -15,10 +15,13 @@ import org.koin.dsl.module
 val generationDataModule: Module = module {
     singleOf(::LiteRtModelEngine) bind ModelEngine::class
     singleOf(::HuggingFaceModelRepository) bind ModelRepository::class
-    single { RunHistoryStore(androidContext()) }
-    single { ModelChoiceStore(androidContext()) }
+    single { RunHistoryStore(createRunHistoryDataStore(androidContext())) }
+    single { ModelChoiceStore(createModelChoiceDataStore(androidContext())) }
     singleOf(::DownloadFailures)
-    factoryOf(::FileBenchmarkRepository) bind BenchmarkRepository::class
+    factory {
+        val device = get<AndroidDevice>()
+        FileBenchmarkRepository(device::benchmarksFolder, device::deviceInfo, device::saveTime)
+    } bind BenchmarkRepository::class
     factoryOf(::AndroidDevice)
     factory { PhoneMemory(get<AndroidDevice>()::totalMemoryBytes) }
     factory {

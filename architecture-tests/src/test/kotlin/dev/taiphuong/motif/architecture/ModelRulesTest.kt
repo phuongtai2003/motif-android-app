@@ -23,7 +23,7 @@ class ModelRulesTest {
         RegexOption.IGNORE_CASE,
     )
     private val fileThatMayNameTheExternalFolder =
-        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/FileBenchmarkRepository.android.kt"
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/AndroidDevice.android.kt"
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
     private val libraryName = Regex("""\bcom\W+google\W+ai\W+edge\W+litertlm\b""")

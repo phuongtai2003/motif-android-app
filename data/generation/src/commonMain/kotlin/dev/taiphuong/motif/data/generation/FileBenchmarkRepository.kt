@@ -1,30 +1,30 @@
 package dev.taiphuong.motif.data.generation
 
-import android.content.Context
-import android.os.Build
 import dev.taiphuong.motif.domain.generation.BenchmarkReport
 import dev.taiphuong.motif.domain.generation.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.SaveResult
-import java.io.File
-import java.io.IOException
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+
+internal data class SaveTime(val forFileName: String, val withOffset: String)
 
 internal class FileBenchmarkRepository(
-    private val context: Context,
+    private val benchmarksFolder: () -> Path?,
+    private val device: () -> DeviceInfo,
+    private val now: () -> SaveTime,
 ) : BenchmarkRepository {
-    override suspend fun save(report: BenchmarkReport): SaveResult = withContext(Dispatchers.IO) {
-        val folder = context.getExternalFilesDir(null)?.let { File(it, "benchmarks") }
+    override suspend fun save(report: BenchmarkReport): SaveResult = withContext(ioDispatcher) {
+        val folder = benchmarksFolder()
             ?: return@withContext SaveResult.Failed("The external files folder is not available.")
-        val now = ZonedDateTime.now()
-        val file = File(folder, "benchmark-${now.format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"))}.json")
-        val device = DeviceInfo(model = Build.MODEL, android = Build.VERSION.RELEASE, sdk = Build.VERSION.SDK_INT)
+        val time = now()
+        val file = folder.resolve("benchmark-${time.forFileName}.json")
+        val json = benchmarkJson(report, time.withOffset, device())
         try {
-            folder.mkdirs()
-            file.writeText(benchmarkJson(report, now.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME), device))
-            SaveResult.Saved(file.absolutePath)
+            FileSystem.SYSTEM.createDirectories(folder)
+            FileSystem.SYSTEM.write(file) { writeUtf8(json) }
+            SaveResult.Saved(file.toString())
         } catch (e: IOException) {
             SaveResult.Failed(e.describe())
         }

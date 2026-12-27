@@ -3,8 +3,8 @@ package dev.taiphuong.motif.data.generation
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelId
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class DownloadFailuresTest {
     private val failures = DownloadFailures()

@@ -1,29 +1,16 @@
 package dev.taiphuong.motif.data.generation
 
-import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import dev.taiphuong.motif.domain.generation.ModelId
-import java.io.IOException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
-
-private const val HISTORY_FILE = "run_history"
+import okio.IOException
 
 internal class RunHistoryStore(private val dataStore: DataStore<Preferences>) {
-    constructor(context: Context) : this(
-        createPreferencesDataStore(CoroutineScope(Dispatchers.IO + SupervisorJob())) {
-            context.preferencesDataStoreFile(HISTORY_FILE)
-        },
-    )
-
     suspend fun startJob(id: ModelId, savedBytes: Long) {
         try {
             dataStore.edit { history ->
