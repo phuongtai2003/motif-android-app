@@ -300,7 +300,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 31. The test report, by a new Opus 5.6 agent, after the security report.
       Files: `test-report-part-2.md`
 - [x] 32. Fix rounds, if a report asks for one. Then step 28 again.
-- [ ] 33. The ticks of this plan and the status of part 2 in `parts.md`.
+- [x] 33. The ticks of this plan and the status of part 2 in `parts.md`.
 
 ## Test cases
 
@@ -414,3 +414,4 @@ The last pull request runs from scratch: every unit, screenshot and architecture
 - **27 December 2026, pull request 2c, what `check` compiles for the iPhone.** Without the framework it compiles only `:core:model` and the five `api` modules for `iosArm64`. The framework of step 20 adds `:domain:design`. `:domain:generation`, `:domain:settings` and `:core:testing` are compiled for the simulator only. All ten passed `./gradlew compileKotlinIosArm64` once in this pull request.
 - **27 December 2026, pull request 2d, `check` compiles all ten shared modules for the iPhone.** The framework holds only `:core:model` and `:domain:design`, so `check` never compiled `:domain:generation`, `:domain:settings` and `:core:testing` for `iosArm64`. Now `check` depends on `compileKotlinIosArm64` in `motif.shared.library`. `./gradlew check --rerun-tasks` takes 96.5 seconds, with the framework, instead of 93.0.
 - **27 December 2026, fix round 1, after the security report.** `CollectionNameTest` has four more names with invisible characters above U+FFFF, so T-9 has these four lines now. Without them, a broken iOS function passed all tests of `CollectionNameTest`. The documents say which table each kind of a character comes from on iOS, and `parts.md` has the points for parts 3 and 6. `./gradlew check --rerun-tasks` and the comparison of the pictures ran again on commit `e51e42d`. The release build, the flows, the Python tests and the iOS app did not, because only this test and documents changed after them.
+- **27 December 2026, the test report, the release build of step 28.** It was not from scratch: 135 of its 747 tasks came from the cache, and 162 were up to date. `./gradlew check --rerun-tasks` did run from scratch.

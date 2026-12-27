@@ -283,7 +283,7 @@ Run the last line only when the size of the new file is the one of the list.
 | The grid of designs, its cell with its menu, or the question "Remove from saved?" | `core/ui` |
 | "Saved", "Collections", a collection or the sheet "Add to collection" | `feature/library/impl` |
 | The rule for the name of a collection | `CollectionName.kt` in `domain/design`, and `CharacterCategory.android.kt` and `CharacterCategory.ios.kt` for the kind of a character |
-| Code of a shared module that needs Android or iOS | `src/androidMain` and `src/iosMain` of the module, in a file that ends in `.android.kt` or `.ios.kt` |
+| Code of a shared module that needs Android or iOS | `src/androidMain` and `src/iosMain` of the module, in a file that ends in `.android.kt` or `.ios.kt`. `MainDispatcherRule.kt` of `:core:testing` is the one exception |
 | A template's default values or prompt, the wording of a token, or the styles and color tones of Shuffle | `data/design/src/main/assets` |
 | What Shuffle changes and how it picks | `Shuffle.kt` in `domain/design` |
 | The locks or the Shuffle button | `LockButton.kt`, `ControlPanels.kt`, `TemplatePanel.kt` and `ShuffleButton.kt` in `feature/detail/impl` |
@@ -539,7 +539,9 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - `scripts/run_ios.sh` starts the simulator without a window, and `open -a Simulator` shows it. The Xcode project was written by hand and never opened in the Xcode app.
   - `CollectionNameTest` holds invisible characters above U+FFFF, such as the tag characters in the flag of England, on the computer and on the iOS simulator. On iOS 27.3 all 127 format characters above U+FFFF are refused. Only iOS 27.3 was tried, and the app allows iOS 18.0.
   - On iOS the name check is slow for a very long name: 7.5 seconds for 10,000 characters of emoji that are glued from two, in a debug build on the simulator. With 30 characters it takes 22 ms. No user can reach it today, because the iOS app has no field for a name. So the field of part 6 must keep its limit of 30 characters, also for a pasted text.
-  - No architecture rule finds four ways of iOS yet: a connection with `NSURLSession`, the Keychain, anything in a Swift file, and a team in the Xcode project file. The code has none of them today, and the Swift file only shows the sentence. Part 3 has to close them before the first connection of iOS.
+  - No architecture rule finds four ways of iOS yet: a connection with `NSURLSession`, the Keychain, anything in a Swift file, and a team in the Xcode project file. The code has none of them today, and the Swift file only shows the sentence. Part 3 has to close three of them before the first connection of iOS: the connection, the Swift files and the team in the project file. The rule for the Keychain comes in part 4, with the first code that uses it.
+  - `SharedCodeRulesTest` accepts a file for one platform by its folder and the end of its name. So it does not find a use case or a domain model in a file such as `Planted.android.kt`, although AC-9 asks for it. No such file exists today. Part 3 closes this gap, because it changes these rules anyway, and part 7 completes AC-9.
+  - `.gitignore` does not know the signing files `*.p12`, `*.mobileprovision` and `*.cer` yet. No such file exists today. Add them before the first signed build, which is not part of Milestone 5.
   - When a folder was already built from a commit before `5521c26` and then gets a newer one, Kotlin can say "Unresolved reference 'MainDispatcherRule'", because the file moved to another source folder. `./gradlew :core:testing:compileAndroidMain --rerun` ends it. A build from scratch does not have the problem.
   - A link from scratch prints some hundred lines "warning: could not open ... stdlib-per-file-cache". The build passes.
 - `DatabaseErrorScreenScreenshotTest.databaseErrorLight` gave a blank picture once and passed on the retry. The cause is not known.

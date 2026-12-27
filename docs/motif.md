@@ -78,7 +78,7 @@ Tick a line when its milestone has been checked (section 11).
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
-- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: the shared modules build with AGP 9.5.3 and Xcode 27.3, and their 220 tests pass on the computer and on the iOS simulator. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gate G2, at the start of part 3, looks at the version again.
+- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gate G2, at the start of part 3, looks at the version again.
 - Feature `api` modules are shared modules for Android and iOS since part 2 of Milestone 5. Kotlin ABI validation works there, with one dump for Android and one for iOS. It does not work in an Android library with built-in Kotlin, so an `api` module can't become one.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
 - The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 12 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
@@ -482,7 +482,8 @@ core/datastore          DataStore
 core/common             Coroutine dispatchers
 core/testing            Fakes and test rules
 
-shared/                 The iOS framework Shared, made from the shared modules (Milestone 5)
+shared/                 The iOS framework Shared, made from :core:model and :domain:design so far
+                        (Milestone 5)
 iosApp/                 The Xcode project of the iOS app, not a Gradle module (Milestone 5)
 ```
 
