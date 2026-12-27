@@ -13,7 +13,8 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | Run the tests of one module again | `./gradlew :domain:design:testAndroidHostTest --rerun` for a shared module on the computer, `./gradlew :domain:design:iosSimulatorArm64Test --rerun` for a shared module on the iOS simulator, `./gradlew :feature:feed:impl:testDebugUnitTest --rerun` for an Android module |
 | Lint | `./gradlew lint` |
 | Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |
-| All of the above plus the ABI check. Needs Xcode, because it runs the tests on the iOS simulator too | `./gradlew check` |
+| All of the above plus the ABI check. Needs Xcode, because it also compiles the shared modules for the iPhone, runs their tests on the iOS simulator and links the iOS framework | `./gradlew check` |
+| Build the iOS app, install it and start it on the iPhone 18 Pro simulator | `scripts/run_ios.sh` (needs Xcode. The name of another simulator is its one argument. It boots the simulator without a window, and `open -a Simulator` shows it. After: `xcrun simctl shutdown "iPhone 18 Pro"`) |
 | Fix the format of all Kotlin and Gradle files | `./gradlew spotlessApply` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
@@ -54,6 +55,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 | `:data:x` | Data | `:domain:*`, `:core:model`, `:core:database`, `:core:datastore`, `:core:common` |
 | `:core:database` | Data | No module of the project. Only `:data:*` modules may depend on it |
 | `:core:testing` | Tests | `:domain:*`, `:core:model`. A shared module |
+| `:shared` | | `:domain:*`, `:core:model`. For iOS only. It makes the framework of the iOS app, and no other module makes one, which `SharedCodeRulesTest` checks |
 
 - The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
 - Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.
@@ -101,6 +103,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`. In a shared module `src/commonMain/kotlin` and `src/commonTest/kotlin`.
 - **Code for one platform:** a shared module declares an `expect` function in `src/commonMain`. Its `actual` functions are in `src/androidMain/kotlin`, in a file that ends in `.android.kt`, and in `src/iosMain/kotlin`, in a file that ends in `.ios.kt`. `SharedCodeRulesTest` checks the places. Example: `domain/design/src/androidMain/.../CharacterCategory.android.kt`.
+- **iOS app:** the Xcode project is `iosApp/iosApp.xcodeproj`, and its Swift files are in `iosApp/iosApp/`. A new Swift file needs no line in the project file. A build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode`, so a build with Xcode counts as a Gradle command. No team, name or signing identity goes into the project file. Example: `iosApp/iosApp/MotifApp.swift`.
 - **Format:** when a feature is complete, run `./gradlew spotlessApply`, read what it changed, then run the final `./gradlew check`, which includes `spotlessCheck`. The style is ktlint's `android_studio` with lines up to 120 characters, set in `.editorconfig`. When ktlint can't fix a line, change it by hand instead of switching a rule off.
 
 ## Tests

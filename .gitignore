@@ -9,6 +9,7 @@ local.properties
 .externalNativeBuild
 .cxx
 __pycache__/
+xcuserdata/
 
 # Model files for on-device tests. Never commit them.
 models/

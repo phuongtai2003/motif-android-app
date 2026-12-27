@@ -270,19 +270,19 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 
 ### Pull request 2d: `milestone-5/2d-ios-app` (about 200 lines, and the project file of Xcode)
 
-- [ ] 20. The module `:shared` with `sharedCodeProof()`. Its `check` links the debug framework for `iosArm64` and for `iosSimulatorArm64`.
+- [x] 20. The module `:shared` with `sharedCodeProof()`. Its `check` links the debug framework for `iosArm64` and for `iosSimulatorArm64`.
       Files: `settings.gradle.kts`, `shared/build.gradle.kts`, `shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/SharedCodeProof.kt` (new)
       Check: `./gradlew :shared:check` (T-5)
-- [ ] 21. The Xcode project, from the two files of the probe. `.gitignore` gets the user files of Xcode.
+- [x] 21. The Xcode project, from the two files of the probe. `.gitignore` gets the user files of Xcode.
       Files: `iosApp/iosApp.xcodeproj/project.pbxproj`, `iosApp/iosApp/MotifApp.swift` (new), `.gitignore`
       Check: `xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath iosApp/build build` ends with "BUILD SUCCEEDED". `git status` shows no file that Xcode wrote.
-- [ ] 22. The one command. It builds as step 21, boots the simulator when it is off, installs the app and starts it. The name of the simulator is its one argument, with `iPhone 18 Pro` when none is given.
+- [x] 22. The one command. It builds as step 21, boots the simulator when it is off, installs the app and starts it. The name of the simulator is its one argument, with `iPhone 18 Pro` when none is given.
       Files: `scripts/run_ios.sh` (new)
-- [ ] 23. By the builder, on the simulator: `scripts/run_ios.sh`, one picture of the screen, which is looked at once, then the simulator is shut down (T-6).
+- [x] 23. By the builder, on the simulator: `scripts/run_ios.sh`, one picture of the screen, which is looked at once, then the simulator is shut down (T-6).
       Files: `evidence/ios-app.png`, `evidence/ios-app.md`
-- [ ] 24. `SharedCodeRulesTest` also holds that `:shared` is the only module that makes a framework. `.claude/rules/conventions.md`: the row of `:shared` in the table, the commands for iOS, and where the Xcode project is.
+- [x] 24. `SharedCodeRulesTest` also holds that `:shared` is the only module that makes a framework. `.claude/rules/conventions.md`: the row of `:shared` in the table, the commands for iOS, and where the Xcode project is.
       Files: `architecture-tests/.../SharedCodeRulesTest.kt`, `.claude/rules/conventions.md`
-- [ ] 25. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
+- [x] 25. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
 
 ### Pull request 2e: `milestone-5/2e-part-2-reports`
 
@@ -412,3 +412,4 @@ The last pull request runs from scratch: every unit, screenshot and architecture
 - **27 December 2026, pull request 2c, a stale class after step 13.** The incremental Kotlin compiler lost `MainDispatcherRule` when its file moved between two source folders of `:core:testing`, and the Android tests did not compile. `./gradlew :core:testing:compileAndroidMain --rerun` once made it right, and no file changed for it. A build from scratch does not have the problem.
 - **27 December 2026, pull request 2c, the lines "could not open ... stdlib-per-file-cache".** They come at every link from scratch and not only at the first one on a machine. The build passes.
 - **27 December 2026, pull request 2c, what `check` compiles for the iPhone.** Without the framework it compiles only `:core:model` and the five `api` modules for `iosArm64`. The framework of step 20 adds `:domain:design`. `:domain:generation`, `:domain:settings` and `:core:testing` are compiled for the simulator only. All ten passed `./gradlew compileKotlinIosArm64` once in this pull request.
+- **27 December 2026, pull request 2d, `check` compiles all ten shared modules for the iPhone.** The framework holds only `:core:model` and `:domain:design`, so `check` never compiled `:domain:generation`, `:domain:settings` and `:core:testing` for `iosArm64`. Now `check` depends on `compileKotlinIosArm64` in `motif.shared.library`. `./gradlew check --rerun-tasks` takes 96.5 seconds, with the framework, instead of 93.0.
