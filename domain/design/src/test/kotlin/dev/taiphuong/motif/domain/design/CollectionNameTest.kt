@@ -30,6 +30,43 @@ class CollectionNameTest {
         assertEquals(CollectionNameProblem.TAKEN, problemOf("été", "ÉTÉ"))
     }
 
+    @Test
+    fun `a name with an invisible character is refused`() {
+        val refusedNames = listOf(
+            "\u200B",
+            "Jazz\u200B",
+            "Jazz \u202Emood",
+            "Jazz\tmood",
+            "\uFEFFJazz",
+            "Jazz\u00ADmood",
+            "Jazz\u2028mood",
+            "Jazz \uD83D",
+        )
+
+        refusedNames.forEach { assertEquals(CollectionNameProblem.INVISIBLE_CHARACTER, problemOf(it)) }
+    }
+
+    @Test
+    fun `a name with accents or emoji is good, also when an emoji is glued from several`() {
+        val goodNames = listOf(
+            "Jazz",
+            "Música 2",
+            "❤\uFE0F Mood",
+            "👩\u200D💻 Dev",
+            "🏳\uFE0F\u200D🌈",
+            "👩🏽\u200D💻",
+        )
+
+        goodNames.forEach { assertEquals(CollectionNameCheck.Good(it), checkCollectionName(it, emptyList())) }
+    }
+
+    @Test
+    fun `the joiner of emoji is refused where it joins no emoji`() {
+        val refusedNames = listOf("Ja\u200Dzz", "\u200D💻", "👩\u200D")
+
+        refusedNames.forEach { assertEquals(CollectionNameProblem.INVISIBLE_CHARACTER, problemOf(it)) }
+    }
+
     private fun problemOf(typedName: String, vararg otherNames: String): CollectionNameProblem? =
         (checkCollectionName(typedName, otherNames.toList()) as? CollectionNameCheck.Refused)?.problem
 }

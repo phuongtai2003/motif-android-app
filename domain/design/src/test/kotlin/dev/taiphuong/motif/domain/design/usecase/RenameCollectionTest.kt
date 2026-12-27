@@ -36,5 +36,15 @@ class RenameCollectionTest {
         assertEquals(listOf("Travel", "Music app"), storedNames())
     }
 
+    @Test
+    fun `a name with an invisible character is refused and nothing changes`() = runTest {
+        repository.create("Music app")
+
+        val result = renameCollection(musicApp, "Jazz\u200B")
+
+        assertEquals(CollectionWriteResult.NameRefused(CollectionNameProblem.INVISIBLE_CHARACTER), result)
+        assertEquals(listOf("Music app"), storedNames())
+    }
+
     private suspend fun storedNames() = repository.observeCollections().first().map { it.name }
 }
