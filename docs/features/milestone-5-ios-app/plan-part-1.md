@@ -289,7 +289,7 @@ What is true before it: no definition is built when Koin starts. Each one is bui
 - [x] 37. An architecture rule: no definition is built when Koin starts (`createdAtStart`, `createEagerInstances`). Test T-27.
       Files: `DefinitionRulesTest.kt`
 - [x] 38. `conventions.md` (the line "Dependency injection") and `docs/project-overview.md` say what is built at the opening, and when a part is taken as `Lazy`.
-- [ ] 39. By the planner: the flows again on the new release build, the download that goes on after a force stop (T-28), and the start time of the build before and after, measured in turns (T-29).
+- [x] 39. By the planner: the flows again on the new release build, the download that goes on after a force stop (T-28), and the start time of the build before and after, measured in turns (T-29).
 - [x] 39a. Not planned: `MainActivityTest` no longer opens the real database. Its exception reached the next test in one full run.
       Files: `MainActivityTest.kt`, `MainViewModelTest.kt`, `SilentDesignStorage.kt` (new, from a class inside `MainViewModelTest`)
 - [ ] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
