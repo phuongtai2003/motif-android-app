@@ -18,6 +18,7 @@
     <string name="library_name_create">Create</string>
     <string name="library_name_cancel">Cancel</string>
     <string name="library_name_empty">Enter a name.</string>
+    <string name="library_name_invisible">This name has an invisible character.</string>
     <string name="library_name_taken">You already have a collection with this name.</string>
     <string name="library_name_not_saved">Couldn\'t save.</string>
     <string name="library_name_save">Save</string>
