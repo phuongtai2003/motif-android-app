@@ -15,6 +15,7 @@ dependencies {
     "implementation"(lib("androidx-lifecycle-viewmodel-compose"))
     "implementation"(lib("androidx-navigation3-runtime"))
     "implementation"(lib("androidx-hilt-lifecycle-viewmodel-compose"))
+    "implementation"(lib("koin-compose-viewmodel"))
 
     "testImplementation"(project(":core:testing"))
     "testImplementation"(lib("junit"))
