@@ -15,7 +15,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
-| 1 | Koin in place of Hilt, on Android | Nothing | L | To do |
+| 1 | Koin in place of Hilt, on Android | Nothing | L | Done |
 | 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | To do |
 | 3 | The models on iOS: files, download and engine | 2 | L | To do |
 | 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | To do |

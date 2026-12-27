@@ -67,10 +67,11 @@ sequenceDiagram
     Note over Koin: nothing is built yet
     Android->>Activity: onCreate
     Activity->>Koin: MainViewModel
-    Koin-->>Activity: built with its repositories, the gate and ModelSession
+    Koin-->>Activity: built with its repositories and the gate, ModelSession only as Lazy (1f)
     Activity->>Entry: the first screen
     Entry->>Koin: koinViewModel, with the nav key when the screen has one
     Koin-->>Entry: a ViewModel in the store of this entry
+    Activity->>WorkManager: resumeDownloads, when the first screen is known, on a background thread (1f)
     WorkManager->>Application: workManagerConfiguration, at its first use
     Application-->>WorkManager: the worker factory of Koin
     WorkManager->>Koin: ModelDownloadWorker
@@ -78,7 +79,7 @@ sequenceDiagram
 
     alt a part has no definition
         Koin-->>Entry: an exception at run time
-        Note over Koin: MotifGraphTest and MotifApplicationTest fail before that, in ./gradlew check
+        Note over Koin: MotifGraphTest, MotifApplicationTest and DefinitionRulesTest fail before that, in ./gradlew check
     end
 ```
 
@@ -113,7 +114,7 @@ Every module file has one public property with its type written out, for example
 | `feature/library/impl/.../LibraryFeatureModule.kt`, `libraryFeatureModule` | `LibraryViewModel`, `CollectionListViewModel`, `CollectionViewModel`, `AddToCollectionViewModel` | `viewModelOf` |
 | `feature/settings/impl/.../SettingsFeatureModule.kt`, `settingsFeatureModule` | `AppearanceViewModel`, `AiModelsViewModel`, `ChooseModelViewModel` | `viewModelOf` |
 | `feature/benchmark/impl/.../BenchmarkFeatureModule.kt`, `benchmarkFeatureModule` | `BenchmarkViewModel` | `viewModelOf` |
-| `app/.../MotifModules.kt`, `appModule` and `motifModules` | `MainViewModel`. The list holds `appModule` and the ten modules above that `:app` can name. `databaseModule` comes in through `designDataModule`, because only a data module may depend on `:core:database` | `viewModelOf` |
+| `app/.../MotifModules.kt`, `appModule` and `motifModules` | `MainViewModel`. The list holds `appModule` and the ten modules above that `:app` can name. `databaseModule` comes in through `designDataModule`, because only a data module may depend on `:core:database` | `viewModel` with a lambda since 1f, because `viewModelOf` gives no `Lazy` |
 
 How a definition is written:
 
@@ -152,7 +153,7 @@ startKoin {
 - **A nav key is a parameter.** The three ViewModels with a nav key take it as a plain constructor parameter. Koin fills a parameter by its type, and each nav key type exists once.
 - **A second definition of one type in another module file stops the start** (`allowOverride(false)`). Without it the later definition wins without a message. Koin does not notice a second definition inside one module file, and none that is loaded after the start: there the later one still wins without a message (security report, note 1). No type is defined twice today, and nothing loads a module after the start.
 - **Koin gets no logger.** Nothing about the graph goes to logcat.
-- **WorkManager still starts at its first use.** `MotifApplication` stays a `Configuration.Provider`. The manifest already removes the initializer of WorkManager, and this does not change.
+- **WorkManager still starts at its first use.** Since 1f that is `resumeDownloads()`, after the first screen is known, and no longer the building of `MainViewModel`. `MotifApplication` stays a `Configuration.Provider`. The manifest already removes the initializer of WorkManager, and this does not change.
 - **Koin stops in `onTerminate`.** Android never calls it on a device. Robolectric calls it after each test, and a second `startKoin` in one process throws.
 - **Where Koin may be named:** files with the name `*Module.kt` or `*Modules.kt`, entry files (`*Entry.kt`), `MotifApplication.kt`, `MainActivity.kt` and tests. An architecture rule holds this.
 - **Hilt and Koin are both in the build for two pull requests.** After 1b the Koin modules exist and nothing uses them. After 1c the app runs on Koin, and the Hilt modules of the data modules are still compiled and not used. After 1d no Hilt is left.
@@ -268,12 +269,12 @@ Rules for every builder and tester of this part:
       Files: `evidence/flows/`
 - [x] 31. By the planner, with your OK: six cold starts of the release build on the vivo, as after Milestone 4 (`TotalTime` of `am start -W`). The build is signed with the debug key of the Mac and goes over the debug build. Test T-17.
       Files: `evidence/start-times.md`
-- [ ] 32. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the search of T-20. Test T-12.
-- [ ] 33. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
+- [x] 32. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the search of T-20. Test T-12.
+- [x] 33. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
       Files: `security-report-part-1.md`, `test-report-part-1.md`
 - [x] 33a. Fix round 1, after the security report (no must-fix, notes 1 to 5): a test in `:core:database` holds that the passphrase, the gate and the database are one instance each (T-21). `docs/project-overview.md` gets the number of libraries that were asked at osv.dev (245), the log line of SQLCipher with the path of the database, and the limit of `allowOverride(false)`. This plan is corrected. Then every check runs from scratch again, and the security tester reads the change.
       Files: `core/database/src/test/.../DatabaseModuleTest.kt` (new), `docs/project-overview.md`, this plan
-- [ ] 33b. Fix round 2, after the test report (AC-8 for Android has a gap: a ViewModel without a definition fails no test). Two architecture rules: every ViewModel is named in a Koin module file of its own module (T-22), and every Koin module is in the list of `MotifModules.kt` or is included by another module file (T-23). `docs/project-overview.md` says which check finds which missing definition. Then every check runs from scratch again, and the tester reads the change.
+- [x] 33b. Fix round 2, after the test report (AC-8 for Android has a gap: a ViewModel without a definition fails no test). Two architecture rules: every ViewModel is named in a Koin module file of its own module (T-22), and every Koin module is in the list of `MotifModules.kt` or is included by another module file (T-23). `docs/project-overview.md` says which check finds which missing definition. Then every check runs from scratch again, and the tester reads the change.
       Files: `architecture-tests/src/test/.../DefinitionRulesTest.kt` (new), `docs/project-overview.md`, this plan
 
 ### Pull request 1f: `milestone-5/1f-parts-at-first-use`
@@ -282,16 +283,20 @@ Asked for by the developer on 27 December 2026: "make all of the DI lazily loade
 
 What is true before it: no definition is built when Koin starts. Each one is built at its first use, and a ViewModel is built with its screen. But `MainViewModel` is built at every opening, and it asks for `ModelSession` and, through `IsModelChoicePending`, for `ModelRepository`. That one asks for `DownloadJobs`, and `DownloadJobs` for WorkManager. So WorkManager starts on the main thread at every opening, with its own database, before the first screen shows (the log of T-15 has it, before any tap). Hilt did the same.
 
-- [ ] 35. WorkManager starts at its first use. `DownloadJobs` takes `Lazy<WorkManager>`, and `generationDataModule` gives it with `inject()`. `ModelRepository` gets `resumeDownloads()`, which starts WorkManager on a background thread. Tests T-25 and T-26.
+- [x] 35. WorkManager starts at its first use. `DownloadJobs` takes `Lazy<WorkManager>`, and `generationDataModule` gives it with `inject()`. `ModelRepository` gets `resumeDownloads()`, which starts WorkManager on a background thread. Tests T-25 and T-26.
       Files: `DownloadJobs.kt`, `HuggingFaceModelRepository.kt`, `GenerationDataModule.kt`, `ModelRepository.kt`, `FakeModelRepository.kt`, their tests
-- [ ] 36. `MainViewModel` takes `Lazy<ModelSession>`, and asks for it only when the app goes to the background. After the first screen is known it calls `resumeDownloads()`, so a download that a force stop cut off still goes on at the next opening with no tap (part 4 of Milestone 3 relies on that). Test T-24.
+- [x] 36. `MainViewModel` takes `Lazy<ModelSession>`, and asks for it only when the app goes to the background. After the first screen is known it calls `resumeDownloads()`, so WorkManager still starts at every opening, and with it the plan for a download that a force stop cut off (part 4 of Milestone 3 relies on that). Test T-24.
       Files: `MainViewModel.kt`, `MotifModules.kt`, `MainViewModelTest.kt`
-- [ ] 37. An architecture rule: no definition is built when Koin starts (`createdAtStart`, `createEagerInstances`). Test T-27.
+- [x] 37. An architecture rule: no definition is built when Koin starts (`createdAtStart`, `createEagerInstances`). Test T-27.
       Files: `DefinitionRulesTest.kt`
-- [ ] 38. `conventions.md` (the line "Dependency injection") and `docs/project-overview.md` say what is built at the opening, and when a part is taken as `Lazy`.
-- [ ] 39. By the planner: the flows again on the new release build, the download that goes on after a force stop (T-28), and the start time of the build before and after, measured in turns (T-29).
-- [ ] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
-- [ ] 41. The ticks of this plan and the status of part 1 in `parts.md`.
+- [x] 38. `conventions.md` (the line "Dependency injection") and `docs/project-overview.md` say what is built at the opening, and when a part is taken as `Lazy`.
+- [x] 39. By the planner: the flows again on the new release build, the download that goes on after a force stop (T-28), and the start time of the build before and after, measured in turns (T-29).
+- [x] 39a. Not planned: `MainActivityTest` no longer opens the real database. Its exception reached the next test in one full run.
+      Files: `MainActivityTest.kt`, `MainViewModelTest.kt`, `SilentDesignStorage.kt` (new, from a class inside `MainViewModelTest`)
+- [x] 39b. After the test report on 1f (Problem 2: no test holds the lazy wiring): a test opens the real wiring of the app and fails when Koin builds `ModelSession` or WorkManager with `MainViewModel` (T-30).
+      Files: `MotifApplicationTest.kt`
+- [x] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
+- [x] 41. The ticks of this plan and the status of part 1 in `parts.md`.
 
 ## Test cases
 
@@ -323,8 +328,9 @@ What is true before it: no definition is built when Koin starts. Each one is bui
 | T-25 | Lazy parts | unit, Robolectric | Given the model repository, when it is built and asked whether the model choice is answered, then WorkManager is not asked for | `data/generation/test/.../HuggingFaceModelRepositoryTest.kt` |
 | T-26 | Android stays whole | unit, Robolectric | Given the same repository, when `resumeDownloads()` is called, then WorkManager is asked for, on a background thread | `data/generation/test/.../HuggingFaceModelRepositoryDownloadTest.kt` |
 | T-27 | Lazy parts | architecture | Given the code, when the rule runs, then no Koin definition is built at the start of Koin. A made-up module with `createdAtStart` is found | `architecture-tests/test/.../DefinitionRulesTest.kt` |
-| T-28 | Android stays whole, AC-50 of Milestone 3 | manual, emulator | Given a download that `am force-stop` cut off, when the app is opened and nothing is tapped, then the download goes on from the saved bytes | `evidence/lazy-parts.md` |
+| T-28 | Android stays whole, AC-50 of Milestone 3 | manual, emulator | Given a download that `am force-stop` cut off, when the app is opened and nothing is tapped, then the job of the download is there again | `evidence/lazy-parts.md` |
 | T-29 | AC-5 | manual, emulator, and the vivo with the developer's OK | Given the release build before and after this pull request, when both start cold in turns, then both medians are written down | `evidence/lazy-parts.md` |
+| T-30 | Lazy parts | unit, Robolectric | Given the started app, when Koin builds `MainViewModel` and the storage has not answered yet, then `ModelSession` and WorkManager are not built. With `lazyOf(get())` in place of `inject()` for either of them, the test fails | `app/test/.../MotifApplicationTest.kt` |
 
 No frame times are measured. This part draws nothing in another way.
 
@@ -390,6 +396,8 @@ One earlier report has a point about injection itself: `security-report-part-3.m
 
 ## Changes to the plan
 
+- **27 December 2026, after the last test report, with your OK.** T-29 ran on the vivo too, with the build of Milestone 4 in place of the one from just before 1f: medians of 344 ms (Milestone 4) and 353 ms (1f), 12 cold starts each, in turns. No difference was shown, and both are over the limit of AC-5. It took six installs, not four: in the first try 1f got an incremental install, because `apksigner` had written an `.idsig` file beside the APK, and its number was not valid. AC-5 stays open for part 8, with the phone at rest.
+- **27 December 2026, while 1f was tested.** Three things. First, T-28 asked that the download "goes on from the saved bytes". It now asks for the job only, because that is what ran: Wi-Fi was off, so that no second download was loaded. Milestone 3 showed that the bytes go on (AC-50), and the worker did not change. Second, on Android 17 a receiver of WorkManager brings the job back before `resumeDownloads()` does, so T-28 does not show that the call is needed. T-26 and the log of a normal opening show that the call starts WorkManager. No older version of Android was tried (security report, note 7). Third, one of 1455 tests failed in the first full run, because `MainActivityTest` opened the real database. The same trial fails on the code before 1f too. Step 39a repairs the test.
 - **27 December 2026, a request of the developer after the test report.** All dependencies are to be built at their first use, so that opening the app does not build them. New pull request 1f, steps 35 to 41, tests T-24 to T-29. Two ways were not taken. `lazyModule` of Koin loads only the list of definitions in the background. It builds no part later than today, and it is still experimental. `Lazy` around every constructor parameter would add words to every class and save nothing, because a part that a screen needs is built with that screen anyway. So `Lazy` is used only where the opening asks for a part that it does not need yet. Step 34 is now step 41, and the testers read fix round 2 together with 1f.
 - **27 December 2026, after the test report.** The report says "Ready" for what part 1 completes (AC-7 passes, 20 of 20 test cases pass as written), and names two criteria that the part only shows early. First, AC-8 for Android has a gap: the tester took the definition of `CollectionViewModel` away, and every test still passed, because `MotifGraphTest` reads only what the definitions need, and nothing needs a ViewModel. Fix round 2 (step 33b) closes it with two architecture rules, T-22 and T-23. The second rule also closes the known limit that a feature module can be missing from `motifModules`. Second, AC-5: the limit of 300 ms was not met in the session of step 31, with either build. No fix is planned here, because nothing points to part 1. A later session has to measure the build of Milestone 4 and the new build in turns. That is a question for the developer.
 - **27 December 2026, after the security report.** The report says "Ready", with no problem to fix and six notes. Fix round 1 (step 33a) takes five of them. Note 1: `allowOverride(false)` notices a second definition only in another module file, so "Behavior" and decision 6 are corrected. Note 2: no test held the single passphrase, gate and database, so T-21 is new. Note 3: the line that empties the start intent is still needed for the screens, so the note of 1c is corrected, and the finding is from Milestone 3, not 4. Notes 4 and 5 go into `docs/project-overview.md`. Two rows of "Points of earlier reports" are corrected: the design that opens by itself belongs to Milestone 7, and one earlier report does have a point about injection. Not taken: a rule that forbids `loadModules(` and `declare(`, which the report names as possible. It is listed for the developer. The test of T-21 needed Robolectric as a test library of `:core:database`, which the catalog already has, and a `robolectric.properties` file with SDK 37, as the other modules have.

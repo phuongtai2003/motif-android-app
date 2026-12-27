@@ -53,6 +53,55 @@ Security tester: Claude (Opus), did not build the part. File names such as `s05`
 
 **Still open, and small:** no test holds that `DataStore` is one instance. Note 2 named it, but did not ask for a test.
 
+## After fix round 2 and pull request 1f
+
+27 December 2026, commit `adf7951`, compared with `78a558a`. Read only: no device, no Gradle and no planted fault, because other checks ran at the same time.
+
+**The verdict stays: Ready.** 0 must fix, 0 should fix. One new note (7), about documents.
+
+**Fix round 2** (`de91af8`, `11ed207`) adds one test and lines in documents. No production code.
+
+**Pull request 1f** builds the model session and WorkManager later. By the code, nothing gets weaker:
+
+| Question | Answer |
+|---|---|
+| Is the model still closed when the app goes to the background? | **Yes, in every case as before.** `onStop` did not change. `ModelSession` is a `single`, so the `Lazy` gives the same session that the use cases have. When nobody asked for it before, no model is loaded, and `onStop` builds an empty session and closes nothing. The close after 60 seconds, and before a delete, did not change |
+| Can a download start without the user's wish? | **No.** `resumeDownloads()` starts WorkManager and puts no new job in. WorkManager plans only jobs that it has stored and that are not finished |
+| Over mobile data? | **No change.** The condition "unmetered network" is stored with the job. In the saved log WorkManager kept the job waiting with Wi-Fi off |
+| After Stop or Delete? | **It does not come back.** A stopped job is stored as cancelled, and WorkManager leaves cancelled jobs out (`r3-s02`). Delete stops the job before it deletes the files |
+| With the database error screen? | The downloads resume there too, once. That is as before: WorkManager started before the database was opened. "Try again" and "Start fresh" do not call it again |
+| What is different? | WorkManager starts after the database answered. When the user leaves before the first screen is known, `resumeDownloads()` is not called, and a cut-off download can wait for the next opening. That is no risk |
+
+**The receiver of WorkManager (`RescheduleReceiver`)**
+
+- **The explanation is right for 1f.** The log shows the process start, then `BOOT_COMPLETED` at the receiver on the main thread, then the start of WorkManager on the same thread, 0.14 s before the first screen (`who-starts-workmanager.txt`).
+- **For the build before 1f it is not shown.** Its log has the main thread, but the search left out the lines of the receiver. The view model started WorkManager on the main thread too, so either can be the first.
+- **It is no risk.** It is not exported and is off in the manifest. WorkManager switches it on only while it has unfinished work. Only Android may send `BOOT_COMPLETED`. All it does is start WorkManager, which keeps the conditions of each job.
+- **It is not new.** It is in both manifests of the first round. This report did not name it: section 5 only says that "the other parts are not exported".
+
+**Koin, notes 1 to 3**
+
+- **Note 1:** no change. No type is defined twice, and nothing loads a module after the start.
+- **Note 2:** no change. `inject()` looks a part up later and makes no second instance of a `single`. Its lock lets one thread build it.
+- **Note 3:** no change. The line in `MainActivity` is still needed for the screens. A part behind `inject()` is looked up after the ViewModel is built, so it no longer sees the parameters of that call. That is a little less than before.
+- **The graph check still sees both parts:** it looks inside `Lazy` for the real type (`r3-s02`).
+
+**The rest**
+
+- **Manifest and signer** of both release APKs are equal, read again from the files (`r3-s01`). No build file, catalog, manifest or keep rule changed since `1001ed7`, so the 245 libraries are the same.
+- **Logs:** no log call was added.
+- **Commits:** the ten commits hold no secret and no word that looks like a serial number (`r3-s03`).
+
+### Note 7 (docs): some sentences say more than was shown
+
+- `docs/project-overview.md`, line 114: "At every opening `resumeDownloads()` starts it on a background thread". Not after a force stop with a waiting download: there the receiver starts it first, on the main thread. The overview does not name the receiver.
+- `docs/project-overview.md`, line 103, and `plan-part-1.md`, step 36: a cut-off download goes on because of `resumeDownloads()`. On Android 17 the receiver alone does it. That the call is needed on older versions was not shown on a device.
+- `plan-part-1.md`, T-28 asks that the download "goes on from the saved bytes". Only the job came back. No byte was loaded. `lazy-parts.md` says so, but T-28 can't be ticked as it is written.
+- `lazy-parts.md`: "the order explains the gap" is a guess. The numbers are right.
+- **What to do:** correct the sentences. Nothing in the code.
+
+**Not checked in this round:** no test was run again. That Android 12 to 14 do not send `BOOT_COMPLETED` after a force stop was not looked up or tried. A real download with 1f was not seen.
+
 ## What needs protecting
 
 - **The saved designs and the names of collections,** and **the passphrase of the database with its Keystore key.** Part 1 builds the classes that hold them in a new way.
@@ -281,6 +330,7 @@ In `docs/features/milestone-5-ios-app/evidence/part-1/security/`, git-ignored.
 | `s09-secrets-serial.txt` | The search of the commits |
 | `s10-device-5556.txt` | The starts on the emulator, and every log line of the app |
 | `r2-s01` to `r2-s07` | Fix round 1: the libraries, the change of the gate and its result, the tests without it, the files of the new test, the search of the commits |
+| `r3-s01` to `r3-s03` | Fix round 2 and 1f: both manifests and signers, the lines read in WorkManager and Koin, the search of the commits |
 | `scripts/` | The scratch tests, the list of libraries and the device script |
 
 ## Questions for the developer

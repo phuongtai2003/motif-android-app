@@ -24,7 +24,7 @@ val generationDataModule: Module = module {
     factory { ModelCatalog(androidContext()) }
     factory { DownloadSpace(androidContext()) }
     factory { ModelTransfer() }
-    factoryOf(::DownloadJobs)
+    factory { DownloadJobs(inject()) }
     factoryOf(::DownloadNotification)
     factory { WorkManager.getInstance(androidContext()) }
     workerOf(::ModelDownloadWorker)

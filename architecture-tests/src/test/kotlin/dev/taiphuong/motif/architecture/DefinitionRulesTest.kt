@@ -11,6 +11,7 @@ class DefinitionRulesTest {
     private val viewModelClass = Regex("""\bclass (\w*ViewModel)\b""")
     private val moduleDeclaration = Regex("""\bval (\w+)(?:: [\w.]+)? =\s+module\b""")
     private val includedModules = Regex("""\bincludes\(([^)]*)\)""")
+    private val buildAtTheStartOfKoin = Regex("""\b(?:createdAtStart|createEagerInstances)\b""")
     private val importLine = Regex("""(?m)^import .*$""")
     private val word = Regex("""\w+""")
     private val sources = productionCodeFiles.associate { pathInProject(it) to it.readText() }
@@ -66,6 +67,35 @@ class DefinitionRulesTest {
         assertEquals(listOf("forgottenModule", "feedFeatureModule"), unusedModules(files))
     }
 
+    @Test
+    fun `no definition is built when Koin starts`() {
+        assertEquals(
+            emptyList(),
+            filesThatBuildAtTheStart(sources),
+            "This part is built at every opening of the app, also when no screen needs it. Take createdAtStart or " +
+                "createEagerInstances away, so that Koin builds the part at its first use.",
+        )
+    }
+
+    @Test
+    fun `a definition that is built when Koin starts is found, and one that is built at its first use is not`() {
+        val files = mapOf(
+            "app/src/main/kotlin/MotifApplication.kt" to "koin.createEagerInstances()",
+            "core/database/src/main/kotlin/DatabaseModule.kt" to "single(createdAtStart = true) { Database() }",
+            "data/design/src/main/kotlin/DesignDataModule.kt" to "singleOf(::Store) { createdAtStart() }",
+            "data/settings/src/main/kotlin/SettingsDataModule.kt" to "single { SettingsStore() }",
+        )
+
+        assertEquals(
+            listOf(
+                "app/src/main/kotlin/MotifApplication.kt",
+                "core/database/src/main/kotlin/DatabaseModule.kt",
+                "data/design/src/main/kotlin/DesignDataModule.kt",
+            ),
+            filesThatBuildAtTheStart(files),
+        )
+    }
+
     private fun viewModelsWithoutDefinition(files: Map<String, String>): List<String> = files.flatMap { (path, text) ->
         val moduleFilesBeside = moduleFilesIn(files).filterKeys { gradleModule(it) == gradleModule(path) }
         firstGroups(viewModelClass, text) - moduleFilesBeside.values.flatMap(::wordsAfterImports).toSet()
@@ -80,6 +110,9 @@ class DefinitionRulesTest {
         val declared = files.values.flatMap { firstGroups(moduleDeclaration, it) }
         return declared - (listed + included).toSet()
     }
+
+    private fun filesThatBuildAtTheStart(files: Map<String, String>): List<String> =
+        files.filterValues(buildAtTheStartOfKoin::containsMatchIn).keys.toList()
 
     private fun moduleFilesIn(files: Map<String, String>): Map<String, String> =
         files.filterKeys { moduleFile.matches(File(it).name) }

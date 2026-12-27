@@ -31,6 +31,8 @@ class FakeModelRepository(
     val requestedDownloads = mutableListOf<ModelId>()
     val requestedStops = mutableListOf<ModelId>()
     val requestedDeletes = mutableListOf<ModelId>()
+    var resumeDownloadsCount = 0
+        private set
 
     override val models: Flow<List<ModelItem>> = combine(pickedId, shownStates) { _, _ -> allModels.map(::modelItem) }
 
@@ -58,6 +60,10 @@ class FakeModelRepository(
 
     override suspend fun stop(id: ModelId) {
         requestedStops += id
+    }
+
+    override suspend fun resumeDownloads() {
+        resumeDownloadsCount++
     }
 
     override suspend fun delete(id: ModelId) {

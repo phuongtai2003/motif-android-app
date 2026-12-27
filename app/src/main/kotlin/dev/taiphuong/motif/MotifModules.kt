@@ -11,11 +11,11 @@ import dev.taiphuong.motif.feature.feed.impl.feedFeatureModule
 import dev.taiphuong.motif.feature.library.impl.libraryFeatureModule
 import dev.taiphuong.motif.feature.settings.impl.settingsFeatureModule
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.viewModelOf
+import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 private val appModule: Module = module {
-    viewModelOf(::MainViewModel)
+    viewModel { MainViewModel(get(), get(), get(), get(), inject()) }
 }
 
 internal val motifModules: List<Module> = listOf(

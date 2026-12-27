@@ -11,6 +11,8 @@ import dev.taiphuong.motif.domain.generation.ModelState
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.channels.ReceiveChannel
@@ -155,8 +157,21 @@ class HuggingFaceModelRepositoryDownloadTest {
         repository.delete(first.id)
 
         assertFalse(partialFile.exists())
-        assertEquals(DownloadJobState.Idle, DownloadJobs(workManager).state(first.id).first())
+        assertEquals(DownloadJobState.Idle, DownloadJobs(lazyOf(workManager)).state(first.id).first())
         assertEquals(ModelState.NotInstalled(savedBytes = 0), repository.stateOfFirst())
+    }
+
+    @Test
+    fun `resumed downloads start WorkManager on a background thread`() = runTest {
+        var startThread: Thread? = null
+        val recordingWorkManager = lazy {
+            startThread = Thread.currentThread()
+            WorkManager.getInstance(context)
+        }
+
+        openRepository(workManager = recordingWorkManager).resumeDownloads()
+
+        assertNotEquals(Thread.currentThread(), assertNotNull(startThread))
     }
 
     @Test
@@ -208,6 +223,7 @@ class HuggingFaceModelRepositoryDownloadTest {
     private fun TestScope.openRepository(
         freeBytes: Long = Long.MAX_VALUE,
         failures: DownloadFailures = this@HuggingFaceModelRepositoryDownloadTest.failures,
+        workManager: Lazy<WorkManager> = lazyOf(this@HuggingFaceModelRepositoryDownloadTest.workManager),
     ) = HuggingFaceModelRepository(
         catalog = catalog,
         files = ModelFiles { folder.root },

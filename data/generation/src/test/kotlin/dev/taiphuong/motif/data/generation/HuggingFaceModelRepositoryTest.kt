@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.generation.ModelState
 import java.io.File
 import java.io.IOException
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -203,6 +204,15 @@ class HuggingFaceModelRepositoryTest {
         assertTrue(items.none { it.isRecommended })
     }
 
+    @Test
+    fun `the answer to the model choice is read without WorkManager`() = runTest {
+        val workManager = lazy { WorkManager.getInstance(context) }
+
+        openRepository(workManager = workManager).isModelChoiceAnswered.first()
+
+        assertFalse(workManager.isInitialized())
+    }
+
     private fun File.writeModel(sizeBytes: Int) {
         parentFile?.mkdirs()
         writeBytes(ByteArray(sizeBytes))
@@ -210,16 +220,19 @@ class HuggingFaceModelRepositoryTest {
 
     private suspend fun ModelRepository.pickedId(): ModelId? = models.first().singleOrNull { it.isPicked }?.info?.id
 
-    private fun TestScope.openRepository(store: ModelChoiceStore = openStore(), phoneMemoryGb: Int = 8) =
-        HuggingFaceModelRepository(
-            catalog = catalog,
-            files = ModelFiles { folder.root },
-            choiceStore = store,
-            space = DownloadSpace { 0 },
-            jobs = DownloadJobs(WorkManager.getInstance(context)),
-            failures = DownloadFailures(),
-            phoneMemory = PhoneMemory { phoneMemoryGb * BYTES_PER_GB },
-        )
+    private fun TestScope.openRepository(
+        store: ModelChoiceStore = openStore(),
+        phoneMemoryGb: Int = 8,
+        workManager: Lazy<WorkManager> = lazy { WorkManager.getInstance(context) },
+    ) = HuggingFaceModelRepository(
+        catalog = catalog,
+        files = ModelFiles { folder.root },
+        choiceStore = store,
+        space = DownloadSpace { 0 },
+        jobs = DownloadJobs(workManager),
+        failures = DownloadFailures(),
+        phoneMemory = PhoneMemory { phoneMemoryGb * BYTES_PER_GB },
+    )
 
     private fun TestScope.openStore(job: Job = backgroundScope.coroutineContext.job) =
         ModelChoiceStore(openDataStore(job))

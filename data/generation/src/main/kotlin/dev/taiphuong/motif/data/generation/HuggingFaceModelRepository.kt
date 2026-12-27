@@ -72,6 +72,10 @@ internal class HuggingFaceModelRepository(
 
     override suspend fun stop(id: ModelId) = jobs.stop(id)
 
+    override suspend fun resumeDownloads() = withContext(Dispatchers.IO) {
+        jobs.startWorkManagerToRescheduleCutOffDownloads()
+    }
+
     override suspend fun delete(id: ModelId) = withDownloadLock {
         val info = findModel(id)
         if (info != null) deleteModel(info)
