@@ -1,45 +1,40 @@
 package dev.taiphuong.motif.data.generation
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import dev.taiphuong.motif.domain.generation.ModelId
-import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.job
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import okio.FileSystem
 
 class ModelChoiceStoreTest {
-    @get:Rule
-    val folder = TemporaryFolder()
-
-    private val file by lazy { File(folder.root, "models.preferences_pb") }
+    private val folder = newTestFolder()
+    private val file = folder / "models.preferences_pb"
     private val id = ModelId("Small model")
+
+    @AfterTest
+    fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
 
     @Test
     fun `a new store on the same file reads the saved pick`() = runTest {
         val firstOpening = Job()
-        assertTrue(ModelChoiceStore(openDataStore(firstOpening)).savePick(id))
+        assertTrue(ModelChoiceStore(openDataStore(file, firstOpening)).savePick(id))
         firstOpening.cancelAndJoin()
 
-        val reopened = ModelChoiceStore(openDataStore())
+        val reopened = ModelChoiceStore(openDataStore(file))
 
         assertEquals(id, reopened.readPick())
     }
 
     @Test
     fun `saving no pick removes the saved one`() = runTest {
-        val store = ModelChoiceStore(openDataStore())
+        val store = ModelChoiceStore(openDataStore(file))
         store.savePick(id)
 
         assertTrue(store.savePick(null))
@@ -49,37 +44,37 @@ class ModelChoiceStoreTest {
 
     @Test
     fun `a file that cannot be read gives no pick`() = runTest {
-        file.mkdir()
+        FileSystem.SYSTEM.createDirectory(file)
 
-        assertNull(ModelChoiceStore(openDataStore()).readPick())
+        assertNull(ModelChoiceStore(openDataStore(file)).readPick())
     }
 
     @Test
     fun `a pick that cannot be written gives false`() = runTest {
-        file.mkdir()
+        FileSystem.SYSTEM.createDirectory(file)
 
-        assertFalse(ModelChoiceStore(openDataStore()).savePick(id))
+        assertFalse(ModelChoiceStore(openDataStore(file)).savePick(id))
     }
 
     @Test
     fun `a new store has no answer`() = runTest {
-        assertFalse(ModelChoiceStore(openDataStore()).isAnswered.first())
+        assertFalse(ModelChoiceStore(openDataStore(file)).isAnswered.first())
     }
 
     @Test
     fun `a new store on the same file reads the saved answer`() = runTest {
         val firstOpening = Job()
-        ModelChoiceStore(openDataStore(firstOpening)).saveAnswer()
+        ModelChoiceStore(openDataStore(file, firstOpening)).saveAnswer()
         firstOpening.cancelAndJoin()
 
-        val reopened = ModelChoiceStore(openDataStore())
+        val reopened = ModelChoiceStore(openDataStore(file))
 
         assertTrue(reopened.isAnswered.first())
     }
 
     @Test
     fun `saving the answer keeps the pick`() = runTest {
-        val store = ModelChoiceStore(openDataStore())
+        val store = ModelChoiceStore(openDataStore(file))
         store.savePick(id)
 
         store.saveAnswer()
@@ -89,7 +84,7 @@ class ModelChoiceStoreTest {
 
     @Test
     fun `saving the pick keeps the answer`() = runTest {
-        val store = ModelChoiceStore(openDataStore())
+        val store = ModelChoiceStore(openDataStore(file))
         store.saveAnswer()
 
         store.savePick(id)
@@ -99,11 +94,8 @@ class ModelChoiceStoreTest {
 
     @Test
     fun `a file that cannot be read is not answered`() = runTest {
-        file.mkdir()
+        FileSystem.SYSTEM.createDirectory(file)
 
-        assertFalse(ModelChoiceStore(openDataStore()).isAnswered.first())
+        assertFalse(ModelChoiceStore(openDataStore(file)).isAnswered.first())
     }
-
-    private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job): DataStore<Preferences> =
-        createPreferencesDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { file }
 }

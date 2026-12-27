@@ -1,16 +1,15 @@
 package dev.taiphuong.motif.data.generation
 
-import com.google.ai.edge.litertlm.LiteRtLmJniException
 import dev.taiphuong.motif.domain.generation.Backend
 import dev.taiphuong.motif.domain.generation.FailureReason
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import org.junit.Test
 
 class BackendFallbackTest {
     @Test
-    fun `the GPU is used when it starts, and the CPU is not tried`() {
+    fun `the GPU is used when it starts and the CPU is not tried`() {
         var cpuTried = false
 
         val result = startWithFallback(startGpu = { "gpu engine" }, startCpu = {
@@ -23,22 +22,22 @@ class BackendFallbackTest {
     }
 
     @Test
-    fun `when the GPU start throws, the CPU is started and the GPU error is kept`() {
+    fun `when the GPU start throws the CPU is started and the GPU error is kept`() {
         val result = startWithFallback(
-            startGpu = { throw LiteRtLmJniException("OpenCL not found") },
+            startGpu = { throw IllegalArgumentException("OpenCL not found") },
             startCpu = { "cpu engine" },
         )
 
         val started = assertIs<FallbackResult.Started<String>>(result)
         assertEquals(Backend.CPU, started.backend)
         assertEquals("cpu engine", started.value)
-        assertEquals("LiteRtLmJniException: OpenCL not found", started.gpuError)
+        assertEquals("IllegalArgumentException: OpenCL not found", started.gpuError)
     }
 
     @Test
-    fun `when both throw, the result is Failed with both errors`() {
+    fun `when both throw the result is Failed with both errors`() {
         val result = startWithFallback<String>(
-            startGpu = { throw LiteRtLmJniException("OpenCL not found") },
+            startGpu = { throw IllegalArgumentException("OpenCL not found") },
             startCpu = { throw IllegalStateException("bad model file") },
         )
 

@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import dev.taiphuong.motif.domain.generation.summarize
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
@@ -15,7 +16,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import org.junit.Test
 
 class BenchmarkJsonTest {
     private val rows = listOf(
@@ -60,7 +60,7 @@ class BenchmarkJsonTest {
     private fun JsonObject.child(name: String) = getValue(name).jsonObject
 
     @Test
-    fun `the file holds the date, the phone and the model file`() {
+    fun `the file holds the date and the phone and the model file`() {
         assertEquals("2026-12-22T09:41:07+07:00", json.text("savedAt"))
         assertEquals("V2352A", json.child("device").text("model"))
         assertEquals("16", json.child("device").text("android"))
@@ -70,7 +70,7 @@ class BenchmarkJsonTest {
     }
 
     @Test
-    fun `the file holds the backend, the settings with the reply format and the load time`() {
+    fun `the file holds the backend and the settings with the reply format and the load time`() {
         assertEquals("CPU", json.text("backend"))
         assertEquals("LiteRtLmJniException: no OpenCL", json.text("gpuError"))
         val settings = json.child("settings")
@@ -92,7 +92,7 @@ class BenchmarkJsonTest {
     }
 
     @Test
-    fun `every row is saved with its stats, and missing stats are null`() {
+    fun `every row is saved with its stats and missing stats are null`() {
         val saved = json.getValue("rows").jsonArray.map { it.jsonObject }
 
         assertEquals(2, saved.size)

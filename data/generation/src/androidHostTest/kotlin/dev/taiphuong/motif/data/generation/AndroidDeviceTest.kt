@@ -14,6 +14,13 @@ private const val EMULATOR_BYTES_ROUNDED_BY_ANDROID = 8_000_000_000L
 @RunWith(RobolectricTestRunner::class)
 class AndroidDeviceTest {
     @Test
+    fun `the files folder is the private folder of the app`() {
+        val context = RuntimeEnvironment.getApplication()
+
+        assertEquals(context.filesDir.path, AndroidDevice(context).filesFolder().toString())
+    }
+
+    @Test
     fun `the size that Android has rounded up is not used`() {
         val context = RuntimeEnvironment.getApplication()
         val memoryInfo = ActivityManager.MemoryInfo().apply {
