@@ -258,7 +258,7 @@ Rules for every builder and tester of this part:
 
 ### Pull request 1e: `milestone-5/1e-part-1-reports`
 
-- [ ] 27. The docs say what was built: the decision "Dependency injection" and the line about Kotlin 2.5.0 in `docs/motif.md`; the tech table, the row of `:app`, the walk through Feed and the known gaps about Hilt and KSP in `docs/project-overview.md`.
+- [x] 27. The docs say what was built: the decision "Dependency injection" and the line about Kotlin 2.5.0 in `docs/motif.md`; the tech table, the row of `:app`, the walk through Feed and the known gaps about Hilt and KSP in `docs/project-overview.md`.
       Files: those two files
 - [ ] 28. The release build, measured once, against the build of `main`: the size of the APK (77,238,791 bytes before), the components and permissions of the merged manifest, and the name of `ModelDownloadWorker` in `mapping.txt`, which must stay `dev.taiphuong.motif.data.generation.ModelDownloadWorker`. Tests T-18 and T-19.
       Files: `evidence/release-build.md`
