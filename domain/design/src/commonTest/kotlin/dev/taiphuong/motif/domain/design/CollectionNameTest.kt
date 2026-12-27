@@ -41,6 +41,10 @@ class CollectionNameTest {
             "Jazz\u00ADmood",
             "Jazz\u2028mood",
             "Jazz \uD83D",
+            "Jazz\uDB40\uDC01mood",
+            "Jazz\uDB40\uDC20",
+            "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC7F",
+            "Jazz\uD834\uDD73",
         )
 
         refusedNames.forEach { assertEquals(CollectionNameProblem.INVISIBLE_CHARACTER, problemOf(it)) }
