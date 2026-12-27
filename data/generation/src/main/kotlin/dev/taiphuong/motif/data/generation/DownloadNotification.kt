@@ -9,9 +9,7 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import androidx.work.ForegroundInfo
-import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.taiphuong.motif.domain.generation.ModelInfo
-import javax.inject.Inject
 
 private const val CHANNEL_ID = "model_downloads"
 private const val NOTIFICATION_ID = 1
@@ -21,7 +19,7 @@ private const val BYTES_PER_GB = 1_000_000_000.0
 private const val BYTES_PER_MB = 1_000_000L
 private const val SMALLEST_BYTES_IN_GB = 100_000_000L
 
-internal class DownloadNotification @Inject constructor(@ApplicationContext private val context: Context) {
+internal class DownloadNotification(private val context: Context) {
     fun foregroundInfo(info: ModelInfo, progress: DownloadProgress, stop: PendingIntent): ForegroundInfo {
         createChannel()
         val notification = Notification.Builder(context, CHANNEL_ID)

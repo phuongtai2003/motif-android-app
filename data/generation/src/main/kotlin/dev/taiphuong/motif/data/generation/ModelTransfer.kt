@@ -8,7 +8,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URI
-import javax.inject.Inject
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -51,7 +50,6 @@ internal class ModelTransfer(
     private val replyTimeout: Duration = REPLY_TIMEOUT,
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) {
-    @Inject
     constructor() : this(HUGGING_FACE_ADDRESS)
 
     suspend fun download(

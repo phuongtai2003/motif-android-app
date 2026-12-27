@@ -9,7 +9,7 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.getByType
 
-/** A library from gradle/libs.versions.toml, for example `lib("hilt-android")`. */
+/** A library from gradle/libs.versions.toml, for example `lib("androidx-compose-ui")`. */
 fun Project.lib(alias: String): Provider<MinimalExternalModuleDependency> =
     extensions.getByType<VersionCatalogsExtension>().named("libs").findLibrary(alias).get()
 
@@ -33,6 +33,3 @@ fun Project.configureAndroid() {
         }
     }
 }
-
-/** Lets only one KSP task run at a time. See motif.hilt.gradle.kts. */
-abstract class OneKspAtATime : org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None>

@@ -10,8 +10,6 @@ import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.domain.generation.recommendedFor
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +23,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-@Singleton
-internal class HuggingFaceModelRepository @Inject constructor(
+internal class HuggingFaceModelRepository(
     private val catalog: ModelCatalog,
     private val files: ModelFiles,
     private val choiceStore: ModelChoiceStore,

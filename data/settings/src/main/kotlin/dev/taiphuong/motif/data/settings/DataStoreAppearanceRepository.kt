@@ -11,7 +11,6 @@ import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import java.io.IOException
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -26,7 +25,7 @@ private val modeKey = stringPreferencesKey("mode")
 private val lightThemeKey = stringPreferencesKey("light_theme")
 private val darkThemeKey = stringPreferencesKey("dark_theme")
 
-internal class DataStoreAppearanceRepository @Inject constructor(private val dataStore: DataStore<Preferences>) :
+internal class DataStoreAppearanceRepository(private val dataStore: DataStore<Preferences>) :
     AppearanceRepository {
     private val savedPickCount = MutableStateFlow(0)
 

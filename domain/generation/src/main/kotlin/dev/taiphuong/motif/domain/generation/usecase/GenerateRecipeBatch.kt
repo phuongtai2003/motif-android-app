@@ -11,9 +11,8 @@ import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.buildShortBatchPrompt
 import dev.taiphuong.motif.domain.generation.checkReply
 import dev.taiphuong.motif.domain.generation.parseShortRecipes
-import javax.inject.Inject
 
-class GenerateRecipeBatch @Inject constructor(
+class GenerateRecipeBatch(
     private val session: ModelSession,
 ) {
     suspend operator fun invoke(

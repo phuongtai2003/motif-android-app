@@ -12,7 +12,6 @@ import androidx.work.WorkRequest
 import androidx.work.await
 import dev.taiphuong.motif.domain.generation.ModelId
 import java.util.concurrent.TimeUnit
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -23,7 +22,7 @@ internal sealed interface DownloadJobState {
     data object Checking : DownloadJobState
 }
 
-internal class DownloadJobs @Inject constructor(private val workManager: WorkManager) {
+internal class DownloadJobs(private val workManager: WorkManager) {
     suspend fun start(id: ModelId) {
         workManager.enqueueUniqueWork(id.value, ExistingWorkPolicy.KEEP, downloadRequest(id)).await()
     }

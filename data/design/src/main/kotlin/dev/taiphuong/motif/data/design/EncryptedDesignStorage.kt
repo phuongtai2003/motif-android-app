@@ -8,7 +8,6 @@ import dev.taiphuong.motif.domain.design.DesignSource
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
 import dev.taiphuong.motif.domain.design.TemplateRepository
-import javax.inject.Inject
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -20,7 +19,6 @@ internal class EncryptedDesignStorage(
     private val templateRepository: TemplateRepository,
     private val currentTimeMillis: () -> Long,
 ) : DesignStorage {
-    @Inject
     constructor(gate: DatabaseGate, designDao: DesignDao, templateRepository: TemplateRepository) :
         this(gate, designDao, templateRepository, System::currentTimeMillis)
 

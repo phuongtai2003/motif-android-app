@@ -2,15 +2,12 @@ package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelId
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
-@Singleton
-internal class DownloadFailures @Inject constructor() {
+internal class DownloadFailures {
     private val _byModel = MutableStateFlow(emptyMap<ModelId, DownloadFailure>())
     val byModel: StateFlow<Map<ModelId, DownloadFailure>> = _byModel.asStateFlow()
 

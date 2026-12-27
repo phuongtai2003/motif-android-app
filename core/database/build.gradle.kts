@@ -1,6 +1,6 @@
 plugins {
     id("motif.android.library")
-    id("motif.hilt")
+    id("com.google.devtools.ksp")
     id("androidx.room3")
 }
 

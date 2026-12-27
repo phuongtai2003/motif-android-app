@@ -7,7 +7,6 @@ dependencies {
     implementation(projects.core.model)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)
-    implementation(libs.javax.inject)
     implementation(libs.koin.core)
 
     testImplementation(projects.core.testing)
