@@ -226,9 +226,9 @@ Added on 27 December 2026, after the test report said "Not ready" for AC-42 and 
 - [x] 19. The three rules that had no test become architecture tests: only `SheetScenes.kt` names `ModalBottomSheet`, in `:app` only `PaneScenes.kt` names a pane library, and only `CreateCollection` and `RenameCollection` call `checkCollectionName`. Each rule also has a test that shows that it reads the right files and finds a planted break, as the other rule files do. `conventions.md` and `docs/project-overview.md` name the tests (AC-42).
       Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/` (change), `.claude/rules/conventions.md`, `docs/project-overview.md`
       Check: `./gradlew :architecture-tests:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`
-- [ ] 20. AC-51, as the developer decides: new words for the criterion and decision 46, or a rule in the code that knows emoji.
-      Files: by the decision
-      Check: by the decision
+- [x] 20. AC-51 gets new words, as the developer decided on 27 December 2026: the joiner is allowed "between two symbols". Decision 46 says the same, and decision 50 holds the choice. The code does not change.
+      Files: `docs/features/milestone-4-library/requirements.md`
+      Check: the second test report judges AC-51 by its new words
 - [ ] 21. Every automatic check again from scratch on the last commit with code, with the outputs saved (AC-42, AC-43). The flows run again only when code of the app changed.
       Files: `evidence/fix-round/`
       Check: T-8 again
