@@ -232,9 +232,21 @@ Added on 27 December 2026, after the test report said "Not ready" for AC-42 and 
 - [x] 21. Every automatic check again from scratch on the last commit with code, with the outputs saved (AC-42, AC-43). The flows run again only when code of the app changed.
       Files: `evidence/fix-round/`
       Check: T-8 again
-- [ ] 22. The second test report, by the same kind of tester, for what changed. Then step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
-      Files: `docs/features/milestone-4-library/test-report.md`, `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
-      Check: 51 rows, and the numbers in the docs are the numbers of the report
+- [x] 22. The second test report, by the same tester, for what changed.
+      Files: `docs/features/milestone-4-library/test-report.md`
+      Check: 51 rows. It says "Not ready": AC-42 passes now, and AC-51 fails on the emoji 🙂‍↔️, which the rule refuses
+- [ ] 23. The name rule also accepts the arrow U+2194 after the joiner, as the developer decided on 27 December 2026 (decision 52). First a test for 🙂‍↔️ that fails, with its output saved, then the change. The docs say what may stand before and after the joiner (AC-51).
+      Files: `domain/design/src/main/kotlin/dev/taiphuong/motif/domain/design/CollectionName.kt` (change), `domain/design/src/test/kotlin/dev/taiphuong/motif/domain/design/CollectionNameTest.kt` (change), `docs/motif.md`, `docs/project-overview.md`
+      Check: `./gradlew :domain:design:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`
+- [ ] 24. Every automatic check again from scratch on the commit of step 23, and all thirteen flows again, each once, with builds of that commit (AC-8, AC-42, AC-43). The results of the phone are carried over: the name rule runs only when a collection is named, not at a start, a scroll or a drag.
+      Files: `evidence/fix-round-2/`
+      Check: T-8, T-9 and T-10 again
+- [ ] 25. The security tester judges the changed rule again, and then the tester writes the third test report.
+      Files: `docs/features/milestone-4-library/security-report.md`, `docs/features/milestone-4-library/test-report.md`
+      Check: no must-fix problem is open, and 51 rows
+- [ ] 26. Step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
+      Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
+      Check: the numbers in the docs are the numbers of the test report
 
 ## Test cases
 
