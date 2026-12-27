@@ -240,21 +240,21 @@ Rules for every builder and tester of this part:
 
 ### Pull request 1d: `milestone-5/1d-hilt-goes`
 
-- [ ] 21. The four Hilt modules go, and their files keep the Koin modules. The classes of the data modules and of `:core:database` lose `@Inject`, `@Singleton` and `@ApplicationContext`. The four build files lose `motif.hilt`. `:core:database` applies KSP itself, for Room.
+- [x] 21. The four Hilt modules go, and their files keep the Koin modules. The classes of the data modules and of `:core:database` lose `@Inject`, `@Singleton` and `@ApplicationContext`. The four build files lose `motif.hilt`. `:core:database` applies KSP itself, for Room.
       Files: the four module files, the data classes with an annotation, `core/database/build.gradle.kts`, `data/*/build.gradle.kts`
       Check: `./gradlew :core:database:testDebugUnitTest :data:design:testDebugUnitTest :data:generation:testDebugUnitTest :data:settings:testDebugUnitTest`
-- [ ] 22. The eleven domain files lose `javax.inject`. A use case is a plain class.
+- [x] 22. The eleven domain files lose `javax.inject`. A use case is a plain class.
       Files: the three use cases of `domain/design`, the seven of `domain/generation`, `ModelSession.kt`, their two `build.gradle.kts`
       Check: `./gradlew :domain:design:test :domain:generation:test`
-- [ ] 23. The build logic loses Hilt: the plugin `motif.hilt`, the service that lets one KSP task run at a time, the Hilt plugin of the build logic, and the entries of Hilt, `hilt-work` and `javax.inject` in the catalog. The note at the Kotlin version says that part 2 decides about Kotlin 2.5.0.
+- [x] 23. The build logic loses Hilt: the plugin `motif.hilt`, the service that lets one KSP task run at a time, the Hilt plugin of the build logic, and the entries of Hilt, `hilt-work` and `javax.inject` in the catalog. The note at the Kotlin version says that part 2 decides about Kotlin 2.5.0.
       Files: `build-logic/convention/src/main/kotlin/motif.hilt.gradle.kts` (delete), `MotifBuild.kt`, `build-logic/convention/build.gradle.kts`, `gradle/libs.versions.toml`
       Check: `./gradlew assembleDebug`
-- [ ] 24. The rule of AC-7: no Kotlin file, Gradle file, catalog, keep rule or manifest names Hilt, Dagger or `javax.inject`. Test T-9.
-      Files: `architecture-tests/.../InjectionRulesTest.kt` (change)
+- [x] 24. The rule of AC-7: no Kotlin file, Gradle file, catalog, keep rule or manifest names Hilt, Dagger or `javax.inject`. Test T-9.
+      Files: `architecture-tests/.../InjectionRulesTest.kt` (change), `architecture-tests/build.gradle.kts`
       Check: `./gradlew :architecture-tests:test --rerun`
-- [ ] 25. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the list of convention plugins, "Repository", "Use case" and "Dependency injection".
+- [x] 25. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the list of convention plugins, "Repository", "Use case" and "Dependency injection".
       Files: `.claude/rules/conventions.md`
-- [ ] 26. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug` in its own call: no picture differs.
+- [x] 26. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug` in its own call: no picture differs.
 
 ### Pull request 1e: `milestone-5/1e-part-1-reports`
 
@@ -295,7 +295,7 @@ Rules for every builder and tester of this part:
 | T-17 | AC-5, first number | manual, the vivo | Given the release build on the vivo, when the app starts cold six times, then the median is written down (258 ms after Milestone 4, the limit is 300 ms) | `evidence/start-times.md` |
 | T-18 | AC-6, first number | manual | Given the release build, when its APK and its merged manifest are compared with those of `main`, then the size is written down, and no component or permission is new | `evidence/release-build.md` |
 | T-19 | Android stays whole | manual | Given `mapping.txt` of the release build, when the line of `ModelDownloadWorker` is read, then the name is not changed, so a download that waits from the old build finds its worker | `evidence/release-build.md` |
-| T-20 | AC-7 | manual | Given the last commit, when `git grep -niE "hilt|dagger|javax\.inject"` runs outside `docs/`, then it finds nothing | `evidence/end-of-part/` |
+| T-20 | AC-7 | manual | Given the last commit, when `git grep -niE "hilt|dagger|javax\.inject"` runs outside `docs/`, then it finds only `InjectionRulesTest.kt`, the rule of T-9, which has to name the words it looks for | `evidence/end-of-part/` |
 
 No frame times are measured. This part draws nothing in another way.
 
@@ -367,3 +367,4 @@ No earlier report has a point about injection itself.
 - **27 December 2026, after the report of 1b.** Three changes, by the planner. First: `graphics-shapes` is held at 1.0.1 (decision 16, step 12a), so the pictures stay as AC-1 asks. Gradle named the cause: `koin-compose` asks for `org.jetbrains.compose.foundation`, which resolves to 1.13.0 and asks for `graphics-shapes` 1.1.0, while `androidx.compose.foundation` 1.13.1 and `material3` 1.5.0 ask for 1.0.1. Second: every pull request with code ends with `./gradlew verifyRoborazziDebug` (steps 13, 19 and 26), because `./gradlew check` does not compare pictures. Third: the cipher of the passphrase and the file check get their own definitions in `databaseModule`, so the graph check needs no type named as text (step 12a, step 10, decision 5, the table of "Data and API").
 - **27 December 2026, the pictures of 1b.** Before step 12a, `./gradlew verifyRoborazziDebug` found 105 of the 253 pictures changed, because Koin brought in `graphics-shapes` 1.1.0. With the strict version 1.0.1 in `motif.android.compose` all 253 match their baselines, and none was recorded again.
 - **27 December 2026, while 1c was built.** Two small changes. First: `MainActivityTest` (T-7) asks for the ViewModel through Koin with `getViewModel`, because the default factory of the activity was Hilt's and can't build it any more. A second test now holds the line `intent.replaceExtras(Bundle.EMPTY)` of `MainActivity`, which came from a security finding of Milestone 4. With Koin the first test passes without that line, because nothing reads the start intent when the ViewModel is built. Second: the line "Database" of `conventions.md` said that a data module gets a DAO from Hilt, so step 18 changed it too. Hilt without `@HiltAndroidApp` builds, so step 21 stays in 1d.
+- **27 December 2026, while 1d was built.** Two small changes. First: the search of T-20 finds one file, `InjectionRulesTest.kt`, because the rule of T-9 has to name the words it looks for. Second: `architecture-tests/build.gradle.kts` lists the version catalog, the keep rules and the manifests as inputs of the rules (step 24). Without that, Gradle would not run the rule again after a change of one of these files.
