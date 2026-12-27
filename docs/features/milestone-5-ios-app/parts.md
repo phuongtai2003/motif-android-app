@@ -95,7 +95,7 @@ Build:
 - The download tests against the shared code, on the computer and on the simulator.
 - One run of the benchmark in the simulator, with the model file copied in from `models/` on the Mac, and its result saved.
 - Architecture rules: one file names the engine library, and one file opens a connection, for each platform, Swift files included.
-- Four places for these rules, from the security report of part 2 ("For later parts"), before the first connection: `architecture-tests/build.gradle.kts` lists `**/*.swift` and `**/project.pbxproj` as inputs. `ProductionFiles.kt` reads Swift files and `iosApp/iosApp/`. The network rules look for the names of the classes of iOS, such as `NSURLSession` and `URLSession`, not for imports. The project file and each `Info.plist` hold no `NSAppTransportSecurity`, no `DEVELOPMENT_TEAM` and no signing identity.
+- Four places for these rules, from the security report of part 2 ("For later parts"), before the first connection: `architecture-tests/build.gradle.kts` lists `**/*.swift` and `**/project.pbxproj` as inputs. `ProductionFiles.kt` reads Swift files and `iosApp/iosApp/`. The network rules look for the names of the classes of iOS, such as `NSURLSession` and `URLSession`, not for imports. The project file and each `.plist`, `.xcconfig` and `.entitlements` file hold no `NSAppTransportSecurity`, no team, no signing identity, no profile and no `get-task-allow`.
 - The rule of AC-9 (`SharedCodeRulesTest`) also fails when a file for one platform (`.android.kt`, `.ios.kt`) of a domain module or of `:core:model` declares a class, an interface or an object. Until then it looks only at the folder and at the end of the name (problem 1 of the test report of part 2).
 
 Leave out: the screens "Choose a model", "AI models" and the test screen (part 7), a download in the background, the daily worker.
@@ -110,7 +110,7 @@ Hidden by: nothing to hide.
 
 Done when: the benchmark run in the simulator gives at least 8 valid recipes of 10, and the download tests pass on both platforms.
 
-It has sixteen pull requests, 3a to 3k. The plan had eleven, and 3e, 3f, 3g and 3h were cut further while building. The reasons for the generated constant, for the CPU and for the other choices are under "Decisions to check" in [plan-part-3.md](plan-part-3.md).
+It has seventeen pull requests, 3a to 3k. The plan had eleven. 3e, 3f, 3g and 3h were cut further while building, and 3j2 holds the fixes of the security test. The reasons for the generated constant, for the CPU and for the other choices are under "Decisions to check" in [plan-part-3.md](plan-part-3.md).
 
 ## Part 4: the encrypted database and the stores on iOS
 
@@ -130,7 +130,7 @@ Build:
 - The database rules learn the Keychain (`platform.Security`) and the log calls of iOS, `NSLog` and `os_log`.
 
 From part 3:
-- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt`, with pinned SHA-256 sums, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
+- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt`, with a pinned SHA-256 of the archive and one over all unpacked files, the headers as an input of the binding, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
 - **`SharedCodeRulesTest`** names the shared modules and the iOS libraries of each. The three modules of this part and `platform.Security` have to go in, or the rules don't read them.
 - **DataStore for iOS exists already,** with its folder and its backup flag, but inside `:data:generation` (`PreferencesDataStore.ios.kt`, `IosDevice.ios.kt`). A data module can't use another one, so the shared part needs a place of its own. `docs/motif.md` section 5 names `core/datastore` for it, which does not exist yet.
 - **The backup flag goes on a folder, never on a file.** DataStore replaces its file at each write, and the flag would be gone.
@@ -224,6 +224,7 @@ From part 3:
 - **One real download over `https`.** Every download test on iOS used a server on the Mac with `http`.
 - **The end of the app halfway through a download,** with the real app. So far a test plays it.
 - **Without Wi-Fi** the card shows "downloading" for the first moment after a tap on Download, then "waiting for Wi-Fi". Look whether it can be seen, and decide.
+- **The raw reason of a failed load** holds the path of the model file. No screen of the release app shows it. Today only the test screen of the debug build does.
 
 Leave out: a download in the background, the notification on iOS.
 
@@ -262,10 +263,15 @@ Done when: the test report and the security report of the milestone say ready.
 Milestone 5 has no real iPhone and gives the app to nobody. These points wait for the first iPhone and for the App Store:
 
 - **The engine on an iPhone:** the GPU, the memory, the speed and the size of the release app. The code uses the CPU only until then.
-- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app. Before that build, `.gitignore` gets the files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`).
+- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app. The files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`) are in `.gitignore`, and `IosProjectRulesTest` finds a team in every settings file of Xcode. The security test has to look at the signature of the library and at the entitlements of that build.
 - **Mobile data and a personal hotspot.** The settings refuse both, but a simulator has neither.
 - **The backup of iOS.** The flags are set and read back. No backup was made.
-- **The App Store:** the notices of the library, which has a `LICENSE` and a file with the licenses of its parts, and a privacy manifest, which the library does not bring.
+- **A page "Licenses", before the app is given to anybody,** TestFlight included. The library is under the Apache License 2.0 and brings the notices of 160 other parts. The files are inside the app, but no screen shows them. Whether the Android app needs the same was not checked.
+- **The App Store:** a privacy manifest, which neither the app nor the library has.
+
+One point waits for Create (Milestone 7), when the text of a user reaches the engine:
+
+- **A prompt that is too long** fails on iOS with the reason "out of memory", because the library gives the same status for both. Limit the length of the request before it is sent, and do not tell the user that the memory is full on this status alone (note 4 of the security report of part 3).
 
 ## What each criterion belongs to
 

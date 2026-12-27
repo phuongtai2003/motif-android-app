@@ -204,7 +204,7 @@ The library on the Mac: `engine/ios/0.21.0/CLiteRTLM.xcframework/` at the root o
 
 - **Android stays whole.** Same classes at run time, same files: `files/models/`, `files/datastore/models.preferences_pb`, `files/datastore/run_history.preferences_pb`, the engine cache in the cache folder, the benchmark files in the external files folder. The class name `dev.taiphuong.motif.data.generation.ModelDownloadWorker` does not change, because WorkManager stores it for a waiting job. All 253 pictures and all ABI dumps stay as they are. The APK loses one file, the asset `models.json`, in pull request 3c: the list is then inside the code.
 - **One connection file and one engine file per platform.** Android: `ModelTransfer.android.kt` and `LiteRtModelEngine.android.kt`. iOS: `ModelTransfer.ios.kt` and `LiteRtModelEngine.ios.kt`. The build has one more: the task that fetches the library.
-- **The iOS engine** uses the CPU backend (decision 2), creates the cache folder before the load, sets the log level of the library to warning, logs only `Model loaded: <name>` and `Model closed: <name>`, and never a prompt or a reply. Sampler, token limit, thinking off and the JSON schema are set as on Android. Each reply runs in a new conversation. A cancel calls `litert_lm_conversation_cancel_process` and then deletes the conversation. A close can fail and goes through `EngineClose` as on Android.
+- **The iOS engine** uses the CPU backend (decision 2), creates the cache folder before the load, sets the log level of the library to warning, logs only `Model loaded: <name>` and `Model closed: <name>`, and never a prompt or a reply. Sampler, token limit, thinking off and the JSON schema are set as on Android. Each reply runs in a new conversation. A cancel calls `litert_lm_conversation_cancel_process`, again every 100 ms until the reply has ended (step 44b), and then deletes the conversation. A close can fail and goes through `EngineClose` as on Android.
 - **The iOS transfer** sends `User-Agent: Motif`, `Accept-Encoding: identity` and `Range`, with an ephemeral session: no cookie store and no cache. It writes only the bytes that the model still misses, and never more than the size in the list. It classifies a reply with the shared `ReplyHead.startFor`, the same rules as Android.
 - **The iOS transfer reports progress as Android does:** at most once a second and once at the end, with the time source that the test gives.
 - **A download on iOS runs while the app is in front** (decision 9). `CoroutineDownloadJobs` does what WorkManager does on Android:
@@ -405,13 +405,30 @@ The rules of AC-11 for the model code. Each rule gets a test that plants a fault
       Files: `SharedCodeRulesTest.kt`
       Check: `./gradlew :architecture-tests:test --rerun` passes, with one planted fault found per rule (T-16 to T-21). `./gradlew check` passes.
 
+### Pull request 3j2: `milestone-5/3j2-security-fixes` (111 new lines, 49 removed)
+
+The fixes for `security-report-part-3.md`, one commit each. This is step 44. It comes from the branch of 3j, and 3k takes it in with a merge commit.
+
+- [x] 44a. Note 1, a changed header of the library. One pinned sum over the path and the content of every file of the unpacked library replaces the two sums of the binaries. It is checked each time `fetchEngineLibrary` runs. A `.DS_Store` does not count. The folder `Headers` is an input of the binding task.
+      Files: `EngineLibrary.kt`, `data/generation/build.gradle.kts`
+      Check: with a changed header the old build passes, and the planted code gets into the test program and stays there when the right header is back. With the fix a changed, a missing and a new header, one byte more in a binary and one byte more in `LICENSE` stop the build, and the library is deleted. With a `.DS_Store` in three places the build passes. With the check left out by hand the binding is made again when a header changes, and again when the right one is back.
+- [x] 44b. Note 2, a lost cancel. The engine of iOS repeats the cancel every 100 ms until the reply has ended. The case about the cancel (T-12) also cancels after 0.2, 0.5, 0.8 and 1 ms.
+      Files: `LiteRtModelEngine.ios.kt`, `EngineBenchmarkTest.kt`
+      Check: with the old engine the case fails, because a cancel after 0.8 and 1 ms is lost and 15.7 seconds of a reply of 16.6 seconds still run. With the new engine each of these replies ends within 0.3 seconds, and the next reply is right. A trial with 51 cancels at other moments: the slowest ended after 280 ms, and none of the 117 calls to cancel came after the release of its conversation. 10 of 10 recipes are valid.
+- [x] 44c. Note 3, the rules. `IosProjectRulesTest` reads every `.plist`, `.xcconfig` and `.entitlements` file, and also finds `get-task-allow` and the names that a settings file has for a team, a certificate and a profile. `NetworkRulesTest` finds `curl` and `wget` in the project file, every name with `ContentsOfURL` in Kotlin, and `.lines` and `.resourceBytes` in Swift. The new endings are inputs of the test task. The other rows of note 3 stay open.
+      Files: `ProductionFiles.kt`, `IosProjectRulesTest.kt`, `NetworkRulesTest.kt`, `architecture-tests/build.gradle.kts`
+      Check: 12 planted files are found, one for each new form, and three harmless files with the new endings are not.
+- [x] 44d. Note 6. `*.p12`, `*.mobileprovision` and `*.cer` are in `.gitignore`.
+      Check: `./gradlew check` passes with 1501 tests on the computer, 2 of them new, and 365 on the iOS simulator.
+
 ### Pull request 3k: `milestone-5/3k-part-3-reports`
 
 - [x] 40. Documents with the final facts: `docs/project-overview.md` (the module, the library, the rules that are closed), `.claude/rules/conventions.md` (commands, the rules for models and for one platform), `docs/motif.md` section 7 (the engine on iOS, CPU only, the cache), `parts.md` (what this plan decided, and the points for parts 4, 5 and 7 from the risks below).
 - [ ] 41. On the last commit, before the testers start: the outputs of `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` go into `evidence/part-3/`.
 - [x] 42. The library task, by hand, once each: with one changed character in the pinned sum the task fails and names both sums; with the folder in place and the network off, `./gradlew :data:generation:compileKotlinIosSimulatorArm64` passes (T-22). Take the change back.
 - [ ] 43. Security test, with the list below. Report: `security-report-part-3.md`.
-- [ ] 44. Fixes for what the security tester found, as steps that are added here.
+- [x] 44. Fixes for what the security tester found: steps 44a to 44d in pull request 3j2, and here 44e. Notes 4 and 7 stay open, as the report says.
+- [x] 44e. Note 5, two sentences of this plan: the one about a cancel right after the start is right now, and the one about the signature was corrected before. The documents follow the fixes, and `parts.md` has the new points of the report: the page "Licenses", a prompt that is too long, and the raw reason of a failed load.
 - [ ] 45. Final test, after the security report: everything from scratch, `./gradlew check --rerun-tasks`, every picture, every Maestro flow on the emulators, and step 31 once more. One verdict per criterion. Report: `test-report-part-3.md`.
 - [ ] 46. The status of part 3 in `parts.md`.
 
@@ -433,14 +450,14 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 | T-9 | AC-32 | unit, both | Phones with 12, 8, 6, 4 and 3 GB / list is built / "Recommended" follows the table of Android | `commonTest/HuggingFaceModelRepositoryTest.kt`, `commonTest/PhoneMemoryTest.kt` |
 | T-10 | AC-27, early | unit, simulator | The folders of models, DataStore and benchmarks / flag is read / each is left out of the backup | `iosTest/IosDeviceTest.kt` |
 | T-11 | AC-30 | one simulator run | Gemma 4 E2B / benchmark of 10 recipes / at least 8 valid, times in a saved file | `iosTest/EngineBenchmarkTest.kt` |
-| T-12 | engine | same run | A long reply / cancel / it ends early and the next reply works | same |
+| T-12 | engine | same run | A long reply / cancel after 0.2, 0.5, 0.8 and 1 ms and after a quarter of its time / it ends early each time and the next reply works | same |
 | T-13 | engine | unit, simulator | A model file that does not exist / load / a failure, no crash | `iosTest/LiteRtModelEngineTest.kt` |
 | T-14 | Koin | unit, simulator | The iOS module / get repository and engine / both are built | `iosTest/GenerationDataModuleTest.kt` |
 | T-15 | the library in the app | one simulator run | The app / start / it shows the line with the list and the recommended model | picture |
 | T-16 | AC-11 | architecture | A second Kotlin file with `NSURLSession` / rule / fails | `NetworkRulesTest.kt` |
 | T-17 | AC-11 | architecture | A Swift file with `URLSession` / rule / fails | same |
 | T-18 | AC-11 | architecture | A second file that names `litertlm`, a `.def` with `model_sync.h`, a Swift file with `CLiteRTLM` / rule / fails | `ModelRulesTest.kt` |
-| T-19 | report 2 | architecture | A project file with `DEVELOPMENT_TEAM` or `NSAppTransportSecurity` / rule / fails | `IosProjectRulesTest.kt` |
+| T-19 | report 2 | architecture | A project file or a settings file of Xcode with a team, an identity, a profile, `get-task-allow` or `NSAppTransportSecurity` / rule / fails | `IosProjectRulesTest.kt` |
 | T-20 | Problem 1 | architecture | A class in a `.ios.kt` file of a domain module / rule / fails | `SharedCodeRulesTest.kt` |
 | T-21 | report 2 | architecture | A domain file in `iosMain` that imports `platform.UIKit` / rule / fails | same |
 | T-22 | the library | manual, once | A wrong pinned sum / fetch / fails. Folder in place, no network / compile / passes | output |
@@ -454,10 +471,10 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 | Rule | Reads today | After this part |
 |---|---|---|
 | `ModelRulesTest` | `data/generation/src/main/assets/models.json`, `.../src/main/kotlin/.../LiteRtModelEngine.kt`, `FileBenchmarkRepository.kt`, `GenerationDataModule.kt` | `data/generation/models.json`, `LiteRtModelEngine.android.kt` and `.ios.kt`, `AndroidDevice.android.kt` for the external files folder, the two module files, `litertlm.def`, the Swift files, the project file and the build files |
-| `NetworkRulesTest` | `data/generation/src/main/kotlin/.../ModelTransfer.kt` | `HttpModelTransfer.android.kt`, `UrlSessionModelTransfer.ios.kt`, the Swift files, the build files, and in `build-logic` `EngineLibrary.kt` as the only one that downloads |
-| `IosProjectRulesTest` | | New: the project file and each `Info.plist` |
+| `NetworkRulesTest` | `data/generation/src/main/kotlin/.../ModelTransfer.kt` | `HttpModelTransfer.android.kt`, `UrlSessionModelTransfer.ios.kt`, the Swift files, the project file, the build files, and in `build-logic` `EngineLibrary.kt` as the only one that downloads |
+| `IosProjectRulesTest` | | New: the project file and each `.plist`, `.xcconfig` and `.entitlements` file |
 | `InjectionRulesTest`, `DefinitionRulesTest` | Files named `*Module.kt` | Also `*Module.android.kt` and `*Module.ios.kt` |
-| `ProductionFiles.kt` | `.kt` and `.java` under `src/` | Also `.swift`, `.def`, `project.pbxproj`, `Info.plist` and the build files, without `docs/` and `engine/` at the top of the project |
+| `ProductionFiles.kt` | `.kt` and `.java` under `src/` | Also `.swift`, `.def`, `project.pbxproj`, `.plist`, `.xcconfig`, `.entitlements` and the build files, without `docs/` and `engine/` at the top of the project |
 | `SharedCodeRulesTest` | Every file outside `commonMain` has its platform in its name | The same, and it now reads a data module too. Also what a file of the domain for one platform declares, and which libraries of iOS a shared module names |
 
 ## Points of earlier reports
@@ -471,6 +488,8 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 | Security report 2: no `NSAppTransportSecurity`, no `DEVELOPMENT_TEAM`, no signing identity | Step 37 |
 | Security report 2: which iOS libraries a domain file may import | Step 39 |
 | Security report 2: a library outside Maven has a pinned SHA-256, and OSV is asked in another way | Step 26, and the security list below |
+| Security report 3: notes 1, 2, 3, 5 and 6 | Step 44 |
+| Security report 3: notes 4 and 7 | Open. Note 4 is in `parts.md` for Create, and note 7 is Milestone 12 |
 | Test report 1: compare the pictures with `--rerun` | The checks of 3b, 3c, 3f and step 41 |
 | Test report 2: the four rule places, and Problem 1 | Steps 35 to 39 |
 | `project-overview.md`: the Keychain rule | Not here. It is part 4, with the database |
@@ -491,7 +510,7 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 
 1. **The C library through cinterop, not the Swift package.** It worked at the first try, it keeps the engine in Kotlin behind `ModelEngine`, and Swift stays free of model code. Other option: the Swift package, with a bridge from Kotlin to Swift.
 2. **CPU only on iOS in this part.** The GPU backend kills the simulator process, and a crash can't fall back. No real iPhone was tried. The first run on a real iPhone tries the GPU. Milestone 5 has no iPhone, so that is after it. Other option: GPU first on a device and CPU in the simulator, which needs code that tells them apart and can't be tested now.
-3. **The library is fetched by Gradle and is not in git.** 96 MB unpacked, in `/engine/` like `models/`. Three pinned sums. Other options: commit it (the repository grows by about 100 MB for each version), or the Swift Package Manager (then Kotlin can't see the headers).
+3. **The library is fetched by Gradle and is not in git.** 96 MB unpacked, in `/engine/` like `models/`. Two pinned sums, one for the archive and one for all unpacked files (step 44a). Other options: commit it (the repository grows by about 100 MB for each version), or the Swift Package Manager (then Kotlin can't see the headers).
 4. **An interface `ModelTransfer` and one `expect fun`,** not an `expect class`, which Kotlin still calls Beta. The two classes are named after their source: `HttpModelTransfer`, `UrlSessionModelTransfer`.
 5. **The model list is a generated Kotlin constant, not a Compose resource.** `requirements.md` names Compose resources for JSON files. They need the Compose plugin of part 5 in a data module, and were not tried. The constant needs one small task, works in a test binary with no bundle, and keeps one `models.json`. The templates and presets of part 4 can still choose Compose resources.
 6. **Two Koin module files, one per platform,** each a flat list. About ten lines are equal in both. Other option: one shared list that includes a platform module through `expect`.
@@ -523,7 +542,7 @@ The developer approved the plan on 27 December 2026, these five points with it.
 | Only the simulator was tried. A real iPhone has less memory, and the engine may behave in another way | Milestone 5 is proven on the simulator only (decision 2 of the requirements). Nothing in this part claims more |
 | SHA-256 took 49.5 s for 2.48 GB in a debug binary | Part 7 measures the release build in the simulator. If it is too slow there, the check gets an iOS form with CommonCrypto. The interface does not change |
 | The engine cache is 788 MB for E2B with the CPU, and the space check keeps only 500 MB spare | Part 7, which has the first download from a card, decides whether the space check counts it. The number is in `docs/motif.md` section 7.2 |
-| Cancel overlaps with the blocking call, against the note in the header | T-12 runs it in each benchmark run. No crash in any run so far, also not in the trial of step 28 with eight cancels. A crash there stops the part and goes to the developer |
+| Cancel overlaps with the blocking call, against the note in the header | T-12 runs it in each benchmark run. No crash in any run so far, also not in the trial of step 28 with eight cancels, in the security test, and in the trial of step 44b with 51 cancels. A crash there stops the part and goes to the developer |
 | The move changes the names of file classes on Android (`ModelFileCheckKt` becomes `ModelFileCheck_androidKt`) | Answered in step 4: no keep rule and no test names one. The worker class keeps its name |
 | A waiting download job of an installed app meets the new worker | The class name and its input keys did not change, and no case of `ModelDownloadWorkerTest` did. No waiting job of an older build was tried |
 | Koin rules and `MotifGraphTest` read file names and constructors | Answered in step 4: the two patterns changed, and `MotifGraphTest` passes |
@@ -604,7 +623,7 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 28, the JSON schema needs a provider.** The engine of the gate only switched the constrained decoding on. The first try with a schema showed that this does nothing: the model answered in plain text, also to a schema that is not JSON, and no error came. The C library has no provider by default. The engine now names `LlGuidance` when a request has a schema. The app asks with a schema only in the format "JSON schema" of the test screen.
 - **Step 28, a close does not go through `EngineClose`.** `litert_lm_engine_delete` gives no result and throws nothing that Kotlin can catch, so there is no failure to catch or to log.
 - **Step 28, no callback and no `StableRef`.** The engine uses the blocking call. Each handle has one owner: `memScoped` releases the settings, the configs, the sampler, the arguments, the reply and the numbers when the function ends, `replyInNewConversation` releases the conversation in its `finally`, and `closeModel` releases the engine. A counter in a short trial saw 116 handles made and 116 released, none twice, over replies, errors, eight cancels, two failed loads and a close during a reply.
-- **Step 28, a cancel right after the start.** The library can't stop while it reads the prompt. With a short prompt a cancel ended within 0.3 seconds at every moment that was tried, from 1 to 600 ms after the start. During the text it ended after 4 to 21 ms. With a long prompt on a slow phone the first part takes longer.
+- **Step 28, a cancel right after the start.** The library can't stop while it reads the prompt. With a short prompt a cancel from 2 to 600 ms after the start ended within 0.3 seconds. In about the first millisecond the library forgot it, and the whole reply ran. The security test found this, and step 44b repeats the cancel. During the text it ended after 4 to 21 ms. With a long prompt on a slow phone the first part takes longer.
 - **Step 28, `ModelRulesTest` allows two files,** the engine of iOS and `GenerationDataModule.ios.kt`, as the table "Rules that read a path or a folder" says.
 - **Step 29, the scope is a definition with a name,** and `onClose` cancels it. So a test that closes its Koin also closes the DataStore files, and the next test can open them again.
 - **Step 30, `IosDevice.deviceInfo` asks no `UIDevice`.** Apple marks `UIDevice` for the main thread, and `FileBenchmarkRepository` asks on `ioDispatcher`. To wait for the main thread would stop for ever when that thread waits for the benchmark, as in the test. `ProcessInfo`, which Apple calls thread-safe, gives the version, now always with three numbers (`iOS 27.3.0`). The model comes from the system call `uname`: `arm64` in the simulator, and on an iPhone its exact kind in place of only "iPhone".
@@ -626,3 +645,7 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 39, `platform.UIKit` is not on the list of `:data:generation`.** Nothing uses it since step 30.
 - **Step 40, `requirements.md` stays as it is.** It holds no sentence that is wrong now. The rows under "Risks", "Not verified", "Rules that read a path or a folder" and "What the security tester looks at" say what the building has shown.
 - **Step 42, the network of the Mac stayed on.** Gradle ran with `--offline`, and `curl` had a proxy that does not exist, so a download would have failed. The compile passed. With one changed character in the pinned sum of the simulator binary the task failed, named both sums and deleted the folder. The change of one character in the sum of the archive was tried in 3h.
+- **Step 44, one pull request more.** The fixes for the security report are 3j2, so the code stays apart from the documents. So decision 13 now means seventeen pull requests.
+- **Step 44a, what steps 26 and 42 say about the two binaries** is true for 3h to 3j. Since then one sum covers every file, and one message says that a file was changed, removed or added. The message no longer names the file.
+- **Step 44b, the early moments are real now.** `withTimeoutOrNull` rounds a time up to whole milliseconds. So the tries of the security report at 0.2, 0.5 and 0.8 ms were all at 1 ms. The case now sleeps on the thread of the test and then cancels. At 0.2 ms the reply had not reached the library yet and ended at once. At 0.5 ms it was so in some runs. So the lost moments begin at about 0.5 ms.
+- **Step 44c, three names more than the report asks for.** `teamID`, `signingCertificate` and `provisioningProfiles` are the names in the `.plist` file that an export of the app takes. `team-identifier` is the name in an `.entitlements` file.

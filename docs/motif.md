@@ -1040,7 +1040,7 @@ try {
 - **CPU only.** In the simulator the GPU ends the whole process (signal 11, two of two tries), and no error comes back. So "GPU first, then CPU" can't work there. The first run on a real iPhone tries the GPU, after Milestone 5.
 - **The cache folder** must be there before the load, or the load fails with `INVALID_ARGUMENT`. The first load writes a cache into it, 788 MB for Gemma 4 E2B. In the test the first load took 3.5 seconds and the second 0.2 seconds.
 - **The JSON format** needs a provider for the constraint, `LlGuidance`. Without one the library ignores the schema and reports no error.
-- **A cancel** goes through `litert_lm_conversation_cancel_process`. It ended a running reply within 21 ms. The library can't stop while it reads the prompt.
+- **A cancel** goes through `litert_lm_conversation_cancel_process`. It ended a running reply within 30 ms. The library can't stop while it reads the prompt, and it forgets a cancel that comes before its work has begun, in about the first millisecond of a reply. So the engine repeats the cancel every 100 ms until the reply has ended. In 51 tries, 38 of them in about the first 2 milliseconds, each reply ended within 0.3 seconds.
 - **A close** gives no result, so there is no line `Model close failed` on iOS.
 - **The result in the simulator:** 10 of 10 valid recipes with no retry, the slowest after 4.3 seconds, the median 2.9 seconds. The simulator uses the processor and the memory of the Mac, so these numbers say nothing about an iPhone.
 - **The size of the app.** The debug app for the simulator has 55 MB, and 46 MB of them are the library. The release build was not measured.
