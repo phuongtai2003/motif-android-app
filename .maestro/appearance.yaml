@@ -1,10 +1,13 @@
-# Opens Appearance from Settings and picks Dark, and Blueberry for dark mode.
+# Opens Appearance from Settings and sets the default picks: System, and Lime Soda for light and for dark mode.
+# Then it picks Dark, and Blueberry for dark mode.
 # Then it stops the app and sees both picks still selected after it opens again.
 # Run with: maestro test .maestro/appearance.yaml (needs a phone or an emulator)
 # "Light" and "Dark" are also the labels of the preview tiles, so the mode is tapped below the heading "Mode".
 # A mode's label is a child of its button, and only the button is marked as checked.
-# Both theme lists have the same names, so a theme for dark mode is looked for below the heading "Dark theme".
-# The flow ends with the default picks, which it needs at its start to show that a pick changes something.
+# Both theme lists have the same names, so a theme for dark mode is looked for below the heading "Dark theme",
+# and a theme for light mode between the headings "Light theme" and "Dark theme".
+# The flow runs from any picks and ends with the default picks, so it replaces the picks of the device.
+# On a device with your own picks, write them down before a run and put them back after it.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
@@ -12,9 +15,22 @@ appId: dev.taiphuong.motif
 - runFlow: shared/answer-choose-model.yaml
 - tapOn: "Settings"
 - tapOn: "Appearance"
+- tapOn: "System"
+- tapOn:
+    text: "Lime Soda"
+    below: "Light theme"
+    above: "Dark theme"
+- tapOn:
+    text: "Lime Soda"
+    below: "Dark theme"
 - assertVisible:
     checked: true
     containsChild: "System"
+- assertVisible:
+    text: "Lime Soda"
+    below: "Light theme"
+    above: "Dark theme"
+    checked: true
 - assertVisible:
     text: "Lime Soda"
     below: "Dark theme"
