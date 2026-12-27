@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.produceIn
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toOkioPath
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -226,7 +227,7 @@ class HuggingFaceModelRepositoryDownloadTest {
         workManager: Lazy<WorkManager> = lazyOf(this@HuggingFaceModelRepositoryDownloadTest.workManager),
     ) = HuggingFaceModelRepository(
         catalog = catalog,
-        files = ModelFiles { folder.root },
+        files = ModelFiles { folder.root.toOkioPath() },
         choiceStore = ModelChoiceStore(
             createPreferencesDataStore(backgroundScope) { File(folder.root, "models.preferences_pb") },
         ),

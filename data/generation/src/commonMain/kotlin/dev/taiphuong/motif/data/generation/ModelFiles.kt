@@ -1,49 +1,66 @@
 package dev.taiphuong.motif.data.generation
 
-import android.content.Context
 import dev.taiphuong.motif.domain.generation.ModelInfo
-import java.io.File
+import okio.FileSystem
+import okio.IOException
+import okio.Path
 
 private const val MODELS_FOLDER = "models"
 private const val PARTIAL_FILE_ENDING = ".part"
 
 internal class ModelFiles(
-    private val cacheFolder: () -> File? = { null },
-    private val filesFolder: () -> File,
+    private val cacheFolder: () -> Path? = { null },
+    private val filesFolder: () -> Path,
 ) {
-    constructor(context: Context) : this(
-        cacheFolder = { context.cacheDir },
-        filesFolder = { context.filesDir },
-    )
+    fun readyFile(info: ModelInfo): Path? = modelsFolder().resolve(info.fileName).takeIf { it.isCompleteFileOf(info) }
 
-    fun readyFile(info: ModelInfo): File? =
-        modelsFolder().resolve(info.fileName).takeIf { it.isCompleteFileOf(info) }
+    fun partialFile(info: ModelInfo): Path {
+        succeeds { FileSystem.SYSTEM.createDirectories(modelsFolder()) }
+        return modelsFolder().resolve(info.partialFileName)
+    }
 
-    fun partialFile(info: ModelInfo): File = modelsFolder().also { it.mkdirs() }.resolve(info.partialFileName)
-
-    fun partialBytes(info: ModelInfo): Long = modelsFolder().resolve(info.partialFileName).length()
+    fun partialBytes(info: ModelInfo): Long = modelsFolder().resolve(info.partialFileName).sizeInBytes()
 
     fun install(info: ModelInfo): Boolean {
         val folder = modelsFolder()
-        return folder.resolve(info.partialFileName).renameTo(folder.resolve(info.fileName))
+        return succeeds {
+            FileSystem.SYSTEM.atomicMove(folder.resolve(info.partialFileName), folder.resolve(info.fileName))
+        }
     }
 
-    fun deletePartial(info: ModelInfo) {
-        modelsFolder().resolve(info.partialFileName).delete()
-    }
+    fun deletePartial(info: ModelInfo) = deleteIfPossible(modelsFolder().resolve(info.partialFileName))
 
     fun delete(info: ModelInfo) {
         deletePartial(info)
-        modelsFolder().resolve(info.fileName).delete()
-        engineCacheFiles(info).forEach { it.delete() }
+        deleteIfPossible(modelsFolder().resolve(info.fileName))
+        engineCacheFiles(info).forEach(::deleteIfPossible)
     }
 
-    private fun engineCacheFiles(info: ModelInfo): List<File> =
-        cacheFolder()?.listFiles().orEmpty().filter { it.isFile && it.name.startsWith("${info.fileName}_") }
+    private fun engineCacheFiles(info: ModelInfo): List<Path> =
+        cacheFolder()?.let(FileSystem.SYSTEM::listOrNull).orEmpty()
+            .filter { it.isRegularFile() && it.name.startsWith("${info.fileName}_") }
 
-    private fun modelsFolder(): File = filesFolder().resolve(MODELS_FOLDER)
+    private fun modelsFolder(): Path = filesFolder().resolve(MODELS_FOLDER)
 
     private val ModelInfo.partialFileName get() = fileName + PARTIAL_FILE_ENDING
+}
 
-    private fun File.isCompleteFileOf(info: ModelInfo) = isFile && canRead() && length() == info.sizeBytes
+internal fun Path.sizeInBytes(): Long = FileSystem.SYSTEM.metadataOrNull(this)?.size ?: 0
+
+private fun Path.isCompleteFileOf(info: ModelInfo): Boolean =
+    isRegularFile() && sizeInBytes() == info.sizeBytes && canBeRead()
+
+private fun Path.isRegularFile(): Boolean = FileSystem.SYSTEM.metadataOrNull(this)?.isRegularFile == true
+
+private fun Path.canBeRead(): Boolean = succeeds { FileSystem.SYSTEM.source(this).close() }
+
+private fun deleteIfPossible(file: Path) {
+    succeeds { FileSystem.SYSTEM.delete(file) }
+}
+
+private fun succeeds(fileOperation: () -> Unit): Boolean = try {
+    fileOperation()
+    true
+} catch (_: IOException) {
+    false
 }

@@ -1,21 +1,18 @@
 package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.domain.generation.ModelInfo
-import java.io.File
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import okio.FileSystem
+import okio.Path
 
 class ModelFilesTest {
-    @get:Rule
-    val filesFolder = TemporaryFolder()
-
-    @get:Rule
-    val cache = TemporaryFolder()
+    private val filesFolder = newTestFolder()
+    private val cache = newTestFolder()
 
     private val model = ModelInfo(
         name = "Small model",
@@ -28,10 +25,16 @@ class ModelFilesTest {
         memoryGb = 8,
     )
 
-    private val files = ModelFiles(cacheFolder = { cache.root }, filesFolder = { filesFolder.root })
+    private val files = ModelFiles(cacheFolder = { cache }, filesFolder = { filesFolder })
 
-    private fun writeModelFile(sizeBytes: Int): File =
-        File(filesFolder.newFolder("models"), model.fileName).apply { writeBytes(ByteArray(sizeBytes)) }
+    @AfterTest
+    fun deleteFolders() = listOf(filesFolder, cache).forEach { FileSystem.SYSTEM.deleteRecursively(it) }
+
+    private fun writeModelFile(sizeBytes: Int): Path {
+        val modelsFolder = filesFolder / "models"
+        FileSystem.SYSTEM.createDirectory(modelsFolder)
+        return (modelsFolder / model.fileName).apply { writeBytes(ByteArray(sizeBytes)) }
+    }
 
     @Test
     fun `a file with the exact size is ready`() {
@@ -49,9 +52,10 @@ class ModelFilesTest {
 
     @Test
     fun `a folder with the name and the size of the model file is not ready`() {
-        val folder = filesFolder.newFolder("models", model.fileName)
+        val folder = filesFolder / "models" / model.fileName
+        FileSystem.SYSTEM.createDirectories(folder)
 
-        assertNull(files.readyFile(model.copy(sizeBytes = folder.length())))
+        assertNull(files.readyFile(model.copy(sizeBytes = folder.sizeInBytes())))
     }
 
     @Test
@@ -61,12 +65,12 @@ class ModelFilesTest {
 
     @Test
     fun `the models folder is made when the partial file is asked for`() {
-        val modelsFolder = File(filesFolder.root, "models")
+        val modelsFolder = filesFolder / "models"
 
         val partialFile = files.partialFile(model)
 
-        assertEquals(File(modelsFolder, "small.litertlm.part"), partialFile)
-        assertTrue(modelsFolder.isDirectory)
+        assertEquals(modelsFolder / "small.litertlm.part", partialFile)
+        assertTrue(FileSystem.SYSTEM.metadata(modelsFolder).isDirectory)
     }
 
     @Test
@@ -116,13 +120,15 @@ class ModelFilesTest {
 
     @Test
     fun `a deleted model has no engine cache and everything else in the cache folder stays`() {
-        cache.newFile("small.litertlm_1797870533_10.xnnpack_cache")
-        cache.newFile("small.litertlm_1797870533_10_mldrift_weight_cache.bin")
-        val otherCache = cache.newFile("large.litertlm_1797870533_20.xnnpack_cache")
-        val folderWithMatchingName = cache.newFolder("small.litertlm_folder")
+        (cache / "small.litertlm_1797870533_10.xnnpack_cache").writeBytes(ByteArray(1))
+        (cache / "small.litertlm_1797870533_10_mldrift_weight_cache.bin").writeBytes(ByteArray(1))
+        val otherCache = (cache / "large.litertlm_1797870533_20.xnnpack_cache").apply { writeBytes(ByteArray(1)) }
+        val folderWithMatchingName = (cache / "small.litertlm_folder").also(FileSystem.SYSTEM::createDirectory)
 
         files.delete(model)
 
-        assertEquals(setOf(otherCache, folderWithMatchingName), cache.root.listFiles().orEmpty().toSet())
+        assertEquals(setOf(otherCache, folderWithMatchingName), FileSystem.SYSTEM.list(cache).toSet())
     }
+
+    private fun Path.exists() = FileSystem.SYSTEM.exists(this)
 }

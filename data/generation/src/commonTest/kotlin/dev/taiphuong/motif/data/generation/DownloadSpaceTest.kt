@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.core.testing.smallModel
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 private const val MARGIN_BYTES = 500_000_000L
 

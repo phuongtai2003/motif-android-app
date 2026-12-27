@@ -132,7 +132,7 @@ internal class HuggingFaceModelRepository(
     }
 
     private fun readyFiles(): List<ModelFile> = catalog.models.mapNotNull { info ->
-        files.readyFile(info)?.let { ModelFile(info, it.path) }
+        files.readyFile(info)?.let { ModelFile(info, it.toString()) }
     }
 
     private suspend fun keepOrReplacePick(readyFiles: List<ModelFile>): ModelFile? {

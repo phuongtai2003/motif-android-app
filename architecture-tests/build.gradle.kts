@@ -27,7 +27,7 @@ dependencies {
 tasks.test {
     inputs.files(
         fileTree(rootDir) {
-            include("**/*.kt", "**/*.kts", "**/*.java", "**/src/**/strings.xml", "**/src/**/models.json")
+            include("**/*.kt", "**/*.kts", "**/*.java", "**/src/**/strings.xml", "data/generation/models.json")
             include("gradle/libs.versions.toml", "**/*.pro", "**/*.keep", "**/src/**/AndroidManifest.xml")
             exclude("**/.gradle/**", "**/.kotlin/**")
             exclude { it.name == "build" && "src" !in it.relativePath.segments }

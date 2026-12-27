@@ -3,18 +3,36 @@ plugins {
     id("com.android.lint")
 }
 
+val generateModelList = tasks.register("generateModelList") {
+    val modelList = layout.projectDirectory.file("models.json")
+    val generatedSources = layout.buildDirectory.dir("generated/modelList/kotlin")
+    inputs.file(modelList)
+    outputs.dir(generatedSources)
+    doLast {
+        val json = modelList.asFile.readText().replace("$", "\${'$'}")
+        generatedSources.get().file("ModelListJson.kt").asFile.writeText(
+            "package dev.taiphuong.motif.data.generation\n\n" +
+                "internal const val MODEL_LIST_JSON = \"\"\"$json\"\"\"\n",
+        )
+    }
+}
+
 kotlin {
     android {
         androidResources { enable = true }
     }
 
     sourceSets {
-        commonMain.dependencies {
-            implementation(projects.domain.generation)
-            implementation(projects.domain.design)
-            implementation(libs.androidx.datastore.preferences)
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.serialization.json)
+        commonMain {
+            kotlin.srcDir(generateModelList)
+            dependencies {
+                implementation(projects.domain.generation)
+                implementation(projects.domain.design)
+                implementation(libs.androidx.datastore.preferences)
+                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.okio)
+            }
         }
         androidMain.dependencies {
             implementation(libs.androidx.work.runtime)
@@ -22,12 +40,14 @@ kotlin {
             implementation(libs.koin.androidx.workmanager)
             implementation(libs.litertlm.android)
         }
-        getByName("androidHostTest").dependencies {
+        commonTest.dependencies {
             implementation(projects.core.testing)
-            implementation(libs.androidx.work.testing)
-            implementation(libs.junit)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.work.testing)
+            implementation(libs.junit)
             implementation(libs.robolectric)
         }
     }

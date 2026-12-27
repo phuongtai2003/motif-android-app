@@ -1,21 +1,16 @@
 package dev.taiphuong.motif.data.generation
 
-import android.app.ActivityManager
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
-import org.robolectric.Shadows.shadowOf
 
 private const val BYTES_PER_KB = 1024L
-private const val EIGHT_GB_IN_BYTES = 8L * 1024 * 1024 * 1024
-private const val TWELVE_GB_IN_BYTES = 12L * 1024 * 1024 * 1024
+private const val BYTES_PER_GB = 1024L * 1024 * 1024
+private const val EIGHT_GB_IN_BYTES = 8 * BYTES_PER_GB
+private const val TWELVE_GB_IN_BYTES = 12 * BYTES_PER_GB
 private const val EMULATOR_BYTES = 4_061_984 * BYTES_PER_KB
 private const val VIVO_BYTES = 11_555_136 * BYTES_PER_KB
-private const val EMULATOR_BYTES_ROUNDED_BY_ANDROID = 8_000_000_000L
+private const val BYTES_THAT_A_PHONE_HIDES = 500_000_000L
 
-@RunWith(RobolectricTestRunner::class)
 class PhoneMemoryTest {
     @Test
     fun `a phone with exactly 8 GB has 8 GB`() {
@@ -33,24 +28,19 @@ class PhoneMemoryTest {
     }
 
     @Test
-    fun `the emulator, which sees a little less than 4 GB, has 4 GB`() {
+    fun `phones with 12 and 8 and 6 and 4 and 3 GB that see a little less have that many GB`() {
+        val sizes = listOf(12, 8, 6, 4, 3)
+
+        assertEquals(sizes, sizes.map { PhoneMemory { it * BYTES_PER_GB - BYTES_THAT_A_PHONE_HIDES }.totalGb() })
+    }
+
+    @Test
+    fun `the emulator that sees a little less than 4 GB has 4 GB`() {
         assertEquals(4, PhoneMemory { EMULATOR_BYTES }.totalGb())
     }
 
     @Test
-    fun `the vivo, which sees a little more than 11 GB, has 12 GB`() {
+    fun `the vivo that sees a little more than 11 GB has 12 GB`() {
         assertEquals(12, PhoneMemory { VIVO_BYTES }.totalGb())
-    }
-
-    @Test
-    fun `the size that Android has rounded up is not used`() {
-        val context = RuntimeEnvironment.getApplication()
-        val memoryInfo = ActivityManager.MemoryInfo().apply {
-            totalMem = EMULATOR_BYTES
-            advertisedMem = EMULATOR_BYTES_ROUNDED_BY_ANDROID
-        }
-        shadowOf(context.getSystemService(ActivityManager::class.java)).setMemoryInfo(memoryInfo)
-
-        assertEquals(4, PhoneMemory(context).totalGb())
     }
 }

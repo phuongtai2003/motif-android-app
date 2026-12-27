@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toOkioPath
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -226,7 +227,7 @@ class HuggingFaceModelRepositoryTest {
         workManager: Lazy<WorkManager> = lazy { WorkManager.getInstance(context) },
     ) = HuggingFaceModelRepository(
         catalog = catalog,
-        files = ModelFiles { folder.root },
+        files = ModelFiles { folder.root.toOkioPath() },
         choiceStore = store,
         space = DownloadSpace { 0 },
         jobs = DownloadJobs(workManager),

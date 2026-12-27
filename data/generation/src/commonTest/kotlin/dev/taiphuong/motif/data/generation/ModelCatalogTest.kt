@@ -1,13 +1,12 @@
 package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.domain.generation.ModelInfo
-import java.io.File
+import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import org.junit.Test
 
 private const val COPIED_ENTRY = """
     {
@@ -88,7 +87,7 @@ private val qwen3Of600M = ModelInfo(
 )
 
 class ModelCatalogTest {
-    private val models = ModelCatalog { File("src/androidMain/assets/models.json").readText() }.models
+    private val models = ModelCatalog().models
 
     @Test
     fun `the list holds the two Gemma models and then the smaller models from the largest file to the smallest`() {

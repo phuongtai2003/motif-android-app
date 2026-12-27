@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.data.generation
 
-import android.content.Context
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -9,13 +8,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
-private const val MODELS_ASSET = "models.json"
-
-internal class ModelCatalog(private val readJson: () -> String) {
-    constructor(context: Context) : this({
-        context.assets.open(MODELS_ASSET).bufferedReader().use { it.readText() }
-    })
-
+internal class ModelCatalog(private val readJson: () -> String = { MODEL_LIST_JSON }) {
     val models: List<ModelInfo> by lazy { parseModelCatalog(readJson()) }
 }
 
