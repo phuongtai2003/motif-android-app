@@ -215,7 +215,7 @@ Each step reads its file from top to bottom against the code. Every name in back
 - [x] 17. The test report of the milestone, by a new Opus 5.6 agent that reads the finished security report. It has a result for each of the 51 criteria, judged from the saved files. The tester runs no Gradle command.
       Files: `docs/features/milestone-4-library/test-report.md` (new)
       Check: T-14. 51 rows, each with its proof, or with the report it is carried over from and the reason
-- [ ] 18. The numbers go into the docs: the test counts by module, the flows and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the two gaps "Part 6 runs it" with what the phone showed, the status in `parts.md`, and the ticks of this plan. **The tick of Milestone 4 in `docs/motif.md` only when both reports say "Ready". Otherwise the developer decides.**
+- [x] 18. The numbers go into the docs: the test counts by module, the flows and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the two gaps "Part 6 runs it" with what the phone showed, the status in `parts.md`, and the ticks of this plan. **The tick of Milestone 4 in `docs/motif.md` only when both reports say "Ready". Otherwise the developer decides.**
       Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
       Check: the numbers in the docs are the numbers of the test report
 
@@ -241,10 +241,10 @@ Added on 27 December 2026, after the test report said "Not ready" for AC-42 and 
 - [x] 24. Every automatic check again from scratch on the commit of step 23, and all thirteen flows again, each once, with builds of that commit (AC-8, AC-42, AC-43). The results of the phone are carried over: the name rule runs only when a collection is named, not at a start, a scroll or a drag.
       Files: `evidence/part-6/fix-round-2/end-of-part-2/`, `evidence/part-6/fix-round-2/flows/`
       Check: T-8, T-9 and T-10 again
-- [ ] 25. The security tester judges the changed rule again, and then the tester writes the third test report.
+- [x] 25. The security tester judges the changed rule again, and then the tester writes the third test report.
       Files: `docs/features/milestone-4-library/security-report.md`, `docs/features/milestone-4-library/test-report.md`
       Check: no must-fix problem is open, and 51 rows
-- [ ] 26. Step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
+- [x] 26. Step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
       Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
       Check: the numbers in the docs are the numbers of the test report
 

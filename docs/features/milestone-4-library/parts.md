@@ -13,7 +13,7 @@ A part is planned just before it is built, because the parts before it change th
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | Built, tested and security tested on 26 December 2026 |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | Built, tested and security tested on 26 December 2026, in sixteen pull requests |
 | 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | Built, tested and security tested on 27 December 2026, in eleven pull requests |
-| 6 | The final test and the docs | 1 to 5 | S | Planned on 27 December 2026, in five pull requests |
+| 6 | The final test and the docs | 1 to 5 | S | Built, tested and security tested on 27 December 2026, in six pull requests |
 
 Parts 3, 4 and 5 don't need each other, but all three change Detail or the app's shell. So they are built one after the other, the one with the most unknowns first.
 
