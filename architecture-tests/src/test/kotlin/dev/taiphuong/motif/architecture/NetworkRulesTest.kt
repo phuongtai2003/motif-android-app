@@ -7,7 +7,7 @@ import org.junit.Test
 private const val GENERATION_PACKAGE = "kotlin/dev/taiphuong/motif/data/generation"
 private const val ANDROID_TRANSFER = "data/generation/src/androidMain/$GENERATION_PACKAGE/HttpModelTransfer.android.kt"
 private const val IOS_TRANSFER = "data/generation/src/iosMain/$GENERATION_PACKAGE/UrlSessionModelTransfer.ios.kt"
-private const val ENGINE_LIBRARY = "build-logic/convention/src/main/kotlin/EngineLibrary.kt"
+private const val IOS_LIBRARIES = "build-logic/convention/src/main/kotlin/IosLibraries.kt"
 
 class NetworkRulesTest {
     private val productionCode = readAll(productionCodeFiles)
@@ -111,11 +111,11 @@ class NetworkRulesTest {
     }
 
     @Test
-    fun `only EngineLibrary starts a program or downloads in the build`() {
+    fun `only IosLibraries starts a program or downloads in the build`() {
         assertEquals(
-            listOf(ENGINE_LIBRARY),
+            listOf(IOS_LIBRARIES),
             filesThatName(programsAndDownloadsOfTheBuild, readAll(buildFiles)),
-            "The build downloads only in EngineLibrary.kt, which checks the SHA-256 of the file. Add a library to " +
+            "The build downloads only in IosLibraries.kt, which checks the SHA-256 of the file. Add a library to " +
                 "gradle/libs.versions.toml, or put the download there with its sum.",
         )
     }
@@ -125,7 +125,7 @@ class NetworkRulesTest {
         assertEquals(
             emptyList(),
             filesThatName(downloadsOfXcode, readAll(xcodeProjects)),
-            "The build downloads only in EngineLibrary.kt, which checks the SHA-256 of the file. Let the script of " +
+            "The build downloads only in IosLibraries.kt, which checks the SHA-256 of the file. Let the script of " +
                 "the Xcode project call a Gradle task instead.",
         )
     }
