@@ -82,7 +82,7 @@ Tick a line when its milestone has been checked (section 11).
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
-- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gate G2 passed with 2.4.21 too, and nothing in part 3 needed 2.5.0.
+- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gates G2 and G3 passed with 2.4.21 too, and nothing in parts 3 and 4 needed 2.5.0.
 - Feature `api` modules are shared modules for Android and iOS since part 2 of Milestone 5. Kotlin ABI validation works there, with one dump for Android and one for iOS. It does not work in an Android library with built-in Kotlin, so an `api` module can't become one.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
 - The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 12 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
@@ -501,7 +501,7 @@ domain/settings         Appearance and daily drop settings
 domain/backup           BackupRepository, the account and the state of the backup
                         (F18, Milestone 12)
 
-data/design             Room and asset code behind domain/design, thumbnail files
+data/design             Room code behind domain/design, the JSON files of the templates, thumbnail files
 data/taste              Room and DataStore code behind domain/taste
 data/generation         models.json, ModelCatalog, HuggingFaceModelRepository, DownloadRun, benchmark
                         result files. For each platform: the engine, the connection, the download jobs
@@ -519,14 +519,14 @@ core/navigation         Navigator
 core/render             DesignTokens, templates, sections (F17), templateRegistry, DesignView, DesignFrame,
                         DesignPreview, part(), Compose exporter, thumbnail capture
 core/ui                 Shared composables that show domain models, such as DesignGrid
-core/database           Encrypted Room database, entities, DAOs and the Keystore-protected
-                        passphrase (section 9)
-core/datastore          DataStore
+core/database           Encrypted Room database, entities, DAOs and the passphrase. For each platform:
+                        the driver and the place of the passphrase (section 9)
+core/datastore          The folder of the DataStore files on iOS, without backup
 core/common             Coroutine dispatchers
 core/testing            Fakes and test rules
 
 shared/                 The iOS framework Shared, made from :core:model, :domain:design,
-                        :domain:generation and :data:generation so far (Milestone 5)
+                        :domain:generation and the three data modules so far (Milestone 5)
 iosApp/                 The Xcode project of the iOS app, not a Gradle module (Milestone 5)
 ```
 
@@ -547,6 +547,8 @@ data/design    assets/tokens.json                     shared token ranges and pr
 data/design    assets/presets.json                    what each style, color tone and feel means (6.8)
 data/design    assets/templates/music_card_03.json    the template's manifest
 ```
+
+The JSON files are in `data/design/assets/`. A Gradle task writes them into Kotlin constants, so both platforms read the same text.
 
 `templateRegistry` maps each template id to its composable. Screens don't need an entry (6.9). From Milestone 9, sections have the same pair of files as a template: a composable and a manifest. A screen kind is a JSON file beside the template manifests.
 
@@ -824,7 +826,7 @@ The recipe of a screen (F17) has one more field, `sections`. Gemma doesn't retur
 
 ### 6.8 Taste presets
 
-`assets/presets.json` turns taste picks into token values. Onboarding, shuffle and the Gemma prompt all use it, so they agree on what "brutalist" or "earthy" means. The file is `data/design/src/main/assets/presets.json` since part 5 of Milestone 4, and `AssetTemplateRepository.presets()` reads it. Today only shuffle uses it.
+`assets/presets.json` turns taste picks into token values. Onboarding, shuffle and the Gemma prompt all use it, so they agree on what "brutalist" or "earthy" means. The file is `data/design/assets/presets.json`, and `AssetTemplateRepository.presets()` reads it. Today only shuffle uses it.
 
 - **Style** sets the allowed range for each token.
 - **Color tone** supplies the five colors.
@@ -1224,14 +1226,23 @@ The three feel sliders, the current onboarding step, the picked model, the appea
 3. Encrypt the passphrase with the Keystore key, and save the result and its IV in a file in `noBackupFilesDir`. The plain passphrase is never written to storage and never logged.
 4. On every launch, read that file, decrypt the passphrase with the Keystore key, and give it to SQLCipher when Room opens the database. It goes there as a raw key (`x'...'` with 64 hex digits), so SQLCipher does not derive a key from it. That would cost start time and add nothing to 32 random bytes.
 
-- Use Room 3 (`androidx.room3`, 3.0.3). Call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(rawKey, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging will use `room3-paging`.
+- Use Room 3 (`androidx.room3`, 3.0.3). On Android, call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(rawKey, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging will use `room3-paging`.
 - Don't require user authentication or an unlocked device for the key. `DailyDropWorker` must open the database at night while the phone is locked.
 - Don't use `androidx.security:security-crypto`. It is deprecated in favor of using the Android Keystore directly.
 - All of this lives in `:core:database`. The rest of the app only sees DAOs.
 - If the passphrase can't be decrypted, for example because the Keystore key is gone, the saved designs can't be recovered. Never delete the database silently. Show an error with two buttons. "Try again" opens the database once more. "Start fresh" asks first, and then deletes the database, the passphrase file and the key.
 - Only the database is encrypted. Thumbnail images and DataStore are not (see "Still open" in section 1).
-- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked by runs of the app on a device.
+- On Android, unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked by runs of the app on a device.
 - SQLCipher's native library must be aligned for 16 KB pages, which newer phones need. Version 4.22.0 is (`test-report-part-1.md` of Milestone 4). Check it again after an update.
+
+**The encrypted database on iOS** (part 4 of Milestone 5). Gate G3 passed on 28 December 2026: Room opens the database through an own SQLCipher driver in the simulator, and the file is not plain. The tables, the DAOs, the schema file and the rules for "Start fresh" are the same as on Android. Only the simulator has shown it, no iPhone.
+
+- SQLCipher 4.22.0 is a native library that the build downloads and checks with two pinned sums. `EncryptedDriver` calls it and gives the raw key to each connection. It refuses to open a file when the linked library is not SQLCipher.
+- The passphrase is 32 random bytes in one Keychain item. It stays on this device and out of iCloud, and it can be read after the first unlock (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). There is no passphrase file and no Keystore key.
+- A failed read of the Keychain never makes a new passphrase. The database then counts as unreadable, and nothing is deleted before "Start fresh".
+- The Keychain item stays when the app is deleted, and a new install uses it again.
+- The file is `Library/Application Support/database/motif.db`. The flag against the backup is on the folder.
+- Never use `androidx.sqlite:sqlite-bundled` or the SQLite of iOS there. Neither encrypts.
 
 **Tag weights:** `weight = max(0.1, 1 + (3 if picked) + learned)`. A bookmark adds 1 to `learned` for each of the design's tags, "Not for me" takes away 0.25, and a "this or that" choice adds 0.5. Picks and learned values are stored separately, so onboarding can be redone without losing what the app has learned.
 
