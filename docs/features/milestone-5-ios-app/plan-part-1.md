@@ -260,11 +260,11 @@ Rules for every builder and tester of this part:
 
 - [x] 27. The docs say what was built: the decision "Dependency injection" and the line about Kotlin 2.5.0 in `docs/motif.md`; the tech table, the row of `:app`, the walk through Feed and the known gaps about Hilt and KSP in `docs/project-overview.md`.
       Files: those two files
-- [ ] 28. The release build, measured once, against the build of `main`: the size of the APK (77,238,791 bytes before), the components and permissions of the merged manifest, and the name of `ModelDownloadWorker` in `mapping.txt`, which must stay `dev.taiphuong.motif.data.generation.ModelDownloadWorker`. Tests T-18 and T-19.
+- [x] 28. The release build, measured once, against the build of `main`: the size of the APK (77,238,791 bytes before), the components and permissions of the merged manifest, and the name of `ModelDownloadWorker` in `mapping.txt`, which must stay `dev.taiphuong.motif.data.generation.ModelDownloadWorker`. Tests T-18 and T-19.
       Files: `evidence/release-build.md`
-- [ ] 29. By the planner, on the `Motif_No_Model` emulator with the release build: `smoke.yaml` (T-14). Then one download is started, its progress shows, and the data of the app is cleared (T-15).
+- [x] 29. By the planner, on the `Motif_No_Model` emulator with the release build: `smoke.yaml` (T-14). Then one download is started, its progress shows, and the data of the app is cleared (T-15).
       Files: `evidence/device-runs.md`
-- [ ] 30. By the planner: all thirteen flows, each once, on the emulators that `conventions.md` names for them. Test T-16.
+- [x] 30. By the planner: all thirteen flows, each once, on the emulators that `conventions.md` names for them. Test T-16.
       Files: `evidence/flows/`
 - [ ] 31. By the planner, with your OK: six cold starts of the release build on the vivo, as after Milestone 4 (`TotalTime` of `am start -W`). The build is signed with the debug key of the Mac and goes over the debug build. Test T-17.
       Files: `evidence/start-times.md`
@@ -361,6 +361,7 @@ No earlier report has a point about injection itself.
 
 ## Changes to the plan
 
+- **27 December 2026, steps 28 to 30.** Three notes, by the planner. First: the download of step 29 loaded about 200 MB, not "some megabytes". The emulator loaded the 0.3 GB file of Qwen3 0.6B fast, and about 20 seconds passed before the clear, which deleted all of it. Second: the build of `main` in step 28 is the release build that the final test of Milestone 4 saved (`ec03abb`), because `main` has only documents after it. The manifests are compared as they are inside the two APKs. Third: the builds of steps 28 to 31 are made at `6fb9a42`, the last commit that changes code. The commits after it change documents only, which step 32 shows.
 - **27 December 2026, step 20.** The planner ran two flows more than step 20 names, once each: `smoke.yaml` and `collections.yaml` with the release build of 1c on the `Motif_No_Model` emulator. No test opens a screen through Koin, and `collections.yaml` opens the two screens with a nav key that `smoke.yaml` does not reach. Both passed, with R8.
 - **27 December 2026, before 1b started.** The graph check of step 10 gets a third list of extra types: the types that a definition of `databaseModule` builds itself in its lambda. The check of Koin reads the constructor of `DatabasePassphrase` and `EncryptedDatabaseGate`, and both take a function and a helper that the module creates in place, as the Hilt module does today. Step 10, decision 5 and one risk say so. T-3 builds these parts for real.
 - **27 December 2026, while 1b was built.** The four files that hold a Hilt module and a Koin module write the type of the Koin module with its full name, `org.koin.core.module.Module`, because Hilt's `Module` is already imported there. `VisibilityRulesTest` takes both names. Step 21 can shorten them. `MotifGraphTest` names no type as text since step 12a.
