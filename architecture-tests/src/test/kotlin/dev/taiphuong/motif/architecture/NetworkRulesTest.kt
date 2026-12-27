@@ -1,13 +1,17 @@
 package dev.taiphuong.motif.architecture
 
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import org.junit.Test
 
 private const val GENERATION_PACKAGE = "kotlin/dev/taiphuong/motif/data/generation"
 private const val ANDROID_TRANSFER = "data/generation/src/androidMain/$GENERATION_PACKAGE/HttpModelTransfer.android.kt"
 private const val IOS_TRANSFER = "data/generation/src/iosMain/$GENERATION_PACKAGE/UrlSessionModelTransfer.ios.kt"
+private const val ENGINE_LIBRARY = "build-logic/convention/src/main/kotlin/EngineLibrary.kt"
 
 class NetworkRulesTest {
+    private val productionCode = readAll(productionCodeFiles)
+
     private val networkLibraries = fullNames("java.net", "javax.net", "android.net.http", "okhttp3", "io.ktor")
 
     private val urlSession = Regex("""\bNSURLSession""")
@@ -32,11 +36,19 @@ class NetworkRulesTest {
     private val wildcardImports =
         Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app|platform\.posix)\.\*""")
 
+    private val swiftDownloaders = Regex(
+        """URLSession|\bimport\s+(\w+\s+)?Network\b|\bWebKit\b|\bAsyncImage\b""" +
+            """|\b[A-Z]\w*(\.init)?\s*\(\s*contentsOf:""",
+    )
+
+    private val programsAndDownloadsOfTheBuild =
+        Regex("""\bProcessBuilder\b|exec\b|\bcurl\b|\bjava\.net\b|\btoURL\b""", RegexOption.IGNORE_CASE)
+
     @Test
     fun `only HttpModelTransfer names a network library`() {
         assertEquals(
             listOf(ANDROID_TRANSFER),
-            productionFilesWith(networkLibraries),
+            filesThatName(networkLibraries, productionCode),
             "The app opens a connection only to download a model. Leave that to HttpModelTransfer in :data:generation.",
         )
     }
@@ -45,7 +57,7 @@ class NetworkRulesTest {
     fun `only UrlSessionModelTransfer names the network library of iOS`() {
         assertEquals(
             listOf(IOS_TRANSFER),
-            productionFilesWith(urlSession),
+            filesThatName(urlSession, productionCode),
             "The app opens a connection only to download a model. " +
                 "Leave that to UrlSessionModelTransfer in :data:generation.",
         )
@@ -55,7 +67,7 @@ class NetworkRulesTest {
     fun `no file names another way to download`() {
         assertEquals(
             emptyList(),
-            productionFilesWith(otherDownloaders),
+            filesThatName(otherDownloaders, productionCode),
             "These classes open a connection of their own. ModelTransfer in :data:generation is the only download code.",
         )
     }
@@ -64,7 +76,7 @@ class NetworkRulesTest {
     fun `no file imports a whole package that holds another way to download`() {
         assertEquals(
             emptyList(),
-            productionFilesWith(wildcardImports),
+            filesThatName(wildcardImports, productionCode),
             "A wildcard import hides ModelSync, RangeFetcher, DownloadManager or socket from the rule above. " +
                 "Import each class by its name.",
         )
@@ -85,6 +97,93 @@ class NetworkRulesTest {
             listOf("import com.google.ai.edge.litertlm.*", "import android.app.*", "import platform.posix.*"),
             imports.filter { wildcardImports.containsMatchIn(it) },
         )
+    }
+
+    @Test
+    fun `no Swift file opens a connection`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(swiftDownloaders, readAll(swiftFiles)),
+            "The app opens a connection only to download a model. Leave that to UrlSessionModelTransfer in " +
+                ":data:generation, and call shared code from Swift.",
+        )
+    }
+
+    @Test
+    fun `only EngineLibrary starts a program or downloads in the build`() {
+        assertEquals(
+            listOf(ENGINE_LIBRARY),
+            filesThatName(programsAndDownloadsOfTheBuild, readAll(buildFiles)),
+            "The build downloads only in EngineLibrary.kt, which checks the SHA-256 of the file. Add a library to " +
+                "gradle/libs.versions.toml, or put the download there with its sum.",
+        )
+    }
+
+    @Test
+    fun `a second file that names NSURLSession is found`() {
+        val secondFile = "data/generation/src/iosMain/$GENERATION_PACKAGE/Planted.ios.kt"
+        val files = mapOf(
+            IOS_TRANSFER to "import platform.Foundation.NSURLSession",
+            secondFile to "val session = NSURLSession.sharedSession",
+            "data/generation/src/iosMain/$GENERATION_PACKAGE/IosDevice.ios.kt" to "import platform.Foundation.NSURL",
+        )
+
+        assertEquals(listOf(IOS_TRANSFER, secondFile), filesThatName(urlSession, files))
+    }
+
+    @Test
+    fun `every other way of iOS to connect is found, and a file of the device is not`() {
+        val connections = listOf(
+            "NSURLConnection.sendAsynchronousRequest(request)",
+            "NSData.dataWithContentsOfURL(address)",
+            "NSData.create(contentsOfURL = address)",
+            "NSString.stringWithContentsOfURL(address)",
+            "import platform.Network.nw_connection_create",
+            "import platform.CFNetwork.CFHTTPMessageCreateRequest",
+            "import platform.WebKit.WKWebView",
+            "import platform.posix.socket",
+        )
+        val others = listOf("NSData.dataWithContentsOfFile(path)", "import platform.posix.uname")
+
+        assertEquals(connections, (connections + others).filter { otherDownloaders.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a Swift file that opens a connection is found, and other Swift code is not`() {
+        val connections = listOf(
+            "URLSession.shared.dataTask(with: address)",
+            "import Network",
+            "import struct Network.NWEndpoint",
+            "import WebKit",
+            "AsyncImage(url: address)",
+            "try Data(contentsOf: address)",
+            "try String(contentsOf: address, encoding: .utf8)",
+        )
+        val others = listOf("import SwiftUI", "names.append(contentsOf: otherNames)", "Text(proof)")
+
+        assertEquals(connections, (connections + others).filter { swiftDownloaders.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a build file that starts a program or downloads is found, and a dependency is not`() {
+        val offenders = mapOf(
+            "app/build.gradle.kts" to "tasks.register<Exec>(\"fetch\") { commandLine(\"wget\", address) }",
+            "shared/build.gradle.kts" to "providers.exec { commandLine(\"git\", \"log\") }",
+            "data/generation/build.gradle.kts" to "uri(address).toURL().openStream()",
+            "build-logic/convention/src/main/kotlin/Planted.kt" to "ProcessBuilder(\"wget\", address).start()",
+            "build-logic/convention/src/main/kotlin/motif.planted.gradle.kts" to "import java.net.URI",
+        )
+        val others = mapOf(
+            "build.gradle.kts" to "plugins { id(\"motif.spotless\") }",
+            "domain/design/build.gradle.kts" to "implementation(libs.koin.core)",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(programsAndDownloadsOfTheBuild, offenders + others))
+    }
+
+    @Test
+    fun `a rule that finds no file to read fails`() {
+        assertFailsWith<AssertionError> { readAll(emptyList()) }
     }
 
     @Test
@@ -112,14 +211,15 @@ class NetworkRulesTest {
     }
 
     @Test
-    fun `a folder named docs is skipped only at the top of the project`() {
+    fun `folders named docs and engine are skipped only at the top of the project`() {
         val foldersWithProductionCode = listOf(
             "domain/docs",
+            "core/engine",
             "domain/docs/src/main/kotlin",
             "core/render/src/main/kotlin/dev/taiphuong/motif/build",
             "core/render/src/main/kotlin/dev/taiphuong/motif/docs",
         )
-        val skippedFolders = listOf("docs", "core/model/build", ".git")
+        val skippedFolders = listOf("docs", "engine", "core/model/build", ".git")
 
         assertEquals(
             foldersWithProductionCode,
@@ -129,8 +229,4 @@ class NetworkRulesTest {
 
     private fun fullNames(vararg names: String) =
         Regex(names.joinToString(separator = "|", prefix = """\b(""", postfix = """)\b""") { Regex.escape(it) })
-
-    private fun productionFilesWith(names: Regex): List<String> = productionCodeFiles
-        .filter { names.containsMatchIn(it.readText()) }
-        .map { pathInProject(it) }
 }

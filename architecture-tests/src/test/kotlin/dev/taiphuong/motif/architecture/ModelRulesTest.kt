@@ -29,12 +29,22 @@ class ModelRulesTest {
     private val libraryName = Regex("""\bcom\W+google\W+ai\W+edge\W+litertlm\b""")
     private val fileThatMayNameTheLibrary =
         "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.android.kt"
+    private val cLibraryName = Regex("""(?<![\w.])litertlm\s*\.""")
+    private val fileThatMayNameTheCLibrary =
+        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.ios.kt"
+    private val definitionOfTheCLibrary = "data/generation/src/nativeInterop/cinterop/litertlm.def"
+    private val headersThatMayBeBound =
+        setOf("CLiteRTLM/engine.h", "CLiteRTLM/conversation.h", "CLiteRTLM/error_reporter.h")
+    private val boundHeader = Regex("""[\w/.]*(\.h\b|\*)|\bmodules\b""")
+    private val headerName = Regex("""\w\.h\b""")
+    private val frameworkName = Regex("LiteRT-?LM", RegexOption.IGNORE_CASE)
+    private val linkerFlag = Regex(""""-framework",\s*CLiteRTLM,""")
     private val engineName = Regex("""\b(LiteRt|Fake)?ModelEngine\b""")
     private val filesThatMayNameTheEngine = setOf(
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
         fileThatMayNameTheLibrary,
-        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.ios.kt",
+        fileThatMayNameTheCLibrary,
         "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.android.kt",
         "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.ios.kt",
     )
@@ -116,6 +126,125 @@ class ModelRulesTest {
             "Send requests to the model through ModelSession. Only LiteRtModelEngine calls the library.",
         )
     }
+
+    @Test
+    fun `only LiteRtModelEngine of iOS names the C library that runs the models`() {
+        assertEquals(
+            listOf(fileThatMayNameTheCLibrary),
+            filesThatName(cLibraryName, readAll(productionCodeFiles)),
+            "Send requests to the model through ModelSession. Only LiteRtModelEngine.ios.kt calls the C library.",
+        )
+    }
+
+    @Test
+    fun `only the definition of the C library binds headers, and only three`() {
+        assertEquals(
+            mapOf(definitionOfTheCLibrary to headersThatMayBeBound),
+            headersByDefinition(readAll(cinteropDefinitions)),
+            "LiteRtModelEngine needs these three headers only. Take the others out of the .def file: model_sync.h " +
+                "downloads, and the app has its own download. Another C library gets its own entry in this rule.",
+        )
+        assertEquals(
+            emptyList(),
+            filesThatName(headerName, readAll(buildFiles)),
+            "Name the headers of a C library in its .def file, where this rule reads them.",
+        )
+    }
+
+    @Test
+    fun `no Swift file names the library that runs the models`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(frameworkName, readAll(swiftFiles)),
+            "Model code is shared Kotlin code. Call a function of :shared, which sends the request through " +
+                "ModelSession.",
+        )
+    }
+
+    @Test
+    fun `the Xcode project only links the library that runs the models`() {
+        assertEquals(
+            emptyList(),
+            projectsThatDoMoreThanLink(readAll(xcodeProjects)),
+            "The task embedEngineForXcode of :shared fetches the library, checks it and copies it into the app. " +
+                "Leave only the linker flag -framework CLiteRTLM in the project file, with no package and no file of " +
+                "the library.",
+        )
+    }
+
+    @Test
+    fun `a second Kotlin file that names the C library is found, and the library of Android is not`() {
+        val offenders = mapOf(
+            "data/generation/src/iosMain/kotlin/Planted.ios.kt" to "import litertlm.litert_lm_engine_create",
+            "shared/src/iosMain/kotlin/Planted.kt" to "val engine = litertlm.litert_lm_engine_create(settings)",
+        )
+        val others = mapOf(
+            "data/generation/src/androidMain/kotlin/Engine.android.kt" to "import com.google.ai.edge.litertlm.Engine",
+            "data/generation/src/commonMain/kotlin/ModelFiles.kt" to "val name = \"small.litertlm.part\"",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(cLibraryName, offenders + others))
+    }
+
+    @Test
+    fun `a definition with the header of the downloader or with every header is found`() {
+        val definitions = mapOf(
+            "downloader.def" to "headers = CLiteRTLM/engine.h CLiteRTLM/model_sync.h",
+            "everything.def" to "headerFilter = CLiteRTLM/*",
+            "module.def" to "modules = CLiteRTLM",
+        )
+
+        assertEquals(
+            mapOf(
+                "downloader.def" to setOf("CLiteRTLM/engine.h", "CLiteRTLM/model_sync.h"),
+                "everything.def" to setOf("CLiteRTLM/*"),
+                "module.def" to setOf("modules"),
+            ),
+            headersByDefinition(definitions),
+        )
+    }
+
+    @Test
+    fun `a build file that binds a header is found, and a linker option is not`() {
+        val files = mapOf(
+            "data/planted/build.gradle.kts" to "cinterops.create(\"planted\") { header(\"CLiteRTLM/model_sync.h\") }",
+            "data/generation/build.gradle.kts" to "linkerOpts(\"-framework\", \"CLiteRTLM\")",
+        )
+
+        assertEquals(listOf("data/planted/build.gradle.kts"), filesThatName(headerName, files))
+    }
+
+    @Test
+    fun `a Swift file that names the library is found`() {
+        val files = mapOf(
+            "iosApp/iosApp/Planted.swift" to "import CLiteRTLM",
+            "iosApp/iosApp/Package.swift" to "import LiteRTLM",
+            "iosApp/iosApp/MotifApp.swift" to "import Shared",
+        )
+
+        assertEquals(
+            listOf("iosApp/iosApp/Planted.swift", "iosApp/iosApp/Package.swift"),
+            filesThatName(frameworkName, files),
+        )
+    }
+
+    @Test
+    fun `a project file that embeds the library or loads its package is found, and a linker flag is not`() {
+        val flag = "\"-framework\",\n\t\t\t\t\tCLiteRTLM,\n"
+        val projects = mapOf(
+            "linked" to flag,
+            "embedded" to "$flag path = Frameworks/CLiteRTLM.xcframework;",
+            "package" to "repositoryURL = \"https://github.com/google-ai-edge/LiteRT-LM\";",
+        )
+
+        assertEquals(listOf("embedded", "package"), projectsThatDoMoreThanLink(projects))
+    }
+
+    private fun headersByDefinition(definitions: Map<String, String>): Map<String, Set<String>> =
+        definitions.mapValues { (_, text) -> boundHeader.findAll(text).map { it.value }.toSet() }
+
+    private fun projectsThatDoMoreThanLink(projects: Map<String, String>): List<String> =
+        filesThatName(frameworkName, projects.mapValues { (_, text) -> text.replace(linkerFlag, "") })
 
     private fun valuesOf(key: String, list: String): List<String> =
         Regex(""""$key"\s*:\s*"([^"]+)"""").findAll(list).map { it.groupValues[1] }.toList()

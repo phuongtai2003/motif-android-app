@@ -1,11 +1,12 @@
 package dev.taiphuong.motif.architecture
 
 import java.io.File
+import kotlin.test.assertTrue
 
 internal val projectRoot: File = generateSequence(File("").absoluteFile) { it.parentFile }
     .first { File(it, "gradlew").exists() }
 
-private const val PROJECT_DOCS_FOLDER = "docs"
+private val topFoldersWithoutProductionCode = setOf("docs", "engine")
 
 private val foldersWithoutProductionCode =
     setOf("build", ".claude", ".git", ".gradle", ".idea", ".kotlin")
@@ -14,23 +15,50 @@ private const val LINE_START_WITH_WHOLE_STRINGS = """(?m)^([^"\n]*"(\\.|[^"\\\n]
 
 private val productionSourceFolder = Regex("""/src/(?!(test([A-Z]\w*)?|\w*Test)/)""")
 
-internal val productionFiles: List<File> = projectRoot.walkTopDown()
+private val projectFiles: List<File> = projectRoot.walkTopDown()
     .onEnter { mayHoldProductionCode(pathInProject(it)) }
-    .filter { it.isFile && isProductionSource(pathInProject(it)) }
+    .filter { it.isFile }
     .toList()
 
+internal val productionFiles: List<File> = projectFiles.filter { isProductionSource(pathInProject(it)) }
+
 internal val productionCodeFiles: List<File> = productionFiles.filter { it.extension in setOf("kt", "java") }
+
+internal val buildFiles: List<File> = projectFiles.filter { isBuildFile(pathInProject(it)) }
+
+internal val swiftFiles: List<File> = projectFiles.filter { it.extension == "swift" }
+
+internal val cinteropDefinitions: List<File> = projectFiles.filter { it.extension == "def" }
+
+internal val xcodeProjects: List<File> = projectFiles.filter { it.name == "project.pbxproj" }
+
+internal val infoPlists: List<File> = projectFiles.filter { it.name.endsWith("Info.plist") }
+
+internal fun readAll(files: List<File>): Map<String, String> {
+    assertTrue(
+        files.isNotEmpty(),
+        "This rule found no file to read under $projectRoot. When a folder was moved or renamed, change its place in " +
+            "ProductionFiles.kt or in the rule.",
+    )
+    return files.associate { pathInProject(it) to it.readText() }
+}
+
+internal fun filesThatName(names: Regex, texts: Map<String, String>): List<String> =
+    texts.filterValues { names.containsMatchIn(it) }.keys.toList()
 
 internal fun pathInProject(file: File): String = file.relativeTo(projectRoot).invariantSeparatorsPath
 
 internal fun mayHoldProductionCode(folderInProject: String): Boolean = when {
     "/src/" in "/$folderInProject" -> true
-    folderInProject == PROJECT_DOCS_FOLDER -> false
+    folderInProject in topFoldersWithoutProductionCode -> false
     else -> folderInProject.substringAfterLast('/') !in foldersWithoutProductionCode
 }
 
 internal fun isProductionSource(pathInProject: String): Boolean =
     productionSourceFolder.containsMatchIn("/$pathInProject")
+
+private fun isBuildFile(pathInProject: String): Boolean =
+    pathInProject.endsWith(".gradle.kts") || pathInProject.startsWith("build-logic/")
 
 internal fun nameOutsideStrings(name: String): Regex =
     Regex("""$LINE_START_WITH_WHOLE_STRINGS\b${Regex.escape(name)}\b""")

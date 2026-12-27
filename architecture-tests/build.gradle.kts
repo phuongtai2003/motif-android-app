@@ -29,7 +29,8 @@ tasks.test {
         fileTree(rootDir) {
             include("**/*.kt", "**/*.kts", "**/*.java", "**/src/**/strings.xml", "data/generation/models.json")
             include("gradle/libs.versions.toml", "**/*.pro", "**/*.keep", "**/src/**/AndroidManifest.xml")
-            exclude("**/.gradle/**", "**/.kotlin/**")
+            include("**/*.swift", "**/project.pbxproj", "**/*Info.plist", "**/*.def")
+            exclude("**/.gradle/**", "**/.kotlin/**", "engine/**")
             exclude { it.name == "build" && "src" !in it.relativePath.segments }
         },
     ).withPathSensitivity(PathSensitivity.RELATIVE)
