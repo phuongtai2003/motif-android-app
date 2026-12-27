@@ -11,6 +11,11 @@ class SharedCodeRulesTest {
     private val sharedBuildFile =
         Regex("""(core/model|core/testing|domain/[^/]+|feature/[^/]+/api)/build\.gradle\.kts""")
     private val sharedPlugin = Regex("""\bid\("motif\.(shared\.library|feature\.api)"\)""")
+    private val frameworkDeclaration = Regex("""\b(XCF|f)ramework\s*[({]""")
+    private val projectBuildFiles = projectRoot.walkTopDown()
+        .onEnter { mayHoldProductionCode(pathInProject(it)) }
+        .filter { it.isFile && isBuildFile(pathInProject(it)) }
+        .associate { pathInProject(it) to it.readText() }
 
     @Test
     fun `every production file of a shared module is in commonMain or is named for its platform`() {
@@ -28,17 +33,24 @@ class SharedCodeRulesTest {
 
     @Test
     fun `every shared module applies a shared plugin`() {
-        val buildFiles = projectRoot.walkTopDown()
-            .onEnter { mayHoldProductionCode(pathInProject(it)) }
-            .filter { sharedBuildFile.matches(pathInProject(it)) }
-            .associate { pathInProject(it) to it.readText() }
+        val sharedBuildFiles = projectBuildFiles.filterKeys { sharedBuildFile.matches(it) }
 
-        assertTrue(buildFiles.isNotEmpty(), "No build file of a shared module found under $projectRoot")
+        assertTrue(sharedBuildFiles.isNotEmpty(), "No build file of a shared module found under $projectRoot")
         assertEquals(
             emptyList(),
-            buildFilesWithoutSharedPlugin(buildFiles),
+            buildFilesWithoutSharedPlugin(sharedBuildFiles),
             "These modules build for Android and iOS. Apply motif.shared.library, or motif.feature.api in the " +
                 "api module of a feature.",
+        )
+    }
+
+    @Test
+    fun `the module shared is the only one that makes an iOS framework`() {
+        assertEquals(
+            listOf("shared/build.gradle.kts"),
+            buildFilesWithFramework(projectBuildFiles),
+            "The iOS app links one framework, and :shared makes it. A second framework would bring its own copy " +
+                "of the shared code and of Kotlin. Add the module to the dependencies of :shared instead.",
         )
     }
 
@@ -61,9 +73,29 @@ class SharedCodeRulesTest {
         assertEquals(listOf("domain/planted/build.gradle.kts"), buildFilesWithoutSharedPlugin(buildFiles))
     }
 
+    @Test
+    fun `a second module that makes a framework is found`() {
+        val buildFiles = mapOf(
+            "shared/build.gradle.kts" to "kotlin { iosArm64().binaries.framework { isStatic = true } }",
+            "domain/planted/build.gradle.kts" to "kotlin { iosArm64 { binaries.framework(\"Planted\") } }",
+            "domain/design/build.gradle.kts" to "plugins { id(\"motif.shared.library\") }",
+        )
+
+        assertEquals(
+            listOf("shared/build.gradle.kts", "domain/planted/build.gradle.kts"),
+            buildFilesWithFramework(buildFiles),
+        )
+    }
+
+    private fun isBuildFile(pathInProject: String): Boolean =
+        pathInProject.endsWith(".gradle.kts") || pathInProject.startsWith("build-logic/")
+
     private fun sourcesInTheWrongPlace(sources: List<String>): List<String> =
         sources.filterNot { allowedPlace.matches(it) }
 
     private fun buildFilesWithoutSharedPlugin(buildFiles: Map<String, String>): List<String> =
         buildFiles.filterValues { !sharedPlugin.containsMatchIn(it) }.keys.toList()
+
+    private fun buildFilesWithFramework(buildFiles: Map<String, String>): List<String> =
+        buildFiles.filterValues { frameworkDeclaration.containsMatchIn(it) }.keys.toList()
 }

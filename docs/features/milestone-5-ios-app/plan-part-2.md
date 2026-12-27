@@ -280,7 +280,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
       Files: `scripts/run_ios.sh` (new)
 - [x] 23. By the builder, on the simulator: `scripts/run_ios.sh`, one picture of the screen, which is looked at once, then the simulator is shut down (T-6).
       Files: `evidence/ios-app.png`, `evidence/ios-app.md`
-- [ ] 24. `SharedCodeRulesTest` also holds that `:shared` is the only module that makes a framework. `.claude/rules/conventions.md`: the row of `:shared` in the table, the commands for iOS, and where the Xcode project is.
+- [x] 24. `SharedCodeRulesTest` also holds that `:shared` is the only module that makes a framework. `.claude/rules/conventions.md`: the row of `:shared` in the table, the commands for iOS, and where the Xcode project is.
       Files: `architecture-tests/.../SharedCodeRulesTest.kt`, `.claude/rules/conventions.md`
 - [ ] 25. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
 
