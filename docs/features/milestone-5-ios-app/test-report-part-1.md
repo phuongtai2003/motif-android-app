@@ -11,7 +11,7 @@
 **Ready for what part 1 completes: AC-7 passes.**
 
 - **AC-8, Android: passes now.** The gap of the first round is closed. A ViewModel without a definition fails a test.
-- **AC-5: still not met.** The medians of part 1 on the vivo are 352 ms and 337 ms, and the limit is 300 ms. They are from before 1f, and the phone was not measured again.
+- **AC-5: still not met.** The medians of part 1 on the vivo are 352 ms and 337 ms, and the limit is 300 ms. They are from before 1f. The phone was measured again after this report, see "Added by the planner" at the end.
 - **Pull request 1f does what the developer asked, with one exception that is on purpose:** WorkManager still starts at every opening, only later and on a background thread. No gain in start time was shown.
 - **No gap in the tests that this report named as a problem is open.** Problem 1 and Problem 2 are closed.
 - **Test cases:** 29 of 29 pass as they are written (T-1 to T-30, there is no T-8).
@@ -218,3 +218,20 @@ The sentences that round 2 named as old or wrong, in the plan and in `fix-leakin
 - **Part 7:** AC-8 for the graph of iOS.
 - **Part 8:** measure AC-5 again on the vivo, with the build of Milestone 4 and the new build in turns. Then AC-3 with a saved design, a collection and own picks, and AC-4.
 - **Each part:** compare the pictures with `--rerun`. Without it `verifyRoborazziDebug` can pass and compare nothing.
+
+## Added by the planner: AC-5 on the vivo with 1f
+
+27 December 2026, 17:21 to 17:24, after the last round of the tester. The tester did not check these numbers. Raw files: `vivo-1f/`.
+
+The release build of Milestone 4 and the one of 1f, both signed with the debug key, installed the same way, both compiled (`speed-profile`), in the order Milestone 4, 1f, 1f, Milestone 4, six cold starts in each block:
+
+| Build | Medians of the two blocks | All 12 starts |
+|---|---|---|
+| Milestone 4 | 331 ms, 358 ms | median 344 ms, average 342 ms, 311 to 371 ms |
+| 1f | 304.5 ms, 379.5 ms | median 353 ms, average 343 ms, 298 to 388 ms |
+
+- **AC-5 is still not met.** The limit is 300 ms, and both builds are over it.
+- **No difference between the two builds was shown.** The blocks of one build differ more than the builds do.
+- The phone was warm: 37.2 °C at the start, 38.0 °C at the end, thermal status 1. Whether that is the reason for the slower starts was not shown.
+- A first session at 17:13 is not valid for 1f. The build got an incremental install by mistake and started with a median of 519 ms (`vivo-1f/README.md`). Milestone 4 had 300.5 ms in that session.
+- This answers the question whether the two builds can be measured in turns. What is open is a session with the phone at rest.
