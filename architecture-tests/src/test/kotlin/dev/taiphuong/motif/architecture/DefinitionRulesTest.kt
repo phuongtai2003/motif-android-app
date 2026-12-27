@@ -1,0 +1,94 @@
+package dev.taiphuong.motif.architecture
+
+import java.io.File
+import kotlin.test.assertEquals
+import org.junit.Test
+
+private const val MODULE_LIST = "MotifModules.kt"
+
+class DefinitionRulesTest {
+    private val moduleFile = Regex("""\w*Modules?\.kt""")
+    private val viewModelClass = Regex("""\bclass (\w*ViewModel)\b""")
+    private val moduleDeclaration = Regex("""\bval (\w+)(?:: [\w.]+)? =\s+module\b""")
+    private val includedModules = Regex("""\bincludes\(([^)]*)\)""")
+    private val importLine = Regex("""(?m)^import .*$""")
+    private val word = Regex("""\w+""")
+    private val sources = productionCodeFiles.associate { pathInProject(it) to it.readText() }
+
+    @Test
+    fun `every ViewModel has a definition in a Koin module file of its own module`() {
+        assertEquals(
+            emptyList(),
+            viewModelsWithoutDefinition(sources),
+            "Koin can't build this ViewModel, so its screen crashes when it opens. Add viewModelOf(::XxxViewModel) " +
+                "to the XxxModule.kt of its module.",
+        )
+    }
+
+    @Test
+    fun `a ViewModel that only another module or an import names is found, and one with a definition is not`() {
+        val files = mapOf(
+            "feature/feed/impl/src/main/kotlin/FeedViewModel.kt" to "internal class FeedViewModel : ViewModel()",
+            "feature/feed/impl/src/main/kotlin/FeedFeatureModule.kt" to "viewModelOf(::FeedViewModel)",
+            "feature/library/impl/src/main/kotlin/LibraryViewModels.kt" to
+                "internal class CollectionViewModel : ViewModel()\ninternal class SavedViewModel : ViewModel()",
+            "feature/library/impl/src/main/kotlin/LibraryFeatureModule.kt" to
+                "import motif.SavedViewModel\nviewModelOf(::AddToCollectionViewModel)",
+            "app/src/main/kotlin/MotifModules.kt" to "viewModelOf(::CollectionViewModel)",
+        )
+
+        assertEquals(listOf("CollectionViewModel", "SavedViewModel"), viewModelsWithoutDefinition(files))
+    }
+
+    @Test
+    fun `every Koin module is in the list of the app or included by another module`() {
+        assertEquals(
+            emptyList(),
+            unusedModules(sources),
+            "Koin does not know the definitions of this module. Add it to motifModules in $MODULE_LIST, or to the " +
+                "includes(...) of the module that needs it.",
+        )
+    }
+
+    @Test
+    fun `a Koin module that is only declared or imported is found, and a listed or included one is not`() {
+        val files = mapOf(
+            "app/src/main/kotlin/MotifModules.kt" to
+                "import motif.feedFeatureModule\nprivate val appModule: Module = module {}\n" +
+                "private val forgottenModule: Module = module {}\n" +
+                "internal val motifModules: List<Module> = listOf(appModule, designDataModule)",
+            "data/design/src/main/kotlin/DesignDataModule.kt" to
+                "val designDataModule: Module = module { includes(databaseModule) }",
+            "core/database/src/main/kotlin/DatabaseModule.kt" to "val databaseModule: Module = module {}",
+            "feature/feed/impl/src/main/kotlin/FeedFeatureModule.kt" to "val feedFeatureModule = module {}",
+        )
+
+        assertEquals(listOf("forgottenModule", "feedFeatureModule"), unusedModules(files))
+    }
+
+    private fun viewModelsWithoutDefinition(files: Map<String, String>): List<String> = files.flatMap { (path, text) ->
+        val moduleFilesBeside = moduleFilesIn(files).filterKeys { gradleModule(it) == gradleModule(path) }
+        firstGroups(viewModelClass, text) - moduleFilesBeside.values.flatMap(::wordsAfterImports).toSet()
+    }
+
+    private fun unusedModules(files: Map<String, String>): List<String> {
+        val listed = files.filterKeys { File(it).name == MODULE_LIST }.values
+            .flatMap { wordsAfterImports(it.replace(moduleDeclaration, "")) }
+        val included = moduleFilesIn(files).values
+            .flatMap { firstGroups(includedModules, it) }
+            .flatMap(::wordsAfterImports)
+        val declared = files.values.flatMap { firstGroups(moduleDeclaration, it) }
+        return declared - (listed + included).toSet()
+    }
+
+    private fun moduleFilesIn(files: Map<String, String>): Map<String, String> =
+        files.filterKeys { moduleFile.matches(File(it).name) }
+
+    private fun gradleModule(path: String): String = path.substringBefore("/src/")
+
+    private fun wordsAfterImports(text: String): List<String> =
+        word.findAll(text.replace(importLine, "")).map { it.value }.toList()
+
+    private fun firstGroups(pattern: Regex, text: String): List<String> =
+        pattern.findAll(text).map { it.groupValues[1] }.toList()
+}

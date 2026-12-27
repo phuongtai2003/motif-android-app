@@ -40,7 +40,7 @@ Tick a line when its milestone has been checked (section 11).
 | Storage | Room, DataStore and local files on this phone. The Room database is encrypted with SQLCipher, and the Android Keystore protects its key. Android backup is off (section 9). From Milestone 12, a signed-in user also has a copy of the saved designs and collections at Supabase (F18) |
 | Auto generation | WorkManager, while the phone is charging and idle |
 | Architecture | Gradle modules in three layers: presentation, domain and data (section 5) |
-| Dependency injection | Hilt |
+| Dependency injection | Koin, written by hand without annotations. Each module lists its parts in its own Koin module |
 | Navigation | Navigation 3. Each feature's `api` module holds its `NavKey` |
 | App look | Material 3 Expressive: colorful, energetic and a little cartoon-like, with light and dark mode and color themes the user can pick (F15) |
 | Tests | Unit tests, Roborazzi screenshots, Maestro end-to-end flows, Konsist architecture rules, and an ABI check on feature `api` modules (section 12) |
@@ -78,7 +78,7 @@ Tick a line when its milestone has been checked (section 11).
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
-- Kotlin is 2.4.21, not 2.5.0. Hilt 2.61 can't read Kotlin 2.5 metadata ("maximum supported version is 2.4.0"). Move to 2.5.0 when a Hilt release supports it.
+- Kotlin is 2.4.21, not 2.5.0. Part 2 of Milestone 5 decides about 2.5.0.
 - Feature `api` modules are pure Kotlin modules, because Kotlin ABI validation does not work in an Android library with built-in Kotlin. Check again when AGP or Kotlin is updated.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
 - The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 12 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
@@ -436,7 +436,7 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 The app is split into Gradle modules in three layers: presentation, domain and data. `core` holds what is shared inside a layer. The dependency rules are in `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. `docs/project-overview.md` has the module diagram and says which modules exist today. A module is created when the first milestone needs it.
 
 ```
-app/                    Hilt root, MainActivity, first screen, WorkManager setup, NavDisplay,
+app/                    Start of Koin, MainActivity, first screen, WorkManager setup, NavDisplay,
                         adaptive navigation
 build-logic/            Gradle convention plugins
 architecture-tests/     Konsist rules for the whole project
@@ -893,7 +893,6 @@ The interface is in `:domain:generation`, and `LiteRtModelEngine` in `:data:gene
 **`ModelSession`** is the only class that calls the engine, and everything else asks the session. Its public functions:
 
 ```kotlin
-@Singleton
 class ModelSession {
     suspend fun load(settings: EngineSettings): SessionLoadResult
     suspend fun reply(settings: EngineSettings, prompt: String, seed: Int, jsonSchema: String? = null): EngineReply
@@ -908,7 +907,7 @@ class ModelSession {
 - It closes the engine after 60 seconds without a request, when the app goes to the background, after a new pick and before the file of the loaded model is deleted. A close waits for the reply that is running.
 
 ```kotlin
-class GenerateRecipe @Inject constructor(session: ModelSession) {     // :domain:generation, package usecase
+class GenerateRecipe(session: ModelSession) {     // :domain:generation, package usecase
     suspend operator fun invoke(
         request: GenerationRequest, templates: List<TemplateManifest>, seed: Int,
         settings: EngineSettings = EngineSettings(),     // replyFormat: FULL, JSON_SCHEMA, SHORT, SHORT_BATCH
@@ -1339,7 +1338,7 @@ sealed interface ModelState {
 }
 ```
 
-No new module was needed. The list, the download and `ModelDownloadWorker` are in `:data:generation`, and the screens in `:feature:settings:impl`. New libraries, approved by the developer: `androidx.work:work-runtime`, `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler`, so that Hilt can build the worker, and `androidx.work:work-testing` for tests. guava, which LiteRT-LM brings in, is pinned to a version without a known vulnerability.
+No new module was needed. The list, the download and `ModelDownloadWorker` are in `:data:generation`, and the screens in `:feature:settings:impl`. New libraries, approved by the developer: `androidx.work:work-runtime`, `androidx.hilt:hilt-work` and `androidx.hilt:hilt-compiler`, so that Hilt can build the worker, and `androidx.work:work-testing` for tests. Part 1 of Milestone 5 replaced Hilt and the two `androidx.hilt` libraries with Koin. guava, which LiteRT-LM brings in, is pinned to a version without a known vulnerability.
 
 **What was built.** Seven parts, in the order 1, 3, 4, 5, 7, 6. Part 2, the measurement of E4B, needed almost no code. The final test (row 3h) came last, on 26 December 2026. The plan of this file had the rows 3a to 3h. Each part was cut into small pull requests with names of their own, which are in `parts.md`. The full documents are in `docs/features/milestone-3-models-on-phone/`.
 
