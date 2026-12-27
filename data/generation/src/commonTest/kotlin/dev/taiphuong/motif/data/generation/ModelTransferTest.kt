@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -78,8 +79,10 @@ class ModelTransferTest {
     @Test
     fun `progress of a resumed download grows from the saved bytes to the full size`() = runTest {
         partialFile.writeBytes(modelBytes.copyOf(SAVED_BYTES))
+        val firstReport = CompletableDeferred<Unit>()
+        val answer = ServerAnswer.RequestedBytesInTwoParts(MISSING_BYTES / 2) { firstReport.await() }
 
-        val reports = progressReports(clockWithASecondBetweenBlocks)
+        val reports = progressReports(clockWithASecondBetweenBlocks, answer) { firstReport.complete(Unit) }
 
         assertTrue(reports.first() in SAVED_BYTES + 1L..<MODEL_BYTES)
         assertEquals(reports.sorted(), reports)
@@ -223,10 +226,17 @@ class ModelTransferTest {
             modelTransfer(server.address).download(model, partialFile) {}
         }
 
-    private suspend fun progressReports(timeSource: TimeSource): List<Long> {
+    private suspend fun progressReports(
+        timeSource: TimeSource,
+        answer: ServerAnswer = ServerAnswer.RequestedBytes,
+        onReport: () -> Unit = {},
+    ): List<Long> {
         val reports = mutableListOf<Long>()
-        TestFileServer(modelBytes).use { server ->
-            modelTransfer(server.address, timeSource = timeSource).download(model, partialFile) { reports += it }
+        TestFileServer(modelBytes, answer).use { server ->
+            modelTransfer(server.address, timeSource = timeSource).download(model, partialFile) {
+                reports += it
+                onReport()
+            }
         }
         return reports
     }

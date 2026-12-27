@@ -1,0 +1,137 @@
+package dev.taiphuong.motif.data.generation
+
+import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.DownloadFailure
+import dev.taiphuong.motif.domain.generation.ModelInfo
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import okio.ByteString.Companion.toByteString
+import okio.FileSystem
+import okio.Path
+
+private const val MODEL_BYTES = 100_000
+private const val SAVED_BYTES = 40_000
+private const val NEEDED_BYTES = MODEL_BYTES + 500_000_000L
+private val OTHER_SHA_256 = "a".repeat(64)
+
+class DownloadRunTest {
+    private val modelBytes = Random(seed = 1).nextBytes(MODEL_BYTES)
+    private val model =
+        smallModel.copy(sizeBytes = MODEL_BYTES.toLong(), sha256 = modelBytes.toByteString().sha256().hex())
+    private val folder = newTestFolder()
+    private val files = ModelFiles { folder }
+    private val modelFile = folder / "models" / "small.model"
+
+    @AfterTest
+    fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
+
+    @Test
+    fun `a file that matches the list gets its final name and is ready`() = runTest {
+        TestFileServer(modelBytes).use { server ->
+            val ending = downloadRun(modelTransfer(server.address)).runOnce(model)
+
+            assertEquals(RunEnding.Installed, ending)
+            assertEquals(modelFile, files.readyFile(model))
+            assertContentEquals(modelBytes, modelFile.readBytes())
+            assertFalse(files.partialFile(model).exists())
+        }
+    }
+
+    @Test
+    fun `a file with another SHA-256 is deleted and the check has failed`() = runTest {
+        TestFileServer(modelBytes).use { server ->
+            val ending = downloadRun(modelTransfer(server.address)).runOnce(model.copy(sha256 = OTHER_SHA_256))
+
+            assertEquals(RunEnding.Failed(DownloadFailure.CheckFailed), ending)
+            assertFalse(modelFile.exists())
+            assertFalse(files.partialFile(model).exists())
+        }
+    }
+
+    @Test
+    fun `too little free space fails with the missing bytes and without a request`() = runTest {
+        TestFileServer(modelBytes).use { server ->
+            val run = downloadRun(modelTransfer(server.address), freeBytes = NEEDED_BYTES - 1)
+
+            val ending = run.runOnce(model)
+
+            assertEquals(RunEnding.Failed(DownloadFailure.NoSpace(missingBytes = 1)), ending)
+            assertTrue(server.requests.isEmpty())
+        }
+    }
+
+    @Test
+    fun `the tenth run in a row without progress fails with a server error and keeps the saved bytes`() = runTest {
+        val savedBytes = modelBytes.copyOf(SAVED_BYTES)
+        files.partialFile(model).writeBytes(savedBytes)
+
+        TestFileServer(modelBytes, ServerAnswer.RequestedBytesCutAfter(0)).use { server ->
+            val endings = downloadRun(modelTransfer(server.address)).runInARow(times = 10)
+
+            assertEquals(List(9) { RunEnding.TryAgain }, endings.dropLast(1))
+            assertEquals(RunEnding.Failed(DownloadFailure.ServerError), endings.last())
+            assertContentEquals(savedBytes, files.partialFile(model).readBytes())
+        }
+    }
+
+    @Test
+    fun `a server that ignores the range and stops one byte later each time ends the job in the eighth run`() =
+        runTest {
+            val runHistory = openRunHistory()
+            val run = downloadRun(TransferThatStopsOneByteLaterEachTime(modelBytes), runHistory = runHistory)
+
+            val endings = run.runInARow(times = 8)
+
+            assertEquals(List(7) { RunEnding.TryAgain }, endings.dropLast(1))
+            assertEquals(RunEnding.Failed(DownloadFailure.ServerError), endings.last())
+            assertTrue(runHistory.loadedBytes(model.id) > 3 * MODEL_BYTES)
+        }
+
+    @Test
+    fun `runs without a network are not counted as runs without progress`() = runTest {
+        val runHistory = openRunHistory()
+        val run = downloadRun(TransferWithoutNetwork(), runHistory = runHistory)
+
+        val endings = run.runInARow(times = 11)
+
+        assertEquals(List(11) { RunEnding.NoNetwork }, endings)
+        assertEquals(1, runHistory.addRunWithoutProgress(model.id))
+    }
+
+    private suspend fun DownloadRun.runOnce(info: ModelInfo) = run(info, isFirstRunOfJob = true) {}
+
+    private suspend fun DownloadRun.runInARow(times: Int): List<RunEnding> =
+        List(times) { attempt -> run(model, isFirstRunOfJob = attempt == 0) {} }
+
+    private fun TestScope.openRunHistory() = RunHistoryStore(openDataStore(folder / "run_history.preferences_pb"))
+
+    private fun TestScope.downloadRun(
+        transfer: ModelTransfer,
+        freeBytes: Long = NEEDED_BYTES,
+        runHistory: RunHistoryStore = openRunHistory(),
+    ) = DownloadRun(files, DownloadSpace { freeBytes }, transfer, runHistory)
+}
+
+private class TransferThatStopsOneByteLaterEachTime(private val modelBytes: ByteArray) : ModelTransfer {
+    private var sentBytes = SAVED_BYTES
+
+    override suspend fun download(info: ModelInfo, partialFile: Path, listener: TransferListener): TransferResult {
+        sentBytes++
+        return TestFileServer(modelBytes, ServerAnswer.StandStillAfter(sentBytes)).use { server ->
+            modelTransfer(server.address, readTimeout = 200.milliseconds).download(info, partialFile, listener)
+        }
+    }
+}
+
+private class TransferWithoutNetwork : ModelTransfer {
+    override suspend fun download(info: ModelInfo, partialFile: Path, listener: TransferListener) =
+        TransferResult.NoNetwork
+}
