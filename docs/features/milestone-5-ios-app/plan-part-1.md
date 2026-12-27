@@ -205,7 +205,7 @@ Rules for every builder and tester of this part:
 - [ ] 9. `appModule` and the list `motifModules`.
       Files: `app/.../MotifModules.kt` (new)
       Check: `./gradlew :app:assembleDebug`
-- [ ] 10. The graph check (AC-8). It reads every constructor of the list. A second test gives it a class whose part has no definition, and it must throw. The extra types of the check are only the nav keys and the types of the test constructors, each list in a constant with a name that says so. `DataStore` is not among them. Tests T-1 and T-2.
+- [ ] 10. The graph check (AC-8). It reads every constructor of the list. A second test gives it a class whose part has no definition, and it must throw. The extra types of the check are in three lists, each a constant with a name that says what it holds: the nav keys, the types that only test constructors take, and the types that a definition of `databaseModule` builds itself in its lambda (the function that gives a folder or a file, the cipher of the passphrase and the file check). `DataStore` is not among them. Tests T-1 and T-2.
       Files: `app/test/.../MotifGraphTest.kt` (new), `app/build.gradle.kts`
       Check: `./gradlew :app:testDebugUnitTest --rerun`
 - [ ] 11. The rules. An `impl` or data module may have one more public declaration: a property of the type `Module`. Koin is named only in the files of "Behavior". Tests T-10 and T-11.
@@ -316,7 +316,7 @@ No earlier report has a point about injection itself.
 2. **An `impl` or data module gets a second public declaration,** its Koin module. Today the entry builder is the only one. `VisibilityRulesTest` and `conventions.md` get the new words.
 3. **A ViewModel, a use case and a repository name no injection library.** Koin is named only in module files, entry files, `MotifApplication.kt` and `MainActivity.kt`, and a rule holds it.
 4. **The graph check has three tests, not one.** The check of Koin (T-1) reads constructors and does not look into a lambda. So T-3 builds the real parts in the started app, and T-4 builds the worker. No test builds the ten ViewModels of the features through Koin, because `:app` can't name them. T-1 reads their constructors, and the flows open every screen.
-5. **The check gets a list of types it does not look for:** the three nav keys, and the types that only the test constructors take, such as a function that gives the time. A real part of one of these types would not be missed, because no production constructor takes one.
+5. **The check gets three lists of types it does not look for:** the three nav keys, the types that only the test constructors take, such as a function that gives the time, and the types that a definition of `databaseModule` builds itself, as the Hilt module does today. T-3 builds the parts of that module for real, so a mistake there still fails a test.
 6. **A second definition of one type stops the start of the app.** It is a crash at the first start of a wrong build, in place of a silent wrong part.
 7. **Classes with two constructors stay as they are.** Twelve classes have a constructor for tests. Their definitions are lambdas, which the check reads less well than a constructor reference.
 8. **No Koin compiler plugin, and not the Navigation 3 artifact of Koin.** The plugin does not list Kotlin 2.4.21. The artifact is marked experimental, and the entry builders work without it.
@@ -344,7 +344,7 @@ No earlier report has a point about injection itself.
 |---|---|
 | Koin 4.2.2 was built with Kotlin 2.3.20, Compose 1.10.2 and Navigation 3 1.0.1, and nobody has shown it with our newer versions | Step 3 is the first step of the code, and it only adds the library and builds. If it fails: stop and report. Koin 4.3.0-Beta1 is the second try, with your OK |
 | The check of Koin reads Kotlin by reflection, and its reflection library is older than our Kotlin | Step 10 shows it. T-2 proves that the check can fail. If the check can't read our classes: stop and report |
-| The check complains about the test constructors more than expected | The list of step 10 grows only by types of test constructors. If a real part would have to go on the list: stop and report |
+| The check complains about the test constructors more than expected | The lists of step 10 grow only by types of test constructors, and by types that the Hilt module of the database builds itself today. If any other part would have to go on a list: stop and report |
 | Robolectric does not call `onTerminate`, and the second test of `:app` finds Koin started | Step 14 shows it at once, because `:app` has seven Robolectric test classes. Stop and report |
 | A `single` is written where Hilt had no scope, or the other way round | The table of "Data and API" is the contract. T-3 and T-5 hold the parts that must be one instance. The planner reads every module file against the table |
 | WorkManager does not find the worker and falls back without a message | T-4, T-6 and the device run T-15 |
@@ -356,3 +356,5 @@ No earlier report has a point about injection itself.
 | A flow fails on the emulator for a reason of the emulator | One retry, then stop and report |
 
 ## Changes to the plan
+
+- **27 December 2026, before 1b started.** The graph check of step 10 gets a third list of extra types: the types that a definition of `databaseModule` builds itself in its lambda. The check of Koin reads the constructor of `DatabasePassphrase` and `EncryptedDatabaseGate`, and both take a function and a helper that the module creates in place, as the Hilt module does today. Step 10, decision 5 and one risk say so. T-3 builds these parts for real.
