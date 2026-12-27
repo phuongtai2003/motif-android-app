@@ -270,7 +270,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 
 ### Pull request 2d: `milestone-5/2d-ios-app` (about 200 lines, and the project file of Xcode)
 
-- [ ] 20. The module `:shared` with `sharedCodeProof()`. Its `check` links the debug framework for `iosArm64` and for `iosSimulatorArm64`.
+- [x] 20. The module `:shared` with `sharedCodeProof()`. Its `check` links the debug framework for `iosArm64` and for `iosSimulatorArm64`.
       Files: `settings.gradle.kts`, `shared/build.gradle.kts`, `shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/SharedCodeProof.kt` (new)
       Check: `./gradlew :shared:check` (T-5)
 - [ ] 21. The Xcode project, from the two files of the probe. `.gitignore` gets the user files of Xcode.
