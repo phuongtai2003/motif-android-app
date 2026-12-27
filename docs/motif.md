@@ -1341,7 +1341,7 @@ Qwen3 0.6B writes odd words, such as "MoorlightRadio", and Qwen3 1.7B wrote the 
 - Only one engine is open at a time, because two models don't fit into memory together. After a new pick, the current recipe is finished first. Then the engine closes, and the next request loads the new model.
 - While one model downloads, Download is off for the others.
 - If the picked model is deleted, another one that is ready is picked. If there is none, the app works as it does without a model (4.2).
-- The tap on Download is the only thing that starts network use. This milestone added the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`. Only `ModelTransfer` opens a connection, and nothing else in the app may use the network. An architecture test holds this too. Milestone 12 adds the backup of F18 as the second use of the network, with rules of its own.
+- The tap on Download is the only thing that starts network use. This milestone added the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`. Only `HttpModelTransfer` opens a connection, and nothing else in the app may use the network. An architecture test holds this too. Milestone 12 adds the backup of F18 as the second use of the network, with rules of its own.
 - Ask for the notification permission at the tap on Download. If the user says no, the download still runs, and only the screen shows the progress.
 - Android can refuse the foreground notification when the job starts while the app is in the background. The job then goes on without it and doesn't fail.
 - Ask the server for the file without compression (`Accept-Encoding: identity`), so the saved bytes match the range that is asked for. Add to the partial file only after a reply 206 with the right range. After a reply 200, start again from the first byte.
@@ -1451,7 +1451,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 | Library | Version | Note |
 |---|---|---|
 | `io.github.jan-tennert.supabase:auth-kt` and `postgrest-kt` | 3.9.0 | The last stable release, of 3 November 2026. It was built with Kotlin 2.4.21, the version of this project, and its `minSdk` is 26 or lower |
-| `io.ktor:ktor-client-android` | 3.6.0 | supabase-kt needs one Ktor engine, and 3.6.0 is the Ktor version it was built with. This engine uses `HttpURLConnection`, as `ModelTransfer` does, and brings no HTTP library of its own (assumed to be enough, because Realtime is not used) |
+| `io.ktor:ktor-client-android` | 3.6.0 | supabase-kt needs one Ktor engine, and 3.6.0 is the Ktor version it was built with. This engine uses `HttpURLConnection`, as `HttpModelTransfer` does, and brings no HTTP library of its own (assumed to be enough, because Realtime is not used) |
 | `androidx.credentials:credentials` and `credentials-play-services-auth` | 1.6.0 | The Google account sheet of Credential Manager |
 | `com.google.android.libraries.identity.googleid:googleid` | 1.2.1 | The Google ID token |
 
@@ -1471,7 +1471,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 
 **Rules for the app**
 - Without a sign-in the app makes no Supabase client and sends no request. The tap on "Sign in with Google" starts it. After that, the daily backup may use the network without a tap, over Wi-Fi only (`NetworkType.UNMETERED`).
-- One file of `:data:backup` names supabase-kt and Ktor, and one file of `:feature:settings:impl` names Credential Manager and `googleid`. `NetworkRulesTest` gets these names, and `ModelTransfer` stays the only file with `java.net`. A wildcard import of these packages is refused. `conventions.md` gets the new rule in the same pull request.
+- One file of `:data:backup` names supabase-kt and Ktor, and one file of `:feature:settings:impl` names Credential Manager and `googleid`. `NetworkRulesTest` gets these names, and `HttpModelTransfer.android.kt` stays the only file with `java.net`. A wildcard import of these packages is refused. `conventions.md` gets the new rule in the same pull request.
 - supabase-kt would save the session as plain JSON in SharedPreferences. Give it a `sessionManager` that keeps the session in the table `backup_session` of the encrypted database, and a `codeVerifierCache` in memory, so the library writes no file. No second Keystore key is needed, and "Start fresh" (section 9) deletes the session together with the database.
 - The ID token, the session and the address of the account never go into a log, a nav key, the saved state or a file outside the database. The release build sets `defaultLogLevel = LogLevel.NONE`. Version 3.9.0 holds the fix that keeps session values out of the platform log.
 - Each sign-in gets a new nonce of 32 bytes from `SecureRandom`. Google gets its SHA-256, and Supabase gets the nonce itself. "Skip nonce check" stays off at Supabase. Google's own sample does not hash the nonce, so follow the sample of Supabase.

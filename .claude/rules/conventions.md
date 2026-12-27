@@ -98,7 +98,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
   - Only `data/generation/models.json` names a model or a model file. The task `generateModelList` of the module writes it into the constant `MODEL_LIST_JSON`, which `ModelCatalog` reads.
   - Only `ModelSession` calls `ModelEngine`. Everything else asks the session or a use case.
   - Only `LiteRtModelEngine` names the LiteRT-LM library.
-  - Only `HttpModelTransfer` opens a connection. It is the `ModelTransfer` of Android. No file has a wildcard import of `com.google.ai.edge.litertlm` or `android.app`, because it would hide another way to download.
+  - Only the two classes of `ModelTransfer` open a connection: `HttpModelTransfer` on Android and `UrlSessionModelTransfer` on iOS. No file has a wildcard import of `com.google.ai.edge.litertlm`, `android.app` or `platform.posix`, because it would hide another way to download.
 - **Model list:** a new entry or a new checksum goes into `models.json` only together with a look at what changed at its source, and with the new values in the test that pins them.
 - **Gradle:** versions live only in `gradle/libs.versions.toml`, pinned exactly. Project dependencies use typesafe accessors such as `projects.core.model`.
 - **Source folders:** `src/main/kotlin` and `src/test/kotlin`. In a shared module `src/commonMain/kotlin` and `src/commonTest/kotlin`, and `src/androidHostTest/kotlin` for tests that need Android.
