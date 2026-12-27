@@ -2,7 +2,6 @@ package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelPickResult
@@ -10,7 +9,6 @@ import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,8 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-internal class AiModelsViewModel @Inject constructor(
+internal class AiModelsViewModel(
     private val modelRepository: ModelRepository,
     private val downloadModel: DownloadModel,
     private val pickModel: PickModel,

@@ -2,18 +2,18 @@ package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
+import org.koin.compose.viewmodel.koinViewModel
 
 fun EntryProviderScope<NavKey>.chooseModelEntry(navigator: Navigator) {
     entry<ChooseModelNavKey> {
-        val aiModelsViewModel = hiltViewModel<AiModelsViewModel>()
-        val chooseModelViewModel = hiltViewModel<ChooseModelViewModel>()
+        val aiModelsViewModel = koinViewModel<AiModelsViewModel>()
+        val chooseModelViewModel = koinViewModel<ChooseModelViewModel>()
         val models by aiModelsViewModel.state.collectAsStateWithLifecycle()
         val state by chooseModelViewModel.state.collectAsStateWithLifecycle()
         LaunchedEffect(state.hasLeft) {

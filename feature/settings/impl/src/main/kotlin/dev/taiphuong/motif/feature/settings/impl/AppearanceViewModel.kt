@@ -2,20 +2,17 @@ package dev.taiphuong.motif.feature.settings.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-internal class AppearanceViewModel @Inject constructor(
+internal class AppearanceViewModel(
     private val appearanceRepository: AppearanceRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(AppearanceUiState())

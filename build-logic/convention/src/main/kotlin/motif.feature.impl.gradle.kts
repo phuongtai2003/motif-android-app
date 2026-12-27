@@ -2,7 +2,6 @@
 plugins {
     id("motif.android.library")
     id("motif.android.compose")
-    id("motif.hilt")
     id("motif.android.screenshot")
 }
 
@@ -14,7 +13,6 @@ dependencies {
     "implementation"(lib("androidx-lifecycle-runtime-compose"))
     "implementation"(lib("androidx-lifecycle-viewmodel-compose"))
     "implementation"(lib("androidx-navigation3-runtime"))
-    "implementation"(lib("androidx-hilt-lifecycle-viewmodel-compose"))
     "implementation"(lib("koin-compose-viewmodel"))
 
     "testImplementation"(project(":core:testing"))
