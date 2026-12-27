@@ -29,6 +29,15 @@ class MainActivityTest {
         assertEquals(0, readObjects)
     }
 
+    @Test
+    fun `everything that another app puts in the start intent is gone after the start`() {
+        val intent = Intent(context, MainActivity::class.java).putExtra("object", ObjectOfAnotherApp())
+
+        val activity = Robolectric.buildActivity(MainActivity::class.java, intent.sentByAnotherApp()).create().get()
+
+        assertEquals(emptySet(), activity.intent.extras?.keySet().orEmpty())
+    }
+
     private fun Intent.sentByAnotherApp(): Intent {
         val parcel = Parcel.obtain()
         writeToParcel(parcel, 0)
