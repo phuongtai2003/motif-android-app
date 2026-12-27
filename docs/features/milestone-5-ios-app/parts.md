@@ -66,6 +66,7 @@ Build:
 - The new module `:shared`, which makes the iOS framework, and the Xcode project `iosApp/` with one screen that shows a value from shared code.
 - The architecture rules read the new source folders.
 - The commands for iOS in `.claude/rules/conventions.md`: build, start on a simulator, tests.
+- `androidx.graphics:graphics-shapes` stays held at 1.0.1 for Android, as since part 1. Compose Multiplatform 1.13.0 asks for 1.1.0, and 1.1.0 changes 105 of the 253 Android pictures.
 
 Leave out: every module with Android code, Compose screens on iOS, the database, the engine.
 
