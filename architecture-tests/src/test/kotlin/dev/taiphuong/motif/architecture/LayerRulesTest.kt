@@ -20,7 +20,7 @@ class LayerRulesTest {
                 "and :core:model only. It must not know about data, screens or Android, so it stays easy to " +
                 "test and reuse. Only androidx.paging is allowed. Its tests may also use the fakes in :core:testing.",
         ) { file ->
-            val allowed = if (file.sourceSetName == "test") allowedInTests else allowed
+            val allowed = if (file.sourceSetName.endsWith("test", ignoreCase = true)) allowedInTests else allowed
             file.imports.any { import ->
                 val name = import.name
                 (name.startsWith("$ROOT.") && allowed.none { name.startsWith(it) }) ||

@@ -14,11 +14,6 @@ kotlin {
         withHostTest {}
         compilerOptions { jvmTarget.set(JvmTarget.JVM_11) }
     }
-
-    sourceSets {
-        commonMain { kotlin.srcDir("src/main/kotlin") }
-        commonTest { kotlin.srcDir("src/test/kotlin") }
-    }
 }
 
 tasks.register("test") { dependsOn("testAndroidHostTest") }

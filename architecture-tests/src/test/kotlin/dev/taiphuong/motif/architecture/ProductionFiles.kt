@@ -12,7 +12,7 @@ private val foldersWithoutProductionCode =
 
 private const val LINE_START_WITH_WHOLE_STRINGS = """(?m)^([^"\n]*"(\\.|[^"\\\n])*")*[^"\n]*"""
 
-private val productionSourceFolder = Regex("""/src/(?!(test|androidTest)([A-Z]\w*)?/)""")
+private val productionSourceFolder = Regex("""/src/(?!(test([A-Z]\w*)?|\w*Test)/)""")
 
 internal val productionFiles: List<File> = projectRoot.walkTopDown()
     .onEnter { mayHoldProductionCode(pathInProject(it)) }

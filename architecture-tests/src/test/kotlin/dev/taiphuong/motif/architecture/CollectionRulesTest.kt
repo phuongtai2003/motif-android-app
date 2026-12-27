@@ -4,7 +4,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 
-private const val DESIGN_DOMAIN = "domain/design/src/main/kotlin/dev/taiphuong/motif/domain/design"
+private const val DESIGN_DOMAIN = "domain/design/src/commonMain/kotlin/dev/taiphuong/motif/domain/design"
 private const val COLLECTION_NAME = "$DESIGN_DOMAIN/CollectionName.kt"
 private const val NAME_CHECK = "checkCollectionName"
 private const val NAME_CHECK_DECLARATION = "fun $NAME_CHECK("

@@ -7,7 +7,7 @@ import org.junit.Test
 private const val APP_MODULE = "app/"
 private const val NAVIGATION_SUITE = "androidx.compose.material3.adaptive.navigationsuite"
 private const val COLLECTION_NAV_KEY =
-    "feature/library/api/src/main/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
+    "feature/library/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
 private const val SHEET_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
 private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\s*:[^{=]*\bNavKey\b""")
@@ -59,11 +59,11 @@ class NavigationRulesTest {
 
     @Test
     fun `a nav key with a text is found, and a key with an id or a class that is no key is not`() {
-        val textKey = "feature/feed/api/src/main/kotlin/PlantedTextKey.kt"
-        val textInSecondLine = "feature/feed/api/src/main/kotlin/PlantedLongKey.kt"
-        val textInBody = "feature/feed/api/src/main/kotlin/PlantedObjectKey.kt"
-        val idKey = "feature/feed/api/src/main/kotlin/PlantedIdKey.kt"
-        val noKey = "domain/design/src/main/kotlin/Planted.kt"
+        val textKey = "feature/feed/api/src/commonMain/kotlin/PlantedTextKey.kt"
+        val textInSecondLine = "feature/feed/api/src/commonMain/kotlin/PlantedLongKey.kt"
+        val textInBody = "feature/feed/api/src/commonMain/kotlin/PlantedObjectKey.kt"
+        val idKey = "feature/feed/api/src/commonMain/kotlin/PlantedIdKey.kt"
+        val noKey = "domain/design/src/commonMain/kotlin/Planted.kt"
         val files = mapOf(
             textKey to "data class PlantedTextKey(val name: String?) : NavKey",
             textInSecondLine to "data class PlantedLongKey(\n    val id: Long,\n    val name: String,\n) : NavKey",

@@ -31,8 +31,8 @@ class ModelRulesTest {
         "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.kt"
     private val engineName = Regex("""\b(LiteRt|Fake)?ModelEngine\b""")
     private val filesThatMayNameTheEngine = setOf(
-        "domain/generation/src/main/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
-        "domain/generation/src/main/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
+        "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
+        "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
         fileThatMayNameTheLibrary,
         "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.kt",
     )
