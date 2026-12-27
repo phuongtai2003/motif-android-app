@@ -1,15 +1,20 @@
 package dev.taiphuong.motif.data.settings
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
-import java.io.File
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -18,15 +23,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import okio.FileSystem
 
 class DataStoreAppearanceRepositoryTest {
-    @get:Rule
-    val folder = TemporaryFolder()
+    private val folder = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "motif-test-${Random.nextInt(Int.MAX_VALUE)}"
+    private val file = folder / "settings.preferences_pb"
 
-    private val file by lazy { File(folder.root, "settings.preferences_pb") }
+    init {
+        FileSystem.SYSTEM.createDirectories(folder, mustCreate = true)
+    }
+
+    @AfterTest
+    fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
 
     @Test
     fun `with nothing stored the mode is System and both lists are on Lime Soda`() = runTest {
@@ -72,7 +80,7 @@ class DataStoreAppearanceRepositoryTest {
 
     @Test
     fun `a damaged file gives the defaults`() = runTest {
-        file.writeText("not a preferences file")
+        FileSystem.SYSTEM.write(file) { writeUtf8("not a preferences file") }
 
         val repository = DataStoreAppearanceRepository(openDataStore())
 
@@ -81,7 +89,7 @@ class DataStoreAppearanceRepositoryTest {
 
     @Test
     fun `a file that cannot be read gives the defaults`() = runTest {
-        file.mkdir()
+        FileSystem.SYSTEM.createDirectory(file)
 
         val repository = DataStoreAppearanceRepository(openDataStore())
 
@@ -90,13 +98,13 @@ class DataStoreAppearanceRepositoryTest {
 
     @Test
     fun `a mode stored after a read error shows in the same flow`() = runTest {
-        file.mkdir()
+        FileSystem.SYSTEM.createDirectory(file)
         val repository = DataStoreAppearanceRepository(openDataStore())
 
         repository.observeAppearance().test {
             assertEquals(Appearance(), awaitItem())
 
-            file.delete()
+            FileSystem.SYSTEM.delete(file)
             repository.setMode(ThemeMode.DARK)
 
             assertEquals(Appearance(mode = ThemeMode.DARK), awaitItem())
@@ -112,7 +120,7 @@ class DataStoreAppearanceRepositoryTest {
 
     @Test
     fun `a mode that cannot be written gives Failed`() = runTest {
-        file.mkdir()
+        FileSystem.SYSTEM.createDirectory(file)
 
         val repository = DataStoreAppearanceRepository(openDataStore())
 
@@ -120,5 +128,9 @@ class DataStoreAppearanceRepositoryTest {
     }
 
     private fun TestScope.openDataStore(job: Job = backgroundScope.coroutineContext.job): DataStore<Preferences> =
-        createSettingsDataStore(CoroutineScope(backgroundScope.coroutineContext + job)) { file }
+        PreferenceDataStoreFactory.createWithPath(
+            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            scope = CoroutineScope(backgroundScope.coroutineContext + job),
+            produceFile = { file },
+        )
 }

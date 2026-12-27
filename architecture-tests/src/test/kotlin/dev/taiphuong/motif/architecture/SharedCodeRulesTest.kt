@@ -5,7 +5,8 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class SharedCodeRulesTest {
-    private val sharedModule = """(core/(model|database|datastore)|domain/[^/]+|data/generation|feature/[^/]+/api)"""
+    private val sharedModule =
+        """(core/(model|database|datastore)|domain/[^/]+|data/(generation|settings)|feature/[^/]+/api)"""
     private val sharedSource = Regex("""$sharedModule/src/.+""")
     private val allowedPlace =
         Regex(""".+/src/(commonMain/.+|androidMain/.+\.android\.kt|iosMain/.+\.ios\.kt)""")
