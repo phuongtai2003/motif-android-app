@@ -16,7 +16,7 @@ class ShortRecipeTest {
     private fun recipe(name: String) = SHORT_RECIPE_JSON.replace("Tidal Glass", name)
 
     @Test
-    fun `the short prompt names the goal and the text limits, and asks only for colors as tokens`() {
+    fun `the short prompt names the goal and the text limits and asks only for colors as tokens`() {
         val prompt = buildShortPrompt(request.copy(recentTitles = listOf("Slow Harbor")), musicCard03)
 
         assertTrue("Goal: music player card, theme \"ocean at dusk\", style glassmorphism, colors cool." in prompt)
@@ -46,7 +46,7 @@ class ShortRecipeTest {
     }
 
     @Test
-    fun `a batch reply is read in order, also inside an array with a code fence`() {
+    fun `a batch reply is read in order also inside an array with a code fence`() {
         val reply = "```json\n[${recipe("One")},\n${recipe("Two")}]\n```"
 
         val names = parseShortRecipes(reply, musicCard03).map { assertIs<ParseResult.Parsed>(it).raw.title }

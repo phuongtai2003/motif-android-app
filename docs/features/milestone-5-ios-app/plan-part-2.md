@@ -240,9 +240,9 @@ The ten modules become shared modules with the Android target only. Their files 
 
 iOS is turned on, and the code gets what Kotlin/Native asks for.
 
-- [ ] 10. The time of `./gradlew check --rerun-tasks` before this pull request, written down once.
+- [x] 10. The time of `./gradlew check --rerun-tasks` before this pull request, written down once.
       Files: `evidence/check-times.md`
-- [ ] 11. What Kotlin/Native refuses, while the build is still Android only, so each change is checked alone:
+- [x] 11. What Kotlin/Native refuses, while the build is still Android only, so each change is checked alone:
       - `import kotlin.jvm.JvmInline` in `DesignId.kt`, `CollectionId.kt` and `Model.kt`.
       - `AppearanceTest.kt` imports `kotlin.test.Test`. `ColorNamesTest.kt` builds its hex text without `String.format`.
       - The 26 test names with a comma lose it, or get "and" where the sentence needs it. Nothing else of a test changes. They are in `CollectionNameTest`, `ColorNamesTest`, `RecipeValidatorTest`, `BenchmarkSummaryTest`, `ModelSessionTest`, `RecipeParserTest`, `RecipePromptTest`, `ShortRecipeTest`, `GenerateRecipeTest` and `RunModelBenchmarkTest`.

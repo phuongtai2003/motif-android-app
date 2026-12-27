@@ -110,7 +110,7 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `a failed load fails the request with its reason, and the next request loads again`() = runTest {
+    fun `a failed load fails the request with its reason and the next request loads again`() = runTest {
         val session = modelSession()
         engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
         val failedReply = session.replyTo("first")
@@ -124,7 +124,7 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `load tells the model file, the backend and the GPU error`() = runTest {
+    fun `load tells the model file and the backend and the GPU error`() = runTest {
         val session = modelSession()
         engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = "no OpenCL")
 
@@ -176,7 +176,7 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `a load goes on when its caller is cancelled, and the next request uses it`() = runTest {
+    fun `a load goes on when its caller is cancelled and the next request uses it`() = runTest {
         val session = modelSession()
         engine.loadMillis = 3_000
         val cancelledRequest = launch { session.replyTo("cancelled") }
@@ -206,7 +206,7 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `the engine closes 60 seconds after the end of a reply, and not before`() = runTest {
+    fun `the engine closes 60 seconds after the end of a reply and not before`() = runTest {
         val session = modelSession()
         engine.replyMillis = 5_000
         session.replyTo("a prompt")

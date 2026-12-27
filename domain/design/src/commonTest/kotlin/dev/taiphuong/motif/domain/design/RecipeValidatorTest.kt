@@ -71,7 +71,7 @@ class RecipeValidatorTest {
     }
 
     @Test
-    fun `numbers are rounded and clamped, and each change is one repair`() {
+    fun `numbers are rounded and clamped and each change is one repair`() {
         val result = valid(raw(tokens = mapOf("radius" to "55", "surfaceAlpha" to "12.6")))
 
         assertEquals(TokenValue.Number(40), result.recipe.tokens["radius"])
@@ -103,7 +103,7 @@ class RecipeValidatorTest {
     }
 
     @Test
-    fun `slot text is trimmed, loses its line breaks and is cut to the maximum length`() {
+    fun `slot text is trimmed and loses its line breaks and is cut to the maximum length`() {
         val result = valid(raw(slots = mapOf("title" to "  Slow\nHarbor  ", "subtitle" to "x".repeat(40))))
 
         assertEquals("Slow Harbor", result.recipe.slots["title"])
@@ -112,7 +112,7 @@ class RecipeValidatorTest {
     }
 
     @Test
-    fun `a missing title uses the component name, and tags are lowercased and cut to 4`() {
+    fun `a missing title uses the component name and tags are lowercased and cut to 4`() {
         val result = valid(raw(title = " ", tags = listOf("Calm", "ocean", "night", "glass", "soft")))
 
         assertEquals("music player card", result.recipe.title)

@@ -2,8 +2,8 @@ package dev.taiphuong.motif.domain.settings
 
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
+import kotlin.test.Test
 import kotlin.test.assertEquals
-import org.junit.Test
 
 class AppearanceTest {
     private val picked = Appearance(lightTheme = ColorTheme.TANGERINE, darkTheme = ColorTheme.BLUEBERRY)

@@ -9,7 +9,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
-            implementation(libs.junit)
             implementation(libs.kotlin.test)
         }
     }

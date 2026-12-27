@@ -72,7 +72,7 @@ class RecipeParserTest {
     }
 
     @Test
-    fun `missing fields are empty, not errors`() {
+    fun `missing fields are empty and not errors`() {
         assertEquals(RawRecipe(null, null, emptyMap(), emptyMap(), emptyList()), parsed("{}"))
     }
 }

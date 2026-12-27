@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.core.model
 
+import kotlin.jvm.JvmInline
 import kotlinx.serialization.Serializable
 
 @Serializable
