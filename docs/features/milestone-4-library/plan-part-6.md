@@ -178,10 +178,10 @@ Rules for every builder and tester of this part:
 
 ### Pull request 6c: `milestone-4/6c-appearance-flow`
 
-- [ ] 7. `appearance.yaml` sets the default picks by taps at its start. The header of the flow, its row in `conventions.md` and its line in `docs/project-overview.md` say that it replaces the picks of the device. One run on `Motif_No_Model`, after Dark, "Bubblegum" for light mode and "Tangerine" for dark mode were picked there by taps.
+- [x] 7. `appearance.yaml` sets the default picks by taps at its start. The header of the flow, its row in `conventions.md` and its line in `docs/project-overview.md` say that it replaces the picks of the device. One run on `Motif_No_Model`, after Dark, "Bubblegum" for light mode and "Tangerine" for dark mode were picked there by taps.
       Files: `.maestro/appearance.yaml`, `.claude/rules/conventions.md`, `docs/project-overview.md` (change). Evidence: `evidence/flows/appearance-defaults/`
       Check: T-6
-- [ ] 8. `./gradlew check`.
+- [x] 8. `./gradlew check`.
 
 ### Pull request 6d: `milestone-4/6d-docs`
 

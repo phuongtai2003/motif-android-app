@@ -360,7 +360,7 @@ The final test of Milestone 3 ran every test again from scratch on 26 December 2
   - `slider.yaml`: a slider changes the prompt.
   - `slider-ends.yaml`: a drag from the end of a slider does not leave Detail. It needs gesture navigation.
   - `blur.yaml`: two pictures, with and without blur.
-  - `appearance.yaml`: the picks are still selected after a restart.
+  - `appearance.yaml`: the picks are still selected after a restart. It runs from any picks and leaves the default picks, so on a device with own picks they are written down before a run and put back after it.
   - `ai-models.yaml`: Settings opens the list with all five models.
   - `choose-model.yaml`: "Choose a model" shows until "Not now", then Feed is first.
   - `model-benchmark.yaml`: one run of the test screen. It needs a debug build and Gemma 4 E2B on the device.
