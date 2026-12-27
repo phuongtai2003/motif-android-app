@@ -235,7 +235,7 @@ Rules for every builder and tester of this part:
 - [x] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: "ViewModel", "Nav key arguments" and "Shell".
       Files: `.claude/rules/conventions.md`
 - [x] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug` in its own call: no picture differs.
-- [ ] 20. By the planner: the debug build goes over the build on the `Pixel_10_Pro_XL` emulator, and `smoke.yaml` runs once. Test T-13.
+- [x] 20. By the planner: the debug build goes over the build on the `Pixel_10_Pro_XL` emulator, and `smoke.yaml` runs once. Test T-13.
       Files: `evidence/flows/`
 
 ### Pull request 1d: `milestone-5/1d-hilt-goes`
@@ -361,6 +361,7 @@ No earlier report has a point about injection itself.
 
 ## Changes to the plan
 
+- **27 December 2026, step 20.** The planner ran two flows more than step 20 names, once each: `smoke.yaml` and `collections.yaml` with the release build of 1c on the `Motif_No_Model` emulator. No test opens a screen through Koin, and `collections.yaml` opens the two screens with a nav key that `smoke.yaml` does not reach. Both passed, with R8.
 - **27 December 2026, before 1b started.** The graph check of step 10 gets a third list of extra types: the types that a definition of `databaseModule` builds itself in its lambda. The check of Koin reads the constructor of `DatabasePassphrase` and `EncryptedDatabaseGate`, and both take a function and a helper that the module creates in place, as the Hilt module does today. Step 10, decision 5 and one risk say so. T-3 builds these parts for real.
 - **27 December 2026, while 1b was built.** The four files that hold a Hilt module and a Koin module write the type of the Koin module with its full name, `org.koin.core.module.Module`, because Hilt's `Module` is already imported there. `VisibilityRulesTest` takes both names. Step 21 can shorten them. `MotifGraphTest` names no type as text since step 12a.
 - **27 December 2026, after the report of 1b.** Three changes, by the planner. First: `graphics-shapes` is held at 1.0.1 (decision 16, step 12a), so the pictures stay as AC-1 asks. Gradle named the cause: `koin-compose` asks for `org.jetbrains.compose.foundation`, which resolves to 1.13.0 and asks for `graphics-shapes` 1.1.0, while `androidx.compose.foundation` 1.13.1 and `material3` 1.5.0 ask for 1.0.1. Second: every pull request with code ends with `./gradlew verifyRoborazziDebug` (steps 13, 19 and 26), because `./gradlew check` does not compare pictures. Third: the cipher of the passphrase and the file check get their own definitions in `databaseModule`, so the graph check needs no type named as text (step 12a, step 10, decision 5, the table of "Data and API").
