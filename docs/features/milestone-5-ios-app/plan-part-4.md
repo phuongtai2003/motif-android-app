@@ -205,7 +205,7 @@ Rules for every builder and tester:
 
 ### Pull request 4i: `milestone-5/4i-ios-app` (about 130 lines, and the project file)
 
-- [ ] 19. `:shared` depends on `:data:design` and `:data:settings`, and gets the task `embedCipherForXcode`. The script of the Xcode project calls it, and the project links `-framework SQLCipher`. `sharedCodeProof()` gets a third line: "Its database holds 10 designs." or "Its database can't be opened."
+- [x] 19. `:shared` depends on `:data:design` and `:data:settings`, and gets the task `embedCipherForXcode`. The script of the Xcode project calls it, and the project links `-framework SQLCipher`. `sharedCodeProof()` gets a third line: "Its database holds 10 designs." or "Its database can't be opened."
       Files: `shared/build.gradle.kts`, `shared/src/iosMain/.../SharedModules.kt`, `SharedCodeProof.kt`, `iosApp/iosApp.xcodeproj/project.pbxproj`
       Check: `./gradlew check`. `scripts/run_ios.sh` starts the app once and the line shows 10 designs.
 
@@ -318,3 +318,4 @@ The developer approved the plan with these points and the picks above on 28 Dece
 - **4g, step 15:** `IosDevice.supportFolder` is no longer private, because the two stores of `:data:generation` pass it on. `GenerationDataModuleTest` names the folder itself, and `data/generation/build.gradle.kts` gets the new module.
 - **4g, step 16:** in `SharedCodeRulesTest` the list of shared modules is one text now, because the three copies became too long for a line.
 - **4h, step 17:** `:core:database` declares `expect val databaseModule` in the new `DatabaseModule.kt` of `commonMain`, with `actual` in its two module files and `koin-core` in `commonMain`. Without it `:data:design:compileCommonMainKotlinMetadata` failed with "Unresolved reference 'databaseModule'", because the shared `DesignDataModule.kt` names it. `./gradlew check` does not see this: it compiles the shared code only together with the code of each platform. `./gradlew assemble` compiles it alone.
+- **4i, step 19:** the two tasks that copy a library into the iOS app come from one function in `shared/build.gradle.kts`, so the lines of `embedEngineForXcode` moved into it. The Koin of `:shared` refuses two definitions of the same type with `allowOverride(false)`.
