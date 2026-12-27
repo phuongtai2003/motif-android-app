@@ -95,7 +95,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **Sheets:** a screen that is a sheet has its own nav key and entry, and draws only its content. `app/.../SheetScenes.kt` is the only file that names `ModalBottomSheet`, which `NavigationRulesTest` checks. A new sheet goes into its `isSheet()`, from which `sheetMetadata` marks the entry. A sheet has no half stop, so one Back closes it. Example: `feature/library/impl/.../AddToCollectionEntry.kt`.
 - **Views of one destination:** two screens that replace each other through `Navigator.showAsFirstScreen`, not one screen with two contents, so that Back works with two panes. Each view starts fresh. Example: "Saved" and "Collections" in `feature/library/impl/.../LibraryEntry.kt` and `CollectionListEntry.kt`.
 - **Models:** four rules, held by `ModelRulesTest` and `NetworkRulesTest`:
-  - Only `data/generation/src/androidMain/assets/models.json` names a model or a model file.
+  - Only `data/generation/models.json` names a model or a model file. The task `generateModelList` of the module writes it into the constant `MODEL_LIST_JSON`, which `ModelCatalog` reads.
   - Only `ModelSession` calls `ModelEngine`. Everything else asks the session or a use case.
   - Only `LiteRtModelEngine` names the LiteRT-LM library.
   - Only `ModelTransfer` opens a connection. No file has a wildcard import of `com.google.ai.edge.litertlm` or `android.app`, because it would hide another way to download.

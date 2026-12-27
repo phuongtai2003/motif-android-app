@@ -28,6 +28,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -365,7 +366,7 @@ class ModelDownloadWorkerTest {
                 context = context,
                 parameters = parameters,
                 catalog = ModelCatalog { modelList(sha256) },
-                files = ModelFiles { folder.root },
+                files = ModelFiles { folder.root.toOkioPath() },
                 space = DownloadSpace { freeBytes },
                 transfer = ModelTransfer(server.address),
                 failures = failures,

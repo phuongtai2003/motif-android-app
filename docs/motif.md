@@ -993,7 +993,7 @@ try {
 
 ### 7.3 Model files
 
-The app has a list of five models, in `data/generation/src/androidMain/assets/models.json`. All files come from the account `litert-community` on Hugging Face, need no login and are under the Apache License 2.0:
+The app has a list of five models, in `data/generation/models.json`. All files come from the account `litert-community` on Hugging Face, need no login and are under the Apache License 2.0:
 
 | Model | Repository on Hugging Face | Made from | Size | Memory of the phone |
 |---|---|---|---|---|
@@ -1230,7 +1230,7 @@ The way of working comes from Google's AI Edge Gallery, an open source Android a
 
 The milestone comes this early for two reasons. "Choose a model" at the end of onboarding (4.1, Milestone 6) then exists, and Create (Milestone 7) finds a model that is already there.
 
-**The list** is `data/generation/src/androidMain/assets/models.json`, in the format of the Gallery's list, with three keys of Motif: `sha256`, `recommended` and `slow`. No model has `slow` today. It is the only place in the code that names a model. The values were read from Hugging Face on 24 December 2026 for Gemma 4 and on 25 December 2026 for Qwen. Every repository is under `litert-community/`, and the models are in the order of the list:
+**The list** is `data/generation/models.json`, in the format of the Gallery's list, with three keys of Motif: `sha256`, `recommended` and `slow`. No model has `slow` today. It is the only place in the code that names a model. The values were read from Hugging Face on 24 December 2026 for Gemma 4 and on 25 December 2026 for Qwen. Every repository is under `litert-community/`, and the models are in the order of the list:
 
 | | Gemma 4 E2B | Gemma 4 E4B | Qwen2.5 1.5B | Qwen3 1.7B | Qwen3 0.6B |
 |---|---|---|---|---|---|

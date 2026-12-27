@@ -8,7 +8,7 @@ import org.junit.Test
 class ModelRulesTest {
     private val stringResources = productionFiles.filter { it.name == "strings.xml" }
 
-    private val modelList = File(projectRoot, "data/generation/src/androidMain/assets/models.json").readText()
+    private val modelList = File(projectRoot, "data/generation/models.json").readText()
     private val modelNames = valuesOf("name", modelList)
     private val modelFamilies = modelNames.map { name -> name.takeWhile { it.isLetter() } }
     private val modelFileNames = valuesOf("modelFile", modelList)

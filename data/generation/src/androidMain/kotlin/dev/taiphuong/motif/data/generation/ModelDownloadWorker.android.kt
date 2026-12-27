@@ -6,12 +6,12 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelInfo
-import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import okio.Path
 
 private const val MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW = 10
 private const val MAX_LOADS_OF_THE_FILE = 3
@@ -60,7 +60,7 @@ internal class ModelDownloadWorker(
         return loadFile(info, files.partialFile(info))
     }
 
-    private suspend fun loadFile(info: ModelInfo, partialFile: File): RunEnding {
+    private suspend fun loadFile(info: ModelInfo, partialFile: Path): RunEnding {
         if (hasLoadedTooMuch(info)) return RunEnding.Failed(DownloadFailure.ServerError)
         val madeProgress: Boolean
         val result = try {
@@ -83,8 +83,8 @@ internal class ModelDownloadWorker(
         }
     }
 
-    private suspend fun transferFile(info: ModelInfo, partialFile: File): TransferResult =
-        transfer.download(info, partialFile, listenerFor(info))
+    private suspend fun transferFile(info: ModelInfo, partialFile: Path): TransferResult =
+        transfer.download(info, partialFile.toFile(), listenerFor(info))
 
     private fun listenerFor(info: ModelInfo) = object : TransferListener {
         override suspend fun onProgress(savedBytes: Long) = show(info, DownloadProgress.Transferring(savedBytes))
@@ -108,7 +108,7 @@ internal class ModelDownloadWorker(
         return if (mayTryAgain) RunEnding.TryAgain else RunEnding.Failed(DownloadFailure.ServerError)
     }
 
-    private suspend fun checkFile(info: ModelInfo, partialFile: File): RunEnding {
+    private suspend fun checkFile(info: ModelInfo, partialFile: Path): RunEnding {
         show(info, DownloadProgress.Checking)
         return try {
             if (partialFile.isIntactFileOf(info)) installFile(info) else discardFile(info)

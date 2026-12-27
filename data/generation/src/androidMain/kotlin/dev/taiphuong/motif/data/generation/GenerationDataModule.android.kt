@@ -19,10 +19,14 @@ val generationDataModule: Module = module {
     single { ModelChoiceStore(androidContext()) }
     singleOf(::DownloadFailures)
     factoryOf(::FileBenchmarkRepository) bind BenchmarkRepository::class
-    factory { PhoneMemory(androidContext()) }
-    factory { ModelFiles(androidContext()) }
-    factory { ModelCatalog(androidContext()) }
-    factory { DownloadSpace(androidContext()) }
+    factoryOf(::AndroidDevice)
+    factory { PhoneMemory(get<AndroidDevice>()::totalMemoryBytes) }
+    factory {
+        val device = get<AndroidDevice>()
+        ModelFiles(cacheFolder = device::cacheFolder, filesFolder = device::filesFolder)
+    }
+    factory { ModelCatalog() }
+    factory { DownloadSpace(get<AndroidDevice>()::freeBytes) }
     factory { ModelTransfer() }
     factory { DownloadJobs(inject()) }
     factoryOf(::DownloadNotification)

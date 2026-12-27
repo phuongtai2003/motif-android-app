@@ -1,0 +1,15 @@
+package dev.taiphuong.motif.data.generation
+
+import kotlin.random.Random
+import okio.FileSystem
+import okio.Path
+
+internal fun newTestFolder(): Path {
+    val folder = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "motif-test-${Random.nextInt(Int.MAX_VALUE)}"
+    FileSystem.SYSTEM.createDirectories(folder, mustCreate = true)
+    return folder
+}
+
+internal fun Path.writeBytes(bytes: ByteArray) {
+    FileSystem.SYSTEM.write(this) { write(bytes) }
+}
