@@ -21,12 +21,11 @@ class UseCaseRulesTest {
         val message = "A use case is a plain class in domain (preferences.md). " +
             "An interface would need an implementation somewhere else and adds a layer that holds no logic."
 
-        // Passes when there are no use cases yet: strict = false allows an empty list.
         scope.interfaces().withPackage("..domain..usecase..")
             .assertTrue(strict = false, additionalMessage = message) { false }
         scope.objects().withPackage("..domain..usecase..")
             .assertTrue(strict = false, additionalMessage = message) { false }
-        useCases.assertTrue(strict = false, additionalMessage = message) { useCase ->
+        useCases.assertTrue(additionalMessage = message) { useCase ->
             useCase.functions().any {
                 it.name == "invoke" && it.hasOperatorModifier && it.hasPublicOrDefaultModifier
             }
