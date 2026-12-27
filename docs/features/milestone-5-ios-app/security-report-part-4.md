@@ -25,6 +25,8 @@ Security tester: Claude (Opus), did not build the part. File names such as `s05`
 | 5 | SQLCipher writes its own lines to the system log | Correct the sentence in the docs. No code |
 | 6 | The Android release is signed with the public fake key | Carried. Milestone 12 |
 
+**After this report** (added by the main session, not tested again by the security tester): pull request 4j2 added rules for notes 1, 2 and 3 to `DatabaseRulesTest`, each with a planted fault that it finds. The sentence of note 5 is corrected in the plan. Note 4 is in `parts.md` for part 5.
+
 ## What needs protecting
 
 - **The saved designs, collections and their names,** and the passphrase that opens them.

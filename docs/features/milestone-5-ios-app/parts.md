@@ -18,7 +18,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | 1 | Koin in place of Hilt, on Android | Nothing | L | Done |
 | 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | Done |
 | 3 | The models on iOS: files, download and engine | 2 | L | Done |
-| 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | To do |
+| 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | Done |
 | 5 | Feed and Detail on the simulator | 4 | L | To do |
 | 6 | Library, collections, panes and sheets on iOS | 5 | L | To do |
 | 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | To do |
@@ -131,7 +131,7 @@ Build:
 - The database rules learn the Keychain (`platform.Security`) and the log calls of iOS, `NSLog` and `os_log`.
 
 From part 3:
-- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt`, with a pinned SHA-256 of the archive and one over all unpacked files, the headers as an input of the binding, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
+- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt` (now `IosLibraries.kt`), with a pinned SHA-256 of the archive and one over all unpacked files, the headers as an input of the binding, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
 - **`SharedCodeRulesTest`** names the shared modules and the iOS libraries of each. The three modules of this part and `platform.Security` have to go in, or the rules don't read them.
 - **DataStore for iOS exists already,** with its folder and its backup flag, but inside `:data:generation` (`PreferencesDataStore.ios.kt`, `IosDevice.ios.kt`). A data module can't use another one, so the shared part needs a place of its own. `docs/motif.md` section 5 names `core/datastore` for it, which does not exist yet.
 - **The backup flag goes on a folder, never on a file.** DataStore replaces its file at each write, and the flag would be gone.

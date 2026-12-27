@@ -235,8 +235,8 @@ Notes 1, 2 and 3 of `security-report-part-4.md`, added after the security test.
 ### Pull request 4k: `milestone-5/4k-part-4-reports`
 
 - [x] 22. Docs: `conventions.md` (commands, module table, Database, Models, Connections, Shuffle, version of SQLCipher), `docs/project-overview.md` (modules, where things are, the sentence about the Keychain rule), `docs/motif.md` (section 5, the encrypted database on iOS, G3), `requirements.md` (the JSON files of the data layer are generated constants, G3 is answered), `parts.md` (status, the Licenses line names SQLCipher, part 5 gets the points below).
-- [ ] 23. From scratch on the last commit, outputs in `evidence/part-4/final/`: `./gradlew check --rerun-tasks`, `verifyRoborazziDebug`, `assembleRelease`, the Python tests, the 13 flows, then T-10 and T-11.
-- [ ] 24. `test-report-part-4.md` and `security-report-part-4.md`. The tester writes after the security tester.
+- [x] 23. From scratch on the last commit, outputs in `evidence/part-4/final/`: `./gradlew check --rerun-tasks`, `verifyRoborazziDebug`, `assembleRelease`, the Python tests, the 13 flows, then T-10 and T-11.
+- [x] 24. `test-report-part-4.md` and `security-report-part-4.md`. The tester writes after the security tester.
 
 ## Test cases
 
