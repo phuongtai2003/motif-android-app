@@ -11,7 +11,7 @@ import org.koin.dsl.module
 
 private const val DATABASE_FILE = "motif.db"
 
-val databaseModule: Module = module {
+actual val databaseModule: Module = module {
     single {
         val context = androidContext()
         DatabasePassphrase({ context.noBackupFilesDir }, get())

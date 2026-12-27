@@ -10,7 +10,7 @@ import org.koin.dsl.onClose
 
 private const val KEYCHAIN_SERVICE = "dev.taiphuong.motif.database"
 
-val databaseModule: Module = module {
+actual val databaseModule: Module = module {
     single { KeychainPassphrase(KEYCHAIN_SERVICE) } bind PassphraseStore::class
     single {
         EncryptedDatabaseGate(get<DatabaseFiles>()::databaseFile, get(), get(), Dispatchers.IO)

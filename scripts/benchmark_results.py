@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-TEMPLATE_FILE = REPOSITORY / "data/design/src/main/assets/templates/music_card_03.json"
+TEMPLATE_FILE = REPOSITORY / "data/design/assets/templates/music_card_03.json"
 
 
 class CannotRun(Exception):

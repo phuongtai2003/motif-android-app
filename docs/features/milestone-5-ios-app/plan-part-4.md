@@ -198,8 +198,8 @@ Rules for every builder and tester:
 
 ### Pull request 4h: `milestone-5/4h-design-data-shared` (about 250 lines, 32 moved files)
 
-- [ ] 17. `:data:design` becomes a shared module, all code in `commonMain`. The five JSON files move to `data/design/assets/`. A task `generateAssetConstants` writes them into constants. `AssetTemplateRepository` loses its `Context`. `DatabaseWrites.kt` catches `androidx.sqlite.SQLiteException`. The three clocks are `kotlin.time.Clock`.
-- [ ] 18. 15 test files move to `commonTest`: `kotlin.test`, no comma in the 14 names that have one, the constants in place of files, `throwSQLiteException` in the two fake DAOs. `SamplePromptsTest` stays in `androidHostTest`. Its intro names the new folder, so `docs/sample-prompts.md` is copied again. `:core:render` and `scripts/benchmark_results.py` name the new folder.
+- [x] 17. `:data:design` becomes a shared module, all code in `commonMain`. The five JSON files move to `data/design/assets/`. A task `generateAssetConstants` writes them into constants. `AssetTemplateRepository` loses its `Context`. `DatabaseWrites.kt` catches `androidx.sqlite.SQLiteException`. The three clocks are `kotlin.time.Clock`.
+- [x] 18. 15 test files move to `commonTest`: `kotlin.test`, no comma in the 14 names that have one, the constants in place of files, `throwSQLiteException` in the two fake DAOs. `SamplePromptsTest` stays in `androidHostTest`. Its intro names the new folder, so `docs/sample-prompts.md` is copied again. `:core:render` and `scripts/benchmark_results.py` name the new folder.
       Files: `data/design/**`, `core/render/build.gradle.kts`, `core/render/src/test/.../TemplateFiles.kt`, `scripts/benchmark_results.py`, `docs/sample-prompts.md`, `SharedCodeRulesTest.kt`
       Check: `./gradlew check`. 79 tests on Android and 78 on iOS. The Python tests. `git diff docs/sample-prompts.md` shows the intro only.
 
@@ -317,3 +317,4 @@ The developer approved the plan with these points and the picks above on 28 Dece
 - **4g, step 14:** `createPreferencesDataStore` also takes over the lines of `IosDevice` that replace a plain file with the name of the folder, so `:data:generation` behaves as before. No test covers this for the folder `datastore`, and none did before.
 - **4g, step 15:** `IosDevice.supportFolder` is no longer private, because the two stores of `:data:generation` pass it on. `GenerationDataModuleTest` names the folder itself, and `data/generation/build.gradle.kts` gets the new module.
 - **4g, step 16:** in `SharedCodeRulesTest` the list of shared modules is one text now, because the three copies became too long for a line.
+- **4h, step 17:** `:core:database` declares `expect val databaseModule` in the new `DatabaseModule.kt` of `commonMain`, with `actual` in its two module files and `koin-core` in `commonMain`. Without it `:data:design:compileCommonMainKotlinMetadata` failed with "Unresolved reference 'databaseModule'", because the shared `DesignDataModule.kt` names it. `./gradlew check` does not see this: it compiles the shared code only together with the code of each platform. `./gradlew assemble` compiles it alone.

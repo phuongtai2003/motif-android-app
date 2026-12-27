@@ -1,0 +1,5 @@
+package dev.taiphuong.motif.data.design
+
+import dev.taiphuong.motif.domain.design.TemplateManifest
+
+internal fun readManifests(): List<TemplateManifest> = TEMPLATE_JSON_BY_FILE.values.map(::parseTemplateManifest)

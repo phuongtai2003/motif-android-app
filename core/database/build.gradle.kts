@@ -37,15 +37,13 @@ kotlin {
         commonMain.dependencies {
             implementation(libs.androidx.room3.runtime)
             implementation(libs.androidx.sqlite)
+            implementation(libs.koin.core)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.okio)
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
             implementation(libs.sqlcipher.android)
-        }
-        iosMain.dependencies {
-            implementation(libs.koin.core)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
