@@ -8,7 +8,7 @@ import org.junit.Test
 class ModelRulesTest {
     private val stringResources = productionFiles.filter { it.name == "strings.xml" }
 
-    private val modelList = File(projectRoot, "data/generation/src/main/assets/models.json").readText()
+    private val modelList = File(projectRoot, "data/generation/src/androidMain/assets/models.json").readText()
     private val modelNames = valuesOf("name", modelList)
     private val modelFamilies = modelNames.map { name -> name.takeWhile { it.isLetter() } }
     private val modelFileNames = valuesOf("modelFile", modelList)
@@ -23,18 +23,18 @@ class ModelRulesTest {
         RegexOption.IGNORE_CASE,
     )
     private val fileThatMayNameTheExternalFolder =
-        "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/FileBenchmarkRepository.kt"
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/FileBenchmarkRepository.android.kt"
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
     private val libraryName = Regex("""\bcom\W+google\W+ai\W+edge\W+litertlm\b""")
     private val fileThatMayNameTheLibrary =
-        "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.kt"
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.android.kt"
     private val engineName = Regex("""\b(LiteRt|Fake)?ModelEngine\b""")
     private val filesThatMayNameTheEngine = setOf(
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
         fileThatMayNameTheLibrary,
-        "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.kt",
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.android.kt",
     )
 
     @Test
