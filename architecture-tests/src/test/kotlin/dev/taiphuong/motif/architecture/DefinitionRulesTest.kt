@@ -7,7 +7,7 @@ import org.junit.Test
 private const val MODULE_LIST = "MotifModules.kt"
 
 class DefinitionRulesTest {
-    private val moduleFile = Regex("""\w*Modules?\.kt""")
+    private val moduleFile = Regex("""\w*Modules?(\.(android|ios))?\.kt""")
     private val viewModelClass = Regex("""\bclass (\w*ViewModel)\b""")
     private val moduleDeclaration = Regex("""\bval (\w+)(?:: [\w.]+)? =\s+module\b""")
     private val includedModules = Regex("""\bincludes\(([^)]*)\)""")
@@ -57,10 +57,14 @@ class DefinitionRulesTest {
             "app/src/main/kotlin/MotifModules.kt" to
                 "import motif.feedFeatureModule\nprivate val appModule: Module = module {}\n" +
                 "private val forgottenModule: Module = module {}\n" +
-                "internal val motifModules: List<Module> = listOf(appModule, designDataModule)",
+                "internal val motifModules: List<Module> = listOf(appModule, designDataModule, generationDataModule)",
             "data/design/src/main/kotlin/DesignDataModule.kt" to
                 "val designDataModule: Module = module { includes(databaseModule) }",
             "core/database/src/main/kotlin/DatabaseModule.kt" to "val databaseModule: Module = module {}",
+            "data/generation/src/androidMain/kotlin/GenerationDataModule.android.kt" to
+                "val generationDataModule: Module = module { includes(engineModule) }",
+            "data/generation/src/androidMain/kotlin/EngineModule.android.kt" to
+                "val engineModule: Module = module {}",
             "feature/feed/impl/src/main/kotlin/FeedFeatureModule.kt" to "val feedFeatureModule = module {}",
         )
 

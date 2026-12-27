@@ -88,7 +88,7 @@ private val qwen3Of600M = ModelInfo(
 )
 
 class ModelCatalogTest {
-    private val models = ModelCatalog { File("src/main/assets/models.json").readText() }.models
+    private val models = ModelCatalog { File("src/androidMain/assets/models.json").readText() }.models
 
     @Test
     fun `the list holds the two Gemma models and then the smaller models from the largest file to the smallest`() {

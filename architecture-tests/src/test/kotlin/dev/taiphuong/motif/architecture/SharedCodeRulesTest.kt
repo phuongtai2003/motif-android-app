@@ -5,11 +5,11 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class SharedCodeRulesTest {
-    private val sharedSource = Regex("""(core/model|domain/[^/]+|feature/[^/]+/api)/src/.+""")
+    private val sharedSource = Regex("""(core/model|domain/[^/]+|data/generation|feature/[^/]+/api)/src/.+""")
     private val allowedPlace =
         Regex(""".+/src/(commonMain/.+|androidMain/.+\.android\.kt|iosMain/.+\.ios\.kt)""")
     private val sharedBuildFile =
-        Regex("""(core/model|core/testing|domain/[^/]+|feature/[^/]+/api)/build\.gradle\.kts""")
+        Regex("""(core/model|core/testing|domain/[^/]+|data/generation|feature/[^/]+/api)/build\.gradle\.kts""")
     private val sharedPlugin = Regex("""\bid\("motif\.(shared\.library|feature\.api)"\)""")
     private val frameworkDeclaration = Regex("""\b(XCF|f)ramework\s*[({]""")
     private val projectBuildFiles = projectRoot.walkTopDown()

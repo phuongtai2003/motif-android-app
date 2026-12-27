@@ -3,7 +3,7 @@ package dev.taiphuong.motif.architecture
 import kotlin.test.assertEquals
 import org.junit.Test
 
-private const val GENERATION_SOURCES = "data/generation/src/main/kotlin/dev/taiphuong/motif/data/generation"
+private const val GENERATION_SOURCES = "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation"
 
 class NetworkRulesTest {
     private val networkLibraries = fullNames("java.net", "javax.net", "android.net.http", "okhttp3", "io.ktor")
@@ -20,7 +20,7 @@ class NetworkRulesTest {
     @Test
     fun `only ModelTransfer names a network library`() {
         assertEquals(
-            listOf("$GENERATION_SOURCES/ModelTransfer.kt"),
+            listOf("$GENERATION_SOURCES/ModelTransfer.android.kt"),
             productionFilesWith(networkLibraries),
             "The app opens a connection only to download a model. Leave that to ModelTransfer in :data:generation.",
         )

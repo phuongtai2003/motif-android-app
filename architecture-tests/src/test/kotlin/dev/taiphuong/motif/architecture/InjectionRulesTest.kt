@@ -6,7 +6,8 @@ import org.junit.Test
 
 class InjectionRulesTest {
     private val koin = nameOutsideStrings("org.koin")
-    private val fileThatMayNameKoin = Regex("""\w*(Modules?|Entry)\.kt|MotifApplication\.kt|MainActivity\.kt""")
+    private val fileThatMayNameKoin =
+        Regex("""\w*Modules?(\.(android|ios))?\.kt|\w*Entry\.kt|MotifApplication\.kt|MainActivity\.kt""")
 
     private val replacedLibraries = Regex("""hilt|dagger|javax\.inject""", RegexOption.IGNORE_CASE)
     private val fileThatCanNameALibrary =
@@ -32,6 +33,8 @@ class InjectionRulesTest {
         val viewModel = "feature/feed/impl/src/main/kotlin/FeedViewModel.kt"
         val allowed = listOf(
             "data/design/src/main/kotlin/DesignDataModule.kt",
+            "data/generation/src/androidMain/kotlin/GenerationDataModule.android.kt",
+            "data/generation/src/iosMain/kotlin/GenerationDataModule.ios.kt",
             "app/src/main/kotlin/MotifModules.kt",
             "feature/feed/impl/src/main/kotlin/FeedEntry.kt",
             "app/src/main/kotlin/MotifApplication.kt",
