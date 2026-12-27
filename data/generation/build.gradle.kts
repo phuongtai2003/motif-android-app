@@ -32,7 +32,10 @@ kotlin {
         val engineLibrary = compilations.getByName("main").cinterops.create("litertlm") {
             compilerOpts("-F$frameworkFolder")
         }
-        tasks.named(engineLibrary.interopProcessingTaskName) { dependsOn(fetchEngineLibrary) }
+        tasks.named(engineLibrary.interopProcessingTaskName) {
+            dependsOn(fetchEngineLibrary)
+            inputs.dir("$frameworkFolder/CLiteRTLM.framework/Headers").withPathSensitivity(PathSensitivity.RELATIVE)
+        }
         binaries.all {
             linkerOpts("-F$frameworkFolder", "-framework", "CLiteRTLM", "-rpath", "$frameworkFolder")
         }
