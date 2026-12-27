@@ -90,7 +90,7 @@ No nav key, no `api` module, no table and no build file changes.
 
 - The name is trimmed first, as today. Then the checks run in this order: empty, invisible character, too long, taken.
 - **Invisible** is a code point of one of these Unicode kinds: control (Cc), format (Cf), line separator (Zl), paragraph separator (Zp), or half of a surrogate pair. This covers the zero width space, the zero width joiners, the marks and overrides for the writing direction, the soft hyphen, the byte order mark and a tab.
-- **One exception: the joiner U+200D between two emoji.** Emoji such as 👩‍💻 and 🏳️‍🌈 are glued with it. It is allowed when the code point before it is a symbol (So), a skin tone (Sk) or the emoji selector U+FE0F, and the code point after it is a symbol (So). Anywhere else it is refused, also between two letters.
+- **One exception: the joiner U+200D that glues emoji,** such as 👩‍💻 and 🏳️‍🌈. It is allowed when the code point before it is a symbol (So), a modifier symbol (Sk, the kind of the skin tones and of signs such as ^) or the emoji selector U+FE0F, and the code point after it is a symbol (So) or, since the second fix round, the arrow U+2194 (decision 52). Anywhere else it is refused, also between two letters. The rule reads the Unicode kind, so it does not know whether a symbol is an emoji (decision 50).
 - The rule reads code points, not Kotlin characters, so an emoji outside the basic plane is one character for it.
 - The rule holds for a new collection and for a rename, because both go through `checkCollectionName`.
 - A stored name is never checked again. A name with an invisible character that was stored before stays, and shows as before. A rename of it to the same text is refused.
@@ -215,7 +215,36 @@ Each step reads its file from top to bottom against the code. Every name in back
 - [x] 17. The test report of the milestone, by a new Opus 5.6 agent that reads the finished security report. It has a result for each of the 51 criteria, judged from the saved files. The tester runs no Gradle command.
       Files: `docs/features/milestone-4-library/test-report.md` (new)
       Check: T-14. 51 rows, each with its proof, or with the report it is carried over from and the reason
-- [ ] 18. The numbers go into the docs: the test counts by module, the flows and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the two gaps "Part 6 runs it" with what the phone showed, the status in `parts.md`, and the ticks of this plan. **The tick of Milestone 4 in `docs/motif.md` only when both reports say "Ready". Otherwise the developer decides.**
+- [x] 18. The numbers go into the docs: the test counts by module, the flows and the values of the phone in `docs/project-overview.md` and `docs/motif.md`, the two gaps "Part 6 runs it" with what the phone showed, the status in `parts.md`, and the ticks of this plan. **The tick of Milestone 4 in `docs/motif.md` only when both reports say "Ready". Otherwise the developer decides.**
+      Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
+      Check: the numbers in the docs are the numbers of the test report
+
+### Pull request 6f: `milestone-4/6f-fix-round`
+
+Added on 27 December 2026, after the test report said "Not ready" for AC-42 and AC-51.
+
+- [x] 19. The three rules that had no test become architecture tests: only `SheetScenes.kt` names `ModalBottomSheet`, in `:app` only `PaneScenes.kt` names a pane library, and only `CreateCollection` and `RenameCollection` call `checkCollectionName`. Each rule also has a test that shows that it reads the right files and finds a planted break, as the other rule files do. `conventions.md` and `docs/project-overview.md` name the tests (AC-42).
+      Files: `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/` (change), `.claude/rules/conventions.md`, `docs/project-overview.md`
+      Check: `./gradlew :architecture-tests:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`
+- [x] 20. AC-51 gets new words, as the developer decided on 27 December 2026: the joiner is allowed "between two symbols". Decision 46 says the same, and decision 50 holds the choice. The code does not change.
+      Files: `docs/features/milestone-4-library/requirements.md`
+      Check: the second test report judges AC-51 by its new words
+- [x] 21. Every automatic check again from scratch on the last commit with code, with the outputs saved (AC-42, AC-43). The flows run again only when code of the app changed.
+      Files: `evidence/fix-round/`
+      Check: T-8 again
+- [x] 22. The second test report, by the same tester, for what changed.
+      Files: `docs/features/milestone-4-library/test-report.md`
+      Check: 51 rows. It says "Not ready": AC-42 passes now, and AC-51 fails on the emoji 🙂‍↔️, which the rule refuses
+- [x] 23. The name rule also accepts the arrow U+2194 after the joiner, as the developer decided on 27 December 2026 (decision 52). First a test for 🙂‍↔️ that fails, with its output saved, then the change. The docs say what may stand before and after the joiner (AC-51).
+      Files: `domain/design/src/main/kotlin/dev/taiphuong/motif/domain/design/CollectionName.kt` (change), `domain/design/src/test/kotlin/dev/taiphuong/motif/domain/design/CollectionNameTest.kt` (change), `docs/motif.md`, `docs/project-overview.md`
+      Check: `./gradlew :domain:design:test --rerun`, then `./gradlew spotlessApply` and `./gradlew check`
+- [x] 24. Every automatic check again from scratch on the commit of step 23, and all thirteen flows again, each once, with builds of that commit (AC-8, AC-42, AC-43). The results of the phone are carried over: the name rule runs only when a collection is named, not at a start, a scroll or a drag.
+      Files: `evidence/part-6/fix-round-2/end-of-part-2/`, `evidence/part-6/fix-round-2/flows/`
+      Check: T-8, T-9 and T-10 again
+- [x] 25. The security tester judges the changed rule again, and then the tester writes the third test report.
+      Files: `docs/features/milestone-4-library/security-report.md`, `docs/features/milestone-4-library/test-report.md`
+      Check: no must-fix problem is open, and 51 rows
+- [x] 26. Step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
       Files: `docs/project-overview.md`, `docs/motif.md`, `docs/features/milestone-4-library/parts.md`, this file
       Check: the numbers in the docs are the numbers of the test report
 
@@ -333,3 +362,7 @@ Choices of this plan:
 - **The release APK of the last commit equals the one that the flows and the phone ran,** except for the file that names the commit (`evidence/end-of-part/apk-compare.txt`). On the phone it had the signature of the debug key.
 - **Notes 1, 2, 5 and 6 of the security report became lines in the known gaps** of `docs/project-overview.md`. Its question to OSV is there too.
 - **The test report says "Not ready": 49 of 51 criteria pass.** AC-42 fails on one clause, because three rules of `conventions.md` have no architecture test: only `SheetScenes.kt` names `ModalBottomSheet`, in `:app` only `PaneScenes.kt` names the pane libraries, and only `CreateCollection` and `RenameCollection` call `checkCollectionName`. AC-51 fails on one clause, because the joiner U+200D is also accepted between two symbols that are no emoji, as this plan describes the rule, while the criterion says "between two emoji". So step 18 stays open: Milestone 4 gets no tick and `parts.md` keeps its status. A sixth pull request, 6f on `milestone-4/6f-fix-round`, adds the three rules, holds the developer's decision for AC-51, runs the checks again and brings the second test report.
+- **Step 19 adds a small function to `ProductionFiles.kt`,** `nameOutsideStrings`, which the three new rules share. It finds a name in code and passes over a name inside a string. The rule for the name of a collection has its own file, `CollectionRulesTest.kt`, because no file held a rule of the domain that reads the sources as text.
+- **The second test report still said "Not ready" for AC-51.** The rule refused the emoji 🙂‍↔️, whose arrow U+2194 is a mathematical symbol for Unicode. The developer chose the fix in the code (decision 52). So 6f also changes `CollectionName.kt`, and steps 23 to 26 run every check and all thirteen flows again, the security tester looks at the rule again, and a third test report follows. The phone keeps the debug build of `ac61bdd`, which does not have this fix.
+- **Step 24 ran on `ec03abb`, two commits after the one of step 23,** and at its second try. The first try, on `73c5be1`, failed twice at `spotlessKotlinCheck`: the security tester worked at the same time and saved a scratch Kotlin file in the evidence folder, which Spotless reads. Every test passed in that try, and no flow ran. The file got the ending `.kt.txt`. The two commits in between hold only words: the security report, and AC-51 with the Unicode kind "modifier symbol" where it said "a skin tone", which the security tester had found. The release APK of `ec03abb` equals the one of `73c5be1` except for the file that names the commit. `conventions.md` now says how a Kotlin file is saved as evidence.
+- **The debug build of step 24 was not built from scratch.** `:app:assembleDebug` ran after `check --rerun-tasks` and found everything up to date, as in the runs before.

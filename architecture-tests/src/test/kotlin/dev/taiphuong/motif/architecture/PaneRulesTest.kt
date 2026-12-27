@@ -14,6 +14,7 @@ private const val ADAPTIVE = "androidx.compose.material3.adaptive"
 private const val PANE_NAVIGATION = "androidx.compose.material3.adaptive.navigation3"
 
 class PaneRulesTest {
+    private val paneLibraries = listOf(PANE_LAYOUT, PANE_NAVIGATION).map { nameOutsideStrings(it) }
     private val sources = productionCodeFiles.associate { pathInProject(it) to it.readText() }
 
     @Test
@@ -39,6 +40,22 @@ class PaneRulesTest {
             emptyList(),
             filesOutsideAppThatNameAPaneLibrary(sources),
             "Which screen is a pane is decided in :app, by paneMetadata. A feature only draws its screen.",
+        )
+    }
+
+    @Test
+    fun `the rule for the app module finds both pane libraries in PaneScenes`() {
+        val paneScenes = sources.getValue(PANE_SCENES)
+
+        assertTrue(paneLibraries.all { it.containsMatchIn(paneScenes) })
+    }
+
+    @Test
+    fun `in the app module only PaneScenes names a pane library`() {
+        assertEquals(
+            emptyList(),
+            otherFilesOfAppThatNameAPaneLibrary(sources),
+            "The panes are built in PaneScenes.kt only, so an update of a pane library changes one file of :app.",
         )
     }
 
@@ -79,6 +96,21 @@ class PaneRulesTest {
     }
 
     @Test
+    fun `a second file of the app module that names a pane library is found, and PaneScenes and a string are not`() {
+        val layout = "app/src/main/kotlin/PlantedLayout.kt"
+        val navigation = "app/src/main/kotlin/PlantedNavigation.kt"
+        val string = "app/src/main/kotlin/PlantedString.kt"
+        val files = mapOf(
+            layout to "import $PANE_LAYOUT.AnimatedPane",
+            navigation to "import $PANE_NAVIGATION.ListDetailSceneStrategy",
+            string to "val library = \"$PANE_LAYOUT\"",
+            PANE_SCENES to "import $PANE_LAYOUT.PaneScaffoldDirective",
+        )
+
+        assertEquals(listOf(layout, navigation), otherFilesOfAppThatNameAPaneLibrary(files))
+    }
+
+    @Test
     fun `a feature that names the adaptive library is found, and TabletopFold and the app module are not`() {
         val feature = "feature/detail/impl/src/main/kotlin/Planted.kt"
         val app = "app/src/main/kotlin/Planted.kt"
@@ -87,6 +119,11 @@ class PaneRulesTest {
 
         assertEquals(listOf(feature), otherFilesOutsideAppThatNameTheAdaptiveLibrary(files))
     }
+
+    private fun otherFilesOfAppThatNameAPaneLibrary(files: Map<String, String>): List<String> = files
+        .filter { (path, _) -> path.startsWith(APP_MODULE) && path != PANE_SCENES }
+        .filter { (_, text) -> paneLibraries.any { it.containsMatchIn(text) } }
+        .keys.toList()
 
     private fun otherFilesOutsideAppThatNameTheAdaptiveLibrary(files: Map<String, String>): List<String> = files
         .filter { (path, text) -> !path.startsWith(APP_MODULE) && path != TABLETOP_FOLD && ADAPTIVE in text }

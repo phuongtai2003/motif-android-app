@@ -10,6 +10,8 @@ private const val PROJECT_DOCS_FOLDER = "docs"
 private val foldersWithoutProductionCode =
     setOf("build", ".claude", ".git", ".gradle", ".idea", ".kotlin")
 
+private const val LINE_START_WITH_WHOLE_STRINGS = """(?m)^([^"\n]*"(\\.|[^"\\\n])*")*[^"\n]*"""
+
 private val productionSourceFolder = Regex("""/src/(?!(test|androidTest)([A-Z]\w*)?/)""")
 
 internal val productionFiles: List<File> = projectRoot.walkTopDown()
@@ -29,3 +31,6 @@ internal fun mayHoldProductionCode(folderInProject: String): Boolean = when {
 
 internal fun isProductionSource(pathInProject: String): Boolean =
     productionSourceFolder.containsMatchIn("/$pathInProject")
+
+internal fun nameOutsideStrings(name: String): Regex =
+    Regex("""$LINE_START_WITH_WHOLE_STRINGS\b${Regex.escape(name)}\b""")

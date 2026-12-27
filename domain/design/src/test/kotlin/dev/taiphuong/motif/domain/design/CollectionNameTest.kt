@@ -55,6 +55,8 @@ class CollectionNameTest {
             "👩\u200D💻 Dev",
             "🏳\uFE0F\u200D🌈",
             "👩🏽\u200D💻",
+            "\uD83D\uDE42\u200D\u2195\uFE0F",
+            "\uD83D\uDE42\u200D\u2194\uFE0F",
         )
 
         goodNames.forEach { assertEquals(CollectionNameCheck.Good(it), checkCollectionName(it, emptyList())) }
@@ -62,7 +64,7 @@ class CollectionNameTest {
 
     @Test
     fun `the joiner of emoji is refused where it joins no emoji`() {
-        val refusedNames = listOf("Ja\u200Dzz", "\u200D💻", "👩\u200D")
+        val refusedNames = listOf("Ja\u200Dzz", "\u200D💻", "👩\u200D", "\u2605\u200D+")
 
         refusedNames.forEach { assertEquals(CollectionNameProblem.INVISIBLE_CHARACTER, problemOf(it)) }
     }
