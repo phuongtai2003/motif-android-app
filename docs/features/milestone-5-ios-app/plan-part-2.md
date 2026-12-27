@@ -282,7 +282,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
       Files: `evidence/ios-app.png`, `evidence/ios-app.md`
 - [x] 24. `SharedCodeRulesTest` also holds that `:shared` is the only module that makes a framework. `.claude/rules/conventions.md`: the row of `:shared` in the table, the commands for iOS, and where the Xcode project is.
       Files: `architecture-tests/.../SharedCodeRulesTest.kt`, `.claude/rules/conventions.md`
-- [ ] 25. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
+- [x] 25. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`. Then `./gradlew verifyRoborazziDebug --rerun` in its own call: 253 compared, 0 changed, 0 added.
 
 ### Pull request 2e: `milestone-5/2e-part-2-reports`
 
