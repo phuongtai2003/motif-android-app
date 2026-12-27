@@ -84,7 +84,7 @@ internal class ModelDownloadWorker(
     }
 
     private suspend fun transferFile(info: ModelInfo, partialFile: Path): TransferResult =
-        transfer.download(info, partialFile.toFile(), listenerFor(info))
+        transfer.download(info, partialFile, listenerFor(info))
 
     private fun listenerFor(info: ModelInfo) = object : TransferListener {
         override suspend fun onProgress(savedBytes: Long) = show(info, DownloadProgress.Transferring(savedBytes))

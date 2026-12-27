@@ -368,7 +368,7 @@ class ModelDownloadWorkerTest {
                 catalog = ModelCatalog { modelList(sha256) },
                 files = ModelFiles { folder.root.toOkioPath() },
                 space = DownloadSpace { freeBytes },
-                transfer = ModelTransfer(server.address),
+                transfer = HttpModelTransfer(server.address),
                 failures = failures,
                 runHistory = runHistory,
                 notification = DownloadNotification(context),

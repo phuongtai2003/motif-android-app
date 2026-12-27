@@ -129,6 +129,4 @@ class ModelFilesTest {
 
         assertEquals(setOf(otherCache, folderWithMatchingName), FileSystem.SYSTEM.list(cache).toSet())
     }
-
-    private fun Path.exists() = FileSystem.SYSTEM.exists(this)
 }
