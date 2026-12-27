@@ -80,6 +80,12 @@ class CollectionNameDialogTest {
     )
 
     @Test
+    fun `a name with an invisible character has its error`() = assertError(
+        "This name has an invisible character.",
+        CollectionWriteResult.NameRefused(CollectionNameProblem.INVISIBLE_CHARACTER),
+    )
+
+    @Test
     fun `a name that can't be written has its error`() = assertError("Couldn't save.", CollectionWriteResult.Failed)
 
     @Test

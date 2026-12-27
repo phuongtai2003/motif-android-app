@@ -89,6 +89,7 @@ private fun CollectionWriteResult.nameError(): Int? = when (this) {
 
     is CollectionWriteResult.NameRefused -> when (problem) {
         CollectionNameProblem.EMPTY -> R.string.library_name_empty
+        CollectionNameProblem.INVISIBLE_CHARACTER -> R.string.library_name_invisible
         CollectionNameProblem.TAKEN -> R.string.library_name_taken
         CollectionNameProblem.TOO_LONG -> R.string.library_name_not_saved
     }

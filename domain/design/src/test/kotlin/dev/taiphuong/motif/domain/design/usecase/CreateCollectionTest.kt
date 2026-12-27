@@ -31,5 +31,13 @@ class CreateCollectionTest {
         assertEquals(listOf("Music app"), storedNames())
     }
 
+    @Test
+    fun `a name with an invisible character is not stored`() = runTest {
+        val result = createCollection("Jazz\u200B")
+
+        assertEquals(CollectionWriteResult.NameRefused(CollectionNameProblem.INVISIBLE_CHARACTER), result)
+        assertEquals(emptyList(), storedNames())
+    }
+
     private suspend fun storedNames() = repository.observeCollections().first().map { it.name }
 }
