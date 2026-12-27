@@ -381,11 +381,11 @@ The engine, the Koin module of iOS and the run with the model.
 
 ### Pull request 3i: `milestone-5/3i-ios-app` (about 150 lines, and the project file of Xcode)
 
-- [ ] 32. `:shared` depends on `:data:generation`. A task `embedEngineForXcode` copies the slice that Xcode builds for (`PLATFORM_NAME`) into `$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH`. `sharedCodeProof()` gets one more line from the real code: the number of models of the list, and the recommended model for the memory of the device.
+- [x] 32. `:shared` depends on `:data:generation`. A task `embedEngineForXcode` copies the slice that Xcode builds for (`PLATFORM_NAME`) into `$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH`. `sharedCodeProof()` gets one more line from the real code: the number of models of the list, and the recommended model for the memory of the device.
       Files: `shared/build.gradle.kts`, `shared/src/iosMain/.../SharedCodeProof.kt`
-- [ ] 33. The project file: the build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode :shared:embedEngineForXcode`, the framework search path gets `$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)`, and the linker flags get `-framework CLiteRTLM`. `probe-files/build/project.pbxproj.diff.txt` is the whole change. No team, no signing identity.
+- [x] 33. The project file: the build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode :shared:embedEngineForXcode`, the framework search path gets `$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)`, and the linker flags get `-framework CLiteRTLM`. `probe-files/build/project.pbxproj.diff.txt` is the whole change. No team, no signing identity.
       Files: `iosApp/iosApp.xcodeproj/project.pbxproj`
-- [ ] 34. The table of `conventions.md` and the layer rule: `:shared` may depend on `:data:generation`.
+- [x] 34. The table of `conventions.md` and the layer rule: `:shared` may depend on `:data:generation`.
       Files: `.claude/rules/conventions.md`, `architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/LayerRulesTest.kt` or `SharedCodeRulesTest.kt`, where the rule is
       Check: `./gradlew check` passes. `scripts/run_ios.sh`, one picture of the app with the new line (T-15), the size of `Motif.app` and of `CLiteRTLM.framework` inside it, then `xcrun simctl shutdown "iPhone 18 Pro"`.
 
@@ -609,3 +609,9 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 30, more cases.** The three stores of the Koin module use two files, and the parts that keep a state are one instance. The run with the model has a third case for the JSON schema.
 - **Step 30, no fixed time in the case about the cancel.** The test measures the whole reply first, cancels the same reply after a quarter of that time, and wants its end before half of it.
 - **Step 31, the result.** 10 of 10 recipes are valid without a retry, the slowest took 4336 ms and the median is 2884 ms. The gate had 4496 ms and 2917 ms. A long reply of 16.3 seconds was cancelled after 4.06 seconds and ended 16 ms later, and the next reply was right.
+- **Step 26, a missing binary.** When one of the two binaries was missing, the task ended with a `FileNotFoundException`, and so did each build after it. Now it says which file is missing and deletes the folder, as for a wrong sum, so the next build fetches the library again.
+- **Step 32, one more file.** `sharedCodeProof()` reads the list through `ModelRepository`, because the classes of a data module are `internal`. Only a file of Koin modules may name Koin, so the reading is in the new `SharedModules.kt`. It opens a Koin of its own and closes it again. It starts no download, loads no model and writes no file. It makes the empty folders `models` and `datastore`.
+- **Step 32, the task owns one folder.** The task of the gate copied into `Frameworks` as a whole and would have deleted any other framework there. It now copies into `Frameworks/CLiteRTLM.framework`.
+- **Step 33, the signature of the library.** It is not signed by Google, as the risks and the security list say. The binary for the iPhone has no signature at all, and the one for the simulator has the one that a linker writes without an identity. The simulator takes it. The first signed build, after Milestone 5, has to sign the binary for the iPhone.
+- **Step 34, no rule in code.** No test says what `:shared` may depend on. So the table of `conventions.md` changes, and in `LayerRulesTest` only the words of one message.
+- **Step 34, another simulator.** The picture is from a simulator of its own, "Motif Part 3", with the same device type. The iPhone 18 Pro was in use by the developer. `Motif.app` has 55.4 MB in the debug build for the simulator, and 46.2 MB of it are the library.
