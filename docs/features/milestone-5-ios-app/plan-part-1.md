@@ -176,9 +176,9 @@ Rules for every builder and tester of this part:
 
 ### Pull request 1a: `milestone-5/1a-docs`
 
-- [ ] 1. The documents of the milestone as the first commit.
+- [x] 1. The documents of the milestone as the first commit.
       Files: `docs/features/milestone-5-ios-app/requirements.md`, `parts.md`, `plan-part-1.md`
-- [ ] 2. The new Milestone 5 in the brief: its row in the milestone table and its line in the progress list. The old Milestones 5 to 11 become 6 to 12 in every line of `docs/motif.md` and `docs/project-overview.md`, starting with the highest number. One line says that reports written before 27 December 2026 use the old numbers. The files under `docs/features/` of earlier milestones stay as they are.
+- [x] 2. The new Milestone 5 in the brief: its row in the milestone table and its line in the progress list. The old Milestones 5 to 11 become 6 to 12 in every line of `docs/motif.md` and `docs/project-overview.md`, starting with the highest number. One line says that reports written before 27 December 2026 use the old numbers. The files under `docs/features/` of earlier milestones stay as they are.
       Files: `docs/motif.md`, `docs/project-overview.md`
       Check: `grep -nE "Milestones? ([5-9]|1[0-2])\b" docs/motif.md docs/project-overview.md`, and every line of the result is read once. Then `./gradlew check`.
 
