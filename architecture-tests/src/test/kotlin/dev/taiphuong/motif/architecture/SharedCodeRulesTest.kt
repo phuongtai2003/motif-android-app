@@ -22,7 +22,8 @@ class SharedCodeRulesTest {
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
     private val iosLibrariesOfTheModelCode =
         iosLibrariesOfTheDomain + setOf("platform.darwin", "platform.posix", "litertlm")
-    private val iosLibrariesOfTheDatabase = iosLibrariesOfTheDomain + "sqlcipher"
+    private val iosLibrariesOfTheDatabase =
+        iosLibrariesOfTheDomain + setOf("platform.Security", "platform.CoreFoundation", "sqlcipher")
 
     @Test
     fun `every production file of a shared module is in commonMain or is named for its platform`() {
@@ -132,24 +133,26 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `a domain file with UIKit or SQLCipher and a data file with a web view are found`() {
+    fun `a domain file with UIKit or SQLCipher and a data file with the Keychain and a web view are found`() {
         val domainFile = "domain/design/src/iosMain/kotlin/Planted.ios.kt"
         val domainFileWithDatabase = "domain/settings/src/iosMain/kotlin/Planted.ios.kt"
         val dataFile = "data/generation/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
             domainFile to "import platform.Foundation.NSString\nimport platform.UIKit.UIDevice",
             domainFileWithDatabase to "import sqlcipher.sqlite3_open_v2",
-            dataFile to "import platform.posix.uname\nval view = platform.WebKit.WKWebView()",
+            dataFile to "import platform.Security.SecItemAdd\nval view = platform.WebKit.WKWebView()",
             "domain/settings/src/iosMain/kotlin/Language.ios.kt" to "import platform.Foundation.NSLocale",
             "data/generation/src/iosMain/kotlin/Engine.ios.kt" to "import litertlm.litert_lm_engine_create",
             "core/database/src/iosMain/kotlin/Driver.ios.kt" to "import sqlcipher.sqlite3_open_v2",
+            "core/database/src/iosMain/kotlin/Keychain.ios.kt" to
+                "import platform.CoreFoundation.CFRelease\nimport platform.Security.SecItemAdd",
         )
 
         assertEquals(
             mapOf(
                 domainFile to setOf("platform.UIKit"),
                 domainFileWithDatabase to setOf("sqlcipher"),
-                dataFile to setOf("platform.WebKit"),
+                dataFile to setOf("platform.Security", "platform.WebKit"),
             ),
             otherIosLibraries(sources),
         )
