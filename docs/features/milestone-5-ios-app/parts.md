@@ -16,7 +16,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
 | 1 | Koin in place of Hilt, on Android | Nothing | L | Done |
-| 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | To do |
+| 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | Done |
 | 3 | The models on iOS: files, download and engine | 2 | L | To do |
 | 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | To do |
 | 5 | Feed and Detail on the simulator | 4 | L | To do |
@@ -95,6 +95,8 @@ Build:
 - The download tests against the shared code, on the computer and on the simulator.
 - One run of the benchmark in the simulator, with the model file copied in from `models/` on the Mac, and its result saved.
 - Architecture rules: one file names the engine library, and one file opens a connection, for each platform, Swift files included.
+- Four places for these rules, from the security report of part 2 ("For later parts"), before the first connection: `architecture-tests/build.gradle.kts` lists `**/*.swift` and `**/project.pbxproj` as inputs. `ProductionFiles.kt` reads Swift files and `iosApp/iosApp/`. The network rules look for the names of the classes of iOS, such as `NSURLSession` and `URLSession`, not for imports. The project file and each `Info.plist` hold no `NSAppTransportSecurity`, no `DEVELOPMENT_TEAM` and no signing identity.
+- The rule of AC-9 (`SharedCodeRulesTest`) also fails when a file for one platform (`.android.kt`, `.ios.kt`) of a domain module or of `:core:model` declares a class, an interface or an object. Until then it looks only at the folder and at the end of the name (problem 1 of the test report of part 2).
 
 Leave out: the screens "Choose a model", "AI models" and the test screen (part 7), a download in the background, the daily worker.
 
@@ -123,6 +125,7 @@ Build:
 - The DAO tests and the migration test on the simulator too, and one test that reads the start of the database file.
 - The error screen logic for a database that can't be opened, with the Keychain item deleted.
 - Architecture rules: who may name Room, SQLCipher, the Keystore and the Keychain.
+- The database rules learn the Keychain (`platform.Security`) and the log calls of iOS, `NSLog` and `os_log`.
 
 Leave out: every screen. The error screen is drawn in part 5.
 
@@ -177,6 +180,7 @@ Build:
 - The iOS twins of the 84 pictures of Library and of the shell.
 - `save.yaml`, `collections.yaml` and `panes.yaml` with their iOS steps. `panes.yaml` runs on the iPad Pro 13-inch simulator.
 - A turn of the iPhone and of the iPad, once, for AC-23.
+- The field for the name of a collection keeps its limit of 30 characters on iOS, also for a pasted text, because the name check is slow there for a very long name (note 3 of the security report of part 2).
 
 Leave out: Settings, the model screens, the test screen.
 

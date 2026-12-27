@@ -179,7 +179,7 @@ It returns one sentence with the number of color themes (`:core:model`) and the 
 
 - **`./gradlew test` keeps its meaning.** The plugin adds a task `test` to a shared module. Without it Gradle would run `test` in the Android modules and skip the shared ones silently.
 - **`check` links the framework for the iPhone and for the simulator.** So code that compiles for the simulator only is found by `check`, and not later in Xcode.
-- **The name check gives the same answers on Android.** Its Android function is the call of today. On iOS the answer comes from the Unicode tables of iOS, which can be newer or older than those of Android for a character that was added lately.
+- **The name check gives the same answers on Android.** Its Android function is the call of today. On iOS the kind of a character up to U+FFFF comes from a table inside Kotlin/Native, which is older than the one of the JDK. Only the kind of a character above U+FFFF comes from iOS. So the answer can differ for a character that was added to Unicode lately: U+0890 and U+0891, two visible Arabic money signs, are accepted on iOS and refused on Android.
 - **A test name of a shared module has no comma.** The compiler says so: "Name contains illegal characters". No rule is needed.
 - **`MainDispatcherRule` is for Android tests only.** It is a JUnit 4 rule, and the 11 test classes that use it are all in Android modules until part 5. It moves to `src/androidMain` of `:core:testing`.
 - **Nothing is signed, and no file of Xcode holds a team or a name.**
@@ -286,21 +286,21 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 
 ### Pull request 2e: `milestone-5/2e-part-2-reports`
 
-- [ ] 26. The docs say what was built, with the final numbers, before a tester starts.
+- [x] 26. The docs say what was built, with the final numbers, before a tester starts.
       - `docs/motif.md`: in "Still open", the line about Kotlin (2.4.21 stays, what the gate showed, and that gate G2 looks again) and the line about the `api` modules (shared modules now, the ABI check works there). The row "Platform" stays until part 5.
       - `docs/project-overview.md`: the module map with `:shared` and the shared modules, the tech table (Kotlin Multiplatform, Kotlin/Native, Xcode, the ABI check for two targets), the test table with the simulator runs, where to find things, and in "Known gaps": Kotlin and the Xcode warning, `graphics-shapes` (still 1.0.1, and the question comes back in part 5), the `api` modules, the Unicode tables of iOS in the name check, and that `check` needs Xcode.
       Files: those two files
-- [ ] 27. The release build once: `./gradlew assembleRelease`, and the size of its APK beside the one of part 1 (T-12).
+- [x] 27. The release build once: `./gradlew assembleRelease`, and the size of its APK beside the one of part 1 (T-12).
       Files: `evidence/release-build.md`
-- [ ] 28. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease`, `python3 -m unittest discover -s scripts -p "test_*.py"`, `scripts/run_ios.sh`, and a search for `parametersOf` and for a new Koin definition in the diff of the part (T-10, T-13).
-- [ ] 29. By a device subagent, with your OK: the thirteen flows, each once, on the emulators that `conventions.md` names for them, with the builds as in part 1 (T-14).
+- [x] 28. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease`, `python3 -m unittest discover -s scripts -p "test_*.py"`, `scripts/run_ios.sh`, and a search for `parametersOf` and for a new Koin definition in the diff of the part (T-10, T-13).
+- [x] 29. By a device subagent, with your OK: the thirteen flows, each once, on the emulators that `conventions.md` names for them, with the builds as in part 1 (T-14).
       Files: `evidence/flows/`
-- [ ] 30. The security report, by a new Opus 5.6 agent. It covers at least: the libraries of the framework, asked at osv.dev, and the changes of the Android list if step 9 found any; the build phase of Xcode that runs Gradle, with the script sandbox off; what the Xcode project holds (no team, no name, no key, no entitlement, no network use); what `.gitignore` keeps out; and the new function per platform in the name check.
+- [x] 30. The security report, by a new Opus 5.6 agent. It covers at least: the libraries of the framework, asked at osv.dev, and the changes of the Android list if step 9 found any; the build phase of Xcode that runs Gradle, with the script sandbox off; what the Xcode project holds (no team, no name, no key, no entitlement, no network use); what `.gitignore` keeps out; and the new function per platform in the name check.
       Files: `security-report-part-2.md`
-- [ ] 31. The test report, by a new Opus 5.6 agent, after the security report.
+- [x] 31. The test report, by a new Opus 5.6 agent, after the security report.
       Files: `test-report-part-2.md`
-- [ ] 32. Fix rounds, if a report asks for one. Then step 28 again.
-- [ ] 33. The ticks of this plan and the status of part 2 in `parts.md`.
+- [x] 32. Fix rounds, if a report asks for one. Then step 28 again.
+- [x] 33. The ticks of this plan and the status of part 2 in `parts.md`.
 
 ## Test cases
 
@@ -413,3 +413,5 @@ The last pull request runs from scratch: every unit, screenshot and architecture
 - **27 December 2026, pull request 2c, the lines "could not open ... stdlib-per-file-cache".** They come at every link from scratch and not only at the first one on a machine. The build passes.
 - **27 December 2026, pull request 2c, what `check` compiles for the iPhone.** Without the framework it compiles only `:core:model` and the five `api` modules for `iosArm64`. The framework of step 20 adds `:domain:design`. `:domain:generation`, `:domain:settings` and `:core:testing` are compiled for the simulator only. All ten passed `./gradlew compileKotlinIosArm64` once in this pull request.
 - **27 December 2026, pull request 2d, `check` compiles all ten shared modules for the iPhone.** The framework holds only `:core:model` and `:domain:design`, so `check` never compiled `:domain:generation`, `:domain:settings` and `:core:testing` for `iosArm64`. Now `check` depends on `compileKotlinIosArm64` in `motif.shared.library`. `./gradlew check --rerun-tasks` takes 96.5 seconds, with the framework, instead of 93.0.
+- **27 December 2026, fix round 1, after the security report.** `CollectionNameTest` has four more names with invisible characters above U+FFFF, so T-9 has these four lines now. Without them, a broken iOS function passed all tests of `CollectionNameTest`. The documents say which table each kind of a character comes from on iOS, and `parts.md` has the points for parts 3 and 6. `./gradlew check --rerun-tasks` and the comparison of the pictures ran again on commit `e51e42d`. The release build, the flows, the Python tests and the iOS app did not, because only this test and documents changed after them.
+- **27 December 2026, the test report, the release build of step 28.** It was not from scratch: 135 of its 747 tasks came from the cache, and 162 were up to date. `./gradlew check --rerun-tasks` did run from scratch.
