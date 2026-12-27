@@ -21,6 +21,7 @@ import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ReplyStats
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.roundToLong
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.CPointed
 import kotlinx.cinterop.CPointer
@@ -35,6 +36,8 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.value
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -42,6 +45,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
@@ -106,6 +110,7 @@ import okio.Path
 import platform.Foundation.NSLog
 
 private const val CPU = "cpu"
+private val CANCEL_INTERVAL = 100.milliseconds
 
 private val replyJson = Json { ignoreUnknownKeys = true }
 
@@ -166,10 +171,18 @@ internal class LiteRtModelEngine(private val cacheFolder: () -> Path) : ModelEng
             try {
                 reply.await()
             } finally {
-                if (!caller.isActive) litert_lm_conversation_cancel_process(conversation)
+                if (!caller.isActive) cancelUntilEnded(conversation, reply)
             }
         }
     }
+
+    private suspend fun cancelUntilEnded(conversation: CPointer<LiteRtLmConversation>, reply: Job) =
+        withContext(NonCancellable) {
+            while (!reply.isCompleted) {
+                litert_lm_conversation_cancel_process(conversation)
+                withTimeoutOrNull(CANCEL_INTERVAL) { reply.join() }
+            }
+        }
 }
 
 private class LoadedModel(

@@ -32,7 +32,8 @@ internal val cinteropDefinitions: List<File> = projectFiles.filter { it.extensio
 
 internal val xcodeProjects: List<File> = projectFiles.filter { it.name == "project.pbxproj" }
 
-internal val infoPlists: List<File> = projectFiles.filter { it.name.endsWith("Info.plist") }
+internal val xcodeSettings: List<File> =
+    projectFiles.filter { it.extension in setOf("plist", "xcconfig", "entitlements") }
 
 internal fun readAll(files: List<File>): Map<String, String> {
     assertTrue(
