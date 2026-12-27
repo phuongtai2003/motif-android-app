@@ -16,3 +16,8 @@ internal interface DownloadJobs {
     suspend fun resumeCutOffDownloads()
     fun state(id: ModelId): Flow<DownloadJobState>
 }
+
+internal fun DownloadProgress.toDownloadJobState(): DownloadJobState = when (this) {
+    is DownloadProgress.Transferring -> DownloadJobState.Transferring(savedBytes)
+    DownloadProgress.Checking -> DownloadJobState.Checking
+}
