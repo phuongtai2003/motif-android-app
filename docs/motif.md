@@ -24,6 +24,7 @@ Tick a line when its milestone has been checked (section 11).
 - [ ] Milestone 10: Phase 2 (F7, F8, F9, F10, F16)
 - [ ] Milestone 11: Phase 3 (F11, F12, F13, F14)
 - [ ] Milestone 12: Phase 4: backup of the saved designs and collections to Supabase, with Google sign-in (F18) (added on 27 December 2026 and only researched so far, see section 11)
+- [ ] Milestone 13: Phase 5: follow-up prompt, suggested collections, style kit and search by mood (F19, F20, F21, F22) (added on 27 December 2026, nothing of it is tried yet)
 
 ## 1. Decisions
 
@@ -70,6 +71,9 @@ Tick a line when its milestone has been checked (section 11).
 - "Expressive" is not a design style in onboarding (4.1). The developer said "Not now" on 24 December 2026. As a preset it would be nearly the same as "playful".
 - How well Gemma sorts a typed request into the app's lists (7.7) has not been measured. The numbers in the "done when" of F4 are a guess until Milestone 7 runs the 20 test requests on the test phone.
 - Picture input (F13) has not been tried in Motif. AI Edge Gallery marks the two Gemma 4 models of the list (section 11) as able to read pictures. The three Qwen models were not checked for this. Milestone 11 first measures the time and the memory on the test phone, before anything else of F13 is built.
+- Search by mood (F22) has not been tried in Motif. Google's post of 6 October 2026 names about 191 MB of memory for the text part of EmbeddingGemma 2 on a Pixel 11 Pro. It doesn't name the size of the download, and the license was not checked. Open are also:
+  - Which library runs the model on Android and on iOS. It would be a new library, so ask before adding it.
+  - Whether it may be loaded beside the picked model. `ModelSession` allows one engine at a time (7.2).
 - With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them. The presets exist since Milestone 4, but only Shuffle uses them so far.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 was about 68 MB then. With the encrypted database and the libraries of Milestone 4, the debug APK is about 122 MB and the release APK about 77 MB (27 December 2026). `app/src/main/keepRules/rules.keep` has three rules: two of them are in 7.2, and the third keeps the constructor of the Room database class. With the one for LiteRT-LM, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. On 26 December 2026 a test copy of the release build, with one changed line that shows the test screen, gave 10 of 10 on the GPU of the vivo. The release build itself has no way to the test screen, so it never ran the engine.
@@ -243,12 +247,50 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 - It is a choice. Without a sign-in the app works as before, and its only use of the network is the model download. Settings gets a row "Backup".
 - The user signs in with Google. Android's Credential Manager shows the account sheet and returns an ID token, and Supabase Auth makes a session from it. There is no password, no other way to sign in and no account without a name.
 - **What is copied:** the saved designs (template, component type, title, tokens, slots, tags, source, parent and dates) and the collections with their designs.
-- **What never leaves the phone:** a typed request (`userPrompt`), pictures (F13), thumbnails, designs that are not saved, tastes and tag weights, guess attempts, settings and model files. Before the sign-in, the screen says what is copied, and that the names of the collections are part of it.
+- **What never leaves the phone:** a typed request (`userPrompt`), pictures (F13), thumbnails, designs that are not saved, tastes and tag weights, guess attempts, the vectors of the search (F22), settings and model files. Before the sign-in, the screen says what is copied, and that the names of the collections are part of it.
 - **Back up:** a "Back up now" button, and by itself about once a day over Wi-Fi while the user is signed in. A switch turns the daily backup off.
 - **Restore:** after a sign-in on a phone whose account has a backup, "Restore" brings the saved designs and the collections back. It adds what is missing, and it never doubles or replaces a design that is already there. Thumbnails are drawn again from the recipes.
 - **Sign out** removes the session from the phone and keeps the backup. **Delete backup** asks first and then removes every row of the user at Supabase.
 - The database on the phone stays the main copy. Save, Library and the collections never wait for the network, and a failed backup shows only on the Backup screen.
 - Done when: after a sign-in and "Back up now", a new install on a second device shows the same saved designs and collections after "Restore", with the same designs in each collection; a second Google account gets none of them; in airplane mode Save works as before, and the next backup takes the new design along; and an app that was never signed in sends no request to Supabase.
+
+### Phase 5
+
+**F19. Follow-up prompt (no AI)**
+- People often paste a prompt into an AI tool once and then ask for changes. After a change in Detail, Motif can write only the difference, such as "Keep the design as it is and change only this: very rounded corners (32px) instead of slightly rounded corners (12px)."
+- The prompt panel of Detail gets a choice of two: "Full prompt" and "Changes only". Copy takes the one that is shown. "Changes only" is off while nothing in the prompt is different.
+- The difference is counted from the prompt that was last copied on this screen, because that is the one the AI tool knows. Before the first copy, it is counted from the design as it was opened (assumed).
+- The compiler compares phrases, not values. A radius of 3 instead of 2 is "sharp corners" both times, so it is not a change.
+- A color phrase such as "soft violet (#7A5CFF)" doesn't say what has that color. So each manifest gets a short text for each of its color tokens, such as "the play button and the start of the album art" for `primary` (assumed).
+- When Shuffle has picked another template, only the full prompt is offered, because it describes a different component.
+- Nothing of it is stored. Like locks and changed values, it is gone when the user leaves Detail.
+- Done when: after a moved slider the follow-up prompt names that change and nothing else, a value that is moved back disappears from it, and every color token of every template has its text. By hand: 10 follow-up prompts, each pasted into an AI tool after its full prompt, change only what they name.
+
+**F20. Suggested collections (no AI)**
+- When several saved designs look alike, Library offers to group them, such as "6 saved designs are minimal and earthy. Make a collection?"
+- Code counts tags, and no model is needed. Only the styles and color tones of the presets (6.8) count, because other tags, such as "ocean", are free words.
+- A suggestion needs at least 4 saved designs with the same style and the same color tone, and no collection that already holds all of them (assumed). It shows on top of "Collections", one at a time, the largest group first.
+- "Make collection" opens the name dialog with a name to start from, such as "Minimal and earthy". The name goes through the same rule as every other name (section 9).
+- "Not now" hides this pair of style and tone for good (assumed). The hidden pairs go in DataStore.
+- Nothing is grouped without a tap.
+- Done when: with 4 saved designs of one style and tone the suggestion shows, "Make collection" puts all of them into one collection that is still there after a restart, and a pair that was hidden with "Not now" does not come back.
+
+**F21. Style kit (no AI)**
+- The look of one design on every component type, so that the parts of one app match. It is opened from Detail.
+- The kit shows one template for each component type, screens included (assumed), with the tokens of the opened design and the template's own texts. This works for the same reason as F12: all templates share the same tokens. A token that the opened design doesn't have keeps the default of the template. The contrast rule of 7.6 applies.
+- One prompt covers the whole kit: the look once, then one short sentence for each component. The `prompt` of a manifest repeats the look, so each manifest gets a second, shorter sentence for the kit (assumed).
+- "Save as collection" saves every design of the kit with the source `KIT` and the opened design as its parent, and puts them into a new collection. There each one can be opened and changed as usual (assumed).
+- It comes after Milestone 9, because a kit of three templates shows little. It uses the code of F12, because both put the tokens of one design on another template.
+- Done when: the kit of any saved design has one valid design for each component type that has a template, every text in it can be read, its prompt describes the look once and names every component, and the saved kit is still there after a restart.
+
+**F22. Search by mood (AI)**
+- A search field in "Saved" of Library. The user types a mood, such as "sleepy rainy evening", and the saved designs that fit best come first, also when none of the words is in a title or a tag.
+- It needs a second, small model that turns a text into a list of numbers, a vector. Texts with a similar meaning get similar vectors. The first candidate is the text part of EmbeddingGemma 2 (270M parameters).
+- **What is compared:** the title, the texts, the tags and the compiled prompt of a design (assumed). Its vector is made once, because a saved design never changes: Save stores an edited design as a new one (F5). The search then only makes the vector of the typed text and compares it with the stored ones in plain Kotlin. A few hundred designs need no vector database.
+- The vectors are in the encrypted database, because they are made from the user's designs. The typed text is not stored and not logged.
+- The model is a download of its own, with the same tap, Wi-Fi rule, resume and file check as the others (section 11). It has an entry in `models.json` with a mark that it is for search, so it can't be picked for recipes and is never "Recommended". Without it, the search field offers the download, and the tag filter works as before.
+- Milestone 13 first measures the size of the download, the memory and the time on the test phone, and how good the results are, before anything else of F22 is built. If a filter by tag finds the same designs, F22 is not built (assumed).
+- Done when: in airplane mode, with 100 saved designs, at least 8 of 10 typed moods have a fitting design among the first four, an answer takes under 1 second when the search model is loaded, and Create still works right after a search (assumed).
 
 ## 4. Screens
 
@@ -256,9 +298,9 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 |---|---|
 | Onboarding | First launch only. See 4.1 |
 | Feed | Component type bar, grid of designs and Load more (4.2) |
-| Detail | Design, controls, prompt, and actions: save, shuffle, remix, export |
+| Detail | Design, controls, prompt with its follow-up (F19), and actions: save, shuffle, remix, export, style kit (F21) |
 | Create | Prompt box, chips with what was understood (F4), recent requests, and from Milestone 11 a button for a picture (F13) |
-| Library | Bookmarks, collections, history and tag filters |
+| Library | Bookmarks, collections with suggestions (F20), history, tag filters and search by mood (F22) |
 | Practice | Guess the prompt, vague vs specific, glossary |
 | Choose a model | The first screen of a new install until onboarding exists, and then the end of onboarding (4.1) |
 | Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete), backup (F18) and storage. Appearance and AI models are built |
@@ -1142,13 +1184,13 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 
 | Table | Main fields |
 |---|---|
-| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`SAMPLE`, `DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `PICTURE`, `EDIT`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
+| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`SAMPLE`, `DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `PICTURE`, `EDIT`, `KIT`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
 | `collections` | id, name (used once only, and capital and small letters count as the same. The full rule is below), createdAt |
 | `collection_designs` | collectionId, designId, addedAt |
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
 | `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
 
-Version 1 of the database has the first three tables, since part 1 of Milestone 4. `tag_weights` and `guess_attempts` come with their milestones, each as a tested schema change. `SAMPLE` is the source of the ten sample designs, which go into an empty database. `EDIT` is the source of the copy that Save makes of a design that was changed in Detail.
+Version 1 of the database has the first three tables, since part 1 of Milestone 4. `tag_weights` and `guess_attempts` come with their milestones, each as a tested schema change. `SAMPLE` is the source of the ten sample designs, which go into an empty database. `EDIT` is the source of the copy that Save makes of a design that was changed in Detail. `KIT` is the source of the designs of a saved style kit (F21) and comes with Milestone 13.
 
 **The name of a collection** has 1 to 30 characters after the spaces around it are taken away. It is not the name of another collection, without regard to case. It has no invisible character: no control or format character, no line or paragraph separator and no half of a surrogate pair. The only exception is the joiner U+200D, which glues emoji such as 👩‍💻 and 🙂‍↔️. Before it must stand a character of the Unicode kind "other symbol" or "modifier symbol" (the kind of the skin tones, and also of signs such as ^) or the emoji selector U+FE0F, and after it a character of the kind "other symbol" or the arrow U+2194. The rule reads the Unicode kind of a character and not whether it is an emoji, so the joiner also passes between two stars (a known gap in `docs/project-overview.md`). `checkCollectionName` in `:domain:design` holds the rule for a new name and for a rename. A stored name is not checked again.
 
@@ -1156,7 +1198,9 @@ Milestone 9 adds `sectionsJson` to `designs`, for the picked sections of a scree
 
 Milestone 12 adds `backupId` to `designs` and `collections`, and the table `backup_session`, which holds the session of the backup (F18). Saved designs must survive this change too.
 
-The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15) and the settings go in DataStore. From Milestone 6 on, delete unsaved designs after 30 days, unless a saved design has them as its parent.
+Milestone 13 adds the table `design_vectors` for the search by mood (F22): designId, the model that made the vector, and the vector. A vector goes away with its design, and all of them are made again when the model changes.
+
+The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15), the hidden suggestions (F20) and the settings go in DataStore. From Milestone 6 on, delete unsaved designs after 30 days, unless a saved design has them as its parent.
 
 **Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model and, from Milestone 12, for the backup of F18 after the user has signed in. That backup holds only what F18 lists, and Android's own backup stays off.
 
@@ -1209,14 +1253,17 @@ Stop after each one so it can be checked on the phone.
 | 10 | Phase 2: F7, F8, F9, F10, F16 | Each feature's "done when" is met |
 | 11 | Phase 3: F11, F12, F13, F14. F13 starts with the measurement of picture input on the test phone | Each feature's "done when" is met |
 | 12 | Phase 4: the backup of the saved designs and collections to Supabase with Google sign-in (F18). It starts with a private signing key. The overview and the security rules are below this table | F18's "done when" is met, a second account can't read or change a row of the first, a request without a sign-in gets no row, and neither the log of the release build nor a file outside the database holds a token |
+| 13 | Phase 5: follow-up prompt (F19), suggested collections (F20), style kit (F21) and search by mood (F22), in this order. F22 starts with the measurement of the search model on the test phone | Each feature's "done when" is met, or the measurement says that F22 is not worth building |
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
 **Milestone 3 was put in on 24 December 2026**, at the developer's request. Every milestone after it moved up by one, so the old Milestone 3 became 4, and the old 9 became 10. Only this file was renumbered. The documents in `docs/features/` from before that day still use the old numbers. Two things are different from "one higher": the model download was part of the old Milestone 5 and is now in Milestone 3, and Gemma 4 E4B was measured in part 2 of Milestone 3.
 
-**Milestone 12 was added on 27 December 2026**, at the developer's request. It is the last one, so no milestone was renumbered for it. It comes last for three reasons. The tables on the phone still change in Milestones 6, 9 and 10, and each change of a copied table would need a second change at Supabase. Typed requests (Milestone 7) and pictures (Milestone 11) exist by then, so the rule about what leaves the phone can be checked against real rows. And the private signing key that it needs is also what a real release still misses. It only needs Milestone 4. If the developer wants it earlier, each later change of a copied table, such as `sectionsJson` in Milestone 9, also needs a migration at Supabase.
+**Milestone 12 was added on 27 December 2026**, at the developer's request. It was the last one then, so no milestone was renumbered for it. It comes after Milestones 6 to 11 for three reasons. The tables on the phone still change in Milestones 6, 9 and 10, and each change of a copied table would need a second change at Supabase. Typed requests (Milestone 7) and pictures (Milestone 11) exist by then, so the rule about what leaves the phone can be checked against real rows. And the private signing key that it needs is also what a real release still misses. It only needs Milestone 4. If the developer wants it earlier, each later change of a copied table, such as `sectionsJson` in Milestone 9, also needs a migration at Supabase.
 
 **Milestone 5 was put in on 27 December 2026**, at the developer's request. Plans and reports written before 27 December 2026 use the old numbers, and the old Milestones 5 to 11 are Milestones 6 to 12 now. The documents of Milestone 4 from that day use the old numbers too.
+
+**Milestone 13 was added on 27 December 2026**, at the developer's request, with F19 to F22. It is the last one, so no milestone was renumbered for it. The style kit needs the templates of Milestone 9, and a search by mood is only useful when Library holds many designs. The follow-up prompt and the suggested collections only need Milestone 4, so they can be built earlier if the developer wants. The backup of Milestone 12 exists by then. So `:data:backup` must know the new source `KIT`, and it leaves out the vectors of the search.
 
 **Manual check after Milestone 1:** paste 10 compiled prompts into another AI tool and compare the results with the previews. If they don't look alike, improve the phrases in `tokens.json` before going further. The app's main promise depends on this.
 
@@ -1508,6 +1555,10 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - **Unit:** validator, JSON parser (fences, extra text, cut-off JSON), prompt compiler, combo picker weights, contrast fix, shuffle with locks, and each ViewModel.
 - **Reading a request (7.7):** with `FakeModelEngine`, values outside the lists are dropped, "none" is empty, a broken reply still leads to a design, the user's words win over the tastes, and a changed chip skips the sorting step.
 - **Reading a picture (F13):** the colors of a test picture end up in the five color tokens, colors that Gemma wrote are not used, and the copy in the cache folder is gone after success, an error and a cancel.
+- **Follow-up prompt (F19):** one changed value, several, a value that is moved back, a value that changes without a new phrase, the difference after a copy, and another template. Every color token of every manifest has its text.
+- **Suggested collections (F20):** 3 and 4 designs of one pair, two pairs of different size, a collection that already holds the group, free tags that are ignored, and a hidden pair.
+- **Style kit (F21):** the kit of every sample design is valid and passes the contrast check for every component type, and its prompt names each component once.
+- **Search by mood (F22):** with a fake model that returns fixed vectors, the order of the results, no model, a design that was saved before the model was there, and a deleted design. How good the results are is measured on the test phone.
 - **Every template:** the manifest parses and has a matching `templateRegistry` entry (a screen kind needs none, but all its sections must exist), all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
 - **Sections (F17):** a screenshot of every variant of every section, and every pick stays within what its kind allows.
 - **Export:** export every template with its default values into a separate source set that the build compiles. Also check that no `t.`, `s[` or `.part(` is left over.
@@ -1544,6 +1595,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - Job limits in Android 16: https://developer.android.com/about/versions/16/behavior-changes-all
 - Photo picker (F13): https://developer.android.com/training/data-storage/shared/photo-picker
 - Palette (F13): https://developer.android.com/develop/ui/views/graphics/palette-colors
+- EmbeddingGemma 2 (F22): https://developers.googleblog.com/google-ai-edge-with-embeddinggemma-2/
 - Paging with a local database: https://developer.android.com/topic/libraries/architecture/paging/v3-network-db
 - Window size classes: https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes
 - List and detail panes: https://developer.android.com/develop/ui/compose/layouts/adaptive/list-detail
