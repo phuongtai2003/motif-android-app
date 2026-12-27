@@ -157,16 +157,16 @@ Rules for every builder and tester of this part:
 
 ### Pull request 6a: `milestone-4/6a-name-rule`
 
-- [ ] 1. The documents of this plan go in as the first commit: this file, `requirements.md` (decisions 46 to 49, AC-51, and the answer about the vivo under "Open questions") and `parts.md` (the pull requests of part 6, and #186 for 5j).
+- [x] 1. The documents of this plan go in as the first commit: this file, `requirements.md` (decisions 46 to 49, AC-51, and the answer about the vivo under "Open questions") and `parts.md` (the pull requests of part 6, and #186 for 5j).
       Files: `docs/features/milestone-4-library/plan-part-6.md` (new), `requirements.md`, `parts.md` (change)
       Check: `git diff --stat` shows only these three files
-- [ ] 2. `checkCollectionName` refuses a name with an invisible character, by the rules of "Behavior" (AC-51). The two use cases need no change: one new test each shows that such a name writes nothing.
+- [x] 2. `checkCollectionName` refuses a name with an invisible character, by the rules of "Behavior" (AC-51). The two use cases need no change: one new test each shows that such a name writes nothing.
       Files: `domain/design/.../CollectionName.kt` (change), `domain/design/test/.../CollectionNameTest.kt`, `domain/design/test/.../usecase/CreateCollectionTest.kt`, `domain/design/test/.../usecase/RenameCollectionTest.kt` (change)
       Check: T-1, T-2. `./gradlew :domain:design:test --rerun`
-- [ ] 3. The name dialog shows "This name has an invisible character." for the new problem (AC-51). No new picture: the error line looks as it does for the other problems.
+- [x] 3. The name dialog shows "This name has an invisible character." for the new problem (AC-51). No new picture: the error line looks as it does for the other problems.
       Files: `feature/library/impl/src/main/res/values/strings.xml`, `feature/library/impl/.../CollectionNameDialog.kt`, `feature/library/impl/test/.../CollectionNameDialogTest.kt` (change)
       Check: T-3. `./gradlew :feature:library:impl:testDebugUnitTest --rerun`
-- [ ] 4. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
+- [x] 4. `./gradlew spotlessApply`, read what it changed, then `./gradlew check`.
 
 ### Pull request 6b: `milestone-4/6b-shuffle-flow`
 
@@ -321,4 +321,4 @@ Choices of this plan:
 
 ## Changes to the plan
 
-None yet.
+- Step 2 also touches `CollectionNameDialog.kt`: the new problem shows "Couldn't save." in that commit, so the app compiles between steps 2 and 3. Step 3 gives it its own text.
