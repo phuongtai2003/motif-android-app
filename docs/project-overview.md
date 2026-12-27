@@ -497,8 +497,8 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - No test covers a second tap on Shuffle while a shuffle runs. The ViewModel ignores it.
 - **From the security reports of Milestone 4:**
   - With an unlocked phone, `adb` can read what is on the screen, also of the release build. This is true for every app. Accepted.
-  - For Milestone 5: a new way to store a shuffled design must keep its template and its component type together. Today only `saveCopy` stores one, and it takes the type from the parent.
-  - For Milestone 6: a typed request must not stay in the saved state without a decision, as a typed collection name can today.
-  - For Milestone 6, when a model makes designs in the app: the first design, which opens by itself beside Feed or Library, must start no generation. Today it can't, because Detail does not know the generation module (`DetailRulesTest`).
+  - For Milestone 6: a new way to store a shuffled design must keep its template and its component type together. Today only `saveCopy` stores one, and it takes the type from the parent.
+  - For Milestone 7: a typed request must not stay in the saved state without a decision, as a typed collection name can today.
+  - For Milestone 7, when a model makes designs in the app: the first design, which opens by itself beside Feed or Library, must start no generation. Today it can't, because Detail does not know the generation module (`DetailRulesTest`).
 - `DatabaseErrorScreenScreenshotTest.databaseErrorLight` gave a blank picture once and passed on the retry. The cause is not known.
 - Open decisions are in the "Still open" list of [motif.md](motif.md) section 1.
