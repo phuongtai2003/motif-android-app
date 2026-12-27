@@ -59,7 +59,7 @@ Goal: the build knows Android and iOS, the modules without Android code run thei
 Gate G1 first: one module builds for both platforms, and its test runs on the simulator, with AGP 9.5.3 and Xcode 27.3.
 
 Build:
-- Kotlin stays at 2.4.21. Gate G1 passed with it on 27 December 2026, and gate G2 looks at the version again.
+- Kotlin stays at 2.4.21. Gate G1 passed with it on 27 December 2026, and gate G2 too.
 - The new convention plugin `motif.shared.library`, and `motif.feature.api` on top of it. The Compose plugins come in part 5, with the first modules that use them.
 - `:core:model`, the three domain modules, the five feature `api` modules and `:core:testing` as shared modules. Their tests move to the shared test folder and run on the computer and on the simulator.
 - The ABI check of the `api` modules for both targets.
@@ -88,10 +88,10 @@ Gate G2 first: the engine loads Gemma 4 E2B in the simulator and answers once. I
 Build:
 - `:data:generation` as a shared module. The model list, the rules and limits of the download, the file check and the stores of the pick and of the run history are shared.
 - For iOS: the connection, the private folder of the model files with its backup flag, the free space, the memory of the phone, and SHA-256.
-- For Android: `ModelTransfer`, the worker and the notification stay as they are, in the Android source folder.
-- The engine for iOS behind `ModelEngine`: the C library of LiteRT-LM, called from Kotlin, on the CPU in the simulator. If the gate fails with it, the plan tries an own Swift class before it reports.
+- For Android: the connection, the worker and the notification stay in the Android source folder and do what they did. Shared code reaches them through the interfaces `ModelTransfer` and `DownloadJobs`, and the rules of one run are now shared, in `DownloadRun`.
+- The engine for iOS behind `ModelEngine`: the C library of LiteRT-LM, called from Kotlin, on the CPU only. No Swift class was needed.
 - DataStore for iOS, with its file path.
-- The JSON file of the model list as a shared resource.
+- The JSON file of the model list as a generated Kotlin constant, not as a shared resource.
 - The download tests against the shared code, on the computer and on the simulator.
 - One run of the benchmark in the simulator, with the model file copied in from `models/` on the Mac, and its result saved.
 - Architecture rules: one file names the engine library, and one file opens a connection, for each platform, Swift files included.
@@ -110,6 +110,8 @@ Hidden by: nothing to hide.
 
 Done when: the benchmark run in the simulator gives at least 8 valid recipes of 10, and the download tests pass on both platforms.
 
+It has sixteen pull requests, 3a to 3k. The plan had eleven, and 3e, 3f, 3g and 3h were cut further while building. The reasons for the generated constant, for the CPU and for the other choices are under "Decisions to check" in [plan-part-3.md](plan-part-3.md).
+
 ## Part 4: the encrypted database and the stores on iOS
 
 Goal: on the simulator, the designs and collections are read from and written to an encrypted Room database, and the Appearance picks are stored.
@@ -126,6 +128,12 @@ Build:
 - The error screen logic for a database that can't be opened, with the Keychain item deleted.
 - Architecture rules: who may name Room, SQLCipher, the Keystore and the Keychain.
 - The database rules learn the Keychain (`platform.Security`) and the log calls of iOS, `NSLog` and `os_log`.
+
+From part 3:
+- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt`, with pinned SHA-256 sums, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
+- **`SharedCodeRulesTest`** names the shared modules and the iOS libraries of each. The three modules of this part and `platform.Security` have to go in, or the rules don't read them.
+- **DataStore for iOS exists already,** with its folder and its backup flag, but inside `:data:generation` (`PreferencesDataStore.ios.kt`, `IosDevice.ios.kt`). A data module can't use another one, so the shared part needs a place of its own. `docs/motif.md` section 5 names `core/datastore` for it, which does not exist yet.
+- **The backup flag goes on a folder, never on a file.** DataStore replaces its file at each write, and the flag would be gone.
 
 Leave out: every screen. The error screen is drawn in part 5.
 
@@ -157,6 +165,11 @@ Build:
 - The harness for iOS pictures, and the iOS twins of the 105 pictures of the five modules.
 - `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml` and `shuffle.yaml` with their iOS steps.
 - The Android pictures keep their names. Their folder and the task names change.
+
+From part 3:
+- **Koin starts for real on iOS,** once, with `allowOverride(false)` as on Android. `SharedModules.kt` of `:shared` opens a Koin of its own for a moment and closes it again. It goes, with `sharedCodeProof()`. Two graphs at once would open the DataStore files twice, and DataStore does not allow that.
+- **`resumeDownloads()` at every opening of the app,** as `MainViewModel` does on Android. On iOS nothing else goes on with a download that the end of the app cut off.
+- **The model closes when the app goes to the background,** as `onAppWentToBackground()` does on Android.
 
 Leave out: Library, collections, the bar and the rail, panes, sheets, Settings and the model screens.
 
@@ -205,6 +218,13 @@ Build:
 - One real download of the smallest model in the simulator, left halfway once.
 - The graph test of part 1, for the iOS graph too.
 
+From part 3:
+- **The time of the file check.** SHA-256 of the 2.48 GB took 49.5 seconds in a debug test on the simulator. Measure the release build. If it is too slow, the check gets a form of its own for iOS.
+- **The free space.** The check keeps 500 MB spare, and the engine writes a cache of 788 MB at the first load. Decide whether the check counts it.
+- **One real download over `https`.** Every download test on iOS used a server on the Mac with `http`.
+- **The end of the app halfway through a download,** with the real app. So far a test plays it.
+- **Without Wi-Fi** the card shows "downloading" for the first moment after a tap on Download, then "waiting for Wi-Fi". Look whether it can be seen, and decide.
+
 Leave out: a download in the background, the notification on iOS.
 
 Touches: `:feature:settings:impl`, `:feature:benchmark:impl`, `:data:generation`, `:shared`, `iosApp/`, `.maestro/`, `:architecture-tests`.
@@ -236,6 +256,16 @@ Completes: AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-33, AC-34, AC-35, AC-36, AC-37
 Hidden by: nothing to hide.
 
 Done when: the test report and the security report of the milestone say ready.
+
+## After Milestone 5
+
+Milestone 5 has no real iPhone and gives the app to nobody. These points wait for the first iPhone and for the App Store:
+
+- **The engine on an iPhone:** the GPU, the memory, the speed and the size of the release app. The code uses the CPU only until then.
+- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app. Before that build, `.gitignore` gets the files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`).
+- **Mobile data and a personal hotspot.** The settings refuse both, but a simulator has neither.
+- **The backup of iOS.** The flags are set and read back. No backup was made.
+- **The App Store:** the notices of the library, which has a `LICENSE` and a file with the licenses of its parts, and a privacy manifest, which the library does not bring.
 
 ## What each criterion belongs to
 

@@ -407,9 +407,9 @@ The rules of AC-11 for the model code. Each rule gets a test that plants a fault
 
 ### Pull request 3k: `milestone-5/3k-part-3-reports`
 
-- [ ] 40. Documents with the final facts: `docs/project-overview.md` (the module, the library, the rules that are closed), `.claude/rules/conventions.md` (commands, the rules for models and for one platform), `docs/motif.md` section 7 (the engine on iOS, CPU only, the cache), `parts.md` (what this plan decided, and the points for parts 4, 5 and 7 from the risks below).
+- [x] 40. Documents with the final facts: `docs/project-overview.md` (the module, the library, the rules that are closed), `.claude/rules/conventions.md` (commands, the rules for models and for one platform), `docs/motif.md` section 7 (the engine on iOS, CPU only, the cache), `parts.md` (what this plan decided, and the points for parts 4, 5 and 7 from the risks below).
 - [ ] 41. On the last commit, before the testers start: the outputs of `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease` and `python3 -m unittest discover -s scripts -p "test_*.py"` go into `evidence/part-3/`.
-- [ ] 42. The library task, by hand, once each: with one changed character in the pinned sum the task fails and names both sums; with the folder in place and the network off, `./gradlew :data:generation:compileKotlinIosSimulatorArm64` passes (T-22). Take the change back.
+- [x] 42. The library task, by hand, once each: with one changed character in the pinned sum the task fails and names both sums; with the folder in place and the network off, `./gradlew :data:generation:compileKotlinIosSimulatorArm64` passes (T-22). Take the change back.
 - [ ] 43. Security test, with the list below. Report: `security-report-part-3.md`.
 - [ ] 44. Fixes for what the security tester found, as steps that are added here.
 - [ ] 45. Final test, after the security report: everything from scratch, `./gradlew check --rerun-tasks`, every picture, every Maestro flow on the emulators, and step 31 once more. One verdict per criterion. Report: `test-report-part-3.md`.
@@ -453,11 +453,12 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 
 | Rule | Reads today | After this part |
 |---|---|---|
-| `ModelRulesTest` | `data/generation/src/main/assets/models.json`, `.../src/main/kotlin/.../LiteRtModelEngine.kt`, `FileBenchmarkRepository.kt`, `GenerationDataModule.kt` | `data/generation/models.json`, `LiteRtModelEngine.android.kt` and `.ios.kt`, `commonMain/.../FileBenchmarkRepository.kt`, the two module files |
-| `NetworkRulesTest` | `data/generation/src/main/kotlin/.../ModelTransfer.kt` | `ModelTransfer.android.kt`, `ModelTransfer.ios.kt`, `EngineLibrary.kt` of `build-logic` |
+| `ModelRulesTest` | `data/generation/src/main/assets/models.json`, `.../src/main/kotlin/.../LiteRtModelEngine.kt`, `FileBenchmarkRepository.kt`, `GenerationDataModule.kt` | `data/generation/models.json`, `LiteRtModelEngine.android.kt` and `.ios.kt`, `AndroidDevice.android.kt` for the external files folder, the two module files, `litertlm.def`, the Swift files, the project file and the build files |
+| `NetworkRulesTest` | `data/generation/src/main/kotlin/.../ModelTransfer.kt` | `HttpModelTransfer.android.kt`, `UrlSessionModelTransfer.ios.kt`, the Swift files, the build files, and in `build-logic` `EngineLibrary.kt` as the only one that downloads |
+| `IosProjectRulesTest` | | New: the project file and each `Info.plist` |
 | `InjectionRulesTest`, `DefinitionRulesTest` | Files named `*Module.kt` | Also `*Module.android.kt` and `*Module.ios.kt` |
-| `ProductionFiles.kt` | `.kt` and `.java` under `src/` | Also `.swift`, `.def`, `project.pbxproj`, `Info.plist` |
-| `SharedCodeRulesTest` | Every file outside `commonMain` has its platform in its name | The same, and it now reads a data module too |
+| `ProductionFiles.kt` | `.kt` and `.java` under `src/` | Also `.swift`, `.def`, `project.pbxproj`, `Info.plist` and the build files, without `docs/` and `engine/` at the top of the project |
+| `SharedCodeRulesTest` | Every file outside `commonMain` has its platform in its name | The same, and it now reads a data module too. Also what a file of the domain for one platform declares, and which libraries of iOS a shared module names |
 
 ## Points of earlier reports
 
@@ -477,12 +478,12 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 ## What the security tester looks at
 
 - The binary: the address, the three pinned sums, that the sum is checked before the unpack, and what happens with a wrong one. Known vulnerabilities of LiteRT-LM v0.21.0: there is no Maven name, so ask OSV by the GitHub repository and tag, and read the security advisories of `google-ai-edge/LiteRT-LM`.
-- Does the library connect? It imports socket calls and holds `http://` and `https://`. Watch the connections of the test process during step 31.
+- Does the library connect? It imports socket calls and holds `http://` and `https://`. Watch the connections of a process that loads the model and answers. The app of step 34 had none (`3i/running-app.txt`), but it loads no model.
 - `model_sync.h` and `experimental.h` are not bound, and the rule of step 38 holds that.
 - What the engine and the app log: no prompt, no reply, no path of the user.
 - The headers of the iOS transfer (decision 11), the redirect to another host, no cookie, no cache on disk.
 - The backup flag on the three folders, and what is in `Library/Caches`.
-- The project file: no team, no identity, no change to App Transport Security. The embedded framework keeps the signature of Google until Xcode signs the app.
+- The project file: no team, no identity, no change to App Transport Security. The embedded library has no signature of Google: the binary for the iPhone has none at all, and the one for the simulator only the one that a linker writes.
 - The notices: the framework holds `LICENSE` and `third_party_licenses.bundle`. Does the app have to show them?
 - Android: the same APK content except the asset `models.json`, the same libraries in the release build.
 
@@ -521,13 +522,13 @@ The developer approved the plan on 27 December 2026, these five points with it.
 |---|---|
 | Only the simulator was tried. A real iPhone has less memory, and the engine may behave in another way | Milestone 5 is proven on the simulator only (decision 2 of the requirements). Nothing in this part claims more |
 | SHA-256 took 49.5 s for 2.48 GB in a debug binary | Part 7 measures the release build in the simulator. If it is too slow there, the check gets an iOS form with CommonCrypto. The interface does not change |
-| The engine cache is 788 MB for E2B with the CPU, and the space check keeps only 500 MB spare | Part 7, which has the first download from a card, decides whether the space check counts it. `docs/motif.md` gets the number in step 40 |
-| Cancel overlaps with the blocking call, against the note in the header. It worked once | T-12 runs it in each benchmark run. A crash there stops the part and goes to the developer |
-| The move changes the names of file classes on Android (`ModelFileCheckKt` becomes `ModelFileCheck_androidKt`) | Only Kotlin code of the module calls them. Step 4 checks that no keep rule and no test names one. The worker class keeps its name |
-| A waiting download job of an installed app meets the new worker | The class name and its input keys don't change. `ModelDownloadWorkerTest` is unchanged |
-| Koin rules and `MotifGraphTest` read file names and constructors | Step 4 changes the two patterns. A failure of `MotifGraphTest` stops the step |
+| The engine cache is 788 MB for E2B with the CPU, and the space check keeps only 500 MB spare | Part 7, which has the first download from a card, decides whether the space check counts it. The number is in `docs/motif.md` section 7.2 |
+| Cancel overlaps with the blocking call, against the note in the header | T-12 runs it in each benchmark run. No crash in any run so far, also not in the trial of step 28 with eight cancels. A crash there stops the part and goes to the developer |
+| The move changes the names of file classes on Android (`ModelFileCheckKt` becomes `ModelFileCheck_androidKt`) | Answered in step 4: no keep rule and no test names one. The worker class keeps its name |
+| A waiting download job of an installed app meets the new worker | The class name and its input keys did not change, and no case of `ModelDownloadWorkerTest` did. No waiting job of an older build was tried |
+| Koin rules and `MotifGraphTest` read file names and constructors | Answered in step 4: the two patterns changed, and `MotifGraphTest` passes |
 | Kotlin 2.4.21 says that it is tested up to Xcode 26.4, and this is 27.3 | It worked in both gates. A build failure after an Xcode update is reported, not worked around |
-| The embedded framework is signed by Google. A real iPhone needs it signed again with the app | It belongs to the first signed build, after Milestone 5. The simulator needs no signature |
+| The library for the iPhone is not signed. A real iPhone needs it signed with the app | It belongs to the first signed build, after Milestone 5. The simulator takes the library as it is |
 | `./gradlew check` on a Mac without network and without `engine/` fails | The message of step 26 says what to do. The folder survives `clean` |
 | The download of iOS stops when the user leaves the app, and iOS may end the app there. On Android it goes on | Decision 9. The active download and T-8 make it go on at the next start. Part 7 shows it in the app, on the simulator |
 | The benchmark test skips itself without the model, so a green `check` is no proof of AC-30 | The proof is the output of step 31 with ten rows and the file |
@@ -537,14 +538,15 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - A real iPhone or iPad: GPU, memory limits, speed, the signature, the backup itself.
 - Compose resources for the model list.
 - Kotlin 2.5.0 with cinterop.
-- Whether the library connects to a server. Nothing was seen, and nothing was watched for it.
+- Whether the library connects to a server while a model runs. The app of step 34 had no connection, but it loads no model. The security test looks at it.
 - App Transport Security inside the app. The tests use `http://127.0.0.1` in a test binary. The app only uses `https`.
 - The error that iOS gives when only mobile data or a hotspot is there. Apple's documentation names it, and the tests make it up. It can only be seen on a real iPhone, which Milestone 5 does not have.
 - The iOS transfer over `https` and HTTP/2, and with the real server. The tests use HTTP/1.1 on the Mac.
 - A model file that can't be read. No test of today covers it, on any platform.
-- The device slice `ios-arm64` at run time. It compiles and links in the gate only for the simulator. `check` compiles it.
-- The speed of SHA-256 on Android with okio against `MessageDigest`.
-- A privacy manifest for the library, and the notices that the App Store asks for.
+- The device slice `ios-arm64` at run time. `check` links the framework for it, and in 3i the whole app was built for the iPhone without a signature. It never ran.
+- The speed of SHA-256 on an Android phone with okio against `MessageDigest`. On the Mac both took about the same time (step 7).
+- The size of a release build of the iOS app.
+- The privacy manifest and the notices that the App Store asks for. The library brings no privacy manifest.
 
 ## Changes to the plan
 
@@ -622,3 +624,5 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 38, two more places.** A `.def` file that binds every header (`*` or `modules`) is found, and so is a build file that names a header. In Swift and in the project file the rule also finds `LiteRTLM` and `LiteRT-LM`, the names of the Swift package.
 - **Step 39, `kotlinx.cinterop` in the domain.** The plan allows a domain file only `platform.Foundation`, but `CharacterCategory.ios.kt` of part 2 needs `kotlinx.cinterop` to read the answer of Foundation. It is a part of Kotlin and brings no library of iOS, so the rule allows it. The rule also reads a name that is written out in the code without an import, and it reads the `api` modules.
 - **Step 39, `platform.UIKit` is not on the list of `:data:generation`.** Nothing uses it since step 30.
+- **Step 40, `requirements.md` stays as it is.** It holds no sentence that is wrong now. The rows under "Risks", "Not verified", "Rules that read a path or a folder" and "What the security tester looks at" say what the building has shown.
+- **Step 42, the network of the Mac stayed on.** Gradle ran with `--offline`, and `curl` had a proxy that does not exist, so a download would have failed. The compile passed. With one changed character in the pinned sum of the simulator binary the task failed, named both sums and deleted the folder. The change of one character in the sum of the archive was tried in 3h.
