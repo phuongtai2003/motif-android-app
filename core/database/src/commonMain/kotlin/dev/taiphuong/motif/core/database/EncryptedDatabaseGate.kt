@@ -1,19 +1,25 @@
 package dev.taiphuong.motif.core.database
 
-import java.io.File
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.IOException
+import okio.Path
+import okio.Path.Companion.toPath
+import okio.SYSTEM
 
 private val sideFileEndings = listOf("-wal", "-shm", "-journal")
 
 internal class EncryptedDatabaseGate(
-    private val databaseFile: () -> File,
-    private val passphrase: DatabasePassphrase,
+    private val databaseFile: () -> Path,
+    private val passphrase: PassphraseStore,
     private val fileCheck: DatabaseFileCheck,
+    private val dispatcher: CoroutineDispatcher,
 ) : DatabaseGate {
     private val mutex = Mutex()
+    private val files = FileSystem.SYSTEM
 
     override suspend fun open(): DatabaseOpenResult = oneAtATime { tryToOpen() }
 
@@ -24,18 +30,23 @@ internal class EncryptedDatabaseGate(
 
     private fun tryToOpen(): DatabaseOpenResult {
         val file = databaseFile()
-        if (file.exists() && !passphrase.exists()) return DatabaseOpenResult.Unreadable
+        if (files.exists(file) && !passphrase.exists()) return DatabaseOpenResult.Unreadable
         val key = passphrase.readOrCreate() ?: return DatabaseOpenResult.Unreadable
-        file.parentFile?.mkdirs()
+        file.parent?.let { folder -> goOnWhenItFails { files.createDirectories(folder) } }
         return if (fileCheck.canRead(file, key)) DatabaseOpenResult.Ready else DatabaseOpenResult.Unreadable
     }
 
     private fun deleteDatabase() {
         val file = databaseFile()
-        file.delete()
-        sideFileEndings.forEach { file.resolveSibling(file.name + it).delete() }
+        goOnWhenItFails { files.delete(file) }
+        sideFileEndings.forEach { ending -> goOnWhenItFails { files.delete("$file$ending".toPath()) } }
+    }
+
+    private fun goOnWhenItFails(fileWork: () -> Unit) = try {
+        fileWork()
+    } catch (_: IOException) {
     }
 
     private suspend fun <T> oneAtATime(block: () -> T): T =
-        withContext(Dispatchers.IO) { mutex.withLock { block() } }
+        withContext(dispatcher) { mutex.withLock { block() } }
 }

@@ -10,13 +10,18 @@ room3 {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     sourceSets {
         commonMain.dependencies {
             implementation(libs.androidx.room3.runtime)
+            implementation(libs.androidx.sqlite)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.okio)
         }
         androidMain.dependencies {
-            implementation(libs.androidx.sqlite)
             implementation(libs.koin.android)
             implementation(libs.sqlcipher.android)
         }
@@ -34,6 +39,8 @@ kotlin {
 
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
+    add("kspIosArm64", libs.androidx.room3.compiler)
+    add("kspIosSimulatorArm64", libs.androidx.room3.compiler)
 }
 
 tasks.withType<Test>().configureEach {

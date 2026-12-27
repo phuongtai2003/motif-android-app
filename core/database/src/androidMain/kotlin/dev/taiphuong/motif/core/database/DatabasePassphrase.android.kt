@@ -19,19 +19,19 @@ private const val IV_BYTES = 12
 internal class DatabasePassphrase(
     private val folder: () -> File,
     private val cipher: PassphraseCipher,
-) {
+) : PassphraseStore {
     private var keptPassphrase: ByteArray? = null
 
-    fun exists(): Boolean = file().exists()
+    override fun exists(): Boolean = file().exists()
 
     @Synchronized
-    fun read(): ByteArray? = keptPassphrase ?: keep { if (exists()) unsealFile() else null }
+    override fun read(): ByteArray? = keptPassphrase ?: keep { if (exists()) unsealFile() else null }
 
     @Synchronized
-    fun readOrCreate(): ByteArray? = if (exists()) read() else keep { create() }
+    override fun readOrCreate(): ByteArray? = if (exists()) read() else keep { create() }
 
     @Synchronized
-    fun delete() {
+    override fun delete() {
         keptPassphrase = null
         file().delete()
         deleteKeyIfPossible()

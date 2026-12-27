@@ -159,8 +159,8 @@ Rules for every builder and tester:
 
 ### Pull request 4c: `milestone-5/4c-database-shared-code` (about 250 lines)
 
-- [ ] 3. `MotifDatabase` moves to `commonMain` with `@ConstructedBy` and the `expect object`. KSP also runs for the two iOS targets. The module gets `-Xexpect-actual-classes`.
-- [ ] 4. `PassphraseStore`, `DatabaseFileCheck`, `CipherFileCheck` and `EncryptedDatabaseGate` in `commonMain`, as in "Data and API", with okio. `DatabaseModule.android.kt` gives the gate `Dispatchers.IO` and the okio path of the same file, and gives `CipherFileCheck` the driver. The Android tests change only the lines that build the gate.
+- [x] 3. `MotifDatabase` moves to `commonMain` with `@ConstructedBy` and the `expect object`. KSP also runs for the two iOS targets. The module gets `-Xexpect-actual-classes`.
+- [x] 4. `PassphraseStore`, `DatabaseFileCheck`, `CipherFileCheck` and `EncryptedDatabaseGate` in `commonMain`, as in "Data and API", with okio. `DatabaseModule.android.kt` gives the gate `Dispatchers.IO` and the okio path of the same file, and gives `CipherFileCheck` the driver. The Android tests change only the lines that build the gate.
       Files: `core/database/src/commonMain/.../*.kt`, `DatabasePassphrase.android.kt`, `DatabaseModule.android.kt`, `EncryptedDatabaseGateTest.kt`, `core/database/build.gradle.kts`
       Check: `./gradlew check`. 47 tests. The schema file keeps its SHA-256 (T-13).
 
@@ -308,3 +308,8 @@ The developer approved the plan with these points and the picks above on 28 Dece
 - Compose resources for the JSON files.
 - Known flaws of SQLCipher 4.22.0 and SQLite 3.55.0: OSV has no entry by these names.
 - A migration, because there is none.
+
+## Changes to the plan
+
+- **4c, step 4:** `app/src/test/kotlin/dev/taiphuong/motif/MotifGraphTest.kt` changes too. Its two lists get `CoroutineDispatcher` and `Function1`, because `EncryptedDatabaseGate` and `CipherFileCheck` now take one of each and the module file writes them in place. The test is in `:app` and can't name these internal classes, so an exception for only those two is not possible. The cost: a missing dispatcher or a missing function with one parameter is no longer reported in any module.
+- **4c, step 4:** `EncryptedDatabaseGate` has the small function `goOnWhenItFails`. okio throws an `IOException` where `java.io.File` returned `false`, so the gate catches it and behaves as before. No test covers a delete that fails.
