@@ -9,8 +9,10 @@ kotlin {
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
             implementation(projects.core.model)
-            implementation(libs.junit)
             implementation(libs.kotlinx.coroutines.test)
+        }
+        androidMain.dependencies {
+            implementation(libs.junit)
         }
     }
 }

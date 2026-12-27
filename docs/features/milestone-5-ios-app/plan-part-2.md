@@ -250,7 +250,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 12. The name check with one function per platform. `CollectionName.kt` walks the name by whole characters and asks `categoryOf`. The Android function is added here, the iOS function in step 14.
       Files: `domain/design/.../CollectionName.kt` (change), `CharacterCategory.kt` in `commonMain`, `CharacterCategory.android.kt` in `androidMain` (new)
       Check: `./gradlew :domain:design:testAndroidHostTest --rerun`: the 7 tests of `CollectionNameTest` pass without a changed line in them, except the two names of step 11 (T-9).
-- [ ] 13. `MainDispatcherRule.kt` moves to `src/androidMain` of `:core:testing` with `git mv`, and JUnit becomes a library of `androidMain` there.
+- [x] 13. `MainDispatcherRule.kt` moves to `src/androidMain` of `:core:testing` with `git mv`, and JUnit becomes a library of `androidMain` there.
       Files: `core/testing/build.gradle.kts`, the moved file
       Check: `./gradlew testDebugUnitTest`
 - [ ] 14. iOS on: `iosArm64()` and `iosSimulatorArm64()` in `motif.shared.library`, and `CharacterCategory.ios.kt`.
