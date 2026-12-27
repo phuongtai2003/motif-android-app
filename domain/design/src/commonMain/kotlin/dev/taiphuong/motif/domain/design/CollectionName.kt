@@ -2,18 +2,18 @@ package dev.taiphuong.motif.domain.design
 
 const val COLLECTION_NAME_MAX_LENGTH = 30
 
-private const val ZERO_WIDTH_JOINER = 0x200D
-private const val EMOJI_SELECTOR = 0xFE0F
-private const val LEFT_RIGHT_ARROW = 0x2194
-private const val SYMBOL_TYPE = Character.OTHER_SYMBOL.toInt()
-private const val SKIN_TONE_TYPE = Character.MODIFIER_SYMBOL.toInt()
+private const val ZERO_WIDTH_JOINER = "\u200D"
+private const val EMOJI_SELECTOR = "\uFE0F"
+private const val LEFT_RIGHT_ARROW = "\u2194"
 
-private val invisibleTypes = setOf(
-    Character.CONTROL.toInt(),
-    Character.FORMAT.toInt(),
-    Character.LINE_SEPARATOR.toInt(),
-    Character.PARAGRAPH_SEPARATOR.toInt(),
-    Character.SURROGATE.toInt(),
+private val symbolCategory = CharCategory.OTHER_SYMBOL
+private val skinToneCategory = CharCategory.MODIFIER_SYMBOL
+private val invisibleCategories = setOf(
+    CharCategory.CONTROL,
+    CharCategory.FORMAT,
+    CharCategory.LINE_SEPARATOR,
+    CharCategory.PARAGRAPH_SEPARATOR,
+    CharCategory.SURROGATE,
 )
 
 enum class CollectionNameProblem { EMPTY, INVISIBLE_CHARACTER, TOO_LONG, TAKEN }
@@ -37,19 +37,26 @@ fun checkCollectionName(typedName: String, otherNames: List<String>): Collection
 }
 
 private fun String.hasInvisibleCharacter(): Boolean {
-    val codePoints = codePoints().toArray()
-    return codePoints.indices.any { index ->
-        Character.getType(codePoints[index]) in invisibleTypes && !codePoints.hasEmojiJoinerAt(index)
+    val characters = wholeCharacters()
+    return characters.indices.any { index ->
+        categoryOf(characters[index]) in invisibleCategories && !characters.hasEmojiJoinerAt(index)
     }
 }
 
-private fun IntArray.hasEmojiJoinerAt(index: Int): Boolean {
+private fun String.wholeCharacters(): List<String> = indices
+    .filterNot { index -> hasSurrogatePairAt(index - 1) }
+    .map { index -> if (hasSurrogatePairAt(index)) substring(index, index + 2) else substring(index, index + 1) }
+
+private fun String.hasSurrogatePairAt(index: Int): Boolean =
+    index in 0..<lastIndex && this[index].isHighSurrogate() && this[index + 1].isLowSurrogate()
+
+private fun List<String>.hasEmojiJoinerAt(index: Int): Boolean {
     if (this[index] != ZERO_WIDTH_JOINER || index == 0 || index == lastIndex) return false
     return endsEmoji(this[index - 1]) && startsEmoji(this[index + 1])
 }
 
-private fun endsEmoji(codePoint: Int): Boolean =
-    codePoint == EMOJI_SELECTOR || Character.getType(codePoint) in setOf(SYMBOL_TYPE, SKIN_TONE_TYPE)
+private fun endsEmoji(character: String): Boolean =
+    character == EMOJI_SELECTOR || categoryOf(character) in setOf(symbolCategory, skinToneCategory)
 
-private fun startsEmoji(codePoint: Int): Boolean =
-    codePoint == LEFT_RIGHT_ARROW || Character.getType(codePoint) == SYMBOL_TYPE
+private fun startsEmoji(character: String): Boolean =
+    character == LEFT_RIGHT_ARROW || categoryOf(character) == symbolCategory

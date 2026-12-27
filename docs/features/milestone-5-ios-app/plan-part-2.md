@@ -247,7 +247,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
       - `AppearanceTest.kt` imports `kotlin.test.Test`. `ColorNamesTest.kt` builds its hex text without `String.format`.
       - The 26 test names with a comma lose it, or get "and" where the sentence needs it. Nothing else of a test changes. They are in `CollectionNameTest`, `ColorNamesTest`, `RecipeValidatorTest`, `BenchmarkSummaryTest`, `ModelSessionTest`, `RecipeParserTest`, `RecipePromptTest`, `ShortRecipeTest`, `GenerateRecipeTest` and `RunModelBenchmarkTest`.
       Check: `./gradlew :domain:design:test :domain:generation:test :domain:settings:test`: 220 tests, as before.
-- [ ] 12. The name check with one function per platform. `CollectionName.kt` walks the name by whole characters and asks `categoryOf`. The Android function is added here, the iOS function in step 14.
+- [x] 12. The name check with one function per platform. `CollectionName.kt` walks the name by whole characters and asks `categoryOf`. The Android function is added here, the iOS function in step 14.
       Files: `domain/design/.../CollectionName.kt` (change), `CharacterCategory.kt` in `commonMain`, `CharacterCategory.android.kt` in `androidMain` (new)
       Check: `./gradlew :domain:design:testAndroidHostTest --rerun`: the 7 tests of `CollectionNameTest` pass without a changed line in them, except the two names of step 11 (T-9).
 - [ ] 13. `MainDispatcherRule.kt` moves to `src/androidMain` of `:core:testing` with `git mv`, and JUnit becomes a library of `androidMain` there.
