@@ -15,8 +15,8 @@ Tick a line when its milestone has been checked (section 11).
 - [x] Milestone 1: tokens, templates, renderer, Detail (built 22 and 23 December 2026: 3 templates, 10 sample designs, the prompt compiler, Detail with its controls, and the app font. On the vivo V2352A, blur was seen, and a slider drag draws 98% to 100% of its frames within 32 ms on a build without R8, apart from one first drag after an install with 74%. The developer left the final test of the milestone out and ticked this line on 23 December 2026, so there is no final test report. Known gaps are in `docs/project-overview.md`)
 - [x] Milestone 2: the app's look in Material 3 Expressive, color themes and the Appearance picker (F15) (built 23 and 24 December 2026 in 6 parts: the expressive theme with four own themes and "Dynamic", Feed, Detail and the test screen in Material components, the color picker, the slider ends and the Appearance screen. The final test on 24 December 2026 passed all 48 criteria: 497 tests, 121 screenshots and five flows on the emulator. On the vivo V2352A, a drag of "Blur", a drag of "Corner radius" and a scroll of Feed draw 98.6% to 100% of their frames within 32 ms on the release build with R8. The reports are `test-report.md` and `security-report-part-6.md` in `docs/features/milestone-2-app-look/`. Known gaps are in `docs/project-overview.md`)
 - [x] Milestone 3: the models on the phone: a list of models to pick from, download inside the app, file check, engine lifetime and the AI models screen (built 24 to 26 December 2026 in 7 parts: the list of five models with the mark "Recommended" by the memory of the phone, the download with resume and a file check, "Choose a model" and "AI models", and the engine that closes after 60 seconds. The final test on 26 December 2026 passed all 73 criteria, six of them by a decision of the developer: 877 tests, 161 screenshots and nine flows on the emulators. Five more criteria were planned after it, for the place of the model files, and built the same day as part 8: the model files are in the app's private folder. Its test passed the five and the changed AC-48. One of them, AC-75, passes as the developer changed it the same day: the folder is closed while the signing key is private, and the release build of today has the fake key (see "Still open"). The test had 877 tests, 161 screenshots, nine flows and one run on the vivo (`test-report-part-8.md`, `security-report-part-8.md`). On the vivo V2352A, Gemma 4 E2B was downloaded in about 3 and a half minutes. With no network it made 10 of 10 valid recipes on the GPU, the slowest in 4.1 seconds, and in a test copy of the release build with R8 the slowest took 5.0 seconds. The reports are `test-report.md` and `security-report.md` in `docs/features/milestone-3-models-on-phone/`. Known gaps are in `docs/project-overview.md`)
-- [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle (in six parts, see `docs/features/milestone-4-library/parts.md`. Part 1 was built on 26 December 2026: the designs are read from the encrypted database. Its test report and its security report say ready. Part 2 was built on the same day: the 4:5 cell, Save in Feed and in Detail, and Library with "Saved" and a tag filter, behind a bar or a rail. Its test report and its security report say ready. Part 3 was built on the same day: Feed or "Saved" beside Detail from 840 dp wide, the first design selected by itself, and Detail around the fold of a foldable that is half open. Its test report and its security report say ready. Part 4 was built on the same day and waits for its review: collections in Library, their sheet "Add to collection", which opens from a long press on a design and from Detail, and a question before a design leaves its collections. Its test report and its security report say ready. Part 5 was built on 27 December 2026 and waits for its review: `presets.json` with the 7 styles and 7 tones of 6.8, a lock on each row, each panel and the template in Detail, and the Shuffle button. It also has the title of a cell that gets smaller before a word breaks, and a grid that keeps its place after a turn. Its test report and its security report say ready. Part 6 is not started)
-- [ ] Milestone 5: presets, onboarding, combo picker, Feed filled by shuffle
+- [ ] Milestone 4: Room, grid, adaptive navigation, Library, lock and shuffle (in six parts, see `docs/features/milestone-4-library/parts.md`. Part 1 was built on 26 December 2026: the designs are read from the encrypted database. Its test report and its security report say ready. Part 2 was built on the same day: the 4:5 cell, Save in Feed and in Detail, and Library with "Saved" and a tag filter, behind a bar or a rail. Its test report and its security report say ready. Part 3 was built on the same day: Feed or "Saved" beside Detail from 840 dp wide, the first design selected by itself, and Detail around the fold of a foldable that is half open. Its test report and its security report say ready. Part 4 was built on the same day: collections in Library, their sheet "Add to collection", which opens from a long press on a design and from Detail, and a question before a design leaves its collections. Its test report and its security report say ready. Part 5 was built on 27 December 2026: `presets.json` with the 7 styles and 7 tones of 6.8, a lock on each row, each panel and the template in Detail, and the Shuffle button. It also has the title of a cell that gets smaller before a word breaks, and a grid that keeps its place after a turn. Its test report and its security report say ready. Part 6 is in work: the rule that a collection name refuses invisible characters, two flows that check more, the docs and the final test)
+- [ ] Milestone 5: tastes and feel sliders on top of the presets, onboarding, combo picker, Feed filled by shuffle
 - [ ] Milestone 6: Gemma generator in the app's flow, Create with requests in the user's own words (F4)
 - [ ] Milestone 7: Load more with Gemma, daily worker, notification
 - [ ] Milestone 8: more templates, whole screens built from sections (F17) and more palettes
@@ -69,7 +69,7 @@ Tick a line when its milestone has been checked (section 11).
 - "Expressive" is not a design style in onboarding (4.1). The developer said "Not now" on 24 December 2026. As a preset it would be nearly the same as "playful".
 - How well Gemma sorts a typed request into the app's lists (7.7) has not been measured. The numbers in the "done when" of F4 are a guess until Milestone 6 runs the 20 test requests on the test phone.
 - Picture input (F13) has not been tried in Motif. AI Edge Gallery marks the two Gemma 4 models of the list (section 11) as able to read pictures. The three Qwen models were not checked for this. Milestone 10 first measures the time and the memory on the test phone, before anything else of F13 is built.
-- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them in Milestone 5.
+- With the short prompt, Gemma chooses names, texts, colors and tags. The other tokens stay at the template's defaults until the presets (6.8) set them. The presets exist since Milestone 4, but only Shuffle uses them so far.
 - "Multi-token prediction" gave no speed-up in Milestone 0 and made loading 2 seconds slower.
 - The debug APK grew from about 35 MB to about 104 MB with LiteRT-LM. The release APK with R8 is about 68 MB. `app/src/main/keepRules/rules.keep` has three rules: two of them are in 7.2, and the third keeps the constructor of the Room database class. With the one for LiteRT-LM, on 23 December 2026, the benchmark gave 10 of 10 valid replies on the emulator (CPU) in a release build that showed the test screen. On 26 December 2026 a test copy of the release build, with one changed line that shows the test screen, gave 10 of 10 on the GPU of the vivo. The release build itself has no way to the test screen, so it never ran the engine.
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
@@ -130,9 +130,17 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 
 **F5. Bookmarks and collections (no AI)**
 - Save a design, and group saved designs by project or mood. A design can be in several collections.
+- Each cell of a grid and Detail have a Save button. Save on a design that was changed in Detail stores a new design, and the opened one stays as it was.
+- "Add to collection" is in the menu of a long press on a cell and in Detail. It opens a sheet with every collection. A design that gets into a collection is saved too, and one that loses its save mark leaves its collections. The app asks before that.
+- Library shows "Saved", with a filter by tag, or "Collections". A collection can be renamed and deleted, and its designs stay saved. The rule for its name is in section 9.
+- Milestone 4 built it.
 
 **F6. Lock and shuffle (no AI)**
 - Lock any tokens or the template, then randomize the rest within valid ranges.
+- In Detail each row, each panel and the template have a lock. The one of the template starts on, the others start off.
+- Shuffle picks one style and one color tone of the presets (6.8) with which the text can be read. When the template is open, it can pick another one of the same component type, with that template's own texts. A lock wins over the contrast rule.
+- When nothing can change, the app says "Everything is locked".
+- Milestone 4 built it.
 - Done when: locked values never change and every shuffle passes validation.
 
 **F17. Screens built from sections (AI)**
@@ -254,7 +262,7 @@ The recipe is the single source of truth. Moving a slider changes a token, and t
 | Choose a model | The first screen of a new install until onboarding exists, and then the end of onboarding (4.1) |
 | Settings | Tastes, appearance (F15), daily drop on/off, AI models (pick, download, delete), backup (F18) and storage. Appearance and AI models are built |
 
-Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3).
+Main navigation: Feed, Create, Library, Practice. It is a bottom bar on small screens and a side rail on larger ones (4.3). Today it has Feed and Library. Create and Practice join with their milestones.
 
 ### 4.1 Onboarding
 
@@ -302,6 +310,8 @@ enum class OnboardingStep { WELCOME, THEMES, STYLE, TONE, FEEL, THIS_OR_THAT, RE
 ### 4.2 Main grid and load more
 
 The Feed is a grid that grows when the user asks. Room holds the designs, Paging 3 reads them 20 at a time, and Gemma makes more when the user taps Load more.
+
+**Built so far (Milestone 4):** the grid with its cells, for Feed and Library, and its designs from the database. Feed shows the ten sample designs. The component type bar, paging, Load more, Quick mix and the thumbnails come in Milestones 5 and 7.
 
 **Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers, empty states and, from Milestone 8, screens). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
 
@@ -363,27 +373,34 @@ data class AtLeastColumns(
 }
 ```
 
-- Every cell is 4:5, with the title and a save button below. Tap to open. Long press for Save and Not for me.
+- Every cell is 4:5, with the title and a save button below. Tap to open. A long press opens a menu with Save or "Remove from saved", and "Add to collection". In a collection it also has "Remove from this collection". "Not for me" joins in Milestone 5.
 - Use `itemKey { it.id }` and `itemContentType`, so the scroll position holds when designs are added.
 - The last row spans all columns and appears when the saved designs end. It has two buttons: Load more and Quick mix. While generating, it says "Making 20 more, 7 ready" with Cancel and Quick mix. On an error, it shows what went wrong and a Retry button.
-- Library uses the same `DesignGrid`, without the footer.
+- Library uses the same `DesignGrid`, without the footer. The grid keeps the place of its last scroll by itself, also after a turn.
 
-**Drawing a cell.** Lay the template out at 360 dp wide and scale it down, so it looks the same as in Detail:
+**Drawing a cell.** Lay the template out at 360 x 450 dp and scale it down, so it looks the same as in Detail:
 
 ```kotlin
+private val PreviewSize = DpSize(360.dp, 450.dp)
+
 @Composable
 fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier) {
-    BoxWithConstraints(modifier.aspectRatio(4f / 5f).clipToBounds()) {
-        val scale = maxWidth / 360.dp
-        val density = LocalDensity.current.density * scale
-        CompositionLocalProvider(LocalDensity provides Density(density, fontScale = 1f)) {
-            DesignView(recipe, highlightedToken = null, modifier = Modifier.fillMaxSize())
+    val densityWithNormalFontSize = Density(LocalDensity.current.density, fontScale = 1f)
+    DisplayOnly(modifier.aspectRatio(PreviewSize.width / PreviewSize.height)) {
+        CompositionLocalProvider(LocalDensity provides densityWithNormalFontSize) {
+            DesignFrame(
+                recipe = recipe,
+                width = PreviewSize.width,
+                height = PreviewSize.height,
+                highlightedToken = null,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
 ```
 
-Draw a cell this way the first time, save it as an image, and show the image from then on. Cells don't respond to touches inside the design.
+Draw a cell this way the first time, save it as an image, and show the image from then on. The images come with the paged Feed. Until then a cell always draws the live design. Cells don't respond to touches inside the design.
 
 A screen (F17) is taller than the cell. It is laid out at 360 x 740 dp and scaled by the same amount, and the cell shows its top part (assumed). A component keeps the layout above.
 
@@ -400,12 +417,12 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 | Extra-large, 1600 dp and up | Rail | Two panes: grid 800 dp wide with 4 columns, Detail beside it |
 | Any width, under 480 dp high (phone on its side) | Rail | One pane, and Detail opens full screen |
 
-- Use `NavigationSuiteScaffold` for navigation and `currentWindowAdaptiveInfo(supportLargeAndXLargeWidth = true)` for the size class. The app uses Navigation 3, so the panes come from `ListDetailSceneStrategy` (`androidx.compose.material3.adaptive:adaptive-navigation3`) passed to `NavDisplay`, not from `NavigableListDetailPaneScaffold`. Feed is the list pane and Detail is the detail pane.
+- `NavigationSuiteScaffold` draws the bar or the rail. The app picks it, and one pane or two, from the size of the window in dp (`NavigationPlace.kt` and `PaneLayout.kt` in `app`). The app uses Navigation 3, so the panes come from `ListDetailSceneStrategy` (`androidx.compose.material3.adaptive:adaptive-navigation3`) passed to `NavDisplay`, not from `NavigableListDetailPaneScaffold`. Feed, "Saved" and a collection are list panes, and Detail is the detail pane. "Collections" is no pane and fills the window.
 - With two panes, select the first design automatically, so Detail is never empty.
 - **Detail** decides from its own size. It puts the design and the controls side by side if the pane is at least 600 dp wide or under 480 dp high. Otherwise, the design is on top with the controls below.
 - **Onboarding** puts the sample card beside the options under the same rule. Limit its content to 1000 dp wide.
 - **Foldables:** when half open on a table, the design goes on the top half and the controls on the bottom. Nothing important sits on the hinge.
-- Rotating, folding or resizing keeps the selected design, edited values, scroll position and any generation in progress.
+- Rotating, folding or resizing keeps the selected design, edited values, locks, scroll position and any generation in progress.
 
 **The designs adapt too.** Every template must look right from 280 to 1200 dp wide and at 200% font size:
 - Use `widthIn`, `fillMaxWidth` and weights. Don't use a fixed page width.
@@ -483,7 +500,7 @@ data/design    assets/presets.json                    what each style, color ton
 data/design    assets/templates/music_card_03.json    the template's manifest
 ```
 
-`TemplateRegistry` maps each template id to its composable. Screens don't need an entry (6.9). From Milestone 8, sections have the same pair of files as a template: a composable and a manifest. A screen kind is a JSON file beside the template manifests.
+`templateRegistry` maps each template id to its composable. Screens don't need an entry (6.9). From Milestone 8, sections have the same pair of files as a template: a composable and a manifest. A screen kind is a JSON file beside the template manifests.
 
 Aim for 3 templates in Milestone 1 and 20 to 30 by the end of Phase 1. Cover cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers and empty states. The 20 to 30 counts what is written by hand, so the 15 sections of F17 are part of it. The 3 component templates of Milestone 1 cover two types, and each of the other 8 types needs at least one, which makes at least 11 component templates. So the aim is the upper end: 15 sections and 11 to 15 component templates, 26 to 30 in total. Screen kinds don't count, because they are only JSON. The developer agreed to this size on 24 December 2026.
 
@@ -808,7 +825,7 @@ A screen (F17) is built from sections. This section says only what is different 
 
 **Type.** All kinds share one `type`, `screen`, so there is one chip. The type is saved with each design, so the filter of the Feed works as before.
 
-**Drawing.** One shared screen composable draws every kind. `DesignView` uses it for each recipe that has `sections`, so a new kind needs no entry in `TemplateRegistry`. It draws the background, then the picked sections in order. A second small registry maps each section id to its composable.
+**Drawing.** One shared screen composable draws every kind. `DesignView` uses it for each recipe that has `sections`, so a new kind needs no entry in `templateRegistry`. It draws the background, then the picked sections in order. A second small registry maps each section id to its composable.
 
 **Keep it flat.** A screen is a top bar, one list of sections that scrolls, and a bottom bar. A kind can leave out either bar. A section never contains another section, and there is no layout tree. A kind uses a section at most once, and no two sections share a slot name, so Gemma's reply stays flat (assumed).
 
@@ -1075,7 +1092,7 @@ Reply with one line of minified JSON. Example:
 
 Everything is drawn with Compose. There is no WebView, HTML, CSS or JavaScript in this app.
 
-- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `TemplateRegistry`, or the shared screen composable for a screen (6.9). It sets its own text style, so a design looks the same inside and outside the app theme.
+- `DesignView(recipe, highlightedToken, modifier)` converts the recipe to `DesignTokens` and `Slots`, then calls the template from `templateRegistry`, or the shared screen composable for a screen (6.9). It sets its own text style, so a design looks the same inside and outside the app theme.
 - `DesignFrame(recipe, width, height, highlightedToken, modifier)` scales a design so that `width` by `height` fits into its bounds, never above 1, and lays it out to fill those bounds. It changes the density and keeps the user's font size. Detail's stage uses it. In Milestone 8 it also gets a way to draw a screen at exactly `width` by `height` (6.9).
 - The Detail screen keeps edited token values in its `UiState`. A slider changes one value, and Compose redraws only what reads it.
 - In grids, draw each design with `DesignPreview` the first time and use its saved image after that (4.2).
@@ -1122,18 +1139,20 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 | Table | Main fields |
 |---|---|
 | `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source (`SAMPLE`, `DAILY`, `PROMPT`, `REMIX`, `SHUFFLE`, `MIX`, `PICTURE`, `EDIT`), parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
-| `collections` | id, name (used once only, and capital and small letters count as the same), createdAt |
+| `collections` | id, name (used once only, and capital and small letters count as the same. The full rule is below), createdAt |
 | `collection_designs` | collectionId, designId, addedAt |
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
 | `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
 
 Version 1 of the database has the first three tables, since part 1 of Milestone 4. `tag_weights` and `guess_attempts` come with their milestones, each as a tested schema change. `SAMPLE` is the source of the ten sample designs, which go into an empty database. `EDIT` is the source of the copy that Save makes of a design that was changed in Detail.
 
+**The name of a collection** has 1 to 30 characters after the spaces around it are taken away. It is not the name of another collection, without regard to case. It has no invisible character: no control or format character, no line or paragraph separator and no half of a surrogate pair. The only exception is the joiner U+200D between two emoji, as in 👩‍💻. `checkCollectionName` in `:domain:design` holds the rule for a new name and for a rename. A stored name is not checked again.
+
 Milestone 8 adds `sectionsJson` to `designs`, for the picked sections of a screen (6.9). It is empty for a component. Saved designs must survive this change.
 
 Milestone 11 adds `backupId` to `designs` and `collections`, and the table `backup_session`, which holds the session of the backup (F18). Saved designs must survive this change too.
 
-The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15) and the settings go in DataStore. Delete unsaved designs after 30 days, unless a saved design has them as its parent.
+The three feel sliders, the current onboarding step, the picked model, the appearance choices (F15) and the settings go in DataStore. From Milestone 5 on, delete unsaved designs after 30 days, unless a saved design has them as its parent.
 
 **Local only.** Android can back up app data to the user's Google account by default. Turn that off with `android:allowBackup="false"`, and exclude everything in `dataExtractionRules` for Android 12 and up. The app only uses the network to download the model and, from Milestone 11, for the backup of F18 after the user has signed in. That backup holds only what F18 lists, and Android's own backup stays off.
 
@@ -1144,14 +1163,14 @@ The three feel sliders, the current onboarding step, the picked model, the appea
 3. Encrypt the passphrase with the Keystore key, and save the result and its IV in a file in `noBackupFilesDir`. The plain passphrase is never written to storage and never logged.
 4. On every launch, read that file, decrypt the passphrase with the Keystore key, and give it to SQLCipher when Room opens the database. It goes there as a raw key (`x'...'` with 64 hex digits), so SQLCipher does not derive a key from it. That would cost start time and add nothing to 32 random bytes.
 
-- Use Room 3 (`androidx.room3`, 3.0.3). Call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(rawKey, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging uses `room3-paging`. Read the SQLCipher and Room 3 docs again before writing this, because both APIs are new.
+- Use Room 3 (`androidx.room3`, 3.0.3). Call `System.loadLibrary("sqlcipher")`, then pass SQLCipher's `SQLCipherDriver(rawKey, null, null)` to `Room.databaseBuilder(...).setDriver(...)`. Paging will use `room3-paging`.
 - Don't require user authentication or an unlocked device for the key. `DailyDropWorker` must open the database at night while the phone is locked.
 - Don't use `androidx.security:security-crypto`. It is deprecated in favor of using the Android Keystore directly.
 - All of this lives in `:core:database`. The rest of the app only sees DAOs.
-- If the passphrase can't be decrypted, for example because the Keystore key is gone, the saved designs can't be recovered. Never delete the database silently. Show an error with a "Start fresh" button that deletes the database, the passphrase file and the key.
+- If the passphrase can't be decrypted, for example because the Keystore key is gone, the saved designs can't be recovered. Never delete the database silently. Show an error with two buttons. "Try again" opens the database once more. "Start fresh" asks first, and then deletes the database, the passphrase file and the key.
 - Only the database is encrypted. Thumbnail images and DataStore are not (see "Still open" in section 1).
-- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked on the phone in Milestone 4.
-- Check that SQLCipher's native library is aligned for 16 KB pages, which newer phones need.
+- Unit tests can't use the Keystore or SQLCipher's native library. DAO tests use an in-memory database with `BundledSQLiteDriver`. The encrypted path is checked by runs of the app on a device.
+- SQLCipher's native library must be aligned for 16 KB pages, which newer phones need. Version 4.22.0 is (`test-report-part-1.md` of Milestone 4). Check it again after an update.
 
 **Tag weights:** `weight = max(0.1, 1 + (3 if picked) + learned)`. A bookmark adds 1 to `learned` for each of the design's tags, "Not for me" takes away 0.25, and a "this or that" choice adds 0.5. Picks and learned values are stored separately, so onboarding can be redone without losing what the app has learned.
 
@@ -1177,8 +1196,8 @@ Stop after each one so it can be checked on the phone.
 | 1 | Tokens, 3 templates including `sampler_01`, renderer, prompt compiler, Detail screen with the size switch (F3) | Sliders update the design and prompt with no AI involved, and background blur works on the phone |
 | 2 | The app's look in Material 3 Expressive (F15): the theme, the color themes for light and dark mode with "Dynamic", Feed, Detail and the test screen of Milestone 0 moved from glass panels to Material components, a color picker in Detail, the two faults the final test of Milestone 1 found in Detail (the back gesture at the ends of a slider, and landscape with the keyboard open), and Settings > Appearance with its DataStore | No app screen has a glass panel, a drag from the end of a slider no longer leaves Detail, no template's picture changes, a theme picked in Appearance is still there after a restart, and a slider drag in Detail still draws 90% of its frames within 32 ms on the phone |
 | 3 | The models on the phone, the way Google's AI Edge Gallery does it: a list of models to pick from in place of the one fixed file name, the download inside the app with resume and a file check, the engine's lifetime, "Choose a model" as the first screen of a new install, and an AI models screen in Settings. The overview and what was built are below this table | On a new install with no file pushed by `adb`, a tap on Download brings a model onto the phone over Wi-Fi. A download that was stopped halfway goes on from the same place, and a damaged file is never used. With two models on the phone, the next recipe comes from the picked one, and the pick is still there after a restart. In airplane mode, the benchmark passes the gate of Milestone 0 with the recommended model, and the engine closes after 60 seconds without a request |
-| 4 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
-| 5 | Presets, onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
+| 4 | Encrypted Room database (section 9), `DesignGrid`, adaptive navigation and panes (4.3), Library, bookmarks and collections (F5), lock and shuffle (F6) with the styles and tones of the presets (6.8) | Saved designs survive a restart, the database file can't be read as plain SQLite, and the app works at every size in 4.3, including rotating and folding |
+| 5 | The tastes and feel sliders on top of the presets of Milestone 4 (6.8), onboarding (F1), combo picker, and the paged Feed (4.2) with the component type bar, filled by shuffle | A new install goes from Welcome to 5 matching designs, then a grid that grows with Quick mix, in airplane mode with no model installed |
 | 6 | `GenerateRecipe` in the app's flow (the engine exists since Milestone 0, the model download since Milestone 3), Create screen (F4) with `ReadDesignRequest` (7.7) | With the model installed, a typed request produces a saved design in airplane mode, and F4's "done when" is met |
 | 7 | Load more uses Gemma through `FillFeedPage`, daily worker and notification (F2) | Load more adds designs one by one, scrolling stays smooth while Gemma works, and new designs appear after a night on the charger |
 | 8 | More templates, 26 to 30 written by hand in total: 15 sections and 11 to 15 component templates (6.1); 8 screen kinds built from the sections (F17) with the Screens chip; and more palettes | Every template and every screen kind passes validation with 100 random shuffles, F17's "done when" is met, a test adds a screen kind as a JSON file and it is drawn with no new composable, and on the test phone Gemma makes a valid recipe for each of the 8 kinds within the 15-second limit |
@@ -1402,7 +1421,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - supabase-kt would save the session as plain JSON in SharedPreferences. Give it a `sessionManager` that keeps the session in the table `backup_session` of the encrypted database, and a `codeVerifierCache` in memory, so the library writes no file. No second Keystore key is needed, and "Start fresh" (section 9) deletes the session together with the database.
 - The ID token, the session and the address of the account never go into a log, a nav key, the saved state or a file outside the database. The release build sets `defaultLogLevel = LogLevel.NONE`. Version 3.9.0 holds the fix that keeps session values out of the platform log.
 - Each sign-in gets a new nonce of 32 bytes from `SecureRandom`. Google gets its SHA-256, and Supabase gets the nonce itself. "Skip nonce check" stays off at Supabase. Google's own sample does not hash the nonce, so follow the sample of Supabase.
-- Rows from Supabase are input from outside. A restored design passes `validateRecipe` with the template manifests. A row that fails is skipped and counted. It never stops the restore and is not deleted at Supabase. A collection name passes the rules of `CollectionName`, and a name with invisible characters is refused (`security-report-part-4.md` of Milestone 4, note 2). The restore has a limit for the number of rows and for the size of each text.
+- Rows from Supabase are input from outside. A restored design passes `validateRecipe` with the template manifests. A row that fails is skipped and counted. It never stops the restore and is not deleted at Supabase. A collection name passes `checkCollectionName` (section 9), which refuses a name with invisible characters since part 6 of Milestone 4. The restore has a limit for the number of rows and for the size of each text.
 - HTTPS only. The project gets no network security file that allows plain HTTP and no trust settings of its own.
 - The address of the project, its publishable key (`sb_publishable_...`) and the Web client id of Google come from `local.properties`, which git ignores. A build without them shows "Backup is not set up in this build", and everything else works, so the tests need none of them. These values are in every APK and are not secrets, but they stay out of the public repository.
 - The secret key (`sb_secret_...`), the old `service_role` key, the password of the database and the client secret of Google are never in the app, in the repository or in `local.properties`. An architecture test fails when a file holds `sb_secret_` or `service_role`.
@@ -1482,7 +1501,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - **Unit:** validator, JSON parser (fences, extra text, cut-off JSON), prompt compiler, combo picker weights, contrast fix, shuffle with locks, and each ViewModel.
 - **Reading a request (7.7):** with `FakeModelEngine`, values outside the lists are dropped, "none" is empty, a broken reply still leads to a design, the user's words win over the tastes, and a changed chip skips the sorting step.
 - **Reading a picture (F13):** the colors of a test picture end up in the five color tokens, colors that Gemma wrote are not used, and the copy in the cache folder is gone after success, an error and a cancel.
-- **Every template:** the manifest parses and has a matching `TemplateRegistry` entry (a screen kind needs none, but all its sections must exist), all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
+- **Every template:** the manifest parses and has a matching `templateRegistry` entry (a screen kind needs none, but all its sections must exist), all tokens exist in `tokens.json`, all `{placeholders}` can be filled, and `.part(...)` names are valid.
 - **Sections (F17):** a screenshot of every variant of every section, and every pick stays within what its kind allows.
 - **Export:** export every template with its default values into a separate source set that the build compiles. Also check that no `t.`, `s[` or `.part(` is left over.
 - **Presets:** every style range fits inside the token ranges, and every palette passes the contrast check with every style.
@@ -1493,9 +1512,9 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - **Model list:** the mark for phones with 12, 8, 6, 4 and 3 GB, the pick survives a restart, only a ready model can be picked, a new pick closes the old engine before the new one loads, and deleting the picked model moves the pick.
 - **Backup (F18):** with `FakeBackupRepository`, the Backup screen in each of its states. Against a small local server or a fake, never against the real project: a backup, a restore that skips a row with an unknown template, a text that is too long or a name with invisible characters, a restore that doubles nothing, a session that Supabase ended and a paused project. The schema change with `backupId` keeps the saved designs. The policies at Supabase with two users: the second reads, changes and deletes no row of the first, and a request without a sign-in gets no row. On device: no request to Supabase before the sign-in, and no token in the log or in a file outside the database. The account sheet of Google belongs to Android, so one sign-in by hand on the vivo proves it (assumed).
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
-- **Screen sizes (Roborazzi):** screenshots of Feed, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
-- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). `choose-model.yaml` needs an emulator with no model file, `collections.yaml` needs a device with nothing saved and no collection, `panes.yaml` needs a window of at least 840 x 480 dp, and the last two need a debug build and a model on the device. The commands are in `.claude/rules/conventions.md`.
-- **End to end (Maestro), later:** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, saving to a collection, and Create once the model is installed.
+- **Screen sizes (Roborazzi):** screenshots of Feed, Library, a collection, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. From 840 dp on, a screen that is a pane is drawn at the width of its pane. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
+- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation and the size of the `Pixel_10_Pro_XL`. `engine-reuse.yaml` a debug build and a ready model, and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/conventions.md`.
+- **End to end (Maestro), later:** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, and Create once the model is installed.
 - **On device:** the 20 typed requests of F4 with the values that are expected for each, saved like the benchmark, and Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 
 ## 13. Rules for the coding session
