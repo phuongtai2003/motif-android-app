@@ -63,11 +63,19 @@ private fun download(address: String, archive: File, library: File) = runCommand
 private fun checkBinaries(library: File) {
     try {
         binarySha256BySlice.forEach { (slice, sha256) ->
-            checkSha256(library.resolve("$slice/CLiteRTLM.framework/CLiteRTLM"), sha256)
+            val binary = library.resolve("$slice/CLiteRTLM.framework/CLiteRTLM")
+            checkIsThere(binary)
+            checkSha256(binary, sha256)
         }
     } catch (error: GradleException) {
         library.deleteRecursively()
         throw error
+    }
+}
+
+private fun checkIsThere(binary: File) {
+    if (!binary.isFile) {
+        throw GradleException("$binary is missing, so the whole library was deleted. The next build fetches it again.")
     }
 }
 

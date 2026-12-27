@@ -120,7 +120,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode :shared:embedEngineForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -173,6 +173,7 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Motif;
@@ -189,6 +190,8 @@
 					"$(inherited)",
 					"-framework",
 					Shared,
+					"-framework",
+					CLiteRTLM,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.taiphuong.motif;
 				PRODUCT_NAME = Motif;
@@ -205,6 +208,7 @@
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
+					"$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)",
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Motif;
@@ -221,6 +225,8 @@
 					"$(inherited)",
 					"-framework",
 					Shared,
+					"-framework",
+					CLiteRTLM,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.taiphuong.motif;
 				PRODUCT_NAME = Motif;
