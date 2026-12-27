@@ -1,8 +1,8 @@
 # Milestone 5, part 1: Koin in place of Hilt, test report
 
-- 27 December 2026, second round. Judged at `bc6a769`, with fix round 2, pull request 1f and the repair of a test. The full checks ran on `a5188b5`, and only documents changed after it. The device builds are from `adf7951`, and no production code changed after that
+- 27 December 2026, third round. Judged at `bc4f5cb`, with fix round 2, pull request 1f, the repair of a test and the test of the lazy wiring. The full checks ran on that commit. The device builds are from `adf7951`, and no production code changed after that
 - Tester: Claude (Opus), did not plan or build the part
-- **Who ran what:** the planner ran the full checks, the thirteen flows, the download, the force stop, the start times and the phone. The tester opened the result files, read the code and the tests, ran three modules again, planted two faults, opened the app once and ran two flows. See "The tester's own runs"
+- **Who ran what:** the planner ran the full checks, the thirteen flows, the download, the force stop, the start times and the phone. The tester opened the result files, read the code and the tests, ran the tests of the changed modules again, planted faults, opened the app and ran two flows. See "The tester's own runs"
 - Devices: `emulator-5556` (`Motif_No_Model`, release build) and `emulator-5554` (`Pixel_10_Pro_XL`, debug build, only read by the tester). The tester did not touch the vivo V2352A. Its numbers are the planner's
 - Evidence is in `evidence/part-1/`, which is git-ignored. File names below are in that folder
 
@@ -13,17 +13,18 @@
 - **AC-8, Android: passes now.** The gap of the first round is closed. A ViewModel without a definition fails a test.
 - **AC-5: still not met.** The medians of part 1 on the vivo are 352 ms and 337 ms, and the limit is 300 ms. They are from before 1f, and the phone was not measured again.
 - **Pull request 1f does what the developer asked, with one exception that is on purpose:** WorkManager still starts at every opening, only later and on a background thread. No gain in start time was shown.
-- **One new gap in the tests, no break in the app:** no test fails when a Koin module file hands over a part eagerly. See "Problem 2".
-- **Test cases:** 28 of 28 pass as they are written (T-1 to T-29, there is no T-8).
-- **Tests:** 1455 passed, 0 failed, 0 skipped. **Pictures:** 253 of 253 unchanged. **Flows:** 13 of 13 passed on the build of 1f.
+- **No gap in the tests that this report named as a problem is open.** Problem 1 and Problem 2 are closed.
+- **Test cases:** 29 of 29 pass as they are written (T-1 to T-30, there is no T-8).
+- **Tests:** 1456 passed, 0 failed, 0 skipped. **Pictures:** 253 of 253 unchanged. **Flows:** 13 of 13 passed on the build of 1f.
 
-## What the first round found, and what closed it
+## What the earlier rounds found, and what closed it
 
-The first round judged `78a558a`.
+The first round judged `78a558a`, the second one `bc6a769`.
 
 | Finding | Closed by |
 |---|---|
 | **Problem 1:** the tester deleted `viewModelOf(::CollectionViewModel)`, and `./gradlew test` still passed. `MotifGraphTest` reads only what the definitions need, and nothing needs a ViewModel. AC-8 failed in part | **Closed** by fix round 2 (`de91af8`): `DefinitionRulesTest` (T-22, T-23). The tester planted the same fault again, and `:architecture-tests` fails and names the class |
+| **Problem 2:** the tester wrote `lazyOf(get())` in place of `inject()` in two Koin module files, so that the opening built `ModelSession` and WorkManager again, and no test failed | **Closed** by `ca29d24` (T-30). The same fault fails a test now |
 | **AC-5:** over the limit | **Open.** Nothing changed on the phone |
 
 ## Criteria
@@ -38,7 +39,7 @@ The first round judged `78a558a`.
 
 | AC | So far | Proof | What is missing |
 |---|---|---|---|
-| AC-1 | **PASS for part 1** | 1455 tests from scratch, no failure. 253 of 253 pictures unchanged. No baseline file changed since `4a5858c` | The end of the milestone |
+| AC-1 | **PASS for part 1** | 1456 tests from scratch, no failure. 253 of 253 pictures unchanged. No baseline file changed since `4a5858c` | The end of the milestone |
 | AC-2 | **PASS for part 1** | 13 of 13 flows on the builds of 1f: eleven on the release build with R8, two on the debug build, because only that has the test screen | The end of the milestone |
 | AC-3 | **Not in this part.** Shown in part | The debug build of 1c went over the build of Milestone 4 on `emulator-5554`: the model file has the same size, and `smoke.yaml` passes. On the vivo the model files, the database and the DataStore files are there after the installs, and the app starts | Nobody looked for a saved design, a collection or an own pick after the update |
 | AC-4 | **Not in this part** | No frame times were measured, as the plan says | All of it |
@@ -72,14 +73,15 @@ The developer asked: "make all of the DI lazily loaded, so that the app won't lo
 - **Two cases differ.** After a force stop with a waiting download, on Android 17, a receiver of WorkManager starts it on the main thread, before our code. And while "Choose a model" is not answered, it starts a little earlier, because the first screen then reads the jobs. The second case is from the code only.
 - **Start time:** 18 cold starts of each build on the emulator, in turns, had medians of 194 ms before and 189.5 ms after. In each order the build that was measured first was faster. **So no gain was shown,** and no loss either.
 
-### Problem 2: no test holds the lazy wiring
+### Problem 2: closed by T-30
 
-- **Steps:** write `lazyOf(get())` in place of `inject()`, in `MotifModules.kt` for `ModelSession` and in `GenerationDataModule.kt` for WorkManager. Both parts are then built at the opening again, as before 1f. Run the tests of `:app`, `:data:generation` and `:architecture-tests`.
-- **Expected:** a test fails.
-- **Actual:** `BUILD SUCCESSFUL` (`tester/round-2/3-fault-eager-wiring.txt`).
-- **Cause:** T-24 and T-25 build the classes by hand and give them their own `Lazy`. T-27 looks only for `createdAtStart` and `createEagerInstances`.
-- **How bad:** the app is right today. A later change could take the gain of 1f away, and nobody would notice. Nothing would crash.
-- **Possible fix:** a test in the started app that builds `MainViewModel` through Koin and checks that `ModelSession` and WorkManager were not asked for.
+- **The test:** `MotifApplicationTest` starts the app with its real Koin modules, replaces three parts, and builds `MainViewModel`. The storage never answers, and asking for `ModelSession` or WorkManager throws.
+- **The tester's trial:** the same fault as in round 2, in both files at once. 1 of 106 tests of `:app` failed, the new one. The message was "The opening starts WorkManager before the first screen is known", because WorkManager is asked for first.
+- **Each part on its own:** the planner tried both, and each failed with its own message (`lazy-parts/wiring-test-fails-when-eager.txt`, read, not run again).
+- **What T-30 does not catch:**
+  - What happens after the first screen is known, such as WorkManager on the main thread. T-26 and the device log show that part.
+  - Another part that the opening builds too early. The test knows only these two.
+  - The engine class or WorkManager, when code asks for them past these two definitions, for example with `WorkManager.getInstance` in a class.
 
 ### T-28: the changed wording
 
@@ -95,7 +97,7 @@ The developer asked: "make all of the DI lazily loaded, so that the app won't lo
 - The test is about the start intent. It never got as far as a first screen: with the real storage the opening always ended in an exception on a background thread, and nobody checked it. With a storage that never answers, the ViewModel, the activity and the intent are still the real ones. Both checks of the test are the same.
 - That Koin can build the real `DesignStorage` is held by `MotifApplicationTest`. Its behavior is held by the tests of `:data:design` and `:core:database`.
 - The failure is older than 1f: the same trial fails on the code before it, at the third try. The README says why the first two tries passed.
-- **One sentence of the README is not right.** It says that the exception comes because a unit test has no Android Keystore. The saved result names another cause: `ExceptionInInitializerError` in `Cipher.getInstance`, "Framework jar verification can not be initialized". So the Java classes for encryption could not start under Robolectric. The code turns the usual Keystore errors into the database error screen (`DatabasePassphrase`), but this is an `Error` and passes through. It was seen in the unit test only.
+- **The cause:** `Cipher.getInstance` can't start under Robolectric (`ExceptionInInitializerError`). The code turns the usual Keystore errors into the database error screen, but this is an `Error` and passes through. It was seen in the unit test only. The README names this cause now.
 - **Still open:** no test opens the app through the real `MainActivity` up to a screen. Only the flows do.
 
 ## AC-5: what was shown and what was not
@@ -123,7 +125,7 @@ The tester read the numbers from the raw files in `vivo/` and counted the median
 |---|---|---|
 | T-1 | PASS, but alone it shows less than AC-8 | `MotifGraphTest`, again. It failed on fault B of round 1. It can't see a missing ViewModel, which T-22 does. The three lists of extra types hold what the plan says and nothing more |
 | T-2 | PASS | `MotifGraphTest`, again. It expects `MissingKoinDefinitionException` for a class with a missing part |
-| T-3 | PASS | `MotifApplicationTest`, 3 tests with T-6, again. It builds 8 repositories, stores and the session, and 10 use cases. 7 parts are one instance. Two of its tests failed on fault B of round 1 |
+| T-3 | PASS | `MotifApplicationTest`, 4 tests with T-6 and T-30, again. It builds 8 repositories, stores and the session, and 10 use cases. 7 parts are one instance. Two of its tests failed on fault B of round 1 |
 | T-4 | PASS | `GenerationDataModuleTest`, 2 tests with T-5, again. It failed on fault B of round 1, so the worker really gets its parts from Koin |
 | T-5 | PASS | The same class. All five parts of the plan are asked for twice. No run shows that this test fails with `factory` |
 | T-6 | PASS | `MotifApplicationTest`, again |
@@ -131,11 +133,11 @@ The tester read the numbers from the raw files in `vivo/` and counted the median
 | T-9 | PASS | See AC-7 |
 | T-10 | PASS | `InjectionRulesTest`, again. A second test gives the rule a ViewModel that names Koin, and it is found |
 | T-11 | PASS | `VisibilityRulesTest`, 1 test, again. Classes, properties and functions are read. No run shows it failing on the new kind of declaration. It covers `impl` and data modules, as the plan says, and not `:core:database` |
-| T-12 | PASS, at the second full run | `end-of-part/` on `a5188b5`: 1284 of 1284 tasks ran. The tester counted the result files: 1455 tests, 0 failures, 0 errors, 0 skipped, and 253 of 253 pictures unchanged. The run before it, on `adf7951`, had 1 failed test. See "The repair of `MainActivityTest`" |
+| T-12 | PASS | `end-of-part/` on `bc4f5cb`: 1284 of 1284 tasks ran. The tester counted the result files: 1456 tests, 0 failures, 0 errors, 0 skipped, and 253 of 253 pictures unchanged. An earlier run, on `adf7951`, had 1 failed test of 1455. See "The repair of `MainActivityTest`" |
 | T-13 | PASS | `flows/emulator-5554-smoke-1c.txt`: 13 steps completed, none failed. The build is the one of 1c (`a1292f1`), over the build of 13:08 |
 | T-14 | PASS | `flows/emulator-5556-smoke-T14.txt`: 13 steps. Again by the tester, in round 1 on the same APK and in round 2 on the build of 1f: 13 steps each |
 | T-15 | PASS | The picture `download/download-progress-2.png` shows "Downloading · 90 MB of 0.3 GB" with its line. The log names `ModelDownloadWorker` and `onStartJob`, and the service is in the foreground. The download was not finished |
-| T-16 | PASS | `lazy-parts/flows/`: all thirteen ran again on the builds of `adf7951`, each with exit 0 and no failed step. The 180 files inside that release APK are equal to those of the build on `a5188b5` (compared again by the tester). The two pictures of the blur flow were looked at in round 1 only: sharp at 0 dp, soft at 24 dp |
+| T-16 | PASS | `lazy-parts/flows/`: all thirteen ran again on the builds of `adf7951`, each with exit 0 and no failed step. The 180 files inside that release APK are equal to those of the build on `bc4f5cb` (compared by the tester). The two pictures of the blur flow were looked at in round 1 only: sharp at 0 dp, soft at 24 dp |
 | T-17 | PASS, because it only asks to write the median down | See "AC-5". The number is over the limit |
 | T-18 | PASS | Round 1: the tester read both APKs, and the permissions, components and exported flags are the same. After 1f the size is still 77,261,472 bytes, and the manifest dump is equal to the one of `6fb9a42` |
 | T-19 | PASS | The name of `ModelDownloadWorker` stays, in the mapping of `6fb9a42` and in the one of the last release build |
@@ -143,24 +145,33 @@ The tester read the numbers from the raw files in `vivo/` and counted the median
 | T-21 | PASS | `DatabaseModuleTest`, 3 tests, again. With `factory` each fails: the passphrase and the database in `fix-round-1/T-21-fails-with-factory.txt`, the gate in `security/r2-s04-gate-mutation-result.txt` |
 | T-22 | PASS | `DefinitionRulesTest`, 6 tests with T-23 and T-27, again. The tester's fault A fails it now, and the message names `CollectionViewModel`. Limit: it compares words. A ViewModel whose name does not end in `ViewModel` is not seen, and a name in a comment of the module file would count as a definition. All eleven ViewModels of today end that way |
 | T-23 | PASS | The same class. It failed when `libraryFeatureModule` was taken out of the list (`fix-round-2/T-23-fails-without-the-module.txt`, read, not run again). Limit: a name anywhere in `MotifModules.kt`, outside its declaration and the imports, counts as listed |
-| T-24 | PASS, but it shows less than "the app does not build it" | `MainViewModelTest`, 27 tests, again. It failed when the ViewModel asked for the session at once (`lazy-parts/tests-fail-when-eager.txt`). It gives the ViewModel a `Lazy` of its own, so it does not hold what the module file passes. See "Problem 2" |
-| T-25 | PASS, with the same limit | `HuggingFaceModelRepositoryTest`, again. It failed when `DownloadJobs` asked for WorkManager at once. Its `Lazy` comes from the test too |
+| T-24 | PASS, but it shows less than "the app does not build it" | `MainViewModelTest`, 27 tests, again. It failed when the ViewModel asked for the session at once (`lazy-parts/tests-fail-when-eager.txt`). It gives the ViewModel a `Lazy` of its own, so it does not hold what the module file passes. T-30 does |
+| T-25 | PASS, with the same limit | `HuggingFaceModelRepositoryTest`, again. It failed when `DownloadJobs` asked for WorkManager at once. Its `Lazy` comes from the test too. T-30 holds the module file |
 | T-26 | PASS | `HuggingFaceModelRepositoryDownloadTest`, again. WorkManager is asked for on another thread than the caller's. That a waiting job is then planned again is work of WorkManager and is not in this test |
 | T-27 | PASS | `DefinitionRulesTest`, again. A made-up module with `createdAtStart` is found. Limit: it looks for the two words `createdAtStart` and `createEagerInstances`. A part that the opening asks for by `get()` is not seen |
 | T-28 | PASS as it is worded now, on Android 17 only | `lazy-parts/device/force-stop-after.txt`: 1 job, 0 after the force stop, 1 after the next opening, 0 after Stop, the same as before 1f. See "T-28" |
 | T-29 | PASS, because it only asks to write the medians down | `in-turns-5556*.txt`, medians counted again. No difference in start time was shown. The vivo was not measured |
+| T-30 | PASS | `MotifApplicationTest`, again. It fails with the eager wiring. For its limits see "Problem 2" |
 
 The tester also compared the Koin modules with the Hilt modules and annotations of `4a5858c` in round 1. Each part that was `@Singleton` is a `single`, and no other part became one. 1f changed no kind.
 
 ## The tester's own runs
 
+### Round 3, on `bc4f5cb`
+
+| Run | Result | File in `tester/round-3/` |
+|---|---|---|
+| Fault B of round 2 again, then `:app:testDebugUnitTest --rerun` | **Caught.** 106 tests, 1 failed: "the opening builds neither the model session nor WorkManager before the first screen is known" | `fault-eager-wiring.txt` |
+
+The fault was reverted at once, and `git diff` was empty. No other Gradle run and no device in this round. That all tests pass without the fault is from the planner's run from scratch.
+
 ### Round 2, on `bc6a769`
 
 | Run | Result | File in `tester/round-2/` |
 |---|---|---|
-| The tests of `:app`, `:data:generation` and `:architecture-tests` with `--rerun` | `BUILD SUCCESSFUL in 13s`. 105, 147 and 74 tests, no failure. The same counts as in `end-of-part/` | `1-tests.txt` |
+| The tests of `:app`, `:data:generation` and `:architecture-tests` with `--rerun` | `BUILD SUCCESSFUL in 13s`. 105, 147 and 74 tests, no failure. The same counts as in the full run on `a5188b5` | `1-tests.txt` |
 | Fault A again: no definition of `CollectionViewModel` | **Caught.** 1 of 74 failed in `:architecture-tests`: "every ViewModel has a definition in a Koin module file of its own module" | `2-fault-viewmodel.txt` |
-| Fault B: `lazyOf(get())` in place of `inject()` in two module files | **Not caught.** `BUILD SUCCESSFUL in 11s`, see "Problem 2" | `3-fault-eager-wiring.txt` |
+| Fault B: `lazyOf(get())` in place of `inject()` in two module files | **Not caught.** `BUILD SUCCESSFUL in 11s`. T-30 closed that | `3-fault-eager-wiring.txt` |
 | One opening of the release build, then Home | WorkManager on a background thread, no crash, the process stays | `4-opening.txt` |
 | `collections.yaml` and `smoke.yaml`, release build of 1f | Exit 0, 61 s and 48 steps, 18 s and 13 steps. No crash and no error of Koin in the log | `5-flow-*.txt` |
 
@@ -189,7 +200,6 @@ The tester also compared the Koin modules with the Hilt modules and annotations 
 
 - **A cold start within 300 ms** with part 1. The build of 1f was never on the vivo.
 - **A cut-off download on Android 12 to 16,** and that it goes on from the saved bytes after 1f.
-- **The lazy wiring by a test.** See "Problem 2".
 - **A saved design, a collection and own picks after an update** from Milestone 4. The files are there, but nobody looked at what is in them.
 - **A finished download with Koin,** and a download that waits from the build of Milestone 4 and is picked up by the new one. The download of T-15 ran in the build before 1f. With 1f only waiting jobs were seen.
 - **The single `DataStore` of Settings.** No test holds it. Today only one part uses it, and that part is one instance.
@@ -197,17 +207,13 @@ The tester also compared the Koin modules with the Hilt modules and annotations 
 - **The test screen in a release build.** It is not reachable there, so its ViewModel ran in the debug build only.
 - **Frame times.** The part draws nothing in another way.
 
-## Documents that say more than was shown, or are old
+## Documents
 
-- `fix-leaking-test/README.md`: the cause of the exception, see "The repair of `MainActivityTest`". The file is not in the repository.
-- `plan-part-1.md`, "Main flow": the diagram still builds `MainViewModel` with `ModelSession`, and names only `MotifGraphTest` and `MotifApplicationTest` as the tests that find a missing part.
-- `plan-part-1.md`, "Data and API": `MainViewModel` is still listed with `viewModelOf`. Since 1f it is a lambda.
-
-The sentences of `docs/project-overview.md` about the opening, the receiver and the start time say no more than was shown.
+The sentences that round 2 named as old or wrong, in the plan and in `fix-leaking-test/README.md`, are corrected. The tester found no sentence in the changes since then that says more than was shown.
 
 ## For later parts
 
-- **The developer decides:** a test for "Problem 2", now or later.
+- **The developer decides:** whether AC-5 stays open until a session on the vivo that measures the build of Milestone 4 and the new build in turns.
 - **Part 5:** the Koin start moves to `:shared`. The rules of `DefinitionRulesTest` have to read the new place, and T-23 looks for the file name `MotifModules.kt`.
 - **Part 7:** AC-8 for the graph of iOS.
 - **Part 8:** measure AC-5 again on the vivo, with the build of Milestone 4 and the new build in turns. Then AC-3 with a saved design, a collection and own picks, and AC-4.

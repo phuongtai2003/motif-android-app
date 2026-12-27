@@ -269,12 +269,12 @@ Rules for every builder and tester of this part:
       Files: `evidence/flows/`
 - [x] 31. By the planner, with your OK: six cold starts of the release build on the vivo, as after Milestone 4 (`TotalTime` of `am start -W`). The build is signed with the debug key of the Mac and goes over the debug build. Test T-17.
       Files: `evidence/start-times.md`
-- [ ] 32. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the search of T-20. Test T-12.
-- [ ] 33. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
+- [x] 32. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the search of T-20. Test T-12.
+- [x] 33. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
       Files: `security-report-part-1.md`, `test-report-part-1.md`
 - [x] 33a. Fix round 1, after the security report (no must-fix, notes 1 to 5): a test in `:core:database` holds that the passphrase, the gate and the database are one instance each (T-21). `docs/project-overview.md` gets the number of libraries that were asked at osv.dev (245), the log line of SQLCipher with the path of the database, and the limit of `allowOverride(false)`. This plan is corrected. Then every check runs from scratch again, and the security tester reads the change.
       Files: `core/database/src/test/.../DatabaseModuleTest.kt` (new), `docs/project-overview.md`, this plan
-- [ ] 33b. Fix round 2, after the test report (AC-8 for Android has a gap: a ViewModel without a definition fails no test). Two architecture rules: every ViewModel is named in a Koin module file of its own module (T-22), and every Koin module is in the list of `MotifModules.kt` or is included by another module file (T-23). `docs/project-overview.md` says which check finds which missing definition. Then every check runs from scratch again, and the tester reads the change.
+- [x] 33b. Fix round 2, after the test report (AC-8 for Android has a gap: a ViewModel without a definition fails no test). Two architecture rules: every ViewModel is named in a Koin module file of its own module (T-22), and every Koin module is in the list of `MotifModules.kt` or is included by another module file (T-23). `docs/project-overview.md` says which check finds which missing definition. Then every check runs from scratch again, and the tester reads the change.
       Files: `architecture-tests/src/test/.../DefinitionRulesTest.kt` (new), `docs/project-overview.md`, this plan
 
 ### Pull request 1f: `milestone-5/1f-parts-at-first-use`
@@ -295,8 +295,8 @@ What is true before it: no definition is built when Koin starts. Each one is bui
       Files: `MainActivityTest.kt`, `MainViewModelTest.kt`, `SilentDesignStorage.kt` (new, from a class inside `MainViewModelTest`)
 - [x] 39b. After the test report on 1f (Problem 2: no test holds the lazy wiring): a test opens the real wiring of the app and fails when Koin builds `ModelSession` or WorkManager with `MainViewModel` (T-30).
       Files: `MotifApplicationTest.kt`
-- [ ] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
-- [ ] 41. The ticks of this plan and the status of part 1 in `parts.md`.
+- [x] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
+- [x] 41. The ticks of this plan and the status of part 1 in `parts.md`.
 
 ## Test cases
 
