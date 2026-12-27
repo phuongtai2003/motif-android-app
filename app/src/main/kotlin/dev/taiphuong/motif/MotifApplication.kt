@@ -1,21 +1,32 @@
 package dev.taiphuong.motif
 
 import android.app.Application
-import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import dagger.hilt.android.HiltAndroidApp
-import javax.inject.Inject
+import org.koin.android.ext.koin.androidContext
+import org.koin.androidx.workmanager.factory.KoinWorkerFactory
+import org.koin.core.context.startKoin
+import org.koin.core.context.stopKoin
 
-@HiltAndroidApp
 class MotifApplication :
     Application(),
     Configuration.Provider {
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
-
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
-            .setWorkerFactory(workerFactory)
+            .setWorkerFactory(KoinWorkerFactory())
             .build()
+
+    override fun onCreate() {
+        super.onCreate()
+        startKoin {
+            allowOverride(false)
+            androidContext(this@MotifApplication)
+            modules(motifModules)
+        }
+    }
+
+    override fun onTerminate() {
+        stopKoin()
+        super.onTerminate()
+    }
 }

@@ -2,7 +2,6 @@ package dev.taiphuong.motif.feature.benchmark.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.generation.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelId
@@ -10,7 +9,6 @@ import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-internal class BenchmarkViewModel @Inject constructor(
+internal class BenchmarkViewModel(
     private val modelRepository: ModelRepository,
     private val pickModel: PickModel,
     private val runModelBenchmark: RunModelBenchmark,

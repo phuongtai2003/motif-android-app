@@ -2,10 +2,6 @@ package dev.taiphuong.motif.feature.library.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.CollectionRepository
 import dev.taiphuong.motif.domain.design.CollectionWriteResult
@@ -19,11 +15,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = AddToCollectionViewModel.Factory::class)
-internal class AddToCollectionViewModel @AssistedInject constructor(
+internal class AddToCollectionViewModel(
     private val collectionRepository: CollectionRepository,
     private val createCollection: CreateCollection,
-    @Assisted private val key: AddToCollectionNavKey,
+    private val key: AddToCollectionNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddToCollectionUiState())
     val state: StateFlow<AddToCollectionUiState> = _state.asStateFlow()
@@ -70,10 +65,5 @@ internal class AddToCollectionViewModel @AssistedInject constructor(
                 it.copy(isNamingCollection = it.isNamingCollection && needsAnotherTry, lastCreateResult = result)
             }
         }
-    }
-
-    @AssistedFactory
-    interface Factory {
-        fun create(key: AddToCollectionNavKey): AddToCollectionViewModel
     }
 }

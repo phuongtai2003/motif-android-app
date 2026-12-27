@@ -2,7 +2,6 @@ package dev.taiphuong.motif.feature.library.impl
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -13,12 +12,12 @@ import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 fun EntryProviderScope<NavKey>.collectionEntry(navigator: Navigator) {
     entry<CollectionNavKey> { key ->
-        val viewModel = hiltViewModel<CollectionViewModel, CollectionViewModel.Factory>(
-            creationCallback = { factory -> factory.create(key) },
-        )
+        val viewModel = koinViewModel<CollectionViewModel> { parametersOf(key) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val showsTwoPanes = LocalShowsTwoPanes.current
         val openDesign = (navigator.keyAbove(key) as? DetailNavKey)?.designId

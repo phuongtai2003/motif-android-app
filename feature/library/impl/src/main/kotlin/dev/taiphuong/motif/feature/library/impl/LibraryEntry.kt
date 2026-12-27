@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.feature.library.impl
 
 import androidx.compose.runtime.getValue
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
@@ -13,10 +12,11 @@ import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import org.koin.compose.viewmodel.koinViewModel
 
 fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
     entry<LibraryNavKey> {
-        val viewModel = hiltViewModel<LibraryViewModel>()
+        val viewModel = koinViewModel<LibraryViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val showsTwoPanes = LocalShowsTwoPanes.current
         val openDesign = (navigator.keyAbove(LibraryNavKey) as? DetailNavKey)?.designId

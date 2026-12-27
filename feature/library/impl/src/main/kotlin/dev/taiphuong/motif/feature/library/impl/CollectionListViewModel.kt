@@ -2,11 +2,9 @@ package dev.taiphuong.motif.feature.library.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.design.CollectionRepository
 import dev.taiphuong.motif.domain.design.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,8 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-internal class CollectionListViewModel @Inject constructor(
+internal class CollectionListViewModel(
     private val collectionRepository: CollectionRepository,
     private val createCollection: CreateCollection,
 ) : ViewModel() {

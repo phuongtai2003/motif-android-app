@@ -2,10 +2,6 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedFactory
-import dagger.assisted.AssistedInject
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.DesignRepository
@@ -41,12 +37,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel(assistedFactory = DetailViewModel.Factory::class)
-internal class DetailViewModel @AssistedInject constructor(
+internal class DetailViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val shuffleDesign: ShuffleDesign,
-    @Assisted key: DetailNavKey,
+    key: DetailNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
     val state: StateFlow<DetailUiState> = _state.asStateFlow()
@@ -218,10 +213,5 @@ internal class DetailViewModel @AssistedInject constructor(
     private fun DetailUiState.withCompiledPrompt(): DetailUiState {
         if (recipe == null || manifest == null) return this
         return copy(prompt = compilePrompt(recipe, manifest, tokenWording, includeScreenSizes))
-    }
-
-    @AssistedFactory
-    interface Factory {
-        fun create(key: DetailNavKey): DetailViewModel
     }
 }

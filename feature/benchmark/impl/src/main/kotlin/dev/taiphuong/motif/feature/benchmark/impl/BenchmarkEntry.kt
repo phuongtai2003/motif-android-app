@@ -7,7 +7,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -15,10 +14,11 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
+import org.koin.compose.viewmodel.koinViewModel
 
 fun EntryProviderScope<NavKey>.benchmarkEntry(navigator: Navigator) {
     entry<BenchmarkNavKey> {
-        val viewModel = hiltViewModel<BenchmarkViewModel>()
+        val viewModel = koinViewModel<BenchmarkViewModel>()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val context = LocalContext.current
         val view = LocalView.current
