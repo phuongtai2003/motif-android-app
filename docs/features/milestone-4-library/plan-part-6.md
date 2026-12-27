@@ -187,16 +187,16 @@ Rules for every builder and tester of this part:
 
 Each step reads its file from top to bottom against the code. Every name in backticks must exist in the code. No number of the final test is written here.
 
-- [ ] 9. `docs/project-overview.md` (AC-44): the modules with `:core:database`, `:core:ui` and `:feature:library`, the libraries with their versions from `gradle/libs.versions.toml`, "How one feature works", "Where to find things", and the known gaps. The new gap of the name rule goes to "Collections". The lists "Part N of Milestone 4 added tests" become one list of the test classes of the milestone by module, without counts.
+- [x] 9. `docs/project-overview.md` (AC-44): the modules with `:core:database`, `:core:ui` and `:feature:library`, the libraries with their versions from `gradle/libs.versions.toml`, "How one feature works", "Where to find things", and the known gaps. The new gap of the name rule goes to "Collections". The lists "Part N of Milestone 4 added tests" become one list of the test classes of the milestone by module, without counts.
       Files: `docs/project-overview.md`
       Check: T-7
-- [ ] 10. `docs/motif.md` (AC-44): the progress line of Milestone 4 without "waits for its review", F5 and F6 in section 3, sections 4.2 and 4.3, section 9 with the name rule, row 4 of section 11, section 12 with the thirteen flows, and every line of "Still open" that this milestone closed or changed. The line of Milestone 11 about a name with invisible characters now names the rule that exists.
+- [x] 10. `docs/motif.md` (AC-44): the progress line of Milestone 4 without "waits for its review", F5 and F6 in section 3, sections 4.2 and 4.3, section 9 with the name rule, row 4 of section 11, section 12 with the thirteen flows, and every line of "Still open" that this milestone closed or changed. The line of Milestone 11 about a name with invisible characters now names the rule that exists.
       Files: `docs/motif.md`
       Check: T-7
-- [ ] 11. `.claude/rules/conventions.md` (AC-44): the table of modules has every module of the milestone, every flow has its row, and "Code" names the shared components and the rules that the architecture tests of this milestone hold. `preferences.md` does not change.
+- [x] 11. `.claude/rules/conventions.md` (AC-44): the table of modules has every module of the milestone, every flow has its row, and "Code" names the shared components and the rules that the architecture tests of this milestone hold. `preferences.md` does not change.
       Files: `.claude/rules/conventions.md`
       Check: T-7
-- [ ] 12. `./gradlew check`.
+- [x] 12. `./gradlew check`.
 
 ### Pull request 6e: `milestone-4/6e-final-test`
 
@@ -326,3 +326,5 @@ Choices of this plan:
 - **The vivo has no StrongBox.** Android names no such feature there, and the key of the database has the security level 1, the trusted environment. So the fallback ran on a real phone, and the path with StrongBox has still run on no device.
 - **The flows of step 14 ran while 6d was written,** with the release build and the debug build of `ac61bdd` from the scratch worktree. Step 13 compares them with the builds of the last commit.
 - **Two more gaps of the name rule,** found by the builder of 6a. The flags of England, Scotland and Wales are refused, because they are built from tag characters, which are format characters. Words that need U+200C or U+200D between letters, as in Persian and in some Indian scripts, are refused too. Step 9 puts both into the known gaps.
+- **Step 10 also changes the lines around the named sections.** Row 5 of section 11 and the progress line of Milestone 5 say that the presets exist, and what is new on top of them (decision 2). Section 4 says which destinations exist today. Section 8 and three other places name `templateRegistry` as the code does.
+- **Step 11 adds a rule for the database** to "Code", because `DatabaseRulesTest` holds one and no bullet named it.
