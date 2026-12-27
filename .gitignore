@@ -15,6 +15,7 @@ xcuserdata/
 *.p12
 *.mobileprovision
 *.cer
+*.p8
 
 # Model files for on-device tests. Never commit them.
 models/

@@ -82,7 +82,7 @@ Tick a line when its milestone has been checked (section 11).
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
-- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gate G2, at the start of part 3, looks at the version again.
+- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gate G2 passed with 2.4.21 too, and nothing in part 3 needed 2.5.0.
 - Feature `api` modules are shared modules for Android and iOS since part 2 of Milestone 5. Kotlin ABI validation works there, with one dump for Android and one for iOS. It does not work in an Android library with built-in Kotlin, so an `api` module can't become one.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
 - The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 12 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
@@ -503,8 +503,9 @@ domain/backup           BackupRepository, the account and the state of the backu
 
 data/design             Room and asset code behind domain/design, thumbnail files
 data/taste              Room and DataStore code behind domain/taste
-data/generation         models.json, ModelCatalog, HuggingFaceModelRepository, ModelDownloadWorker,
-                        ModelTransfer, LiteRtModelEngine, benchmark result files
+data/generation         models.json, ModelCatalog, HuggingFaceModelRepository, DownloadRun, benchmark
+                        result files. For each platform: the engine, the connection, the download jobs
+                        and the folders
                         Later: DailyDropWorker
 data/practice           Room code behind domain/practice
 data/settings           DataStore code behind domain/settings
@@ -524,8 +525,8 @@ core/datastore          DataStore
 core/common             Coroutine dispatchers
 core/testing            Fakes and test rules
 
-shared/                 The iOS framework Shared, made from :core:model and :domain:design so far
-                        (Milestone 5)
+shared/                 The iOS framework Shared, made from :core:model, :domain:design,
+                        :domain:generation and :data:generation so far (Milestone 5)
 iosApp/                 The Xcode project of the iOS app, not a Gradle module (Milestone 5)
 ```
 
@@ -934,7 +935,7 @@ interface ModelEngine {
 }
 ```
 
-The interface is in `:domain:generation`, and `LiteRtModelEngine` in `:data:generation` implements it. `load` tries the GPU first, then the CPU. Each `reply` is a new conversation.
+The interface is in `:domain:generation`, and `:data:generation` implements it with one `LiteRtModelEngine` for each platform. On Android `load` tries the GPU first, then the CPU. On iOS it uses the CPU only (7.2). Each `reply` is a new conversation.
 
 **`ModelSession`** is the only class that calls the engine, and everything else asks the session. Its public functions:
 
@@ -1033,6 +1034,17 @@ try {
 
 - Image input (F13, used by `ReadPicture` in 7.7) also needs `visionBackend`, and content built with `Contents.of(Content.ImageFile(path), Content.Text(...))`.
 
+**On iOS** (since part 3 of Milestone 5, tried on 27 December 2026 in the iPhone 18 Pro simulator only). The same settings, the same log and the same rules for one engine at a time hold there. This is different:
+
+- **The library** is the C library `CLiteRTLM` of the same LiteRT-LM version. `LiteRtModelEngine.ios.kt` calls it from Kotlin. The first build for iOS downloads it, 100 MB. How the build gets it is in `docs/project-overview.md` under "Models on the phone".
+- **CPU only.** In the simulator the GPU ends the whole process (signal 11, two of two tries), and no error comes back. So "GPU first, then CPU" can't work there. The first run on a real iPhone tries the GPU, after Milestone 5.
+- **The cache folder** must be there before the load, or the load fails with `INVALID_ARGUMENT`. The first load writes a cache into it, 788 MB for Gemma 4 E2B. In the test the first load took 3.5 seconds and the second 0.2 seconds.
+- **The JSON format** needs a provider for the constraint, `LlGuidance`. Without one the library ignores the schema and reports no error.
+- **A cancel** goes through `litert_lm_conversation_cancel_process`. It ended a running reply within 30 ms. The library can't stop while it reads the prompt, and it forgets a cancel that comes before its work has begun, in about the first millisecond of a reply. So the engine repeats the cancel every 100 ms until the reply has ended. In 51 tries, 38 of them in about the first 2 milliseconds, each reply ended within 0.3 seconds.
+- **A close** gives no result, so there is no line `Model close failed` on iOS.
+- **The result in the simulator:** 10 of 10 valid recipes with no retry, the slowest after 4.3 seconds, the median 2.9 seconds. The simulator uses the processor and the memory of the Mac, so these numbers say nothing about an iPhone.
+- **The size of the app.** The debug app for the simulator has 55 MB, and 46 MB of them are the library. The release build was not measured.
+
 ### 7.3 Model files
 
 The app has a list of five models, in `data/generation/models.json`. All files come from the account `litert-community` on Hugging Face, need no login and are under the Apache License 2.0:
@@ -1050,6 +1062,7 @@ The app has a list of five models, in `data/generation/models.json`. All files c
 - "Recommended" goes to the first model of the list that may have the mark and fits the memory of the phone: Gemma 4 E2B from 8 GB on, Qwen2.5 1.5B with 4 to 7 GB, and none below 4 GB. Gemma 4 E4B never has it.
 - The app downloads a file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
 - During development, a file can also be copied with `adb` into `models/` in the app's private files folder. This works in the debug build only. The file counts as ready when its name and its exact size are those of the list. The commands are in `docs/project-overview.md`.
+- On iOS a download runs only while the app is in front, and goes on from the saved bytes at the next start. The app has no screen for it before part 7 of Milestone 5. The free-space check there does not count the cache of the engine, which is larger than the 500 MB spare (7.2). Part 7 decides about it.
 - Published speed of Gemma 4 E2B on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
 
 ### 7.4 Generating one recipe
@@ -1341,7 +1354,7 @@ Qwen3 0.6B writes odd words, such as "MoorlightRadio", and Qwen3 1.7B wrote the 
 - Only one engine is open at a time, because two models don't fit into memory together. After a new pick, the current recipe is finished first. Then the engine closes, and the next request loads the new model.
 - While one model downloads, Download is off for the others.
 - If the picked model is deleted, another one that is ready is picked. If there is none, the app works as it does without a model (4.2).
-- The tap on Download is the only thing that starts network use. This milestone added the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`. Only `HttpModelTransfer` opens a connection, and nothing else in the app may use the network. An architecture test holds this too. Milestone 12 adds the backup of F18 as the second use of the network, with rules of its own.
+- The tap on Download is the only thing that starts network use. This milestone added the permissions `INTERNET`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`. Only `HttpModelTransfer` opens a connection, since Milestone 5 also `UrlSessionModelTransfer` on iOS, and nothing else in the app may use the network. An architecture test holds this too. Milestone 12 adds the backup of F18 as the second use of the network, with rules of its own.
 - Ask for the notification permission at the tap on Download. If the user says no, the download still runs, and only the screen shows the progress.
 - Android can refuse the foreground notification when the job starts while the app is in the background. The job then goes on without it and doesn't fail.
 - Ask the server for the file without compression (`Accept-Encoding: identity`), so the saved bytes match the range that is asked for. Add to the partial file only after a reply 206 with the right range. After a reply 200, start again from the first byte.
@@ -1571,7 +1584,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - **Backup (F18):** with `FakeBackupRepository`, the Backup screen in each of its states. Against a small local server or a fake, never against the real project: a backup, a restore that skips a row with an unknown template, a text that is too long or a name with invisible characters, a restore that doubles nothing, a session that Supabase ended and a paused project. The schema change with `backupId` keeps the saved designs. The policies at Supabase with two users: the second reads, changes and deletes no row of the first, and a request without a sign-in gets no row. On device: no request to Supabase before the sign-in, and no token in the log or in a file outside the database. The account sheet of Google belongs to Android, so one sign-in by hand on the vivo proves it (assumed).
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Library, a collection, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. From 840 dp on, a screen that is a pane is drawn at the width of its pane. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
-- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation and the size of the `Pixel_10_Pro_XL`. `engine-reuse.yaml` a debug build and a ready model, and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/conventions.md`.
+- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation and the size of the `Pixel_10_Pro_XL`. `engine-reuse.yaml` a debug build and a ready model, and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/flows.md`.
 - **End to end (Maestro), later:** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, and Create once the model is installed.
 - **On device:** the 20 typed requests of F4 with the values that are expected for each, saved like the benchmark, and Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 
@@ -1588,6 +1601,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 ## 14. References
 
 - LiteRT-LM for Android: https://developers.google.com/edge/litert-lm/android
+- LiteRT-LM releases, with the C library for iOS: https://github.com/google-ai-edge/LiteRT-LM/releases
 - Gemma 4 on LiteRT-LM: https://developers.google.com/edge/litert-lm/models/gemma-4
 - Google AI Edge Gallery, the example for Milestone 3: https://github.com/google-ai-edge/gallery/tree/8f9a716bf518fd67a0dc288293e71fbc55cdb625
 - Long-running workers: https://developer.android.com/develop/background-work/background-tasks/persistent/how-to/long-running

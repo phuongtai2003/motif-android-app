@@ -8,6 +8,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
@@ -34,6 +35,13 @@ class GenerationDataModuleTest {
 
         assertEquals(ModelCatalog().models, models.map { it.info })
         assertIs<LiteRtModelEngine>(koin.get<ModelEngine>())
+    }
+
+    @Test
+    fun `a model is recommended for the memory of the simulator`() = runTest {
+        val models = koin.get<ModelRepository>().models.first()
+
+        assertTrue(models.any { it.isRecommended })
     }
 
     @Test
