@@ -266,7 +266,7 @@ Rules for every builder and tester of this part:
       Files: `evidence/device-runs.md`
 - [x] 30. By the planner: all thirteen flows, each once, on the emulators that `conventions.md` names for them. Test T-16.
       Files: `evidence/flows/`
-- [ ] 31. By the planner, with your OK: six cold starts of the release build on the vivo, as after Milestone 4 (`TotalTime` of `am start -W`). The build is signed with the debug key of the Mac and goes over the debug build. Test T-17.
+- [x] 31. By the planner, with your OK: six cold starts of the release build on the vivo, as after Milestone 4 (`TotalTime` of `am start -W`). The build is signed with the debug key of the Mac and goes over the debug build. Test T-17.
       Files: `evidence/start-times.md`
 - [ ] 32. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the search of T-20. Test T-12.
 - [ ] 33. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
@@ -361,6 +361,7 @@ No earlier report has a point about injection itself.
 
 ## Changes to the plan
 
+- **27 December 2026, step 31.** The phone got three installs, not one, each with the developer's tap. The first try of the first install was refused, because the prompt of the phone was not confirmed in time. Both measurements of part 1 were over the limit of 300 ms (medians 352 ms and 337 ms), so the planner asked, and the developer chose to measure the release build of Milestone 4 in the same session: 349 ms, against 258 ms in the morning. So the phone was slower, not the build. The developer also chose which build goes back: the debug build of part 1. Nothing was uninstalled or cleared. The numbers are in `evidence/part-1/start-times.md`.
 - **27 December 2026, steps 28 to 30.** Three notes, by the planner. First: the download of step 29 loaded about 200 MB, not "some megabytes". The emulator loaded the 0.3 GB file of Qwen3 0.6B fast, and about 20 seconds passed before the clear, which deleted all of it. Second: the build of `main` in step 28 is the release build that the final test of Milestone 4 saved (`ec03abb`), because `main` has only documents after it. The manifests are compared as they are inside the two APKs. Third: the builds of steps 28 to 31 are made at `6fb9a42`, the last commit that changes code. The commits after it change documents only, which step 32 shows.
 - **27 December 2026, step 20.** The planner ran two flows more than step 20 names, once each: `smoke.yaml` and `collections.yaml` with the release build of 1c on the `Motif_No_Model` emulator. No test opens a screen through Koin, and `collections.yaml` opens the two screens with a nav key that `smoke.yaml` does not reach. Both passed, with R8.
 - **27 December 2026, before 1b started.** The graph check of step 10 gets a third list of extra types: the types that a definition of `databaseModule` builds itself in its lambda. The check of Koin reads the constructor of `DatabasePassphrase` and `EncryptedDatabaseGate`, and both take a function and a helper that the module creates in place, as the Hilt module does today. Step 10, decision 5 and one risk say so. T-3 builds these parts for real.
