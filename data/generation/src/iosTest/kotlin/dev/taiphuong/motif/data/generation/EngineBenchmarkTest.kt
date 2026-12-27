@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.generation.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.GATE_MIN_VALID
+import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelFile
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelSession
@@ -18,25 +19,30 @@ import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.microseconds
+import kotlin.time.DurationUnit
 import kotlin.time.measureTime
-import kotlin.time.measureTimedValue
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.toKString
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import okio.Path
 import okio.Path.Companion.toPath
+import platform.Foundation.NSThread
 import platform.posix.getenv
 
 private const val LONG_REQUEST = "Write a very long story about the sea, 500 words."
 private const val COLOR_SCHEMA =
     """{"type":"object","properties":{"color":{"type":"string"}},"required":["color"],"additionalProperties":false}"""
+private val earlyCancels = listOf(200, 500, 800, 1000).map { it.microseconds }
 
 class EngineBenchmarkTest {
     private val modelPath = pathOfVariable("MOTIF_MODEL")
@@ -68,15 +74,12 @@ class EngineBenchmarkTest {
         assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings()))
         val wholeTime = measureTime { assertIs<EngineReply.Text>(engine.reply(LONG_REQUEST, seed = 1)) }
 
-        val (cancelledReply, cancelledTime) = measureTimedValue {
-            withTimeoutOrNull(wholeTime / 4) { engine.reply(LONG_REQUEST, seed = 1) }
-        }
+        val endTimes = (earlyCancels + wholeTime / 4).associateWith { engine.timeToEndCancelledReply(cancelAfter = it) }
         val nextReply = engine.reply("Answer with one word: what color is grass?", seed = 2)
         engine.close()
 
-        println("whole reply $wholeTime, cancelled after ${wholeTime / 4}, ended after $cancelledTime, then $nextReply")
-        assertNull(cancelledReply)
-        assertTrue(cancelledTime < wholeTime / 2)
+        println("whole reply $wholeTime, time from each cancel to the end $endTimes, then $nextReply")
+        assertTrue(endTimes.values.all { it < wholeTime / 2 })
         assertIs<EngineReply.Text>(nextReply)
     }
 
@@ -90,6 +93,12 @@ class EngineBenchmarkTest {
 
         println("reply with a schema: $reply")
         assertEquals(setOf("color"), Json.parseToJsonElement(assertIs<EngineReply.Text>(reply).text).jsonObject.keys)
+    }
+
+    private suspend fun ModelEngine.timeToEndCancelledReply(cancelAfter: Duration): Duration = coroutineScope {
+        val reply = async(ioDispatcher) { reply(LONG_REQUEST, seed = 1) }
+        NSThread.sleepForTimeInterval(cancelAfter.toDouble(DurationUnit.SECONDS))
+        measureTime { reply.cancelAndJoin() }
     }
 
     private fun runWithModel(test: suspend (ModelFile, IosDevice) -> Unit) = runBlocking {
