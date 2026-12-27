@@ -282,13 +282,13 @@ Asked for by the developer on 27 December 2026: "make all of the DI lazily loade
 
 What is true before it: no definition is built when Koin starts. Each one is built at its first use, and a ViewModel is built with its screen. But `MainViewModel` is built at every opening, and it asks for `ModelSession` and, through `IsModelChoicePending`, for `ModelRepository`. That one asks for `DownloadJobs`, and `DownloadJobs` for WorkManager. So WorkManager starts on the main thread at every opening, with its own database, before the first screen shows (the log of T-15 has it, before any tap). Hilt did the same.
 
-- [ ] 35. WorkManager starts at its first use. `DownloadJobs` takes `Lazy<WorkManager>`, and `generationDataModule` gives it with `inject()`. `ModelRepository` gets `resumeDownloads()`, which starts WorkManager on a background thread. Tests T-25 and T-26.
+- [x] 35. WorkManager starts at its first use. `DownloadJobs` takes `Lazy<WorkManager>`, and `generationDataModule` gives it with `inject()`. `ModelRepository` gets `resumeDownloads()`, which starts WorkManager on a background thread. Tests T-25 and T-26.
       Files: `DownloadJobs.kt`, `HuggingFaceModelRepository.kt`, `GenerationDataModule.kt`, `ModelRepository.kt`, `FakeModelRepository.kt`, their tests
-- [ ] 36. `MainViewModel` takes `Lazy<ModelSession>`, and asks for it only when the app goes to the background. After the first screen is known it calls `resumeDownloads()`, so a download that a force stop cut off still goes on at the next opening with no tap (part 4 of Milestone 3 relies on that). Test T-24.
+- [x] 36. `MainViewModel` takes `Lazy<ModelSession>`, and asks for it only when the app goes to the background. After the first screen is known it calls `resumeDownloads()`, so a download that a force stop cut off still goes on at the next opening with no tap (part 4 of Milestone 3 relies on that). Test T-24.
       Files: `MainViewModel.kt`, `MotifModules.kt`, `MainViewModelTest.kt`
-- [ ] 37. An architecture rule: no definition is built when Koin starts (`createdAtStart`, `createEagerInstances`). Test T-27.
+- [x] 37. An architecture rule: no definition is built when Koin starts (`createdAtStart`, `createEagerInstances`). Test T-27.
       Files: `DefinitionRulesTest.kt`
-- [ ] 38. `conventions.md` (the line "Dependency injection") and `docs/project-overview.md` say what is built at the opening, and when a part is taken as `Lazy`.
+- [x] 38. `conventions.md` (the line "Dependency injection") and `docs/project-overview.md` say what is built at the opening, and when a part is taken as `Lazy`.
 - [ ] 39. By the planner: the flows again on the new release build, the download that goes on after a force stop (T-28), and the start time of the build before and after, measured in turns (T-29).
 - [ ] 40. Every check from scratch on the last commit. The security tester and the tester read fix round 2 and this pull request.
 - [ ] 41. The ticks of this plan and the status of part 1 in `parts.md`.
