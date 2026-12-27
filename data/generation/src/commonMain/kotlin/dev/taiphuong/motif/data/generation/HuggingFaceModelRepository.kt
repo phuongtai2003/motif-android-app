@@ -10,7 +10,6 @@ import dev.taiphuong.motif.domain.generation.ModelPickResult
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.domain.generation.recommendedFor
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -72,8 +71,8 @@ internal class HuggingFaceModelRepository(
 
     override suspend fun stop(id: ModelId) = jobs.stop(id)
 
-    override suspend fun resumeDownloads() = withContext(Dispatchers.IO) {
-        jobs.startWorkManagerToRescheduleCutOffDownloads()
+    override suspend fun resumeDownloads() = withContext(ioDispatcher) {
+        jobs.resumeCutOffDownloads()
     }
 
     override suspend fun delete(id: ModelId) = withDownloadLock {
@@ -109,7 +108,7 @@ internal class HuggingFaceModelRepository(
     private fun jobStates(): Flow<Map<ModelId, DownloadJobState>> = flow {
         val ids = catalog.models.map { it.id }
         emitAll(combine(ids.map(jobs::state)) { states -> ids.zip(states).toMap() })
-    }.flowOn(Dispatchers.IO)
+    }.flowOn(ioDispatcher)
 
     private suspend fun readModels(
         jobStates: Map<ModelId, DownloadJobState>,
@@ -151,10 +150,10 @@ internal class HuggingFaceModelRepository(
     }
 
     private suspend fun <T> withPickLock(block: suspend () -> T): T =
-        withContext(Dispatchers.IO) { pickLock.withLock { block() } }
+        withContext(ioDispatcher) { pickLock.withLock { block() } }
 
     private suspend fun <T> withDownloadLock(block: suspend () -> T): T =
-        withContext(Dispatchers.IO) { downloadLock.withLock { block() } }
+        withContext(ioDispatcher) { downloadLock.withLock { block() } }
 }
 
 internal fun DownloadJobState.toModelState(partialBytes: Long, failure: DownloadFailure?): ModelState = when (this) {

@@ -15,30 +15,25 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-internal sealed interface DownloadJobState {
-    data object Idle : DownloadJobState
-    data object Waiting : DownloadJobState
-    data class Transferring(val savedBytes: Long) : DownloadJobState
-    data object Checking : DownloadJobState
-}
-
-internal class DownloadJobs(private val workManager: Lazy<WorkManager>) {
-    suspend fun start(id: ModelId) {
+internal class WorkManagerDownloadJobs(private val workManager: Lazy<WorkManager>) : DownloadJobs {
+    override suspend fun start(id: ModelId) {
         workManager.value.enqueueUniqueWork(id.value, ExistingWorkPolicy.KEEP, downloadRequest(id)).await()
     }
 
-    suspend fun stop(id: ModelId) {
+    override suspend fun stop(id: ModelId) {
         workManager.value.cancelUniqueWork(id.value).await()
     }
 
-    fun startWorkManagerToRescheduleCutOffDownloads() {
-        workManager.value
-    }
+    override suspend fun resumeCutOffDownloads() = startWorkManagerToRescheduleCutOffDownloads()
 
-    fun state(id: ModelId): Flow<DownloadJobState> =
+    override fun state(id: ModelId): Flow<DownloadJobState> =
         workManager.value.getWorkInfosForUniqueWorkFlow(id.value).map { jobs ->
             jobs.firstOrNull()?.toDownloadJobState() ?: DownloadJobState.Idle
         }
+
+    private fun startWorkManagerToRescheduleCutOffDownloads() {
+        workManager.value
+    }
 
     private fun downloadRequest(id: ModelId): OneTimeWorkRequest = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
         .setInputData(id.toData())
