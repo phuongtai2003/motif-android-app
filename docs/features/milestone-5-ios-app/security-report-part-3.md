@@ -1,13 +1,13 @@
 # Milestone 5, part 3: security report (the models on iOS)
 
-27 December 2026. First round: commit `03cd934` on `milestone-5/3j-ios-rules`, compared with `cec64de`, the end of part 2. Second round, for the fixes: commit `83dffbb` on `milestone-5/3k-part-3-reports`, whose last commit of code is `0f6edcb`.
+27 December 2026. First round: commit `03cd934` on `milestone-5/3j-ios-rules`, compared with `cec64de`, the end of part 2. Second round, for the fixes: commit `83dffbb` on `milestone-5/3k-part-3-reports`, whose last commit of code is `0f6edcb`. Third round, only for note 8: commit `3a1d0af` on the same branch.
 Device: an iPhone simulator with iOS 27.3 that this project made for tests. No Android emulator and no real phone was used. The runs with the model used the real file of Gemma 4 E2B on the processor of the Mac.
 
 Security tester: Claude (Opus), did not build the part. File names such as `s05` are the saved outputs in `docs/features/milestone-5-ios-app/evidence/part-3/security/`, listed at the end. A claim that comes only from reading code says so.
 
 ## Verdict
 
-**Ready.** 0 must fix, 0 should fix. Of the 7 notes of the first round, 1, 2, 5 and 6 are fixed, and 3 is fixed for the ways that matter now. Notes 4 and 7 wait on purpose. The second round found one new note (8), which is best fixed now.
+**Ready.** 0 must fix, 0 should fix. Of the 8 notes, 1, 2, 5, 6 and 8 are fixed, and 3 is fixed for the ways that matter now. Notes 4 and 7 wait on purpose.
 
 - **The library of the engine sends nothing home.** In 754 samples over five runs with the model, the process never had an internet socket. It also never called a function that connects.
 - **The library is the published one.** Its pinned sums are right. A wrong, cut or redirected archive is refused before it is unpacked, and since the fix each changed, missing or new file too.
@@ -26,7 +26,7 @@ Security tester: Claude (Opus), did not build the part. File names such as `s05`
 | 5 | Two sentences of the plan were not right | Note (docs) | **Fixed,** read | No |
 | 6 | `.gitignore` did not know signing files | Note | **Fixed** (`0f6edcb`), checked | No |
 | 7 | The Android release is signed with the public fake key | Note | Carried. Milestone 12 | No |
-| 8 | When the check deletes the library, it also deletes what a link in its folder points to, outside the project too | Note | New, from the fix of note 1. Best fixed now | No |
+| 8 | When the check deleted the library, it also deleted what a link in its folder pointed to, outside the project too | Note | **Fixed** (`88c28eb`), checked. It came from the fix of note 1 | No |
 
 ## What needs protecting
 
@@ -123,14 +123,24 @@ Both are right now: a cancel is lost in about the first millisecond, and the lib
 
 As in parts 1 and 2: `CN=Motif Fake Release Key`. A private key is planned for Milestone 12.
 
-### Note 8 (new): the check deletes through links
+### Note 8 (fixed): the check deleted through links
 
-- **Where:** `library.deleteRecursively()` in `checkLibrary`, `EngineLibrary.kt`, line 63. This function of Kotlin goes into linked folders.
-- **Tried** in a folder of the test (`s11-library-trials.txt`): a link to a folder outside the library was put into it. The build stopped, as it should, and **both files behind the link were deleted.** When the whole library was a link to a changed copy, all 31 files of that copy were deleted.
-- **Why now:** the deletion is older. But before the fix a link alone did not start it, because only the two binaries were compared.
-- **How it could hurt:** the developer loses files, without a question. The likely case is a link to the library of another worktree, to save 100 MB. Then only that copy is lost, and it can be fetched again.
+- **What was wrong:** `checkLibrary` in `EngineLibrary.kt` deleted with a function of Kotlin that goes into linked folders. A link to a folder outside the library was put into it. The build stopped, as it should, but both files behind the link were gone. When the whole library was a link to a changed copy, all 31 files of that copy were gone (`s11-library-trials.txt`).
 - **How likely:** low. Nothing in the project makes such a link.
-- **Smallest fix,** tried and taken back: `library.toPath().deleteRecursively()` of `kotlin.io.path`, which does not follow links. It needs two imports and `@OptIn(ExperimentalPathApi::class)`. The files behind the link then stayed, and a changed binary still stopped the build.
+- **The fix:** all three places that delete a folder use `deleteRecursively` of `kotlin.io.path`, which deletes a link and not what is behind it.
+- **Checked** (`s16-links-again.txt`), without any download:
+
+| Case | The build | Files behind the link |
+|---|---|---|
+| A link to a folder, or to a file, inside the library | Stops | All stay |
+| The whole library is a link to a changed copy | Stops | All 31 stay |
+| The whole library is a link to a right copy | Passes | All 31 stay |
+| The folder `unfinished` is a link, and the library can't be fetched | Stops | All stay |
+| One byte more in a binary, no link | Stops, and the library is deleted | |
+| The right library | Passes | |
+| `engine/` itself is a link to a folder with a changed library | Stops | **The library there is deleted.** A file beside it stays |
+
+- **The last case can stay as it is.** Only the folder of the library goes, never something else that is there. It was changed, so it is of no use, and the next build fetches it again. The overview says not to make such a link.
 
 ## Earlier findings
 
@@ -270,7 +280,7 @@ Do not give a debug build to others, because its paths hold the name of the acco
 | Open doors | PASS | Section 10. The iOS app has no URL scheme |
 | Input from outside | PASS, with note 4 | Sections 5 to 7 |
 | Permissions | PASS | Section 10. iOS asks for none |
-| Libraries | PASS, with note 8 | Sections 1 and 2 |
+| Libraries | PASS | Sections 1 and 2 |
 | Release build | PASS | Sections 8 and 10 |
 | Architecture rules | PASS | Run again on the unchanged tree of the second round: 105 tests, 0 failures |
 | WebView, login, biometrics, own encryption, ads | Doesn't apply | The part has none |
@@ -280,7 +290,7 @@ Do not give a debug build to others, because its paths hold the name of the acco
 ## For later parts
 
 - **The notices, before the app is given to anybody,** TestFlight included. LiteRT-LM is under the Apache License 2.0, and its framework holds the notices of 160 other parts. The files are inside the app, but no screen shows them. A page "Licenses" in Settings is the usual answer. `parts.md` names it now. Whether the Android app needs the same was not checked. This is no legal advice.
-- **The first signed build:** look at the signature of the embedded framework, and at the entitlements. A key for App Store Connect (`*.p8`) is not in `.gitignore` yet.
+- **The first signed build:** look at the signature of the embedded framework, and at the entitlements. A key for App Store Connect (`*.p8`) is in `.gitignore` since `e0a31f8`.
 - **The App Store:** neither the app nor the framework has a privacy manifest (`PrivacyInfo.xcprivacy`).
 - **Part 4:** rules for `platform.Security`, and for `NSLog` in `shared/src/iosMain`.
 - **Create:** note 4, and no raw reason of a failed load on a screen, because it holds a path. Both are in `parts.md`.
@@ -328,8 +338,9 @@ In `docs/features/milestone-5-ios-app/evidence/part-3/security/`, git-ignored.
 | `s11-library-trials.txt`, `s12-changed-header.txt`, `s13-what-the-sum-misses.txt` | Second round: the check of the library, and the deletion through links |
 | `s14-cancel-again.txt` | Second round: cancels with real times, and each call to the library |
 | `s15-rules-again.txt` | Second round: the planted files |
+| `s16-links-again.txt` | Third round: the links of note 8 |
 | `scripts/` | The scratch test and the scripts |
 
 ## Questions for the developer
 
-One: does the fix of note 8 go in now, or wait?
+None.
