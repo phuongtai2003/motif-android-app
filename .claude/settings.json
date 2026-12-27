@@ -1,0 +1,29 @@
+{
+  "model": "claude-opus-5-6",
+  "effortLevel": "high",
+  "enabledPlugins": {
+    "figma@claude-plugins-official": false
+  },
+  "skillOverrides": {
+    "cavecrew": "off",
+    "caveman": "off",
+    "caveman-commit": "off",
+    "caveman-compress": "off",
+    "caveman-discover": "off",
+    "caveman-evidence-review": "off",
+    "caveman-explore": "off",
+    "caveman-help": "off",
+    "caveman-learn": "off",
+    "caveman-manage": "off",
+    "caveman-optimize": "off",
+    "caveman-review": "off",
+    "caveman-setup": "off",
+    "caveman-stats": "off",
+    "investigate-first": "off",
+    "lean-build": "off",
+    "migration": "off",
+    "safe-refactor": "off",
+    "surgical-patch": "off",
+    "verify-and-stop": "off"
+  }
+}
