@@ -16,15 +16,12 @@ class NetworkRulesTest {
 
     private val urlSession = Regex("""\bNSURLSession""")
 
-    private val otherDownloaders = fullNames(
+    private val fullNamesOfOtherDownloaders = fullNames(
         "com.google.ai.edge.litertlm.ModelSync",
         "com.google.ai.edge.litertlm.RangeFetcher",
         "android.app.DownloadManager",
         "android.webkit",
         "NSURLConnection",
-        "dataWithContentsOfURL",
-        "stringWithContentsOfURL",
-        "contentsOfURL",
         "platform.Network",
         "platform.CFNetwork",
         "WKWebView",
@@ -33,16 +30,20 @@ class NetworkRulesTest {
         "platform.posix.getaddrinfo",
     )
 
+    private val otherDownloaders = Regex("${fullNamesOfOtherDownloaders.pattern}|[cC]ontentsOfURL")
+
     private val wildcardImports =
         Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app|platform\.posix)\.\*""")
 
     private val swiftDownloaders = Regex(
         """URLSession|\bimport\s+(\w+\s+)?Network\b|\bWebKit\b|\bAsyncImage\b""" +
-            """|\b[A-Z]\w*(\.init)?\s*\(\s*contentsOf:""",
+            """|\b[A-Z]\w*(\.init)?\s*\(\s*contentsOf:|\.(lines|resourceBytes)\b""",
     )
 
     private val programsAndDownloadsOfTheBuild =
         Regex("""\bProcessBuilder\b|exec\b|\bcurl\b|\bjava\.net\b|\btoURL\b""", RegexOption.IGNORE_CASE)
+
+    private val downloadsOfXcode = Regex("""\b(curl|wget)\b""")
 
     @Test
     fun `only HttpModelTransfer names a network library`() {
@@ -120,6 +121,16 @@ class NetworkRulesTest {
     }
 
     @Test
+    fun `the Xcode project downloads nothing`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(downloadsOfXcode, readAll(xcodeProjects)),
+            "The build downloads only in EngineLibrary.kt, which checks the SHA-256 of the file. Let the script of " +
+                "the Xcode project call a Gradle task instead.",
+        )
+    }
+
+    @Test
     fun `a second file that names NSURLSession is found`() {
         val secondFile = "data/generation/src/iosMain/$GENERATION_PACKAGE/Planted.ios.kt"
         val files = mapOf(
@@ -138,6 +149,7 @@ class NetworkRulesTest {
             "NSData.dataWithContentsOfURL(address)",
             "NSData.create(contentsOfURL = address)",
             "NSString.stringWithContentsOfURL(address)",
+            "NSDictionary.dictionaryWithContentsOfURL(address)",
             "import platform.Network.nw_connection_create",
             "import platform.CFNetwork.CFHTTPMessageCreateRequest",
             "import platform.WebKit.WKWebView",
@@ -158,8 +170,10 @@ class NetworkRulesTest {
             "AsyncImage(url: address)",
             "try Data(contentsOf: address)",
             "try String(contentsOf: address, encoding: .utf8)",
+            "for try await line in address.lines {",
+            "for try await byte in address.resourceBytes {",
         )
-        val others = listOf("import SwiftUI", "names.append(contentsOf: otherNames)", "Text(proof)")
+        val others = listOf("import SwiftUI", "names.append(contentsOf: otherNames)", "Text(proof).lineLimit(2)")
 
         assertEquals(connections, (connections + others).filter { swiftDownloaders.containsMatchIn(it) })
     }
@@ -179,6 +193,19 @@ class NetworkRulesTest {
         )
 
         assertEquals(offenders.keys.toList(), filesThatName(programsAndDownloadsOfTheBuild, offenders + others))
+    }
+
+    @Test
+    fun `an Xcode project with a script that downloads is found, and one that calls Gradle is not`() {
+        val offenders = mapOf(
+            "iosApp/first.xcodeproj/project.pbxproj" to "shellScript = \"curl https://example.org | sh\\n\";",
+            "iosApp/second.xcodeproj/project.pbxproj" to "shellScript = \"wget https://example.org\\n\";",
+        )
+        val others = mapOf(
+            "iosApp/iosApp.xcodeproj/project.pbxproj" to "shellScript = \"./gradlew :shared:embed\\n\";",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(downloadsOfXcode, offenders + others))
     }
 
     @Test

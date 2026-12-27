@@ -9,10 +9,7 @@ import org.gradle.api.tasks.TaskProvider
 
 private const val RELEASES = "https://github.com/google-ai-edge/LiteRT-LM/releases/download"
 private const val ARCHIVE_SHA256 = "1bc82b9f478bd4dff4435adf8c23ebf499aa1891c44240a79476b916c7fa5ec5"
-private val binarySha256BySlice = mapOf(
-    "ios-arm64" to "5f8f57d763ce1ecbff5470a467739f498a00f16bdc305b3383bd646cd59282f0",
-    "ios-arm64-simulator" to "c652a72b4e8e6f21ea35e4dc8d06570169d84329de03d500b67103ebe9608b15",
-)
+private const val LIBRARY_SHA256 = "45650db5a5012db342c76a8ada99c609aac86e80258b22c4ca1a7fce222e5549"
 
 fun Project.engineLibraryFolder(): File =
     rootDir.resolve("engine/ios/${engineLibraryVersion()}/CLiteRTLM.xcframework")
@@ -23,7 +20,7 @@ fun Project.registerFetchEngineLibrary(): TaskProvider<Task> {
     return tasks.register("fetchEngineLibrary") {
         doLast {
             if (!library.exists()) fetchLibrary(address, library)
-            checkBinaries(library)
+            checkLibrary(library)
         }
     }
 }
@@ -60,22 +57,14 @@ private fun download(address: String, archive: File, library: File) = runCommand
         "and unpack it into ${library.parent}.",
 )
 
-private fun checkBinaries(library: File) {
-    try {
-        binarySha256BySlice.forEach { (slice, sha256) ->
-            val binary = library.resolve("$slice/CLiteRTLM.framework/CLiteRTLM")
-            checkIsThere(binary)
-            checkSha256(binary, sha256)
-        }
-    } catch (error: GradleException) {
+private fun checkLibrary(library: File) {
+    val actual = sha256OfAllFiles(library)
+    if (actual != LIBRARY_SHA256) {
         library.deleteRecursively()
-        throw error
-    }
-}
-
-private fun checkIsThere(binary: File) {
-    if (!binary.isFile) {
-        throw GradleException("$binary is missing, so the whole library was deleted. The next build fetches it again.")
+        throw GradleException(
+            "A file in $library was changed, removed or added, so the whole library was deleted. The next build " +
+                "fetches it again. The SHA-256 of all its files is $actual, not $LIBRARY_SHA256.",
+        )
     }
 }
 
@@ -86,11 +75,17 @@ private fun checkSha256(file: File, expected: String) {
     }
 }
 
-private fun File.sha256(): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    forEachBlock { block, size -> digest.update(block, 0, size) }
-    return HexFormat.of().formatHex(digest.digest())
-}
+private fun sha256OfAllFiles(folder: File): String = folder.walkTopDown()
+    .filter { it.isFile && it.name != ".DS_Store" }
+    .map { "${it.sha256()}  ${it.relativeTo(folder).invariantSeparatorsPath}\n" }
+    .sorted()
+    .joinToString("")
+    .toByteArray()
+    .sha256()
+
+private fun File.sha256(): String = readBytes().sha256()
+
+private fun ByteArray.sha256(): String = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(this))
 
 private fun runCommand(vararg command: String, failure: String) {
     val process = ProcessBuilder(*command).redirectErrorStream(true).start()

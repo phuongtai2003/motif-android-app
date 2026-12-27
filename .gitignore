@@ -11,6 +11,11 @@ local.properties
 __pycache__/
 xcuserdata/
 
+# Certificates, their keys and profiles that sign the iOS app. Never commit them.
+*.p12
+*.mobileprovision
+*.cer
+
 # Model files for on-device tests. Never commit them.
 models/
 
