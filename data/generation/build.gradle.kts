@@ -56,6 +56,9 @@ kotlin {
             implementation(libs.koin.androidx.workmanager)
             implementation(libs.litertlm.android)
         }
+        iosMain.dependencies {
+            implementation(libs.koin.core)
+        }
         commonTest.dependencies {
             implementation(projects.core.testing)
             implementation(libs.kotlin.test)

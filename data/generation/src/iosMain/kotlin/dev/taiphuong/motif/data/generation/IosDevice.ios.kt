@@ -1,6 +1,11 @@
 package dev.taiphuong.motif.data.generation
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.toKString
+import kotlinx.cinterop.useContents
 import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
@@ -18,7 +23,8 @@ import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
-import platform.UIKit.UIDevice
+import platform.posix.uname
+import platform.posix.utsname
 
 private const val DATA_STORE_FOLDER = "datastore"
 private const val BENCHMARKS_FOLDER = "benchmarks"
@@ -48,8 +54,10 @@ internal class IosDevice(
     fun totalMemoryBytes(): Long = NSProcessInfo.processInfo.physicalMemory.toLong()
 
     fun deviceInfo(): DeviceInfo {
-        val device = UIDevice.currentDevice
-        return DeviceInfo(model = device.model, android = "iOS ${device.systemVersion}", sdk = 0)
+        val version = NSProcessInfo.processInfo.operatingSystemVersion.useContents {
+            "$majorVersion.$minorVersion.$patchVersion"
+        }
+        return DeviceInfo(model = hardwareModel(), android = "iOS $version", sdk = 0)
     }
 
     fun saveTime(): SaveTime {
@@ -76,6 +84,13 @@ internal class IosDevice(
             error = null,
         )
     }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun hardwareModel(): String = memScoped {
+    val system = alloc<utsname>()
+    uname(system.ptr)
+    system.machine.toKString()
 }
 
 private fun systemFolder(directory: NSSearchPathDirectory): Path =
