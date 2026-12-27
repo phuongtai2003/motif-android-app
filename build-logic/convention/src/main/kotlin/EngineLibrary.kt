@@ -1,6 +1,10 @@
+@file:OptIn(ExperimentalPathApi::class)
+
 import java.io.File
 import java.security.MessageDigest
 import java.util.HexFormat
+import kotlin.io.path.ExperimentalPathApi
+import kotlin.io.path.deleteRecursively
 import kotlin.io.path.moveTo
 import org.gradle.api.GradleException
 import org.gradle.api.Project
@@ -29,7 +33,7 @@ private fun Project.engineLibraryVersion(): String? = lib("litertlm-android").ge
 
 private fun fetchLibrary(address: String, library: File) {
     val unfinished = library.resolveSibling("unfinished")
-    unfinished.deleteRecursively()
+    unfinished.toPath().deleteRecursively()
     unfinished.mkdirs()
     try {
         val archive = unfinished.resolve("${library.name}.zip")
@@ -39,7 +43,7 @@ private fun fetchLibrary(address: String, library: File) {
         runCommand("unzip", "-q", archive.path, "-d", unpacked.path, failure = "$archive can't be unpacked.")
         unpacked.resolve(library.name).toPath().moveTo(library.toPath())
     } finally {
-        unfinished.deleteRecursively()
+        unfinished.toPath().deleteRecursively()
     }
 }
 
@@ -60,7 +64,7 @@ private fun download(address: String, archive: File, library: File) = runCommand
 private fun checkLibrary(library: File) {
     val actual = sha256OfAllFiles(library)
     if (actual != LIBRARY_SHA256) {
-        library.deleteRecursively()
+        library.toPath().deleteRecursively()
         throw GradleException(
             "A file in $library was changed, removed or added, so the whole library was deleted. The next build " +
                 "fetches it again. The SHA-256 of all its files is $actual, not $LIBRARY_SHA256.",
