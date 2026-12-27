@@ -295,7 +295,7 @@ iOS is turned on, and the code gets what Kotlin/Native asks for.
 - [x] 28. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug --rerun`, `./gradlew assembleRelease`, `python3 -m unittest discover -s scripts -p "test_*.py"`, `scripts/run_ios.sh`, and a search for `parametersOf` and for a new Koin definition in the diff of the part (T-10, T-13).
 - [ ] 29. By a device subagent, with your OK: the thirteen flows, each once, on the emulators that `conventions.md` names for them, with the builds as in part 1 (T-14).
       Files: `evidence/flows/`
-- [ ] 30. The security report, by a new Opus 5.6 agent. It covers at least: the libraries of the framework, asked at osv.dev, and the changes of the Android list if step 9 found any; the build phase of Xcode that runs Gradle, with the script sandbox off; what the Xcode project holds (no team, no name, no key, no entitlement, no network use); what `.gitignore` keeps out; and the new function per platform in the name check.
+- [x] 30. The security report, by a new Opus 5.6 agent. It covers at least: the libraries of the framework, asked at osv.dev, and the changes of the Android list if step 9 found any; the build phase of Xcode that runs Gradle, with the script sandbox off; what the Xcode project holds (no team, no name, no key, no entitlement, no network use); what `.gitignore` keeps out; and the new function per platform in the name check.
       Files: `security-report-part-2.md`
 - [ ] 31. The test report, by a new Opus 5.6 agent, after the security report.
       Files: `test-report-part-2.md`
