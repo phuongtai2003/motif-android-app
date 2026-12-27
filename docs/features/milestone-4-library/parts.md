@@ -13,7 +13,7 @@ A part is planned just before it is built, because the parts before it change th
 | 3 | Two panes on a wide window, and Detail on a foldable | 2 | M | Built, tested and security tested on 26 December 2026 |
 | 4 | Collections | 2. Built after 3, because its screens are panes too | M | Built, tested and security tested on 26 December 2026, in sixteen pull requests |
 | 5 | Presets, locks and Shuffle | 2. Built after 4, because both change Detail | L | Built, tested and security tested on 27 December 2026, in eleven pull requests |
-| 6 | The final test and the docs | 1 to 5 | S | To do |
+| 6 | The final test and the docs | 1 to 5 | S | Planned on 27 December 2026, in five pull requests |
 
 Parts 3, 4 and 5 don't need each other, but all three change Detail or the app's shell. So they are built one after the other, the one with the most unknowns first.
 
@@ -208,7 +208,7 @@ Pull requests, as built. The number is the one on GitHub:
 | 5g, #183 | The lock of each row and each panel, the Template card, and the shuffle flow |
 | 5h, #184 | The title of a cell gets smaller, down to 9 sp, before it breaks inside a word |
 | 5i, #185 | A grid keeps its place after a turn |
-| 5j | The 48 dp test of "Try again", the runs on the emulators, the docs, every check from scratch and the reports |
+| 5j, #186 | The 48 dp test of "Try again", the runs on the emulators, the docs, every check from scratch and the reports |
 
 ## Part 6: the final test and the docs
 
@@ -220,16 +220,27 @@ Build:
 - On the vivo, with the developer's OK: the start time, a scroll of Feed, a drag of a slider, and the database with a StrongBox key.
 - `docs/motif.md`, `docs/project-overview.md` and `.claude/rules/conventions.md`.
 - The test report and the security report of the milestone.
+- Three extras that the developer asked for on 27 December 2026 (decision 49 of `requirements.md`): a collection name refuses invisible characters, `shuffle.yaml` checks that Shuffle changed the prompt, and `appearance.yaml` sets its default picks itself.
 
-Leave out: new code, except fixes that the reports ask for.
+Leave out: other new code, except fixes that the reports ask for.
 
-Touches: `docs`, `.claude/rules`, `.maestro`.
+Touches: `docs`, `.claude/rules`, `.maestro`, and for the name rule `:domain:design` and `:feature:library:impl`.
 
-Completes: AC-8, AC-40, AC-41, AC-42, AC-43, AC-44.
+Completes: AC-8, AC-40, AC-41, AC-42, AC-43, AC-44, AC-51.
 
 Hidden by: nothing to hide.
 
 Done when: the test report has a result for every criterion, and the security report has no open problem that must be fixed.
+
+Pull requests, as planned in `plan-part-6.md`:
+
+| Name | Holds |
+|---|---|
+| 6a | The plan documents, and a collection name that refuses invisible characters |
+| 6b | `shuffle.yaml` fails when the prompt is the same before and after Shuffle |
+| 6c | `appearance.yaml` sets its default picks itself |
+| 6d | The three docs, read against the code |
+| 6e | Every check from scratch, the thirteen flows, the block on the vivo, the two reports of the milestone, and the numbers in the docs |
 
 ## What each criterion belongs to
 
@@ -240,4 +251,4 @@ Done when: the test report has a result for every criterion, and the security re
 | 3 | AC-24, AC-25, AC-26, AC-27, AC-28 |
 | 4 | AC-4, AC-15, AC-16, AC-17, AC-18, AC-19, AC-20, AC-30 |
 | 5 | AC-29, AC-31, AC-32, AC-33 to AC-39, AC-45, AC-48, AC-49 |
-| 6 | AC-8, AC-40, AC-41, AC-42, AC-43, AC-44 |
+| 6 | AC-8, AC-40, AC-41, AC-42, AC-43, AC-44, AC-51 |
