@@ -229,7 +229,7 @@ Added on 27 December 2026, after the test report said "Not ready" for AC-42 and 
 - [x] 20. AC-51 gets new words, as the developer decided on 27 December 2026: the joiner is allowed "between two symbols". Decision 46 says the same, and decision 50 holds the choice. The code does not change.
       Files: `docs/features/milestone-4-library/requirements.md`
       Check: the second test report judges AC-51 by its new words
-- [ ] 21. Every automatic check again from scratch on the last commit with code, with the outputs saved (AC-42, AC-43). The flows run again only when code of the app changed.
+- [x] 21. Every automatic check again from scratch on the last commit with code, with the outputs saved (AC-42, AC-43). The flows run again only when code of the app changed.
       Files: `evidence/fix-round/`
       Check: T-8 again
 - [ ] 22. The second test report, by the same kind of tester, for what changed. Then step 18 is finished: the numbers in the docs, the status in `parts.md`, and the tick of Milestone 4 only when both reports say "Ready".
