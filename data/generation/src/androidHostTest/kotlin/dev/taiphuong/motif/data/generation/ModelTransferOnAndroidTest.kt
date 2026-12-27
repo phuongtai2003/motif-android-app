@@ -65,6 +65,15 @@ class ModelTransferOnAndroidTest {
         }
     }
 
+    @Test
+    fun `a cut connection keeps every byte that was sent`() = runTest {
+        serverWith(ServerAnswer.CutAfter(HALF_OF_THE_BYTES)).use { server ->
+            HttpModelTransfer(server.androidAddress).download(model, partialFile.toOkioPath()) {}
+
+            assertEquals(HALF_OF_THE_BYTES.toLong(), partialFile.length())
+        }
+    }
+
     private fun serverWith(answer: ServerAnswer) = TestFileServer(ByteArray(MODEL_BYTES), answer)
 
     private suspend fun CoroutineScope.assertStopEndsDownload(server: TestFileServer, isWaiting: () -> Boolean) {

@@ -22,6 +22,7 @@ internal interface ModelTransfer {
 internal sealed interface TransferResult {
     data object Complete : TransferResult
     data object Interrupted : TransferResult
+    data object NoNetwork : TransferResult
     data object Refused : TransferResult
     data object ServerError : TransferResult
 }
@@ -29,7 +30,6 @@ internal sealed interface TransferResult {
 internal fun interface TransferListener {
     suspend fun onProgress(savedBytes: Long)
     fun onReceived(newBytes: Int) = Unit
-    fun onWaitingForNetwork() = Unit
 }
 
 internal data class ReplyHead(

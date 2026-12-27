@@ -3,26 +3,51 @@ package dev.taiphuong.motif.architecture
 import kotlin.test.assertEquals
 import org.junit.Test
 
-private const val GENERATION_SOURCES = "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation"
+private const val GENERATION_PACKAGE = "kotlin/dev/taiphuong/motif/data/generation"
+private const val ANDROID_TRANSFER = "data/generation/src/androidMain/$GENERATION_PACKAGE/HttpModelTransfer.android.kt"
+private const val IOS_TRANSFER = "data/generation/src/iosMain/$GENERATION_PACKAGE/UrlSessionModelTransfer.ios.kt"
 
 class NetworkRulesTest {
     private val networkLibraries = fullNames("java.net", "javax.net", "android.net.http", "okhttp3", "io.ktor")
+
+    private val urlSession = Regex("""\bNSURLSession""")
 
     private val otherDownloaders = fullNames(
         "com.google.ai.edge.litertlm.ModelSync",
         "com.google.ai.edge.litertlm.RangeFetcher",
         "android.app.DownloadManager",
         "android.webkit",
+        "NSURLConnection",
+        "dataWithContentsOfURL",
+        "stringWithContentsOfURL",
+        "contentsOfURL",
+        "platform.Network",
+        "platform.CFNetwork",
+        "WKWebView",
+        "platform.posix.socket",
+        "platform.posix.connect",
+        "platform.posix.getaddrinfo",
     )
 
-    private val wildcardImports = Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app)\.\*""")
+    private val wildcardImports =
+        Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app|platform\.posix)\.\*""")
 
     @Test
     fun `only HttpModelTransfer names a network library`() {
         assertEquals(
-            listOf("$GENERATION_SOURCES/HttpModelTransfer.android.kt"),
+            listOf(ANDROID_TRANSFER),
             productionFilesWith(networkLibraries),
             "The app opens a connection only to download a model. Leave that to HttpModelTransfer in :data:generation.",
+        )
+    }
+
+    @Test
+    fun `only UrlSessionModelTransfer names the network library of iOS`() {
+        assertEquals(
+            listOf(IOS_TRANSFER),
+            productionFilesWith(urlSession),
+            "The app opens a connection only to download a model. " +
+                "Leave that to UrlSessionModelTransfer in :data:generation.",
         )
     }
 
@@ -40,7 +65,7 @@ class NetworkRulesTest {
         assertEquals(
             emptyList(),
             productionFilesWith(wildcardImports),
-            "A wildcard import hides ModelSync, RangeFetcher or DownloadManager from the rule above. " +
+            "A wildcard import hides ModelSync, RangeFetcher, DownloadManager or socket from the rule above. " +
                 "Import each class by its name.",
         )
     }
@@ -50,13 +75,14 @@ class NetworkRulesTest {
         val imports = listOf(
             "import com.google.ai.edge.litertlm.*",
             "import android.app.*",
+            "import platform.posix.*",
             "import com.google.ai.edge.litertlm.Engine",
             "import android.app.Activity",
             "import android.app.job.*",
         )
 
         assertEquals(
-            listOf("import com.google.ai.edge.litertlm.*", "import android.app.*"),
+            listOf("import com.google.ai.edge.litertlm.*", "import android.app.*", "import platform.posix.*"),
             imports.filter { wildcardImports.containsMatchIn(it) },
         )
     }

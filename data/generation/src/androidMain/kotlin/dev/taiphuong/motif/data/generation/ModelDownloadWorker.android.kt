@@ -77,6 +77,8 @@ internal class ModelDownloadWorker(
                 else -> endRunWithoutProgress(info)
             }
 
+            TransferResult.NoNetwork -> RunEnding.TryAgain
+
             TransferResult.Refused -> RunEnding.Failed(DownloadFailure.NoAccess)
 
             TransferResult.ServerError -> RunEnding.Failed(DownloadFailure.ServerError)

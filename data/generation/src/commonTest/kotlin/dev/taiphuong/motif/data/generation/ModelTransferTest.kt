@@ -9,7 +9,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TestTimeSource
 import kotlin.time.TimeSource
 import kotlinx.coroutines.Job
@@ -37,7 +36,7 @@ class ModelTransferTest {
     @Test
     fun `a new download asks for the whole file and saves it`() = runTest {
         TestFileServer(modelBytes).use { server ->
-            val result = HttpModelTransfer(server.address).download(model, partialFile) {}
+            val result = modelTransfer(server.address).download(model, partialFile) {}
 
             val request = server.requests.single()
             assertEquals(TransferResult.Complete, result)
@@ -54,7 +53,7 @@ class ModelTransferTest {
         partialFile.writeBytes(modelBytes.copyOf(SAVED_BYTES))
 
         TestFileServer(modelBytes).use { server ->
-            val result = HttpModelTransfer(server.address).download(model, partialFile) {}
+            val result = modelTransfer(server.address).download(model, partialFile) {}
 
             val request = server.requests.single()
             assertEquals(TransferResult.Complete, result)
@@ -69,7 +68,7 @@ class ModelTransferTest {
         partialFile.writeBytes(ByteArray(SAVED_BYTES))
 
         TestFileServer(modelBytes, ServerAnswer.WholeFile).use { server ->
-            val result = HttpModelTransfer(server.address).download(model, partialFile) {}
+            val result = modelTransfer(server.address).download(model, partialFile) {}
 
             assertEquals(TransferResult.Complete, result)
             assertContentEquals(modelBytes, partialFile.readBytes())
@@ -93,13 +92,13 @@ class ModelTransferTest {
     }
 
     @Test
-    fun `a cut connection keeps the saved bytes and the next run completes the file`() = runTest {
+    fun `a cut connection keeps the start of the file and the next run completes it`() = runTest {
         val cutResult = downloadFrom(ServerAnswer.CutAfter(HALF_OF_THE_BYTES))
         val bytesAfterCut = partialFile.readBytes()
         val nextResult = downloadFrom(ServerAnswer.RequestedBytes)
 
         assertEquals(TransferResult.Interrupted, cutResult)
-        assertContentEquals(modelBytes.copyOf(HALF_OF_THE_BYTES), bytesAfterCut)
+        assertContentEquals(modelBytes.copyOf(bytesAfterCut.size), bytesAfterCut)
         assertEquals(TransferResult.Complete, nextResult)
         assertContentEquals(modelBytes, partialFile.readBytes())
     }
@@ -107,7 +106,7 @@ class ModelTransferTest {
     @Test
     fun `a server that stands still interrupts the download after the read timeout`() = runTest {
         TestFileServer(modelBytes, ServerAnswer.StandStillAfter(HALF_OF_THE_BYTES)).use { server ->
-            val transfer = HttpModelTransfer(server.address, readTimeout = 200.milliseconds)
+            val transfer = modelTransfer(server.address, readTimeout = 200.milliseconds)
 
             val result = transfer.download(model, partialFile) {}
 
@@ -153,7 +152,7 @@ class ModelTransferTest {
         lateinit var download: Job
 
         TestFileServer(modelBytes, ServerAnswer.WholeFileAfter { download.cancel() }).use { server ->
-            download = launch { HttpModelTransfer(server.address).download(model, partialFile) {} }
+            download = launch { modelTransfer(server.address).download(model, partialFile) {} }
             download.join()
 
             assertEquals(1, server.requests.size)
@@ -193,11 +192,16 @@ class ModelTransferTest {
     }
 
     @Test
+    fun `a redirect to another protocol is not followed and keeps the saved bytes`() = runTest {
+        assertFailsWithSavedBytesKept(TransferResult.ServerError, ServerAnswer.RedirectTo("https://127.0.0.1/moved"))
+    }
+
+    @Test
     fun `a partial file with all bytes is complete without a request`() = runTest {
         partialFile.writeBytes(modelBytes)
 
         TestFileServer(modelBytes).use { server ->
-            val result = HttpModelTransfer(server.address).download(model, partialFile) {}
+            val result = modelTransfer(server.address).download(model, partialFile) {}
 
             assertEquals(TransferResult.Complete, result)
             assertTrue(server.requests.isEmpty())
@@ -216,18 +220,14 @@ class ModelTransferTest {
 
     private suspend fun downloadFrom(answer: ServerAnswer): TransferResult =
         TestFileServer(modelBytes, answer).use { server ->
-            HttpModelTransfer(server.address).download(model, partialFile) {}
+            modelTransfer(server.address).download(model, partialFile) {}
         }
 
     private suspend fun progressReports(timeSource: TimeSource): List<Long> {
         val reports = mutableListOf<Long>()
         TestFileServer(modelBytes).use { server ->
-            HttpModelTransfer(server.address, timeSource = timeSource).download(model, partialFile) { reports += it }
+            modelTransfer(server.address, timeSource = timeSource).download(model, partialFile) { reports += it }
         }
         return reports
-    }
-
-    private val clockWithASecondBetweenBlocks = object : TimeSource {
-        override fun markNow() = TimeSource.Monotonic.markNow() - 1.seconds
     }
 }
