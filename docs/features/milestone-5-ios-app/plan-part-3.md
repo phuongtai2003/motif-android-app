@@ -291,19 +291,25 @@ The connection on both platforms, behind one interface, with the tests of today 
       Files: `ModelTransfer.android.kt`, `ModelDownloadWorker.android.kt`, `GenerationDataModule.android.kt`, `NetworkRulesTest.kt` (the message)
       Check of 3e: `./gradlew check` passes. `ModelTransferTest`, `ModelTransferOnAndroidTest` and `ModelDownloadWorkerTest` pass on the computer without a changed assertion.
 
-### Pull request 3e2: `milestone-5/3e2-ios-transfer` (about 550 lines)
+### Pull request 3e2: `milestone-5/3e2-shared-test-server` (about 280 lines)
 
-The connection of iOS, its test server, and the rule that keeps it in one file.
+One test server for the transfer of both platforms.
+
+- [x] 17. The test server. `TestFileServer.kt` in `commonTest` declares what a test needs (the port, the requests it got, its behaviors, stop) and `expect fun startTestFileServer`. The server of today moves to `androidHostTest` as the Android actual. A new one with posix sockets is the iOS actual (`probe-files/iosTest/TestFileServer.kt.txt` shows the sockets).
+      Files: `src/commonTest/.../TestFileServer.kt` (new), `src/androidHostTest/.../TestFileServer.android.kt`, `src/iosTest/.../TestFileServer.ios.kt` (new)
+      Check: `./gradlew check` passes with the tests of 3e, by name and number.
+
+### Pull request 3e3: `milestone-5/3e3-ios-transfer` (about 450 lines)
+
+The connection of iOS and the rule that keeps it in one file.
 
 - [ ] 16. iOS: `UrlSessionModelTransfer` in `ModelTransfer.ios.kt`, as the Behavior section says. Start from `probe-files/iosMain/ModelTransfer.kt.txt`. The probe file reports progress only at the end, has no time source, lets iOS use any network and does not wait for one: all four change here.
       Files: `data/generation/src/iosMain/.../ModelTransfer.ios.kt` (new)
-- [ ] 17. The test server. `TestFileServer.kt` in `commonTest` declares what a test needs (the port, the requests it got, its behaviors, stop) and `expect fun startTestFileServer`. The server of today moves to `androidHostTest` as the Android actual. A new one with posix sockets is the iOS actual (`probe-files/iosTest/TestFileServer.kt.txt` shows the sockets).
-      Files: `src/commonTest/.../TestFileServer.kt` (new), `src/androidHostTest/.../TestFileServer.android.kt`, `src/iosTest/.../TestFileServer.ios.kt` (new)
 - [ ] 18. `ModelTransferTest` goes to `commonTest` with its 19 cases and gets its transfer from `modelTransfer`. A case that can't be written for `NSURLSession` stays in `androidHostTest`, and the report of the builder names it and says why. `ModelTransferOnAndroidTest` stays. One new case for iOS only: the session refuses mobile and expensive networks and waits for a network (T-24).
       Files: `ModelTransferTest.kt`
 - [ ] 18a. The rule for this connection, moved here from step 36: only the file of `UrlSessionModelTransfer` names `NSURLSession`, and no production file names another way to connect that step 36 lists. With its planted fault (T-16).
       Files: `NetworkRulesTest.kt`
-      Check: `./gradlew check` passes. `ModelTransferTest` passes on the computer and on the simulator (T-1 to T-4). `ModelDownloadWorkerTest` passes unchanged. If this pull request passes 600 lines, the iOS server and step 16 become their own pull request `3e2-ios-transfer`, and `ModelTransferTest` moves there.
+      Check: `./gradlew check` passes. `ModelTransferTest` passes on the computer and on the simulator (T-1 to T-4). `ModelDownloadWorkerTest` passes unchanged.
 
 ### Pull request 3f: `milestone-5/3f-shared-download` (about 550 lines)
 
@@ -527,7 +533,8 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 12, one text of a failure.** When the folder `benchmarks` can't be made, the test screen shows `IOException: failed to create directory`, where it showed `FileNotFoundException: ... (No such file or directory)`. Name, place, times and content of the file are the same, and so are the texts of the other three failures that were compared.
 - **Step 13, one more test for Android.** `BackendFallbackTest` threw the exception of the Android library. In `commonTest` it throws one of Kotlin, and the new `BackendFallbackOnAndroidTest` keeps the case with the exception of the library.
 - **Step 13, one more shared file.** `TestDataStore.kt` in `commonTest` opens the DataStore of both store tests.
-- **Pull request 3e is two pull requests.** Steps 14 and 15 are 3e, steps 16 to 18a are 3e2, because all of them together pass 600 lines. `ModelTransferTest` already uses okio and moves in 3e2. So decision 13 now means twelve pull requests.
-- **Step 36, one part comes earlier.** The security report of part 2 wants the rule before the first connection of iOS. So the rule about `NSURLSession` and the other names that connect goes into 3e2, as step 18a. Swift, the project file and the engine stay in 3j.
-- **Steps 14 and 15, no `expect fun modelTransfer` in `commonMain`.** Each platform has its own Koin module, which names its own class, so only the shared tests would call this function. It goes to `commonTest` in 3e2, with its actual functions in the test folders of the platforms.
+- **Pull request 3e is three pull requests.** Steps 14 and 15 are 3e, step 17 is 3e2, and steps 16, 18 and 18a are 3e3, because all of them together pass 600 lines. `ModelTransferTest` already uses okio and moves in 3e3. So decision 13 now means thirteen pull requests.
+- **Step 36, one part comes earlier.** The security report of part 2 wants the rule before the first connection of iOS. So the rule about `NSURLSession` and the other names that connect goes into 3e3, as step 18a. Swift, the project file and the engine stay in 3j.
+- **Steps 14 and 15, no `expect fun modelTransfer` in `commonMain`.** Each platform has its own Koin module, which names its own class, so only the shared tests would call this function. It goes to `commonTest` in 3e3, with its actual functions in the test folders of the platforms.
 - **Steps 15 and 16, the names of the files.** The format check wants a file with one class to have the name of the class. So the files are `HttpModelTransfer.android.kt` and `UrlSessionModelTransfer.ios.kt`. Where this plan says `ModelTransfer.android.kt` and `ModelTransfer.ios.kt`, it means these two.
+- **Step 17, one server for both platforms.** `TestFileServer` with all its answers is in `commonTest`, and only the sockets are written twice, behind `expect fun openTestServerSocket`. There is no `startTestFileServer`.
