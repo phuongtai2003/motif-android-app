@@ -12,10 +12,14 @@ class SharedCodeRulesTest {
         Regex("""(core/model|core/testing|domain/[^/]+|data/generation|feature/[^/]+/api)/build\.gradle\.kts""")
     private val sharedPlugin = Regex("""\bid\("motif\.(shared\.library|feature\.api)"\)""")
     private val frameworkDeclaration = Regex("""\b(XCF|f)ramework\s*[({]""")
-    private val projectBuildFiles = projectRoot.walkTopDown()
-        .onEnter { mayHoldProductionCode(pathInProject(it)) }
-        .filter { it.isFile && isBuildFile(pathInProject(it)) }
-        .associate { pathInProject(it) to it.readText() }
+    private val projectBuildFiles = readAll(buildFiles)
+    private val platformFileOfTheDomain = Regex("""(core/model|domain/[^/]+)/src/.+\.(android|ios)\.kt""")
+    private val typeDeclaration = Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w""")
+    private val iosSource = Regex("""(core/model|domain/[^/]+|data/generation|feature/[^/]+/api)/src/iosMain/.+""")
+    private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|litertlm(?=\.))""")
+    private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
+    private val iosLibrariesOfTheModelCode =
+        iosLibrariesOfTheDomain + setOf("platform.darwin", "platform.posix", "litertlm")
 
     @Test
     fun `every production file of a shared module is in commonMain or is named for its platform`() {
@@ -55,6 +59,26 @@ class SharedCodeRulesTest {
     }
 
     @Test
+    fun `a file of the domain for one platform declares no class, interface or object`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(typeDeclaration, codeIn(platformFileOfTheDomain)),
+            "The models, the rules and the use cases are the same on Android and iOS. Move the class to " +
+                "src/commonMain, and leave only the function that asks the platform in this file.",
+        )
+    }
+
+    @Test
+    fun `the code for iOS uses only the libraries of iOS that its layer needs`() {
+        assertEquals(
+            emptyMap(),
+            otherIosLibraries(codeIn(iosSource)),
+            "A domain module uses only platform.Foundation, with kotlinx.cinterop. Move code that needs more of iOS " +
+                "to a data module or to the app. A library that the model code needs goes into the list of this rule.",
+        )
+    }
+
+    @Test
     fun `a use case for Android only and a module for the JVM only are found`() {
         val useCase = "domain/design/src/androidMain/kotlin/dev/taiphuong/motif/domain/design/usecase/Planted.kt"
         val sources = listOf(
@@ -87,8 +111,50 @@ class SharedCodeRulesTest {
         )
     }
 
-    private fun isBuildFile(pathInProject: String): Boolean =
-        pathInProject.endsWith(".gradle.kts") || pathInProject.startsWith("build-logic/")
+    @Test
+    fun `a class, an interface and an object in a file for one platform are found, and a function is not`() {
+        val offenders = mapOf(
+            "domain/design/src/androidMain/kotlin/ShuffleDesign.android.kt" to "class ShuffleDesign(random: Random)",
+            "domain/design/src/iosMain/kotlin/ShuffleDesign.ios.kt" to "internal actual class ShuffleDesign",
+            "domain/settings/src/iosMain/kotlin/Themes.ios.kt" to "import motif.Theme\n\nfun interface Themes {",
+            "core/model/src/iosMain/kotlin/Ids.ios.kt" to "@Serializable data object Ids",
+        )
+        val others = mapOf(
+            "domain/design/src/iosMain/kotlin/Category.ios.kt" to
+                "internal actual fun categoryOf(text: String): String = \"a class or an object of the text\"",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(typeDeclaration, offenders + others))
+    }
+
+    @Test
+    fun `a domain file with UIKit and a data file with a web view are found`() {
+        val domainFile = "domain/design/src/iosMain/kotlin/Planted.ios.kt"
+        val dataFile = "data/generation/src/iosMain/kotlin/Planted.ios.kt"
+        val sources = mapOf(
+            domainFile to "import platform.Foundation.NSString\nimport platform.UIKit.UIDevice",
+            dataFile to "import platform.posix.uname\nval view = platform.WebKit.WKWebView()",
+            "domain/settings/src/iosMain/kotlin/Language.ios.kt" to "import platform.Foundation.NSLocale",
+            "data/generation/src/iosMain/kotlin/Engine.ios.kt" to "import litertlm.litert_lm_engine_create",
+        )
+
+        assertEquals(
+            mapOf(domainFile to setOf("platform.UIKit"), dataFile to setOf("platform.WebKit")),
+            otherIosLibraries(sources),
+        )
+    }
+
+    private fun codeIn(place: Regex): Map<String, String> =
+        readAll(productionCodeFiles.filter { place.matches(pathInProject(it)) })
+
+    private fun otherIosLibraries(sources: Map<String, String>): Map<String, Set<String>> = sources
+        .mapValues { (path, text) -> iosLibrariesIn(text) - allowedIosLibraries(path) }
+        .filterValues { it.isNotEmpty() }
+
+    private fun iosLibrariesIn(text: String): Set<String> = iosLibrary.findAll(text).map { it.value }.toSet()
+
+    private fun allowedIosLibraries(path: String): Set<String> =
+        if (path.startsWith("data/generation/")) iosLibrariesOfTheModelCode else iosLibrariesOfTheDomain
 
     private fun sourcesInTheWrongPlace(sources: List<String>): List<String> =
         sources.filterNot { allowedPlace.matches(it) }
