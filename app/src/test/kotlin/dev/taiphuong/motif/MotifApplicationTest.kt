@@ -1,5 +1,6 @@
 package dev.taiphuong.motif
 
+import androidx.work.WorkManager
 import dev.taiphuong.motif.domain.design.CollectionRepository
 import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.DesignStorage
@@ -20,12 +21,15 @@ import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import kotlin.reflect.KClass
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.koin.android.ext.android.getKoin
 import org.koin.androidx.workmanager.factory.KoinWorkerFactory
+import org.koin.core.module.Module
+import org.koin.dsl.module
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
@@ -52,6 +56,12 @@ private val useCases: List<KClass<*>> = listOf(
     RunModelBenchmark::class,
 )
 
+private val openingThatNeedsNoModel: Module = module {
+    single<DesignStorage> { SilentDesignStorage() }
+    single<ModelSession> { error("The opening builds the model session") }
+    factory<WorkManager> { error("The opening starts WorkManager before the first screen is known") }
+}
+
 @RunWith(RobolectricTestRunner::class)
 class MotifApplicationTest {
     private val application = RuntimeEnvironment.getApplication() as MotifApplication
@@ -70,5 +80,12 @@ class MotifApplicationTest {
     @Test
     fun `WorkManager gets the worker factory of Koin`() {
         assertIs<KoinWorkerFactory>(application.workManagerConfiguration.workerFactory)
+    }
+
+    @Test
+    fun `the opening builds neither the model session nor WorkManager before the first screen is known`() {
+        koin.loadModules(listOf(openingThatNeedsNoModel))
+
+        assertNull(koin.get<MainViewModel>().state.value.startScreen)
     }
 }
