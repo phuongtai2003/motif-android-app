@@ -263,7 +263,7 @@ Done when: the test report and the security report of the milestone say ready.
 Milestone 5 has no real iPhone and gives the app to nobody. These points wait for the first iPhone and for the App Store:
 
 - **The engine on an iPhone:** the GPU, the memory, the speed and the size of the release app. The code uses the CPU only until then.
-- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app. The files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`) are in `.gitignore`, and `IosProjectRulesTest` finds a team in every settings file of Xcode. The security test has to look at the signature of the library and at the entitlements of that build.
+- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app. The files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`) and a key for App Store Connect (`*.p8`) are in `.gitignore`, and `IosProjectRulesTest` finds a team in every settings file of Xcode. The security test has to look at the signature of the library and at the entitlements of that build.
 - **Mobile data and a personal hotspot.** The settings refuse both, but a simulator has neither.
 - **The backup of iOS.** The flags are set and read back. No backup was made.
 - **A page "Licenses", before the app is given to anybody,** TestFlight included. The library is under the Apache License 2.0 and brings the notices of 160 other parts. The files are inside the app, but no screen shows them. Whether the Android app needs the same was not checked.

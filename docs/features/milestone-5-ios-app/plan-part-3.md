@@ -428,8 +428,11 @@ The fixes for `security-report-part-3.md`, one commit each. This is step 44. It 
       Check, on commit `a62617b`: all three pass. The 253 pictures match, and the checksums of their baselines are those of `main`. The 36 Python tests pass.
 - [x] 42. The library task, by hand, once each: with one changed character in the pinned sum the task fails and names both sums; with the folder in place and the network off, `./gradlew :data:generation:compileKotlinIosSimulatorArm64` passes (T-22). Take the change back.
 - [ ] 43. Security test, with the list below. Report: `security-report-part-3.md`.
-- [x] 44. Fixes for what the security tester found: steps 44a to 44d in pull request 3j2, and here 44e. Notes 4 and 7 stay open, as the report says.
+- [x] 44. Fixes for what the security tester found: steps 44a to 44d in pull request 3j2, and here 44e and 44f. Notes 4 and 7 stay open, as the report says.
 - [x] 44e. Note 5, two sentences of this plan: the one about a cancel right after the start is right now, and the one about the signature was corrected before. The documents follow the fixes, and `parts.md` has the new points of the report: the page "Licenses", a prompt that is too long, and the raw reason of a failed load.
+- [x] 44f. Note 8, a deletion that follows links, from the second round of the security test. The three places that delete a folder use `deleteRecursively` of `kotlin.io.path`, which deletes a link and not what is behind it. `.gitignore` also gets `*.p8`, a key for App Store Connect.
+      Files: `EngineLibrary.kt`, `.gitignore`
+      Check: a link inside the library, the whole library as a link to a changed copy, and the folder `unfinished` as a link. Before the fix all files behind the links were gone (2, 31 and 2). With it the build stops, the link is gone, and all files behind it are there. A changed binary still stops the build, the right library passes, and a missing `engine/` still ends with the message about the network. `./gradlew spotlessCheck :architecture-tests:test :data:generation:compileKotlinIosSimulatorArm64` passes.
 - [ ] 45. Final test, after the security report: everything from scratch, `./gradlew check --rerun-tasks`, every picture, every Maestro flow on the emulators, and step 31 once more. One verdict per criterion. Report: `test-report-part-3.md`.
 - [ ] 46. The status of part 3 in `parts.md`.
 
@@ -489,7 +492,7 @@ One proof per criterion. "Both" means `testAndroidHostTest` on the computer and 
 | Security report 2: no `NSAppTransportSecurity`, no `DEVELOPMENT_TEAM`, no signing identity | Step 37 |
 | Security report 2: which iOS libraries a domain file may import | Step 39 |
 | Security report 2: a library outside Maven has a pinned SHA-256, and OSV is asked in another way | Step 26, and the security list below |
-| Security report 3: notes 1, 2, 3, 5 and 6 | Step 44 |
+| Security report 3: notes 1, 2, 3, 5, 6 and 8 | Step 44 |
 | Security report 3: notes 4 and 7 | Open. Note 4 is in `parts.md` for Create, and note 7 is Milestone 12 |
 | Test report 1: compare the pictures with `--rerun` | The checks of 3b, 3c, 3f and step 41 |
 | Test report 2: the four rule places, and Problem 1 | Steps 35 to 39 |
@@ -650,3 +653,4 @@ The developer approved the plan on 27 December 2026, these five points with it.
 - **Step 44a, what steps 26 and 42 say about the two binaries** is true for 3h to 3j. Since then one sum covers every file, and one message says that a file was changed, removed or added. The message no longer names the file.
 - **Step 44b, the early moments are real now.** `withTimeoutOrNull` rounds a time up to whole milliseconds. So the tries of the security report at 0.2, 0.5 and 0.8 ms were all at 1 ms. The case now sleeps on the thread of the test and then cancels. At 0.2 ms the reply had not reached the library yet and ended at once. At 0.5 ms it was so in some runs. So the lost moments begin at about 0.5 ms.
 - **Step 44c, three names more than the report asks for.** `teamID`, `signingCertificate` and `provisioningProfiles` are the names in the `.plist` file that an export of the app takes. `team-identifier` is the name in an `.entitlements` file.
+- **Step 44f, a link above the library is still followed.** When `engine/` itself is a link to the folder of another worktree, a failed check deletes the library there. This was tried once after the fix. Nothing in the project makes such a link, and `docs/project-overview.md` says not to make one.
