@@ -2,13 +2,11 @@ package dev.taiphuong.motif
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
 import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,8 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-@HiltViewModel
-internal class MainViewModel @Inject constructor(
+internal class MainViewModel(
     appearanceRepository: AppearanceRepository,
     private val designStorage: DesignStorage,
     private val isModelChoicePending: IsModelChoicePending,

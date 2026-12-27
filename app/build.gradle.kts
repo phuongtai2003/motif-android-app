@@ -1,7 +1,6 @@
 plugins {
     id("motif.android.application")
     id("motif.android.compose")
-    id("motif.hilt")
     id("motif.android.screenshot")
 }
 
@@ -59,7 +58,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.work.runtime)
-    implementation(libs.androidx.hilt.work)
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.workmanager)
     implementation(libs.kotlinx.coroutines.core)
