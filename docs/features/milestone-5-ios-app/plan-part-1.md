@@ -1,0 +1,358 @@
+# Milestone 5, part 1: Koin in place of Hilt, plan
+
+Status: Approved
+
+Part 1 of `parts.md`. It completes AC-7. It also shows AC-8 for the Android graph, and gives a first number for AC-5 and AC-6. Nothing for iOS is built.
+
+## Approach
+
+- **The user sees no change.** Only the wiring changes. No screen, no stored data and no `api` module changes.
+- **Koin comes in beside Hilt, then the app switches in one step, then Hilt goes.** Two graphs must never run in one process, because each would open its own DataStore on the same file. So one pull request moves every screen, the activity and the worker together.
+- **Plain Koin, written by hand.** No Koin compiler plugin and no annotations. The plugin is tested up to Kotlin 2.4.20 and the project has 2.4.21.
+- **Every module says what it gives.** A data, domain or feature module has one Koin module in one file. `:app` puts them in one list. A ViewModel, a use case and a repository name no injection library at all.
+- **A class stays as it is.** Only its annotations go. A class with a second constructor for tests keeps both, and its Koin module calls the short one.
+- **Each part lives as long as Hilt kept it.** `@Singleton` becomes `single`, everything else becomes `factory`. The table under "Data and API" names each one.
+- **Three tests stand in for the compiler.** Hilt found a missing part at compile time. Koin finds it at run time. So one test reads every constructor, one test builds the real parts in the started app, and one test builds the worker.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    subgraph app [":app"]
+        Application["MotifApplication (changed): starts Koin, gives WorkManager the worker factory of Koin"]
+        Activity["MainActivity (changed): MainViewModel from Koin"]
+        Modules["MotifModules.kt (new): appModule and the list motifModules"]
+    end
+    subgraph features ["feature impl modules"]
+        FeatureModule["XxxFeatureModule.kt (new): viewModelOf for each ViewModel"]
+        Entry["XxxEntry.kt (changed): koinViewModel, with the nav key as a parameter"]
+        ViewModel["XxxViewModel (changed): plain constructor"]
+    end
+    subgraph domain ["domain modules"]
+        DomainModule["XxxDomainModule.kt (new): use cases, ModelSession"]
+        UseCase["Use cases (changed): no javax.inject"]
+    end
+    subgraph data ["data modules"]
+        DataModule["XxxDataModule.kt (changed): a Koin module in place of the Hilt module"]
+        Worker["ModelDownloadWorker (changed): plain constructor"]
+    end
+    Database["core/database DatabaseModule.kt (changed): a Koin module"]
+    Rules["architecture-tests (changed): InjectionRulesTest (new), VisibilityRulesTest"]
+    Build["build-logic (changed): motif.hilt deleted"]
+
+    Application --> Modules
+    Modules --> FeatureModule
+    Modules --> DomainModule
+    Modules --> DataModule
+    DataModule --> Database
+    Entry --> ViewModel
+    FeatureModule --> ViewModel
+    DomainModule --> UseCase
+    DataModule --> Worker
+```
+
+## Main flow
+
+```mermaid
+sequenceDiagram
+    participant Android
+    participant Application as MotifApplication
+    participant Koin
+    participant Activity as MainActivity
+    participant Entry as an entry builder
+    participant WorkManager
+
+    Android->>Application: onCreate
+    Application->>Koin: startKoin with motifModules, no second definition allowed
+    Note over Koin: nothing is built yet
+    Android->>Activity: onCreate
+    Activity->>Koin: MainViewModel
+    Koin-->>Activity: built with its repositories, the gate and ModelSession
+    Activity->>Entry: the first screen
+    Entry->>Koin: koinViewModel, with the nav key when the screen has one
+    Koin-->>Entry: a ViewModel in the store of this entry
+    WorkManager->>Application: workManagerConfiguration, at its first use
+    Application-->>WorkManager: the worker factory of Koin
+    WorkManager->>Koin: ModelDownloadWorker
+    Koin-->>WorkManager: the worker with its seven parts
+
+    alt a part has no definition
+        Koin-->>Entry: an exception at run time
+        Note over Koin: MotifGraphTest and MotifApplicationTest fail before that, in ./gradlew check
+    end
+```
+
+## Data and API
+
+The library is Koin 4.2.2, with one version in `gradle/libs.versions.toml`:
+
+| Artifact | Used by |
+|---|---|
+| `koin-core` | The two domain modules with use cases |
+| `koin-android` | `:app`, the three data modules, `:core:database` |
+| `koin-compose-viewmodel` | The feature `impl` modules, through `motif.feature.impl` |
+| `koin-androidx-workmanager` | `:data:generation`, `:app` |
+| `koin-android-test` | Tests of `:app` |
+
+Every module file has one public property with its type written out, for example `val designDataModule: Module = module { ... }`.
+
+| File | Definition | Kind |
+|---|---|---|
+| `core/database/.../DatabaseModule.kt`, `databaseModule` | `DatabasePassphrase`, `EncryptedDatabaseGate` as `DatabaseGate`, `MotifDatabase` | `single` |
+| | `DesignDao`, `CollectionDao` | `factory` |
+| `data/design/.../DesignDataModule.kt`, `designDataModule`, which includes `databaseModule` | `RoomDesignRepository` as `DesignRepository`, `RoomCollectionRepository` as `CollectionRepository`, `EncryptedDesignStorage` as `DesignStorage`, `AssetTemplateRepository` as `TemplateRepository` | `single` |
+| `data/generation/.../GenerationDataModule.kt`, `generationDataModule` | `LiteRtModelEngine` as `ModelEngine`, `HuggingFaceModelRepository` as `ModelRepository`, `RunHistoryStore`, `ModelChoiceStore`, `DownloadFailures` | `single` |
+| | `FileBenchmarkRepository` as `BenchmarkRepository`, `PhoneMemory`, `ModelFiles`, `ModelCatalog`, `DownloadSpace`, `ModelTransfer`, `DownloadJobs`, `DownloadNotification`, `WorkManager` | `factory` |
+| | `ModelDownloadWorker` | `workerOf` |
+| `data/settings/.../SettingsDataModule.kt`, `settingsDataModule` | `DataStore<Preferences>`, `DataStoreAppearanceRepository` as `AppearanceRepository` | `single` |
+| `domain/design/.../DesignDomainModule.kt`, `designDomainModule` | `ShuffleDesign`, `CreateCollection`, `RenameCollection` | `factory` |
+| `domain/generation/.../GenerationDomainModule.kt`, `generationDomainModule` | `ModelSession` | `single` |
+| | `DeleteModel`, `DownloadModel`, `GenerateRecipe`, `GenerateRecipeBatch`, `RunModelBenchmark`, `IsModelChoicePending`, `PickModel` | `factory` |
+| `feature/feed/impl/.../FeedFeatureModule.kt`, `feedFeatureModule` | `FeedViewModel` | `viewModelOf` |
+| `feature/detail/impl/.../DetailFeatureModule.kt`, `detailFeatureModule` | `DetailViewModel` | `viewModelOf` |
+| `feature/library/impl/.../LibraryFeatureModule.kt`, `libraryFeatureModule` | `LibraryViewModel`, `CollectionListViewModel`, `CollectionViewModel`, `AddToCollectionViewModel` | `viewModelOf` |
+| `feature/settings/impl/.../SettingsFeatureModule.kt`, `settingsFeatureModule` | `AppearanceViewModel`, `AiModelsViewModel`, `ChooseModelViewModel` | `viewModelOf` |
+| `feature/benchmark/impl/.../BenchmarkFeatureModule.kt`, `benchmarkFeatureModule` | `BenchmarkViewModel` | `viewModelOf` |
+| `app/.../MotifModules.kt`, `appModule` and `motifModules` | `MainViewModel`. The list holds `appModule` and the ten modules above that `:app` can name. `databaseModule` comes in through `designDataModule`, because only a data module may depend on `:core:database` | `viewModelOf` |
+
+How a definition is written:
+
+```kotlin
+val designDomainModule: Module = module {
+    factoryOf(::ShuffleDesign)
+}
+
+val designDataModule: Module = module {
+    includes(databaseModule)
+    single { RoomDesignRepository(get(), get()) } bind DesignRepository::class
+}
+```
+
+How a screen gets its ViewModel:
+
+```kotlin
+val viewModel = koinViewModel<FeedViewModel>()
+val viewModel = koinViewModel<DetailViewModel> { parametersOf(key) }
+```
+
+How the app starts:
+
+```kotlin
+startKoin {
+    allowOverride(false)
+    androidContext(this@MotifApplication)
+    modules(motifModules)
+}
+```
+
+## Behavior
+
+- **Class first, interface second.** A definition is written with the class as its type and the interface bound to it (`single { Impl(get()) } bind Iface::class`), never `single<Iface> { }`. The graph check reads the constructor of the type of a definition, and an interface has none.
+- **One constructor: `singleOf`, `factoryOf`, `viewModelOf`, `workerOf`. Two constructors: a lambda that calls the short one.** A constructor reference of a class with two constructors does not compile.
+- **A nav key is a parameter.** The three ViewModels with a nav key take it as a plain constructor parameter. Koin fills a parameter by its type, and each nav key type exists once.
+- **A second definition of one type stops the start** (`allowOverride(false)`). Without it the later definition wins without a message.
+- **Koin gets no logger.** Nothing about the graph goes to logcat.
+- **WorkManager still starts at its first use.** `MotifApplication` stays a `Configuration.Provider`. The manifest already removes the initializer of WorkManager, and this does not change.
+- **Koin stops in `onTerminate`.** Android never calls it on a device. Robolectric calls it after each test, and a second `startKoin` in one process throws.
+- **Where Koin may be named:** files with the name `*Module.kt` or `*Modules.kt`, entry files (`*Entry.kt`), `MotifApplication.kt`, `MainActivity.kt` and tests. An architecture rule holds this.
+- **Hilt and Koin are both in the build for two pull requests.** After 1b the Koin modules exist and nothing uses them. After 1c the app runs on Koin, and the Hilt modules of the data modules are still compiled and not used. After 1d no Hilt is left.
+- **What the rule about Hilt reads:** Kotlin files, Gradle files, the version catalog, the keep rules and the manifests. A document may name Hilt where it tells what the project had before.
+
+## Steps
+
+One Opus 5.6 builder per pull request, in one worktree (`.claude/worktrees/m5-part-1`), one at a time. Each pull request is based on the branch below it, and only 1a targets `main`. `...` stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`, and `test/...` for the same path under `src/test/kotlin`. `evidence/` stands for `docs/features/milestone-5-ios-app/evidence/part-1/`.
+
+Rules for every builder and tester of this part:
+
+- Read `.claude/rules/clean-code.md`, `.claude/rules/conventions.md` and `.claude/rules/preferences.md` first. No comments in code.
+- A class changes only where this plan says. No other cleanup.
+- Split a pull request that grows past about 600 changed lines of code, and say so in the report.
+- One Gradle command at a time in the worktree. To run a test again: `./gradlew :module:testDebugUnitTest --rerun`, and `./gradlew :module:test --rerun` in a pure Kotlin module.
+- Temporary files go into `build/<role>-tmp/` of the worktree. Nothing is written or deleted outside the worktree, and never in the temp folder of the system. No large test files.
+- A builder commits in the worktree and does not push. The planner reads the diff, runs the tests again, pushes the branch and opens the pull request.
+- The planner runs every step on a device. Every `adb` and `maestro` call names its device. On the `Pixel_10_Pro_XL` emulator, which holds the model file: no uninstall, no cleared data, no build with the fake key. No serial of a real device goes into a tracked file.
+- No attribution line in a commit or a pull request.
+- A step that does not work as written: stop and report, with the output. Do not switch a test or a rule off.
+
+### Pull request 1a: `milestone-5/1a-docs`
+
+- [x] 1. The documents of the milestone as the first commit.
+      Files: `docs/features/milestone-5-ios-app/requirements.md`, `parts.md`, `plan-part-1.md`
+- [x] 2. The new Milestone 5 in the brief: its row in the milestone table and its line in the progress list. The old Milestones 5 to 11 become 6 to 12 in every line of `docs/motif.md` and `docs/project-overview.md`, starting with the highest number. One line says that reports written before 27 December 2026 use the old numbers. The files under `docs/features/` of earlier milestones stay as they are.
+      Files: `docs/motif.md`, `docs/project-overview.md`
+      Check: `grep -nE "Milestones? ([5-9]|1[0-2])\b" docs/motif.md docs/project-overview.md`, and every line of the result is read once. Then `./gradlew check`.
+
+### Pull request 1b: `milestone-5/1b-koin-modules`
+
+- [ ] 3. Koin in the version catalog, and the proof that it builds with the versions of the project. The libraries that the release build holds are listed before and after.
+      Files: `gradle/libs.versions.toml`, `app/build.gradle.kts`, `evidence/dependencies.md`
+      Check: `./gradlew :app:assembleDebug`. `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` before and after, with the new libraries named in the evidence file.
+- [ ] 4. The Koin module of the database, beside the Hilt module in the same file.
+      Files: `core/database/.../DatabaseModule.kt` (change), `core/database/build.gradle.kts`
+      Check: `./gradlew :core:database:testDebugUnitTest`
+- [ ] 5. The Koin modules of the three data modules, each beside its Hilt module in the same file, with the kinds of the table.
+      Files: `data/design/.../DesignDataModule.kt`, `data/generation/.../GenerationDataModule.kt`, `data/settings/.../SettingsDataModule.kt` (change), their three `build.gradle.kts`
+      Check: `./gradlew :data:design:testDebugUnitTest :data:generation:testDebugUnitTest :data:settings:testDebugUnitTest`
+- [ ] 6. The worker is built by the worker factory of Koin, and the five parts that Hilt kept as one instance are one instance. Tests T-4 and T-5.
+      Files: `data/generation/test/.../GenerationDataModuleTest.kt` (new)
+      Check: `./gradlew :data:generation:testDebugUnitTest --rerun`
+- [ ] 7. The Koin modules of the two domain modules, one package above `usecase`.
+      Files: `domain/design/.../DesignDomainModule.kt`, `domain/generation/.../GenerationDomainModule.kt` (new), their two `build.gradle.kts`
+      Check: `./gradlew :domain:design:test :domain:generation:test`
+- [ ] 8. The Koin modules of the five feature modules. `motif.feature.impl` adds `koin-compose-viewmodel`.
+      Files: the five `XxxFeatureModule.kt` of the table (new), `build-logic/convention/src/main/kotlin/motif.feature.impl.gradle.kts`
+      Check: `./gradlew assembleDebug`
+- [ ] 9. `appModule` and the list `motifModules`.
+      Files: `app/.../MotifModules.kt` (new)
+      Check: `./gradlew :app:assembleDebug`
+- [ ] 10. The graph check (AC-8). It reads every constructor of the list. A second test gives it a class whose part has no definition, and it must throw. The extra types of the check are only the nav keys and the types of the test constructors, each list in a constant with a name that says so. `DataStore` is not among them. Tests T-1 and T-2.
+      Files: `app/test/.../MotifGraphTest.kt` (new), `app/build.gradle.kts`
+      Check: `./gradlew :app:testDebugUnitTest --rerun`
+- [ ] 11. The rules. An `impl` or data module may have one more public declaration: a property of the type `Module`. Koin is named only in the files of "Behavior". Tests T-10 and T-11.
+      Files: `architecture-tests/.../VisibilityRulesTest.kt` (change), `architecture-tests/.../InjectionRulesTest.kt` (new), `ModelRulesTest.kt` only when its list of files needs the new module file
+      Check: `./gradlew :architecture-tests:test --rerun`
+- [ ] 12. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: "Entry builder" and a new line "Koin module".
+      Files: `.claude/rules/conventions.md`
+- [ ] 13. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`.
+
+### Pull request 1c: `milestone-5/1c-switch-to-koin`
+
+- [ ] 14. The app starts Koin and gives WorkManager the worker factory of Koin. `MainActivity` takes `MainViewModel` from Koin. `:app` loses `motif.hilt` and `hilt-work`.
+      Files: `app/.../MotifApplication.kt`, `MainActivity.kt`, `MainViewModel.kt` (change), `app/build.gradle.kts`
+      Check: `./gradlew :app:testDebugUnitTest --rerun`. `MainActivityTest` passes without a change (T-7).
+- [ ] 15. The entry files that get a ViewModel call `koinViewModel`. The ten ViewModels of the features lose their Hilt annotations and the three `Factory` interfaces. `motif.feature.impl` loses `motif.hilt` and `hilt-lifecycle-viewmodel-compose`.
+      Files: `FeedEntry.kt`, `DetailEntry.kt`, `LibraryEntry.kt`, `CollectionListEntry.kt`, `CollectionEntry.kt`, `AddToCollectionEntry.kt`, `BenchmarkEntry.kt`, `AppearanceEntry.kt`, `AiModelsEntry.kt`, `ChooseModelEntry.kt`, the ten `XxxViewModel.kt`, `motif.feature.impl.gradle.kts`
+      Check: `./gradlew testDebugUnitTest`
+- [ ] 16. `ModelDownloadWorker` gets a plain constructor. `:data:generation` loses `hilt-work` and its compiler.
+      Files: `data/generation/.../ModelDownloadWorker.kt`, `data/generation/build.gradle.kts`
+      Check: `./gradlew :data:generation:testDebugUnitTest --rerun`
+- [ ] 17. The started app builds every repository, the stores behind them, `ModelSession` and every use case, and the parts that Hilt kept as one instance are one instance. WorkManager gets the worker factory of Koin. Tests T-3 and T-6.
+      Files: `app/test/.../MotifApplicationTest.kt` (new)
+      Check: `./gradlew :app:testDebugUnitTest --rerun`
+- [ ] 18. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: "ViewModel", "Nav key arguments" and "Shell".
+      Files: `.claude/rules/conventions.md`
+- [ ] 19. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`.
+- [ ] 20. By the planner: the debug build goes over the build on the `Pixel_10_Pro_XL` emulator, and `smoke.yaml` runs once. Test T-13.
+      Files: `evidence/flows/`
+
+### Pull request 1d: `milestone-5/1d-hilt-goes`
+
+- [ ] 21. The four Hilt modules go, and their files keep the Koin modules. The classes of the data modules and of `:core:database` lose `@Inject`, `@Singleton` and `@ApplicationContext`. The four build files lose `motif.hilt`. `:core:database` applies KSP itself, for Room.
+      Files: the four module files, the data classes with an annotation, `core/database/build.gradle.kts`, `data/*/build.gradle.kts`
+      Check: `./gradlew :core:database:testDebugUnitTest :data:design:testDebugUnitTest :data:generation:testDebugUnitTest :data:settings:testDebugUnitTest`
+- [ ] 22. The eleven domain files lose `javax.inject`. A use case is a plain class.
+      Files: the three use cases of `domain/design`, the seven of `domain/generation`, `ModelSession.kt`, their two `build.gradle.kts`
+      Check: `./gradlew :domain:design:test :domain:generation:test`
+- [ ] 23. The build logic loses Hilt: the plugin `motif.hilt`, the service that lets one KSP task run at a time, the Hilt plugin of the build logic, and the entries of Hilt, `hilt-work` and `javax.inject` in the catalog. The note at the Kotlin version says that part 2 decides about Kotlin 2.5.0.
+      Files: `build-logic/convention/src/main/kotlin/motif.hilt.gradle.kts` (delete), `MotifBuild.kt`, `build-logic/convention/build.gradle.kts`, `gradle/libs.versions.toml`
+      Check: `./gradlew assembleDebug`
+- [ ] 24. The rule of AC-7: no Kotlin file, Gradle file, catalog, keep rule or manifest names Hilt, Dagger or `javax.inject`. Test T-9.
+      Files: `architecture-tests/.../InjectionRulesTest.kt` (change)
+      Check: `./gradlew :architecture-tests:test --rerun`
+- [ ] 25. The lines of `.claude/rules/conventions.md` that this pull request makes untrue: the list of convention plugins, "Repository", "Use case" and "Dependency injection".
+      Files: `.claude/rules/conventions.md`
+- [ ] 26. `./gradlew spotlessApply`, a look at what it changed, then `./gradlew check`.
+
+### Pull request 1e: `milestone-5/1e-part-1-reports`
+
+- [ ] 27. The docs say what was built: the decision "Dependency injection" and the line about Kotlin 2.5.0 in `docs/motif.md`; the tech table, the row of `:app`, the walk through Feed and the known gaps about Hilt and KSP in `docs/project-overview.md`.
+      Files: those two files
+- [ ] 28. The release build, measured once, against the build of `main`: the size of the APK (77,238,791 bytes before), the components and permissions of the merged manifest, and the name of `ModelDownloadWorker` in `mapping.txt`, which must stay `dev.taiphuong.motif.data.generation.ModelDownloadWorker`. Tests T-18 and T-19.
+      Files: `evidence/release-build.md`
+- [ ] 29. By the planner, on the `Motif_No_Model` emulator with the release build: `smoke.yaml` (T-14). Then one download is started, its progress shows, and the data of the app is cleared (T-15).
+      Files: `evidence/device-runs.md`
+- [ ] 30. By the planner: all thirteen flows, each once, on the emulators that `conventions.md` names for them. Test T-16.
+      Files: `evidence/flows/`
+- [ ] 31. By the planner, with your OK: six cold starts of the release build on the vivo, as after Milestone 4 (`TotalTime` of `am start -W`). The build is signed with the debug key of the Mac and goes over the debug build. Test T-17.
+      Files: `evidence/start-times.md`
+- [ ] 32. Every check again from scratch on the last commit, with its output in `evidence/end-of-part/`: `./gradlew check --rerun-tasks` with its result files, `./gradlew verifyRoborazziDebug`, `./gradlew assembleRelease`, the Python tests, and the search of T-20. Test T-12.
+- [ ] 33. The security report, then the test report, each by a new Opus 5.6 agent. The tester reads the finished security report.
+      Files: `security-report-part-1.md`, `test-report-part-1.md`
+- [ ] 34. The ticks of this plan and the status of part 1 in `parts.md`.
+
+## Test cases
+
+| ID | Covers | Level | Given / when / then | Test file |
+|---|---|---|---|---|
+| T-1 | AC-8 | unit | Given the list `motifModules`, when the graph check reads every constructor, then each parameter has a definition, is a nav key or belongs to a test constructor | `app/test/.../MotifGraphTest.kt` |
+| T-2 | AC-8 | unit | Given a module with a class whose part has no definition, when the same check runs, then it throws | `app/test/.../MotifGraphTest.kt` |
+| T-3 | AC-8 | unit, Robolectric | Given the started app, when each repository, `DesignStorage`, `ModelSession` and each use case is asked for, then it is built. Asked twice, a part that Hilt kept as one instance is the same instance. The start itself shows that no type has two definitions | `app/test/.../MotifApplicationTest.kt` |
+| T-4 | Android stays whole | unit, Robolectric | Given Koin with `generationDataModule`, when the worker factory of Koin is asked for `ModelDownloadWorker`, then it builds one | `data/generation/test/.../GenerationDataModuleTest.kt` |
+| T-5 | Android stays whole | unit, Robolectric | Given the same Koin, when `ModelEngine`, `ModelRepository`, `RunHistoryStore`, `ModelChoiceStore` and `DownloadFailures` are asked for twice, then each is the same instance | `data/generation/test/.../GenerationDataModuleTest.kt` |
+| T-6 | Android stays whole | unit, Robolectric | Given the started app, when WorkManager reads its configuration, then the worker factory is the one of Koin | `app/test/.../MotifApplicationTest.kt` |
+| T-7 | Android stays whole | unit, Robolectric | Given a start intent with an object of another app, when `MainActivity` is created with Koin, then the object is never read | `app/test/.../MainActivityTest.kt` (no change) |
+| T-9 | AC-7 | architecture | Given the whole project, when the rule runs, then no Kotlin file, Gradle file, catalog, keep rule or manifest names Hilt, Dagger or `javax.inject` | `architecture-tests/.../InjectionRulesTest.kt` |
+| T-10 | Rule of this plan | architecture | Given the production code, when the rule runs, then only module files, entry files, `MotifApplication.kt` and `MainActivity.kt` import Koin | `architecture-tests/.../InjectionRulesTest.kt` |
+| T-11 | Rule of this plan | architecture | Given an `impl` or data module, when the rule runs, then its public declarations are entry builders and properties of the type `Module` only | `architecture-tests/.../VisibilityRulesTest.kt` |
+| T-12 | AC-1, early | all | Given the last commit, when `./gradlew check --rerun-tasks` and `./gradlew verifyRoborazziDebug` run, then all pass and the 253 pictures match their baselines | `evidence/end-of-part/` |
+| T-13 | Android stays whole | e2e | Given the debug build after the switch, installed over the build of Milestone 4 on the `Pixel_10_Pro_XL` emulator, when `smoke.yaml` runs, then it passes | `.maestro/smoke.yaml` |
+| T-14 | AC-2, early | e2e | Given the release build with R8 on the `Motif_No_Model` emulator, when `smoke.yaml` runs, then it passes | `.maestro/smoke.yaml` |
+| T-15 | Android stays whole | manual, one emulator run | Given the release build on the `Motif_No_Model` emulator, when "Download" of the smallest model is tapped, then its progress shows, so the worker of Koin runs | `evidence/device-runs.md` |
+| T-16 | AC-2, early | e2e | Given the last commit, when the thirteen flows run, then all pass | `.maestro/` |
+| T-17 | AC-5, first number | manual, the vivo | Given the release build on the vivo, when the app starts cold six times, then the median is written down (258 ms after Milestone 4, the limit is 300 ms) | `evidence/start-times.md` |
+| T-18 | AC-6, first number | manual | Given the release build, when its APK and its merged manifest are compared with those of `main`, then the size is written down, and no component or permission is new | `evidence/release-build.md` |
+| T-19 | Android stays whole | manual | Given `mapping.txt` of the release build, when the line of `ModelDownloadWorker` is read, then the name is not changed, so a download that waits from the old build finds its worker | `evidence/release-build.md` |
+| T-20 | AC-7 | manual | Given the last commit, when `git grep -niE "hilt|dagger|javax\.inject"` runs outside `docs/`, then it finds nothing | `evidence/end-of-part/` |
+
+No frame times are measured. This part draws nothing in another way.
+
+## Points of earlier reports
+
+| Point | From | In this plan |
+|---|---|---|
+| Unsaved designs are deleted after 30 days | Security reports of Milestone 4, for the old Milestone 5 | Step 2. It moves with its milestone, now Milestone 6. Nothing is built here |
+| A shuffled design keeps its template and its type together in the store | Security reports of Milestone 4, for the old Milestone 5 | Step 2, the same |
+| A design that opens by itself starts no generation | Security reports of Milestone 4, for the old Milestone 5 | Step 2, the same |
+| A typed request never goes into the saved state | Security reports of Milestone 4, for the old Milestone 6 | Step 2. Now Milestone 7 |
+| The private signing key | Security reports of Milestone 4, for the old Milestone 11 | Step 2. Now Milestone 12 |
+| An object in the start intent is never read | `MainActivityTest`, from Milestone 4 | Step 14 and T-7. Koin builds the ViewModel of the activity now |
+| The database never logs | `DatabaseRulesTest` | "Behavior": Koin gets no logger. The rule runs in every `check` |
+
+No earlier report has a point about injection itself.
+
+## Decisions to check
+
+1. **A domain module lists its own use cases in a Koin module.** So `koin-core` is in the two domain modules, where `javax.inject` is today. The other way is one list of all use cases in `:app`. Then the iOS app of part 5 needs the same list a second time.
+2. **An `impl` or data module gets a second public declaration,** its Koin module. Today the entry builder is the only one. `VisibilityRulesTest` and `conventions.md` get the new words.
+3. **A ViewModel, a use case and a repository name no injection library.** Koin is named only in module files, entry files, `MotifApplication.kt` and `MainActivity.kt`, and a rule holds it.
+4. **The graph check has three tests, not one.** The check of Koin (T-1) reads constructors and does not look into a lambda. So T-3 builds the real parts in the started app, and T-4 builds the worker. No test builds the ten ViewModels of the features through Koin, because `:app` can't name them. T-1 reads their constructors, and the flows open every screen.
+5. **The check gets a list of types it does not look for:** the three nav keys, and the types that only the test constructors take, such as a function that gives the time. A real part of one of these types would not be missed, because no production constructor takes one.
+6. **A second definition of one type stops the start of the app.** It is a crash at the first start of a wrong build, in place of a silent wrong part.
+7. **Classes with two constructors stay as they are.** Twelve classes have a constructor for tests. Their definitions are lambdas, which the check reads less well than a constructor reference.
+8. **No Koin compiler plugin, and not the Navigation 3 artifact of Koin.** The plugin does not list Kotlin 2.4.21. The artifact is marked experimental, and the entry builders work without it.
+9. **WorkManager stays lazy,** with `MotifApplication` as `Configuration.Provider`. The call `workManagerFactory()` of Koin would start WorkManager at every app start, which costs start time.
+10. **`MotifApplication` stops Koin in `onTerminate`.** It is there for the Robolectric tests only. A device never calls it.
+11. **Old reports keep the old milestone numbers.** Only `docs/motif.md` and `docs/project-overview.md` get the new ones, with one line that says so.
+12. **Five pull requests,** and Hilt and Koin together in the build for two of them. `conventions.md` changes in the pull request that changes the code, so the rules are true after every merge.
+13. **Only the decision "Dependency injection" changes in `docs/motif.md` in this part.** The other rows, such as "Platform", change in the part that builds them.
+14. **No full download in this part.** T-15 starts one and clears the app. A full download of the smallest model would show more and needs your OK.
+15. **AC-7 reads code, build files and manifests.** A document may still say that the project had Hilt.
+
+## Needs approval
+
+- **A new library: Koin 4.2.2** (Apache 2.0), five artifacts from Maven Central. `koin-android` brings `androidx.appcompat` 1.7.1 and `fragment-ktx` 1.8.9 with it. The release build has no AppCompat today, and Fragment 1.5.4 through Hilt. Step 28 measures what that does to the APK.
+- **Libraries that go:** Hilt 2.61, `hilt-lifecycle-viewmodel-compose`, `hilt-work` and its compiler, `javax.inject`.
+- **Changes of the build:** the convention plugin `motif.hilt` is deleted, `motif.feature.impl` changes, and the rule for one KSP task at a time goes. KSP stays for Room.
+- **Changes of `.claude/rules/conventions.md`** in 1b, 1c and 1d.
+- **The vivo,** once, for step 31: the release build signed with the debug key of the Mac, installed over the debug build. No uninstall.
+- **Two emulators,** started by the planner. On `Motif_No_Model`: the release build with the fake key, one started download of some megabytes from Hugging Face, and its data cleared. The `Pixel_10_Pro_XL` emulator only gets a debug build over its build.
+- Nothing else. No change of the database, of a stored file, of an `api` module or of a screen.
+
+## Risks
+
+| Risk | What we do |
+|---|---|
+| Koin 4.2.2 was built with Kotlin 2.3.20, Compose 1.10.2 and Navigation 3 1.0.1, and nobody has shown it with our newer versions | Step 3 is the first step of the code, and it only adds the library and builds. If it fails: stop and report. Koin 4.3.0-Beta1 is the second try, with your OK |
+| The check of Koin reads Kotlin by reflection, and its reflection library is older than our Kotlin | Step 10 shows it. T-2 proves that the check can fail. If the check can't read our classes: stop and report |
+| The check complains about the test constructors more than expected | The list of step 10 grows only by types of test constructors. If a real part would have to go on the list: stop and report |
+| Robolectric does not call `onTerminate`, and the second test of `:app` finds Koin started | Step 14 shows it at once, because `:app` has seven Robolectric test classes. Stop and report |
+| A `single` is written where Hilt had no scope, or the other way round | The table of "Data and API" is the contract. T-3 and T-5 hold the parts that must be one instance. The planner reads every module file against the table |
+| WorkManager does not find the worker and falls back without a message | T-4, T-6 and the device run T-15 |
+| R8 breaks something that only the release build shows | T-14, T-15 and T-19. The guide of Koin says that no keep rule is needed |
+| AppCompat makes the APK larger | Step 28. More than 1 MB: stop and report, before the reports are written |
+| The start gets slower | T-17. Above 300 ms: stop and report |
+| Hilt without `@HiltAndroidApp` does not build in 1c, while the data modules still have their Hilt modules | The builder of 1c moves step 21 into 1c and says so. The pull request then grows, and is split at the data modules if it passes 600 lines |
+| A milestone number is changed twice, or a line is missed | Step 2 starts with the highest number, and every found line is read once |
+| A flow fails on the emulator for a reason of the emulator | One retry, then stop and report |
+
+## Changes to the plan

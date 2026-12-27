@@ -1,0 +1,251 @@
+# Milestone 5 parts
+
+The milestone is too big for one pull request: every module changes its build, the injection changes in every layer, and a second app is added. It is cut into eight parts. Each part is cut again into small pull requests, stacked on each other, as in Milestones 3 and 4. The plan of a part names its pull requests for good. The lists below are a first cut.
+
+A part is planned just before it is built, because the parts before it change the code it builds on.
+
+Two rules hold for every part:
+
+- **Android stays whole.** After each part `./gradlew check` passes, no Android picture differs from its baseline, and the Android app does what it did before.
+- **A gate comes first.** Parts 2 to 5 each start with a gate of `requirements.md`. A gate that fails stops the part. The numbers are reported, and the developer decides.
+
+A module moves to shared code in the part that first shows it on iOS. So a part moves the code, keeps Android as it is and adds the iOS side in one go.
+
+## Overview
+
+| Part | Goal | Depends on | Size | Status |
+|---|---|---|---|---|
+| 1 | Koin in place of Hilt, on Android | Nothing | L | To do |
+| 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | To do |
+| 3 | The models on iOS: files, download and engine | 2 | L | To do |
+| 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | To do |
+| 5 | Feed and Detail on the simulator | 4 | L | To do |
+| 6 | Library, collections, panes and sheets on iOS | 5 | L | To do |
+| 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | To do |
+| 8 | The final test and the docs | 1 to 7 | M | To do |
+
+Parts 3 and 4 don't need each other. Part 3 comes first because its gate has the most unknowns, and its answer can change the scope of the milestone.
+
+## Part 1: Koin in place of Hilt
+
+Goal: the Android app is wired by Koin, with no Hilt left, and looks and behaves the same.
+
+Build:
+- A first pull request with the docs only: the new row for Milestone 5 in `docs/motif.md` and the new numbers of the later milestones.
+- The new library Koin, for the app, the ViewModels of Compose and the WorkManager worker.
+- The 4 Hilt modules become Koin modules. The 11 ViewModels, 3 of them with a nav key, are built by Koin. `ModelDownloadWorker` gets its parts from Koin.
+- The domain modules lose `javax.inject`. A use case is a plain class.
+- A test that builds the whole graph and fails on a missing binding.
+- The convention plugin `motif.hilt` goes, with its rule that lets only one KSP task run at a time.
+- Architecture rules: no file names Hilt, Dagger or `javax.inject`. The rules about entry builders and about use cases get their new words.
+- The release build with R8: `smoke.yaml` once, because a missing keep rule only shows there. The start time on the vivo, measured once.
+
+Leave out: Kotlin 2.5.0, any shared source set, anything for iOS.
+
+Touches: every `impl` module, every `data` module, `:core:database`, the two domain modules with use cases, `:app`, `:architecture-tests`, `build-logic`, `gradle/libs.versions.toml`, `.claude/rules/conventions.md`.
+
+Completes: AC-7.
+
+Also shows, before its part: AC-8 for the Android graph, and AC-5 with a first number.
+
+Hidden by: nothing to hide. The user sees no change.
+
+Done when: `./gradlew check` passes with the 253 pictures unchanged, the thirteen flows pass on the emulators, and a search finds no Hilt in the project.
+
+## Part 2: two platforms, and the pure modules on iOS
+
+Goal: the build knows Android and iOS, the modules without Android code run their tests on the simulator, and an empty iOS app starts.
+
+Gate G1 first: one module builds for both platforms, and its test runs on the simulator, with AGP 9.5.3 and Xcode 27.3.
+
+Build:
+- Kotlin 2.5.0, if the gate needs it.
+- The Compose Multiplatform plugin, and new convention plugins for a shared library, a shared Compose library, a feature `api` and a feature `impl`.
+- `:core:model`, the three domain modules, the five feature `api` modules and `:core:testing` as shared modules. Their tests move to the shared test folder and run on the computer and on the simulator.
+- The ABI check of the `api` modules for both targets.
+- The new module `:shared`, which makes the iOS framework, and the Xcode project `iosApp/` with one screen that shows a value from shared code.
+- The architecture rules read the new source folders.
+- The commands for iOS in `.claude/rules/conventions.md`: build, start on a simulator, tests.
+
+Leave out: every module with Android code, Compose screens on iOS, the database, the engine.
+
+Touches: `build-logic`, `settings.gradle.kts`, `gradle/libs.versions.toml`, `:core:model`, `:domain:*`, `:feature:*:api`, `:core:testing`, `:shared` (new), `iosApp/` (new), `:architecture-tests`.
+
+Completes: AC-12.
+
+Also shows, before its part: AC-10 for the domain tests, and AC-9 for the moved modules.
+
+Hidden by: nothing to hide. The iOS app is given to nobody.
+
+Done when: `./gradlew check` runs the domain tests on the simulator and passes, and the empty iOS app starts on the iPhone 18 Pro simulator with one command.
+
+## Part 3: the models on iOS
+
+Goal: on the simulator, shared code downloads a model file, checks it, loads it and gets valid recipes from it.
+
+Gate G2 first: the engine loads Gemma 4 E2B in the simulator and answers once. If it fails, the part still builds the files, the download and the stores, and the iOS app goes on without the model (decision 9 of the requirements).
+
+Build:
+- `:data:generation` as a shared module. The model list, the rules and limits of the download, the file check and the stores of the pick and of the run history are shared.
+- For iOS: the connection, the private folder of the model files with its backup flag, the free space, the memory of the phone, and SHA-256.
+- For Android: `ModelTransfer`, the worker and the notification stay as they are, in the Android source folder.
+- The engine for iOS behind `ModelEngine`: the C library of LiteRT-LM, called from Kotlin, on the CPU in the simulator. If the gate fails with it, the plan tries an own Swift class before it reports.
+- DataStore for iOS, with its file path.
+- The JSON file of the model list as a shared resource.
+- The download tests against the shared code, on the computer and on the simulator.
+- One run of the benchmark in the simulator, with the model file copied in from `models/` on the Mac, and its result saved.
+- Architecture rules: one file names the engine library, and one file opens a connection, for each platform, Swift files included.
+
+Leave out: the screens "Choose a model", "AI models" and the test screen (part 7), a download in the background, the daily worker.
+
+Touches: `:data:generation`, `:domain:generation`, `:shared`, `iosApp/`, `:architecture-tests`, `build-logic`.
+
+Completes: AC-29, AC-30, AC-32.
+
+Also shows, before its part: AC-11 for the engine and the connection, and AC-27 for the model files.
+
+Hidden by: nothing to hide.
+
+Done when: the benchmark run in the simulator gives at least 8 valid recipes of 10, and the download tests pass on both platforms.
+
+## Part 4: the encrypted database and the stores on iOS
+
+Goal: on the simulator, the designs and collections are read from and written to an encrypted Room database, and the Appearance picks are stored.
+
+Gate G3 first: Room opens a database through the own SQLCipher driver in the simulator, and the file is not plain.
+
+Build:
+- `:core:database`, `:data:design` and `:data:settings` as shared modules. The entities, the DAOs, the database class, the repositories and the sample designs are shared.
+- For iOS: SQLCipher for iOS as a native library, the own driver, the passphrase in the Keychain, the place of the database file with its backup flag.
+- For Android: `EncryptedDriver` and `KeystorePassphraseCipher` stay as they are.
+- The schema file stays one file for both platforms.
+- The templates, `presets.json` and `tokens.json` as shared resources.
+- The DAO tests and the migration test on the simulator too, and one test that reads the start of the database file.
+- The error screen logic for a database that can't be opened, with the Keychain item deleted.
+- Architecture rules: who may name Room, SQLCipher, the Keystore and the Keychain.
+
+Leave out: every screen. The error screen is drawn in part 5.
+
+Touches: `:core:database`, `:data:design`, `:data:settings`, `:shared`, `iosApp/`, `:architecture-tests`, `build-logic`.
+
+Completes: AC-25, AC-27.
+
+Also shows, before its part: AC-26 by tests. Its screen comes in part 5.
+
+Hidden by: nothing to hide.
+
+Done when: a test on the simulator writes a design, reads it after the database was closed and opened again, and finds no `SQLite format 3` at the start of the file.
+
+## Part 5: Feed and Detail on the simulator
+
+Goal: the iOS app shows Feed with the 10 sample designs and opens Detail, drawn by the same code as on Android.
+
+Gate G4 first: Maestro sees and taps a Compose screen on iOS, and Roborazzi records one picture there.
+
+Build:
+- `:core:designsystem`, `:core:navigation`, `:core:render` and `:core:ui` as shared Compose modules. Texts, icons and the font move to Compose resources.
+- `:feature:feed:impl` and `:feature:detail:impl` as shared modules, with their ViewModels and their tests.
+- The shell in `:shared`: the navigation, the back stacks, the start screens and the Koin modules. `:app` and `iosApp/` only start it. The nav keys are listed for saving.
+- For each platform: the "Dynamic" theme (Android only), the mode of the app, the clipboard, the back handling.
+- The database error screen on iOS.
+- The harness for iOS pictures, and the iOS twins of the 105 pictures of the five modules.
+- `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml` and `shuffle.yaml` with their iOS steps.
+- The Android pictures keep their names. Their folder and the task names change.
+
+Leave out: Library, collections, the bar and the rail, panes, sheets, Settings and the model screens.
+
+Touches: the four presentation `core` modules, `:feature:feed:impl`, `:feature:detail:impl`, `:shared`, `:app`, `iosApp/`, `.maestro/`, `:architecture-tests`, `build-logic`.
+
+Completes: AC-14, AC-15, AC-16, AC-17, AC-20, AC-26.
+
+Also shows, before its part: AC-33 and AC-34 for its pictures and flows.
+
+Hidden by: the iOS app has no bar yet, so Library can't be reached. Save in Feed and in Detail works, because it writes to the database of part 4.
+
+Done when: the five flows pass on the iPhone 18 Pro simulator, the 105 iOS pictures are recorded and looked at, and the Android pictures are unchanged.
+
+## Part 6: Library, collections, panes and sheets on iOS
+
+Goal: the iOS app has its bar or rail, Library with "Saved" and collections, the sheet "Add to collection", and two panes on an iPad.
+
+Build:
+- `:feature:library:impl` as a shared module, with its ViewModels and tests.
+- The rest of the shell in `:shared`: the navigation suite, `PaneScenes.kt` and `SheetScenes.kt`.
+- The iOS twins of the 84 pictures of Library and of the shell.
+- `save.yaml`, `collections.yaml` and `panes.yaml` with their iOS steps. `panes.yaml` runs on the iPad Pro 13-inch simulator.
+- A turn of the iPhone and of the iPad, once, for AC-23.
+
+Leave out: Settings, the model screens, the test screen.
+
+Touches: `:feature:library:impl`, `:shared`, `:app`, `iosApp/`, `.maestro/`, `:architecture-tests`.
+
+Completes: AC-18, AC-19, AC-22, AC-23.
+
+Hidden by: the iOS app has no way to Settings yet.
+
+Done when: the three flows pass on the simulators, the 84 iOS pictures are recorded and looked at, and the Android pictures are unchanged.
+
+## Part 7: Settings, the model screens and the test screen on iOS
+
+Goal: the iOS app has Settings with Appearance and "AI models", "Choose a model" as its first screen, and the test screen in the debug build.
+
+Build:
+- `:feature:settings:impl` and `:feature:benchmark:impl` as shared modules, with their ViewModels and tests.
+- For each platform: the question about notifications (Android only), the texts of a model card, the screen that stays on during a benchmark.
+- The model code of part 3 behind the screens: a download from the card, the pick, the delete.
+- The iOS twins of the 64 pictures of Settings and of the test screen.
+- `appearance.yaml`, `ai-models.yaml`, `choose-model.yaml`, `model-benchmark.yaml` and `engine-reuse.yaml` with their iOS steps.
+- One real download of the smallest model in the simulator, left halfway once.
+- The graph test of part 1, for the iOS graph too.
+
+Leave out: a download in the background, the notification on iOS.
+
+Touches: `:feature:settings:impl`, `:feature:benchmark:impl`, `:data:generation`, `:shared`, `iosApp/`, `.maestro/`, `:architecture-tests`.
+
+Completes: AC-8, AC-9, AC-10, AC-11, AC-13, AC-21, AC-24, AC-28, AC-31.
+
+Hidden by: nothing to hide. After this part the iOS app holds everything of Milestone 4.
+
+Done when: the five flows pass on the simulator, the 64 iOS pictures are recorded and looked at, a search finds no module outside `:app` and `:architecture-tests` that is Android only, and the Android pictures are unchanged.
+
+## Part 8: the final test and the docs
+
+Goal: both apps are proven from scratch, and the docs describe two platforms.
+
+Build:
+- Every check from scratch: the unit, screenshot and architecture tests on both platforms.
+- The thirteen flows on the Android emulators and the thirteen on the iOS simulators.
+- On Android: the build installed over a build of Milestone 4 on `emulator-5554`, and on the vivo the frame times, the start time and the size of the release APK.
+- The security test of the iOS app.
+- The docs: `docs/motif.md` (decisions, "Still open", progress, one line for the iOS side of each later milestone), `docs/project-overview.md`, `.claude/rules/conventions.md`, and `.claude/rules/preferences.md` if the developer agrees.
+- The list of what no simulator can show, under "Not verified" in the test report and in "Known gaps".
+
+Leave out: new code, except fixes that the tests ask for.
+
+Touches: `docs/`, `.claude/rules/`, `.maestro/`, `scripts/`.
+
+Completes: AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-33, AC-34, AC-35, AC-36, AC-37.
+
+Hidden by: nothing to hide.
+
+Done when: the test report and the security report of the milestone say ready.
+
+## What each criterion belongs to
+
+| Part | Completes | Shows before its part |
+|---|---|---|
+| 1 | AC-7 | AC-5, AC-8 |
+| 2 | AC-12 | AC-9, AC-10 |
+| 3 | AC-29, AC-30, AC-32 | AC-11, AC-27 |
+| 4 | AC-25, AC-27 | AC-26 |
+| 5 | AC-14, AC-15, AC-16, AC-17, AC-20, AC-26 | AC-33, AC-34 |
+| 6 | AC-18, AC-19, AC-22, AC-23 | AC-33, AC-34 |
+| 7 | AC-8, AC-9, AC-10, AC-11, AC-13, AC-21, AC-24, AC-28, AC-31 | AC-33, AC-34 |
+| 8 | AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-33, AC-34, AC-35, AC-36, AC-37 | |
+
+## Decisions to check
+
+- **The gates sit inside parts 2 to 5, not in front of part 1.** Decided by the developer on 27 December 2026 (decision 13 of the requirements). So part 1 is built before any risk of iOS is known. Part 1 also has a use without iOS: it ends the pin of Kotlin 2.4.21.
+- **Eight parts.** The skill for parts aims at two to six. Milestone 3 had eight. Parts 5, 6 and 7 could be one part, but it would move four feature modules and record 253 pictures in one go.
+- **Shuffle and locks are in part 5,** because they live in Detail. Collections are in part 6.
+- **A module moves when iOS first needs it.** The other way is to move every module first and add iOS after. Then the first iOS screen comes late, and gates G2 to G4 too.
