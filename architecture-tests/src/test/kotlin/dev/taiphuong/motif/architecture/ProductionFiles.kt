@@ -6,7 +6,7 @@ import kotlin.test.assertTrue
 internal val projectRoot: File = generateSequence(File("").absoluteFile) { it.parentFile }
     .first { File(it, "gradlew").exists() }
 
-private val topFoldersWithoutProductionCode = setOf("docs", "engine")
+private val topFoldersWithoutProductionCode = setOf("docs", "engine", "cipher")
 
 private val foldersWithoutProductionCode =
     setOf("build", ".claude", ".git", ".gradle", ".idea", ".kotlin")

@@ -159,16 +159,16 @@ Rules for every builder and tester:
 
 ### Pull request 4c: `milestone-5/4c-database-shared-code` (about 250 lines)
 
-- [ ] 3. `MotifDatabase` moves to `commonMain` with `@ConstructedBy` and the `expect object`. KSP also runs for the two iOS targets. The module gets `-Xexpect-actual-classes`.
-- [ ] 4. `PassphraseStore`, `DatabaseFileCheck`, `CipherFileCheck` and `EncryptedDatabaseGate` in `commonMain`, as in "Data and API", with okio. `DatabaseModule.android.kt` gives the gate `Dispatchers.IO` and the okio path of the same file, and gives `CipherFileCheck` the driver. The Android tests change only the lines that build the gate.
+- [x] 3. `MotifDatabase` moves to `commonMain` with `@ConstructedBy` and the `expect object`. KSP also runs for the two iOS targets. The module gets `-Xexpect-actual-classes`.
+- [x] 4. `PassphraseStore`, `DatabaseFileCheck`, `CipherFileCheck` and `EncryptedDatabaseGate` in `commonMain`, as in "Data and API", with okio. `DatabaseModule.android.kt` gives the gate `Dispatchers.IO` and the okio path of the same file, and gives `CipherFileCheck` the driver. The Android tests change only the lines that build the gate.
       Files: `core/database/src/commonMain/.../*.kt`, `DatabasePassphrase.android.kt`, `DatabaseModule.android.kt`, `EncryptedDatabaseGateTest.kt`, `core/database/build.gradle.kts`
       Check: `./gradlew check`. 47 tests. The schema file keeps its SHA-256 (T-13).
 
 ### Pull request 4d: `milestone-5/4d-ios-cipher-library` (about 200 lines)
 
-- [ ] 5. `EngineLibrary.kt` is renamed to `IosLibraries.kt`. Its fetch, its two checks and its unpack become one private function with the address, the two sums, the folder and the entries to unpack as parameters. The engine keeps its values.
-- [ ] 6. `registerFetchCipherLibrary()` and `cipherLibraryFolder()` with the values of "Data and API". The version is `sqlcipher` of the catalog, which is now the version for both platforms. `.gitignore` gets `/cipher/`. `ProductionFiles.kt` and the inputs of the architecture tests leave the folder out.
-- [ ] 7. `sqlcipher.def`: package `sqlcipher`, header `SQLCipher/sqlite3.h` only, `-DSQLITE_HAS_CODEC`. The build file gives both iOS targets the binding, and the test binary the linker options and the run path. `ModelRulesTest` allows this second definition with its one header. `NetworkRulesTest` names the new file name.
+- [x] 5. `EngineLibrary.kt` is renamed to `IosLibraries.kt`. Its fetch, its two checks and its unpack become one private function with the address, the two sums, the folder and the entries to unpack as parameters. The engine keeps its values.
+- [x] 6. `registerFetchCipherLibrary()` and `cipherLibraryFolder()` with the values of "Data and API". The version is `sqlcipher` of the catalog, which is now the version for both platforms. `.gitignore` gets `/cipher/`. `ProductionFiles.kt` and the inputs of the architecture tests leave the folder out.
+- [x] 7. `sqlcipher.def`: package `sqlcipher`, header `SQLCipher/sqlite3.h` only, `-DSQLITE_HAS_CODEC`. The build file gives both iOS targets the binding, and the test binary the linker options and the run path. `ModelRulesTest` allows this second definition with its one header. `NetworkRulesTest` names the new file name.
       Files: `build-logic/convention/src/main/kotlin/IosLibraries.kt`, `.gitignore`, `core/database/src/nativeInterop/cinterop/sqlcipher.def` (new), `core/database/build.gradle.kts`, `ModelRulesTest.kt`, `NetworkRulesTest.kt`, `ProductionFiles.kt`, `architecture-tests/build.gradle.kts`
       Check: `./gradlew check`. A dry run of `assembleDebug` and of `test` does not name the task. A wrong sum fails with both sums. With the folder in place the task passes with `--offline`.
 
@@ -308,3 +308,8 @@ The developer approved the plan with these points and the picks above on 28 Dece
 - Compose resources for the JSON files.
 - Known flaws of SQLCipher 4.22.0 and SQLite 3.55.0: OSV has no entry by these names.
 - A migration, because there is none.
+
+## Changes to the plan
+
+- **4c, step 4:** `app/src/test/kotlin/dev/taiphuong/motif/MotifGraphTest.kt` changes too. Its two lists get `CoroutineDispatcher` and `Function1`, because `EncryptedDatabaseGate` and `CipherFileCheck` now take one of each and the module file writes them in place. The test is in `:app` and can't name these internal classes, so an exception for only those two is not possible. The cost: a missing dispatcher or a missing function with one parameter is no longer reported in any module.
+- **4c, step 4:** `EncryptedDatabaseGate` has the small function `goOnWhenItFails`. okio throws an `IOException` where `java.io.File` returned `false`, so the gate catches it and behaves as before. No test covers a delete that fails.

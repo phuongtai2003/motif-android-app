@@ -5,7 +5,9 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import okio.Path.Companion.toOkioPath
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -27,9 +29,10 @@ class EncryptedDatabaseGateTest {
         passphraseFile = folder.root.resolve("database-passphrase")
         databaseFile = folder.root.resolve("motif.db")
         gate = EncryptedDatabaseGate(
-            databaseFile = { databaseFile },
+            databaseFile = { databaseFile.toOkioPath() },
             passphrase = DatabasePassphrase({ folder.root }, cipher),
             fileCheck = { _, _ -> fileIsReadable },
+            dispatcher = Dispatchers.IO,
         )
     }
 

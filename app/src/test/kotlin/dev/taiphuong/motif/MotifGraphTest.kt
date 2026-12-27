@@ -6,6 +6,7 @@ import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlin.reflect.KClass
 import kotlin.test.assertFailsWith
 import kotlin.time.TimeSource
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import org.junit.Test
 import org.koin.android.test.verify.verify
@@ -18,9 +19,10 @@ import org.koin.test.verify.MissingKoinDefinitionException
 private val navKeys: List<KClass<*>> =
     listOf(DetailNavKey::class, AddToCollectionNavKey::class, CollectionNavKey::class)
 
-private val typesOfTestConstructors: List<KClass<*>> = listOf(CoroutineScope::class, TimeSource::class)
+private val typesOfTestConstructors: List<KClass<*>> =
+    listOf(CoroutineScope::class, CoroutineDispatcher::class, TimeSource::class)
 
-private val typeOfFunctionsWrittenInPlace: List<KClass<*>> = listOf(Function0::class)
+private val typeOfFunctionsWrittenInPlace: List<KClass<*>> = listOf(Function0::class, Function1::class)
 
 class MotifGraphTest {
     @Test
