@@ -10,7 +10,6 @@ import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
-import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -20,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.update
+import okio.IOException
 
 private val modeKey = stringPreferencesKey("mode")
 private val lightThemeKey = stringPreferencesKey("light_theme")

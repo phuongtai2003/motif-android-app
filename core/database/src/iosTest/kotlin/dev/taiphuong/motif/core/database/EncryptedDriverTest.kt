@@ -2,7 +2,6 @@ package dev.taiphuong.motif.core.database
 
 import androidx.room3.Room
 import androidx.sqlite.SQLiteException
-import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -19,15 +18,11 @@ import okio.FileSystem
 private const val START_OF_A_PLAIN_FILE = "SQLite format 3"
 
 class EncryptedDriverTest {
-    private val folder = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "motif-test-${Random.nextInt(Int.MAX_VALUE)}"
+    private val folder = newTestFolder()
     private val file = folder / "motif.db"
     private val key = ByteArray(32) { it.toByte() }
     private val wrongKey = ByteArray(32) { (it + 1).toByte() }
     private val fileCheck = CipherFileCheck(::EncryptedDriver)
-
-    init {
-        FileSystem.SYSTEM.createDirectories(folder, mustCreate = true)
-    }
 
     @AfterTest
     fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)

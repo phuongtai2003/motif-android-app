@@ -182,17 +182,17 @@ Rules for every builder and tester:
 
 ### Pull request 4f: `milestone-5/4f-ios-passphrase-and-files` (about 380 lines)
 
-- [ ] 11. `KeychainPassphrase.ios.kt`, the only file that names `platform.Security`.
-- [ ] 12. `DatabaseFiles.ios.kt` makes the folder `database` with the backup flag at each call. `DatabaseModule.ios.kt` as the Android one, with the Keychain, the own driver and `onClose`.
-- [ ] 13. Tests in `iosTest`: T-4, T-5 and T-6. They give a test folder and a store in memory. No test calls the Keychain, because it answers -25291 there.
+- [x] 11. `KeychainPassphrase.ios.kt`, the only file that names `platform.Security`.
+- [x] 12. `DatabaseFiles.ios.kt` makes the folder `database` with the backup flag at each call. `DatabaseModule.ios.kt` as the Android one, with the Keychain, the own driver and `onClose`.
+- [x] 13. Tests in `iosTest`: T-4, T-5 and T-6. They give a test folder and a store in memory. No test calls the Keychain, because it answers -25291 there.
       Files: three new files in `core/database/src/iosMain`, three in `src/iosTest`, `SharedCodeRulesTest.kt` (the module may name `platform.Security` and `platform.CoreFoundation`)
       Check: `./gradlew check`.
 
 ### Pull request 4g: `milestone-5/4g-datastore-and-settings` (about 330 lines, 4 moved files)
 
-- [ ] 14. New module `:core:datastore` with `PreferencesDataStore.ios.kt` and its test (T-7). `settings.gradle.kts` and the rules list it.
-- [ ] 15. `:data:generation` uses it. `IosDevice.dataStoreFolder()` and its test lines go. The file names stay.
-- [ ] 16. `:data:settings` becomes a shared module. `DataStoreAppearanceRepository` moves to `commonMain` with `okio.IOException`. The two Android files keep their lines. `SettingsDataModule.ios.kt` is new. The test moves to `commonTest` and opens its store with `createWithPath` (T-8).
+- [x] 14. New module `:core:datastore` with `PreferencesDataStore.ios.kt` and its test (T-7). `settings.gradle.kts` and the rules list it.
+- [x] 15. `:data:generation` uses it. `IosDevice.dataStoreFolder()` and its test lines go. The file names stay.
+- [x] 16. `:data:settings` becomes a shared module. `DataStoreAppearanceRepository` moves to `commonMain` with `okio.IOException`. The two Android files keep their lines. `SettingsDataModule.ios.kt` is new. The test moves to `commonTest` and opens its store with `createWithPath` (T-8).
       Files: `core/datastore/**` (new), `settings.gradle.kts`, `data/generation/src/iosMain/.../PreferencesDataStore.ios.kt`, `IosDevice.ios.kt`, `IosDeviceTest.kt`, `data/settings/**`, `SharedCodeRulesTest.kt`
       Check: `./gradlew check`. 8 tests of `:data:settings` on each platform.
 
@@ -313,3 +313,7 @@ The developer approved the plan with these points and the picks above on 28 Dece
 
 - **4c, step 4:** `app/src/test/kotlin/dev/taiphuong/motif/MotifGraphTest.kt` changes too. Its two lists get `CoroutineDispatcher` and `Function1`, because `EncryptedDatabaseGate` and `CipherFileCheck` now take one of each and the module file writes them in place. The test is in `:app` and can't name these internal classes, so an exception for only those two is not possible. The cost: a missing dispatcher or a missing function with one parameter is no longer reported in any module.
 - **4c, step 4:** `EncryptedDatabaseGate` has the small function `goOnWhenItFails`. okio throws an `IOException` where `java.io.File` returned `false`, so the gate catches it and behaves as before. No test covers a delete that fails.
+- **4f, steps 11 to 13:** `KeychainPassphrase` treats an item that does not hold 32 bytes as a failed read, so it gives no passphrase and the item stays, as a damaged file does on Android. `src/iosTest` has two small helper files more, `FakePassphraseStore.kt` and `TestFolder.kt`, and `EncryptedDriverTest` uses the second one. `core/database/build.gradle.kts` gets `koin-core` for iOS.
+- **4g, step 14:** `createPreferencesDataStore` also takes over the lines of `IosDevice` that replace a plain file with the name of the folder, so `:data:generation` behaves as before. No test covers this for the folder `datastore`, and none did before.
+- **4g, step 15:** `IosDevice.supportFolder` is no longer private, because the two stores of `:data:generation` pass it on. `GenerationDataModuleTest` names the folder itself, and `data/generation/build.gradle.kts` gets the new module.
+- **4g, step 16:** in `SharedCodeRulesTest` the list of shared modules is one text now, because the three copies became too long for a line.
