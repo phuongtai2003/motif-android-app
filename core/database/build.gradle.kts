@@ -11,6 +11,7 @@ room3 {
 dependencies {
     implementation(libs.androidx.room3.runtime)
     implementation(libs.androidx.sqlite)
+    implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.sqlcipher.android)
     ksp(libs.androidx.room3.compiler)
