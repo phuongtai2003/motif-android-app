@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import okio.Path.Companion.toOkioPath
 import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
@@ -56,8 +57,8 @@ class ModelTransferOnAndroidTest {
     @Test
     fun `a reply that does not start within the limit interrupts the download`() = runTest {
         serverWith(ServerAnswer.InterimRepliesWithoutEnd).use { server ->
-            val transfer = ModelTransfer(server.androidAddress, replyTimeout = 200.milliseconds)
-            val download = async { transfer.download(model, partialFile) {} }
+            val transfer = HttpModelTransfer(server.androidAddress, replyTimeout = 200.milliseconds)
+            val download = async { transfer.download(model, partialFile.toOkioPath()) {} }
 
             assertTrue(download.endsSoon())
             assertEquals(TransferResult.Interrupted, download.await())
@@ -67,7 +68,7 @@ class ModelTransferOnAndroidTest {
     private fun serverWith(answer: ServerAnswer) = TestFileServer(ByteArray(MODEL_BYTES), answer)
 
     private suspend fun CoroutineScope.assertStopEndsDownload(server: TestFileServer, isWaiting: () -> Boolean) {
-        val download = launch { ModelTransfer(server.androidAddress).download(model, partialFile) {} }
+        val download = launch { HttpModelTransfer(server.androidAddress).download(model, partialFile.toOkioPath()) {} }
         withContext(Dispatchers.Default) { while (!isWaiting()) delay(10.milliseconds) }
 
         download.cancel()

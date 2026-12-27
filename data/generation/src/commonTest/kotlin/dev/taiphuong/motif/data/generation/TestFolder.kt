@@ -13,3 +13,7 @@ internal fun newTestFolder(): Path {
 internal fun Path.writeBytes(bytes: ByteArray) {
     FileSystem.SYSTEM.write(this) { write(bytes) }
 }
+
+internal fun Path.readBytes(): ByteArray = FileSystem.SYSTEM.read(this) { readByteArray() }
+
+internal fun Path.exists(): Boolean = FileSystem.SYSTEM.exists(this)

@@ -18,11 +18,11 @@ class NetworkRulesTest {
     private val wildcardImports = Regex("""\bimport\s+(com\.google\.ai\.edge\.litertlm|android\.app)\.\*""")
 
     @Test
-    fun `only ModelTransfer names a network library`() {
+    fun `only HttpModelTransfer names a network library`() {
         assertEquals(
-            listOf("$GENERATION_SOURCES/ModelTransfer.android.kt"),
+            listOf("$GENERATION_SOURCES/HttpModelTransfer.android.kt"),
             productionFilesWith(networkLibraries),
-            "The app opens a connection only to download a model. Leave that to ModelTransfer in :data:generation.",
+            "The app opens a connection only to download a model. Leave that to HttpModelTransfer in :data:generation.",
         )
     }
 
