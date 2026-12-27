@@ -211,14 +211,14 @@ Rules for every builder and tester:
 
 ### Pull request 4j: `milestone-5/4j-database-rules` (about 280 lines)
 
-- [ ] 20. `DatabaseRulesTest`, each rule with a planted text:
+- [x] 20. `DatabaseRulesTest`, each rule with a planted text:
       - Only `KeychainPassphrase.ios.kt` names the Keychain (`platform.Security`, `SecItem…`, `kSec…`), also not `shared/src/iosMain`.
       - Only `EncryptedDriver.ios.kt` names `sqlcipher`.
       - The log calls learn `NSLog`, `os_log` and `print`.
       - No Swift file names `Security`, `SecItem`, `SQLCipher` or `sqlite3`.
       - The Xcode project only links SQLCipher.
       - No build file names `sqlite-bundled` outside `androidHostTest`.
-- [ ] 21. One run with real planted files. The output goes to `evidence/part-4/4j/`.
+- [x] 21. One run with real planted files. The output goes to `evidence/part-4/4j/`.
       Files: `architecture-tests/.../DatabaseRulesTest.kt`, `ProductionFiles.kt`
 
 ### Pull request 4k: `milestone-5/4k-part-4-reports`
@@ -319,3 +319,4 @@ The developer approved the plan with these points and the picks above on 28 Dece
 - **4g, step 16:** in `SharedCodeRulesTest` the list of shared modules is one text now, because the three copies became too long for a line.
 - **4h, step 17:** `:core:database` declares `expect val databaseModule` in the new `DatabaseModule.kt` of `commonMain`, with `actual` in its two module files and `koin-core` in `commonMain`. Without it `:data:design:compileCommonMainKotlinMetadata` failed with "Unresolved reference 'databaseModule'", because the shared `DesignDataModule.kt` names it. `./gradlew check` does not see this: it compiles the shared code only together with the code of each platform. `./gradlew assemble` compiles it alone.
 - **4i, step 19:** the two tasks that copy a library into the iOS app come from one function in `shared/build.gradle.kts`, so the lines of `embedEngineForXcode` moved into it. The Koin of `:shared` refuses two definitions of the same type with `allowOverride(false)`.
+- **4j, step 20:** four small additions. The log calls also learn `printf` and `::println`. The rule of the Xcode project also reads the settings files (`.xcconfig`, `.plist`, `.entitlements`) and refuses every other SQLite, such as `-lsqlite3`. A rule on `gradle/libs.versions.toml` refuses an alias or a bundle that hides `sqlite-bundled`. `ModelRulesTest.kt` changes too: it shares the function for "only links" in `ProductionFiles.kt`, and one long line of a message is broken.
