@@ -1,7 +1,7 @@
 # Milestone 4: security report (the whole milestone)
 
-27 December 2026, commit `73c5be1` on `milestone-4/6f-fix-round`. The first judgement was at `520bc6f`. What changed after it was judged again: see "After the fix rounds". Part 6 is compared with `main` (`e0c7120`), and the release APK with the one of part 5.
-Devices: none was changed. `emulator-5556` (`Motif_No_Model`, release build of `ac61bdd`) was only read, for a few seconds, in the first round. The second round used no device. The files of the real phone, a vivo V2352A with Android 16, were judged from the evidence that the planner saved. No screen was used.
+27 December 2026, commit `433c46d` on `milestone-4/6f-fix-round`. The first judgement was at `520bc6f`, the second at `73c5be1`. What changed after each was judged again: see "After the fix rounds". Part 6 is compared with `main` (`e0c7120`), and the release APK with the one of part 5.
+Devices: none was changed. `emulator-5556` (`Motif_No_Model`, release build of `ac61bdd`) was only read, for a few seconds, in the first round. The later rounds used no device. The files of the real phone, a vivo V2352A with Android 16, were judged from the evidence that the planner saved. No screen was used.
 
 Security tester: Claude (Opus), did not build the milestone. File names such as `s06` are the saved outputs in `docs/features/milestone-4-library/evidence/part-6/security/`, listed at the end. `vivo/` and `end-of-part/` are folders of `evidence/part-6/`. A claim that comes only from reading code says so.
 
@@ -9,15 +9,15 @@ Security tester: Claude (Opus), did not build the milestone. File names such as 
 
 **Ready.** 0 must fix, 0 should fix, 7 notes. This is also the result of test case T-15: **PASS**.
 
-- **The name rule** refuses what AC-51 names, and nothing in the app writes a name without it. It now also accepts the arrow U+2194 after the joiner, and this lets nothing worse through. **One clause of AC-51 is not exact:** it says "a skin tone", and the code also accepts 120 other signs there, such as `^` (note 1). This is no security problem.
+- **The name rule** does what AC-51 says, clause by clause, and nothing in the app writes a name without it. It now also accepts the arrow U+2194 after the joiner, and this lets nothing worse through. Names that look the same are a known gap (notes 1 and 2).
 - **The phone:** the database can't be read as plain SQLite, its files are private, and the key is in the trusted environment of the phone. The test copy is not in the repository, and the phone ended with the clean debug build.
 - **The release APK** has the same manifest as in part 5, line for line. So the permissions and components are the same.
 - **Libraries:** OSV knows no flaw in any of the 218 library entries of the release.
 - **Earlier notes:** 25 points of parts 1 to 5. 12 are done, 8 are open and accepted, 5 are moved to a later milestone.
 
-| # | Finding | Rating | State at `73c5be1` | Blocks merge? |
+| # | Finding | Rating | State at `433c46d` | Blocks merge? |
 |---|---|---|---|---|
-| 1 | The joiner U+200D is also accepted beside signs that are no emoji | Note (robustness) | **Settled in words** for two symbols, such as two stars. **Still open:** 120 signs that are no skin tone, such as `^`, are accepted before the joiner, and AC-51 and the docs do not say so | No |
+| 1 | The joiner U+200D is also accepted beside signs that are no emoji | Note (robustness) | **Settled in words.** AC-51 and the docs name the Unicode kinds as the code reads them. The names that can look the same are a known gap | No |
 | 2 | A name can still look exactly like another one, for example "Jazz" with an emoji selector at its end | Note (robustness) | **A known gap, now named.** Not named: other kinds of spaces, and an accent as its own character | No |
 | 3 | A debug build, or a build signed with the public fake key, can open the database | Note | Open. Moved to Milestone 11 | No |
 | 4 | A design stays in the database after "Remove from saved" | Note (privacy) | Open. Moved to Milestone 5 | No |
@@ -41,11 +41,11 @@ Security tester: Claude (Opus), did not build the milestone. File names such as 
 
 ### Note 1 (robustness): the joiner passes beside signs that are no emoji
 
-- **Settled:** the joiner between two symbols that are no emoji, such as two stars. AC-51 says so now, and it is in the known gaps (decisions 50 and 52, `docs/project-overview.md` line 481, `docs/motif.md` line 1149).
-- **Still open, a matter of words:** AC-51 and `docs/motif.md` say that before the joiner stands a symbol of the kind "other symbol", **a skin tone** or U+FE0F. The code accepts the whole Unicode kind of the skin tones, "modifier symbol". A run over every character found **120 others of that kind** that are accepted, such as `^`, a backtick and ´ (`r2-s04`). So `^`, the joiner and ★ is a good name. Only the plan names the kind (Sk).
-- The arrow of the fix round is exact: it is the only character after the joiner that is not of the kind "other symbol".
-- **Who could misuse it:** nobody but the user, because no name comes from outside. It adds nothing to what this note and note 2 say about names that look the same.
-- **What to do:** either the words "a sign of the kind of the skin tones (modifier symbol)" in AC-51 and in the docs, or a check for the five skin tones U+1F3FB to U+1F3FF in `endsEmoji`. Not needed for security. The test report judges AC-51 by its words, so the developer should know.
+- **What the code does:** a run over every character (`r2-s04`) found that before the joiner the kinds "other symbol" and "modifier symbol" and U+FE0F are accepted, and after it the kind "other symbol" and the arrow U+2194. "Modifier symbol" holds the five skin tones and 120 other signs, such as `^`, a backtick and ´.
+- **What AC-51 says now** (`ec03abb`): the same, on both sides of the joiner. It names `^` as an example, and says that the rule reads the kind and not whether a character is an emoji. **Every clause is exact.** The words "a skin tone", which were not exact at `73c5be1`, are gone.
+- `docs/motif.md` line 1149, the known gap in `docs/project-overview.md` line 481 and the plan say the same.
+- **Who could misuse it:** nobody but the user, because no name comes from outside.
+- **What to do:** nothing.
 
 ### Note 2 (robustness): a name can still look like another one
 
@@ -100,10 +100,10 @@ The probe called the real `checkCollectionName`: 44 names at `520bc6f`, then the
 | ↕ U+2195 and ⬌ U+2B0C after the joiner | Accepted. Both are of the kind "other symbol" |
 | A zero width space or an override beside the arrow | Refused |
 | Every character after the joiner | Only "other symbol" and U+2194 |
-| Every character before the joiner | "Other symbol", skin tones, U+FE0F, **and 120 signs that are no skin tone** (note 1) |
+| Every character before the joiner | "Other symbol", "modifier symbol" (the five skin tones and 120 other signs) and U+FE0F, as AC-51 says (note 1) |
 | Every control, format and separator character between two letters | Refused, all of them |
 
-So the wider rule lets through one new kind of name: a sign with the arrow, with a joiner between them. It can look like the same name without the joiner. It hides no text and is the case of note 1. Nothing else of AC-51 was found to be untrue.
+So the wider rule lets through one new kind of name: a sign with the arrow, with a joiner between them. It can look like the same name without the joiner. It hides no text and is the case of note 1. Nothing of AC-51, as it reads at `433c46d`, was found to be untrue.
 
 | Question | Answer |
 |---|---|
@@ -142,7 +142,7 @@ So the wider rule lets through one new kind of name: a sign with the arrow, with
 
 ## 3. The release APK
 
-Built from scratch on `73c5be1`, SHA-256 `d1d3ac58…`. The one of the first round was `49a1f7c1…`, from `520bc6f`. Both are compared with the evidence of part 5.
+Built from scratch on `73c5be1`, SHA-256 `d1d3ac58…`. The one of the first round was `49a1f7c1…`, from `520bc6f`. Both are compared with the evidence of part 5. The newest one, `aadc5863…` from `ec03abb`, equals the one of `73c5be1` except for the file that names the commit, and has the same signer. So the table holds for it too.
 
 | What | Result | Evidence |
 |---|---|---|
@@ -155,6 +155,7 @@ Built from scratch on `73c5be1`, SHA-256 `d1d3ac58…`. The one of the first rou
 | Native libraries and assets, at `520bc6f` | 31 files with the same names as in part 5. Only the two start profiles have another size, by 56 and 3 bytes | `s09` |
 | The six JSON files, at `520bc6f` | The same as in the repository, by SHA-256 | `s10` |
 | `73c5be1` against `7e26fd5`, the first fix round | 180 entries in both. Three differ: `classes.dex` (8 bytes longer), one start profile, and the file that names the commit. So libraries and JSON files are the same. One source file of the app changed between the two | `fix-round-2/end-of-part/apk-compare.txt` |
+| `ec03abb` against `73c5be1` | 180 entries in both. Only the file that names the commit differs | `fix-round-2/end-of-part-2/apk-compare.txt` |
 | `7e26fd5` against `520bc6f` | The same, except for the file that names the commit | `fix-round/end-of-part/apk-compare.txt` |
 
 ## 4. Libraries
@@ -201,7 +202,7 @@ Built from scratch on `73c5be1`, SHA-256 `d1d3ac58…`. The one of the first rou
 
 ## After the fix rounds
 
-**What changed since `520bc6f`** (`r2-s01`). The commit after it holds only this report. Then came 18 commits:
+**What changed from `520bc6f` to `73c5be1`** (`r2-s01`). The commit after `520bc6f` holds only this report. Then came 18 commits:
 
 - **One file of the app:** `CollectionName.kt`. The arrow U+2194 may stand after the joiner (`9cac51b`, decision 52).
 - **Tests:** two new good names and one refused one, and architecture rules for the sheets, the panes in `:app` and the name check (`87a9641`).
@@ -210,14 +211,21 @@ Built from scratch on `73c5be1`, SHA-256 `d1d3ac58…`. The one of the first rou
 
 **What was judged again:** the name rule (section 1), notes 1, 2, 5 and 6, the release APK (section 3), and secrets in the new commits. The other parts rest on files that did not change.
 
-**The full check of this round failed because of this security test, not because of the code.** `spotlessKotlinCheck` also reads Kotlin files that git ignores, and one line of a probe script in the evidence folder was too long. No file there ends in `.kt` any more, and `./gradlew spotlessCheck` passes (`r2-s05`). It was the only task that failed in the retry, and every test passed. **When this is written, no full `check` has passed on `73c5be1`.** It runs once more after this report.
+**What changed from `73c5be1` to `433c46d`** (`r3-s01`): three commits, and no file outside `docs/` and `.claude/`. They hold this report, the new words of note 1 and the numbers of the last run. The code is the one that was judged at `73c5be1`. No secret and no word with the shape of a serial number is in them, apart from the window size and the starts of two SHA-256 values of this report (`r3-s02`).
+
+**The runs passed on `ec03abb`.** I read them from the saved files and did not run them:
+
+- **The full check from scratch:** exit 0, 1,427 tests, 0 failures. The release build, the comparison of the pictures and the Python tests passed too (`DONE.txt`, `test-counts.txt` and `check-output.txt` in `fix-round-2/end-of-part-2/`).
+- **All thirteen flows:** exit 0, eleven of them with the new release build on `emulator-5556` (`fix-round-2/flows/runs.txt`). The installed APK there has the SHA-256 of the one from `ec03abb`, is not debuggable, and nothing saved and no collection was left (`state-after.txt`).
+
+The check at `73c5be1` had failed because of this security test: Spotless also reads Kotlin files that git ignores, and a probe script in the evidence had a line that was too long. No file there ends in `.kt` any more (`r2-s05`), and `conventions.md` has a line about it now.
 
 ## Checks
 
 | Check | Result | How it was checked |
 |---|---|---|
-| Secrets | PASS | No secret in the added lines or messages of `main..HEAD`. The only key in the tree is the fake one (`s04`). None in the 18 newer commits (`r2-s02`) |
-| The serial number of the phone | PASS | In no tracked file, no commit message and no change of `main..HEAD`, and in the history of no local or fetched branch. A control search with "V2352A" does find files (`s03`). For the 18 newer commits the number itself was not searched, because no device was to be asked. Instead every word with the shape of a serial number was looked for. The one hit is a window size, 1280x800 (`r2-s02`) |
+| Secrets | PASS | No secret in the added lines or messages of `main..HEAD`. The only key in the tree is the fake one (`s04`). None in the newer commits (`r2-s02`, `r3-s02`) |
+| The serial number of the phone | PASS | In no tracked file, no commit message and no change of `main..HEAD`, and in the history of no local or fetched branch. A control search with "V2352A" does find files (`s03`). For the newer commits the number itself was not searched, because no device was to be asked. Instead every word with the shape of a serial number was looked for. The only hits are a window size, 1280x800, and the starts of two SHA-256 values of this report (`r2-s02`, `r3-s02`) |
 | Logs, crash reports, analytics | PASS | The only log calls are three in `LiteRtModelEngine.kt`, with the name of a model (`s05b`). `the database module never logs` passed (`s15`) |
 | Stored data | PASS, with notes 3 and 4 | Section 2, `s13` |
 | Backup | PASS | The settings in the APK (`s07`). The tries of part 1 were not repeated |
@@ -229,12 +237,12 @@ Built from scratch on `73c5be1`, SHA-256 `d1d3ac58…`. The one of the first rou
 | Release build | PASS | Not debuggable (`s07`, `s13`). Release lint of `:app`, `:feature:library:impl` and `:core:database` has no finding in the category Security (`s12`). The saved debug lint of all 14 modules has five warnings, about versions and a plural (`s11`) |
 | Its own encryption | PASS | AES-256-GCM with a Keystore key and `SecureRandom`. Not changed in part 6 |
 | The two changed flows | PASS | `shuffle.yaml` and `appearance.yaml` hold only names of samples, colors and themes |
-| Tests | PASS | 1,427 tests, 0 failures, read from `fix-round-2/end-of-part/test-results` (`r2-s08`). At `520bc6f`: 1,417, 0 failures (`s15`). I did not run them again. The full `check` still has to pass: see "After the fix rounds" |
+| Tests | PASS | 1,427 tests, 0 failures, on `ec03abb` (`fix-round-2/end-of-part-2/test-counts.txt`), and the full `check` passed. At `520bc6f`: 1,417, 0 failures (`s15`). I did not run them again |
 | WebView, login, biometrics, passwords or cards on screen, ads | Doesn't apply | The milestone has none |
 
 ## Not covered
 
-- **The new release build on a device,** and the flows on it. The second round used no device, and the flows had not run yet.
+- **The new release build on a device,** by this test. The flows ran with it, but I read only their results. What `adb` reads of a release build was tried with the one of `ac61bdd` (`s13`).
 - **StrongBox.** The phone has none.
 - **The files of the phone** were judged from saved text. I did not read the phone.
 - **How a name looks on a screen.** The function was run on the computer. Notes 1 and 2 speak of how such names are normally drawn. The tables of Android can differ from those of the computer.
@@ -264,6 +272,7 @@ In `docs/features/milestone-4-library/evidence/part-6/security/`, git-ignored. T
 | `r2-s05-spotless-after-rename.txt` | Second round: the format check after the scripts were renamed |
 | `r2-s06-release-manifest.txt`, `r2-s06-manifest-diff.txt`, `r2-s07-release-badging.txt` | Second round: manifest, permissions and signer of the new APK |
 | `r2-s08-tests.txt` | Second round: the tests of the name rule and the database rules |
+| `r3-s01-changes.txt`, `r3-s02-secrets-serial.txt` | Third round: what changed, and the search of the new commits |
 | `s07-release-manifest.txt`, `s07-manifest-diff.txt`, `s08-release-badging.txt` | The manifest, its comparison with part 5, permissions and signer |
 | `s09-apk-content.txt`, `s09-content-diff.txt`, `s10-assets-hash.txt` | What is inside the APK |
 | `s11-lint.txt`, `s12-lint-release.txt` | Lint |
@@ -273,4 +282,4 @@ In `docs/features/milestone-4-library/evidence/part-6/security/`, git-ignored. T
 
 ## Questions for the developer
 
-None that block the merge. One small one: AC-51 says "a skin tone", and the code accepts the whole kind "modifier symbol" before the joiner (note 1). New words, or a check for the five skin tones in the code?
+None.
