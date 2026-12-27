@@ -1,7 +1,11 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
 plugins {
     id("motif.shared.library")
     id("com.android.lint")
 }
+
+val fetchEngineLibrary = registerFetchEngineLibrary()
 
 val generateModelList = tasks.register("generateModelList") {
     val modelList = layout.projectDirectory.file("models.json")
@@ -20,6 +24,18 @@ val generateModelList = tasks.register("generateModelList") {
 kotlin {
     android {
         androidResources { enable = true }
+    }
+
+    targets.withType<KotlinNativeTarget>().configureEach {
+        val slice = if (name == "iosArm64") "ios-arm64" else "ios-arm64-simulator"
+        val frameworkFolder = engineLibraryFolder().resolve(slice)
+        val engineLibrary = compilations.getByName("main").cinterops.create("litertlm") {
+            compilerOpts("-F$frameworkFolder")
+        }
+        tasks.named(engineLibrary.interopProcessingTaskName) { dependsOn(fetchEngineLibrary) }
+        binaries.all {
+            linkerOpts("-F$frameworkFolder", "-framework", "CLiteRTLM", "-rpath", "$frameworkFolder")
+        }
     }
 
     sourceSets {
