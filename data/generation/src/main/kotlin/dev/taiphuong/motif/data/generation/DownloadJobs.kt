@@ -22,17 +22,21 @@ internal sealed interface DownloadJobState {
     data object Checking : DownloadJobState
 }
 
-internal class DownloadJobs(private val workManager: WorkManager) {
+internal class DownloadJobs(private val workManager: Lazy<WorkManager>) {
     suspend fun start(id: ModelId) {
-        workManager.enqueueUniqueWork(id.value, ExistingWorkPolicy.KEEP, downloadRequest(id)).await()
+        workManager.value.enqueueUniqueWork(id.value, ExistingWorkPolicy.KEEP, downloadRequest(id)).await()
     }
 
     suspend fun stop(id: ModelId) {
-        workManager.cancelUniqueWork(id.value).await()
+        workManager.value.cancelUniqueWork(id.value).await()
+    }
+
+    fun startWorkManagerToRescheduleCutOffDownloads() {
+        workManager.value
     }
 
     fun state(id: ModelId): Flow<DownloadJobState> =
-        workManager.getWorkInfosForUniqueWorkFlow(id.value).map { jobs ->
+        workManager.value.getWorkInfosForUniqueWorkFlow(id.value).map { jobs ->
             jobs.firstOrNull()?.toDownloadJobState() ?: DownloadJobState.Idle
         }
 
