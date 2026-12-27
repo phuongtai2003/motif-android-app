@@ -95,6 +95,7 @@ Build:
 - The download tests against the shared code, on the computer and on the simulator.
 - One run of the benchmark in the simulator, with the model file copied in from `models/` on the Mac, and its result saved.
 - Architecture rules: one file names the engine library, and one file opens a connection, for each platform, Swift files included.
+- Four places for these rules, from the security report of part 2 ("For later parts"), before the first connection: `architecture-tests/build.gradle.kts` lists `**/*.swift` and `**/project.pbxproj` as inputs. `ProductionFiles.kt` reads Swift files and `iosApp/iosApp/`. The network rules look for the names of the classes of iOS, such as `NSURLSession` and `URLSession`, not for imports. The project file and each `Info.plist` hold no `NSAppTransportSecurity`, no `DEVELOPMENT_TEAM` and no signing identity.
 
 Leave out: the screens "Choose a model", "AI models" and the test screen (part 7), a download in the background, the daily worker.
 
@@ -177,6 +178,7 @@ Build:
 - The iOS twins of the 84 pictures of Library and of the shell.
 - `save.yaml`, `collections.yaml` and `panes.yaml` with their iOS steps. `panes.yaml` runs on the iPad Pro 13-inch simulator.
 - A turn of the iPhone and of the iPad, once, for AC-23.
+- The field for the name of a collection keeps its limit of 30 characters on iOS, also for a pasted text, because the name check is slow there for a very long name (note 3 of the security report of part 2).
 
 Leave out: Settings, the model screens, the test screen.
 
