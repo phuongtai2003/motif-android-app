@@ -40,7 +40,6 @@ class ModelRulesTest {
     private val boundHeader = Regex("""[\w/.]*(\.h\b|\*)|\bmodules\b""")
     private val headerName = Regex("""\w\.h\b""")
     private val frameworkName = Regex("LiteRT-?LM", RegexOption.IGNORE_CASE)
-    private val linkerFlag = Regex(""""-framework",\s*CLiteRTLM,""")
     private val engineName = Regex("""\b(LiteRt|Fake)?ModelEngine\b""")
     private val filesThatMayNameTheEngine = setOf(
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
@@ -147,7 +146,8 @@ class ModelRulesTest {
             ),
             headersByDefinition(readAll(cinteropDefinitions)),
             "LiteRtModelEngine needs three headers only, and the driver of the database one. Take the others out of " +
-                "the .def file: model_sync.h downloads, and the app has its own download. Another C library gets its own entry in this rule.",
+                "the .def file: model_sync.h downloads, and the app has its own download. Another C library gets its " +
+                "own entry in this rule.",
         )
         assertEquals(
             emptyList(),
@@ -249,7 +249,7 @@ class ModelRulesTest {
         definitions.mapValues { (_, text) -> boundHeader.findAll(text).map { it.value }.toSet() }
 
     private fun projectsThatDoMoreThanLink(projects: Map<String, String>): List<String> =
-        filesThatName(frameworkName, projects.mapValues { (_, text) -> text.replace(linkerFlag, "") })
+        filesThatDoMoreThanLink("CLiteRTLM", frameworkName, projects)
 
     private fun valuesOf(key: String, list: String): List<String> =
         Regex(""""$key"\s*:\s*"([^"]+)"""").findAll(list).map { it.groupValues[1] }.toList()

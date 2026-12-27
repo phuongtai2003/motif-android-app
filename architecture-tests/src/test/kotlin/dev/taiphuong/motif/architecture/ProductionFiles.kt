@@ -47,6 +47,11 @@ internal fun readAll(files: List<File>): Map<String, String> {
 internal fun filesThatName(names: Regex, texts: Map<String, String>): List<String> =
     texts.filterValues { names.containsMatchIn(it) }.keys.toList()
 
+internal fun filesThatDoMoreThanLink(framework: String, library: Regex, files: Map<String, String>): List<String> {
+    val linkerFlag = Regex(""""-framework",\s*$framework,""")
+    return filesThatName(library, files.mapValues { (_, text) -> text.replace(linkerFlag, "") })
+}
+
 internal fun pathInProject(file: File): String = file.relativeTo(projectRoot).invariantSeparatorsPath
 
 internal fun mayHoldProductionCode(folderInProject: String): Boolean = when {

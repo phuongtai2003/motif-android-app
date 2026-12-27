@@ -1,19 +1,34 @@
 package dev.taiphuong.motif.architecture
 
+import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 
 private const val DATABASE_MODULE = "core/database/"
 private const val DATA_MODULES = "data/"
+private const val IOS_DATABASE_CODE = "core/database/src/iosMain/kotlin/dev/taiphuong/motif/core/database"
+private const val IOS_PASSPHRASE = "$IOS_DATABASE_CODE/KeychainPassphrase.ios.kt"
+private const val IOS_DRIVER = "$IOS_DATABASE_CODE/EncryptedDriver.ios.kt"
 
 class DatabaseRulesTest {
     private val databaseTools =
         Regex("""\b(androidx\.room3|net\.zetetic|android\.security\.keystore|AndroidKeyStore)\b""")
     private val databaseModule = Regex("""\bdev\.taiphuong\.motif\.core\.database\b""")
-    private val logCall =
-        Regex("""\b(android\.util\.(Log\b|\*)|java\.util\.logging|timber|Log\.\w+\(|print(ln)?\(|printStackTrace)""")
+    private val logCall = Regex(
+        """\b(android\.util\.(Log\b|\*)|java\.util\.logging|timber|Log\.\w+\(|print(ln)?\s*\(|printStackTrace""" +
+            """|NSLogv?\b|_?os_log|OS_LOG|[fv]*printf\b)|::\s*print(ln)?\b""",
+    )
+    private val keychain = Regex("""\bplatform\.Security\b|\bSecItem|\bkSec[A-Z]""")
+    private val cipherLibrary = Regex("""(?<![\w.])sqlcipher\s*\.""")
+    private val swiftDatabaseTools = Regex("""\bSecurity\b|\bSecItem|\bkSec[A-Z]|(?i:sqlcipher|sqlite3)""")
+    private val databaseLibraryOfXcode = Regex("sqlcipher|sqlite", RegexOption.IGNORE_CASE)
+    private val bundledSqlite = Regex("""sqlite[-._]bundled""", RegexOption.IGNORE_CASE)
+    private val dependenciesOfHostTests =
+        Regex("""getByName\("androidHostTest"\)\.dependencies\s*\{[^}]*\}""")
+    private val versionCatalog = File(projectRoot, "gradle/libs.versions.toml")
 
+    private val productionCode = readAll(productionCodeFiles)
     private val sources = productionCodeFiles.map { SourceFile(pathInProject(it), it.readText()) }
 
     @Test
@@ -45,6 +60,64 @@ class DatabaseRulesTest {
             emptyList(),
             databaseFilesThatLog(sources),
             ":core:database holds the passphrase of the database, so it has no log line at all.",
+        )
+    }
+
+    @Test
+    fun `only KeychainPassphrase names the Keychain`() {
+        assertEquals(
+            listOf(IOS_PASSPHRASE),
+            filesThatName(keychain, productionCode),
+            "The Keychain of iOS holds the passphrase of the database. Leave it to KeychainPassphrase in " +
+                ":core:database.",
+        )
+    }
+
+    @Test
+    fun `only EncryptedDriver of iOS names the C library of SQLCipher`() {
+        assertEquals(
+            listOf(IOS_DRIVER),
+            filesThatName(cipherLibrary, productionCode),
+            "EncryptedDriver.ios.kt gives the key to every connection. Ask :core:database for a DAO.",
+        )
+    }
+
+    @Test
+    fun `no Swift file names the Keychain, SQLCipher or SQLite`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(swiftDatabaseTools, readAll(swiftFiles)),
+            "The database and its passphrase are shared Kotlin code. Call a function of :shared from Swift.",
+        )
+    }
+
+    @Test
+    fun `the Xcode project only links SQLCipher`() {
+        assertEquals(
+            emptyList(),
+            projectsThatDoMoreThanLink(readAll(xcodeProjects + xcodeSettings)),
+            "The task embedCipherForXcode of :shared fetches the library, checks it and copies it into the app. " +
+                "Leave only the linker flag -framework SQLCipher in the project file, with no package, no file of " +
+                "the library and no other SQLite.",
+        )
+    }
+
+    @Test
+    fun `only the tests on the computer use the SQLite without encryption`() {
+        assertEquals(
+            emptyList(),
+            buildFilesWithBundledSqlite(readAll(buildFiles)),
+            "sqlite-bundled does not encrypt. It is only for the dependencies of androidHostTest. The app opens its " +
+                "database with SQLCipher.",
+        )
+    }
+
+    @Test
+    fun `the version catalog names the SQLite without encryption in its alias`() {
+        assertEquals(
+            emptyList(),
+            hiddenAliasesOfBundledSqlite(readAll(listOf(versionCatalog)).values.single()),
+            "Keep sqlite-bundled in the alias, so that the rule above sees it in a build file.",
         )
     }
 
@@ -86,6 +159,117 @@ class DatabaseRulesTest {
         )
     }
 
+    @Test
+    fun `every log call is found, and a name that only looks like one is not`() {
+        val database = "core/database/src/iosMain/kotlin/Planted.ios.kt"
+        val logCalls = listOf(
+            "import platform.Foundation.NSLog",
+            "platform.Foundation.NSLog(\"%@\", key)",
+            "import platform.darwin._os_log_internal",
+            "os_log(\"key\")",
+            "print(key)",
+            "kotlin.io.println(key)",
+            "key.also(::println)",
+            "platform.posix.printf(key)",
+        )
+        val others = listOf("printDesign(design)", "blueprint(design)", "footprint(size)", "val print = 1")
+
+        assertEquals(
+            logCalls,
+            (logCalls + others).filter { databaseFilesThatLog(listOf(SourceFile(database, it))).isNotEmpty() },
+        )
+    }
+
+    @Test
+    fun `a second file that names the Keychain is found, and the Keystore of Android is not`() {
+        val offenders = mapOf(
+            "core/database/src/iosMain/kotlin/Planted.ios.kt" to "import platform.Security.SecItemDelete",
+            "shared/src/iosMain/kotlin/Wildcard.kt" to "import platform.Security.*",
+            "shared/src/iosMain/kotlin/FullName.kt" to "val status = platform.Security.SecItemAdd(query, null)",
+            "data/settings/src/iosMain/kotlin/Planted.ios.kt" to "val key = kSecValueData",
+        )
+        val others = mapOf(
+            "core/database/src/androidMain/kotlin/Cipher.android.kt" to "import java.security.KeyStore",
+            "feature/settings/impl/src/main/kotlin/Rows.kt" to "val SecurityRow = SecondItem()",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(keychain, offenders + others))
+    }
+
+    @Test
+    fun `a second file that names the C library of SQLCipher is found, and the library of Android is not`() {
+        val offenders = mapOf(
+            "core/database/src/iosMain/kotlin/Planted.ios.kt" to "import sqlcipher.sqlite3_key",
+            "data/design/src/iosMain/kotlin/Planted.ios.kt" to "import sqlcipher.*",
+            "shared/src/iosMain/kotlin/Planted.kt" to "sqlcipher.sqlite3_open_v2(path, opened.ptr, 0, null)",
+        )
+        val others = mapOf(
+            "core/database/src/androidMain/kotlin/Driver.android.kt" to
+                "import net.zetetic.database.sqlcipher.driver.SQLCipherDriver\nval name = \"sqlcipher\"",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(cipherLibrary, offenders + others))
+    }
+
+    @Test
+    fun `a Swift file that names the Keychain or a database is found, and other Swift code is not`() {
+        val offenders = listOf(
+            "import Security",
+            "import struct Security.SecKey",
+            "SecItemCopyMatching(query, &item)",
+            "let query = [kSecClass: kSecClassGenericPassword]",
+            "import SQLCipher",
+            "import SQLite3",
+            "sqlite3_open(path, &database)",
+        )
+        val others = listOf("import SwiftUI", "import Shared", "SecureField(title, text: field)")
+
+        assertEquals(offenders, (offenders + others).filter { swiftDatabaseTools.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a project file that embeds SQLCipher or links another SQLite is found, and a linker flag is not`() {
+        val flag = "\"-framework\",\n\t\t\t\t\tSQLCipher,\n"
+        val projects = mapOf(
+            "linked" to flag,
+            "embedded" to "$flag path = Frameworks/SQLCipher.xcframework;",
+            "package" to "repositoryURL = \"https://github.com/sqlcipher/SQLCipher.swift\";",
+            "system" to "$flag \"-lsqlite3\",",
+        )
+
+        assertEquals(listOf("embedded", "package", "system"), projectsThatDoMoreThanLink(projects))
+    }
+
+    @Test
+    fun `a build file with the SQLite without encryption is found, and the tests on the computer are not`() {
+        val hostTests = "getByName(\"androidHostTest\").dependencies {\n" +
+            "    implementation(libs.androidx.sqlite.bundled.jvm)\n}\n"
+        val offenders = mapOf(
+            "core/database/build.gradle.kts" to
+                "${hostTests}iosMain.dependencies { implementation(libs.androidx.sqlite.bundled) }",
+            "data/design/build.gradle.kts" to "implementation(\"androidx.sqlite:sqlite-bundled:1.0.0\")",
+            "build-logic/convention/src/main/kotlin/Planted.kt" to "findLibrary(\"androidx-sqlite-bundled-jvm\")",
+        )
+        val others = mapOf(
+            "core/planted/build.gradle.kts" to hostTests,
+            "data/settings/build.gradle.kts" to "implementation(libs.androidx.sqlite)",
+        )
+
+        assertEquals(offenders.keys.toList(), buildFilesWithBundledSqlite(offenders + others))
+    }
+
+    @Test
+    fun `an alias that hides the SQLite without encryption is found`() {
+        val clearAlias = "androidx-sqlite-bundled-jvm = { module = \"androidx.sqlite:sqlite-bundled-jvm\" }"
+        val hiddenAlias = "plain-driver = { module = \"androidx.sqlite:sqlite-bundled\" }"
+        val hiddenBundle = "database = [\"androidx-sqlite\", \"androidx-sqlite-bundled-jvm\"]"
+
+        assertEquals(
+            listOf(hiddenAlias, hiddenBundle),
+            hiddenAliasesOfBundledSqlite(listOf(clearAlias, hiddenAlias, hiddenBundle).joinToString("\n")),
+        )
+    }
+
     private fun filesThatNameDatabaseTools(files: List<SourceFile>): List<String> = files
         .filter { databaseTools.containsMatchIn(it.text) && !it.path.startsWith(DATABASE_MODULE) }
         .map { it.path }
@@ -98,6 +282,15 @@ class DatabaseRulesTest {
     private fun databaseFilesThatLog(files: List<SourceFile>): List<String> = files
         .filter { it.path.startsWith(DATABASE_MODULE) && logCall.containsMatchIn(it.text) }
         .map { it.path }
+
+    private fun projectsThatDoMoreThanLink(projects: Map<String, String>): List<String> =
+        filesThatDoMoreThanLink("SQLCipher", databaseLibraryOfXcode, projects)
+
+    private fun buildFilesWithBundledSqlite(files: Map<String, String>): List<String> =
+        filesThatName(bundledSqlite, files.mapValues { (_, text) -> text.replace(dependenciesOfHostTests, "") })
+
+    private fun hiddenAliasesOfBundledSqlite(catalog: String): List<String> = catalog.lines()
+        .filter { bundledSqlite.containsMatchIn(it) && !bundledSqlite.containsMatchIn(it.substringBefore("=")) }
 
     private class SourceFile(val path: String, val text: String)
 }
