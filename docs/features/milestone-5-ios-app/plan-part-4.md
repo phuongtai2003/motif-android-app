@@ -205,7 +205,7 @@ Rules for every builder and tester:
 
 ### Pull request 4i: `milestone-5/4i-ios-app` (about 130 lines, and the project file)
 
-- [ ] 19. `:shared` depends on `:data:design` and `:data:settings`, and gets the task `embedCipherForXcode`. The script of the Xcode project calls it, and the project links `-framework SQLCipher`. `sharedCodeProof()` gets a third line: "Its database holds 10 designs." or "Its database can't be opened."
+- [x] 19. `:shared` depends on `:data:design` and `:data:settings`, and gets the task `embedCipherForXcode`. The script of the Xcode project calls it, and the project links `-framework SQLCipher`. `sharedCodeProof()` gets a third line: "Its database holds 10 designs." or "Its database can't be opened."
       Files: `shared/build.gradle.kts`, `shared/src/iosMain/.../SharedModules.kt`, `SharedCodeProof.kt`, `iosApp/iosApp.xcodeproj/project.pbxproj`
       Check: `./gradlew check`. `scripts/run_ios.sh` starts the app once and the line shows 10 designs.
 

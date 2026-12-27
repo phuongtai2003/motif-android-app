@@ -120,7 +120,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode :shared:embedEngineForXcode\n";
+			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode :shared:embedEngineForXcode :shared:embedCipherForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -192,6 +192,8 @@
 					Shared,
 					"-framework",
 					CLiteRTLM,
+					"-framework",
+					SQLCipher,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.taiphuong.motif;
 				PRODUCT_NAME = Motif;
@@ -227,6 +229,8 @@
 					Shared,
 					"-framework",
 					CLiteRTLM,
+					"-framework",
+					SQLCipher,
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.taiphuong.motif;
 				PRODUCT_NAME = Motif;
