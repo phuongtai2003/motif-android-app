@@ -109,7 +109,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. The
 - **ABI:** dumps of `feature:*:api` are saved in `feature/x/api/api/api.api`. `check` runs `checkKotlinAbi`. Run `updateKotlinAbi` only when the change is intended.
 - **Sample prompts:** `docs/sample-prompts.md` holds the compiled prompt of every sample design, and `SamplePromptsTest` in `:data:design` compares it. After an intended change to the wording, a manifest or a sample design, run `./gradlew :data:design:test`, read the new prompts, then run `cp data/design/build/sample-prompts.md docs/sample-prompts.md`.
 - **End to end:** one Maestro flow per user journey in `.maestro/`. Example: `.maestro/smoke.yaml`.
-- **Evidence:** `docs/features/<feature>/evidence/` is git-ignored. Copy the numbers that matter into the test report, because the evidence files are not in the repository.
+- **Evidence:** `docs/features/<feature>/evidence/` is git-ignored. Copy the numbers that matter into the test report, because the evidence files are not in the repository. A Kotlin file that is saved there gets the ending `.kt.txt`, because Spotless reads every `*.kt` file outside `build/` and `.claude/`, and `./gradlew check` fails on its format.
 
 ## Avoid
 
