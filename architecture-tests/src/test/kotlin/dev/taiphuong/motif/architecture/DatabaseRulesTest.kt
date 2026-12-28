@@ -7,6 +7,7 @@ import org.junit.Test
 
 private const val DATABASE_MODULE = "core/database/"
 private const val DATA_MODULES = "data/"
+private const val IOS_FRAMEWORK_MODULE = "shared/"
 private const val IOS_DATABASE_CODE = "core/database/src/iosMain/kotlin/dev/taiphuong/motif/core/database"
 private const val IOS_PASSPHRASE = "$IOS_DATABASE_CODE/KeychainPassphrase.ios.kt"
 private const val IOS_DRIVER = "$IOS_DATABASE_CODE/EncryptedDriver.ios.kt"
@@ -19,13 +20,23 @@ class DatabaseRulesTest {
         """\b(android\.util\.(Log\b|\*)|java\.util\.logging|timber|Log\.\w+\(|print(ln)?\s*\(|printStackTrace""" +
             """|NSLogv?\b|_?os_log|OS_LOG|[fv]*printf\b)|::\s*print(ln)?\b""",
     )
+    private val swiftLogCall = Regex(
+        """\b(debugPrint|print|dump)\s*[()]|\bNSLogv?\b|\b_?os_log|\bLogger\s*\(|\bimport\s+(\w+\s+)?(os|OSLog)\b""",
+    )
     private val keychain = Regex("""\bplatform\.Security\b|\bSecItem|\bkSec[A-Z]""")
+    private val keychainSetting = Regex("""\bkSecAttr(Access|Synchronizable)\w*((,| to)\s+\w+)?""")
     private val cipherLibrary = Regex("""(?<![\w.])sqlcipher\s*\.""")
     private val swiftDatabaseTools = Regex("""\bSecurity\b|\bSecItem|\bkSec[A-Z]|(?i:sqlcipher|sqlite3)""")
     private val databaseLibraryOfXcode = Regex("sqlcipher|sqlite", RegexOption.IGNORE_CASE)
     private val bundledSqlite = Regex("""sqlite[-._]bundled""", RegexOption.IGNORE_CASE)
+    private val plainDriver = Regex("""\bandroidx\.sqlite\.driver\b|\b(Native|Android|Bundled)SQLiteDriver\b""")
+    private val systemSqlite = Regex("""-l["',\s]*sqlite3""")
     private val dependenciesOfHostTests =
         Regex("""getByName\("androidHostTest"\)\.dependencies\s*\{[^}]*\}""")
+    private val settingsThatKeepTheKeyHere = listOf(
+        "kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly",
+        "kSecAttrSynchronizable, kCFBooleanFalse",
+    )
     private val versionCatalog = File(projectRoot, "gradle/libs.versions.toml")
 
     private val productionCode = readAll(productionCodeFiles)
@@ -58,8 +69,28 @@ class DatabaseRulesTest {
     fun `the database module never logs`() {
         assertEquals(
             emptyList(),
-            databaseFilesThatLog(sources),
+            filesThatLog(DATABASE_MODULE, sources),
             ":core:database holds the passphrase of the database, so it has no log line at all.",
+        )
+    }
+
+    @Test
+    fun `the module of the iOS framework never logs`() {
+        assertEquals(
+            emptyList(),
+            filesThatLog(IOS_FRAMEWORK_MODULE, sources),
+            "The texts of the user pass through :shared, and everybody with a cable can read the log. Take the log " +
+                "line out.",
+        )
+    }
+
+    @Test
+    fun `no Swift file logs`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(swiftLogCall, readAll(swiftFiles)),
+            "The iOS app shows the texts of the user, and everybody with a cable can read the log. Take the log " +
+                "line out.",
         )
     }
 
@@ -70,6 +101,15 @@ class DatabaseRulesTest {
             filesThatName(keychain, productionCode),
             "The Keychain of iOS holds the passphrase of the database. Leave it to KeychainPassphrase in " +
                 ":core:database.",
+        )
+    }
+
+    @Test
+    fun `the Keychain item stays on this device and out of iCloud`() {
+        assertEquals(
+            settingsThatKeepTheKeyHere,
+            settingsOfTheKeychainItem(productionCode.getValue(IOS_PASSPHRASE)),
+            "The passphrase of the database never leaves the device. Give its item only these two settings, each once.",
         )
     }
 
@@ -99,6 +139,24 @@ class DatabaseRulesTest {
             "The task embedCipherForXcode of :shared fetches the library, checks it and copies it into the app. " +
                 "Leave only the linker flag -framework SQLCipher in the project file, with no package, no file of " +
                 "the library and no other SQLite.",
+        )
+    }
+
+    @Test
+    fun `no production code names a driver of SQLite without encryption`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(plainDriver, productionCode),
+            "The drivers of androidx.sqlite do not encrypt. Open the database with EncryptedDriver of :core:database.",
+        )
+    }
+
+    @Test
+    fun `no build file links the SQLite of iOS`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(systemSqlite, readAll(buildFiles + cinteropDefinitions)),
+            "The SQLite of iOS does not encrypt. Link only SQLCipher.",
         )
     }
 
@@ -148,7 +206,8 @@ class DatabaseRulesTest {
         )
         assertEquals(
             listOf(database, database),
-            databaseFilesThatLog(
+            filesThatLog(
+                DATABASE_MODULE,
                 listOf(
                     SourceFile(database, "import android.util.Log"),
                     SourceFile(database, "println(key)"),
@@ -161,7 +220,7 @@ class DatabaseRulesTest {
 
     @Test
     fun `every log call is found, and a name that only looks like one is not`() {
-        val database = "core/database/src/iosMain/kotlin/Planted.ios.kt"
+        val shared = "shared/src/iosMain/kotlin/Planted.kt"
         val logCalls = listOf(
             "import platform.Foundation.NSLog",
             "platform.Foundation.NSLog(\"%@\", key)",
@@ -176,8 +235,81 @@ class DatabaseRulesTest {
 
         assertEquals(
             logCalls,
-            (logCalls + others).filter { databaseFilesThatLog(listOf(SourceFile(database, it))).isNotEmpty() },
+            (logCalls + others).filter {
+                filesThatLog(IOS_FRAMEWORK_MODULE, listOf(SourceFile(shared, it))).isNotEmpty()
+            },
         )
+    }
+
+    @Test
+    fun `a Swift file that logs is found, and other Swift code is not`() {
+        val offenders = listOf(
+            "print(design.title)",
+            "titles.forEach(print)",
+            "debugPrint(design)",
+            "dump(design)",
+            "NSLog(\"%@\", title)",
+            "os_log(\"%{public}@\", title)",
+            "let logger = Logger(subsystem: name, category: name)",
+            "import os",
+            "import os.log",
+            "import struct os.Logger",
+            "import OSLog",
+        )
+        val others = listOf("import SwiftUI", "blueprint(design)", "let print = 1", "Text(\"Logger\")", "import osaka")
+
+        assertEquals(offenders, (offenders + others).filter { swiftLogCall.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a Keychain item that can leave the device is found, and imports are not`() {
+        val access = "kSecAttrAccessible to kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly"
+        val synchronizable = "CFDictionaryAddValue(query, kSecAttrSynchronizable, kCFBooleanFalse)"
+        val kept = "import platform.Security.kSecAttrAccessible\n$access,\n$synchronizable"
+        val offenders = listOf(
+            access,
+            synchronizable,
+            kept.replace("ThisDeviceOnly", ""),
+            kept.replace("AfterFirstUnlock", "WhenUnlocked"),
+            kept.replace("kCFBooleanFalse", "kCFBooleanTrue"),
+            "$kept\nkSecAttrSynchronizable to kCFBooleanTrue",
+            "$kept\nval access = kSecAttrAccessibleAlways",
+        )
+
+        assertEquals(
+            offenders,
+            (offenders + kept).filter { settingsOfTheKeychainItem(it) != settingsThatKeepTheKeyHere },
+        )
+    }
+
+    @Test
+    fun `a driver of SQLite without encryption is found, and other parts of androidx sqlite are not`() {
+        val offenders = listOf(
+            "import androidx.sqlite.driver.NativeSQLiteDriver",
+            "import androidx.sqlite.driver.*",
+            "val driver = androidx.sqlite.driver.AndroidSQLiteDriver()",
+            "import androidx.sqlite.driver.bundled.BundledSQLiteDriver",
+            "setDriver(NativeSQLiteDriver())",
+        )
+        val others = listOf(
+            "import androidx.sqlite.SQLiteDriver",
+            "import net.zetetic.database.sqlcipher.driver.SQLCipherDriver",
+            "setDriver(EncryptedDriver(passphrase))",
+        )
+
+        assertEquals(offenders, (offenders + others).filter { plainDriver.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a linker flag for the SQLite of iOS is found, and the one for SQLCipher is not`() {
+        val offenders = listOf(
+            "linkerOpts(\"-lsqlite3\")",
+            "linkerOpts(\"-l\", \"sqlite3\")",
+            "linkerOpts = -l sqlite3",
+        )
+        val others = listOf("linkerOpts(\"-framework\", \"SQLCipher\")", "implementation(libs.androidx.sqlite)")
+
+        assertEquals(offenders, (offenders + others).filter { systemSqlite.containsMatchIn(it) })
     }
 
     @Test
@@ -279,9 +411,14 @@ class DatabaseRulesTest {
         .map { it.path }
         .filterNot { it.startsWith(DATABASE_MODULE) || it.startsWith(DATA_MODULES) }
 
-    private fun databaseFilesThatLog(files: List<SourceFile>): List<String> = files
-        .filter { it.path.startsWith(DATABASE_MODULE) && logCall.containsMatchIn(it.text) }
+    private fun filesThatLog(module: String, files: List<SourceFile>): List<String> = files
+        .filter { it.path.startsWith(module) && logCall.containsMatchIn(it.text) }
         .map { it.path }
+
+    private fun settingsOfTheKeychainItem(code: String): List<String> = keychainSetting
+        .findAll(code.lines().filterNot { it.startsWith("import ") }.joinToString("\n"))
+        .map { it.value }
+        .toList()
 
     private fun projectsThatDoMoreThanLink(projects: Map<String, String>): List<String> =
         filesThatDoMoreThanLink("SQLCipher", databaseLibraryOfXcode, projects)

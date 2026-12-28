@@ -221,6 +221,17 @@ Rules for every builder and tester:
 - [x] 21. One run with real planted files. The output goes to `evidence/part-4/4j/`.
       Files: `architecture-tests/.../DatabaseRulesTest.kt`, `ProductionFiles.kt`
 
+### Pull request 4j2: `milestone-5/4j2-security-fixes` (about 160 lines)
+
+Notes 1, 2 and 3 of `security-report-part-4.md`, added after the security test.
+
+- [x] 21a. `DatabaseRulesTest`, each rule with a planted text:
+      - No production code names a driver of `androidx.sqlite.driver`, and no build file links the SQLite of iOS (`-lsqlite3`).
+      - `shared/` never logs, with the same list of log calls as `:core:database`. No Swift file logs.
+      - The Keychain item has `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` as its only access setting, and `kSecAttrSynchronizable` with `kCFBooleanFalse`.
+- [x] 21b. One run with real planted files. The output goes to `evidence/part-4/4j2/`.
+      Files: `architecture-tests/.../DatabaseRulesTest.kt`
+
 ### Pull request 4k: `milestone-5/4k-part-4-reports`
 
 - [ ] 22. Docs: `conventions.md` (commands, module table, Database, Models, Connections, Shuffle, version of SQLCipher), `docs/project-overview.md` (modules, where things are, the sentence about the Keychain rule), `docs/motif.md` (section 5, the encrypted database on iOS, G3), `requirements.md` (the JSON files of the data layer are generated constants, G3 is answered), `parts.md` (status, the Licenses line names SQLCipher, part 5 gets the points below).
