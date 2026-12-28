@@ -151,7 +151,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6e: `milestone-5/6e-ios-shell` (about 150 lines)
 
-- [ ] 11. `EncryptedDesignStorage` remembers that it was opened. `startFresh()` then returns `Ready` and calls no `gate.startFresh()`.
+- [x] 11. `EncryptedDesignStorage` remembers that it was opened. `startFresh()` then returns `Ready` and calls no `gate.startFresh()`.
       Files: `data/design/…/EncryptedDesignStorage.kt`, `EncryptedDesignStorageTest.kt`
       Check: `./gradlew :data:design:testAndroidHostTest --rerun :data:design:iosSimulatorArm64Test` (T-12)
 - [ ] 12. `DesignGridPlace` scrolls to the end of the last scroll at each new size of the grid. A test in `DesignGridTest` makes the grid wider and narrow again, without the saved state.

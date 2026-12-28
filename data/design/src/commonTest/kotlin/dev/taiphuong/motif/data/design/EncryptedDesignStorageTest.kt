@@ -41,6 +41,24 @@ class EncryptedDesignStorageTest {
     }
 
     @Test
+    fun `starting fresh after the storage was opened deletes nothing`() = runTest {
+        storage.open()
+
+        assertEquals(DesignStorageState.Ready, storage.startFresh())
+        assertEquals(listOf("open"), gate.calls)
+    }
+
+    @Test
+    fun `a second fresh start keeps what the first one opened`() = runTest {
+        gate.result = DatabaseOpenResult.Unreadable
+        storage.open()
+        storage.startFresh()
+
+        assertEquals(DesignStorageState.Ready, storage.startFresh())
+        assertEquals(listOf("open", "startFresh", "open"), gate.calls)
+    }
+
+    @Test
     fun `the first open puts in the sample designs in their order`() = runTest {
         storage.open()
 
