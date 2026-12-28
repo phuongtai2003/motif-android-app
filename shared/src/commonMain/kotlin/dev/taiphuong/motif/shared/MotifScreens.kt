@@ -6,7 +6,7 @@ import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.navigation.Navigator
 
 @Composable
-fun MotifScreens(startKey: NavKey, entryProvider: (Navigator) -> (NavKey) -> NavEntry<NavKey>) {
+internal fun MotifScreens(startKey: NavKey, entryProvider: (Navigator) -> (NavKey) -> NavEntry<NavKey>) {
     val backStacks = rememberBackStacks(startKey)
     val navigator = rememberNavigator(backStacks)
 

@@ -3,6 +3,7 @@ package dev.taiphuong.motif
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.shared.sharedModules
 import kotlin.reflect.KClass
 import kotlin.test.assertFailsWith
 import kotlin.time.TimeSource
@@ -26,7 +27,7 @@ private val typeOfFunctionsWrittenInPlace: List<KClass<*>> = listOf(Function0::c
 
 class MotifGraphTest {
     @Test
-    fun `every part of the app has a definition`() = checkGraph(module { includes(motifModules) })
+    fun `every part of the app has a definition`() = checkGraph(module { includes(sharedModules) })
 
     @Test
     fun `a part without a definition fails the check`() {
