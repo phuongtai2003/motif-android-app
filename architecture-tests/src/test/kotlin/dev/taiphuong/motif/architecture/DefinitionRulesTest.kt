@@ -97,6 +97,7 @@ class DefinitionRulesTest {
     fun `a definition that is built when Koin starts is found, and one that is built at its first use is not`() {
         val files = mapOf(
             "app/src/main/kotlin/MotifApplication.kt" to "koin.createEagerInstances()",
+            "shared/src/iosMain/kotlin/MotifApplication.ios.kt" to "startKoin { createEagerInstances() }",
             "core/database/src/main/kotlin/DatabaseModule.kt" to "single(createdAtStart = true) { Database() }",
             "data/design/src/main/kotlin/DesignDataModule.kt" to "singleOf(::Store) { createdAtStart() }",
             "data/settings/src/main/kotlin/SettingsDataModule.kt" to "single { SettingsStore() }",
@@ -105,6 +106,7 @@ class DefinitionRulesTest {
         assertEquals(
             listOf(
                 "app/src/main/kotlin/MotifApplication.kt",
+                "shared/src/iosMain/kotlin/MotifApplication.ios.kt",
                 "core/database/src/main/kotlin/DatabaseModule.kt",
                 "data/design/src/main/kotlin/DesignDataModule.kt",
             ),

@@ -11,6 +11,10 @@ private const val COLLECTION_NAV_KEY =
 private const val SHEET_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
 private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\s*:[^{=]*\bNavKey\b""")
+private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/NavKeys.ios.kt"
+private val sharedScreenSource = Regex("""feature/\w+/impl/src/commonMain/.+""")
+private val navKeyImport = Regex("""(?m)^import dev\.taiphuong\.motif\.feature\.\w+\.api\.(\w+NavKey)$""")
+private val savedNavKey = Regex("""\bsubclass\((\w+)::class\)""")
 private val textProperty = Regex("""\bva[lr]\s+\w+\s*:[^=,)\n]*\bString\b""")
 
 class NavigationRulesTest {
@@ -76,6 +80,31 @@ class NavigationRulesTest {
     }
 
     @Test
+    fun `the iOS app can save every nav key that a shared screen names`() {
+        assertEquals(
+            emptySet(),
+            navKeysThatIosCannotSave(sources),
+            "iOS has no reflection, so the app stops when it saves a back stack with a key that is not in " +
+                "NavKeys.ios.kt of :shared. Add subclass(XxxNavKey::class) there, and the key to NavKeysTest.",
+        )
+    }
+
+    @Test
+    fun `a nav key of a shared screen that the iOS app only imports is found, and a listed one is not`() {
+        val files = mapOf(
+            "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt" to
+                "import dev.taiphuong.motif.feature.detail.api.DetailNavKey\n" +
+                "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\n",
+            "feature/library/impl/src/main/kotlin/LibraryEntry.kt" to
+                "import dev.taiphuong.motif.feature.library.api.LibraryNavKey\n",
+            IOS_NAV_KEYS to
+                "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\nsubclass(DetailNavKey::class)",
+        )
+
+        assertEquals(setOf("SettingsNavKey"), navKeysThatIosCannotSave(files))
+    }
+
+    @Test
     fun `the rule for the sheets reads the file that names ModalBottomSheet`() {
         assertTrue(modalBottomSheet.containsMatchIn(sources.getValue(SHEET_SCENES)))
     }
@@ -108,6 +137,13 @@ class NavigationRulesTest {
     private fun otherFilesThatNameModalBottomSheet(files: Map<String, String>): List<String> = files
         .filter { (path, text) -> path != SHEET_SCENES && modalBottomSheet.containsMatchIn(text) }
         .keys.toList()
+
+    private fun navKeysThatIosCannotSave(files: Map<String, String>): Set<String> {
+        val named = files.filterKeys(sharedScreenSource::matches).values
+            .flatMap { text -> navKeyImport.findAll(text).map { it.groupValues[1] } }
+        val saved = savedNavKey.findAll(files.getValue(IOS_NAV_KEYS)).map { it.groupValues[1] }
+        return named.toSet() - saved.toSet()
+    }
 
     private fun navKeysThatHoldAText(files: Map<String, String>): List<String> = files
         .filter { (_, text) -> navKeyDeclaration.containsMatchIn(text) && textProperty.containsMatchIn(text) }
