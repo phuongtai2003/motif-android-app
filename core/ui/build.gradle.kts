@@ -10,7 +10,7 @@ kotlin {
             implementation(projects.core.render)
             implementation(projects.domain.design)
         }
-        getByName("androidHostTest").dependencies {
+        commonTest.dependencies {
             implementation(projects.core.testing)
         }
     }
