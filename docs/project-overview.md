@@ -183,7 +183,7 @@ Versions were the latest stable ones on 21 December 2026, and on 23 December 202
 | Tests of the download worker | `work-testing` | 2.12.0 |
 | Check of the Koin definitions | `koin-android-test`, in `:app` only | 4.2.2 |
 | Tests of the DAO on the computer. On the iOS simulator the same tests use SQLCipher | `sqlite-bundled-jvm` of `androidx.sqlite` | 2.7.1 |
-| Screenshot tests | Roborazzi with Robolectric | 1.82.0, 4.18.1 |
+| Screenshot tests | Roborazzi with Robolectric | 1.84.0, 4.18.1 |
 | Formatting | Spotless with ktlint (`android_studio` style, set in `.editorconfig`) | 8.12.0, 1.8.0 |
 | Architecture tests | Konsist (needs Java 17, so `:architecture-tests` targets 17) | 0.18.1 |
 | ABI check | Kotlin Gradle plugin `abiValidation` (`checkKotlinAbi`, `updateKotlinAbi`), for Android and for iOS | 2.4.21 |

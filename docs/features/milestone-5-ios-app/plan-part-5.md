@@ -161,7 +161,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5b: `milestone-5/5b-shared-compose-plugin` (about 250 lines, 6 moved files)
 
-- [ ] 2. Catalog entries of "Data and API", Roborazzi 1.84.0, and the plugin `motif.shared.compose`. Ask osv.dev about each new library and about what `:shared` resolves for iOS, and save the questions and the answers as evidence.
+- [x] 2. Catalog entries of "Data and API", Roborazzi 1.84.0, and the plugin `motif.shared.compose`. Ask osv.dev about each new library and about what `:shared` resolves for iOS, and save the questions and the answers as evidence.
       Files: `gradle/libs.versions.toml`, `build-logic/convention/build.gradle.kts`, `build-logic/convention/src/main/kotlin/motif.shared.compose.gradle.kts` (new)
       Check: `./gradlew verifyRoborazziDebug` passes with 1.84.0, no picture changes
 - [ ] 3. `:core:navigation` becomes the first shared Compose module: 2 files to `commonMain`, its tests to `androidHostTest`. `SharedCodeRulesTest` knows the two new plugins and the module, and allows only Compose in iOS code of a presentation module.
