@@ -212,13 +212,13 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5h: `milestone-5/5h-ios-shell` (about 350 lines, and the project file)
 
-- [ ] 14. `startMotif()` and `MainViewController()` as in "Behavior". The temporary Koin and `SharedCodeProof.kt` go, with the start text and its number of designs. The Swift app calls `startMotif()` in `init` and shows the view controller with `.ignoresSafeArea()`.
+- [x] 14. `startMotif()` and `MainViewController()` as in "Behavior". The temporary Koin and `SharedCodeProof.kt` go, with the start text and its number of designs. The Swift app calls `startMotif()` in `init` and shows the view controller with `.ignoresSafeArea()`.
       Files: `shared/src/iosMain/…/MotifApplication.ios.kt` (new), `MainViewController.ios.kt` (new), `SharedCodeProof.kt` and the old Koin file (deleted), `shared/src/commonMain/composeResources/values/strings.xml`, `iosApp/iosApp/MotifApp.swift`
       Check: `./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 :shared:linkDebugFrameworkIosArm64`
-- [ ] 15. `iosApp/Info.plist` with the one key, and `INFOPLIST_FILE = Info.plist;` in both configurations. `IosProjectRulesTest` reads the file: only this key, no URL type, and no `onOpenURL` in Swift. `InjectionRulesTest` allows the two new files, `DefinitionRulesTest` reads the Koin start of iOS, and the log rule of `DatabaseRulesTest` still reads `:shared`.
+- [x] 15. `iosApp/Info.plist` with the one key, and `INFOPLIST_FILE = Info.plist;` in both configurations. `IosProjectRulesTest` reads the file: only this key, no URL type, and no `onOpenURL` in Swift. `InjectionRulesTest` allows the two new files, `DefinitionRulesTest` reads the Koin start of iOS, and the log rule of `DatabaseRulesTest` still reads `:shared`.
       Files: `iosApp/Info.plist` (new), `iosApp/iosApp.xcodeproj/project.pbxproj`, `IosProjectRulesTest.kt`, `InjectionRulesTest.kt`, `DefinitionRulesTest.kt`, `NavigationRulesTest.kt`
       Check: `./gradlew :architecture-tests:test`, and `scripts/run_ios.sh`: Feed with 10 designs, a tap opens Detail (one screenshot as evidence)
-- [ ] 16. A test in `shared/src/iosTest` saves and reads each nav key through the list of the shell (T-14). Look up the functions of `androidx.savedstate.serialization` in the sources before use.
+- [x] 16. A test in `shared/src/iosTest` saves and reads each nav key through the list of the shell (T-14). Look up the functions of `androidx.savedstate.serialization` in the sources before use.
 - [ ] 17. The swipe is tried here, before any picture or flow is built on Detail: a swipe from the left edge in Detail leads to Feed (T-7), and a drag that starts on the thumb of "Corner radius" at 0 moves the slider (T-9). Maestro can't do either: see "Decisions to check", point 1. If the swipe takes the drag, stop and tell the developer (point 2).
 
 ### Pull request 5i: `milestone-5/5i-ios-pictures-core` (about 450 lines, 34 pictures)
@@ -369,3 +369,8 @@ In the probe:
 - **5g, step 12:** `:shared:compileCommonMainKotlinMetadata` can't run, because it needs the one of `:data:generation`, which fails since part 4 (see "Known gaps" of the overview). The compile for the iPhone checks the common code of `:shared`.
 - **5g, step 13:** the temporary Koin is in `TemporaryModules.ios.kt`. `SharedCodeProof.kt` is `SharedCodeProof.ios.kt` now, as the rules want it, so the Swift app calls `SharedCodeProof_iosKt`. Both go in 5h.
 - **5g, step 13:** `LayerRulesTest` has a new rule: only `:app` imports from `:shared`. Without it a feature could reach the data modules through `:shared`. `InjectionRulesTest` needed new cases only.
+- **5h, step 14:** `mainViewController()` starts with a small letter, because ktlint asks for it. The shell is in a file of its own, `MotifIosApp.ios.kt`, so that only the two files of the start name Koin.
+- **5h, step 14:** the fallback screen has a back button above its line. Without it only the swipe would lead back, and that is not proven before step 17.
+- **5h, step 14:** the list of nav keys has five keys, not two: also `SettingsNavKey` and `AddToCollectionNavKey`, which the fallback screen shows, and `BenchmarkNavKey`, which Feed names. Compose for iOS saves the back stack when the view leaves the window, and a key that is not in the list throws then. `NavigationRulesTest` has a new rule for it: each nav key that a shared screen names is in the list.
+- **5h, step 15:** `SharedCodeRulesTest` changed too: only `MainViewController.ios.kt` may name `platform.UIKit`, and nothing else of iOS. `DatabaseRulesTest` did not change. Planted log lines in Kotlin and Swift still fail it.
+- **5h, step 15:** `overrideUserInterfaceStyle` works, tried with a planted choice of dark mode on a light phone: the screen and the icons of the status bar change. The user can't choose a mode on iOS before part 7.
