@@ -4,7 +4,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
-import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 
 internal fun ComposeContentTestRule.showLibraryWithSecondFrame(
@@ -14,18 +13,7 @@ internal fun ComposeContentTestRule.showLibraryWithSecondFrame(
 ) {
     val drawnFrame = mutableIntStateOf(0)
     setContent {
-        MotifTheme(darkTheme = darkTheme) {
-            LibraryScreen(
-                state = state,
-                selectedDesign = selectedDesign,
-                onDesignClick = {},
-                onSavedChange = { _, _ -> },
-                onAddToCollection = {},
-                onTagSelect = {},
-                onShowCollections = {},
-                modifier = Modifier.drawBehind { drawnFrame.intValue },
-            )
-        }
+        LibraryPicture(state, darkTheme, Modifier.drawBehind { drawnFrame.intValue }, selectedDesign)
     }
     waitForIdle()
     drawnFrame.intValue++

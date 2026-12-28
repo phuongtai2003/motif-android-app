@@ -169,7 +169,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6g: `milestone-5/6g-ios-pictures` (about 700 lines, 80 pictures, about 57 MB)
 
-- [ ] 16. Library: what an Android test and its twin both draw becomes a composable in `commonTest` of its folder. `IosPicture.ios.kt`, the form of Detail, in `src/iosTest/…/impl/`. Eight test classes in `src/iosTest`, in the same folders and with the same names and sizes: 64 pictures. The dialog gets a `Box` of full size behind it. Delete the reason of step 5.
+- [x] 16. Library: what an Android test and its twin both draw becomes a composable in `commonTest` of its folder. `IosPicture.ios.kt`, the form of Detail, in `src/iosTest/…/impl/`. Eight test classes in `src/iosTest`, in the same folders and with the same names and sizes: 64 pictures. The dialog gets a `Box` of full size behind it. Delete the reason of step 5.
       Check: `./gradlew :feature:library:impl:recordRoborazziIosSimulatorArm64`, then in its own call `:feature:library:impl:verifyRoborazziIosSimulatorArm64`, and `:feature:library:impl:verifyRoborazziDebug`. Each picture is looked at once beside its twin (T-4, T-5)
 - [ ] 17. Shell: `ShellPictures.kt` in `commonTest` of `:shared`, the long `iosPicture`, two test classes with 16 pictures. `PaneShellScreenshotTest` moves the clock by `PickADesignWait` before the picture. Delete the reasons of step 9.
       Check: the same three tasks for `:shared`, and `./gradlew :architecture-tests:test --tests "*PictureRulesTest*"`

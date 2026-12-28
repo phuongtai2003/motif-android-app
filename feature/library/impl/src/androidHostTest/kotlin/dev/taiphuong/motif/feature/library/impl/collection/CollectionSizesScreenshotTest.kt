@@ -4,7 +4,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.feature.library.impl.savedCells
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,23 +17,6 @@ import org.robolectric.annotation.GraphicsMode
 class CollectionSizesScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
-
-    private val collection = CollectionUiState(
-        name = "Midnight Aquarium Lounge Night",
-        cells = savedCells(
-            "Tidal Glass",
-            "Slow Harbor",
-            "Midnight Aquarium Lounge Sessions",
-            "Velvet Signal",
-            "Quiet Orchard",
-            "Concrete Hour",
-            "Amber Static",
-            "Rising Tide",
-            "Paper Lantern",
-            "Night Shift",
-        ),
-        isLoading = false,
-    )
 
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -101,11 +83,11 @@ class CollectionSizesScreenshotTest {
     fun largeFontDark() = capture(darkTheme = true, fontScale = 2f)
 
     private fun capturePane(darkTheme: Boolean) =
-        capture(darkTheme, selectedDesign = collection.cells.first().id)
+        capture(darkTheme, selectedDesign = collectionOfTenDesigns.cells.first().id)
 
     private fun capture(darkTheme: Boolean, fontScale: Float = 1f, selectedDesign: DesignId? = null) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.showCollectionWithSecondFrame(collection, darkTheme, selectedDesign)
+        composeRule.showCollectionWithSecondFrame(collectionOfTenDesigns, darkTheme, selectedDesign)
         composeRule.onRoot().captureRoboImage()
     }
 }
