@@ -23,6 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class CollectionNameDialogTest {
@@ -57,6 +58,15 @@ class CollectionNameDialogTest {
 
         nameField.assert(hasText(longestName))
         composeRule.onNodeWithText("30/30", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG")
+    fun `the counter has the digits of the phone`() {
+        show()
+
+        nameField.performTextInput("Music")
+        composeRule.onNodeWithText("٥/٣٠", useUnmergedTree = true).assertExists()
     }
 
     @Test

@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
@@ -96,7 +97,7 @@ private fun CollectionRow(collection: DesignCollection, holdsDesign: Boolean, on
     val designCount = pluralStringResource(
         Res.plurals.library_design_count,
         collection.designCount,
-        collection.designCount,
+        collection.designCount.withPhoneDigits(),
     )
     SheetRow(Modifier.toggleable(value = holdsDesign, role = Role.Checkbox, onValueChange = onChange)) {
         Checkbox(checked = holdsDesign, onCheckedChange = null, modifier = Modifier.size(LeadingSize))

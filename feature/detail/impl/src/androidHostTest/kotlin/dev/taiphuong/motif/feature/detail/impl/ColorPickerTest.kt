@@ -94,6 +94,13 @@ class ColorPickerTest {
     }
 
     @Test
+    @Config(qualifiers = "ar-rEG")
+    fun `the values have the digits of the phone`() {
+        composeRule.onNodeWithText("٢٤ dp", useUnmergedTree = true).assertExists()
+        composeRule.onNodeWithText("١٤%", useUnmergedTree = true).assertExists()
+    }
+
+    @Test
     fun `the picker shows the hex field, the sliders and the swatches in this order inside the Colors card`() {
         open("Primary")
 

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
@@ -150,7 +151,7 @@ private fun NameAndCount(collection: DesignCollection) {
             text = pluralStringResource(
                 Res.plurals.library_design_count,
                 collection.designCount,
-                collection.designCount,
+                collection.designCount.withPhoneDigits(),
             ),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodyMedium,

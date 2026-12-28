@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.sharedTokens
@@ -155,7 +156,7 @@ private fun TokenRow(
         value is TokenValue.Number && spec is TokenSpec.Number && label.unit != null -> SliderRow(
             label = labelText,
             value = value.value,
-            valueText = stringResource(label.unit, value.value),
+            valueText = stringResource(label.unit, value.value.withPhoneDigits()),
             range = spec.min..spec.max,
             onValueChange = { onValueChange(TokenValue.Number(it)) },
             lock = lock,
