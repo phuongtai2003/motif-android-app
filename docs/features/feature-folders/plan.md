@@ -1,6 +1,6 @@
 # Feature folders, plan
 
-Status: Approved
+Status: Done
 
 **What gets better:** someone who opens a feature sees at once where its entry, its Koin module, its state and its screen are, and Detail is no longer 32 files in one folder.
 
@@ -171,7 +171,7 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### End
 
-- [ ] 15. The full run by the test table, once from scratch.
+- [x] 15. The full run by the test table, once from scratch. The result is in `test-report.md`.
 
 ## Test cases
 
