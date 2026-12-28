@@ -35,7 +35,7 @@ class CollectionRulesTest {
 
     @Test
     fun `another caller of the name check is found, and the use cases, the declaration and a string are not`() {
-        val screen = "feature/library/impl/src/main/kotlin/Planted.kt"
+        val screen = "feature/library/impl/src/commonMain/kotlin/Planted.kt"
         val samePackage = "$DESIGN_DOMAIN/Planted.kt"
         val string = "$DESIGN_DOMAIN/PlantedString.kt"
         val call = "val check = $NAME_CHECK(typedName, otherNames)"

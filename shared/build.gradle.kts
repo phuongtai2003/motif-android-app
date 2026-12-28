@@ -22,6 +22,7 @@ kotlin {
             implementation(projects.domain.settings)
             implementation(projects.feature.detail.impl)
             implementation(projects.feature.feed.impl)
+            implementation(projects.feature.library.impl)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.kotlinx.coroutines.core)

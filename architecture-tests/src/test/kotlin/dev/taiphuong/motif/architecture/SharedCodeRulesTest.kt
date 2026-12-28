@@ -7,7 +7,7 @@ import org.junit.Test
 private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
 
 class SharedCodeRulesTest {
-    private val sharedScreenModule = "(core/(designsystem|navigation|render|ui)|feature/(feed|detail)/impl)"
+    private val sharedScreenModule = "(core/(designsystem|navigation|render|ui)|feature/(feed|detail|library)/impl)"
     private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
         "feature/[^/]+/api|shared|$sharedScreenModule)"
     private val sharedSource = Regex("""$sharedModule/src/.+""")
