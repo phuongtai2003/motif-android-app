@@ -235,13 +235,13 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5k: `milestone-5/5k-ios-flows` (about 250 lines)
 
-- [ ] 21. The five flows pass on both platforms. Selectors that fit both (`"Tidal Glass.*"`). Where they can't, `runFlow` with `when: platform: iOS` or `Android`: the state of a lock (`checked: true` on Android, `text: "Locked"` with `rightOf` on iOS), the positions of `slider-ends.yaml`, and the scroll to the four colors in `shuffle.yaml`.
+- [x] 21. The five flows pass on both platforms. Selectors that fit both (`"Tidal Glass.*"`). Where they can't, `runFlow` with `when: platform: iOS` or `Android`: the state of a lock (`checked: true` on Android, `text: "Locked"` with `rightOf` on iOS), the positions of `slider-ends.yaml`, and the scroll to the four colors in `shuffle.yaml`.
       Files: `.maestro/smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `.maestro/shared/lock-panel.yaml`, `.claude/rules/flows.md`
       Check: each flow once on the iPhone 18 Pro simulator (`maestro --device <simulator> test …`) and once on the `Pixel_10_Pro_XL` emulator, one after the other (T-6, T-8, T-9, T-11)
-- [ ] 22. `scripts/ios_error_screen.sh` makes a simulator of its own, installs and starts the app, stops it, runs `xcrun simctl keychain <simulator> reset`, writes the SHA-256 sums of the files in the container, runs `.maestro/database-error-ios.yaml` (error screen, "Try again", sums unchanged, "Start fresh", Feed, restart, Feed) and deletes the simulator. It refuses a simulator that it did not make.
+- [x] 22. `scripts/ios_error_screen.sh` makes a simulator of its own, installs and starts the app, stops it, runs `xcrun simctl keychain <simulator> reset`, writes the SHA-256 sums of the files in the container, runs `.maestro/database-error-ios.yaml` (error screen, "Try again", sums unchanged, "Start fresh", Feed, restart, Feed) and deletes the simulator. It refuses a simulator that it did not make.
       Files: `scripts/ios_error_screen.sh` (new), `.maestro/database-error-ios.yaml` (new), `.claude/rules/flows.md`
       Check: one run (T-12)
-- [ ] 23. On the simulator, once: tap Copy, then `xcrun simctl pbpaste <simulator>` holds the prompt (T-10).
+- [x] 23. On the simulator, once: tap Copy, then `xcrun simctl pbpaste <simulator>` holds the prompt (T-10).
 
 ### Pull request 5l: `milestone-5/5l-docs` (about 200 lines)
 
@@ -386,3 +386,11 @@ In the probe:
 - **5j, step 20:** the 75 pictures have 28.3 MB, and their Android twins about 20 MB. They are at full size, as the plan says.
 - **5j, step 20:** `./gradlew verifyRoborazziIosSimulatorArm64` for all modules took 5 min 34 s, 1 min 35 s before. `./gradlew check --rerun-tasks` took 2 min 17 s on the final code.
 - **5j, step 20:** the blank picture of "Risks" came back, in `databaseErrorLight` on Android. It is the known blank first frame. `DatabaseErrorScreenScreenshotTest` and `ColorThemeScreenshotTest` now draw a second frame, as the pictures of Feed do. In a trial 38 of 40 first frames were blank, and none of 40 second frames. No baseline changed.
+- **5k, step 21:** the state of a lock is read on iOS from the button itself, not with `rightOf`, which would also accept the lock of another panel. `.maestro/shared/assert-locked.yaml` (new) does it for both platforms. An unlocked button fails it.
+- **5k, step 21:** `shuffle.yaml` needs no iOS step for the four colors. On both platforms it checks "Background" first and scrolls to the other rows after that.
+- **5k, step 21:** `blur.yaml` and `slider.yaml` scroll their slider above the Shuffle button on both platforms. On the iPhone "Blur" came into view with 5 points on the screen, and the first run of `blur.yaml` failed there: the drag did not reach the slider.
+- **5k, step 21:** a swipe of Maestro takes no variable in its positions, so `slider-ends.yaml` has each drag from the end of a slider once for each platform. On iOS an additional scroll brings the sliders to the heights of the emulator. On both platforms Detail now opens before the turn to landscape, because in landscape the cells of Feed have no name on iOS before a scroll.
+- **5k, step 21:** `smoke.yaml` looks for `"Paper Lantern.*"` in `assertNotVisible`. The short name never matches on iOS, so the check would have passed always.
+- **5k, step 22:** two flows, `database-error-ios.yaml` and `start-fresh-ios.yaml`, because a flow can't compare the files between "Try again" and "Start fresh". `smoke.yaml` runs before the reset and shows that the app works with its key.
+- **5k, step 22:** the script leaves the four files of `Library/Caches/dev.taiphuong.motif/com.apple.metal/` out of the comparison. iOS writes this cache when the app draws, and they changed in the first run. The other 15 files, the database among them, did not change.
+- **5k, step 22:** the script takes no argument, so nobody can give it a simulator. It also refuses to start when a simulator with its name is there already.

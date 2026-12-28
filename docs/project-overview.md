@@ -352,6 +352,7 @@ Run the last line only when the size of the new file is the one of the list.
 | What both apps start with | `shared/src/commonMain` |
 | What the iOS framework holds | `shared/build.gradle.kts` and `shared/src/iosMain` |
 | How the iOS app is built and started with one command | `scripts/run_ios.sh` |
+| How the error screen of the database is tried on iOS | `scripts/ios_error_screen.sh` |
 | How the frame times of a slider drag and of a Feed scroll are measured | `scripts/frame_times.py` |
 | How saved runs of the test screen are checked and compared | `scripts/check_runs.py` and `scripts/blind_comparison.py` |
 
@@ -444,7 +445,8 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - `choose-model.yaml`: "Choose a model" shows until "Not now", then Feed is first.
   - `model-benchmark.yaml`: one run of the test screen. It needs a debug build and Gemma 4 E2B on the device.
   - `engine-reuse.yaml`: a second run finds the model loaded. It needs a debug build and a ready model on the device.
-- `shared/answer-choose-model.yaml` and `shared/lock-panel.yaml` are parts of other flows and do not run alone.
+- `shared/answer-choose-model.yaml`, `shared/lock-panel.yaml` and `shared/assert-locked.yaml` are parts of other flows and do not run alone.
+- `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml` and `shuffle.yaml` also run on the iPhone 18 Pro simulator, with the same checks. `database-error-ios.yaml` and `start-fresh-ios.yaml` are for iOS only and run only through `scripts/ios_error_screen.sh`, which makes a simulator for them and deletes it. `.claude/rules/flows.md` holds how.
 - The flows use two emulators. `emulator-5554` (`Pixel_10_Pro_XL`) holds Gemma 4 E2B. **Never clear it and never uninstall the app there,** because that deletes the model file. `emulator-5556` (`Motif_No_Model`) has no model file. `choose-model.yaml` runs only there, after `adb -s emulator-5556 shell pm clear dev.taiphuong.motif`.
 - In the final test of Milestone 3 (26 December 2026, commit `89a1cd9`), every check ran again from scratch: 877 tests, all passed, 161 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All nine flows of that time passed with the debug build. With the release build, seven passed on `emulator-5556`. The other two, `model-benchmark.yaml` and `engine-reuse.yaml`, need the test screen, which the release build does not show.
 - At the end of part 2 of Milestone 4 (26 December 2026, code of commit `49e6bfd`), every check ran again from scratch: 1077 tests, all passed, 193 of them screenshot tests with one baseline image each, and the 36 tests of the Python scripts. All ten flows passed, each on its first run: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `save.yaml`, `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build on `emulator-5554`, and `choose-model.yaml`, `ai-models.yaml`, `appearance.yaml`, `smoke.yaml` and `save.yaml` with the release build on `emulator-5556`.
