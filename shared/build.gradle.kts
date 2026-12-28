@@ -1,5 +1,5 @@
 plugins {
-    id("org.jetbrains.kotlin.multiplatform")
+    id("motif.shared.compose")
 }
 
 kotlin {
@@ -11,15 +11,25 @@ kotlin {
     }
 
     sourceSets {
-        iosMain.dependencies {
+        commonMain.dependencies {
+            implementation(projects.core.designsystem)
             implementation(projects.core.model)
-            implementation(projects.domain.design)
-            implementation(projects.domain.generation)
             implementation(projects.data.design)
             implementation(projects.data.generation)
             implementation(projects.data.settings)
-            implementation(libs.koin.core)
+            implementation(projects.domain.design)
+            implementation(projects.domain.generation)
+            implementation(projects.domain.settings)
+            implementation(projects.feature.detail.impl)
+            implementation(projects.feature.feed.impl)
+            implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+            implementation(libs.koin.compose.viewmodel)
             implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+            implementation(libs.kotlin.test)
+            implementation(libs.kotlinx.coroutines.test)
         }
     }
 }

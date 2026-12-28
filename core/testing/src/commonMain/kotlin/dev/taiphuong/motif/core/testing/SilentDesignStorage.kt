@@ -1,10 +1,9 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.core.testing.FakeDesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
 import kotlinx.coroutines.awaitCancellation
 
-internal class SilentDesignStorage : DesignStorage by FakeDesignStorage() {
+class SilentDesignStorage : DesignStorage by FakeDesignStorage() {
     override suspend fun open(): DesignStorageState = awaitCancellation()
 }

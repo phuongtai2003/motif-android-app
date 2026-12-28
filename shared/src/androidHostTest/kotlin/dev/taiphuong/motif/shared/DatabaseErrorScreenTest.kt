@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.Role

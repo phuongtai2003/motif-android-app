@@ -23,6 +23,8 @@ import dev.taiphuong.motif.feature.settings.impl.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
 import dev.taiphuong.motif.feature.settings.impl.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.settingsEntry
+import dev.taiphuong.motif.shared.DatabaseErrorScreen
+import dev.taiphuong.motif.shared.StartScreen
 
 @Composable
 internal fun MotifApp(

@@ -3,7 +3,9 @@ package dev.taiphuong.motif
 import android.content.Context
 import android.content.Intent
 import android.os.Parcel
+import dev.taiphuong.motif.core.testing.SilentDesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorage
+import dev.taiphuong.motif.shared.MainViewModel
 import java.io.ObjectInputStream
 import java.io.Serializable
 import kotlin.test.assertEquals

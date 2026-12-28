@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal class MainViewModel(
+class MainViewModel(
     appearanceRepository: AppearanceRepository,
     private val designStorage: DesignStorage,
     private val isModelChoicePending: IsModelChoicePending,

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,19 +24,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import org.jetbrains.compose.resources.stringResource
 
 private val ContentMaxWidth = 600.dp
 private val StickerSize = 96.dp
 
 @Composable
-internal fun DatabaseErrorScreen(
+fun DatabaseErrorScreen(
     hasTryAgainFailed: Boolean,
     onTryAgain: () -> Unit,
     onStartFresh: () -> Unit,
@@ -70,30 +70,30 @@ private fun DatabaseError(hasTryAgainFailed: Boolean, onTryAgain: () -> Unit, on
     ) {
         Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(StickerSize))
         Text(
-            text = stringResource(R.string.database_error_title),
+            text = stringResource(Res.string.database_error_title),
             modifier = Modifier.semantics { heading() },
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.headlineMediumEmphasized,
         )
         Text(
-            text = stringResource(R.string.database_error_explanation),
+            text = stringResource(Res.string.database_error_explanation),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,
         )
         if (hasTryAgainFailed) {
             Text(
-                text = stringResource(R.string.database_error_still_unreadable),
+                text = stringResource(Res.string.database_error_still_unreadable),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Button(onClick = onTryAgain) { Text(stringResource(R.string.database_error_try_again)) }
+        Button(onClick = onTryAgain) { Text(stringResource(Res.string.database_error_try_again)) }
         OutlinedButton(
             onClick = onStartFreshClick,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
         ) {
-            Text(stringResource(R.string.database_error_start_fresh))
+            Text(stringResource(Res.string.database_error_start_fresh))
         }
     }
 }
@@ -103,12 +103,12 @@ private fun StartFreshQuestion(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            Button(onClick = onConfirm) { Text(stringResource(R.string.database_error_start_fresh)) }
+            Button(onClick = onConfirm) { Text(stringResource(Res.string.database_error_start_fresh)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.database_error_cancel)) }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.database_error_cancel)) }
         },
-        title = { Text(stringResource(R.string.database_error_question)) },
-        text = { Text(stringResource(R.string.database_error_warning)) },
+        title = { Text(stringResource(Res.string.database_error_question)) },
+        text = { Text(stringResource(Res.string.database_error_warning)) },
     )
 }

@@ -1,3 +1,3 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
-internal enum class StartScreen { DATABASE_ERROR, CHOOSE_MODEL, FEED }
+enum class StartScreen { DATABASE_ERROR, CHOOSE_MODEL, FEED }
