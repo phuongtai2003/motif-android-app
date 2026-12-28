@@ -244,8 +244,8 @@ class NetworkRulesTest {
             "core/engine",
             "core/cipher",
             "domain/docs/src/main/kotlin",
-            "core/render/src/main/kotlin/dev/taiphuong/motif/build",
-            "core/render/src/main/kotlin/dev/taiphuong/motif/docs",
+            "core/render/src/commonMain/kotlin/dev/taiphuong/motif/build",
+            "core/render/src/commonMain/kotlin/dev/taiphuong/motif/docs",
         )
         val skippedFolders = listOf("docs", "engine", "cipher", "core/model/build", ".git")
 

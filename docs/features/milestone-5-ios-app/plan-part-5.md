@@ -179,7 +179,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5d: `milestone-5/5d-render-and-ui-shared` (about 300 lines, 80 moved files)
 
-- [ ] 6. `:core:render` moves, with `ui-tooling-preview` of JetBrains for its previews. Its tests read `src/commonMain/kotlin` and write to the new folder. 18 pictures move.
+- [x] 6. `:core:render` moves, with `ui-tooling-preview` of JetBrains for its previews. Its tests read `src/commonMain/kotlin` and write to the new folder. 18 pictures move.
       Files: `core/render/**`, `RenderRulesTest.kt`
       Check: as step 4 for the module, 51 tests
 - [ ] 7. `:core:ui` moves. Its 20 texts and one plural go to Compose resources (`stringResource`, `pluralStringResource`). `@StringRes Int` becomes `StringResource`. 4 pictures move.

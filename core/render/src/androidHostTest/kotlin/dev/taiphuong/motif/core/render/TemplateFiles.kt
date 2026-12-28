@@ -15,7 +15,7 @@ private val projectRoot = generateSequence(File("").absoluteFile) { it.parentFil
     .first { File(it, "gradlew").exists() }
 
 private val templatesFolder =
-    projectRoot.resolve("core/render/src/main/kotlin/dev/taiphuong/motif/core/render/templates")
+    projectRoot.resolve("core/render/src/commonMain/kotlin/dev/taiphuong/motif/core/render/templates")
 
 internal val templateSourceNames: Set<String> = templatesFolder.listFiles().orEmpty()
     .map { it.nameWithoutExtension }
