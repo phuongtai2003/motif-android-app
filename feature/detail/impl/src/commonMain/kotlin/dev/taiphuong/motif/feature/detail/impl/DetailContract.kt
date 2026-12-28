@@ -56,3 +56,39 @@ internal fun Recipe.distinctColors(): List<String> = tokenLabels.keys
     .mapNotNull { name -> tokens[name] as? TokenValue.Color }
     .map { it.hex.uppercase() }
     .distinct()
+
+internal sealed interface DetailAction {
+    data class SelectSize(val size: DesignSize) : DetailAction
+
+    data class SetExpanded(val expanded: Boolean) : DetailAction
+
+    data class TogglePhrase(val token: String) : DetailAction
+
+    data class SetIncludeScreenSizes(val include: Boolean) : DetailAction
+
+    data class SetToken(val name: String, val value: TokenValue) : DetailAction
+
+    data class SetTokenLocked(val name: String, val isLocked: Boolean) : DetailAction
+
+    data class SetPanelLocked(val panel: TokenPanel, val isLocked: Boolean) : DetailAction
+
+    data class SetTemplateLocked(val isLocked: Boolean) : DetailAction
+
+    data object Shuffle : DetailAction
+
+    data object ToggleSave : DetailAction
+
+    data object AddToCollection : DetailAction
+
+    data object CollectionsOpened : DetailAction
+
+    data object DismissMessage : DetailAction
+}
+
+internal enum class DetailMessage { SAVED, SAVED_AS_NEW, REMOVED_FROM_SAVED, COULD_NOT_SAVE, EVERYTHING_LOCKED }
+
+internal enum class DesignSize(val width: Int, val height: Int) {
+    PHONE(360, 740),
+    FOLDABLE(670, 840),
+    TABLET(1280, 800),
+}

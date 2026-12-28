@@ -134,7 +134,7 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### Pull request 2: Detail
 
-- [ ] 4. Make `DetailContract.kt` out of the four files, and move `DetailEntry` and `DetailFeatureModule` (AC-1, AC-2)
+- [x] 4. Make `DetailContract.kt` out of the four files, and move `DetailEntry` and `DetailFeatureModule` (AC-1, AC-2)
       Files: these six files, and the two files of `:shared`
       Check: the checks of `detail`
 - [ ] 5. Move `component/color/` and `component/prompt/`, with their tests and 12 baselines (AC-1 to AC-3)

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.navigation
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,6 +8,10 @@ import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction
+import dev.taiphuong.motif.feature.detail.impl.DetailScreen
+import dev.taiphuong.motif.feature.detail.impl.DetailViewModel
+import dev.taiphuong.motif.feature.detail.impl.tabletopFold
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
