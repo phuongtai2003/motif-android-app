@@ -117,6 +117,8 @@ Other paths:
 | G3 | Does Room open a database through an own SQLCipher driver in the simulator, with a file that is not plain? | 4 |
 | G4 | Does Maestro see and tap a Compose screen on iOS, and does Roborazzi record a picture there? | 5 |
 
+G1 and G2 passed on 27 December 2026 and G3 on 28 December 2026. G4 is open. The answers are in the plans of the parts.
+
 Pages were read on 27 December 2026. "Not checked" means no page or code proved it.
 
 | Need | What we found | Verdict |
@@ -129,8 +131,8 @@ Pages were read on 27 December 2026. "Not checked" means no page or code proved 
 | Slider ends on iOS | Whether an area can be kept free of the back swipe: not checked | Risk for AC-16 |
 | Blur | Haze 2.3.0 names full support for iOS | OK |
 | Room on iOS | Room 3.0.3 supports iOS. There a DAO function must be `suspend` or return a `Flow`. Every function of `DesignDao` and `CollectionDao` is one of the two | OK |
-| Encrypted database on iOS | Zetetic and AndroidX have no SQLCipher driver for Room on iOS. The developer chose an own driver. `EncryptedDriver` and `PassphraseCipher` in `:core:database` are the two places that change | Risk, G3 |
-| Key of the database | The Android Keystore has no twin in shared code. The iOS Keychain holds the passphrase. In the simulator: not checked | OK (assumed) |
+| Encrypted database on iOS | Zetetic and AndroidX have no SQLCipher driver for Room on iOS. The developer chose an own driver, and it works in the simulator. `EncryptedDriver` and the place of the passphrase in `:core:database` are what differs | OK, G3 passed |
+| Key of the database | The Android Keystore has no twin in shared code. The iOS Keychain holds the passphrase. It works in the real app on the simulator, and not in a test binary | OK |
 | DataStore | 1.3.0 supports iOS, with a path that the app gives | OK |
 | Injection | Hilt has no iOS support and no date for it. Koin 4.2.2 supports iOS. It finds a missing binding at run time, so AC-8 asks for a test. 11 ViewModels, 38 files with `@Inject`, 4 Hilt modules and 1 worker change | OK |
 | Download | `ModelTransfer` uses `HttpURLConnection`, and `ModelDownloadWorker` uses WorkManager. Both are Android only. iOS gets its own connection code, and the rules and limits move to shared code | OK |
@@ -163,7 +165,7 @@ New libraries are marked. Each needs the developer's yes.
 | Files in shared code | okio, kotlinx-io | okio (new as a named library) | DataStore for iOS already brings it |
 | Connection on iOS | `NSURLSession` in iOS code, or Ktor on both | `NSURLSession`. Android keeps its code | The Android download is security tested. No new library |
 | Engine on iOS | The C library called from Kotlin, or an own Swift class that wraps the Swift package and is handed to Kotlin | The C library from Kotlin (new, native: `CLiteRTLM.xcframework` 0.21.0). The Swift class only if G2 fails with it | No Swift code of our own, and Konsist can check who names the library |
-| JSON files of the data layer | Compose resources, own loaders for each platform, or a generated constant | Compose resources. The model list is a generated constant since part 3 | One way for every resource. The model list is needed before the Compose plugin comes in part 5 |
+| JSON files of the data layer | Compose resources, own loaders for each platform, or a generated constant | Generated constants: the model list since part 3, the templates, the wording and the presets since part 4 | The files are needed before the Compose plugin comes in part 5, and the tests read them on both platforms |
 | iOS pictures | Roborazzi for iOS | It (new: `roborazzi-compose-ios`, and 1.84.0 in place of 1.82.0) | Decided by the developer |
 | iOS flows | Maestro with steps for each platform, or XCUITest | Maestro | The thirteen flows exist |
 
@@ -212,3 +214,4 @@ Answers of the developer on 27 December 2026.
 12. The last part may change `.claude/rules/preferences.md` for two platforms. The developer reviews the lines in its pull request.
 13. Part 1 is built first, so the gates stay inside parts 2 to 5. The developer asked for part 1 on 27 December 2026.
 14. The engine on iOS runs on the CPU only until there is a real iPhone, because the GPU backend ends the app in the simulator. The build downloads the engine library for iOS and checks its pinned SHA-256 (approved with the plan of part 3).
+15. SQLCipher for iOS comes in the same way: the build downloads it and checks two pinned sums. The JSON files of the data layer are generated constants, not Compose resources (approved with the plan of part 4 on 28 December 2026).

@@ -126,7 +126,7 @@ Fixed values:
 - **Errors** are `SQLiteException` with SQLite's code and message. No passphrase is an `IllegalStateException`, as on Android.
 - **Keychain.** A read is found, missing or failed. `exists()` is `false` only for `errSecItemNotFound`. A failed read gives `null`, so the gate says `Unreadable`. No item is made after a failed read, and only `delete()` deletes. The passphrase is kept in memory after the first read, as on Android.
 - **The gate keeps its logic.** A file without a passphrase is `Unreadable`, and nothing is deleted before `startFresh()`.
-- **No log line** in `:core:database`, on either platform.
+- **No log line** in our code of `:core:database`, on either platform. SQLCipher writes its own: after a wrong key three error lines go to the system log of iOS, such as `hmac check failed for pgno=1`. They hold no key, no path and no data (note 5 of `security-report-part-4.md`).
 - **Templates** are parsed once, on `Dispatchers.Default`, so the first read stays off the main thread as today.
 - **Koin on iOS.** The database closes and the scope of the settings store ends when Koin closes, because `:shared` still opens a Koin for a moment.
 - **Android keeps** `databases/motif.db`, `no_backup/database-passphrase`, the key alias `motif-database-key`, the DataStore files `settings`, `models` and `run_history`, and schema version 1.
@@ -234,9 +234,9 @@ Notes 1, 2 and 3 of `security-report-part-4.md`, added after the security test.
 
 ### Pull request 4k: `milestone-5/4k-part-4-reports`
 
-- [ ] 22. Docs: `conventions.md` (commands, module table, Database, Models, Connections, Shuffle, version of SQLCipher), `docs/project-overview.md` (modules, where things are, the sentence about the Keychain rule), `docs/motif.md` (section 5, the encrypted database on iOS, G3), `requirements.md` (the JSON files of the data layer are generated constants, G3 is answered), `parts.md` (status, the Licenses line names SQLCipher, part 5 gets the points below).
-- [ ] 23. From scratch on the last commit, outputs in `evidence/part-4/final/`: `./gradlew check --rerun-tasks`, `verifyRoborazziDebug`, `assembleRelease`, the Python tests, the 13 flows, then T-10 and T-11.
-- [ ] 24. `test-report-part-4.md` and `security-report-part-4.md`. The tester writes after the security tester.
+- [x] 22. Docs: `conventions.md` (commands, module table, Database, Models, Connections, Shuffle, version of SQLCipher), `docs/project-overview.md` (modules, where things are, the sentence about the Keychain rule), `docs/motif.md` (section 5, the encrypted database on iOS, G3), `requirements.md` (the JSON files of the data layer are generated constants, G3 is answered), `parts.md` (status, the Licenses line names SQLCipher, part 5 gets the points below).
+- [x] 23. From scratch on the last commit, outputs in `evidence/part-4/final/`: `./gradlew check --rerun-tasks`, `verifyRoborazziDebug`, `assembleRelease`, the Python tests, the 13 flows, then T-10 and T-11.
+- [x] 24. `test-report-part-4.md` and `security-report-part-4.md`. The tester writes after the security tester.
 
 ## Test cases
 
@@ -331,3 +331,5 @@ The developer approved the plan with these points and the picks above on 28 Dece
 - **4h, step 17:** `:core:database` declares `expect val databaseModule` in the new `DatabaseModule.kt` of `commonMain`, with `actual` in its two module files and `koin-core` in `commonMain`. Without it `:data:design:compileCommonMainKotlinMetadata` failed with "Unresolved reference 'databaseModule'", because the shared `DesignDataModule.kt` names it. `./gradlew check` does not see this: it compiles the shared code only together with the code of each platform. `./gradlew assemble` compiles it alone.
 - **4i, step 19:** the two tasks that copy a library into the iOS app come from one function in `shared/build.gradle.kts`, so the lines of `embedEngineForXcode` moved into it. The Koin of `:shared` refuses two definitions of the same type with `allowOverride(false)`.
 - **4j, step 20:** four small additions. The log calls also learn `printf` and `::println`. The rule of the Xcode project also reads the settings files (`.xcconfig`, `.plist`, `.entitlements`) and refuses every other SQLite, such as `-lsqlite3`. A rule on `gradle/libs.versions.toml` refuses an alias or a bundle that hides `sqlite-bundled`. `ModelRulesTest.kt` changes too: it shares the function for "only links" in `ProductionFiles.kt`, and one long line of a message is broken.
+- **4j2, steps 21a and 21b:** a pull request that the plan did not have. It holds notes 1, 2 and 3 of the security report as rules.
+- **4k, step 22:** the status of part 4 in `parts.md` is still "To do", because the final test is open. The security report is committed with the docs, before the test report.

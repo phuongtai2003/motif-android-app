@@ -18,7 +18,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | 1 | Koin in place of Hilt, on Android | Nothing | L | Done |
 | 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | Done |
 | 3 | The models on iOS: files, download and engine | 2 | L | Done |
-| 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | To do |
+| 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | Done |
 | 5 | Feed and Detail on the simulator | 4 | L | To do |
 | 6 | Library, collections, panes and sheets on iOS | 5 | L | To do |
 | 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | To do |
@@ -123,14 +123,15 @@ Build:
 - For iOS: SQLCipher for iOS as a native library, the own driver, the passphrase in the Keychain, the place of the database file with its backup flag.
 - For Android: `EncryptedDriver` and `KeystorePassphraseCipher` stay as they are.
 - The schema file stays one file for both platforms.
-- The templates, `presets.json` and `tokens.json` as shared resources.
-- The DAO tests and the migration test on the simulator too, and one test that reads the start of the database file.
+- The templates, `presets.json` and `tokens.json` as generated Kotlin constants, not as shared resources.
+- The DAO tests on the simulator too. There is no migration test, because the schema is at version 1.
+- One test that reads the start of the database file.
 - The error screen logic for a database that can't be opened, with the Keychain item deleted.
 - Architecture rules: who may name Room, SQLCipher, the Keystore and the Keychain.
 - The database rules learn the Keychain (`platform.Security`) and the log calls of iOS, `NSLog` and `os_log`.
 
 From part 3:
-- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt`, with a pinned SHA-256 of the archive and one over all unpacked files, the headers as an input of the binding, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
+- **SQLCipher for iOS** can come in as the engine library did: a task in the pattern of `EngineLibrary.kt` (now `IosLibraries.kt`), with a pinned SHA-256 of the archive and one over all unpacked files, the headers as an input of the binding, a `.def` file with only the headers it needs, and, if the library is a dynamic one, a task of `:shared` that copies it into the app. `NetworkRulesTest` allows a download in the build only in `EngineLibrary.kt`, and `ModelRulesTest` allows only `litertlm.def`. Both need an entry for the second library.
 - **`SharedCodeRulesTest`** names the shared modules and the iOS libraries of each. The three modules of this part and `platform.Security` have to go in, or the rules don't read them.
 - **DataStore for iOS exists already,** with its folder and its backup flag, but inside `:data:generation` (`PreferencesDataStore.ios.kt`, `IosDevice.ios.kt`). A data module can't use another one, so the shared part needs a place of its own. `docs/motif.md` section 5 names `core/datastore` for it, which does not exist yet.
 - **The backup flag goes on a folder, never on a file.** DataStore replaces its file at each write, and the flag would be gone.
@@ -146,6 +147,8 @@ Also shows, before its part: AC-26 by tests. Its screen comes in part 5.
 Hidden by: nothing to hide.
 
 Done when: a test on the simulator writes a design, reads it after the database was closed and opened again, and finds no `SQLite format 3` at the start of the file.
+
+It has twelve pull requests, 4a to 4k. 4j2 holds the fixes of the security test. The reasons for the settings of the Keychain item, for the generated constants and for the other choices are under "Decisions to check" in [plan-part-4.md](plan-part-4.md).
 
 ## Part 5: Feed and Detail on the simulator
 
@@ -170,6 +173,13 @@ From part 3:
 - **Koin starts for real on iOS,** once, with `allowOverride(false)` as on Android. `SharedModules.kt` of `:shared` opens a Koin of its own for a moment and closes it again. It goes, with `sharedCodeProof()`. Two graphs at once would open the DataStore files twice, and DataStore does not allow that.
 - **`resumeDownloads()` at every opening of the app,** as `MainViewModel` does on Android. On iOS nothing else goes on with a download that the end of the app cut off.
 - **The model closes when the app goes to the background,** as `onAppWentToBackground()` does on Android.
+
+From part 4:
+- **The error screen must offer "Start fresh".** The Keychain item stays when the app is deleted, a damaged one too, so a new install does not repair it. Only `startFresh()` does (note 4 of the security report of part 4).
+- **The database is closed before "Start fresh" when it is open.** `startFresh()` only deletes files and the item.
+- **The flow of the error screen** needs a way to delete the Keychain item: `xcrun simctl keychain <simulator> reset`. It deletes the items of every app there, so not on a simulator of the developer.
+- **A test binary that reaches `databaseModule`** must link SQLCipher, as the one of `:core:database` does.
+- **The start text goes** with `SharedModules.kt`, also its line with the number of designs.
 
 Leave out: Library, collections, the bar and the rail, panes, sheets, Settings and the model screens.
 
@@ -267,11 +277,12 @@ Done when: the test report and the security report of the milestone say ready.
 Milestone 5 has no real iPhone and gives the app to nobody. These points wait for the first iPhone and for the App Store:
 
 - **The engine on an iPhone:** the GPU, the memory, the speed and the size of the release app. The code uses the CPU only until then.
-- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app. The files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`) and a key for App Store Connect (`*.p8`) are in `.gitignore`, and `IosProjectRulesTest` finds a team in every settings file of Xcode. The security test has to look at the signature of the library and at the entitlements of that build.
+- **The signature.** The library of the engine for the iPhone has none, also not one of Google. The first signed build has to sign it together with the app, and SQLCipher too, which so far has only the signature that it came with. The files of a signature (`*.p12`, `*.mobileprovision`, `*.cer`) and a key for App Store Connect (`*.p8`) are in `.gitignore`, and `IosProjectRulesTest` finds a team in every settings file of Xcode. The security test has to look at the signature of the library and at the entitlements of that build.
 - **Mobile data and a personal hotspot.** The settings refuse both, but a simulator has neither.
-- **The backup of iOS.** The flags are set and read back. No backup was made.
-- **A page "Licenses", before the app is given to anybody,** TestFlight included. The library is under the Apache License 2.0 and brings the notices of 160 other parts. The files are inside the app, but no screen shows them. Whether the Android app needs the same was not checked.
-- **The App Store:** a privacy manifest, which neither the app nor the library has.
+- **The backup of iOS.** The flags are set and read back. No backup was made. Look into one of the first signed build, and restore it.
+- **The Keychain while the phone is locked,** with the first signed build. The item can be read after the first unlock. It was not tried on the simulator.
+- **A page "Licenses", before the app is given to anybody,** TestFlight included. The library of the engine is under the Apache License 2.0 and brings the notices of 160 other parts. The files are inside the app, but no screen shows them. SQLCipher has a licence in the style of BSD, which asks for its notice in the app too. Whether the Android app needs the same was not checked.
+- **The App Store:** a privacy manifest, which neither the app nor the library of the engine has. SQLCipher brings its own.
 
 One point waits for Create (Milestone 7), when the text of a user reaches the engine:
 
