@@ -1,0 +1,91 @@
+package dev.taiphuong.motif.feature.settings.impl.aimodels
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.compactModel
+import dev.taiphuong.motif.core.testing.largeModel
+import dev.taiphuong.motif.core.testing.miniModel
+import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.tinyModel
+import dev.taiphuong.motif.domain.generation.DownloadFailure
+import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
+
+internal const val MILLIS_UNTIL_BAR_MOVED = 1_000L
+
+private const val SAVED_BYTES = 1_900_000_000L
+
+internal val oneInUseAndOneDownloading = AiModelsUiState(
+    isLoading = false,
+    models = listOf(
+        ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
+        ModelItem(largeModel, ModelState.Downloading(SAVED_BYTES), isPicked = false),
+    ),
+)
+
+internal val fiveModels = AiModelsUiState(
+    isLoading = false,
+    models = listOf(
+        card(ModelState.NotInstalled(), model = compactModel).copy(isRecommended = true),
+        card(ModelState.NotInstalled(), model = smallModel),
+        card(ModelState.NotInstalled(), model = largeModel),
+        card(ModelState.NotInstalled(), model = miniModel),
+        card(ModelState.NotInstalled(), model = tinyModel),
+    ),
+)
+
+internal val downloadCards = listOf(
+    card(ModelState.NotInstalled()),
+    card(ModelState.NotInstalled(SAVED_BYTES)),
+    card(ModelState.WaitingForWifi(SAVED_BYTES)),
+    card(ModelState.Downloading(SAVED_BYTES)),
+)
+
+internal val fileCards = listOf(
+    card(ModelState.Checking),
+    card(ModelState.Ready),
+    ModelItem(smallModel, ModelState.Ready, isPicked = true, isRecommended = true),
+    card(ModelState.NotInstalled(), model = largeModel.copy(isSlow = true)),
+)
+
+internal val errorCards = listOf(
+    card(ModelState.Failed(DownloadFailure.NoSpace(missingBytes = 1_300_000_000), SAVED_BYTES)),
+    card(ModelState.Failed(DownloadFailure.NoAccess, SAVED_BYTES)),
+    card(ModelState.Failed(DownloadFailure.CheckFailed, savedBytes = 0)),
+    card(ModelState.Failed(DownloadFailure.ServerError, savedBytes = 0)),
+)
+
+@Composable
+internal fun AiModelsPicture(
+    state: AiModelsUiState,
+    darkTheme: Boolean,
+    onAction: (AiModelsAction) -> Unit = {},
+    onBack: () -> Unit = {},
+) {
+    MotifTheme(darkTheme = darkTheme) {
+        AiModelsScreen(state = state, onAction = onAction, onBack = onBack)
+    }
+}
+
+@Composable
+internal fun ModelCardsPicture(items: List<ModelItem>, darkTheme: Boolean) {
+    MotifTheme(darkTheme = darkTheme) {
+        Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items.forEach { ModelCard(item = it, canStartDownload = true, onAction = {}) }
+            }
+        }
+    }
+}
+
+private fun card(state: ModelState, model: ModelInfo = largeModel) =
+    ModelItem(model, state, isPicked = false)

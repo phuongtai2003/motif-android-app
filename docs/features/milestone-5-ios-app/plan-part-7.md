@@ -179,7 +179,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7h: `milestone-5/7h-ios-pictures` (about 600 lines, 64 pictures, about 9 MB)
 
-- [ ] 14. Settings: what an Android test and its twin both draw goes to `commonTest`. `IosPicture.ios.kt` in the form of `:core:designsystem`, with `stoppedAtMillis` and also `fontScale`. The pictures with a progress bar stop at 1,000 ms. 58 pictures with the names, sizes and densities of the Android tests. Delete the reason of step 6.
+- [x] 14. Settings: what an Android test and its twin both draw goes to `commonTest`. `IosPicture.ios.kt` in the form of `:core:designsystem`, with `stoppedAtMillis` and also `fontScale`. The pictures with a progress bar stop at 1,000 ms. 58 pictures with the names, sizes and densities of the Android tests. Delete the reason of step 6.
 - [ ] 15. The test screen: 6 pictures. Delete the reason of step 7.
       Check for both: `recordRoborazziIosSimulatorArm64` of the module, then in its own call `verifyRoborazziIosSimulatorArm64`, then `verifyRoborazziDebug` and `PictureRulesTest`. Each picture is looked at once beside its twin (T-9). Expected differences: no "Dynamic", and in the two `saveFailure` pictures no space for a navigation bar
 
@@ -305,3 +305,4 @@ In the probe:
 - 28 December 2026, step 11: the rule for the places of files and the one for the libraries of iOS have no list of module names any more either, so a new module is checked from its first file.
 - 28 December 2026, step 12: the three log rules for the database, `:shared` and the screens are now one rule for all code. The rules for the clipboard are in `DetailRulesTest`, because the copy button is in Detail. They read Swift files too.
 - 28 December 2026, step 13: one more test in the iOS `GenerationDataModuleTest` checks that the module of the iOS app really counts the cache.
+- 28 December 2026, step 14: with the large font the texts of iOS are larger than on Android, because iOS doubles every size and Android makes large texts grow less. "Wi-Fi" can break after its hyphen on iOS, as in the wide pictures of "AI models". Both come from the platform, and the names, order and colors are the same.

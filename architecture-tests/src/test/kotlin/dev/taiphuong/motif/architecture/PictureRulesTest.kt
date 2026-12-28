@@ -11,8 +11,6 @@ class PictureRulesTest {
     private val reasonsWithoutIosPicture = mapOf(
         "feature/benchmark/impl$ANDROID_FOLDER" to
             "The iOS pictures of the test screen are drawn in step 15 of part 7 of Milestone 5.",
-        "feature/settings/impl$ANDROID_FOLDER" to
-            "The iOS pictures of Settings are drawn in step 14 of part 7 of Milestone 5.",
     )
 
     @Test

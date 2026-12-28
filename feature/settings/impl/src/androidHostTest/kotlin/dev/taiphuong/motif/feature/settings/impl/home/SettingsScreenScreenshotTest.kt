@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.settings.impl.home
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,11 +32,7 @@ class SettingsScreenScreenshotTest {
 
     private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                SettingsScreen(onAppearanceClick = {}, onAiModelsClick = {}, onBack = {})
-            }
-        }
+        composeRule.setContent { SettingsPicture(darkTheme) }
         composeRule.onRoot().captureRoboImage()
     }
 }
