@@ -70,6 +70,14 @@ class CollectionListScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "+ar-rEG")
+    fun `on a phone in Arabic the number of designs has the digits of the phone`() {
+        show(twoCollections)
+
+        composeRule.onNodeWithText("Music app").assertTextEquals("Music app", "٣ designs")
+    }
+
+    @Test
     fun `New collection has room for a finger beside the collections`() {
         show(twoCollections)
 
