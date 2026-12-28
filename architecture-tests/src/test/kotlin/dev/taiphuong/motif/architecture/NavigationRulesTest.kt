@@ -14,6 +14,7 @@ private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\
 private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/NavKeys.ios.kt"
 private val sharedScreenSource = Regex("""feature/\w+/impl/src/commonMain/.+""")
 private val navKeyImport = Regex("""(?m)^import dev\.taiphuong\.motif\.feature\.\w+\.api\.(\w+NavKey)$""")
+private val renamedNavKeyImport = Regex("""(?m)^\s*import\s+[\w.]+NavKey\s+as\b""")
 private val savedNavKey = Regex("""\bsubclass\((\w+)::class\)""")
 private val textProperty = Regex("""\bva[lr]\s+\w+\s*:[^=,)\n]*\bString\b""")
 
@@ -103,6 +104,29 @@ class NavigationRulesTest {
         )
 
         assertEquals(setOf("SettingsNavKey"), navKeysThatIosCannotSave(files))
+    }
+
+    @Test
+    fun `no nav key is imported under another name`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(renamedNavKeyImport, sources),
+            "The rule for NavKeys.ios.kt finds a nav key by its import. Under another name it is missed, and the " +
+                "iOS app stops when it saves the back stack. Import the key without as.",
+        )
+    }
+
+    @Test
+    fun `a nav key with another name is found, and a plain import and another class with another name are not`() {
+        val screen = "feature/feed/impl/src/commonMain/kotlin/PlantedEntry.kt"
+        val files = mapOf(
+            screen to "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey as Settings",
+            "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt" to
+                "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\nval key = settings as SettingsNavKey",
+            "core/ui/src/commonMain/kotlin/Cells.kt" to "import androidx.compose.ui.unit.Dp as Size",
+        )
+
+        assertEquals(listOf(screen), filesThatName(renamedNavKeyImport, files))
     }
 
     @Test

@@ -162,8 +162,8 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6f: `milestone-5/6f-rules` (about 200 lines)
 
-- [ ] 14. The log rule of `DatabaseRulesTest` also reads the `impl` modules of the features, `:core:ui` and `:core:render`. A planted `println(prompt)` in Detail is found.
-- [ ] 15. Three rules, each with a planted fault: `MotifApplication.ios.kt` holds `allowOverride(false)` and names no logger. No nav key is imported with `as`. `MainViewController.ios.kt` names only `UIViewController` and `UIUserInterfaceStyle` of `platform.UIKit`.
+- [x] 14. The log rule of `DatabaseRulesTest` also reads the `impl` modules of the features, `:core:ui` and `:core:render`. A planted `println(prompt)` in Detail is found.
+- [x] 15. Three rules, each with a planted fault: `MotifApplication.ios.kt` holds `allowOverride(false)` and names no logger. No nav key is imported with `as`. `MainViewController.ios.kt` names only `UIViewController` and `UIUserInterfaceStyle` of `platform.UIKit`.
       Files: `architecture-tests/src/test/kotlin/…`, `conventions.md`
       Check: `./gradlew :architecture-tests:test` (T-14)
 

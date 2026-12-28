@@ -22,6 +22,7 @@ class SharedCodeRulesTest {
     private val pathInScreenModule = Regex("""$sharedScreenModule/.+""")
     private val iosSource = Regex("""$sharedModule/src/iosMain/.+""")
     private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|(litertlm|sqlcipher)(?=\.))""")
+    private val nameOfUiKit = Regex("""\bplatform\.UIKit\.(\w+|\*)""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
     private val iosLibrariesOfTheModelCode =
         iosLibrariesOfTheDomain + setOf("platform.darwin", "platform.posix", "litertlm")
@@ -182,6 +183,24 @@ class SharedCodeRulesTest {
     }
 
     @Test
+    fun `the view controller of the iOS app names only itself and the mode of the app`() {
+        assertEquals(
+            setOf("UIViewController", "UIUserInterfaceStyle"),
+            namesOfUiKit(readAll(productionCodeFiles).getValue(IOS_START_VIEW)),
+            "The rest of UIKit also reads the clipboard and the device. MainViewController.ios.kt needs only the " +
+                "view controller and the light or dark mode.",
+        )
+    }
+
+    @Test
+    fun `the clipboard, a wildcard and a full name of UIKit are found`() {
+        val code = "import platform.UIKit.*\nimport platform.UIKit.UIPasteboard\n" +
+            "val device = platform.UIKit.UIDevice.currentDevice"
+
+        assertEquals(setOf("*", "UIPasteboard", "UIDevice"), namesOfUiKit(code))
+    }
+
+    @Test
     fun `a screen module that uses more of iOS than Compose is found`() {
         val screenFile = "core/designsystem/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
@@ -203,6 +222,9 @@ class SharedCodeRulesTest {
     private fun otherIosLibraries(sources: Map<String, String>): Map<String, Set<String>> = sources
         .mapValues { (path, text) -> iosLibrariesIn(text) - allowedIosLibraries(path) }
         .filterValues { it.isNotEmpty() }
+
+    private fun namesOfUiKit(code: String): Set<String> =
+        nameOfUiKit.findAll(code).map { it.groupValues[1] }.toSet()
 
     private fun iosLibrariesIn(text: String): Set<String> = iosLibrary.findAll(text).map { it.value }.toSet()
 

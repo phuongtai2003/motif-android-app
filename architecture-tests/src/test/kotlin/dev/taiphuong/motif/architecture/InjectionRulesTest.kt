@@ -2,7 +2,10 @@ package dev.taiphuong.motif.architecture
 
 import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Test
+
+private const val IOS_START = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MotifApplication.ios.kt"
 
 class InjectionRulesTest {
     private val koin = nameOutsideStrings("org.koin")
@@ -12,6 +15,7 @@ class InjectionRulesTest {
                 """|MainViewController\.ios\.kt""",
         )
 
+    private val overrideLoggerOrComment = Regex("""\ballowOverride\([^)]*\)|\w*(?i:logger)\w*|//.*|/\*""")
     private val replacedLibraries = Regex("""hilt|dagger|javax\.inject""", RegexOption.IGNORE_CASE)
     private val fileThatCanNameALibrary =
         Regex(""".*\.(kt|java|gradle\.kts|pro|keep)|libs\.versions\.toml|AndroidManifest\.xml""")
@@ -56,6 +60,30 @@ class InjectionRulesTest {
     }
 
     @Test
+    fun `the iOS app starts Koin without a logger and with each definition once`() {
+        assertTrue(
+            startsKoinSafely(File(projectRoot, IOS_START).readText()),
+            "Koin would log the names of its classes, or one definition could replace another without a word. Keep " +
+                "allowOverride(false) in $IOS_START, and name no logger there.",
+        )
+    }
+
+    @Test
+    fun `a start of Koin with a logger or without allowOverride false is found, and a safe one is not`() {
+        val safe = "startKoin {\n    allowOverride(false)\n    modules(sharedModules)\n}"
+        val offenders = listOf(
+            safe.replace("allowOverride(false)", "printLogger(Level.DEBUG)"),
+            safe.replace("modules(", "printLogger()\n    modules("),
+            safe.replace("modules(", "logger(PrintLogger())\n    modules("),
+            safe.replace("allowOverride(false)", "allowOverride(true)"),
+            safe.replace("allowOverride(false)", "// allowOverride(false)"),
+            safe.replace("    allowOverride(false)\n", ""),
+        )
+
+        assertEquals(offenders, (offenders + safe).filterNot(::startsKoinSafely))
+    }
+
+    @Test
     fun `no code, build file, keep rule or manifest names Hilt, Dagger or javax inject`() {
         assertEquals(
             listOf(fileThatMayNameTheReplacedLibraries),
@@ -83,6 +111,9 @@ class InjectionRulesTest {
 
         assertEquals(offenders.keys.toList(), filesThatNameReplacedLibraries(offenders + others))
     }
+
+    private fun startsKoinSafely(code: String): Boolean =
+        overrideLoggerOrComment.findAll(code).map { it.value }.toList() == listOf("allowOverride(false)")
 
     private fun filesThatNameReplacedLibraries(files: Map<String, String>): List<String> = files
         .filter { (path, text) ->
