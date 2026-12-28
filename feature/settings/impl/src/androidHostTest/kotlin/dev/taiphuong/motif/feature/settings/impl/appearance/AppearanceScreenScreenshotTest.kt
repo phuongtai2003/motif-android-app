@@ -8,8 +8,6 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.model.ColorTheme
-import dev.taiphuong.motif.domain.settings.Appearance
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,8 +24,6 @@ class AppearanceScreenScreenshotTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private val appearance = Appearance(darkTheme = ColorTheme.BLUEBERRY)
-
     @Test
     fun appearanceLight() = capture(darkTheme = false)
 
@@ -41,12 +37,12 @@ class AppearanceScreenScreenshotTest {
     fun saveFailureDark() = captureSaveFailure(darkTheme = true)
 
     private fun capture(darkTheme: Boolean) {
-        composeRule.showAppearance(appearance, darkTheme)
+        composeRule.showAppearance(blueberryInDarkMode, darkTheme)
         composeRule.onRoot().captureRoboImage()
     }
 
     private fun captureSaveFailure(darkTheme: Boolean) {
-        composeRule.showAppearance(appearance, darkTheme, showsSaveFailure = true)
+        composeRule.showAppearance(blueberryInDarkMode, darkTheme, showsSaveFailure = true)
         showNavigationBar()
         composeRule.onRoot().captureRoboImage()
     }

@@ -5,10 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.MILLIS_UNTIL_BAR_MOVED
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,15 +13,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-
-private const val MILLIS_UNTIL_BAR_MOVED = 1_000L
-
-private val smallModelDownloading = noModelInstalled.copy(
-    models = listOf(
-        ModelItem(smallModel, ModelState.Downloading(300_000_000), isPicked = false, isRecommended = true),
-        ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
-    ),
-)
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

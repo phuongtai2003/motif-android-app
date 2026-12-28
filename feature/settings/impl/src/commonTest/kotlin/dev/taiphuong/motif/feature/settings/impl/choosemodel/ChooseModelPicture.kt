@@ -1,0 +1,36 @@
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
+
+import androidx.compose.runtime.Composable
+import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.testing.largeModel
+import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
+
+internal val noModelInstalled = AiModelsUiState(
+    isLoading = false,
+    models = listOf(
+        ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false, isRecommended = true),
+        ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
+    ),
+)
+
+internal val smallModelDownloading = noModelInstalled.copy(
+    models = listOf(
+        ModelItem(smallModel, ModelState.Downloading(300_000_000), isPicked = false, isRecommended = true),
+        ModelItem(largeModel, ModelState.NotInstalled(), isPicked = false),
+    ),
+)
+
+@Composable
+internal fun ChooseModelPicture(
+    models: AiModelsUiState,
+    isAnswered: Boolean,
+    darkTheme: Boolean,
+    onLeave: () -> Unit = {},
+) {
+    MotifTheme(darkTheme = darkTheme) {
+        ChooseModelScreen(models = models, isAnswered = isAnswered, onAction = {}, onLeave = onLeave)
+    }
+}

@@ -8,12 +8,7 @@ private const val ANDROID_FOLDER = "/src/screenshots/androidHostTest/"
 private const val IOS_FOLDER = "/src/screenshots/iosSimulatorArm64/"
 
 class PictureRulesTest {
-    private val reasonsWithoutIosPicture = mapOf(
-        "feature/benchmark/impl$ANDROID_FOLDER" to
-            "The iOS pictures of the test screen are drawn in step 15 of part 7 of Milestone 5.",
-        "feature/settings/impl$ANDROID_FOLDER" to
-            "The iOS pictures of Settings are drawn in step 14 of part 7 of Milestone 5.",
-    )
+    private val reasonsWithoutIosPicture = emptyMap<String, String>()
 
     @Test
     fun `each Android picture of a shared module has an iOS picture of the same name`() {
