@@ -7,21 +7,21 @@ import org.junit.Test
 private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
 
 class SharedCodeRulesTest {
-    private val sharedScreenModule =
-        "(core/(designsystem|navigation|render|ui)|feature/(benchmark|detail|feed|library|settings)/impl)"
-    private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
-        "feature/[^/]+/api|shared|$sharedScreenModule)"
-    private val sharedSource = Regex("""$sharedModule/src/.+""")
+    private val modulesThatAreNotShared = listOf("app/build.gradle.kts", "architecture-tests/build.gradle.kts")
+    private val moduleBuildFile = Regex("""(?!build-logic/).+/build\.gradle\.kts""")
+    private val sharedSource = Regex("""(?!(app|build-logic|core/testing)/).+/src/.+""")
     private val allowedPlace =
         Regex(""".+/src/(commonMain/.+|androidMain/.+\.android\.kt|iosMain/.+\.ios\.kt)""")
-    private val sharedBuildFile = Regex("""($sharedModule|core/testing)/build\.gradle\.kts""")
     private val sharedPlugin = Regex("""\bid\("motif\.(shared\.(library|compose|feature)|feature\.api)"\)""")
     private val frameworkDeclaration = Regex("""\b(XCF|f)ramework\s*[({]""")
     private val projectBuildFiles = readAll(buildFiles)
     private val platformFileOfTheDomain = Regex("""(core/model|domain/[^/]+)/src/.+\.(android|ios)\.kt""")
     private val typeDeclaration = Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w""")
-    private val pathInScreenModule = Regex("""$sharedScreenModule/.+""")
-    private val iosSource = Regex("""$sharedModule/src/iosMain/.+""")
+    private val platformSource = Regex(""".+/src/(androidMain|iosMain)/.+""")
+    private val viewModelOrScreen =
+        Regex("""\bclass\s+\w*ViewModel\b|\bfun\s+(<[^>]*>\s*)?([\w.]+\.)?\w*Screen\s*[(<]""")
+    private val pathInScreenModule = Regex("""(core/(designsystem|navigation|render|ui)|feature/[^/]+/impl)/.+""")
+    private val iosSource = Regex(""".+/src/iosMain/.+""")
     private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|(litertlm|sqlcipher)(?=\.))""")
     private val nameOfUiKit = Regex("""\bplatform\.UIKit\.(\w+|\*)""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
@@ -45,16 +45,23 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `every shared module applies a shared plugin`() {
-        val sharedBuildFiles = projectBuildFiles.filterKeys { sharedBuildFile.matches(it) }
+    fun `every module but the Android app and the architecture tests applies a shared plugin`() {
+        assertEquals(
+            modulesThatAreNotShared,
+            modulesWithoutSharedPlugin(projectBuildFiles),
+            "Every other module builds for Android and iOS. Apply motif.shared.library, motif.shared.compose in a " +
+                "module with Compose, motif.shared.feature in the impl module of a feature, or motif.feature.api " +
+                "in its api module.",
+        )
+    }
 
-        assertTrue(sharedBuildFiles.isNotEmpty(), "No build file of a shared module found under $projectRoot")
+    @Test
+    fun `a file for one platform has no ViewModel and no screen`() {
         assertEquals(
             emptyList(),
-            buildFilesWithoutSharedPlugin(sharedBuildFiles),
-            "These modules build for Android and iOS. Apply motif.shared.library, motif.shared.compose in a module " +
-                "with Compose, motif.shared.feature in the impl module of a feature, or motif.feature.api in its " +
-                "api module.",
+            filesThatName(viewModelOrScreen, codeIn(platformSource)),
+            "Android and iOS show the same screens. Move the ViewModel or the screen to src/commonMain, and leave " +
+                "only the function that needs the platform in this file.",
         )
     }
 
@@ -91,12 +98,14 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `a use case for Android only and a module for the JVM only are found`() {
+    fun `a use case for Android only, a module for the JVM and a screen module for Android are found`() {
         val useCase = "domain/design/src/androidMain/kotlin/dev/taiphuong/motif/domain/design/usecase/Planted.kt"
         val startScreen = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/StartScreen.kt"
+        val newModule = "core/planted/src/main/kotlin/dev/taiphuong/motif/core/planted/Planted.kt"
         val sources = listOf(
             useCase,
             startScreen,
+            newModule,
             "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/MainViewModel.kt",
             "domain/design/src/commonMain/kotlin/dev/taiphuong/motif/domain/design/usecase/Shared.kt",
             "domain/design/src/androidMain/kotlin/dev/taiphuong/motif/domain/design/Platform.android.kt",
@@ -108,15 +117,37 @@ class SharedCodeRulesTest {
             "feature/feed/api/build.gradle.kts" to "plugins { id(\"motif.feature.api\") }",
             "feature/feed/impl/build.gradle.kts" to "plugins { id(\"motif.shared.feature\") }",
             "core/navigation/build.gradle.kts" to "plugins { id(\"motif.shared.compose\") }",
-            "core/planted/build.gradle.kts" to "plugins { id(\"motif.android.library\") }",
+            "feature/planted/impl/build.gradle.kts" to
+                "plugins {\n    id(\"com.android.library\")\n    id(\"motif.android.compose\")\n}",
             "shared/build.gradle.kts" to "plugins { id(\"motif.shared.compose\") }",
+            "build-logic/convention/build.gradle.kts" to "plugins { `kotlin-dsl` }",
+            "build.gradle.kts" to "plugins { id(\"motif.spotless\") }",
         )
 
-        assertEquals(listOf(useCase, startScreen), sourcesInTheWrongPlace(sources))
+        assertEquals(listOf(useCase, startScreen, newModule), sourcesInTheWrongPlace(sources))
         assertEquals(
-            listOf("domain/planted/build.gradle.kts", "core/planted/build.gradle.kts"),
-            buildFilesWithoutSharedPlugin(buildFiles),
+            listOf("domain/planted/build.gradle.kts", "feature/planted/impl/build.gradle.kts"),
+            modulesWithoutSharedPlugin(buildFiles),
         )
+    }
+
+    @Test
+    fun `a ViewModel and a screen in a file for one platform are found, and other functions are not`() {
+        val folder = "feature/feed/impl/src"
+        val offenders = mapOf(
+            "$folder/androidMain/kotlin/Feed.android.kt" to
+                "internal class FeedViewModel(key: FeedNavKey) : ViewModel()",
+            "$folder/iosMain/kotlin/Feed.ios.kt" to "@Composable\ninternal actual fun FeedScreen(state: FeedUiState) {",
+            "$folder/iosMain/kotlin/Scope.ios.kt" to "private fun ColumnScope.PlantedScreen() {",
+            "$folder/androidMain/kotlin/List.android.kt" to "fun <T> ListScreen(items: List<T>) {",
+        )
+        val others = mapOf(
+            "$folder/iosMain/kotlin/Awake.ios.kt" to "actual fun Modifier.keepScreenOn(): Modifier = this",
+            "$folder/androidMain/kotlin/Leave.android.kt" to
+                "actual fun LeaveAppEffect(onLeave: () -> Unit) {\n    val model: FeedViewModel = FeedScreen()",
+        )
+
+        assertEquals(offenders.keys.toList(), filesThatName(viewModelOrScreen, offenders + others))
     }
 
     @Test
@@ -240,8 +271,9 @@ class SharedCodeRulesTest {
     private fun sourcesInTheWrongPlace(sources: List<String>): List<String> =
         sources.filterNot { allowedPlace.matches(it) }
 
-    private fun buildFilesWithoutSharedPlugin(buildFiles: Map<String, String>): List<String> =
-        buildFiles.filterValues { !sharedPlugin.containsMatchIn(it) }.keys.toList()
+    private fun modulesWithoutSharedPlugin(buildFiles: Map<String, String>): List<String> = buildFiles
+        .filter { (path, text) -> moduleBuildFile.matches(path) && !sharedPlugin.containsMatchIn(text) }
+        .keys.sorted()
 
     private fun buildFilesWithFramework(buildFiles: Map<String, String>): List<String> =
         buildFiles.filterValues { frameworkDeclaration.containsMatchIn(it) }.keys.toList()
