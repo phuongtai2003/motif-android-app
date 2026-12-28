@@ -7,7 +7,7 @@ import dev.taiphuong.motif.domain.design.designDomainModule
 import dev.taiphuong.motif.domain.generation.generationDomainModule
 import dev.taiphuong.motif.feature.benchmark.impl.benchmarkFeatureModule
 import dev.taiphuong.motif.feature.detail.impl.detailFeatureModule
-import dev.taiphuong.motif.feature.feed.impl.feedFeatureModule
+import dev.taiphuong.motif.feature.feed.impl.di.feedFeatureModule
 import dev.taiphuong.motif.feature.library.impl.libraryFeatureModule
 import dev.taiphuong.motif.feature.settings.impl.settingsFeatureModule
 import org.koin.core.module.Module

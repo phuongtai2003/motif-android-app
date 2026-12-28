@@ -11,3 +11,6 @@ ktlint_standard_function-signature = disabled
 
 [**/RecipeValidator.kt]
 ktlint_standard_filename = disabled
+
+[**/*Contract.kt]
+ktlint_standard_filename = disabled

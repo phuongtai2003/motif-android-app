@@ -123,7 +123,7 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### Pull request 1: Feed and Benchmark
 
-- [ ] 1. Add the exemption for `*Contract.kt` to `.editorconfig`, below the one of `RecipeValidator.kt`, and move Feed (AC-1, AC-2)
+- [x] 1. Add the exemption for `*Contract.kt` to `.editorconfig`, below the one of `RecipeValidator.kt`, and move Feed (AC-1, AC-2)
       Files: `FeedEntry.kt`, `FeedFeatureModule.kt`, `FeedUiState.kt`, `.editorconfig`, `MotifApp.kt` and `SharedModules.kt` in `:shared`, `NavigationRulesTest.kt` (`FEED_ENTRY`)
       Check: `./gradlew :spotlessKotlin --rerun` once, then the checks of `feed`
 - [ ] 2. Move Benchmark (AC-1, AC-2)

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.feed.impl
+package dev.taiphuong.motif.feature.feed.impl.navigation
 
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -11,6 +11,8 @@ import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.feed.impl.FeedScreen
+import dev.taiphuong.motif.feature.feed.impl.FeedViewModel
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import org.koin.compose.viewmodel.koinViewModel

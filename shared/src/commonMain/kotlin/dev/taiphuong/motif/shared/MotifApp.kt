@@ -13,7 +13,7 @@ import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.benchmark.impl.benchmarkEntry
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
-import dev.taiphuong.motif.feature.feed.impl.feedEntry
+import dev.taiphuong.motif.feature.feed.impl.navigation.feedEntry
 import dev.taiphuong.motif.feature.library.impl.addtocollection.addToCollectionEntry
 import dev.taiphuong.motif.feature.library.impl.collection.collectionEntry
 import dev.taiphuong.motif.feature.library.impl.collectionlist.collectionListEntry

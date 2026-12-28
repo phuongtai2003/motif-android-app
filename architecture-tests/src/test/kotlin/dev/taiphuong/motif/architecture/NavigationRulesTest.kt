@@ -31,7 +31,7 @@ private val debuggableCheck =
     Regex("""(?m)get\(\) = applicationInfo\.flags and ApplicationInfo\.FLAG_DEBUGGABLE != 0$""")
 private val valuesOfDebugBuilds = listOf("Platform.isDebugBinary", "showDeveloperTools", "showsDeveloperTools")
 private const val FEED_ENTRY =
-    "feature/feed/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/feed/impl/FeedEntry.kt"
+    "feature/feed/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/feed/impl/navigation/FeedEntry.kt"
 private val filesOfTheTestScreen = listOf(
     "feature/benchmark/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/api/BenchmarkNavKey.kt",
     "feature/benchmark/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/impl/BenchmarkEntry.kt",
