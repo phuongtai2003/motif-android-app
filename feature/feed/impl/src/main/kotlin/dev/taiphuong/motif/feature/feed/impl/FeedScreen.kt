@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ColorClouds
@@ -33,6 +32,7 @@ import dev.taiphuong.motif.core.designsystem.TitleBadge
 import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun FeedScreen(

@@ -7,7 +7,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.core.designsystem.BackButton
 import dev.taiphuong.motif.core.designsystem.FittingTitle
@@ -17,6 +16,7 @@ import dev.taiphuong.motif.core.designsystem.StickerToggleButton
 import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 internal fun DetailTopBar(

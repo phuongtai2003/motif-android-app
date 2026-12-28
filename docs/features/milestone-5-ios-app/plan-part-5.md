@@ -170,10 +170,10 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5c: `milestone-5/5c-designsystem-shared` (about 400 lines, 60 moved files)
 
-- [ ] 4. `:core:designsystem` moves. Icons, font and its text go to `composeResources`, the 20 icons with `#FFFFFFFF`. `MotifIcons` holds `DrawableResource`. `motifTypography()` and the two font functions are composables. `dynamicColorScheme` is `expect`. `Math.toDegrees` becomes Kotlin math. The 12 pictures move to `src/screenshots/androidHostTest/`.
+- [x] 4. `:core:designsystem` moves. Icons, font and its text go to `composeResources`, the 20 icons with `#FFFFFFFF`. `MotifIcons` holds `DrawableResource`. `motifTypography()` and the two font functions are composables. `dynamicColorScheme` is `expect`. `Math.toDegrees` becomes Kotlin math. The 12 pictures move to `src/screenshots/androidHostTest/`.
       Files: `core/designsystem/**`, `ExperimentalRulesTest.kt`, `TypographyRulesTest.kt`, `GlassRulesTest.kt`
       Check: `./gradlew :core:designsystem:verifyRoborazziDebug :core:designsystem:compileCommonMainKotlinMetadata :core:designsystem:compileKotlinIosArm64`, 41 tests, 12 pictures renamed and none changed
-- [ ] 5. The Android-only users take the new icon type: `painterResource` of Compose resources and `DrawableResource` in place of `@DrawableRes Int` (about 12 places in Library, Settings, the test screen and `:app`). `motif.android.compose` adds `components-resources`.
+- [x] 5. The Android-only users take the new icon type: `painterResource` of Compose resources and `DrawableResource` in place of `@DrawableRes Int` (about 12 places in Library, Settings, the test screen and `:app`). `motif.android.compose` adds `components-resources`.
       Files: `build-logic/…/motif.android.compose.gradle.kts`, the files that `grep -rln 'MotifIcons\|DrawableRes' feature/*/impl/src/main app/src/main` names
       Check: `./gradlew check verifyRoborazziDebug`, 253 pictures unchanged
 
@@ -352,3 +352,6 @@ In the probe:
 - **5b, step 2:** osv.dev was asked about 673 libraries, also those of the build tools and those that `:shared` resolves for iOS in the probe. No finding is about a new library. Six build tools that were there before (`guava`, `commons-lang3`, `jose4j`, `bcpkix-jdk18on`, `bcprov-jdk18on` and `jdom2`) have known flaws. None of these versions is in the app.
 - **5b, step 3:** three files moved, not six. The Android release app has 8 of the 13 new entries now. The others come with the later moves.
 - **5b, step 3:** `SharedCodeRulesTest` already accepts `motif.shared.feature`. The plugin itself comes with the first feature, in 5e.
+- **5c, step 4:** `TypographyRulesTest.kt` and `GlassRulesTest.kt` did not change: they go by the package, not by the folder. Planted files in the shared folders still fail both. `SharedCodeRulesTest` got the module in its list.
+- **5c, step 4:** `motifTypography()` remembers its text styles, so that a theme that is drawn again does not build them again.
+- **5c, step 5:** Feed and Detail take the new `painterResource` too, because they use the icons before they become shared modules themselves.
