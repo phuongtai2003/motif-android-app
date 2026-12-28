@@ -8,7 +8,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -22,9 +21,6 @@ import org.robolectric.annotation.GraphicsMode
 class BenchmarkScreenScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
-
-    private val scrollableState = finishedState.copy(multiTokenPrediction = true)
-    private val pickerState = BenchmarkUiState(models = twoReadyModels)
 
     @Test
     fun benchmarkFinishedLight() = capture(darkTheme = false)
@@ -58,18 +54,7 @@ class BenchmarkScreenScreenshotTest {
     private fun showWithSecondFrame(darkTheme: Boolean, state: BenchmarkUiState) {
         val drawnFrame = mutableIntStateOf(0)
         composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                BenchmarkScreen(
-                    state = state,
-                    onBack = {},
-                    onModelPick = {},
-                    onMultiTokenPredictionChange = {},
-                    onReplyFormatChange = {},
-                    onRun = {},
-                    onCancel = {},
-                    modifier = Modifier.drawBehind { drawnFrame.intValue },
-                )
-            }
+            BenchmarkPicture(state, darkTheme, Modifier.drawBehind { drawnFrame.intValue })
         }
         composeRule.waitForIdle()
         drawnFrame.intValue++

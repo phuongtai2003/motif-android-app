@@ -49,3 +49,6 @@ internal val finishedState = BenchmarkUiState(
         "/storage/emulated/0/Android/data/dev.taiphuong.motif/files/benchmarks/benchmark-20261222-094107.json",
     ),
 )
+
+internal val scrollableState = finishedState.copy(multiTokenPrediction = true)
+internal val pickerState = BenchmarkUiState(models = twoReadyModels)

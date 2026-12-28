@@ -180,7 +180,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 ### Pull request 7h: `milestone-5/7h-ios-pictures` (about 600 lines, 64 pictures, about 9 MB)
 
 - [x] 14. Settings: what an Android test and its twin both draw goes to `commonTest`. `IosPicture.ios.kt` in the form of `:core:designsystem`, with `stoppedAtMillis` and also `fontScale`. The pictures with a progress bar stop at 1,000 ms. 58 pictures with the names, sizes and densities of the Android tests. Delete the reason of step 6.
-- [ ] 15. The test screen: 6 pictures. Delete the reason of step 7.
+- [x] 15. The test screen: 6 pictures. Delete the reason of step 7.
       Check for both: `recordRoborazziIosSimulatorArm64` of the module, then in its own call `verifyRoborazziIosSimulatorArm64`, then `verifyRoborazziDebug` and `PictureRulesTest`. Each picture is looked at once beside its twin (T-9). Expected differences: no "Dynamic", and in the two `saveFailure` pictures no space for a navigation bar
 
 ### Pull request 7i: `milestone-5/7i-ios-flows` (about 120 lines)
