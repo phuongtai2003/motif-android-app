@@ -25,7 +25,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -43,6 +42,7 @@ import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ReplyFormat
 import dev.taiphuong.motif.domain.generation.SaveResult
+import org.jetbrains.compose.resources.painterResource
 
 private const val BYTES_PER_GB = 1_000_000_000.0
 private const val MILLIS_PER_SECOND = 1000.0

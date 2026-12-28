@@ -13,6 +13,7 @@ dependencies {
     "implementation"(lib("androidx-compose-ui"))
     "implementation"(lib("androidx-compose-material3"))
     "implementation"(lib("androidx-compose-ui-tooling-preview"))
+    "implementation"(lib("compose-resources"))
     "debugImplementation"(lib("androidx-compose-ui-tooling"))
 
     constraints {
