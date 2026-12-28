@@ -20,7 +20,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | 3 | The models on iOS: files, download and engine | 2 | L | Done |
 | 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | Done |
 | 5 | Feed and Detail on the simulator | 4 | L | Done |
-| 6 | Library, collections, panes and sheets on iOS | 5 | L | To do |
+| 6 | Library, collections, panes and sheets on iOS | 5 | L | Done |
 | 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | To do |
 | 8 | The final test and the docs | 1 to 7 | M | To do |
 
@@ -245,6 +245,12 @@ From part 3:
 - **The end of the app halfway through a download,** with the real app. So far a test plays it.
 - **Without Wi-Fi** the card shows "downloading" for the first moment after a tap on Download, then "waiting for Wi-Fi". Look whether it can be seen, and decide.
 - **The raw reason of a failed load** holds the path of the model file. No screen of the release app shows it. Today only the test screen of the debug build does.
+
+From part 6:
+- **The log rule reads only the screens.** A planted `println(name)` in `:data:design`, `:domain:design`, `:app` and `:core:designsystem` was not found. Let the rule read all production code, and allow only the two `LiteRtModelEngine` files (note 2 of the security report of part 6).
+- **Three smaller gaps of the rules** go with it: reading the clipboard with `LocalClipboard`, a nav key by its full name or by a wildcard import, and `allowOverride(true)` in `MotifApplication.kt` of `:app` (note 3).
+- **`engine-reuse.yaml` and `model-benchmark.yaml` on Android** were not run in the final test of part 6, because the emulator with the model file was in use. Part 6 changed no code of the models.
+- **Old result folders** stay in `build/` after a module becomes shared, also with `--rerun-tasks`. Leave `testDebugUnitTest` and `roborazzi/debug` of that module out when the tests are counted.
 
 Leave out: a download in the background, the notification on iOS.
 

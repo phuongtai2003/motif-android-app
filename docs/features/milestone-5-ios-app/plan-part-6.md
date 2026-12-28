@@ -198,7 +198,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6k: `milestone-5/6k-part-6-reports`
 
-- [ ] 24. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
+- [x] 24. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
 
 ## Test cases
 
