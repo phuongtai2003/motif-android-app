@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.design.designDomainModule
 import dev.taiphuong.motif.domain.generation.generationDomainModule
 import dev.taiphuong.motif.feature.detail.impl.detailFeatureModule
 import dev.taiphuong.motif.feature.feed.impl.feedFeatureModule
+import dev.taiphuong.motif.feature.library.impl.libraryFeatureModule
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -24,4 +25,5 @@ val sharedModules: List<Module> = listOf(
     generationDomainModule,
     detailFeatureModule,
     feedFeatureModule,
+    libraryFeatureModule,
 )
