@@ -223,10 +223,10 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5i: `milestone-5/5i-ios-pictures-core` (about 450 lines, 34 pictures)
 
-- [ ] 18. `IosPicture.ios.kt` in `src/iosTest` of the design system: `runSkikoComposeUiTest(size, density)` of `androidx.compose.ui.test.v2`, `setContent`, `waitForIdle()`, `onRoot().captureRoboImage(this, "$name.png")`. What an Android test and its twin both draw goes to `commonTest` as a composable. iOS twins of the 12 pictures, with the full Android file names. `PictureRulesTest`: every file in `src/screenshots/androidHostTest/` has one of the same name in `src/screenshots/iosSimulatorArm64/`, except a list in the test with a reason for each name.
+- [x] 18. `IosPicture.ios.kt` in `src/iosTest` of the design system: `runSkikoComposeUiTest(size, density)` of `androidx.compose.ui.test.v2`, `setContent`, `waitForIdle()`, `onRoot().captureRoboImage(this, "$name.png")`. What an Android test and its twin both draw goes to `commonTest` as a composable. iOS twins of the 12 pictures, with the full Android file names. `PictureRulesTest`: every file in `src/screenshots/androidHostTest/` has one of the same name in `src/screenshots/iosSimulatorArm64/`, except a list in the test with a reason for each name.
       Files: `core/designsystem/src/iosTest/**`, `core/designsystem/src/commonTest/**`, `architecture-tests/…/PictureRulesTest.kt` (new)
       Check: `./gradlew :core:designsystem:recordRoborazziIosSimulatorArm64`, then in its own call `verifyRoborazziIosSimulatorArm64`. Look at each picture once (T-4, T-5)
-- [ ] 19. The same for `:core:render` (18) and `:core:ui` (4), each with its own `IosPicture.ios.kt`.
+- [x] 19. The same for `:core:render` (18) and `:core:ui` (4), each with its own `IosPicture.ios.kt`.
 
 ### Pull request 5j: `milestone-5/5j-ios-pictures-features` (about 600 lines, up to 75 pictures)
 
@@ -375,3 +375,9 @@ In the probe:
 - **5h, step 15:** `SharedCodeRulesTest` changed too: only `MainViewController.ios.kt` may name `platform.UIKit`, and nothing else of iOS. `DatabaseRulesTest` did not change. Planted log lines in Kotlin and Swift still fail it.
 - **5h, step 15:** `overrideUserInterfaceStyle` works, tried with a planted choice of dark mode on a light phone: the screen and the icons of the status bar change. The user can't choose a mode on iOS before part 7.
 - **5h, step 17:** both work on the iPhone 18 Pro simulator, tried with the iOS Simulator tool. The swipe from the left edge leads to Feed, also at the height of a slider. A drag from the thumb of "Corner radius" at 0, and one from the first point of the slider's touch area (23 points from the edge), move the value from 0 to 19 dp and Detail stays. No more room at the start of the sliders is needed.
+- **5i, step 18:** the first iOS pictures showed the app font 7% wider than on Android, also in the running app. iOS picks the optical size of a variable font by itself. `Type.kt` now holds the `opsz` axis at 18, the default of the font. No Android picture changed. The iOS baselines were recorded after it.
+- **5i, step 18:** `iosPicture` of the design system has one more parameter, `stoppedAtMillis`, for the sheet with the moving progress bars. Only the one of `:core:render` has `fontScale`, because only its pictures use it.
+- **5i, step 18:** the reasons in `PictureRulesTest` name a picture or the start of a path, so Feed, Detail and `:shared` have one line each until 5j. A reason that is not needed any more fails, so 5j has to delete them.
+- **5i, step 19:** the iOS pictures of the templates use the preview recipes, because a test on iOS does not read the manifests. `TemplateRulesTest` holds that both are equal.
+- **5i, step 19:** Gradle gets 4 GB of memory in place of 2 (`gradle.properties`). The test binaries for iOS that hold Compose are linked side by side, and `./gradlew check` stopped with "GC overhead limit exceeded". Linking all of them again failed after 2 min 50 s with 2 GB and passed in 21 s with 4 GB.
+- **5i, step 19:** `./gradlew check` runs the 34 new iOS tests but takes no picture and compares none, because Roborazzi is off without its own tasks. `./gradlew check --rerun-tasks` took 3 min 15 s. `./gradlew verifyRoborazziIosSimulatorArm64` for all modules took 1 min 35 s.
