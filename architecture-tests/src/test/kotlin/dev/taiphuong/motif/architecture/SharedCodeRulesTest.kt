@@ -17,7 +17,7 @@ class SharedCodeRulesTest {
     private val projectBuildFiles = readAll(buildFiles)
     private val platformFileOfTheDomain = Regex("""(core/model|domain/[^/]+)/src/.+\.(android|ios)\.kt""")
     private val typeDeclaration = Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w""")
-    private val platformSource = Regex(""".+/src/(androidMain|iosMain)/.+""")
+    private val platformSource = Regex("""(app/src/main|.+/src/(androidMain|iosMain))/.+""")
     private val viewModelOrScreen =
         Regex("""\bclass\s+\w*ViewModel\b|\bfun\s+(<[^>]*>\s*)?([\w.]+\.)?\w*Screen\s*[(<]""")
     private val pathInScreenModule = Regex("""(core/(designsystem|navigation|render|ui)|feature/[^/]+/impl)/.+""")
@@ -56,12 +56,12 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `a file for one platform has no ViewModel and no screen`() {
+    fun `the Android app and a file for one platform have no ViewModel and no screen`() {
         assertEquals(
             emptyList(),
             filesThatName(viewModelOrScreen, codeIn(platformSource)),
-            "Android and iOS show the same screens. Move the ViewModel or the screen to src/commonMain, and leave " +
-                "only the function that needs the platform in this file.",
+            "Android and iOS show the same screens. Move the ViewModel or the screen to src/commonMain of a " +
+                "shared module, and leave only the code that needs the platform in this file.",
         )
     }
 
@@ -129,6 +129,22 @@ class SharedCodeRulesTest {
             listOf("domain/planted/build.gradle.kts", "feature/planted/impl/build.gradle.kts"),
             modulesWithoutSharedPlugin(buildFiles),
         )
+    }
+
+    @Test
+    fun `the rule for screens and ViewModels also reads the Android app`() {
+        val folder = "app/src/main/kotlin/dev/taiphuong/motif"
+        val offenders = mapOf(
+            "$folder/PlantedScreen.kt" to "@Composable\ninternal fun PlantedScreen() {",
+            "$folder/PlantedViewModel.kt" to "internal class PlantedViewModel : ViewModel()",
+        )
+        val others = mapOf(
+            "$folder/MainActivity.kt" to "private val viewModel: MainViewModel by viewModel()",
+            "app/src/test/kotlin/dev/taiphuong/motif/PlantedScreenTest.kt" to "fun PlantedScreen() {",
+        )
+        val sources = (offenders + others).filterKeys { platformSource.matches(it) }
+
+        assertEquals(offenders.keys.toList(), filesThatName(viewModelOrScreen, sources))
     }
 
     @Test

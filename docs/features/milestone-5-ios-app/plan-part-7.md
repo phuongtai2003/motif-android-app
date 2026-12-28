@@ -194,9 +194,14 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 - [x] 18. `./gradlew spotlessApply`. The module table, graph and known gaps of `docs/project-overview.md`, the module lines, commands and rules of `conventions.md`, `docs/motif.md` (line "The app has no screen for it before part 7"). The final numbers go in before the tester starts.
       Check: `./gradlew spotlessCheck`. The full run from scratch is the tester's
 
-### Pull request 7k: `milestone-5/7k-part-7-reports`
+### Pull request 7k: `milestone-5/7k-review-fixes` (about 150 lines without the review)
 
-- [ ] 19. The review, the security report, then the test report, the status in `parts.md` and the ticks of this plan.
+- [x] 19. The two problems of `review-part-7.md`, with the review. `withPhoneDigits` beside `withDecimals` writes the whole numbers in the texts of Settings and of the test screen, so Android shows one kind of digits again. The rule for ViewModels and screens in `SharedCodeRulesTest` also reads `app/src/main/`.
+      Check: the tests of `:core:designsystem` on both platforms, the Android and iOS pictures of Settings and of the test screen, all architecture tests, `./gradlew spotlessCheck`
+
+### Pull request 7l: `milestone-5/7l-part-7-reports`
+
+- [ ] 20. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
 
 ## Test cases
 
@@ -308,3 +313,5 @@ In the probe:
 - 28 December 2026, step 14: with the large font the texts of iOS are larger than on Android, because iOS doubles every size and Android makes large texts grow less. "Wi-Fi" can break after its hyphen on iOS, as in the wide pictures of "AI models". Both come from the platform, and the names, order and colors are the same.
 - 28 December 2026, step 16: only the check of the dark theme is a shared flow, `shared/assert-dark-theme.yaml`, because it is used three times. The one of the light theme is used once and stays in `appearance.yaml`, with the check that iOS shows no "Dynamic". `model-benchmark.yaml` had no header and has one now.
 - 28 December 2026, step 18: the number of tests on the computer, 1565, is the 1555 of the final test of part 6 plus the 10 new tests. The result files of every module that part 7 changed were compared with it. The other modules did not run again, because the full run is the tester's. All architecture tests ran in this step too, because pull request 7h changed one of them after their last run.
+- 28 December 2026, step 19: added after the review, so the reports are now step 20 in pull request 7l. `KeepSplashScreen()` in `MainActivity.kt` is now `KeepSplashVisible()`, because the rule takes a function named `…Screen` for a screen. The texts with a `%1$d` in Library, Detail and `:core:ui` are from parts 5 and 6 and did not change. They are a known gap in `docs/project-overview.md`. Three new tests: 1568 on the computer and 896 on the iOS simulator.
+- 28 December 2026, step 19: lint stopped with a `StackOverflowError` on a call on a negative number in brackets in `DecimalsTest`. No text of the app has a negative number, so that line is out of the test.

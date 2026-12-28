@@ -2,11 +2,13 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import dev.taiphuong.motif.core.testing.smallModel
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 private const val LARGE_MODEL_BYTES = 3_486_040_064
 
@@ -68,6 +70,12 @@ class ModelTextsTest {
     @Test
     fun `a missing size that rounds up to a tenth of a GB is written in GB`() {
         assertText("0.1 GB") { missingSizeText(99_500_000) }
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG")
+    fun `both numbers of a model have the digits of the phone`() {
+        assertText("٢٫٥ GB · needs ٨ GB of memory") { sizeAndMemoryText(smallModel) }
     }
 
     private fun assertText(expected: String, text: @Composable () -> String) {

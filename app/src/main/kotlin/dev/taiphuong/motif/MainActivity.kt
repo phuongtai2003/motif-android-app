@@ -38,7 +38,7 @@ class MainActivity : ComponentActivity() {
             val appearance = state.appearance
             val startScreen = state.startScreen
             if (appearance == null || startScreen == null) {
-                KeepSplashScreen()
+                KeepSplashVisible()
             } else {
                 SideEffect { drawBehindSystemBars(appearance.usesDarkMode(androidReportsDarkMode)) }
                 LaunchedEffect(appearance.mode) { tellAndroidTheMode(appearance.mode) }
@@ -70,7 +70,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun KeepSplashScreen() {
+private fun KeepSplashVisible() {
     val view = LocalView.current
     DisposableEffect(view) {
         val stopFrame = ViewTreeObserver.OnPreDrawListener { false }
