@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.withDecimals
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
@@ -32,7 +33,7 @@ private const val BYTES_PER_TENTH_OF_GB = 100_000_000L
 
 @Composable
 internal fun sizeText(bytes: Long): String = if (bytes < SMALLEST_BYTES_IN_GB) {
-    stringResource(Res.string.settings_model_size_mb, bytes / BYTES_PER_MB)
+    stringResource(Res.string.settings_model_size_mb, bytes.inMegabytes())
 } else {
     stringResource(Res.string.settings_model_size_gb, (bytes / BYTES_PER_GB).withDecimals(1))
 }
@@ -43,18 +44,24 @@ internal fun missingSizeText(missingBytes: Long): String {
     return sizeText(missingBytes.roundedUpTo(shownStep))
 }
 
+private fun Long.inMegabytes(): String = (this / BYTES_PER_MB).toInt().withPhoneDigits()
+
 private fun Long.roundedUpTo(step: Long): Long = (this + step - 1) / step * step
 
 @Composable
 internal fun savedText(savedBytes: Long, sizeBytes: Long): String = if (savedBytes < SMALLEST_BYTES_IN_GB) {
-    stringResource(Res.string.settings_model_saved_mb, savedBytes / BYTES_PER_MB, sizeText(sizeBytes))
+    stringResource(Res.string.settings_model_saved_mb, savedBytes.inMegabytes(), sizeText(sizeBytes))
 } else {
     stringResource(Res.string.settings_model_saved_gb, (savedBytes / BYTES_PER_GB).withDecimals(1), sizeText(sizeBytes))
 }
 
 @Composable
 internal fun sizeAndMemoryText(model: ModelInfo): String =
-    stringResource(Res.string.settings_model_size_and_memory, sizeText(model.sizeBytes), model.memoryGb)
+    stringResource(
+        Res.string.settings_model_size_and_memory,
+        sizeText(model.sizeBytes),
+        model.memoryGb.withPhoneDigits(),
+    )
 
 @Composable
 internal fun stateText(item: ModelItem): String {

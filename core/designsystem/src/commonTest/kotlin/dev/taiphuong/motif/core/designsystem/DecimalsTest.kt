@@ -16,6 +16,13 @@ class DecimalsTest {
         assertDecimals("0.0", 0.0, 1)
     }
 
+    @Test
+    fun `a whole number has no separator and keeps its sign`() {
+        assertEquals("0", 0.withPhoneDigits())
+        assertEquals("1234", 1234.withPhoneDigits())
+        assertEquals("-8", (-8).withPhoneDigits())
+    }
+
     private fun assertDecimals(expected: String, number: Double, count: Int) {
         assertEquals(expected.replace('.', decimalSeparator), number.withDecimals(count))
     }

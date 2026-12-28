@@ -4,6 +4,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.settings_model_cancel
@@ -41,8 +42,8 @@ private fun MemoryWarning(question: MemoryQuestion, onAction: (AiModelsAction) -
         text = stringResource(
             Res.string.settings_model_memory_explanation,
             model.name,
-            model.memoryGb,
-            question.phoneMemoryGb,
+            model.memoryGb.withPhoneDigits(),
+            question.phoneMemoryGb.withPhoneDigits(),
         ),
         confirmLabel = stringResource(Res.string.settings_model_download_anyway),
         onConfirm = { onAction(AiModelsAction.ConfirmMemoryWarning) },

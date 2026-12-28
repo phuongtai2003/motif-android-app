@@ -31,6 +31,7 @@ import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.withDecimals
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.BENCHMARK_BATCH_SIZE
 import dev.taiphuong.motif.domain.generation.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.Backend
@@ -169,7 +170,8 @@ private fun SettingsPanel(
         listOf(
             ReplyFormat.FULL to stringResource(Res.string.benchmark_full_reply),
             ReplyFormat.JSON_SCHEMA to stringResource(Res.string.benchmark_json_format),
-            ReplyFormat.SHORT_BATCH to stringResource(Res.string.benchmark_batch_reply, BENCHMARK_BATCH_SIZE),
+            ReplyFormat.SHORT_BATCH to
+                stringResource(Res.string.benchmark_batch_reply, BENCHMARK_BATCH_SIZE.withPhoneDigits()),
         ).forEach { (format, label) ->
             SwitchRow(label, state.replyFormat == format, !state.isRunning) { on ->
                 onReplyFormatChange(if (on) format else ReplyFormat.SHORT)
@@ -234,7 +236,13 @@ private fun StatusPanel(state: BenchmarkUiState) {
         state.gpuError?.let { BodyText(stringResource(Res.string.benchmark_gpu_error, it), muted = true) }
         if (state.phase == RunPhase.RUNNING) {
             val current = minOf(state.rows.size + 1, BENCHMARK_CASE_COUNT)
-            BodyText(stringResource(Res.string.benchmark_progress, current, BENCHMARK_CASE_COUNT))
+            BodyText(
+                stringResource(
+                    Res.string.benchmark_progress,
+                    current.withPhoneDigits(),
+                    BENCHMARK_CASE_COUNT.withPhoneDigits(),
+                ),
+            )
         }
         if (state.phase == RunPhase.CANCELLED) BodyText(stringResource(Res.string.benchmark_cancelled))
         if (state.phase == RunPhase.FAILED) {
@@ -270,13 +278,13 @@ private fun RowPanel(row: BenchmarkRow) {
     val parts = buildList {
         add(stringResource(if (row.valid) Res.string.benchmark_valid else Res.string.benchmark_invalid))
         if (row.usedRetry) add(stringResource(Res.string.benchmark_retry))
-        add(pluralStringResource(Res.plurals.benchmark_repairs, row.repairs, row.repairs))
+        add(pluralStringResource(Res.plurals.benchmark_repairs, row.repairs, row.repairs.withPhoneDigits()))
     }
     Panel {
         BodyText(
             stringResource(
                 Res.string.benchmark_row,
-                row.number,
+                row.number.withPhoneDigits(),
                 row.millis.asSeconds(),
                 parts.joinToString(" · "),
             ),
@@ -293,7 +301,14 @@ private fun SummaryPanel(summary: BenchmarkSummary, rowCount: Int, save: SaveRes
             style = MaterialTheme.typography.headlineSmall,
             color = if (summary.passed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
         )
-        BodyText(stringResource(Res.string.benchmark_summary_valid, summary.validCount, rowCount, summary.retryCount))
+        BodyText(
+            stringResource(
+                Res.string.benchmark_summary_valid,
+                summary.validCount.withPhoneDigits(),
+                rowCount.withPhoneDigits(),
+                summary.retryCount.withPhoneDigits(),
+            ),
+        )
         BodyText(
             stringResource(
                 Res.string.benchmark_summary_times,
