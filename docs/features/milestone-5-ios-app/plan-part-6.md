@@ -176,7 +176,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6h: `milestone-5/6h-ios-flows` (about 250 lines)
 
-- [ ] 18. `save.yaml` and `collections.yaml` for both platforms. Selectors as `"Tidal Glass.*"`. iOS steps through `runFlow` with `when: platform`: the state of Save as a text, the item "Feed" in place of the Back key, a swipe down that closes the sheet. New in `collections.yaml`, on both: 40 typed characters stop at "30/30", and a tap on the save mark of a design in a collection shows "Remove from saved?", which "Cancel" closes.
+- [x] 18. `save.yaml` and `collections.yaml` for both platforms. Selectors as `"Tidal Glass.*"`. iOS steps through `runFlow` with `when: platform`: the state of Save as a text, the item "Feed" in place of the Back key, a swipe down that closes the sheet. New in `collections.yaml`, on both: 40 typed characters stop at "30/30", and a tap on the save mark of a design in a collection shows "Remove from saved?", which "Cancel" closes.
       Check: each once on the iPhone 18 Pro simulator and once on the `Pixel_10_Pro_XL` emulator (T-6, T-7)
 - [ ] 19. `panes.yaml`: on iOS `selected: true` on the cell, the item "Feed" of the rail in place of the Back key, and no `adb`.
       Check: once on the iPad Pro 13-inch (M5) simulator, once on `Motif_No_Model` with its window (T-8)

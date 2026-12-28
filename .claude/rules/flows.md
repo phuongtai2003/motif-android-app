@@ -18,7 +18,7 @@ Each flow, the device it needs and what it leaves behind.
 | Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Motif_No_Model` emulator. Runs from any picks and leaves the default picks. So on a device with own picks, write them down before a run and put them back after it) |
 | AI models flow: Settings opens the list with every model | `maestro test .maestro/ai-models.yaml` (needs a device; passes on an emulator with the `pixel_10_pro_xl` profile and no model file. Scrolls to each model, whichever card is first. Taps no button of a model card, so nothing is downloaded) |
 | Save flow: a saved design is in Library, also after a restart, and Feed stays where the user left it | `maestro test .maestro/save.yaml` (needs a device on which nothing is saved; passes on the `Pixel_10_Pro_XL` emulator. Its first check fails when something is. Removes its save mark at the end) |
-| Collections flow: a design that is put into a collection is saved and is still there after a restart, and it stays saved when the collection is deleted | `maestro test .maestro/collections.yaml` (needs a device on which nothing is saved and no collection exists; passes on the `Pixel_10_Pro_XL` emulator. Its first two checks fail when something is. Deletes its collection and removes its save mark at the end) |
+| Collections flow: a design that is put into a collection is saved and is still there after a restart, and it stays saved when the collection is deleted | `maestro test .maestro/collections.yaml` (needs a device on which nothing is saved and no collection exists; passes on the `Pixel_10_Pro_XL` emulator. It also types a name that is too long, and says "Cancel" to "Remove from saved?". Its first two checks fail when something is. Deletes its collection and removes its save mark at the end) |
 | Shuffle flow: Shuffle keeps the colors of a locked panel, and says "Everything is locked" when every panel is locked | `maestro test .maestro/shuffle.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Also fails when Shuffle leaves the prompt as it was. Saves nothing) |
 | Panes flow: Feed and Detail side by side in a wide window | `maestro test --device <serial> .maestro/panes.yaml` (needs an emulator on which nothing is saved, with a window of at least 840 x 480 dp; passes on the `Motif_No_Model` emulator with the window below. Before: `adb -s <serial> shell wm size 1280x800` and `adb -s <serial> shell wm density 160`. After, also when it fails: `adb -s <serial> shell wm size reset` and `adb -s <serial> shell wm density reset`) |
 | Choose a model flow: the screen shows every model of the list until "Not now", then Feed is first | `maestro test --device <serial> .maestro/choose-model.yaml` (only for a second emulator with no model file, after `adb -s <serial> shell pm clear dev.taiphuong.motif`. Never clear a device that holds the model file. Taps no button of a model card) |
@@ -27,7 +27,7 @@ Each flow, the device it needs and what it leaves behind.
 
 ## On iOS
 
-Five flows run on both platforms with the same checks: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml` and `shuffle.yaml`. The other eight are for Android only until parts 6 and 7 of Milestone 5.
+Seven flows run on both platforms with the same checks: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `save.yaml` and `collections.yaml`. The other six are for Android only until later in Milestone 5.
 
 - Before: `scripts/run_ios.sh` builds the app and starts it on the iPhone 18 Pro simulator. The simulator must be upright.
 - Run: `maestro --device <simulator id> test .maestro/<flow>.yaml`. The id is in `xcrun simctl list devices booted`. One run at a time.
@@ -36,6 +36,7 @@ Five flows run on both platforms with the same checks: `smoke.yaml`, `slider.yam
 | Flow | Simulator | What it leaves behind |
 |---|---|---|
 | `smoke.yaml`, `slider.yaml`, `blur.yaml`, `shuffle.yaml` | iPhone 18 Pro. They hold no positions that fit only one screen, but no other simulator was tried | Nothing. A changed value and a lock are gone when Detail closes |
+| `save.yaml`, `collections.yaml` | iPhone 18 Pro, on which nothing is saved and no collection exists | Nothing. Each removes what it made at its end |
 | `slider-ends.yaml` | iPhone 18 Pro only, its positions fit that screen | Nothing. It turns the simulator back to portrait, also when it fails |
 | `database-error-ios.yaml`, then `start-fresh-ios.yaml` | Only the one of `scripts/ios_error_screen.sh`. **Never run them on their own:** "Start fresh" removes every saved design | Nothing. The script deletes its simulator, also when a step fails. The SHA-256 sums and the pictures are in `build/ios-error-screen/` |
 
@@ -44,8 +45,9 @@ Five flows run on both platforms with the same checks: `smoke.yaml`, `slider.yam
 What differs from Android when you write a flow:
 
 - A cell of a grid is named with its type, such as "Tidal Glass, card". So a flow looks for `"Tidal Glass.*"`, also in `assertNotVisible`, where the short name would never match and the check would always pass.
-- A cell whose title is below the edge of the screen has no name yet. In landscape that is every cell of Feed until it is scrolled.
-- A toggle has no `checked`. Its state is its text, such as "Locked". `shared/assert-locked.yaml` reads it on both platforms.
+- A cell whose title is below the edge of the screen has no name yet. In landscape on the iPhone that is every cell of Feed and of Library until it is scrolled, and the save button of the cell is missing too.
+- A toggle has no `checked`. Its state is its text, such as "Locked" or "Saved". `shared/assert-locked.yaml` and `shared/assert-saved.yaml` read it on both platforms.
+- There is no Back key. The item "Feed" of the bar or the rail leads from Library to Feed, and a swipe down closes a sheet.
 - `notVisible` and `visible` go by the whole screen, so an element also counts when only its edge is on the screen or another one lies over it. Scroll a control above "Shuffle" before a drag.
 - An open dialog hides the screen behind it.
 - A swipe takes no variable in `start` and `end`, so different positions need `when: platform`.
