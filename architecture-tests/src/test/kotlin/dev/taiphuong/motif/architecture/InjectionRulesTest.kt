@@ -7,7 +7,10 @@ import org.junit.Test
 class InjectionRulesTest {
     private val koin = nameOutsideStrings("org.koin")
     private val fileThatMayNameKoin =
-        Regex("""\w*Modules?(\.(android|ios))?\.kt|\w*Entry\.kt|MotifApplication\.kt|MainActivity\.kt""")
+        Regex(
+            """\w*Modules?(\.(android|ios))?\.kt|\w*Entry\.kt|MotifApplication(\.ios)?\.kt|MainActivity\.kt""" +
+                """|MainViewController\.ios\.kt""",
+        )
 
     private val replacedLibraries = Regex("""hilt|dagger|javax\.inject""", RegexOption.IGNORE_CASE)
     private val fileThatCanNameALibrary =
@@ -19,7 +22,7 @@ class InjectionRulesTest {
         .filter { it.isFile && fileThatCanNameALibrary.matches(it.name) }
 
     @Test
-    fun `only module files, entry files, the application and the activity name Koin`() {
+    fun `only module files, entry files and the files that start an app name Koin`() {
         assertEquals(
             emptyList(),
             otherFilesThatNameKoin(productionCodeFiles.associate { pathInProject(it) to it.readText() }),
@@ -29,10 +32,11 @@ class InjectionRulesTest {
     }
 
     @Test
-    fun `a ViewModel that names Koin is found, and the files that may name it are not`() {
-        val viewModels = listOf(
+    fun `a ViewModel and a screen that name Koin are found, and the files that may name it are not`() {
+        val offenders = listOf(
             "feature/feed/impl/src/commonMain/kotlin/FeedViewModel.kt",
             "shared/src/commonMain/kotlin/MainViewModel.kt",
+            "shared/src/iosMain/kotlin/MotifIosApp.ios.kt",
         )
         val allowed = listOf(
             "data/design/src/main/kotlin/DesignDataModule.kt",
@@ -43,10 +47,12 @@ class InjectionRulesTest {
             "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt",
             "app/src/main/kotlin/MotifApplication.kt",
             "app/src/main/kotlin/MainActivity.kt",
+            "shared/src/iosMain/kotlin/MotifApplication.ios.kt",
+            "shared/src/iosMain/kotlin/MainViewController.ios.kt",
         )
-        val files = (allowed + viewModels).associateWith { "import org.koin.core.component.KoinComponent" }
+        val files = (allowed + offenders).associateWith { "import org.koin.core.component.KoinComponent" }
 
-        assertEquals(viewModels, otherFilesThatNameKoin(files))
+        assertEquals(offenders, otherFilesThatNameKoin(files))
     }
 
     @Test
