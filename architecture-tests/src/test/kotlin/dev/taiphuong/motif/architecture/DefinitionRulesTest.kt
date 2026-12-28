@@ -69,7 +69,8 @@ class DefinitionRulesTest {
                 "import motif.feedFeatureModule\nprivate val startModule: Module = module {}\n" +
                 "private val forgottenModule: Module = module {}\n" +
                 "val sharedModules: List<Module> = listOf(startModule, designDataModule, generationDataModule)",
-            "feature/settings/impl/src/main/kotlin/SettingsFeatureModule.kt" to "val settingsFeatureModule = module {}",
+            "feature/settings/impl/src/commonMain/kotlin/SettingsFeatureModule.kt" to
+                "val settingsFeatureModule = module {}",
             "data/design/src/main/kotlin/DesignDataModule.kt" to
                 "val designDataModule: Module = module { includes(databaseModule) }",
             "core/database/src/main/kotlin/DatabaseModule.kt" to "val databaseModule: Module = module {}",

@@ -10,6 +10,10 @@ fun ColorTheme.colorScheme(darkTheme: Boolean): ColorScheme = when (this) {
     else -> if (darkTheme) ownDarkScheme() else ownLightScheme()
 }
 
+expect val hasDynamicColors: Boolean
+
+val offeredThemes: List<ColorTheme> = ColorTheme.entries.filter { it != ColorTheme.DYNAMIC || hasDynamicColors }
+
 @Composable
 internal expect fun dynamicColorScheme(darkTheme: Boolean): ColorScheme
 

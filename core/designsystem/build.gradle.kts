@@ -9,5 +9,8 @@ kotlin {
             implementation(libs.haze)
             implementation(libs.haze.blur)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlin.test)
+        }
     }
 }

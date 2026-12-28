@@ -6,6 +6,8 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
+actual val hasDynamicColors: Boolean = true
+
 @Composable
 internal actual fun dynamicColorScheme(darkTheme: Boolean): ColorScheme {
     val context = LocalContext.current
