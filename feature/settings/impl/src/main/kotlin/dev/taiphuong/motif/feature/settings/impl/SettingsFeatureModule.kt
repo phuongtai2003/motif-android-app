@@ -1,5 +1,8 @@
 package dev.taiphuong.motif.feature.settings.impl
 
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
+import dev.taiphuong.motif.feature.settings.impl.appearance.AppearanceViewModel
+import dev.taiphuong.motif.feature.settings.impl.choosemodel.ChooseModelViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module

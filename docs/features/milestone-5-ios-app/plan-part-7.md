@@ -135,9 +135,9 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7b: `milestone-5/7b-settings-folders` (2 commits, 55 moved files, 58 renamed pictures, about 160 changed lines)
 
-- [ ] 2. Commit 1: `git mv` the files into the folders of "Architecture". No line changes.
+- [x] 2. Commit 1: `git mv` the files into the folders of "Architecture". No line changes.
       Check: `git show --stat -M` shows renames and 0 lines
-- [ ] 3. Commit 2: package lines, 48 imports, the four imports of `MotifApp.kt`, the 58 pictures under their new names, the example paths in `conventions.md` (lines "Shared components" and "Unit") and `docs/project-overview.md` ("AI models").
+- [x] 3. Commit 2: package lines, 48 imports, the four imports of `MotifApp.kt`, the 58 pictures under their new names, the example paths in `conventions.md` (lines "Shared components" and "Unit") and `docs/project-overview.md` ("AI models").
       Check: `./gradlew :feature:settings:impl:verifyRoborazziDebug :app:compileDebugUnitTestKotlin :architecture-tests:test spotlessCheck`: 184 tests, 58 pictures unchanged (T-1, T-2)
 
 ### Pull request 7c: `milestone-5/7c-settings-shared` (about 400 lines, 110 moved files)
