@@ -11,8 +11,11 @@ private const val COLLECTION_NAV_KEY =
     "feature/library/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
 private const val SHEET_SCENES = "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
-private val navKeyDeclaration =
-    Regex("""\b(?:class|object|interface)\s+(\w+)\s*(?:\([^{]*?\))?\s*:[^{=]*(?<!<)\bNavKey\b""")
+private const val BEFORE_NEXT_DECLARATION = """(?!\bfun\b|\n[@a-z])"""
+private val navKeyDeclaration = Regex(
+    """\b(?:class|object|interface)\s+(\w+)\s*(?:\((?:$BEFORE_NEXT_DECLARATION[^{])*?\))?""" +
+        """\s*:(?:$BEFORE_NEXT_DECLARATION[^{=])*(?<!<)\bNavKey\b""",
+)
 private val featureApiSource = Regex("""feature/\w+/api/src/commonMain/.+""")
 private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/NavKeys.ios.kt"
 private val sharedScreenSource = Regex("""(feature/\w+/impl|shared)/src/commonMain/.+""")
@@ -27,6 +30,19 @@ private val valueOfDeveloperTools = Regex("""\bshow(?:DeveloperTools|ModelBenchm
 private val debuggableCheck =
     Regex("""(?m)get\(\) = applicationInfo\.flags and ApplicationInfo\.FLAG_DEBUGGABLE != 0$""")
 private val valuesOfDebugBuilds = listOf("Platform.isDebugBinary", "showDeveloperTools", "showsDeveloperTools")
+private const val FEED_ENTRY =
+    "feature/feed/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/feed/impl/FeedEntry.kt"
+private val filesOfTheTestScreen = listOf(
+    "feature/benchmark/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/api/BenchmarkNavKey.kt",
+    "feature/benchmark/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/impl/BenchmarkEntry.kt",
+    FEED_ENTRY,
+    IOS_NAV_KEYS,
+)
+private val benchmarkNavKey = Regex("""\bBenchmarkNavKey\b""")
+private val buttonOfTheTestScreen = Regex(
+    """\bonModelBenchmarkClick = if \(showModelBenchmark\) \{\s*""" +
+        """\{ navigator\.navigate\(BenchmarkNavKey\) }\s*} else \{\s*null\s*}""",
+)
 private val textProperty = Regex("""\bva[lr]\s+\w+\s*:[^=,)\n]*\bString\b""")
 
 class NavigationRulesTest {
@@ -75,7 +91,7 @@ class NavigationRulesTest {
     }
 
     @Test
-    fun `a nav key with another name or in another place is found, and a scene strategy is not`() {
+    fun `a nav key with another name or in another place is found, and another class is not`() {
         val api = "feature/feed/api/src/commonMain/kotlin"
         val screen = "feature/feed/impl/src/commonMain/kotlin/PlantedEntry.kt"
         val files = mapOf(
@@ -84,6 +100,10 @@ class NavigationRulesTest {
             screen to "internal data object PlantedNavKey : NavKey",
             "$api/FeedNavKey.kt" to "data object FeedNavKey : NavKey",
             "shared/src/commonMain/kotlin/Scenes.kt" to "internal class SheetScenes : SceneStrategy<NavKey> {",
+            "shared/src/commonMain/kotlin/TappedNotification.kt" to
+                "data class TappedNotification(val id: Long)\n\nfun startKey(id: Long?): NavKey = FeedNavKey",
+            "shared/src/commonMain/kotlin/StartPlace.kt" to
+                "data object StartPlace : Place\n\ninternal fun isStartPlace(key: NavKey): Boolean = true",
         )
 
         assertEquals(
@@ -104,6 +124,26 @@ class NavigationRulesTest {
             debuggableCheck.containsMatchIn(sources.getValue(ANDROID_START_VIEW)),
             "showsDeveloperTools of MainActivity asks only whether the build is debuggable.",
         )
+    }
+
+    @Test
+    fun `only Feed opens the test screen, and only when its start file allows it`() {
+        assertEquals(
+            filesOfTheTestScreen,
+            filesThatName(benchmarkNavKey, sources).sorted(),
+            "Only the button in Feed opens the test screen, so no other file names its nav key.",
+        )
+        assertTrue(
+            buttonOfTheTestScreen.containsMatchIn(sources.getValue(FEED_ENTRY)),
+            "The button of the test screen depends on showModelBenchmark alone, or a release build can show it.",
+        )
+    }
+
+    @Test
+    fun `a button in Feed that always opens the test screen is found`() {
+        val planted = sources.getValue(FEED_ENTRY).replace("if (showModelBenchmark)", "if (showModelBenchmark || true)")
+
+        assertFalse(buttonOfTheTestScreen.containsMatchIn(planted))
     }
 
     @Test

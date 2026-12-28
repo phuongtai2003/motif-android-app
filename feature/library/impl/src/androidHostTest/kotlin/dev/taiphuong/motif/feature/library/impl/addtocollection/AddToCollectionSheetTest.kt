@@ -72,6 +72,14 @@ class AddToCollectionSheetTest {
     }
 
     @Test
+    @Config(qualifiers = "+ar-rEG")
+    fun `on a phone in Arabic a row reads its number of designs in the digits of the phone`() {
+        show(twoCollections)
+
+        row("Music app").assertTextEquals("Music app", "٤ designs")
+    }
+
+    @Test
     fun `a tap at either end of a row asks for the other state`() {
         show(twoCollections)
 

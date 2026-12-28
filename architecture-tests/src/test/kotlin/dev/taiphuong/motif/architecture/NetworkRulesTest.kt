@@ -46,8 +46,12 @@ class NetworkRulesTest {
     private val downloadsOfXcode = Regex("""\b(curl|wget)\b""")
 
     private val addressOrSharedText = Regex(
-        """\b(openUri|UriHandler|LocalUriHandler|LinkAnnotation|ACTION_VIEW|ACTION_SEND|openURL""" +
+        """\b(openUri|UriHandler|LocalUriHandler|LinkAnnotation|ACTION_VIEW|ACTION_SEND\w*|openURL""" +
             """|SFSafariViewController|UIActivityViewController)\b""",
+    )
+
+    private val addressOrSharedTextInSwift = Regex(
+        """\bShareLink\b|\bLink\s*\(|\bUIApplication\s*\.\s*shared\s*\.\s*open\b""",
     )
 
     @Test
@@ -119,7 +123,8 @@ class NetworkRulesTest {
     fun `no code opens an address or shares a text`() {
         assertEquals(
             emptyList(),
-            filesThatName(addressOrSharedText, productionCode + readAll(swiftFiles)),
+            filesThatName(addressOrSharedText, productionCode + readAll(swiftFiles)) +
+                filesThatName(addressOrSharedTextInSwift, readAll(swiftFiles)),
             "Opening an address or sharing a text sends data out of the app. Ask the developer first.",
         )
     }
@@ -133,6 +138,8 @@ class NetworkRulesTest {
             "LinkAnnotation.Url(address)",
             "Intent(Intent.ACTION_VIEW, address)",
             "Intent(Intent.ACTION_SEND)",
+            "Intent(Intent.ACTION_SENDTO, address)",
+            "Intent(Intent.ACTION_SEND_MULTIPLE)",
             "@Environment(\\.openURL) private var openAddress",
             "UIApplication.sharedApplication.openURL(address)",
             "SFSafariViewController(url: address)",
@@ -141,6 +148,23 @@ class NetworkRulesTest {
         val others = listOf("Intent(context, MainActivity::class.java)", "NSURL.fileURLWithPath(path)")
 
         assertEquals(offenders, (offenders + others).filter { addressOrSharedText.containsMatchIn(it) })
+    }
+
+    @Test
+    fun `a link or a share button in a Swift file is found, and another view is not`() {
+        val offenders = listOf(
+            "Link(\"Help\", destination: address)",
+            "Link(destination: address) { Text(name) }",
+            "ShareLink(item: prompt)",
+            "UIApplication.shared.open(address)",
+        )
+        val others = listOf(
+            "NavigationLink(\"Settings\") { SettingsView() }",
+            "Text(\"Link\")",
+            "UIApplication.shared.isIdleTimerDisabled = true",
+        )
+
+        assertEquals(offenders, (offenders + others).filter { addressOrSharedTextInSwift.containsMatchIn(it) })
     }
 
     @Test
