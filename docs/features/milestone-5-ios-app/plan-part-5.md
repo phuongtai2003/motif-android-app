@@ -250,7 +250,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5m: `milestone-5/5m-part-5-reports`
 
-- [ ] 25. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
+- [x] 25. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
 
 ## Test cases
 
@@ -396,3 +396,4 @@ In the probe:
 - **5k, step 22:** the script leaves the four files of `Library/Caches/dev.taiphuong.motif/com.apple.metal/` out of the comparison. iOS writes this cache when the app draws, and they changed in the first run. The other 15 files, the database among them, did not change.
 - **5k, step 22:** the script takes no argument, so nobody can give it a simulator. It also refuses to start when a simulator with its name is there already.
 - **5l, step 24:** only documents changed. `spotlessApply` changed nothing. The five runs belong to the first commit of 5l, `68acdc1a`, and the second one only writes down their numbers. `assembleRelease` had little to do, because no code changed since the build before it, so its APK was not built from scratch.
+- **5m, step 25:** the security test found one more entry in the manifest of the Android release app that no document named: the provider `org.jetbrains.compose.resources.AndroidContextProvider`, which `components-resources` brings. No other app can open it, and it returns no data (note 1 of the security report).

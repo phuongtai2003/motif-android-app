@@ -19,7 +19,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | 2 | The build makes two platforms, and the pure modules run on iOS | 1 | M | Done |
 | 3 | The models on iOS: files, download and engine | 2 | L | Done |
 | 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | Done |
-| 5 | Feed and Detail on the simulator | 4 | L | To do |
+| 5 | Feed and Detail on the simulator | 4 | L | Done |
 | 6 | Library, collections, panes and sheets on iOS | 5 | L | To do |
 | 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | To do |
 | 8 | The final test and the docs | 1 to 7 | M | To do |
@@ -204,6 +204,15 @@ Build:
 - `save.yaml`, `collections.yaml` and `panes.yaml` with their iOS steps. `panes.yaml` runs on the iPad Pro 13-inch simulator.
 - A turn of the iPhone and of the iPad, once, for AC-23.
 - The field for the name of a collection keeps its limit of 30 characters on iOS, also for a pasted text, because the name check is slow there for a very long name (note 3 of the security report of part 2).
+
+From part 5:
+- **"Start fresh" with two windows on the iPad.** Each window checks only its own state, so a second one could delete the database while it is open. Close this before the iPad work (note 3 of the security report of part 5).
+- **A rule against log lines in the features.** A planted `println(prompt)` in Detail was not found (note 4). Three smaller gaps of the rules go with it: a logger for Koin on iOS, a nav key imported with `as`, and reading the clipboard (note 5).
+- **Names of collections are the first text that users type on iOS.** Search for them in the log, in the saved states and in the pictures that iOS keeps of the last screen.
+- **`slider-ends.yaml` on Android** failed once on `Motif_No_Model` and passed on the `Pixel_10_Pro_XL`: the panel was scrolled less than its fixed heights expect. Run it again on `Motif_No_Model`. If it fails, let it find the "Hue" slider by its name.
+- **A cell of Feed in landscape** is missing from the accessibility tree of iOS until its title is scrolled into view. Try it with VoiceOver, and look whether Library does the same.
+
+For the part that lets users type their own requests on iOS: iOS keeps a picture of the last screen in the container of the app, not encrypted, and "Start fresh" does not delete it (note 2). Decide then whether the app covers the screen when it goes to the background.
 
 Leave out: Settings, the model screens, the test screen.
 
