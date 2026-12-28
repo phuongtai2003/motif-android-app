@@ -13,6 +13,9 @@ private const val IOS_PASSPHRASE = "$IOS_DATABASE_CODE/KeychainPassphrase.ios.kt
 private const val IOS_DRIVER = "$IOS_DATABASE_CODE/EncryptedDriver.ios.kt"
 
 class DatabaseRulesTest {
+    private val databaseCode = Regex("^$DATABASE_MODULE")
+    private val iosFrameworkCode = Regex("^$IOS_FRAMEWORK_MODULE")
+    private val screenCode = Regex("""^(feature/\w+/impl|core/ui|core/render)/""")
     private val databaseTools =
         Regex("""\b(androidx\.room3|net\.zetetic|android\.security\.keystore|AndroidKeyStore)\b""")
     private val databaseModule = Regex("""\bdev\.taiphuong\.motif\.core\.database\b""")
@@ -69,7 +72,7 @@ class DatabaseRulesTest {
     fun `the database module never logs`() {
         assertEquals(
             emptyList(),
-            filesThatLog(DATABASE_MODULE, sources),
+            filesThatLog(databaseCode, sources),
             ":core:database holds the passphrase of the database, so it has no log line at all.",
         )
     }
@@ -78,10 +81,48 @@ class DatabaseRulesTest {
     fun `the module of the iOS framework never logs`() {
         assertEquals(
             emptyList(),
-            filesThatLog(IOS_FRAMEWORK_MODULE, sources),
+            filesThatLog(iosFrameworkCode, sources),
             "The texts of the user pass through :shared, and everybody with a cable can read the log. Take the log " +
                 "line out.",
         )
+    }
+
+    @Test
+    fun `the rule for the screens reads features, the grid and the renderer`() {
+        val modules = listOf("feature/detail/impl/", "feature/settings/impl/", "core/ui/", "core/render/")
+
+        assertEquals(
+            modules,
+            modules.filter { module ->
+                sources.any { it.path.startsWith(module) && screenCode.containsMatchIn(it.path) }
+            },
+        )
+    }
+
+    @Test
+    fun `no module that draws designs or screens logs`() {
+        assertEquals(
+            emptyList(),
+            filesThatLog(screenCode, sources),
+            "The texts of the user pass through the screens, and everybody with a cable can read the log. Take the " +
+                "log line out.",
+        )
+    }
+
+    @Test
+    fun `a screen, the grid and the renderer that log are found, and an api module and a quiet screen are not`() {
+        val offenders = listOf(
+            "feature/detail/impl/src/commonMain/kotlin/Planted.kt",
+            "feature/settings/impl/src/main/kotlin/Planted.kt",
+            "core/ui/src/commonMain/kotlin/Planted.kt",
+            "core/render/src/iosMain/kotlin/Planted.ios.kt",
+        ).map { SourceFile(it, "println(prompt)") }
+        val others = listOf(
+            SourceFile("feature/detail/api/src/commonMain/kotlin/Planted.kt", "println(prompt)"),
+            SourceFile("feature/feed/impl/src/commonMain/kotlin/Planted.kt", "Text(prompt)"),
+        )
+
+        assertEquals(offenders.map { it.path }, filesThatLog(screenCode, offenders + others))
     }
 
     @Test
@@ -207,7 +248,7 @@ class DatabaseRulesTest {
         assertEquals(
             listOf(database, database),
             filesThatLog(
-                DATABASE_MODULE,
+                databaseCode,
                 listOf(
                     SourceFile(database, "import android.util.Log"),
                     SourceFile(database, "println(key)"),
@@ -236,7 +277,7 @@ class DatabaseRulesTest {
         assertEquals(
             logCalls,
             (logCalls + others).filter {
-                filesThatLog(IOS_FRAMEWORK_MODULE, listOf(SourceFile(shared, it))).isNotEmpty()
+                filesThatLog(iosFrameworkCode, listOf(SourceFile(shared, it))).isNotEmpty()
             },
         )
     }
@@ -411,8 +452,8 @@ class DatabaseRulesTest {
         .map { it.path }
         .filterNot { it.startsWith(DATABASE_MODULE) || it.startsWith(DATA_MODULES) }
 
-    private fun filesThatLog(module: String, files: List<SourceFile>): List<String> = files
-        .filter { it.path.startsWith(module) && logCall.containsMatchIn(it.text) }
+    private fun filesThatLog(place: Regex, files: List<SourceFile>): List<String> = files
+        .filter { place.containsMatchIn(it.path) && logCall.containsMatchIn(it.text) }
         .map { it.path }
 
     private fun settingsOfTheKeychainItem(code: String): List<String> = keychainSetting
