@@ -112,11 +112,11 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 ### Phone block and swipe (no pull request, main session)
 
 - [ ] 15. The phone, see "The phone block". Outputs to `evidence/part-8/vivo/`.
-- [ ] 16. The swipe from the left edge on the final app: Detail to Feed, a drag from the end of a slider, and a sheet. Maestro can't make it. The main session does it with the iOS Simulator tool on a new simulator, as in step 17 of part 5: a swipe that starts within 3 points of the left edge. The tool asks the developer for access. Without access the developer does it by hand in the Simulator app, about 2 minutes. One picture after each swipe to `evidence/part-8/swipe/`.
+- [x] 16. The swipe from the left edge on the final app: Detail to Feed, a drag from the end of a slider, and a sheet. Maestro can't make it. The main session does it with the iOS Simulator tool on a new simulator, as in step 17 of part 5: a swipe that starts within 3 points of the left edge. The tool asks the developer for access. Without access the developer does it by hand in the Simulator app, about 2 minutes. One picture after each swipe to `evidence/part-8/swipe/`.
 
 ### Pull request 8f: `milestone-5/8f-review-fixes`
 
-- [ ] 17. A new agent reviews 8b to 8e and writes `review-part-8.md`. A builder fixes what it proves. With changed code: the tests of the changed modules, and lint again. The phone is asked for again only when a fix touches the start of the app, or the drawing of Feed or of Detail.
+- [x] 17. A new agent reviews 8b to 8e and writes `review-part-8.md`. A builder fixes what it proves. With changed code: the tests of the changed modules, and lint again. The phone is asked for again only when a fix touches the start of the app, or the drawing of Feed or of Detail.
 
 ### Security test and full run (no pull request)
 
@@ -304,3 +304,5 @@ This list also goes into the test report and into the known gaps.
 - 29 December 2026, steps 6 and 7: the three new tests failed before the change and passed after it. In a row of "Add to collection" a screen reader hears the digits of the phone, and the number on the screen stays 0 to 9, as in Milestone 4.
 - 29 December 2026, step 10: `./gradlew lint` found no error. It has 8 warnings, all in `:app` and all about newer versions of libraries and of Gradle.
 - 29 December 2026, step 11: the two new commands did not run again here. The one for the iPhone ran in the probe with another name of the folder (`a-iphone-4g.txt` and `a-iphone-6g.txt`), and T-10 runs it as it is written. The one for the flows is the one of `flows.md`, which the final test of part 7 used.
+- 29 December 2026, step 16: the swipe leads from Detail to Feed, and a drag from the end of a slider moves the slider. A drag that starts 11 points from the edge moves nothing. The swipe from the edge does not close a sheet, a swipe down or a tap beside it does.
+- 29 December 2026, step 17: the six problems of the review are fixed, all in tests, rules and docs. No code of the app changed. The rule of step 4 finds `UIApplication.shared.open` in Swift now, and also `Link`, `ShareLink`, `ACTION_SENDTO` and `ACTION_SEND_MULTIPLE`.
