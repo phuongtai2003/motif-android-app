@@ -21,12 +21,15 @@ kotlin {
             implementation(projects.domain.design)
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
+            implementation(projects.feature.benchmark.impl)
             implementation(projects.feature.detail.api)
             implementation(projects.feature.detail.impl)
             implementation(projects.feature.feed.api)
             implementation(projects.feature.feed.impl)
             implementation(projects.feature.library.api)
             implementation(projects.feature.library.impl)
+            implementation(projects.feature.settings.api)
+            implementation(projects.feature.settings.impl)
             implementation(libs.androidx.navigation3.runtime)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation3)
@@ -46,12 +49,10 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(projects.feature.benchmark.api)
-            implementation(projects.feature.settings.api)
             implementation(libs.kotlinx.serialization.core)
         }
         getByName("androidHostTest").dependencies {
             implementation(projects.feature.benchmark.api)
-            implementation(projects.feature.settings.api)
             implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {

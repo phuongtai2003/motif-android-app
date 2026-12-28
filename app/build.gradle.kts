@@ -29,17 +29,8 @@ android {
 }
 
 dependencies {
-    implementation(projects.core.designsystem)
     implementation(projects.core.model)
-    implementation(projects.core.navigation)
     implementation(projects.domain.settings)
-    implementation(projects.feature.feed.api)
-    implementation(projects.feature.feed.impl)
-    implementation(projects.feature.detail.impl)
-    implementation(projects.feature.library.impl)
-    implementation(projects.feature.benchmark.impl)
-    implementation(projects.feature.settings.api)
-    implementation(projects.feature.settings.impl)
     implementation(projects.shared)
 
     implementation(libs.androidx.core.ktx)

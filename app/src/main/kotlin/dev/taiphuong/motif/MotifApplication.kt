@@ -2,6 +2,7 @@ package dev.taiphuong.motif
 
 import android.app.Application
 import androidx.work.Configuration
+import dev.taiphuong.motif.shared.sharedModules
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.factory.KoinWorkerFactory
 import org.koin.core.context.startKoin
@@ -21,7 +22,7 @@ class MotifApplication :
         startKoin {
             allowOverride(false)
             androidContext(this@MotifApplication)
-            modules(motifModules)
+            modules(sharedModules)
         }
     }
 

@@ -40,13 +40,12 @@ class InjectionRulesTest {
         val offenders = listOf(
             "feature/feed/impl/src/commonMain/kotlin/FeedViewModel.kt",
             "shared/src/commonMain/kotlin/MainViewModel.kt",
-            "shared/src/iosMain/kotlin/MotifIosApp.ios.kt",
+            "shared/src/commonMain/kotlin/MotifApp.kt",
         )
         val allowed = listOf(
             "data/design/src/main/kotlin/DesignDataModule.kt",
             "data/generation/src/androidMain/kotlin/GenerationDataModule.android.kt",
             "data/generation/src/iosMain/kotlin/GenerationDataModule.ios.kt",
-            "app/src/main/kotlin/MotifModules.kt",
             "shared/src/commonMain/kotlin/SharedModules.kt",
             "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt",
             "app/src/main/kotlin/MotifApplication.kt",

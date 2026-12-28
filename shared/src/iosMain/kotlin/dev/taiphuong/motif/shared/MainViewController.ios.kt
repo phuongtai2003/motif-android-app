@@ -9,12 +9,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.model.ThemeMode
+import kotlin.experimental.ExperimentalNativeApi
 import org.koin.compose.viewmodel.koinViewModel
 import platform.UIKit.UIUserInterfaceStyle
 import platform.UIKit.UIViewController
 
 fun mainViewController(): UIViewController = ComposeUIViewController { StartedApp() }
 
+@OptIn(ExperimentalNativeApi::class)
 @Composable
 private fun StartedApp() {
     val viewModel = koinViewModel<MainViewModel>()
@@ -28,10 +30,11 @@ private fun StartedApp() {
     LaunchedEffect(viewController, appearance.mode) {
         viewController.overrideUserInterfaceStyle = appearance.mode.userInterfaceStyle
     }
-    MotifIosApp(
+    MotifApp(
         appearance = appearance,
         startScreen = startScreen,
         hasTryAgainFailed = state.hasTryAgainFailed,
+        showDeveloperTools = Platform.isDebugBinary,
         onTryAgain = viewModel::onTryAgain,
         onStartFresh = viewModel::onStartFresh,
     )
