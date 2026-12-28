@@ -1,12 +1,12 @@
 # Feature folders, plan
 
-Status: Waiting for review
+Status: Approved
 
 **What gets better:** someone who opens a feature sees at once where its entry, its Koin module, its state and its screen are, and Detail is no longer 32 files in one folder.
 
 The structure is in `.claude/rules/conventions.md`, under "Architecture". This plan moves the five features to it. The behavior of the app does not change.
 
-**Milestone 5 is ticked, so this plan can start as soon as it is approved.** It was checked again on 29 December 2026 against `main` at `a4ebb88e`: since the trial below only documents changed, and every file, test and picture that this plan names is there. Finish it before Milestone 6, which adds code to Feed.
+**Milestone 5 is ticked, so this plan can start.** It was checked again on 29 December 2026 against `main` at `a4ebb88e`: since the trial below only documents changed, and every file, test and picture that this plan names is there. Finish it before Milestone 6, which adds code to Feed.
 
 ## Approach
 
