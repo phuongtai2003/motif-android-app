@@ -19,6 +19,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.DesignId
 
+private const val HEADER = "header"
+
 @Composable
 fun DesignGrid(
     cells: List<DesignCell>,
@@ -31,17 +33,18 @@ fun DesignGrid(
     onRemoveFromCollection: ((DesignId) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
 ) {
+    val headerKeys = if (header != null) listOf(HEADER) else emptyList()
     var designToUnsave by rememberSaveable { mutableStateOf<Long?>(null) }
     LazyVerticalGrid(
         columns = AtLeastColumns(),
         modifier = modifier.fillMaxSize().hideAbove(contentPadding.calculateTopPadding()),
-        state = rememberGridStateAtLastScroll(),
+        state = rememberGridStateAtLastScroll(headerKeys + cells.map { it.id.value }),
         contentPadding = contentPadding + PaddingValues(16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (header != null) {
-            item(span = { GridItemSpan(maxLineSpan) }, contentType = "header") { header() }
+            item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
         }
         items(cells, key = { it.id.value }, contentType = { "cell" }) { cell ->
             DesignGridCell(
