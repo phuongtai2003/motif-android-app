@@ -188,7 +188,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5e: `milestone-5/5e-feed-shared` (about 300 lines, 40 moved files)
 
-- [ ] 8. The plugin `motif.shared.feature`, and `:feature:feed:impl` moves with its 4 texts and 22 pictures. `FeedViewModelTest` goes to `commonTest`: `kotlin.test.Test`, and `Dispatchers.setMain` in `@BeforeTest` in place of `MainDispatcherRule`.
+- [x] 8. The plugin `motif.shared.feature`, and `:feature:feed:impl` moves with its 4 texts and 22 pictures. `FeedViewModelTest` goes to `commonTest`: `kotlin.test.Test`, and `Dispatchers.setMain` in `@BeforeTest` in place of `MainDispatcherRule`.
       Files: `build-logic/…/motif.shared.feature.gradle.kts` (new), `feature/feed/impl/**`, `DefinitionRulesTest.kt`, `InjectionRulesTest.kt`
       Check: `./gradlew :feature:feed:impl:verifyRoborazziDebug :feature:feed:impl:iosSimulatorArm64Test :feature:feed:impl:compileCommonMainKotlinMetadata`, 47 tests on the computer, 7 on the simulator (T-1)
 
@@ -357,3 +357,6 @@ In the probe:
 - **5c, step 5:** Feed and Detail take the new `painterResource` too, because they use the icons before they become shared modules themselves.
 - **5d, step 6:** `RenderRulesTest.kt` did not change, because it goes by the package. Planted files in the shared folders still fail its three rules. `SharedCodeRulesTest` got both modules in its list, and an example path in `NetworkRulesTest` follows the move.
 - **5d, step 7:** `:core:ui` has 19 texts and one plural, not 20 and one.
+- **5e, step 8:** `motif.shared.feature` gives its test libraries to `commonTest` only, because the Android tests of a shared module get them from there.
+- **5e, step 8:** the example paths in `DatabaseRulesTest`, `NavigationRulesTest` and `PaneRulesTest` follow the move too, and `SharedCodeRulesTest` got the module in its list.
+- **5e, step 8:** the test binary for iOS links faster than the 2 minutes in "Risks". The first link of Feed took 28 seconds together with what it compiles before. In a `./gradlew check --rerun-tasks` the link takes 9 seconds and the 7 tests 1 second.

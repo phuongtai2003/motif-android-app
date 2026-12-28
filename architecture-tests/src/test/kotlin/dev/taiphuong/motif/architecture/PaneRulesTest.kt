@@ -83,8 +83,8 @@ class PaneRulesTest {
 
     @Test
     fun `a feature that names a pane library is found, and a file of the app module is not`() {
-        val layoutInFeature = "feature/feed/impl/src/main/kotlin/PlantedLayout.kt"
-        val navigationInFeature = "feature/feed/impl/src/main/kotlin/PlantedNavigation.kt"
+        val layoutInFeature = "feature/feed/impl/src/commonMain/kotlin/PlantedLayout.kt"
+        val navigationInFeature = "feature/feed/impl/src/commonMain/kotlin/PlantedNavigation.kt"
         val app = "app/src/main/kotlin/Planted.kt"
         val files = mapOf(
             layoutInFeature to "import $PANE_LAYOUT.AnimatedPane",

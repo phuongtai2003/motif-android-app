@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.designsystem.MotifIcons
@@ -33,6 +32,7 @@ import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun FeedScreen(
@@ -96,13 +96,13 @@ private fun FeedTopBar(
     onModelBenchmarkClick: (() -> Unit)?,
 ) {
     LargeFlexibleTopAppBar(
-        title = { TitleBadge(stringResource(R.string.feed_title)) },
+        title = { TitleBadge(stringResource(Res.string.feed_title)) },
         actions = {
             if (onModelBenchmarkClick != null) {
                 IconButton(onClick = onModelBenchmarkClick) {
                     Icon(
                         painter = painterResource(MotifIcons.Flask),
-                        contentDescription = stringResource(R.string.feed_model_benchmark),
+                        contentDescription = stringResource(Res.string.feed_model_benchmark),
                     )
                 }
             }
@@ -127,7 +127,7 @@ private fun SettingsButton(onClick: () -> Unit) {
     ) {
         Icon(
             painter = painterResource(MotifIcons.Settings),
-            contentDescription = stringResource(R.string.feed_settings),
+            contentDescription = stringResource(Res.string.feed_settings),
         )
     }
 }
@@ -141,7 +141,7 @@ private fun EmptyFeed(modifier: Modifier = Modifier) {
     ) {
         Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
         Text(
-            text = stringResource(R.string.feed_empty),
+            text = stringResource(Res.string.feed_empty),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -32,7 +32,7 @@ class NavigationRulesTest {
 
     @Test
     fun `a file that breaks the rule is found, and a file that keeps it is not`() {
-        val feature = "feature/feed/impl/src/main/kotlin/Planted.kt"
+        val feature = "feature/feed/impl/src/commonMain/kotlin/Planted.kt"
         val app = "app/src/main/kotlin/Planted.kt"
         val import = "import $NAVIGATION_SUITE.NavigationSuiteScaffold"
 
@@ -92,9 +92,9 @@ class NavigationRulesTest {
 
     @Test
     fun `a file that names ModalBottomSheet is found, and SheetScenes and a string are not`() {
-        val import = "feature/feed/impl/src/main/kotlin/PlantedImport.kt"
+        val import = "feature/feed/impl/src/commonMain/kotlin/PlantedImport.kt"
         val call = "app/src/main/kotlin/PlantedCall.kt"
-        val string = "feature/feed/impl/src/main/kotlin/PlantedString.kt"
+        val string = "feature/feed/impl/src/commonMain/kotlin/PlantedString.kt"
         val files = mapOf(
             import to "import androidx.compose.material3.ModalBottomSheet",
             call to "    Titled(\"Sheet\") { ModalBottomSheet(onDismissRequest = onDismiss) {} }",

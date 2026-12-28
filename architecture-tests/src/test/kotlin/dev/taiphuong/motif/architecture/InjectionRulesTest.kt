@@ -30,13 +30,13 @@ class InjectionRulesTest {
 
     @Test
     fun `a ViewModel that names Koin is found, and the files that may name it are not`() {
-        val viewModel = "feature/feed/impl/src/main/kotlin/FeedViewModel.kt"
+        val viewModel = "feature/feed/impl/src/commonMain/kotlin/FeedViewModel.kt"
         val allowed = listOf(
             "data/design/src/main/kotlin/DesignDataModule.kt",
             "data/generation/src/androidMain/kotlin/GenerationDataModule.android.kt",
             "data/generation/src/iosMain/kotlin/GenerationDataModule.ios.kt",
             "app/src/main/kotlin/MotifModules.kt",
-            "feature/feed/impl/src/main/kotlin/FeedEntry.kt",
+            "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt",
             "app/src/main/kotlin/MotifApplication.kt",
             "app/src/main/kotlin/MainActivity.kt",
         )

@@ -4,7 +4,6 @@ import app.cash.turbine.test
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.ui.DesignCell
@@ -12,16 +11,20 @@ import dev.taiphuong.motif.domain.design.ComponentType
 import dev.taiphuong.motif.domain.design.Design
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.resolved
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.Test
+import kotlinx.coroutines.test.setMain
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FeedViewModelTest {
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
-
     private val buttonTemplate = musicCard03.copy(id = "button_01", type = ComponentType.BUTTON)
     private val templates = FakeTemplateRepository(listOf(musicCard03, buttonTemplate))
 
@@ -38,6 +41,12 @@ class FeedViewModelTest {
             false,
             0,
         )
+
+    @BeforeTest
+    fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMainDispatcher() = Dispatchers.resetMain()
 
     @Test
     fun `each design becomes a cell with the type of its template`() = runTest {
