@@ -230,7 +230,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5j: `milestone-5/5j-ios-pictures-features` (about 600 lines, up to 75 pictures)
 
-- [ ] 20. The twins of Feed (22), Detail (49) and the error screen (4). A picture that iOS can't draw, such as one that needs the Android keyboard insets, goes into the list of `PictureRulesTest` and into the test report.
+- [x] 20. The twins of Feed (22), Detail (49) and the error screen (4). A picture that iOS can't draw, such as one that needs the Android keyboard insets, goes into the list of `PictureRulesTest` and into the test report.
       Check: as step 18, and `./gradlew check`
 
 ### Pull request 5k: `milestone-5/5k-ios-flows` (about 250 lines)
@@ -381,3 +381,8 @@ In the probe:
 - **5i, step 19:** the iOS pictures of the templates use the preview recipes, because a test on iOS does not read the manifests. `TemplateRulesTest` holds that both are equal.
 - **5i, step 19:** Gradle gets 4 GB of memory in place of 2 (`gradle.properties`). The test binaries for iOS that hold Compose are linked side by side, and `./gradlew check` stopped with "GC overhead limit exceeded". Linking all of them again failed after 2 min 50 s with 2 GB and passed in 21 s with 4 GB.
 - **5i, step 19:** `./gradlew check` runs the 34 new iOS tests but takes no picture and compares none, because Roborazzi is off without its own tasks. `./gradlew check --rerun-tasks` took 3 min 15 s. `./gradlew verifyRoborazziIosSimulatorArm64` for all modules took 1 min 35 s.
+- **5j, step 20:** all 75 pictures can be drawn on iOS, also the open copy menu and the two with a keyboard, so `PictureRulesTest` has no reason left. The keyboard is an inset of 242 dp, given through `LocalPlatformWindowInsets`, an internal API of Compose. The real keyboard of iOS was not tried.
+- **5j, step 20:** `iosPicture` of Feed and Detail has one more parameter, `beforePicture`, which scrolls, taps or types before the picture is taken.
+- **5j, step 20:** the 75 pictures have 28.3 MB, and their Android twins about 20 MB. They are at full size, as the plan says.
+- **5j, step 20:** `./gradlew verifyRoborazziIosSimulatorArm64` for all modules took 5 min 34 s, 1 min 35 s before. `./gradlew check --rerun-tasks` took 2 min 17 s on the final code.
+- **5j, step 20:** the blank picture of "Risks" came back, in `databaseErrorLight` on Android. It is the known blank first frame. `DatabaseErrorScreenScreenshotTest` and `ColorThemeScreenshotTest` now draw a second frame, as the pictures of Feed do. In a trial 38 of 40 first frames were blank, and none of 40 second frames. No baseline changed.
