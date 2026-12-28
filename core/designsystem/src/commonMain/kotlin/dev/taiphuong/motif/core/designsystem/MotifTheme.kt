@@ -15,7 +15,7 @@ fun MotifTheme(
     MaterialExpressiveTheme(
         colorScheme = colorTheme.colorScheme(darkTheme),
         motionScheme = MotionScheme.expressive(),
-        typography = MotifTypography,
+        typography = motifTypography(),
         content = content,
     )
 }

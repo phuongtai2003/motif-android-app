@@ -2,6 +2,7 @@ package dev.taiphuong.motif.core.designsystem
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -32,20 +33,20 @@ class MotifTypographyTest {
 
     @Test
     fun `the app theme uses the app typography`() {
-        lateinit var typography: Typography
-        composeRule.setContent {
-            MotifTheme { typography = MaterialTheme.typography }
+        lateinit var themeTypography: Typography
+        val typography = valueOf {
+            MotifTheme { themeTypography = MaterialTheme.typography }
+            motifTypography()
         }
-        composeRule.waitForIdle()
 
-        assertEquals(MotifTypography, typography)
+        assertEquals(typography, themeTypography)
     }
 
     @Test
     fun `every style keeps the Material size, line height and weight`() {
         val materialStyles = Typography(fontFamily = FontFamily.Default).styles()
 
-        MotifTypography.styles().forEach { (name, style) ->
+        valueOf { motifTypography() }.styles().forEach { (name, style) ->
             val material = materialStyles.getValue(name)
             assertEquals(material.fontSize, style.fontSize, name)
             assertEquals(material.lineHeight, style.lineHeight, name)
@@ -55,34 +56,41 @@ class MotifTypographyTest {
 
     @Test
     fun `the four emphasized titles use the rounded app font`() {
-        val styles = MotifTypography.styles()
+        val (typography, rounded) = valueOf { motifTypography() to googleSansFlexRounded() }
+        val styles = typography.styles()
 
         roundedStyles.forEach { name ->
-            assertEquals(GoogleSansFlexRounded, styles.getValue(name).fontFamily, name)
+            assertEquals(rounded, styles.getValue(name).fontFamily, name)
         }
     }
 
     @Test
     fun `every other style uses the plain app font`() {
-        val otherStyles = MotifTypography.styles() - roundedStyles
+        val (typography, plain) = valueOf { motifTypography() to googleSansFlex() }
+        val otherStyles = typography.styles() - roundedStyles
 
         otherStyles.forEach { (name, style) ->
-            assertEquals(GoogleSansFlex, style.fontFamily, name)
+            assertEquals(plain, style.fontFamily, name)
         }
     }
 
     @Test
     fun `the app font is drawn and each weight has its own width`() {
-        lateinit var measurer: TextMeasurer
-        composeRule.setContent { measurer = rememberTextMeasurer() }
-        composeRule.waitForIdle()
+        val (measurer, plain) = valueOf { rememberTextMeasurer() to googleSansFlex() }
 
         val systemWidth = measurer.width(FontFamily.Default, FontWeight.Normal)
         val widths = listOf(FontWeight.Normal, FontWeight.Medium, FontWeight.SemiBold, FontWeight.Bold)
-            .map { measurer.width(GoogleSansFlex, it) }
+            .map { measurer.width(plain, it) }
 
         assertNotEquals(systemWidth, widths.first(), "The font file is not used.")
         assertEquals(widths.distinct(), widths, "The weight axis is not applied.")
+    }
+
+    private fun <T> valueOf(composable: @Composable () -> T): T {
+        val values = mutableListOf<T>()
+        composeRule.setContent { values += composable() }
+        composeRule.waitForIdle()
+        return values.last()
     }
 
     private fun TextMeasurer.width(family: FontFamily, weight: FontWeight): Int = measure(

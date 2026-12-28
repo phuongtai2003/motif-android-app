@@ -19,7 +19,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -32,7 +31,7 @@ class ColorCloudsTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val schemes = RuntimeEnvironment.getApplication().let { ownLightSchemes(it) + ownDarkSchemes(it) }
+    private val schemes = ownLightSchemes() + ownDarkSchemes()
 
     private var shownScheme by mutableStateOf(schemes.values.first())
 

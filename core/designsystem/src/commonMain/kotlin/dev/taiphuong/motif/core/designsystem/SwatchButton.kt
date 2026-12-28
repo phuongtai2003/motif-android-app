@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.core.designsystem
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
@@ -15,12 +14,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 private val SwatchSize = 40.dp
 private const val LUMINANCE_WITH_EQUAL_CONTRAST_TO_BLACK_AND_WHITE = 0.179f
@@ -32,7 +32,7 @@ fun SwatchButton(
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    @DrawableRes unselectedIcon: Int? = null,
+    unselectedIcon: DrawableResource? = null,
 ) {
     val icon = if (isSelected) MotifIcons.Check else unselectedIcon
     val cookieFraction by animateFloatAsState(
@@ -59,7 +59,7 @@ fun SwatchButton(
 }
 
 @Composable
-private fun SwatchIcon(@DrawableRes icon: Int) {
+private fun SwatchIcon(icon: DrawableResource) {
     Box(contentAlignment = Alignment.Center) {
         Icon(painter = painterResource(icon), contentDescription = null)
     }

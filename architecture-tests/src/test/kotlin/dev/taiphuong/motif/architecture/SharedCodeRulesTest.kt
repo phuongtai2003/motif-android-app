@@ -5,7 +5,7 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class SharedCodeRulesTest {
-    private val sharedScreenModule = "core/navigation"
+    private val sharedScreenModule = "core/(designsystem|navigation)"
     private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
         "feature/[^/]+/api|$sharedScreenModule)"
     private val sharedSource = Regex("""$sharedModule/src/.+""")
@@ -168,7 +168,7 @@ class SharedCodeRulesTest {
 
     @Test
     fun `a screen module that uses more of iOS than Compose is found`() {
-        val screenFile = "core/navigation/src/iosMain/kotlin/Planted.ios.kt"
+        val screenFile = "core/designsystem/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
             screenFile to "import kotlinx.cinterop.useContents\nimport platform.Foundation.NSString",
             "core/navigation/src/iosMain/kotlin/Keyboard.ios.kt" to

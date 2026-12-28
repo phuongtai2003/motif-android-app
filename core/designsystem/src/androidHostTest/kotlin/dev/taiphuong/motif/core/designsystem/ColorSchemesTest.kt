@@ -5,13 +5,9 @@ import androidx.compose.ui.graphics.Color
 import kotlin.reflect.KProperty1
 import kotlin.test.assertTrue
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 
 private typealias ColorRole = KProperty1<ColorScheme, Color>
 
-@RunWith(RobolectricTestRunner::class)
 class ColorSchemesTest {
     private val surfaceRoles: List<ColorRole> = listOf(
         ColorScheme::background,
@@ -52,19 +48,17 @@ class ColorSchemesTest {
 
     @Test
     fun `text has at least 4_5 to 1 contrast in every light scheme`() {
-        ownLightSchemes(RuntimeEnvironment.getApplication()).forEach(::assertTextIsReadable)
+        ownLightSchemes().forEach(::assertTextIsReadable)
     }
 
     @Test
     fun `text has at least 4_5 to 1 contrast in every dark scheme`() {
-        ownDarkSchemes(RuntimeEnvironment.getApplication()).forEach(::assertTextIsReadable)
+        ownDarkSchemes().forEach(::assertTextIsReadable)
     }
 
     @Test
     fun `the outline of a selected cell has at least 3 to 1 contrast to its card in every scheme`() {
-        val context = RuntimeEnvironment.getApplication()
-
-        (ownLightSchemes(context) + ownDarkSchemes(context)).forEach { (schemeName, scheme) ->
+        (ownLightSchemes() + ownDarkSchemes()).forEach { (schemeName, scheme) ->
             val ratio = contrastRatio(scheme.primary, scheme.surfaceContainerLowest)
             assertTrue(ratio >= MINIMUM_OUTLINE_CONTRAST, "$schemeName: the outline has a contrast of $ratio to 1")
         }

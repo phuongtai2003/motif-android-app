@@ -1,45 +1,45 @@
 package dev.taiphuong.motif.core.designsystem
 
-import androidx.annotation.DrawableRes
+import org.jetbrains.compose.resources.DrawableResource
 
 object MotifIcons {
-    @DrawableRes val Back: Int = R.drawable.ic_back
+    val Back: DrawableResource = Res.drawable.ic_back
 
-    @DrawableRes val Palette: Int = R.drawable.ic_palette
+    val Palette: DrawableResource = Res.drawable.ic_palette
 
-    @DrawableRes val Flask: Int = R.drawable.ic_flask
+    val Flask: DrawableResource = Res.drawable.ic_flask
 
-    @DrawableRes val Expand: Int = R.drawable.ic_expand
+    val Expand: DrawableResource = Res.drawable.ic_expand
 
-    @DrawableRes val Collapse: Int = R.drawable.ic_collapse
+    val Collapse: DrawableResource = Res.drawable.ic_collapse
 
-    @DrawableRes val Check: Int = R.drawable.ic_check
+    val Check: DrawableResource = Res.drawable.ic_check
 
-    @DrawableRes val ArrowDown: Int = R.drawable.ic_arrow_down
+    val ArrowDown: DrawableResource = Res.drawable.ic_arrow_down
 
-    @DrawableRes val Wallpaper: Int = R.drawable.ic_wallpaper
+    val Wallpaper: DrawableResource = Res.drawable.ic_wallpaper
 
-    @DrawableRes val Settings: Int = R.drawable.ic_settings
+    val Settings: DrawableResource = Res.drawable.ic_settings
 
-    @DrawableRes val Model: Int = R.drawable.ic_model
+    val Model: DrawableResource = Res.drawable.ic_model
 
-    @DrawableRes val Feed: Int = R.drawable.ic_feed
+    val Feed: DrawableResource = Res.drawable.ic_feed
 
-    @DrawableRes val Library: Int = R.drawable.ic_library
+    val Library: DrawableResource = Res.drawable.ic_library
 
-    @DrawableRes val Bookmark: Int = R.drawable.ic_bookmark
+    val Bookmark: DrawableResource = Res.drawable.ic_bookmark
 
-    @DrawableRes val BookmarkFilled: Int = R.drawable.ic_bookmark_filled
+    val BookmarkFilled: DrawableResource = Res.drawable.ic_bookmark_filled
 
-    @DrawableRes val AddToCollection: Int = R.drawable.ic_add_to_collection
+    val AddToCollection: DrawableResource = Res.drawable.ic_add_to_collection
 
-    @DrawableRes val Add: Int = R.drawable.ic_add
+    val Add: DrawableResource = Res.drawable.ic_add
 
-    @DrawableRes val More: Int = R.drawable.ic_more
+    val More: DrawableResource = Res.drawable.ic_more
 
-    @DrawableRes val Lock: Int = R.drawable.ic_lock
+    val Lock: DrawableResource = Res.drawable.ic_lock
 
-    @DrawableRes val LockOpen: Int = R.drawable.ic_lock_open
+    val LockOpen: DrawableResource = Res.drawable.ic_lock_open
 
-    @DrawableRes val Shuffle: Int = R.drawable.ic_shuffle
+    val Shuffle: DrawableResource = Res.drawable.ic_shuffle
 }

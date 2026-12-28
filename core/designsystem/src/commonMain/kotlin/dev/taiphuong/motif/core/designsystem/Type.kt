@@ -1,24 +1,35 @@
 package dev.taiphuong.motif.core.designsystem
 
 import androidx.compose.material3.Typography
-import androidx.compose.ui.text.font.Font
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import org.jetbrains.compose.resources.Font
 
-internal val GoogleSansFlex = flexFamily(roundness = 0f)
+@Composable
+internal fun googleSansFlex(): FontFamily = flexFamily(roundness = 0f)
 
-internal val GoogleSansFlexRounded = flexFamily(roundness = 100f)
+@Composable
+internal fun googleSansFlexRounded(): FontFamily = flexFamily(roundness = 100f)
 
-private val PlainTypography = Typography(fontFamily = GoogleSansFlex)
+@Composable
+internal fun motifTypography(): Typography {
+    val plain = googleSansFlex()
+    val rounded = googleSansFlexRounded()
+    return remember(plain, rounded) {
+        val typography = Typography(fontFamily = plain)
+        typography.copy(
+            headlineMediumEmphasized = typography.headlineMediumEmphasized.copy(fontFamily = rounded),
+            titleLargeEmphasized = typography.titleLargeEmphasized.copy(fontFamily = rounded),
+            titleMediumEmphasized = typography.titleMediumEmphasized.copy(fontFamily = rounded),
+            titleSmallEmphasized = typography.titleSmallEmphasized.copy(fontFamily = rounded),
+        )
+    }
+}
 
-internal val MotifTypography = PlainTypography.copy(
-    headlineMediumEmphasized = PlainTypography.headlineMediumEmphasized.copy(fontFamily = GoogleSansFlexRounded),
-    titleLargeEmphasized = PlainTypography.titleLargeEmphasized.copy(fontFamily = GoogleSansFlexRounded),
-    titleMediumEmphasized = PlainTypography.titleMediumEmphasized.copy(fontFamily = GoogleSansFlexRounded),
-    titleSmallEmphasized = PlainTypography.titleSmallEmphasized.copy(fontFamily = GoogleSansFlexRounded),
-)
-
+@Composable
 private fun flexFamily(roundness: Float) = FontFamily(
     flexFont(FontWeight.Normal, roundness),
     flexFont(FontWeight.Medium, roundness),
@@ -26,8 +37,9 @@ private fun flexFamily(roundness: Float) = FontFamily(
     flexFont(FontWeight.Bold, roundness),
 )
 
+@Composable
 private fun flexFont(weight: FontWeight, roundness: Float) = Font(
-    resId = R.font.google_sans_flex,
+    resource = Res.font.google_sans_flex,
     weight = weight,
     variationSettings = FontVariation.Settings(
         FontVariation.weight(weight.weight),

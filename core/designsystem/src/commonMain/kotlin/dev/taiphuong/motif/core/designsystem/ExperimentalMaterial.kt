@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Shape
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
+import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.roundToInt
 
@@ -89,5 +90,5 @@ private fun RoundedPolygon.stickerAngle(): Int = firstPointAngle() + STICKER_TIL
 private fun RoundedPolygon.firstPointAngle(): Int {
     val firstPoint = cubics.first()
     val radians = atan2(firstPoint.anchor0Y - centerY, firstPoint.anchor0X - centerX)
-    return Math.toDegrees(radians.toDouble()).roundToInt()
+    return (radians * 180 / PI).roundToInt()
 }

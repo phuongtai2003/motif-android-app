@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 import org.junit.Test
 
 private const val EXPERIMENTAL_OPT_IN = "ExperimentalMaterial3ExpressiveApi"
-private const val DESIGN_SYSTEM_SOURCES = "/core/designsystem/src/main/kotlin/dev/taiphuong/motif/core/designsystem"
+private const val DESIGN_SYSTEM_SOURCES =
+    "/core/designsystem/src/commonMain/kotlin/dev/taiphuong/motif/core/designsystem"
 
 class ExperimentalRulesTest {
     @Test

@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.core.designsystem
 
-import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
@@ -14,13 +13,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 private val ToggleSize = 40.dp
 
@@ -28,8 +28,8 @@ private val ToggleSize = 40.dp
 fun StickerToggleButton(
     isOn: Boolean,
     onChange: (Boolean) -> Unit,
-    @DrawableRes icon: Int,
-    @DrawableRes iconWhenOn: Int,
+    icon: DrawableResource,
+    iconWhenOn: DrawableResource,
     name: String,
     stateName: String,
     modifier: Modifier = Modifier,

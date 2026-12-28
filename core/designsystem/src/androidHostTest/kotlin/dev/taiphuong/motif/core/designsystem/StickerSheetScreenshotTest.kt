@@ -11,11 +11,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -97,7 +98,7 @@ class StickerSheetScreenshotTest {
     }
 
     @Composable
-    private fun IconRow(icons: List<Int>) {
+    private fun IconRow(icons: List<DrawableResource>) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             icons.forEach { icon ->
                 Icon(
