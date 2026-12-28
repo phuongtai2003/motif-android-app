@@ -1,0 +1,24 @@
+package dev.taiphuong.motif.core.render
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.Density
+import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import io.github.takahirom.roborazzi.captureRoboImage
+
+@OptIn(ExperimentalTestApi::class, ExperimentalRoborazziApi::class)
+internal fun iosPicture(
+    name: String,
+    widthDp: Int,
+    heightDp: Int,
+    density: Float,
+    fontScale: Float,
+    content: @Composable () -> Unit,
+) = runSkikoComposeUiTest(Size(widthDp * density, heightDp * density), Density(density, fontScale)) {
+    setContent(content)
+    waitForIdle()
+    onRoot().captureRoboImage(this, "$name.png")
+}
