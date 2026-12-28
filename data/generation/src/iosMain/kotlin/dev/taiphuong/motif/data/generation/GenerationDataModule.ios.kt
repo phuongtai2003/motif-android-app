@@ -2,6 +2,7 @@ package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.domain.generation.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.ModelEngine
+import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -37,7 +38,7 @@ val generationDataModule: Module = module {
         ModelFiles(cacheFolder = device::engineCacheFolder, filesFolder = device::filesFolder)
     }
     factory { ModelCatalog() }
-    factory { DownloadSpace(get<IosDevice>()::freeBytes) }
+    factory { DownloadSpace(cacheBytes = ModelInfo::sizeBytes, freeBytes = get<IosDevice>()::freeBytes) }
     factory { UrlSessionModelTransfer() } bind ModelTransfer::class
     factoryOf(::DownloadRun)
     single { CoroutineDownloadJobs(get(), get(), get(), get(), get(generationScope)) } bind DownloadJobs::class

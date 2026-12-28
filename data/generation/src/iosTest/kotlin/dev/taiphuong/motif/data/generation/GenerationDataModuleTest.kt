@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.data.generation
 
+import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.ModelEngine
 import dev.taiphuong.motif.domain.generation.ModelId
 import dev.taiphuong.motif.domain.generation.ModelRepository
@@ -42,6 +43,13 @@ class GenerationDataModuleTest {
         val models = koin.get<ModelRepository>().models.first()
 
         assertTrue(models.any { it.isRecommended })
+    }
+
+    @Test
+    fun `the space check counts the cache of the engine`() {
+        val model = smallModel.copy(sizeBytes = 1_000_000_000_000_000)
+
+        assertTrue(koin.get<DownloadSpace>().missingBytes(model, savedBytes = 0) > model.sizeBytes)
     }
 
     @Test
