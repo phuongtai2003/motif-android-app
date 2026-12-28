@@ -40,7 +40,7 @@ Other paths:
 
 **Android stays as it is**
 
-- AC-1 Given the finished milestone, when `./gradlew check` runs from scratch, then every unit, screenshot and architecture test passes, and each of the 253 Android pictures matches the baseline it had at the end of Milestone 4.
+- AC-1 Given the finished milestone, when `./gradlew check` and then `./gradlew verifyRoborazziDebug` run from scratch, then every unit, screenshot and architecture test passes, and each of the 253 Android pictures matches the baseline it had at the end of Milestone 4.
 - AC-2 Given the final code, when the thirteen Maestro flows run on the Android emulators, then all pass, the release build with R8 among them.
 - AC-3 Given a device with saved designs, a collection, own Appearance picks, a picked model and its file from the build of Milestone 4, when the build of this milestone is installed over it, then all of them are still there.
 - AC-4 Given the release build with R8 on the vivo V2352A, when "Blur" is dragged and Feed is scrolled, then each draws at least 90% of its frames within 32 ms.
@@ -117,7 +117,7 @@ Other paths:
 | G3 | Does Room open a database through an own SQLCipher driver in the simulator, with a file that is not plain? | 4 |
 | G4 | Does Maestro see and tap a Compose screen on iOS, and does Roborazzi record a picture there? | 5 |
 
-G1 and G2 passed on 27 December 2026 and G3 on 28 December 2026. G4 is open. The answers are in the plans of the parts.
+G1 and G2 passed on 27 December 2026 and G3 on 28 December 2026. G4 passed on 28 December 2026 (part 5). The answers are in the plans of the parts.
 
 Pages were read on 27 December 2026. "Not checked" means no page or code proved it.
 
