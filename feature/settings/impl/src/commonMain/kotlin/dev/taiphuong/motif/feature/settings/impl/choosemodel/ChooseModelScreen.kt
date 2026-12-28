@@ -33,9 +33,9 @@ import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.ModelList
-import dev.taiphuong.motif.feature.settings.impl.components.IconSticker
-import dev.taiphuong.motif.feature.settings.impl.components.SaveFailureMessage
-import dev.taiphuong.motif.feature.settings.impl.home.ContentMaxWidth
+import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
+import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
+import dev.taiphuong.motif.feature.settings.impl.component.SaveFailureMessage
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_hint
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_hint_answered
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_intro

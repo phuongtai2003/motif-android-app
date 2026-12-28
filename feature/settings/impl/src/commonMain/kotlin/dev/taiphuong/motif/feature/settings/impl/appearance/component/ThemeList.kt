@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.appearance
+package dev.taiphuong.motif.feature.settings.impl.appearance.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

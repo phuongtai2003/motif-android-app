@@ -19,10 +19,10 @@ import dev.taiphuong.motif.feature.library.impl.navigation.collectionEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.collectionListEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.libraryEntry
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
-import dev.taiphuong.motif.feature.settings.impl.aimodels.aiModelsEntry
-import dev.taiphuong.motif.feature.settings.impl.appearance.appearanceEntry
-import dev.taiphuong.motif.feature.settings.impl.choosemodel.chooseModelEntry
-import dev.taiphuong.motif.feature.settings.impl.home.settingsEntry
+import dev.taiphuong.motif.feature.settings.impl.navigation.aiModelsEntry
+import dev.taiphuong.motif.feature.settings.impl.navigation.appearanceEntry
+import dev.taiphuong.motif.feature.settings.impl.navigation.chooseModelEntry
+import dev.taiphuong.motif.feature.settings.impl.navigation.settingsEntry
 
 @Composable
 fun MotifApp(

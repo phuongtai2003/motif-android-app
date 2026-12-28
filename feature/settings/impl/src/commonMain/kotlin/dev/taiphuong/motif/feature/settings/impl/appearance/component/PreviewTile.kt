@@ -1,6 +1,5 @@
-package dev.taiphuong.motif.feature.settings.impl.appearance
+package dev.taiphuong.motif.feature.settings.impl.appearance.component
 
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -17,10 +16,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.DisplayOnly
 import dev.taiphuong.motif.core.designsystem.Sticker
@@ -28,6 +25,7 @@ import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.designsystem.colorScheme
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.feature.settings.impl.Res
+import dev.taiphuong.motif.feature.settings.impl.component.animated
 import dev.taiphuong.motif.feature.settings.impl.settings_preview_button
 import dev.taiphuong.motif.feature.settings.impl.settings_preview_chip
 import dev.taiphuong.motif.feature.settings.impl.settings_preview_dark
@@ -112,12 +110,3 @@ private fun ColorScheme.withAnimatedTileColors(): ColorScheme = copy(
     onSurface = animated(onSurface),
     outlineVariant = animated(outlineVariant),
 )
-
-@Composable
-internal fun animated(color: Color): Color {
-    val animatedColor by animateColorAsState(
-        targetValue = color,
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-    )
-    return animatedColor
-}

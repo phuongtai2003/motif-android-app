@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.components
+package dev.taiphuong.motif.feature.settings.impl.component
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable

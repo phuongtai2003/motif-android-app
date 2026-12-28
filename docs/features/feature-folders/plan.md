@@ -158,7 +158,7 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### Pull request 4: Settings and the rule
 
-- [ ] 11. Move `navigation/`, `di/` and `component/`, make the three contracts, and move the parts of Appearance, with the three declarations from the table (AC-1, AC-2)
+- [x] 11. Move `navigation/`, `di/` and `component/`, make the three contracts, and move the parts of Appearance, with the three declarations from the table (AC-1, AC-2)
       Files: as listed, and the two files of `:shared`
       Check: the checks of `settings`
 - [ ] 12. Move `aimodels/component/`, with its tests and 12 baselines (AC-1 to AC-3)

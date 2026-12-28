@@ -32,8 +32,8 @@ import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
-import dev.taiphuong.motif.feature.settings.impl.appearance.animated
-import dev.taiphuong.motif.feature.settings.impl.components.IconSticker
+import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
+import dev.taiphuong.motif.feature.settings.impl.component.animated
 import dev.taiphuong.motif.feature.settings.impl.settings_model_in_use
 import dev.taiphuong.motif.feature.settings.impl.settings_model_recommended
 import dev.taiphuong.motif.feature.settings.impl.settings_model_slow

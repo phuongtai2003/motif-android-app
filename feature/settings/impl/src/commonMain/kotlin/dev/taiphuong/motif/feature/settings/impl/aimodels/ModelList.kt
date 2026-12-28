@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
-import dev.taiphuong.motif.feature.settings.impl.home.ContentMaxWidth
+import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
 
 @Composable
 internal fun ModelList(

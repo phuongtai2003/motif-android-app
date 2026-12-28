@@ -27,8 +27,9 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.feature.settings.impl.Res
-import dev.taiphuong.motif.feature.settings.impl.components.IconSticker
-import dev.taiphuong.motif.feature.settings.impl.components.SettingsTopBar
+import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
+import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
+import dev.taiphuong.motif.feature.settings.impl.component.SettingsTopBar
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models_description
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance
@@ -36,7 +37,6 @@ import dev.taiphuong.motif.feature.settings.impl.settings_appearance_description
 import dev.taiphuong.motif.feature.settings.impl.settings_title
 import org.jetbrains.compose.resources.stringResource
 
-internal val ContentMaxWidth = 600.dp
 private val RowStickerSize = 40.dp
 
 @Composable
