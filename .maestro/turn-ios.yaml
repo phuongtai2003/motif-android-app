@@ -1,0 +1,52 @@
+# What a turn of the iPhone or the iPad keeps: the place of Feed, the open design, its lock and its changed values.
+# Run with: maestro --device <simulator id> test .maestro/turn-ios.yaml (iOS only, on the iPhone 18 Pro or the iPad Pro
+# 13-inch simulator)
+# Feed is scrolled to its end, turned and turned back. Then the screen has to look as before the first turn. It is
+# compared as a picture, because a name only says that a cell is somewhere on the screen. The clock is less than the 1%
+# that may differ. Without the code that brings the grid back, 41% differ on the iPhone and 21% on the iPad.
+# After that Template is unlocked and Shuffle changes the design. The prompt holds all values of a design, so the same
+# prompt after a turn shows that the design is the same one, with its changed values.
+# The swipes are in the left third of the screen, because Feed is the left pane on the iPad.
+# The flow saves nothing, and the lock and the values are gone when the app closes. So it leaves nothing behind.
+appId: dev.taiphuong.motif
+onFlowComplete:
+  - setOrientation: PORTRAIT
+---
+- setOrientation: PORTRAIT
+- launchApp
+- runFlow: shared/answer-choose-model.yaml
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: 30%, 80%
+          end: 30%, 25%
+- waitForAnimationToEnd
+- assertVisible: "Lemon Press.*"
+- takeScreenshot: feed-before-turn
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd
+- assertScreenshot:
+    path: feed-before-turn
+    thresholdPercentage: 99
+    label: "Feed is where it was before the turn"
+
+- tapOn: "Concrete Hour.*"
+- copyTextFrom: "Design a.*"
+- evalScript: ${output.promptBeforeShuffle = maestro.copiedText}
+- tapOn: "Lock template"
+- tapOn: "Shuffle"
+- waitForAnimationToEnd
+- copyTextFrom: "Design a.*"
+- evalScript: ${output.prompt = maestro.copiedText}
+- assertTrue:
+    condition: ${output.prompt !== output.promptBeforeShuffle}
+    label: "Shuffle changed the prompt"
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd
+- runFlow: shared/assert-same-detail.yaml
+- setOrientation: PORTRAIT
+- waitForAnimationToEnd
+- runFlow: shared/assert-same-detail.yaml

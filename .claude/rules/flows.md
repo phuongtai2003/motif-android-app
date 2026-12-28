@@ -13,7 +13,7 @@ Each flow, the device it needs and what it leaves behind.
 |---|---|
 | End-to-end flows | `maestro test .maestro/smoke.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Add `--device <serial>` when more than one is connected) |
 | Slider flow: a dragged slider changes the prompt | `maestro test .maestro/slider.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
-| Slider ends flow: a drag from the end of a slider does not leave Detail | `maestro test .maestro/slider-ends.yaml` (needs an emulator with gesture navigation. Its positions fit the `Pixel_10_Pro_XL`, and it passes there) |
+| Slider ends flow: a drag from the end of a slider does not leave Detail | `maestro test .maestro/slider-ends.yaml` (needs an emulator with gesture navigation. Its positions fit the `Pixel_10_Pro_XL` and the `Motif_No_Model`, and it passes on both) |
 | Blur flow: one picture with blur and one without, to look at | `maestro test --test-output-dir <folder> .maestro/blur.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
 | Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Motif_No_Model` emulator. Runs from any picks and leaves the default picks. So on a device with own picks, write them down before a run and put them back after it) |
 | AI models flow: Settings opens the list with every model | `maestro test .maestro/ai-models.yaml` (needs a device; passes on an emulator with the `pixel_10_pro_xl` profile and no model file. Scrolls to each model, whichever card is first. Taps no button of a model card, so nothing is downloaded) |
@@ -39,6 +39,7 @@ Eight flows run on both platforms with the same checks: `smoke.yaml`, `slider.ya
 | `save.yaml`, `collections.yaml` | iPhone 18 Pro, on which nothing is saved and no collection exists | Nothing. Each removes what it made at its end |
 | `panes.yaml` | iPad Pro 13-inch (M5), upright, on which nothing is saved. Its window is wide enough, so nothing is set before | Nothing |
 | `slider-ends.yaml` | iPhone 18 Pro only, its positions fit that screen | Nothing. It turns the simulator back to portrait, also when it fails |
+| `turn-ios.yaml` | iPhone 18 Pro and iPad Pro 13-inch (M5). For iOS only | Nothing. It turns the simulator back to portrait, also when it fails |
 | `database-error-ios.yaml`, then `start-fresh-ios.yaml` | Only the one of `scripts/ios_error_screen.sh`. **Never run them on their own:** "Start fresh" removes every saved design | Nothing. The script deletes its simulator, also when a step fails. The SHA-256 sums and the pictures are in `build/ios-error-screen/` |
 
 `scripts/ios_error_screen.sh` takes no argument and needs Xcode and about 2 minutes. It makes the simulator "Motif Error Screen", deletes the Keychain of that one, and compares all files of the app before and after the error screen, apart from the shader cache that iOS writes at every drawing. It refuses to start when a simulator of that name is there already.
@@ -52,5 +53,6 @@ What differs from Android when you write a flow:
 - `notVisible` and `visible` go by the whole screen, so an element also counts when only its edge is on the screen or another one lies over it. Scroll a control above "Shuffle" before a drag.
 - A selected cell is `selected: true` itself, and on Android it is a `checked` parent of the cell. `shared/assert-selected.yaml` reads it on both platforms.
 - An open dialog hides the screen behind it.
+- Whether a list is at the same place is checked with `takeScreenshot` and `assertScreenshot`, as in `turn-ios.yaml`. A name only says that the cell is somewhere on the screen.
 - A swipe takes no variable in `start` and `end`, so different positions need `when: platform`.
 - Maestro can't make the swipe from the left edge that leads back. It is tried by hand.
