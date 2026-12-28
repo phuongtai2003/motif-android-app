@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.COLLECTION_NAME_MAX_LENGTH
 import dev.taiphuong.motif.domain.design.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.CollectionWriteResult
@@ -76,7 +77,13 @@ private fun NameField(name: String, error: String?, onNameChange: (String) -> Un
         supportingText = {
             Row {
                 Text(text = error.orEmpty(), modifier = Modifier.weight(1f).clearAndSetSemantics {})
-                Text(stringResource(Res.string.library_name_length, name.length, COLLECTION_NAME_MAX_LENGTH))
+                Text(
+                    stringResource(
+                        Res.string.library_name_length,
+                        name.length.withPhoneDigits(),
+                        COLLECTION_NAME_MAX_LENGTH.withPhoneDigits(),
+                    ),
+                )
             }
         },
         singleLine = true,

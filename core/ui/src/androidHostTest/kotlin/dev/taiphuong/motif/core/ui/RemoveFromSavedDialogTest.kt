@@ -10,6 +10,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class RemoveFromSavedDialogTest {
@@ -24,6 +25,14 @@ class RemoveFromSavedDialogTest {
 
         composeRule.onNodeWithText("Remove from saved?").assertIsDisplayed()
         composeRule.onNodeWithText("It also leaves its 2 collections.").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "ar-rEG")
+    fun `the number has the digits of the phone`() {
+        show(collectionCount = 2)
+
+        composeRule.onNodeWithText("It also leaves its ٢ collections.").assertIsDisplayed()
     }
 
     @Test

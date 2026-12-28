@@ -4,6 +4,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -19,7 +20,13 @@ fun RemoveFromSavedDialog(collectionCount: Int, onConfirm: () -> Unit, onDismiss
         },
         title = { Text(stringResource(Res.string.remove_from_saved_title)) },
         text = {
-            Text(pluralStringResource(Res.plurals.remove_from_saved_collections, collectionCount, collectionCount))
+            Text(
+                pluralStringResource(
+                    Res.plurals.remove_from_saved_collections,
+                    collectionCount,
+                    collectionCount.withPhoneDigits(),
+                ),
+            )
         },
     )
 }

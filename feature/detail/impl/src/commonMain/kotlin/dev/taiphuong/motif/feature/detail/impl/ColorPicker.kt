@@ -33,6 +33,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.SwatchButton
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.colorName
 import dev.taiphuong.motif.domain.design.isHexColor
 import kotlin.math.roundToInt
@@ -88,7 +89,7 @@ private fun ColorSliders(hsv: Hsv, onHsvChange: (Hsv) -> Unit) {
     SliderRow(
         label = stringResource(Res.string.detail_hue),
         value = hue,
-        valueText = stringResource(Res.string.detail_unit_degrees, hue),
+        valueText = stringResource(Res.string.detail_unit_degrees, hue.withPhoneDigits()),
         range = 0..360,
         onValueChange = { onHsvChange(hsv.copy(hue = it.toFloat())) },
         trackColors = hueTrack(),
@@ -118,7 +119,7 @@ private fun PercentRow(
     SliderRow(
         label = label,
         value = percent,
-        valueText = stringResource(Res.string.detail_unit_percent, percent),
+        valueText = stringResource(Res.string.detail_unit_percent, percent.withPhoneDigits()),
         range = 0..100,
         onValueChange = { onFractionChange(it / 100f) },
         trackColors = trackColors,

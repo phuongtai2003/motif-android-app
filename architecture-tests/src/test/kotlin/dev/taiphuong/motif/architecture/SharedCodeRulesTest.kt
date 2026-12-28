@@ -23,6 +23,7 @@ class SharedCodeRulesTest {
     private val pathInScreenModule = Regex("""(core/(designsystem|navigation|render|ui)|feature/[^/]+/impl)/.+""")
     private val iosSource = Regex(""".+/src/iosMain/.+""")
     private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|(litertlm|sqlcipher)(?=\.))""")
+    private val wholeNumberInAText = Regex("""%(\d+\$)?d""")
     private val nameOfUiKit = Regex("""\bplatform\.UIKit\.(\w+|\*)""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
     private val iosLibrariesOfTheModelCode =
@@ -95,6 +96,24 @@ class SharedCodeRulesTest {
                 "code that needs more of iOS to a data module or to the app. A library that the model code or the " +
                 "database needs goes into the list of this rule.",
         )
+    }
+
+    @Test
+    fun `no text of a shared screen writes a number by itself`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(wholeNumberInAText, readAll(composeTexts)),
+            "Compose resources always write 0 to 9 for %d. Write %s or %1\$s, and pass number.withPhoneDigits() of " +
+                ":core:designsystem, so a phone in Arabic shows its own digits.",
+        )
+    }
+
+    @Test
+    fun `a text with a number is found, and one with a text is not`() {
+        val offenders = listOf("<string name=\"a\">%1\$d dp</string>", "<item quantity=\"other\">%d designs</item>")
+        val others = listOf("<string name=\"b\">%1\$s/%2\$s</string>", "<string name=\"c\">100% done</string>")
+
+        assertEquals(offenders, (offenders + others).filter { wholeNumberInAText.containsMatchIn(it) })
     }
 
     @Test

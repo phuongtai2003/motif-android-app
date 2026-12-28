@@ -10,11 +10,11 @@
     <string name="library_collections_empty">No collections yet</string>
     <string name="library_collections_empty_hint">Group saved designs by project or mood.</string>
     <plurals name="library_design_count">
-        <item quantity="one">%1$d design</item>
-        <item quantity="other">%1$d designs</item>
+        <item quantity="one">%1$s design</item>
+        <item quantity="other">%1$s designs</item>
     </plurals>
     <string name="library_name">Name</string>
-    <string name="library_name_length">%1$d/%2$d</string>
+    <string name="library_name_length">%1$s/%2$s</string>
     <string name="library_name_create">Create</string>
     <string name="library_name_cancel">Cancel</string>
     <string name="library_name_empty">Enter a name.</string>
