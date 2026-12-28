@@ -245,7 +245,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5l: `milestone-5/5l-docs` (about 200 lines)
 
-- [ ] 24. `./gradlew spotlessApply`. The docs: the module map and known gaps in `docs/project-overview.md`, the commands, the table of modules, the folders, the texts and the screenshot lines of `conventions.md`, `docs/motif.md`. The final numbers go in before the tester starts.
+- [x] 24. `./gradlew spotlessApply`. The docs: the module map and known gaps in `docs/project-overview.md`, the commands, the table of modules, the folders, the texts and the screenshot lines of `conventions.md`, `docs/motif.md`. The final numbers go in before the tester starts.
       Check: `./gradlew check`, `verifyRoborazziDebug`, `verifyRoborazziIosSimulatorArm64`, `assembleRelease` and the Python tests on the last commit, their outputs saved in `evidence/part-5/`
 
 ### Pull request 5m: `milestone-5/5m-part-5-reports`
@@ -395,3 +395,4 @@ In the probe:
 - **5k, step 22:** two flows, `database-error-ios.yaml` and `start-fresh-ios.yaml`, because a flow can't compare the files between "Try again" and "Start fresh". `smoke.yaml` runs before the reset and shows that the app works with its key.
 - **5k, step 22:** the script leaves the four files of `Library/Caches/dev.taiphuong.motif/com.apple.metal/` out of the comparison. iOS writes this cache when the app draws, and they changed in the first run. The other 15 files, the database among them, did not change.
 - **5k, step 22:** the script takes no argument, so nobody can give it a simulator. It also refuses to start when a simulator with its name is there already.
+- **5l, step 24:** only documents changed. `spotlessApply` changed nothing. The five runs belong to the first commit of 5l, `68acdc1a`, and the second one only writes down their numbers. `assembleRelease` had little to do, because no code changed since the build before it, so its APK was not built from scratch.
