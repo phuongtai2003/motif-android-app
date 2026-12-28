@@ -166,7 +166,7 @@ Each step leaves the project building. "The checks of `x`" are:
 - [x] 13. Add `FeatureFolderRulesTest.kt` to `:architecture-tests`, with a planted fault for each rule (AC-6):
       `*Entry.kt` is only in `navigation/`, and `*FeatureModule.kt` only in `di/`. A class named `XxxUiState`, `XxxAction` or `XxxMessage` is declared only in a `*Contract.kt`. A contract and a ViewModel import nothing from `component`
       Check: `./gradlew :architecture-tests:test`
-- [ ] 14. Docs: take the sentences about the move out of `conventions.md` and name the new test there. Update the row of `:feature:settings:impl` and the row of "AI models" in `project-overview.md`
+- [x] 14. Docs: take the sentences about the move out of `conventions.md` and name the new test there. Update the row of `:feature:settings:impl` and the row of "AI models" in `project-overview.md`
       Check: read the diff, then `./gradlew lint`
 
 ### End
