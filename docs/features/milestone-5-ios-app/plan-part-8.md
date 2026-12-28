@@ -101,10 +101,10 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 
 ### Pull request 8e: `milestone-5/8e-docs` (about 150 lines)
 
-- [ ] 11. `conventions.md`: two commands are missing. The release build for the iPhone: `cd iosApp && xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO build` (about 5 minutes from a clean state, not signed, and the folder must be named `build`). And the flows on iOS: `maestro --device <simulator id> test .maestro/<flow>.yaml`, today only in `flows.md`. The new rules of 8b and 8c get their words.
-- [ ] 12. `docs/motif.md`: "A personal Android app" at the top becomes Android and iOS. The row "Platform", "Stop after each one so it can be checked on the phone" (iOS: on the simulator), the line that an app for a real iPhone was not measured, "Still open" (the thirteen flows on both platforms, the crash of the engine without room, no real iPhone, the signature), and the lines below under "iOS side of the later milestones" as a new column or a list after the table in section 11.
-- [ ] 13. `docs/project-overview.md`: line 5, the known gaps about the test screen, the digits, the icon, the full phone and the start time, "iOS, after part 8", and what no simulator can show (see "Not verified"). Places for final numbers say "comes with the final test".
-- [ ] 14. `preferences.md` with the text below, only as the developer approves it.
+- [x] 11. `conventions.md`: two commands are missing. The release build for the iPhone: `cd iosApp && xcodebuild -project iosApp.xcodeproj -scheme iosApp -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO build` (about 5 minutes from a clean state, not signed, and the folder must be named `build`). And the flows on iOS: `maestro --device <simulator id> test .maestro/<flow>.yaml`, today only in `flows.md`. The new rules of 8b and 8c get their words.
+- [x] 12. `docs/motif.md`: "A personal Android app" at the top becomes Android and iOS. The row "Platform", "Stop after each one so it can be checked on the phone" (iOS: on the simulator), the line that an app for a real iPhone was not measured, "Still open" (the thirteen flows on both platforms, the crash of the engine without room, no real iPhone, the signature), and the lines below under "iOS side of the later milestones" as a new column or a list after the table in section 11.
+- [x] 13. `docs/project-overview.md`: line 5, the known gaps about the test screen, the digits, the icon, the full phone and the start time, "iOS, after part 8", and what no simulator can show (see "Not verified"). Places for final numbers say "comes with the final test".
+- [x] 14. `preferences.md` with the text below, only as the developer approves it.
       Check for 11 to 14: `./gradlew spotlessCheck`, and each new command was run once as it is written, or its source in the evidence is named
 
 **The app code is final here.**
@@ -300,3 +300,7 @@ This list also goes into the test report and into the known gaps.
 
 - 29 December 2026, step 3: an interface that is a `NavKey` counts too, or a class of its family would be missed. The rule compares no number of keys, so a new key needs no change of the rule. The probe counted 11.
 - 29 December 2026, step 4: the rule reads the names in the list. Another way, such as `UIApplication.shared.open(address)` in Swift or the text of an Android action in quotes, is not found.
+- 29 December 2026, step 8: a rule needs the files that it reads, so `ProductionFiles.kt` has a list of the `strings.xml` files of Compose resources now.
+- 29 December 2026, steps 6 and 7: the three new tests failed before the change and passed after it. In a row of "Add to collection" a screen reader hears the digits of the phone, and the number on the screen stays 0 to 9, as in Milestone 4.
+- 29 December 2026, step 10: `./gradlew lint` found no error. It has 8 warnings, all in `:app` and all about newer versions of libraries and of Gradle.
+- 29 December 2026, step 11: the two new commands did not run again here. The one for the iPhone ran in the probe with another name of the folder (`a-iphone-4g.txt` and `a-iphone-6g.txt`), and T-10 runs it as it is written. The one for the flows is the one of `flows.md`, which the final test of part 7 used.

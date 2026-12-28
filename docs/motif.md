@@ -1,6 +1,6 @@
 # Motif
 
-A personal Android app that generates interactive UI components, and from Milestone 9 whole screens, for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
+A personal app for Android and iOS that generates interactive UI components, and from Milestone 9 whole screens, for design inspiration, and shows the prompt that would get each one from an AI tool. It runs offline using a local model.
 
 This file is the full brief for an AI coding session. Build one milestone at a time, in order (section 11).
 
@@ -30,7 +30,7 @@ Tick a line when its milestone has been checked (section 11).
 
 | Topic | Decision |
 |---|---|
-| Platform | Android, Kotlin, Jetpack Compose. Milestone 5 adds an iOS app from the same code, with Compose Multiplatform. Since its part 7 it shows every screen of the Android app, on the simulator only |
+| Platform | Android and iOS, from one shared code in Kotlin with Compose Multiplatform. The iOS app came with Milestone 5 and shows every screen of the Android app. It ran on the simulator only, no real iPhone was tried |
 | Audience | Personal use, not published to a store |
 | Backend | No server of Motif's own. From Milestone 12, a backup at Supabase that the user can turn on with a Google sign-in (F18). No sync between phones, no analytics and no community feed |
 | AI | A model on the phone, through LiteRT-LM. The user picks it from a list of five: two Gemma 4 models and three smaller Qwen models. The mark "Recommended" follows the memory of the phone (7.3). Where this file says Gemma, it means the picked model |
@@ -80,8 +80,11 @@ Tick a line when its milestone has been checked (section 11).
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
-- The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
+- Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12), and all of them run on Android and on iOS. In the final test of part 7 of Milestone 5 all thirteen passed on both platforms, on Android with the debug build. The result of the final test of Milestone 5 comes with it. In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
+- On iOS the engine ends the whole app when its cache has no room. The library calls `abort`, so no code of the app can catch it. It was seen on 29 December 2026 in the simulator, with Qwen3 0.6B on the processor. With room again the next run repaired the half written cache and worked. The check before a download keeps room for the cache, but the phone can fill up later. Only the test screen loads the engine today, so no user can reach this. The first step of Milestone 7 decides about a check before the engine loads. Android uses the same library and was not tried.
+- No real iPhone was tried. The speed, the memory and the GPU of the engine, the frame times and the locked Keychain are not known there. The list is under "Known gaps" in `docs/project-overview.md`.
+- The iOS app has no signature and no signing team. It needs both before it runs on an iPhone. What else waits for that is under "After Milestone 5" in `docs/features/milestone-5-ios-app/parts.md`.
+- The release build of Android starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
 - Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gates G2 to G4 passed with 2.4.21 too, and nothing in parts 3 to 5 needed 2.5.0.
 - Feature `api` modules are shared modules for Android and iOS since part 2 of Milestone 5. Kotlin ABI validation works there, with one dump for Android and one for iOS. It does not work in an Android library with built-in Kotlin, so an `api` module can't become one.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
@@ -1055,7 +1058,7 @@ try {
 - **A cancel** goes through `litert_lm_conversation_cancel_process`. It ended a running reply within 30 ms. The library can't stop while it reads the prompt, and it forgets a cancel that comes before its work has begun, in about the first millisecond of a reply. So the engine repeats the cancel every 100 ms until the reply has ended. In 51 tries, 38 of them in about the first 2 milliseconds, each reply ended within 0.3 seconds.
 - **A close** gives no result, so there is no line `Model close failed` on iOS.
 - **The result in the simulator:** 10 of 10 valid recipes with no retry, the slowest after 4.3 seconds, the median 2.9 seconds. The simulator uses the processor and the memory of the Mac, so these numbers say nothing about an iPhone.
-- **The size of the app.** On 28 December 2026, with every screen in it, the release app for the simulator had 101 MB and the debug app 133 MB. 46 MB of each are the library. An app for a real iPhone was not measured.
+- **The size of the app.** On 28 December 2026, with every screen in it, the release app for the simulator had 101 MB and the debug app 133 MB. 46 MB of each are the library. The release app for a real iPhone had 108 MB in the probe of part 8 (28 December 2026), or 33 MB as a zip. 51 MB of it are the library. It was built and not signed, and no iPhone ran it. The final size comes with the final test.
 
 ### 7.3 Model files
 
@@ -1271,7 +1274,7 @@ The three feel sliders, the current onboarding step, the picked model, the appea
 
 ## 11. Milestones
 
-Stop after each one so it can be checked on the phone.
+Stop after each one so it can be checked: the Android app on the phone, the iOS app on the simulator.
 
 | # | Build | Done when |
 |---|---|---|
@@ -1290,6 +1293,17 @@ Stop after each one so it can be checked on the phone.
 | 11 | Phase 3: F11, F12, F13, F14. F13 starts with the measurement of picture input on the test phone | Each feature's "done when" is met |
 | 12 | Phase 4: the backup of the saved designs and collections to Supabase with Google sign-in (F18). It starts with a private signing key. The overview and the security rules are below this table | F18's "done when" is met, a second account can't read or change a row of the first, a request without a sign-in gets no row, and neither the log of the release build nor a file outside the database holds a token |
 | 13 | Phase 5: follow-up prompt (F19), suggested collections (F20), style kit (F21) and search by mood (F22), in this order. F22 starts with the measurement of the search model on the test phone | Each feature's "done when" is met, or the measurement says that F22 is not worth building |
+
+**What the iOS side of the later milestones needs.** These lines come from reading, not from a trial. Each milestone checks its line in its own plan.
+
+- **Milestone 6:** Onboarding, combo picker and Feed are shared code. Check first that `androidx.paging` works on iOS. A thumbnail needs its own way to draw and store a file there.
+- **Milestone 7:** The first request of a user on iOS. Limit its length, never log it, and decide about the picture of the last screen that iOS keeps. Check the free space before the engine loads, because without room for its cache the engine ends the app. The first real iPhone tries the GPU.
+- **Milestone 8:** iOS has no WorkManager. `BGProcessingTask` runs when iOS wants, and maybe never, so the daily designs may only come while the app is open. The notification uses `UNUserNotificationCenter`.
+- **Milestone 9:** Templates, sections and palettes are shared. Each new picture gets an iOS twin, and texts can be a little wider or narrower in the fonts of iOS.
+- **Milestone 10:** Export and style tags are shared. The app icon by theme (F16) needs alternate icons, and iOS shows a message at each change.
+- **Milestone 11:** Pictures come from `PHPickerViewController`, sharing into the app needs its own extension, and a widget needs WidgetKit in Swift. Palette and Glance are for Android only.
+- **Milestone 12:** Sign-in needs another way than the Credential Manager, and probably an address type, which `IosProjectRulesTest` forbids today. Needs a signed app. The store may also ask for Sign in with Apple.
+- **Milestone 13:** F19 to F21 are shared. For F22 the library must run the search model on iOS too, and only one engine at a time.
 
 **Milestone 2 was put in on 23 December 2026**, before the database, so that the screens of the later milestones are built in the new look from the start. Every milestone after it moved up by one, and the docs were renumbered. Text written before that day outside this repository, such as pull request 8, still uses the old numbers.
 
