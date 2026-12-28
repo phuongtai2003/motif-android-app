@@ -143,7 +143,7 @@ Each step leaves the project building. "The checks of `x`" are:
 - [x] 6. Move `component/panel/`, `component/stage/` and the rest of `component/`, with `EdgeSafeSliderTest` and `PanelGap` (AC-1, AC-2)
       Files: as listed, `PaneRulesTest.kt` (`TABLETOP_FOLD`)
       Check: the checks of `detail`
-- [ ] 7. Docs: the examples of "Nav key arguments" and "Locks in Detail" in `conventions.md`, and the lines of Detail in `project-overview.md` ("How one feature works", "Where to find things")
+- [x] 7. Docs: the examples of "Nav key arguments" and "Locks in Detail" in `conventions.md`, and the lines of Detail in `project-overview.md` ("How one feature works", "Where to find things")
       Check: read the diff
 
 ### Pull request 3: Library
