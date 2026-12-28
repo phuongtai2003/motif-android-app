@@ -2,7 +2,6 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -72,7 +71,7 @@ private fun EdgeSafeThumb(interactionSource: MutableInteractionSource, color: Co
     val touchWidth = with(LocalDensity.current) { ThumbTouchWidth.toPx() }
     SliderDefaults.Thumb(
         interactionSource = interactionSource,
-        modifier = Modifier.systemGestureExclusion { thumb -> thumbExclusion(thumb, touchWidth) },
+        modifier = Modifier.withoutSystemGestures { thumb -> thumbExclusion(thumb, touchWidth) },
         colors = SliderDefaults.colors(thumbColor = color),
     )
 }

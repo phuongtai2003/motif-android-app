@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -30,7 +28,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -39,6 +36,7 @@ import dev.taiphuong.motif.core.designsystem.SwatchButton
 import dev.taiphuong.motif.domain.design.colorName
 import dev.taiphuong.motif.domain.design.isHexColor
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 private val PreviewSize = 56.dp
 private val SpaceAboveFieldOutline = 8.dp
@@ -88,21 +86,21 @@ private fun ColorPreview(color: Color, modifier: Modifier = Modifier) {
 private fun ColorSliders(hsv: Hsv, onHsvChange: (Hsv) -> Unit) {
     val hue = hsv.hue.roundToInt()
     SliderRow(
-        label = stringResource(R.string.detail_hue),
+        label = stringResource(Res.string.detail_hue),
         value = hue,
-        valueText = stringResource(R.string.detail_unit_degrees, hue),
+        valueText = stringResource(Res.string.detail_unit_degrees, hue),
         range = 0..360,
         onValueChange = { onHsvChange(hsv.copy(hue = it.toFloat())) },
         trackColors = hueTrack(),
     )
     PercentRow(
-        label = stringResource(R.string.detail_saturation),
+        label = stringResource(Res.string.detail_saturation),
         fraction = hsv.saturation,
         trackColors = saturationTrack(hsv),
         onFractionChange = { onHsvChange(hsv.copy(saturation = it)) },
     )
     PercentRow(
-        label = stringResource(R.string.detail_brightness),
+        label = stringResource(Res.string.detail_brightness),
         fraction = hsv.brightness,
         trackColors = brightnessTrack(hsv),
         onFractionChange = { onHsvChange(hsv.copy(brightness = it)) },
@@ -120,7 +118,7 @@ private fun PercentRow(
     SliderRow(
         label = label,
         value = percent,
-        valueText = stringResource(R.string.detail_unit_percent, percent),
+        valueText = stringResource(Res.string.detail_unit_percent, percent),
         range = 0..100,
         onValueChange = { onFractionChange(it / 100f) },
         trackColors = trackColors,
@@ -130,7 +128,7 @@ private fun PercentRow(
 @Composable
 private fun Swatches(swatches: List<String>, openHex: String, onSwatchClick: (String) -> Unit) {
     Text(
-        text = stringResource(R.string.detail_swatches),
+        text = stringResource(Res.string.detail_swatches),
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(top = 8.dp),
     )
@@ -139,7 +137,7 @@ private fun Swatches(swatches: List<String>, openHex: String, onSwatchClick: (St
             SwatchButton(
                 color = hexToColor(swatch),
                 isSelected = swatch == openHex,
-                description = stringResource(R.string.detail_swatch, colorName(swatch), swatch),
+                description = stringResource(Res.string.detail_swatch, colorName(swatch), swatch),
                 onClick = { onSwatchClick(swatch) },
             )
         }
@@ -153,7 +151,7 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
     LaunchedEffect(isValid) {
         if (!isValid) bringIntoView.bringIntoView()
     }
-    val isKeyboardOpen = WindowInsets.isImeVisible
+    val isKeyboardOpen = isKeyboardOpen()
     val belongsAtTop = isKeyboardOpenInLowWindow()
     val windowHeight = LocalWindowInfo.current.containerSize.height
     LaunchedEffect(isKeyboardOpen, belongsAtTop) {
@@ -165,9 +163,9 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
     OutlinedTextField(
         value = text,
         onValueChange = onTextChange,
-        label = { Text(text = stringResource(R.string.detail_hex)) },
+        label = { Text(text = stringResource(Res.string.detail_hex)) },
         isError = !isValid,
-        supportingText = { Text(text = if (isValid) "" else stringResource(R.string.detail_hex_error)) },
+        supportingText = { Text(text = if (isValid) "" else stringResource(Res.string.detail_hex_error)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Characters,

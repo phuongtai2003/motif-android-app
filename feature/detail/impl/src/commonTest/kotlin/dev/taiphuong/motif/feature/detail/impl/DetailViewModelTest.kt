@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.detail.impl
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.core.testing.MainDispatcherRule
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
@@ -27,17 +26,22 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.Test
+import kotlinx.coroutines.test.setMain
 
 private const val MAX_SHUFFLES = 50
 
@@ -50,11 +54,14 @@ private val cardWithoutBlur = musicCard03.copy(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModelTest {
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
-
     private val design = sampleDesign(1, "Tidal Glass")
     private val designs = FakeDesignRepository(listOf(design))
+
+    @BeforeTest
+    fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMainDispatcher() = Dispatchers.resetMain()
 
     @Test
     fun `the state shows the design from the nav key`() {
@@ -110,7 +117,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `a tapped phrase is highlighted, the same phrase again is not, and another phrase takes over`() {
+    fun `a tapped phrase is highlighted and the same phrase again is not and another phrase takes over`() {
         val viewModel = viewModel()
 
         viewModel.onAction(TogglePhrase("radius"))
@@ -163,7 +170,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `a new number changes the recipe and its phrase in the prompt, and nothing else`() {
+    fun `a new number changes the recipe and its phrase in the prompt and nothing else`() {
         val viewModel = viewModel()
         viewModel.onAction(TogglePhrase("radius"))
         val before = viewModel.state.value
@@ -203,7 +210,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `the swatches hold each color of the opened design once, in the order of the rows, also after an edit`() {
+    fun `the swatches hold each color of the opened design once in the order of the rows and also after an edit`() {
         val primaryLikeBackground = "primary" to TokenValue.Color("#0e2a33")
         val recipe = design.recipe.copy(tokens = design.recipe.tokens + primaryLikeBackground)
         designs.setDesigns(listOf(design.copy(recipe = recipe)))
@@ -239,7 +246,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `Save keeps a design that is not changed, and a second tap removes it from saved`() {
+    fun `Save keeps a design that is not changed and a second tap removes it from saved`() {
         val viewModel = viewModel()
         assertFalse(viewModel.state.value.isSaved)
 
@@ -266,7 +273,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `a changed value turns the mark of a saved design off, and the old value turns it on again`() {
+    fun `a changed value turns the mark of a saved design off and the old value turns it on again`() {
         designs.setDesigns(listOf(design.copy(isSaved = true)))
         val viewModel = viewModel()
         assertTrue(viewModel.state.value.isSaved)
@@ -279,7 +286,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `Save on a changed design keeps the values on the screen as a copy, and Detail shows the copy`() {
+    fun `Save on a changed design keeps the values on the screen as a copy and Detail shows the copy`() {
         val viewModel = viewModel()
         viewModel.onAction(SetToken("primary", TokenValue.Color("#00FF00")))
         val changed = viewModel.state.value
@@ -505,7 +512,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `Shuffle changes the recipe and the prompt, keeps a locked token and writes nothing`() {
+    fun `Shuffle changes the recipe and the prompt and keeps a locked token and writes nothing`() {
         designs.setDesigns(listOf(design.copy(isSaved = true)))
         val viewModel = viewModel()
         viewModel.onAction(SetTokenLocked("radius", isLocked = true))
@@ -537,7 +544,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `Save after a shuffle keeps the shuffled recipe with its tags as a copy, and the locks stay`() {
+    fun `Save after a shuffle keeps the shuffled recipe with its tags as a copy and the locks stay`() {
         val viewModel = viewModel()
         viewModel.onAction(SetTokenLocked("radius", isLocked = true))
         viewModel.onAction(SetTemplateLocked(isLocked = false))
@@ -556,7 +563,7 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `a shuffle to another template takes its manifest and texts, and clears a highlight that it lacks`() {
+    fun `a shuffle to another template takes its manifest and texts and clears a highlight that it lacks`() {
         val viewModel = viewModel(templates = listOf(musicCard03, cardWithoutBlur))
         viewModel.onAction(TogglePhrase("blur"))
         viewModel.onAction(SetTemplateLocked(isLocked = false))

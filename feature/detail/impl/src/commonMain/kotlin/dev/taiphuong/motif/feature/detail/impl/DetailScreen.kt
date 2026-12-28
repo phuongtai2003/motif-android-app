@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.safeDrawing
@@ -42,11 +40,16 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
@@ -59,6 +62,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import org.jetbrains.compose.resources.stringResource
 
 private val ScreenPadding = 16.dp
 private val VerticalPaddingAboveKeyboard = 8.dp
@@ -72,7 +76,12 @@ internal fun DetailScreen(
     modifier: Modifier = Modifier,
     tabletopFold: Rect? = null,
 ) {
-    BackHandler(enabled = state.isExpanded) { onAction(SetExpanded(false)) }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.isExpanded && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
+        onBackCompleted = { onAction(SetExpanded(false)) },
+    )
     var asksToUnsave by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
     DetailMessageSnackbar(state.message, snackbarHostState, onMessageDismiss = { onAction(DismissMessage) })
@@ -92,7 +101,7 @@ internal fun DetailScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            if (state.recipe != null && !WindowInsets.isImeVisible) {
+            if (state.recipe != null && !isKeyboardOpen()) {
                 ShuffleButton(onClick = { onAction(Shuffle) })
             }
         },
@@ -122,7 +131,7 @@ private fun DetailContent(
 ) {
     var contentPlace by remember { mutableStateOf(Rect.Zero) }
     val contentFold by remember(tabletopFold) { derivedStateOf { tabletopFold?.asFoldOf(contentPlace) } }
-    val fold = if (WindowInsets.isImeVisible) null else contentFold
+    val fold = if (isKeyboardOpen()) null else contentFold
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val isSideBySide = maxWidth >= 600.dp || maxHeight < LowWindowHeight
         val stageHeight = maxOf(maxHeight * 0.45f, 240.dp)
@@ -204,7 +213,7 @@ private fun Stacked(
 ) {
     val motion = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
     val panelHeight = when {
-        WindowInsets.isImeVisible -> Modifier.fillMaxHeight(0.5f)
+        isKeyboardOpen() -> Modifier.fillMaxHeight(0.5f)
         fold != null -> Modifier.belowFold(fold)
         else -> Modifier.heightWithout(stageHeight)
     }
@@ -282,7 +291,7 @@ private fun NotFound(modifier: Modifier = Modifier) {
         ) {
             Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
             Text(
-                text = stringResource(R.string.detail_not_found),
+                text = stringResource(Res.string.detail_not_found),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

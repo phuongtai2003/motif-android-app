@@ -8,7 +8,7 @@
     <string name="detail_not_saved">Not saved</string>
     <string name="detail_saved_as_new">Saved as a new design</string>
     <string name="detail_removed_from_saved">Removed from saved</string>
-    <string name="detail_could_not_save">Couldn\'t save</string>
+    <string name="detail_could_not_save">Couldn't save</string>
     <string name="detail_everything_locked">Everything is locked</string>
     <string name="detail_add_to_collection">Add to collection</string>
     <string name="detail_shuffle">Shuffle</string>
@@ -48,7 +48,7 @@
     <string name="detail_press_smooth">Smooth</string>
     <string name="detail_press_linear">Linear</string>
     <string name="detail_unit_dp">%1$d dp</string>
-    <string name="detail_unit_percent">%1$d%%</string>
+    <string name="detail_unit_percent">%1$d%</string>
     <string name="detail_unit_ms">%1$d ms</string>
     <string name="detail_unit_degrees">%1$d°</string>
     <string name="detail_hue">Hue</string>

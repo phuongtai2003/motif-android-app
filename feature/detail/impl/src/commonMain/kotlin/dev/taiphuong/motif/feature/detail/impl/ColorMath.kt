@@ -26,5 +26,5 @@ internal fun hexToHsv(hex: String): Hsv {
 
 internal fun hsvToHex(hsv: Hsv): String {
     val color = Color.hsv(hsv.hue, hsv.saturation, hsv.brightness)
-    return "#%06X".format(color.toArgb() and 0xFFFFFF)
+    return "#" + (color.toArgb() and 0xFFFFFF).toString(16).uppercase().padStart(6, '0')
 }

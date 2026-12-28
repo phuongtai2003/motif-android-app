@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.taiphuong.motif.domain.design.CompiledPrompt
 import dev.taiphuong.motif.domain.design.PromptSegment.Phrase
+import org.jetbrains.compose.resources.stringResource
 
 private val GapBetweenLines = 2.dp
 private val SmallestPhraseTarget = 48.dp
@@ -49,7 +49,7 @@ internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhr
         .filter { it.token == highlightedToken }
         .distinct()
         .joinToString { it.text }
-    val selectedDescription = stringResource(R.string.detail_selected_phrase, selectedPhrase)
+    val selectedDescription = stringResource(Res.string.detail_selected_phrase, selectedPhrase)
     var boxes by remember { mutableStateOf(emptyList<PhraseBox>()) }
     Text(
         text = remember(prompt, highlightedToken, colors) {

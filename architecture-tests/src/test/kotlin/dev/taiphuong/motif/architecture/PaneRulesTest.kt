@@ -9,7 +9,7 @@ private const val PANE_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/PaneSce
 private const val ADAPTIVE_OPT_IN = "ExperimentalMaterial3AdaptiveApi"
 private const val PANE_LAYOUT = "androidx.compose.material3.adaptive.layout"
 private const val TABLETOP_FOLD =
-    "feature/detail/impl/src/main/kotlin/dev/taiphuong/motif/feature/detail/impl/TabletopFold.kt"
+    "feature/detail/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/detail/impl/TabletopFold.kt"
 private const val ADAPTIVE = "androidx.compose.material3.adaptive"
 private const val PANE_NAVIGATION = "androidx.compose.material3.adaptive.navigation3"
 
@@ -112,7 +112,7 @@ class PaneRulesTest {
 
     @Test
     fun `a feature that names the adaptive library is found, and TabletopFold and the app module are not`() {
-        val feature = "feature/detail/impl/src/main/kotlin/Planted.kt"
+        val feature = "feature/detail/impl/src/commonMain/kotlin/Planted.kt"
         val app = "app/src/main/kotlin/Planted.kt"
         val adaptive = "import $ADAPTIVE.currentWindowAdaptiveInfoV2"
         val files = listOf(feature, app, TABLETOP_FOLD).associateWith { adaptive }

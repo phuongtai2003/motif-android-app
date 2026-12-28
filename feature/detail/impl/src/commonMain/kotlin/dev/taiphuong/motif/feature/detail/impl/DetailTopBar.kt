@@ -7,7 +7,6 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.core.designsystem.BackButton
 import dev.taiphuong.motif.core.designsystem.FittingTitle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
@@ -17,6 +16,7 @@ import dev.taiphuong.motif.core.designsystem.stickerShape
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun DetailTopBar(
@@ -49,8 +49,8 @@ private fun SaveButton(isSaved: Boolean, onToggle: () -> Unit) {
         onChange = { onToggle() },
         icon = MotifIcons.Bookmark,
         iconWhenOn = MotifIcons.BookmarkFilled,
-        name = stringResource(R.string.detail_save),
-        stateName = stringResource(if (isSaved) R.string.detail_saved else R.string.detail_not_saved),
+        name = stringResource(Res.string.detail_save),
+        stateName = stringResource(if (isSaved) Res.string.detail_saved else Res.string.detail_not_saved),
     )
 }
 
@@ -59,7 +59,7 @@ private fun AddToCollectionButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
         Icon(
             painter = painterResource(MotifIcons.AddToCollection),
-            contentDescription = stringResource(R.string.detail_add_to_collection),
+            contentDescription = stringResource(Res.string.detail_add_to_collection),
         )
     }
 }
@@ -75,7 +75,9 @@ private fun ExpandButton(isExpanded: Boolean, onExpandedChange: (Boolean) -> Uni
     ) {
         Icon(
             painter = painterResource(if (isExpanded) MotifIcons.Collapse else MotifIcons.Expand),
-            contentDescription = stringResource(if (isExpanded) R.string.detail_collapse else R.string.detail_expand),
+            contentDescription = stringResource(
+                if (isExpanded) Res.string.detail_collapse else Res.string.detail_expand,
+            ),
         )
     }
 }

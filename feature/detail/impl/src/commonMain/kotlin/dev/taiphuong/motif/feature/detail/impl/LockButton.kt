@@ -7,9 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerToggleButton
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun LockButton(
@@ -25,7 +25,7 @@ internal fun LockButton(
         icon = MotifIcons.LockOpen,
         iconWhenOn = MotifIcons.Lock,
         name = name,
-        stateName = stringResource(if (isLocked) R.string.detail_locked else R.string.detail_not_locked),
+        stateName = stringResource(if (isLocked) Res.string.detail_locked else Res.string.detail_not_locked),
         containerColor = containerColor,
         contentColor = contentColor,
     )

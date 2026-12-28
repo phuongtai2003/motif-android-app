@@ -1,17 +1,17 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.domain.design.Recipe
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun Stage(
@@ -46,10 +46,9 @@ internal fun SizeButtons(
     )
 }
 
-@get:StringRes
-private val DesignSize.label: Int
+private val DesignSize.label: StringResource
     get() = when (this) {
-        DesignSize.PHONE -> R.string.detail_size_phone
-        DesignSize.FOLDABLE -> R.string.detail_size_foldable
-        DesignSize.TABLET -> R.string.detail_size_tablet
+        DesignSize.PHONE -> Res.string.detail_size_phone
+        DesignSize.FOLDABLE -> Res.string.detail_size_foldable
+        DesignSize.TABLET -> Res.string.detail_size_tablet
     }

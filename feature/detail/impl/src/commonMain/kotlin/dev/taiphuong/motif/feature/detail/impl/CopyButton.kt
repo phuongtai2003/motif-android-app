@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import android.content.ClipData
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CheckableDropdownMenuItem
@@ -18,11 +17,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.toClipEntry
-import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun CopyButton(
@@ -51,13 +49,13 @@ internal fun CopyButton(
 private fun CopyPromptButton(prompt: String) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val clipLabel = stringResource(R.string.detail_prompt)
+    val clipLabel = stringResource(Res.string.detail_prompt)
     SplitButtonDefaults.LeadingButton(
         onClick = {
-            scope.launch { clipboard.setClipEntry(ClipData.newPlainText(clipLabel, prompt).toClipEntry()) }
+            scope.launch { clipboard.setClipEntry(plainTextClip(clipLabel, prompt)) }
         },
     ) {
-        Text(text = stringResource(R.string.detail_copy))
+        Text(text = stringResource(Res.string.detail_copy))
     }
 }
 
@@ -66,7 +64,7 @@ private fun MoreOptionsButton(onClick: () -> Unit) {
     SplitButtonDefaults.TrailingButton(onClick = onClick) {
         Icon(
             painter = painterResource(MotifIcons.ArrowDown),
-            contentDescription = stringResource(R.string.detail_more_copy_options),
+            contentDescription = stringResource(Res.string.detail_more_copy_options),
             modifier = Modifier.size(SplitButtonDefaults.TrailingIconSize),
         )
     }
@@ -77,7 +75,7 @@ private fun ScreenSizesItem(checked: Boolean, onCheckedChange: (Boolean) -> Unit
     CheckableDropdownMenuItem(
         checked = checked,
         onCheckedChange = onCheckedChange,
-        text = { Text(text = stringResource(R.string.detail_include_screen_sizes)) },
+        text = { Text(text = stringResource(Res.string.detail_include_screen_sizes)) },
         shapes = MenuDefaults.itemShapes(),
         colors = MenuDefaults.selectableItemVibrantColors(),
         checkedLeadingIcon = { Icon(painter = painterResource(MotifIcons.Check), contentDescription = null) },

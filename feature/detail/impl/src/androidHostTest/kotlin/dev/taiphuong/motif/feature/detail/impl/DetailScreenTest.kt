@@ -103,6 +103,9 @@ import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -397,7 +400,7 @@ class DetailScreenTest {
 
         show(musicCard(), tabletopFold = fold)
 
-        val headings = TokenPanel.entries.map { hasText(composeRule.activity.getString(it.heading)) }
+        val headings = TokenPanel.entries.map { hasText(textOf(it.heading)) }
         (listOf(promptHeading) + headings).forEach {
             composeRule.onNode(it).performScrollTo()
             assertTrue(bounds(it).top >= fold.bottom)
@@ -945,7 +948,7 @@ class DetailScreenTest {
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
 
         TokenPanel.entries.forEach { panel ->
-            val heading = bounds(hasText(composeRule.activity.getString(panel.heading)))
+            val heading = bounds(hasText(textOf(panel.heading)))
             assertEquals(panel.containerColor(colors), pixels.colorLeftOf(heading, distance = 20.dp))
             assertEquals(colors.surfaceContainer, pixels.colorLeftOf(heading, distance = 40.dp))
         }
@@ -990,7 +993,7 @@ class DetailScreenTest {
         show(musicCard().withToken("pressEase", TokenValue.Option("smooth")))
         composeRule.onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
 
-        val tokens = musicCard03.tokens.keys.map { composeRule.activity.getString(tokenLabels.getValue(it).label) }
+        val tokens = musicCard03.tokens.keys.map { textOf(tokenLabels.getValue(it).label) }
         (tokens + listOf("Hue", "Saturation", "Brightness")).forEach {
             assertFalse(textLayouts(it).any { layout -> layout.breaksInsideWord() }, "$it breaks inside a word")
         }
@@ -1217,7 +1220,7 @@ class DetailScreenTest {
             .assert(hasStateDescription(stateName))
 
     private fun rowLocks(): List<SemanticsMatcher> =
-        tokenLabels.values.map { hasContentDescription("Lock ${composeRule.activity.getString(it.label)}") }
+        tokenLabels.values.map { hasContentDescription("Lock ${textOf(it.label)}") }
 
     private fun musicCardWithEveryRow(): DetailUiState = musicCard()
         .withManifest(musicCard03.copy(tokens = musicCard03.tokens + borderWidth))
@@ -1353,6 +1356,8 @@ class DetailScreenTest {
     private fun pressBack() = composeRule.runOnUiThread {
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
     }
+
+    private fun textOf(resource: StringResource): String = runBlocking { getString(resource) }
 
     private fun clipboardText(): String {
         composeRule.waitForIdle()

@@ -3,8 +3,8 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun TemplatePanel(component: String, isLocked: Boolean, onLockedChange: (Boolean) -> Unit) {
@@ -18,9 +18,9 @@ internal fun TemplatePanel(component: String, isLocked: Boolean, onLockedChange:
 
 @Composable
 private fun TemplateHeading(isLocked: Boolean, onLockedChange: (Boolean) -> Unit) {
-    LineWithLock(lock = { LockButton(stringResource(R.string.detail_lock_template), isLocked, onLockedChange) }) {
+    LineWithLock(lock = { LockButton(stringResource(Res.string.detail_lock_template), isLocked, onLockedChange) }) {
         PanelHeading(
-            text = stringResource(R.string.detail_template),
+            text = stringResource(Res.string.detail_template),
             sticker = StickerShape.COOKIE,
             stickerColor = MaterialTheme.colorScheme.primaryContainer,
         )

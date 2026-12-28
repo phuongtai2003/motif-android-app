@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.expandVertically
@@ -16,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +29,8 @@ import dev.taiphuong.motif.domain.design.usesToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val RowGap = 8.dp
 private val RoomForSliderTouch = 2.dp
@@ -102,12 +102,12 @@ private fun TokenPanelHeading(panel: TokenPanel, isLocked: Boolean, onLockedChan
 @Composable
 private fun TokenLock(
     panel: TokenPanel,
-    @StringRes lockedPart: Int,
+    lockedPart: StringResource,
     isLocked: Boolean,
     onLockedChange: (Boolean) -> Unit,
 ) {
     LockButton(
-        name = stringResource(R.string.detail_lock, stringResource(lockedPart)),
+        name = stringResource(Res.string.detail_lock, stringResource(lockedPart)),
         isLocked = isLocked,
         onLockedChange = onLockedChange,
         containerColor = panel.containerColor(MaterialTheme.colorScheme),
