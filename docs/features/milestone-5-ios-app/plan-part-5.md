@@ -182,7 +182,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 - [x] 6. `:core:render` moves, with `ui-tooling-preview` of JetBrains for its previews. Its tests read `src/commonMain/kotlin` and write to the new folder. 18 pictures move.
       Files: `core/render/**`, `RenderRulesTest.kt`
       Check: as step 4 for the module, 51 tests
-- [ ] 7. `:core:ui` moves. Its 20 texts and one plural go to Compose resources (`stringResource`, `pluralStringResource`). `@StringRes Int` becomes `StringResource`. 4 pictures move.
+- [x] 7. `:core:ui` moves. Its 20 texts and one plural go to Compose resources (`stringResource`, `pluralStringResource`). `@StringRes Int` becomes `StringResource`. 4 pictures move.
       Files: `core/ui/**`
       Check: as step 4 for the module, 38 tests
 
@@ -355,3 +355,5 @@ In the probe:
 - **5c, step 4:** `TypographyRulesTest.kt` and `GlassRulesTest.kt` did not change: they go by the package, not by the folder. Planted files in the shared folders still fail both. `SharedCodeRulesTest` got the module in its list.
 - **5c, step 4:** `motifTypography()` remembers its text styles, so that a theme that is drawn again does not build them again.
 - **5c, step 5:** Feed and Detail take the new `painterResource` too, because they use the icons before they become shared modules themselves.
+- **5d, step 6:** `RenderRulesTest.kt` did not change, because it goes by the package. Planted files in the shared folders still fail its three rules. `SharedCodeRulesTest` got both modules in its list, and an example path in `NetworkRulesTest` follows the move.
+- **5d, step 7:** `:core:ui` has 19 texts and one plural, not 20 and one.

@@ -39,7 +39,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | `:feature:x:impl` | Presentation | Its own `api`, other features' `api`, `:domain:*`, presentation `core` modules, `:core:model` |
 | `:feature:x:api` | Presentation | `:core:model` only. A shared module (`motif.feature.api`), because ABI validation does not work in an Android library |
 | `:core:designsystem`, `:core:navigation` | Presentation | Other `core` modules. Shared modules |
-| `:core:render`, `:core:ui` | Presentation | `:domain:*`, `:core:model` and other presentation `core` modules. `:core:render` is a shared module |
+| `:core:render`, `:core:ui` | Presentation | `:domain:*`, `:core:model` and other presentation `core` modules. Shared modules |
 | `:domain:x` | Domain | `:core:model` and other `:domain:*`. A shared module |
 | `:core:model` | Domain | Nothing. A shared module |
 | `:data:x` | Data | `:domain:*`, `:core:model`, `:core:database`, `:core:datastore`, `:core:common`. A shared module |
