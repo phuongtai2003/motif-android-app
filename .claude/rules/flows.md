@@ -27,16 +27,17 @@ Each flow, the device it needs and what it leaves behind.
 
 ## On iOS
 
-Seven flows run on both platforms with the same checks: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `save.yaml` and `collections.yaml`. The other six are for Android only until later in Milestone 5.
+Eight flows run on both platforms with the same checks: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `save.yaml`, `collections.yaml` and `panes.yaml`. The other five are for Android only until part 7 of Milestone 5.
 
-- Before: `scripts/run_ios.sh` builds the app and starts it on the iPhone 18 Pro simulator. The simulator must be upright.
+- Before: `scripts/run_ios.sh` builds the app and starts it on the iPhone 18 Pro simulator, and `scripts/run_ios.sh "iPad Pro 13-inch (M5)"` on the iPad. The simulator must be upright.
 - Run: `maestro --device <simulator id> test .maestro/<flow>.yaml`. The id is in `xcrun simctl list devices booted`. One run at a time.
-- After: `xcrun simctl shutdown "iPhone 18 Pro"`. `./gradlew check` needs no booted simulator.
+- After: `xcrun simctl shutdown "iPhone 18 Pro"`, or the iPad. `./gradlew check` needs no booted simulator.
 
 | Flow | Simulator | What it leaves behind |
 |---|---|---|
 | `smoke.yaml`, `slider.yaml`, `blur.yaml`, `shuffle.yaml` | iPhone 18 Pro. They hold no positions that fit only one screen, but no other simulator was tried | Nothing. A changed value and a lock are gone when Detail closes |
 | `save.yaml`, `collections.yaml` | iPhone 18 Pro, on which nothing is saved and no collection exists | Nothing. Each removes what it made at its end |
+| `panes.yaml` | iPad Pro 13-inch (M5), upright, on which nothing is saved. Its window is wide enough, so nothing is set before | Nothing |
 | `slider-ends.yaml` | iPhone 18 Pro only, its positions fit that screen | Nothing. It turns the simulator back to portrait, also when it fails |
 | `database-error-ios.yaml`, then `start-fresh-ios.yaml` | Only the one of `scripts/ios_error_screen.sh`. **Never run them on their own:** "Start fresh" removes every saved design | Nothing. The script deletes its simulator, also when a step fails. The SHA-256 sums and the pictures are in `build/ios-error-screen/` |
 
@@ -49,6 +50,7 @@ What differs from Android when you write a flow:
 - A toggle has no `checked`. Its state is its text, such as "Locked" or "Saved". `shared/assert-locked.yaml` and `shared/assert-saved.yaml` read it on both platforms.
 - There is no Back key. The item "Feed" of the bar or the rail leads from Library to Feed, and a swipe down closes a sheet.
 - `notVisible` and `visible` go by the whole screen, so an element also counts when only its edge is on the screen or another one lies over it. Scroll a control above "Shuffle" before a drag.
+- A selected cell is `selected: true` itself, and on Android it is a `checked` parent of the cell. `shared/assert-selected.yaml` reads it on both platforms.
 - An open dialog hides the screen behind it.
 - A swipe takes no variable in `start` and `end`, so different positions need `when: platform`.
 - Maestro can't make the swipe from the left edge that leads back. It is tried by hand.

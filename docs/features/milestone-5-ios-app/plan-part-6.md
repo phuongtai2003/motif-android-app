@@ -178,7 +178,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 - [x] 18. `save.yaml` and `collections.yaml` for both platforms. Selectors as `"Tidal Glass.*"`. iOS steps through `runFlow` with `when: platform`: the state of Save as a text, the item "Feed" in place of the Back key, a swipe down that closes the sheet. New in `collections.yaml`, on both: 40 typed characters stop at "30/30", and a tap on the save mark of a design in a collection shows "Remove from saved?", which "Cancel" closes.
       Check: each once on the iPhone 18 Pro simulator and once on the `Pixel_10_Pro_XL` emulator (T-6, T-7)
-- [ ] 19. `panes.yaml`: on iOS `selected: true` on the cell, the item "Feed" of the rail in place of the Back key, and no `adb`.
+- [x] 19. `panes.yaml`: on iOS `selected: true` on the cell, the item "Feed" of the rail in place of the Back key, and no `adb`.
       Check: once on the iPad Pro 13-inch (M5) simulator, once on `Motif_No_Model` with its window (T-8)
 - [ ] 20. `turn-ios.yaml` (new, iOS only): scroll Feed, open a design, change the lock of the template, Shuffle, keep the prompt. After a turn to landscape and after the turn back: the same design, lock and prompt, and the cell that was scrolled to. It ends upright, also when it fails. A row in `flows.md`.
       Check: once on the iPhone and once on the iPad simulator (T-10)
