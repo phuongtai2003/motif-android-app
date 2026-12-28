@@ -201,7 +201,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7l: `milestone-5/7l-part-7-reports`
 
-- [ ] 20. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
+- [x] 20. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
 
 ## Test cases
 
