@@ -50,7 +50,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | `:core:testing` | Tests | `:domain:*`, `:core:model`. A shared module |
 | `:shared` | | `:domain:*`, `:core:*`, `:data:*`, the `impl` modules of shared features and every feature `api`. A shared module with what both apps start with. Only `:app` imports it, which `LayerRulesTest` checks. It makes the framework of the iOS app, and no other module makes one, which `SharedCodeRulesTest` checks |
 
-- The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
+- The package starts with the module path: `:feature:feed:impl` starts with `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from this part, so never change it. Subfolders below it are allowed, and each one adds its name to the package.
 - Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.
 - Reference feature: Feed opens Detail. `...` below stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`, and in a shared module for `src/commonMain/kotlin/dev/taiphuong/motif/<module path>`. Copy its shape for a new feature:
   `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../RoomDesignRepository.kt`.
