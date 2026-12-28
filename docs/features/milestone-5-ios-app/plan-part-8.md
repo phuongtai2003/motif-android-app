@@ -95,8 +95,8 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 
 ### Pull request 8d: `milestone-5/8d-ios-icon` (about 30 lines and one picture, only with decision 4)
 
-- [ ] 9. `Assets.xcassets/Contents.json`, `AppIcon.appiconset/Contents.json` and `AppIcon.png` (1024 x 1024, no transparency), and `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;` in the Debug and the Release settings of the target. All four are in `evidence/part-8/probe/icon/`. The picture comes from `ic_launcher_background.xml` and `ic_launcher_foreground.xml`.
-- [ ] 10. `./gradlew spotlessApply`, read what it changed, then lint. This is the last pull request with code, or 8c when there is no 8d.
+- [x] 9. `Assets.xcassets/Contents.json`, `AppIcon.appiconset/Contents.json` and `AppIcon.png` (1024 x 1024, no transparency), and `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;` in the Debug and the Release settings of the target. All four are in `evidence/part-8/probe/icon/`. The picture comes from `ic_launcher_background.xml` and `ic_launcher_foreground.xml`.
+- [x] 10. `./gradlew spotlessApply`, read what it changed, then lint. This is the last pull request with code, or 8c when there is no 8d.
       Check: `scripts/run_ios.sh` on a new simulator and one look at the home screen, `./gradlew :architecture-tests:test`, then `./gradlew lint spotlessCheck`
 
 ### Pull request 8e: `milestone-5/8e-docs` (about 150 lines)
