@@ -1,0 +1,1445 @@
+package dev.taiphuong.motif.feature.detail.impl
+
+import android.content.ClipboardManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isPopup
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.rememberLifecycleOwner
+import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.domain.design.CompiledPrompt
+import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.domain.design.PromptSegment
+import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.TokenSpec
+import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.compilePrompt
+import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import kotlin.math.roundToInt
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val FRAMES_INTO_ANIMATION = 8
+private const val CUTOUT_WIDTH = 100
+private const val HALF_OPEN_WINDOW = "w701dp-h841dp-xhdpi"
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h915dp-xxhdpi")
+class DetailScreenTest {
+    @get:Rule
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    private var state by mutableStateOf(DetailUiState())
+    private val actions = mutableListOf<DetailAction>()
+    private var backTaps = 0
+    private var backsOutsideDetail = 0
+    private lateinit var colors: ColorScheme
+
+    @Test
+    fun `the design is drawn with its texts and its play button toggles`() {
+        show(musicCard())
+
+        composeRule.onNodeWithText("Tidal Glass").assertIsDisplayed()
+        composeRule.onNodeWithText("Slow Harbor").assertIsDisplayed()
+        composeRule.onNodeWithText("Evening Mix").assertIsDisplayed()
+
+        composeRule.onNodeWithContentDescription("Play").performClick()
+
+        composeRule.onNodeWithContentDescription("Pause").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Play").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a sampler_01 design shows its texts and its button can be checked`() {
+        showRecipe(
+            "sampler_01",
+            mapOf(
+                "title" to "Weekend Plans",
+                "body" to "Two bikes and a ferry.",
+                "action" to "Count me in",
+            ),
+        )
+
+        composeRule.onNodeWithText("Weekend Plans").assertIsDisplayed()
+        composeRule.onNodeWithText("Two bikes and a ferry.").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Count me in").assertIsOff().performClick().assertIsOn()
+    }
+
+    @Test
+    fun `a cta_button_01 design shows both labels as buttons`() {
+        showRecipe("cta_button_01", mapOf("label" to "Get started", "secondary" to "Maybe later"))
+
+        composeRule.onNodeWithText("Get started").assertIsDisplayed().assertHasClickAction()
+        composeRule.onNodeWithText("Maybe later").assertIsDisplayed().assertHasClickAction()
+    }
+
+    @Test
+    fun `without a design the not found text is shown and no design`() {
+        show(DetailUiState(isLoading = false))
+
+        composeRule.onNodeWithText("This design no longer exists").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Play").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the not found text stands on an opaque card under a sticker`() {
+        show(DetailUiState(isLoading = false))
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+        val text = bounds(hasText("This design no longer exists"))
+
+        assertEquals(colors.surfaceContainer, pixels.colorLeftOf(text, distance = 8.dp))
+        assertEquals(colors.primaryContainer, pixels.colorAbove(text, distance = 64.dp))
+    }
+
+    @Test
+    fun `the top bar has Back, the title, Save, Add to collection and Expand in this order above the design`() {
+        show(musicCard())
+        val bar = listOf(hasContentDescription("Back"), title, save, addToCollection, hasContentDescription("Expand"))
+
+        bar.forEach {
+            composeRule.onNode(it).assertIsDisplayed()
+            assertTrue(bounds(it).bottom <= bounds(hasText("Phone")).top)
+        }
+        bar.zipWithNext { first, second -> assertTrue(bounds(first).right <= bounds(second).left) }
+    }
+
+    @Test
+    fun `Save is a switch with its state, and a tap on it asks to save`() {
+        show(musicCard())
+        composeRule.onNode(save).assertIsOff().assert(hasStateDescription("Not saved")).performClick()
+
+        state = state.copy(design = state.design?.copy(isSaved = true))
+        composeRule.onNode(save).assertIsOn().assert(hasStateDescription("Saved")).performClick()
+
+        assertEquals(listOf<DetailAction>(ToggleSave, ToggleSave), actions)
+    }
+
+    @Test
+    fun `a tap on Add to collection asks for the sheet`() {
+        show(musicCard())
+
+        composeRule.onNode(addToCollection).performClick()
+
+        assertEquals(listOf<DetailAction>(AddToCollection), actions)
+    }
+
+    @Test
+    fun `Save on a saved design in a collection asks first, and only Remove takes the mark away`() {
+        show(musicCardInOneCollection())
+
+        composeRule.onNode(save).performClick()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(emptyList(), actions)
+
+        composeRule.onNode(save).performClick()
+        composeRule.onNodeWithText("It also leaves its collection.").assertIsDisplayed()
+        composeRule.onNodeWithText("Remove").performClick()
+
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(listOf<DetailAction>(ToggleSave), actions)
+    }
+
+    @Test
+    fun `Save on a changed design in a collection saves without a question`() {
+        show(musicCardInOneCollection().withToken("radius", TokenValue.Number(31)))
+
+        composeRule.onNode(save).assertIsOff().performClick()
+
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(listOf<DetailAction>(ToggleSave), actions)
+    }
+
+    @Test
+    fun `the open question stays when the screen is made again`() {
+        state = musicCardInOneCollection()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+        }
+        composeRule.onNode(save).performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNode(isDialog()).assertIsDisplayed()
+    }
+
+    @Test
+    fun `each message shows in a snackbar in place of the one before, and is dismissed once`() {
+        show(musicCard())
+        val texts = mapOf(
+            DetailMessage.SAVED to "Saved",
+            DetailMessage.SAVED_AS_NEW to "Saved as a new design",
+            DetailMessage.REMOVED_FROM_SAVED to "Removed from saved",
+            DetailMessage.COULD_NOT_SAVE to "Couldn't save",
+            DetailMessage.EVERYTHING_LOCKED to "Everything is locked",
+        )
+
+        DetailMessage.entries.forEach { message ->
+            state = state.copy(message = message)
+            composeRule.onNodeWithText(texts.getValue(message)).assertIsDisplayed()
+            (texts - message).values.forEach { composeRule.onNodeWithText(it).assertDoesNotExist() }
+        }
+
+        assertEquals(List(DetailMessage.entries.size) { DismissMessage }, actions.toList())
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone the top bar cuts nothing`() = assertTopBarIsNotCut()
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone the top bar cuts nothing at the largest font size`() {
+        RuntimeEnvironment.setFontScale(2f)
+        assertTopBarIsNotCut()
+    }
+
+    private fun assertTopBarIsNotCut() {
+        val longTitle = hasText("Sunday Market")
+        show(musicCard().copy(design = sampleDesign(1, "Sunday Market")))
+
+        val layout = textLayout(longTitle)
+        val barHeight = with(composeRule.density) { TopAppBarDefaults.TopAppBarExpandedHeight.toPx() }
+        assertTrue(layout.size.height <= barHeight, "The title is ${layout.size.height} px high in $barHeight px")
+        assertFalse(layout.didOverflowHeight || layout.breaksInsideWord())
+        assertTrue(bounds(longTitle).right <= bounds(save).left)
+        assertTrue(bounds(hasContentDescription("Expand")).right <= screen().right)
+    }
+
+    @Test
+    fun `a tap on Back goes back`() {
+        show(musicCard())
+
+        composeRule.onNodeWithContentDescription("Back").performClick()
+
+        assertEquals(1, backTaps)
+    }
+
+    @Test
+    fun `as a pane there is no Back button, and the other three have 48 dp each`() {
+        show(musicCard(), onBack = null)
+
+        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeRule.onNode(save).assertIsDisplayed()
+        composeRule.onNode(addToCollection).assertIsDisplayed()
+        composeRule.onNode(expand).assertIsDisplayed()
+        composeRule.assertControlsHaveRoomForAFinger(save or addToCollection or expand)
+    }
+
+    @Test
+    fun `without a design there is Back and nothing to save, to collect or to expand`() {
+        show(DetailUiState(isLoading = false))
+
+        composeRule.onNodeWithContentDescription("Back").assertIsDisplayed()
+        composeRule.onNode(save).assertDoesNotExist()
+        composeRule.onNode(addToCollection).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun `the bar, the sizes and the prompt stay clear of a cutout at the side`() {
+        show(musicCard())
+        setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(CUTOUT_WIDTH, 0, CUTOUT_WIDTH, 0))
+        composeRule.waitForIdle()
+
+        assertTrue(bounds(hasContentDescription("Back")).left >= CUTOUT_WIDTH)
+        assertTrue(bounds(hasText("Phone")).left >= CUTOUT_WIDTH)
+        assertTrue(bounds(hasContentDescription("Expand")).right <= screen().right - CUTOUT_WIDTH)
+        assertTrue(bounds(promptText).right <= screen().right - CUTOUT_WIDTH)
+    }
+
+    @Test
+    fun `on a phone the design is above the prompt`() {
+        show(musicCard())
+
+        assertTrue(bounds(play).bottom <= bounds(promptHeading).top)
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window the design is left of the prompt`() {
+        show(musicCard())
+
+        assertTrue(bounds(play).right <= bounds(promptHeading).left)
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
+    fun `on a phone in landscape the design is left of the prompt`() {
+        show(musicCard())
+
+        assertTrue(bounds(play).right <= bounds(promptHeading).left)
+        assertTrue(bounds(play).bottom <= bounds(hasText("Phone")).top)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, the top bar, the design and the size switch end above the fold`() {
+        val fold = foldInTheMiddle()
+
+        show(musicCard(), tabletopFold = fold)
+
+        val aboveFold = listOf(hasContentDescription("Back"), title, save, expand, play, hasText("Phone"))
+        aboveFold.forEach { assertTrue(touchBounds(it).bottom <= fold.top) }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun `half open in a narrow window, the size switch ends above the fold and the panels start below it`() {
+        val fold = foldInTheMiddle()
+
+        show(musicCard(), tabletopFold = fold)
+
+        assertEquals(fold.top, touchBounds(hasText("Phone")).bottom)
+        assertTrue(bounds(promptHeading).top >= fold.bottom)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, every panel starts below the fold`() {
+        val fold = foldInTheMiddle()
+
+        show(musicCard(), tabletopFold = fold)
+
+        val headings = TokenPanel.entries.map { hasText(textOf(it.heading)) }
+        (listOf(promptHeading) + headings).forEach {
+            composeRule.onNode(it).performScrollTo()
+            assertTrue(bounds(it).top >= fold.bottom)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, no control lies on a hinge that hides a strip, also after a scroll`() {
+        val hinge = foldInTheMiddle(height = 40)
+        show(musicCard(), tabletopFold = hinge)
+
+        composeRule.onNode(slider("Corner radius")).performScrollTo()
+
+        val controls = composeRule.onAllNodes(hasClickAction() or slider).fetchSemanticsNodes()
+        assertEquals(emptyList(), controls.map { it.boundsInRoot }.filter { !it.isEmpty && it.overlaps(hinge) })
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, an expanded design is laid out as without a fold`() {
+        var fold by mutableStateOf<Rect?>(null)
+        state = musicCard().copy(isExpanded = true)
+        composeRule.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}, tabletopFold = fold) }
+        }
+        val withoutFold = listOf(play, hasText("Phone")).map { bounds(it) }
+
+        fold = foldInTheMiddle()
+
+        assertEquals(withoutFold, listOf(play, hasText("Phone")).map { bounds(it) })
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `without a fold, a window of that size has the design left of the prompt`() {
+        show(musicCard())
+
+        assertTrue(bounds(play).right <= bounds(promptHeading).left)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `half open, the open keyboard puts the design beside the panels, and the hex field keeps the focus`() {
+        show(musicCard(), tabletopFold = foldInTheMiddle())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+
+        openKeyboard(height = 600)
+
+        composeRule.onNodeWithText("Hex").assertIsFocused().assertIsDisplayed()
+        assertTrue(bounds(play).right <= bounds(hasText("Hex")).left)
+    }
+
+    @Test
+    @Config(qualifiers = HALF_OPEN_WINDOW)
+    fun `a pane that does not start at the top of the window still ends its size switch above the fold`() {
+        val fold = foldInTheMiddle()
+        composeRule.setContent {
+            MotifTheme {
+                DetailScreen(
+                    state = musicCard(),
+                    onAction = {},
+                    onBack = null,
+                    modifier = Modifier.padding(start = 80.dp, top = 80.dp),
+                    tabletopFold = fold,
+                )
+            }
+        }
+
+        assertEquals(fold.top, touchBounds(hasText("Phone")).bottom)
+    }
+
+    private fun foldInTheMiddle(height: Int = 0): Rect {
+        val window = composeRule.activity.window.decorView
+        val top = (window.height / 2).toFloat()
+        return Rect(0f, top, window.width.toFloat(), top + height)
+    }
+
+    private fun touchBounds(matcher: SemanticsMatcher): Rect =
+        composeRule.onNode(matcher).fetchSemanticsNode().touchBoundsInRoot
+
+    @Test
+    fun `a tap on a size asks for that size`() {
+        show(musicCard())
+
+        composeRule.onNodeWithText("Tablet").performClick()
+
+        assertEquals(listOf<DetailAction>(SelectSize(DesignSize.TABLET)), actions)
+    }
+
+    @Test
+    fun `the size of the state is the selected one`() {
+        show(musicCard().copy(size = DesignSize.TABLET))
+
+        composeRule.onNodeWithText("Tablet").assertIsSelected()
+        composeRule.onNodeWithText("Phone").assertIsNotSelected()
+    }
+
+    @Test
+    fun `a tap on Expand asks to expand, and a tap on Collapse asks to collapse`() {
+        show(musicCard())
+
+        composeRule.onNodeWithContentDescription("Expand").performClick()
+        state = state.copy(isExpanded = true)
+        composeRule.onNodeWithContentDescription("Collapse").performClick()
+
+        assertEquals(listOf<DetailAction>(SetExpanded(true), SetExpanded(false)), actions)
+    }
+
+    @Test
+    fun `a screen reader hears Expand and Collapse as plain buttons with no checked state`() {
+        show(musicCard())
+
+        assertIsPlainButton("Expand")
+        state = state.copy(isExpanded = true)
+        assertIsPlainButton("Collapse")
+    }
+
+    private fun assertIsPlainButton(description: String) {
+        val semantics = composeRule.onNodeWithContentDescription(description).fetchSemanticsNode().config
+        assertEquals(Role.Button, semantics[SemanticsProperties.Role])
+        assertFalse(SemanticsProperties.ToggleableState in semantics)
+    }
+
+    @Test
+    fun `an expanded design is larger, has no prompt beside it and keeps its own state`() {
+        show(musicCard())
+        val collapsedHeight = bounds(play).height
+        composeRule.onNode(play).performClick()
+
+        state = state.copy(isExpanded = true)
+
+        composeRule.onNode(promptHeading).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
+        assertTrue(bounds(hasContentDescription("Pause")).height > collapsedHeight)
+    }
+
+    @Test
+    fun `on a phone the panels slide out below the sizes on Expand and back in on Collapse`() {
+        assertMovesSmoothly { bounds(hasText("Phone")).top }
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window the panels slide out at the side on Expand and back in on Collapse`() {
+        assertMovesSmoothly { bounds(play).center.x }
+    }
+
+    private fun assertMovesSmoothly(stagePosition: () -> Float) {
+        show(musicCard())
+        val collapsed = stagePosition()
+
+        val whileExpanding = duringAnimation(isExpanded = true, stagePosition)
+        val expanded = stagePosition()
+        val whileCollapsing = duringAnimation(isExpanded = false, stagePosition)
+
+        assertTrue(whileExpanding > collapsed && whileExpanding < expanded)
+        assertTrue(whileCollapsing > collapsed && whileCollapsing < expanded)
+        assertEquals(collapsed, stagePosition())
+    }
+
+    private fun duringAnimation(isExpanded: Boolean, measure: () -> Float): Float {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.runOnUiThread { state = state.copy(isExpanded = isExpanded) }
+        repeat(FRAMES_INTO_ANIMATION) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.waitForIdle()
+        }
+        composeRule.onNode(promptHeading).assertExists()
+        val measured = measure()
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+        return measured
+    }
+
+    @Test
+    fun `Back collapses an expanded design and does not leave`() {
+        show(musicCard().copy(isExpanded = true))
+
+        pressBack()
+
+        assertEquals(listOf<DetailAction>(SetExpanded(false)), actions)
+        assertEquals(0, backsOutsideDetail)
+    }
+
+    @Test
+    fun `Back is left to the app when the design is not expanded`() {
+        show(musicCard())
+
+        pressBack()
+
+        assertEquals(emptyList(), actions)
+        assertEquals(1, backsOutsideDetail)
+    }
+
+    @Test
+    fun `Back is left to the app while an expanded design leaves the screen`() {
+        state = musicCard().copy(isExpanded = true)
+        composeRule.setContent {
+            BackHandler { backsOutsideDetail++ }
+            val leavingOwner = rememberLifecycleOwner(maxLifecycle = Lifecycle.State.CREATED)
+            CompositionLocalProvider(LocalLifecycleOwner provides leavingOwner) {
+                MotifTheme { DetailScreen(state = state, onAction = actions::add, onBack = {}) }
+            }
+        }
+
+        pressBack()
+
+        assertEquals(emptyList(), actions)
+        assertEquals(1, backsOutsideDetail)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h500dp-xhdpi")
+    fun `the panels are scrolled where they were after Expand and Collapse`() {
+        show(musicCard())
+        val top = bounds(templateHeading).top
+        composeRule.onNode(firstColorRow).performScrollTo()
+        val scrolledTop = bounds(firstColorRow).top
+        assertTrue(bounds(templateHeading).top < top)
+
+        state = state.copy(isExpanded = true)
+        composeRule.waitForIdle()
+        state = state.copy(isExpanded = false)
+
+        assertEquals(scrolledTop, bounds(firstColorRow).top)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h500dp-xhdpi")
+    fun `the panels are scrolled where they were after the activity is created again`() {
+        state = musicCard()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+        }
+        composeRule.onNode(firstColorRow).performScrollTo()
+        val scrolledTop = bounds(firstColorRow).top
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(scrolledTop, bounds(firstColorRow).top)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
+    fun `a touched phrase is read as selected, a second touch ends that, and another phrase takes over`() {
+        showWithViewModel()
+        assertEquals(null, promptState())
+
+        touchPrompt("very rounded corners (32px)")
+        assertEquals("Selected: very rounded corners (32px)", promptState())
+
+        touchPrompt("very rounded corners (32px)")
+        assertEquals(null, promptState())
+
+        touchPrompt("very rounded corners (32px)")
+        touchPrompt("teal (#2FA8A0)")
+        assertEquals("Selected: teal (#2FA8A0)", promptState())
+    }
+
+    @Test
+    fun `a phrase is found at its new place after the prompt became shorter`() {
+        show(musicCard())
+        val segments = state.prompt?.segments.orEmpty()
+
+        state = state.copy(prompt = CompiledPrompt(listOf(segments.first(), phrases().last())))
+        touchPrompt("a springy press animation")
+
+        assertEquals(listOf<DetailAction>(TogglePhrase("pressEase")), actions)
+    }
+
+    @Test
+    fun `a touch on plain words in the line below a phrase asks for its token`() {
+        show(musicCard())
+        val phrase = PromptSegment.Phrase("very rounded corners (32px)", "radius")
+        val before = PromptSegment.Plain("Design a music player card with ")
+        val after = PromptSegment.Plain(" and plain words".repeat(20))
+        state = state.copy(prompt = CompiledPrompt(listOf(before, phrase, after)))
+        val belowPhrase = with(composeRule.density) { Offset(0f, 20.dp.toPx()) }
+
+        touchPrompt(before.text.length) { center + belowPhrase }
+
+        assertEquals(listOf<DetailAction>(TogglePhrase("radius")), actions)
+    }
+
+    @Test
+    fun `a touch at the first and at the last character of a phrase asks for its token`() {
+        show(musicCard())
+        val start = promptLayout().layoutInput.text.indexOf("very rounded corners (32px)")
+
+        touchPrompt(start) { centerLeft + Offset(1f, 0f) }
+        touchPrompt(start + "very rounded corners (32px)".lastIndex) { centerRight - Offset(1f, 0f) }
+
+        assertEquals(listOf<DetailAction>(TogglePhrase("radius"), TogglePhrase("radius")), actions)
+    }
+
+    @Test
+    fun `a touch on the prompt beside the phrases does nothing`() {
+        show(musicCard())
+        val layout = promptLayout()
+        val endOfLastLine = layout.getBoundingBox(layout.layoutInput.text.lastIndex)
+
+        touchPrompt("Put it on")
+        composeRule.onNode(promptText).performTouchInput { click(endOfLastLine.centerRight + Offset(20f, 0f)) }
+
+        assertEquals(emptyList(), actions)
+    }
+
+    @Test
+    fun `a swipe that starts on a phrase scrolls the panels and selects nothing`() {
+        show(musicCard())
+        val top = bounds(promptHeading).top
+        val phrase = promptLayout().run { getBoundingBox(layoutInput.text.indexOf("very rounded")).center }
+
+        composeRule.onNode(promptText).performTouchInput { swipe(phrase, phrase - Offset(0f, 200f)) }
+
+        assertTrue(bounds(promptHeading).top < top)
+        assertEquals(emptyList(), actions)
+    }
+
+    @Test
+    fun `the prompt has one accessibility action for each phrase, and running one asks for its token`() {
+        show(musicCard())
+        val phrases = phrases()
+
+        val phraseActions = composeRule.onNode(promptText).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        assertEquals(phrases.map { it.text }, phraseActions.map { it.label })
+
+        composeRule.runOnUiThread { phraseActions.forEach { assertTrue(it.action()) } }
+        assertEquals<List<DetailAction>>(phrases.map { TogglePhrase(it.token) }, actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    fun `a phrase is filled with the color of its group, and each phrase of the highlighted token with primary`() {
+        show(musicCard().copy(highlightedToken = "primary"))
+
+        val expected = phrases().map { phrase ->
+            val panel = tokenLabels.getValue(phrase.token).panel
+            if (phrase.token == "primary") {
+                colors.primary to colors.onPrimary
+            } else {
+                panel.containerColor(colors) to panel.contentColor(colors)
+            }
+        }
+        assertEquals(2, expected.count { it.first == colors.primary })
+        assertEquals(expected, phraseColors())
+    }
+
+    @Test
+    fun `Copy puts the prompt on the clipboard as it is shown`() {
+        show(musicCard())
+
+        composeRule.onNodeWithText("Copy").performClick()
+        assertTrue(musicCard03.responsivePrompt in clipboardText())
+        assertEquals(state.prompt?.text, clipboardText())
+
+        state = musicCard(includeScreenSizes = false)
+        composeRule.onNodeWithText("Copy").performClick()
+        assertFalse(musicCard03.responsivePrompt in clipboardText())
+        assertEquals(state.prompt?.text, clipboardText())
+    }
+
+    @Test
+    fun `Include screen sizes is checked in the menu of Copy, and each tap on it flips it with the menu still open`() {
+        show(musicCard())
+        composeRule.onNode(includeScreenSizes).assertDoesNotExist()
+
+        composeRule.onNodeWithContentDescription("More copy options").performClick()
+        composeRule.onNode(includeScreenSizes).assertIsSelected().performClick()
+        state = musicCard(includeScreenSizes = false)
+        composeRule.onNode(includeScreenSizes).assertIsNotSelected().performClick()
+
+        assertEquals(listOf<DetailAction>(SetIncludeScreenSizes(false), SetIncludeScreenSizes(true)), actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone the heading and Copy are each on one line at the largest font size`() {
+        assertPromptHeadingFits()
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `in the narrowest side panel the heading and Copy are each on one line at the largest font size`() {
+        assertPromptHeadingFits()
+    }
+
+    private fun assertPromptHeadingFits() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(musicCard())
+
+        listOf(promptHeading, hasText("Copy")).forEach {
+            assertEquals(1, textLayout(it).lineCount)
+        }
+    }
+
+    @Test
+    fun `every token of the template has one labeled control and no other token has one`() {
+        val colors = listOf("Background", "Surface", "Primary", "Accent", "Text")
+        val shape = listOf("Surface opacity, 14%", "Corner radius, 32 dp", "Blur, 24 dp", "Spacing, 20 dp")
+        val border = "Border width, 2 dp"
+        val templates = mapOf(
+            musicCard03 to shape,
+            musicCard03.copy(id = "sampler_01", tokens = musicCard03.tokens + borderWidth) to shape + border,
+            musicCard03.copy(id = "cta_button_01", tokens = musicCard03.tokens - "blur" + borderWidth, prompt = "") to
+                shape - "Blur, 24 dp" + border,
+        )
+        show(musicCard())
+
+        templates.forEach { (manifest, sliders) ->
+            state = musicCard().withManifest(manifest)
+
+            colors.forEach {
+                composeRule.onNodeWithText(it).performScrollTo().assertIsDisplayed().assertHasClickAction()
+            }
+            assertEquals(sliders, sliderDescriptions())
+            composeRule.onNodeWithText("Font").performScrollTo().assertIsDisplayed()
+            composeRule.onNodeWithText("Press").performScrollTo().assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `every slider has the range of its token`() {
+        val tokens = musicCard03.tokens + borderWidth + ("pressEase" to TokenValue.Option("smooth"))
+        val manifest = musicCard03.copy(tokens = tokens)
+        show(musicCard().withManifest(manifest))
+
+        val ranges = composeRule.onAllNodes(slider).fetchSemanticsNodes().map {
+            it.config[SemanticsProperties.ProgressBarRangeInfo].range
+        }
+
+        val numbers = tokenLabels.keys.map { sharedTokens.getValue(it) }.filterIsInstance<TokenSpec.Number>()
+        assertEquals(numbers.map { it.min.toFloat()..it.max.toFloat() }, ranges)
+        assertEquals("Press duration, 220 ms", sliderDescriptions().last())
+    }
+
+    @Test
+    fun `a drag sends each new whole number once while the finger is still down`() {
+        show(musicCard())
+
+        composeRule.onNode(slider("Corner radius")).performScrollTo().performTouchInput {
+            down(center)
+            repeat(40) { moveBy(Offset(-3f, 0f)) }
+        }
+
+        val sent = actions.map { (it as SetToken).value as TokenValue.Number }.map { it.value }
+        assertTrue(sent.size > 3)
+        assertTrue(actions.all { (it as SetToken).name == "radius" })
+        assertEquals(sent.distinct(), sent)
+        composeRule.onNode(slider("Corner radius")).performTouchInput { up() }
+        assertEquals(sent.size, actions.size)
+    }
+
+    @Test
+    fun `steps smaller than a whole number add up, so a screen reader can move the border width`() {
+        val manifest = musicCard03.copy(tokens = musicCard03.tokens + borderWidth)
+        show(musicCard().withManifest(manifest))
+
+        repeat(3) {
+            composeRule.onNode(slider("Border width")).performSemanticsAction(SemanticsActions.SetProgress) { action ->
+                val current = composeRule.onNode(slider("Border width")).fetchSemanticsNode()
+                    .config[SemanticsProperties.ProgressBarRangeInfo].current
+                action(current + 0.2f)
+            }
+        }
+
+        assertEquals(listOf<DetailAction>(SetToken("borderWidth", TokenValue.Number(3))), actions)
+    }
+
+    @Test
+    fun `the press duration is shown unless the press is a spring`() {
+        show(musicCard())
+        composeRule.onNode(slider("Press duration")).assertDoesNotExist()
+
+        scrollPanelsToEnd()
+        composeRule.onNodeWithText("Linear").performClick()
+        assertEquals(listOf<DetailAction>(SetToken("pressEase", TokenValue.Option("linear"))), actions)
+
+        state = musicCard().withToken("pressEase", TokenValue.Option("linear"))
+        composeRule.onNode(slider("Press duration")).assertExists()
+
+        state = musicCard()
+        composeRule.onNode(slider("Press duration")).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a tap on a font asks for it, and the font of the recipe is the selected one`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Sans").performScrollTo().assertIsSelected()
+
+        composeRule.onNodeWithText("Serif").performClick()
+        assertEquals(listOf<DetailAction>(SetToken("font", TokenValue.Option("serif"))), actions)
+
+        state = musicCard().withToken("font", TokenValue.Option("serif"))
+        composeRule.onNodeWithText("Serif").assertIsSelected()
+        composeRule.onNodeWithText("Sans").assertIsNotSelected()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone no choice is cut at the largest font size, also while it is selected`() {
+        assertNoChoiceIsCut()
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `in the narrowest side panel no choice is cut at the largest font size, also while it is selected`() {
+        assertNoChoiceIsCut()
+    }
+
+    private fun assertNoChoiceIsCut() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(musicCard())
+
+        mapOf(
+            "Phone" to DesignSize.PHONE,
+            "Foldable" to DesignSize.FOLDABLE,
+            "Tablet" to DesignSize.TABLET,
+        ).forEach { (label, size) ->
+            state = musicCard().copy(size = size)
+            assertNotCut(label)
+        }
+        mapOf("Sans" to "sans", "Serif" to "serif", "Mono" to "mono").forEach { (label, font) ->
+            state = musicCard().withToken("font", TokenValue.Option(font))
+            assertNotCut(label)
+        }
+        mapOf("Spring" to "spring", "Smooth" to "smooth", "Linear" to "linear").forEach { (label, ease) ->
+            state = musicCard().withToken("pressEase", TokenValue.Option(ease))
+            assertNotCut(label)
+        }
+    }
+
+    private fun assertNotCut(label: String) {
+        composeRule.onNodeWithText(label).assertIsSelected()
+        assertFalse(textLayout(hasText(label)).hasVisualOverflow, "$label is cut")
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    fun `each group is an opaque card with a sticker in the color of the group`() {
+        show(musicCard())
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+
+        TokenPanel.entries.forEach { panel ->
+            val heading = bounds(hasText(textOf(panel.heading)))
+            assertEquals(panel.containerColor(colors), pixels.colorLeftOf(heading, distance = 20.dp))
+            assertEquals(colors.surfaceContainer, pixels.colorLeftOf(heading, distance = 40.dp))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h2920dp-xhdpi")
+    fun `a number and a hex value stand in a pill of the secondary color`() {
+        show(musicCard())
+        val pixels = composeRule.onRoot().captureToImage().toPixelMap()
+
+        listOf("32 dp", "#0E2A33").forEach { value ->
+            val text = composeRule.onNodeWithText(value, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+            assertEquals(colors.secondaryContainer, pixels.colorLeftOf(text, distance = 4.dp))
+        }
+    }
+
+    private fun PixelMap.colorLeftOf(bounds: Rect, distance: Dp): Color {
+        val pixelsLeft = with(composeRule.density) { distance.toPx() }
+        return this[(bounds.left - pixelsLeft).roundToInt(), bounds.center.y.roundToInt()]
+    }
+
+    private fun PixelMap.colorAbove(bounds: Rect, distance: Dp): Color {
+        val pixelsAbove = with(composeRule.density) { distance.toPx() }
+        return this[bounds.center.x.roundToInt(), (bounds.top - pixelsAbove).roundToInt()]
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `on a narrow phone no label breaks inside a word and no value breaks at the largest font size`() {
+        assertLabelsAndValuesFit()
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `in the narrowest side panel no label breaks inside a word and no value breaks at the largest font size`() {
+        assertLabelsAndValuesFit()
+    }
+
+    private fun assertLabelsAndValuesFit() {
+        RuntimeEnvironment.setFontScale(2f)
+        show(musicCard().withToken("pressEase", TokenValue.Option("smooth")))
+        composeRule.onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
+
+        val tokens = musicCard03.tokens.keys.map { textOf(tokenLabels.getValue(it).label) }
+        (tokens + listOf("Hue", "Saturation", "Brightness")).forEach {
+            assertFalse(textLayouts(it).any { layout -> layout.breaksInsideWord() }, "$it breaks inside a word")
+        }
+        listOf("#0E2A33", "#FFFFFF", "#2FA8A0", "#F2C38B", "14%", "32 dp", "24 dp", "20 dp", "220 ms").forEach {
+            assertTrue(textLayouts(it).all { layout -> layout.lineCount == 1 }, "$it breaks")
+        }
+    }
+
+    private fun textLayouts(text: String): List<TextLayoutResult> {
+        val nodes = composeRule.onAllNodesWithText(text, useUnmergedTree = true).fetchSemanticsNodes()
+        assertTrue(nodes.isNotEmpty(), "$text is not shown")
+        return nodes.map { it.textLayout() }
+    }
+
+    private fun TextLayoutResult.breaksInsideWord(): Boolean =
+        (0..<lineCount - 1).any { line -> !layoutInput.text[getLineEnd(line) - 1].isWhitespace() }
+
+    @Test
+    fun `the open color editor is still open after Expand and Collapse`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+
+        state = state.copy(isExpanded = true)
+        composeRule.onNodeWithText("Hex").assertDoesNotExist()
+        state = state.copy(isExpanded = false)
+
+        composeRule.onNodeWithText("Hex").assertExists()
+    }
+
+    @Test
+    fun `the open color editor is still open after the activity is created again`() {
+        state = musicCard()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+        }
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("Hex").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `the whole hex field is in view while the keyboard is open`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        val keyboardHeight = 600
+
+        openKeyboard(keyboardHeight)
+
+        composeRule.waitForIdle()
+        val field = composeRule.onNodeWithText("Hex").fetchSemanticsNode()
+        assertEquals(field.size.height.toFloat(), field.boundsInRoot.height)
+        assertTrue(field.boundsInRoot.bottom <= screen().bottom - keyboardHeight)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `the error of a wrong hex value is in view while the keyboard is open`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        openKeyboard(height = 600)
+
+        composeRule.onNodeWithText("Hex").performTextReplacement("#12")
+
+        composeRule.onNodeWithText("Use #RRGGBB", useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `on a phone in landscape only the design and the hex field stay above the keyboard`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        val keyboardHeight = with(composeRule.density) { 242.dp.roundToPx() }
+        val barAndSizes = listOf(hasContentDescription("Back"), hasText("Phone"))
+
+        openKeyboard(keyboardHeight)
+
+        composeRule.waitForIdle()
+        val field = composeRule.onNodeWithText("Hex").fetchSemanticsNode()
+        assertEquals(field.size.height.toFloat(), field.boundsInRoot.height)
+        assertTrue(field.boundsInRoot.bottom <= screen().bottom - keyboardHeight)
+        composeRule.onNode(play).assertIsDisplayed()
+        barAndSizes.forEach { composeRule.onNode(it).assertDoesNotExist() }
+
+        closeKeyboard()
+
+        barAndSizes.forEach { composeRule.onNode(it).assertIsDisplayed() }
+    }
+
+    @Test
+    fun `on a phone the design fills the stage with the keyboard closed and open`() {
+        assertDesignFillsStage()
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window the design fills the stage with the keyboard closed and open`() {
+        assertDesignFillsStage()
+    }
+
+    private fun assertDesignFillsStage() {
+        show(musicCard())
+        val background = Color(0xFF0E2A33)
+        assertEquals(background, colorAtStageEdge())
+
+        openKeyboard(height = 500)
+
+        assertEquals(background, colorAtStageEdge())
+    }
+
+    private fun colorAtStageEdge(): Color {
+        val edge = with(composeRule.density) { 18.dp.roundToPx() }
+        return composeRule.onRoot().captureToImage().toPixelMap()[edge, bounds(play).center.y.roundToInt()]
+    }
+
+    private fun openKeyboard(height: Int) = setInsets(WindowInsetsCompat.Type.ime(), Insets.of(0, 0, 0, height))
+
+    private fun closeKeyboard() = setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE, isVisible = false)
+
+    private fun setInsets(type: Int, size: Insets, isVisible: Boolean = true) = composeRule.runOnUiThread {
+        val insets = WindowInsetsCompat.Builder().setInsets(type, size).setVisible(type, isVisible).build()
+        ViewCompat.dispatchApplyWindowInsets(composeRule.activity.window.decorView, insets)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
+        val musicCard = musicCard()
+        show(musicCard.copy(swatches = musicCard.recipe!!.distinctColors()))
+        composeRule.onNodeWithText("Primary").performClick()
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    fun `each row has a lock with its name and state, and a tap on it asks for the other state`() {
+        show(musicCardWithEveryRow())
+
+        rowLocks().forEach { composeRule.onNode(it).assertIsLock("Not locked").assertIsOff().performClick() }
+        assertEquals(tokenLabels.keys.map<String, DetailAction> { SetTokenLocked(it, isLocked = true) }, actions)
+
+        actions.clear()
+        state = state.copy(lockedTokens = tokenLabels.keys)
+        rowLocks().forEach { composeRule.onNode(it).assertIsLock("Locked").assertIsOn().performClick() }
+        assertEquals(tokenLabels.keys.map<String, DetailAction> { SetTokenLocked(it, isLocked = false) }, actions)
+    }
+
+    @Test
+    fun `the slider of a locked row still changes its value`() {
+        show(musicCard().copy(lockedTokens = setOf("radius")))
+
+        composeRule.onNode(slider("Corner radius")).performSemanticsAction(SemanticsActions.SetProgress) { it(20f) }
+
+        assertEquals(listOf<DetailAction>(SetToken("radius", TokenValue.Number(20))), actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    fun `each panel heading has a lock with its name, and a tap on it asks to lock the panel`() {
+        show(musicCard())
+
+        listOf("Lock Colors", "Lock Shape", "Lock Type", "Lock Motion").forEach {
+            composeRule.onNodeWithContentDescription(it).assertIsLock("Not locked").assertIsOff().performClick()
+        }
+
+        assertEquals(TokenPanel.entries.map<TokenPanel, DetailAction> { SetPanelLocked(it, isLocked = true) }, actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    fun `the lock of a panel is on when each of its rows is locked, and a tap on it then asks to open the panel`() {
+        show(musicCard().copy(lockedTokens = setOf("bg", "surface", "primary", "accent", "text", "radius")))
+
+        composeRule.onNodeWithContentDescription("Lock Shape").assertIsLock("Not locked").assertIsOff()
+        composeRule.onNodeWithContentDescription("Lock Colors").assertIsLock("Locked").assertIsOn().performClick()
+
+        assertEquals(listOf<DetailAction>(SetPanelLocked(TokenPanel.COLORS, isLocked = false)), actions)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    fun `each lock has a touch target of at least 48 dp that it shares with no slider and no other control`() {
+        show(musicCardWithEveryRow())
+
+        composeRule.assertControlsHaveRoomForAFinger()
+        val locks = composeRule.onAllNodes(hasContentDescription("Lock ", substring = true)).fetchSemanticsNodes()
+        val sliders = composeRule.onAllNodes(slider).fetchSemanticsNodes().map { it.boundsInRoot.withRoomForAFinger() }
+        assertEquals(emptyList(), locks.map { it.touchBoundsInRoot }.filter { lock -> sliders.any(lock::overlaps) })
+    }
+
+    @Test
+    fun `the first panel names the template and has a lock that is on, and a tap on it asks to open it`() {
+        show(musicCard())
+
+        val name = bounds(hasText("Music player card"))
+        assertTrue(bounds(templateHeading).bottom <= name.top)
+        assertTrue(name.bottom <= bounds(promptHeading).top)
+        composeRule.onNode(templateLock).assertIsLock("Locked").assertIsOn().performClick()
+
+        assertEquals(listOf<DetailAction>(SetTemplateLocked(false)), actions)
+    }
+
+    @Test
+    fun `an open template lock reads as not locked`() {
+        show(musicCard().copy(isTemplateLocked = false))
+
+        composeRule.onNode(templateLock).assertIsLock("Not locked").assertIsOff()
+    }
+
+    private fun Rect.withRoomForAFinger(): Rect {
+        val missingHeight = with(composeRule.density) { 48.dp.toPx() } - height
+        return Rect(left, top - missingHeight / 2, right, bottom + missingHeight / 2)
+    }
+
+    private fun SemanticsNodeInteraction.assertIsLock(stateName: String): SemanticsNodeInteraction =
+        assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
+            .assert(hasStateDescription(stateName))
+
+    private fun rowLocks(): List<SemanticsMatcher> =
+        tokenLabels.values.map { hasContentDescription("Lock ${textOf(it.label)}") }
+
+    private fun musicCardWithEveryRow(): DetailUiState = musicCard()
+        .withManifest(musicCard03.copy(tokens = musicCard03.tokens + borderWidth))
+        .withToken("pressEase", TokenValue.Option("smooth"))
+
+    @Test
+    fun `the item in the menu of Copy has a touch target of at least 48 dp`() {
+        show(musicCard())
+
+        composeRule.onNodeWithContentDescription("More copy options").performClick()
+
+        composeRule.assertControlsHaveRoomForAFinger(hasClickAction() and hasAnyAncestor(isPopup()))
+    }
+
+    @Test
+    fun `a tap on Shuffle asks for new values, and the button has 48 dp`() {
+        show(musicCard())
+        composeRule.assertControlsHaveRoomForAFinger(shuffle)
+
+        composeRule.onNode(shuffle).performClick()
+
+        assertEquals(listOf<DetailAction>(Shuffle), actions)
+    }
+
+    @Test
+    fun `at the end of the panels Shuffle is still in view and below the last row`() {
+        assertLastRowEndsAboveShuffle()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `on a phone in landscape the last row scrolls clear of Shuffle too`() {
+        assertLastRowEndsAboveShuffle()
+    }
+
+    private fun assertLastRowEndsAboveShuffle() {
+        show(musicCard())
+
+        scrollPanelsToEnd()
+
+        composeRule.onNode(shuffle).assertIsDisplayed()
+        composeRule.onNodeWithText("Linear").assertIsDisplayed()
+        assertTrue(touchBounds(hasText("Linear")).bottom <= touchBounds(shuffle).top)
+    }
+
+    @Test
+    fun `on a phone Shuffle shows with an expanded design and covers no other control`() {
+        assertShuffleIsClearWhileExpanded()
+    }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun `in a wide window Shuffle shows with an expanded design and covers no other control`() {
+        assertShuffleIsClearWhileExpanded()
+    }
+
+    private fun assertShuffleIsClearWhileExpanded() {
+        show(musicCard().copy(isExpanded = true))
+
+        composeRule.onNode(shuffle).assertIsDisplayed()
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `in a low window Shuffle is as wide as its icon and keeps its name`() {
+        show(musicCard())
+
+        composeRule.onNode(shuffle).assertIsDisplayed().assertWidthIsEqualTo(56.dp)
+    }
+
+    @Test
+    fun `Shuffle shows only once there is a design`() {
+        show(DetailUiState(isLoading = true))
+        composeRule.onNode(shuffle).assertDoesNotExist()
+
+        state = DetailUiState(isLoading = false)
+        composeRule.onNode(shuffle).assertDoesNotExist()
+
+        state = musicCard()
+        composeRule.onNode(shuffle).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Shuffle is gone while the keyboard is open`() {
+        show(musicCard())
+
+        openKeyboard(height = 600)
+        composeRule.onNode(shuffle).assertDoesNotExist()
+
+        closeKeyboard()
+        composeRule.onNode(shuffle).assertIsDisplayed()
+    }
+
+    private fun scrollPanelsToEnd() {
+        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            scrollBy(0f, Float.MAX_VALUE)
+        }
+    }
+
+    private val borderWidth = "borderWidth" to TokenValue.Number(2)
+    private val slider = SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress)
+
+    private fun slider(label: String) = slider and hasContentDescription("$label, ", substring = true)
+
+    private fun sliderDescriptions(): List<String> = composeRule.onAllNodes(slider).fetchSemanticsNodes()
+        .map { it.config[SemanticsProperties.ContentDescription].single() }
+
+    private fun DetailUiState.withToken(name: String, value: TokenValue): DetailUiState =
+        copy(recipe = recipe?.copy(tokens = recipe.tokens + (name to value)))
+
+    private fun DetailUiState.withManifest(manifest: TemplateManifest): DetailUiState =
+        copy(manifest = manifest, recipe = design?.recipe?.copy(template = manifest.id)?.resolved(manifest))
+
+    private val title = hasText("Tidal Glass")
+    private val save = hasContentDescription("Save")
+    private val addToCollection = hasContentDescription("Add to collection")
+    private val expand = hasContentDescription("Expand")
+    private val shuffle = hasContentDescription("Shuffle")
+    private val templateHeading = hasText("Template")
+    private val templateLock = hasContentDescription("Lock template")
+    private val play = hasContentDescription("Play")
+    private val promptHeading = hasText("Prompt")
+    private val promptText = hasText("Design a music player card", substring = true)
+    private val includeScreenSizes = hasText("Include screen sizes")
+    private val firstColorRow = hasText("Background")
+
+    private fun bounds(matcher: SemanticsMatcher): Rect =
+        composeRule.onNode(matcher).fetchSemanticsNode().boundsInRoot
+
+    private fun screen(): Rect = composeRule.onAllNodes(isRoot()).onFirst().fetchSemanticsNode().boundsInRoot
+
+    private fun pressBack() = composeRule.runOnUiThread {
+        composeRule.activity.onBackPressedDispatcher.onBackPressed()
+    }
+
+    private fun textOf(resource: StringResource): String = runBlocking { getString(resource) }
+
+    private fun clipboardText(): String {
+        composeRule.waitForIdle()
+        val clipboard = composeRule.activity.getSystemService(ClipboardManager::class.java)
+        return clipboard.primaryClip?.getItemAt(0)?.text.toString()
+    }
+
+    private fun musicCard(includeScreenSizes: Boolean = true): DetailUiState {
+        val design = sampleDesign(1, "Tidal Glass")
+        return DetailUiState(
+            design = design,
+            recipe = design.recipe.resolved(musicCard03),
+            manifest = musicCard03,
+            prompt = compilePrompt(design.recipe, musicCard03, sampleTokenWording, includeScreenSizes),
+            includeScreenSizes = includeScreenSizes,
+            isLoading = false,
+        )
+    }
+
+    private fun musicCardInOneCollection(): DetailUiState {
+        val musicCard = musicCard()
+        return musicCard.copy(design = musicCard.design?.copy(isSaved = true, collectionCount = 1))
+    }
+
+    private fun showRecipe(template: String, slots: Map<String, String>) {
+        val recipe = Recipe(template, title = "Quiet Orchard", slots = slots, tokens = emptyMap(), tags = emptyList())
+        show(DetailUiState(design = Design(DesignId(1), recipe), recipe = recipe, isLoading = false))
+    }
+
+    private fun promptLayout(): TextLayoutResult = textLayout(promptText)
+
+    private fun textLayout(matcher: SemanticsMatcher): TextLayoutResult =
+        composeRule.onNode(matcher).fetchSemanticsNode().textLayout()
+
+    private fun SemanticsNode.textLayout(): TextLayoutResult {
+        val layouts = mutableListOf<TextLayoutResult>()
+        config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        return layouts.single()
+    }
+
+    private fun touchPrompt(text: String) =
+        touchPrompt(promptLayout().layoutInput.text.indexOf(text)) { center }
+
+    private fun touchPrompt(index: Int, position: Rect.() -> Offset) {
+        val character = promptLayout().getBoundingBox(index)
+        composeRule.onNode(promptText).performTouchInput { click(character.position()) }
+    }
+
+    private fun phrases(): List<PromptSegment.Phrase> =
+        state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
+
+    private fun promptState(): String? =
+        composeRule.onNode(promptText).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+
+    private fun phraseColors(): List<Pair<Color, Color>> {
+        val layout = promptLayout()
+        val pixels = composeRule.onNode(promptText).captureToImage().toPixelMap()
+        return layout.layoutInput.text.spanStyles.map { phrase ->
+            val box = layout.phraseBoxes(TextRange(phrase.start, phrase.end)).first()
+            val aboveLetters = box.topCenter + Offset(0f, 3f)
+            pixels[aboveLetters.x.roundToInt(), aboveLetters.y.roundToInt()] to phrase.item.color
+        }
+    }
+
+    private fun showWithViewModel() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        val templates = FakeTemplateRepository()
+        val viewModel = DetailViewModel(designs, templates, ShuffleDesign(templates), DetailNavKey(DesignId(1)))
+        composeRule.setContent {
+            val viewModelState by viewModel.state.collectAsState()
+            MotifTheme { DetailScreen(state = viewModelState, onAction = viewModel::onAction, onBack = {}) }
+        }
+    }
+
+    private fun show(shown: DetailUiState, onBack: (() -> Unit)? = { backTaps++ }, tabletopFold: Rect? = null) {
+        state = shown
+        composeRule.setContent {
+            BackHandler { backsOutsideDetail++ }
+            MotifTheme {
+                colors = MaterialTheme.colorScheme
+                DetailScreen(state = state, onAction = actions::add, onBack = onBack, tabletopFold = tabletopFold)
+            }
+        }
+    }
+}

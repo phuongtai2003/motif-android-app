@@ -194,12 +194,12 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5f: `milestone-5/5f-detail-shared` (about 500 lines, 90 moved files)
 
-- [ ] 9. `:feature:detail:impl` moves with its 65 texts and 49 pictures. Two texts change their escapes: `detail_unit_percent` is `%1$d%`, `detail_could_not_save` is `Couldn't save`. The three `expect` functions of "Data and API", `NavigationBackHandler`, and the hex text with `toString(16).uppercase().padStart(6, '0')`. `TokenLabels` holds `StringResource`. `DetailScreenTest` reads a text with `getString` of Compose resources.
+- [x] 9. `:feature:detail:impl` moves with its 65 texts and 49 pictures. Two texts change their escapes: `detail_unit_percent` is `%1$d%`, `detail_could_not_save` is `Couldn't save`. The three `expect` functions of "Data and API", `NavigationBackHandler`, and the hex text with `toString(16).uppercase().padStart(6, '0')`. `TokenLabels` holds `StringResource`. `DetailScreenTest` reads a text with `getString` of Compose resources.
       Files: `feature/detail/impl/**`, `PaneRulesTest.kt`, `DetailRulesTest.kt`
       Check: `./gradlew :feature:detail:impl:verifyRoborazziDebug :feature:detail:impl:compileCommonMainKotlinMetadata :feature:detail:impl:compileKotlinIosArm64`, 212 tests, 49 pictures renamed and none changed
-- [ ] 10. `DetailViewModelTest` goes to `commonTest`, as step 8. Its 9 names with a comma get a name without one.
+- [x] 10. `DetailViewModelTest` goes to `commonTest`, as step 8. Its 9 names with a comma get a name without one.
       Check: `./gradlew :feature:detail:impl:testAndroidHostTest :feature:detail:impl:iosSimulatorArm64Test`, 40 tests on each (T-1)
-- [ ] 11. Run `slider-ends.yaml` and `slider.yaml` once on the `Pixel_10_Pro_XL` emulator, because rows of Detail moved.
+- [x] 11. Run `slider-ends.yaml` and `slider.yaml` once on the `Pixel_10_Pro_XL` emulator, because rows of Detail moved.
 
 ### Pull request 5g: `milestone-5/5g-shared-start` (about 350 lines, 12 moved files)
 
@@ -360,3 +360,7 @@ In the probe:
 - **5e, step 8:** `motif.shared.feature` gives its test libraries to `commonTest` only, because the Android tests of a shared module get them from there.
 - **5e, step 8:** the example paths in `DatabaseRulesTest`, `NavigationRulesTest` and `PaneRulesTest` follow the move too, and `SharedCodeRulesTest` got the module in its list.
 - **5e, step 8:** the test binary for iOS links faster than the 2 minutes in "Risks". The first link of Feed took 28 seconds together with what it compiles before. In a `./gradlew check --rerun-tasks` the link takes 9 seconds and the 7 tests 1 second.
+- **5f, step 9:** `NavigationBackHandler` does not look at the lifecycle, as `BackHandler` does. An expanded design that is leaving the screen would take the next Back. So the handler is on only from `STARTED`. A new test in `DetailScreenTest` holds this: it passed with the old code, failed with the plain `NavigationBackHandler`, and passes now. So Detail has 213 tests on the computer, not 212.
+- **5f, step 9:** `DetailRulesTest.kt` did not change, because it goes by the package and the name of the class. Planted code in the shared folders still fails its rules. `SharedCodeRulesTest` got the module in its list.
+- **5f, step 9:** the Android release app has three more library entries, `adaptive`, `adaptive-android` and `window-core` of JetBrains. With them all 13 new entries are there, the same list as in the probe.
+- **5f, step 11:** both flows passed at the first run on `Pixel_10_Pro_XL` with the debug build. The heights in `slider-ends.yaml` did not change.
