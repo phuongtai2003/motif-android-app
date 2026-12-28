@@ -30,7 +30,7 @@ Tick a line when its milestone has been checked (section 11).
 
 | Topic | Decision |
 |---|---|
-| Platform | Android only, Kotlin, Jetpack Compose |
+| Platform | Android, Kotlin, Jetpack Compose. Milestone 5 adds an iOS app from the same code, with Compose Multiplatform. Since its part 5 it shows Feed and Detail, on the simulator only |
 | Audience | Personal use, not published to a store |
 | Backend | No server of Motif's own. From Milestone 12, a backup at Supabase that the user can turn on with a Google sign-in (F18). No sync between phones, no analytics and no community feed |
 | AI | A model on the phone, through LiteRT-LM. The user picks it from a list of five: two Gemma 4 models and three smaller Qwen models. The mark "Recommended" follows the memory of the phone (7.3). Where this file says Gemma, it means the picked model |
@@ -82,7 +82,7 @@ Tick a line when its milestone has been checked (section 11).
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
 - Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12). In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - The release build starts since 23 December 2026, with R8 and a fake signing key. It needs a real key before the app is given to anyone, and before the first sign-in of F18 (Milestone 12 in section 11). See Known gaps in `docs/project-overview.md`.
-- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gates G2 and G3 passed with 2.4.21 too, and nothing in parts 3 and 4 needed 2.5.0.
+- Kotlin stays at 2.4.21 for now, not 2.5.0. Gate G1 of Milestone 5 passed with both versions on 27 December 2026: copies of the shared modules, with one of the five `api` modules, built in a throwaway project with AGP 9.5.3 and Xcode 27.3, and their 220 tests passed on the computer and on the iOS simulator. The real modules do the same with 2.4.21. JetBrains tested neither version with Xcode 27.3: Kotlin 2.4.21 knows Xcode up to 26.4, and 2.5.0 up to 27.0. Gates G2 to G4 passed with 2.4.21 too, and nothing in parts 3 to 5 needed 2.5.0.
 - Feature `api` modules are shared modules for Android and iOS since part 2 of Milestone 5. Kotlin ABI validation works there, with one dump for Android and one for iOS. It does not work in an Android library with built-in Kotlin, so an `api` module can't become one.
 - With backup off, uninstalling the app or changing phones loses everything, until Milestone 12 is built. On 27 December 2026 the developer chose a backup at Supabase with Google sign-in (F18) for this, in place of an "export to file" and "import from file" option. The export stays possible without a server. Ask before building it, because an exported file would sit outside the encrypted database.
 - The backup of F18 was only researched on 27 December 2026. No build with its libraries, no sign-in and no Supabase project was tried. The open points are under "Still to find out" of Milestone 12 in section 11. The main ones: whether closed sign-ups also stop a new Google account, what a paused Free project means for the backup, and where the private signing key is kept.
@@ -478,7 +478,7 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 The app is split into Gradle modules in three layers: presentation, domain and data. `core` holds what is shared inside a layer. The dependency rules are in `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. `docs/project-overview.md` has the module diagram and says which modules exist today. A module is created when the first milestone needs it.
 
 ```
-app/                    Start of Koin, MainActivity, first screen, WorkManager setup, NavDisplay,
+app/                    The Android app: start of Koin, MainActivity, WorkManager setup, NavDisplay,
                         adaptive navigation
 build-logic/            Gradle convention plugins
 architecture-tests/     Konsist rules for the whole project
@@ -525,8 +525,9 @@ core/datastore          The folder of the DataStore files on iOS, without backup
 core/common             Coroutine dispatchers
 core/testing            Fakes and test rules
 
-shared/                 The iOS framework Shared, made from :core:model, :domain:design,
-                        :domain:generation and the three data modules so far (Milestone 5)
+shared/                 What both apps start with: the first screen, the database error screen and the
+                        list of Koin modules. Also the shell of the iOS app and its framework Shared
+                        (Milestone 5)
 iosApp/                 The Xcode project of the iOS app, not a Gradle module (Milestone 5)
 ```
 
@@ -1193,6 +1194,8 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 
 **App font.** The app's own text is set in Google Sans Flex, one variable font file inside `:core:designsystem`, passed to `MaterialTheme` by `MotifTheme`. Designs never use it: a template's `font` token stays the system's sans, serif or mono family, so the prompt and the exported code stay true.
 
+**On iOS** (part 5 of Milestone 5, tried in the simulator only). The same templates draw the designs, and the blur was seen there too. The system fonts are those of iOS, so some texts are a little wider than on Android.
+
 **Thumbnails.** After a design is first drawn in a grid, record it with `rememberGraphicsLayer()`, call `toImageBitmap()` and save it as a file. Save it again when its tokens change. Check that the background blur appears in the saved image.
 
 ## 9. Data
@@ -1570,8 +1573,8 @@ This section was written on 27 December 2026 from the documents in section 14. N
 
 **Tools**
 - **Unit tests:** JUnit 4, `kotlinx-coroutines-test` and Turbine. Use fakes from `:core:testing`, not a mocking library. The tests of the shared modules use `kotlin.test` without JUnit, because they run on the computer and on the iOS simulator.
-- **Screenshot tests:** Roborazzi. They run on the computer with Robolectric, so no phone is needed.
-- **End-to-end tests:** Maestro flows in `.maestro/`, run against a phone or an emulator.
+- **Screenshot tests:** Roborazzi. They run on the computer with Robolectric, so no phone is needed. The pictures of the shared modules are also drawn on the iOS simulator, with their own baselines.
+- **End-to-end tests:** Maestro flows in `.maestro/`, run against a phone, an emulator or, for five of them, the iOS simulator.
 - **Architecture tests:** Konsist rules in `:architecture-tests` check the layer and naming rules of section 5 for the whole project.
 - **ABI check:** each `feature:*:api` module has two saved ABI dumps, one for Android and one for iOS. The build fails when the public API changes and the dumps were not updated.
 
