@@ -27,15 +27,21 @@ Each flow, the device it needs and what it leaves behind.
 
 ## On iOS
 
-Eight flows run on both platforms with the same checks: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `shuffle.yaml`, `save.yaml`, `collections.yaml` and `panes.yaml`. The other five are for Android only until part 7 of Milestone 5.
+All thirteen flows of the table above run on both platforms with the same checks. `turn-ios.yaml`, `database-error-ios.yaml` and `start-fresh-ios.yaml` are for iOS only.
 
 - Before: `scripts/run_ios.sh` builds the app and starts it on the iPhone 18 Pro simulator, and `scripts/run_ios.sh "iPad Pro 13-inch (M5)"` on the iPad. The simulator must be upright.
 - Run: `maestro --device <simulator id> test .maestro/<flow>.yaml`. The id is in `xcrun simctl list devices booted`. One run at a time.
+- A new simulator: `xcrun simctl create "<name>" "iPhone 18 Pro"` prints its id, and `scripts/run_ios.sh "<name>"` builds, starts it and installs the app. After: `xcrun simctl shutdown <id>` and `xcrun simctl delete <id>`, which also deletes a model file in it.
+- The model file, for `model-benchmark.yaml` and `engine-reuse.yaml`: start the app once, so that it makes its folders, and stop it with `xcrun simctl terminate <id> dev.taiphuong.motif`. Then copy the file with `cp -c models/gemma-4-E2B-it.litertlm "$(xcrun simctl get_app_container <id> dev.taiphuong.motif data)/Library/Application Support/models/"`. The app finds it at its next start. The first run of the engine writes a cache of 788 MB, so both need 3.3 GB. Do this in a new simulator and delete it after the run.
 - After: `xcrun simctl shutdown "iPhone 18 Pro"`, or the iPad. `./gradlew check` needs no booted simulator.
 
 | Flow | Simulator | What it leaves behind |
 |---|---|---|
 | `smoke.yaml`, `slider.yaml`, `blur.yaml`, `shuffle.yaml` | iPhone 18 Pro. They hold no positions that fit only one screen, but no other simulator was tried | Nothing. A changed value and a lock are gone when Detail closes |
+| `choose-model.yaml` | A new iPhone 18 Pro only, because nothing clears the data of the app on iOS. Its first check fails when the question was answered before or a model is ready, so copy the model file after it | The answer, so it runs once on each simulator. The flows after it start in Feed |
+| `ai-models.yaml` | iPhone 18 Pro | Nothing. It taps no button of a model card |
+| `appearance.yaml` | iPhone 18 Pro | The default picks, as on Android. It also sees that iOS shows no "Dynamic" |
+| `model-benchmark.yaml`, `engine-reuse.yaml` | A new iPhone 18 Pro with the model file, as above | Saved results, the model file and the cache of the engine. All go with the simulator |
 | `save.yaml`, `collections.yaml` | iPhone 18 Pro, on which nothing is saved and no collection exists | Nothing. Each removes what it made at its end |
 | `panes.yaml` | iPad Pro 13-inch (M5), upright, on which nothing is saved. Its window is wide enough, so nothing is set before | Nothing |
 | `slider-ends.yaml` | iPhone 18 Pro only, its positions fit that screen | Nothing. It turns the simulator back to portrait, also when it fails |
@@ -52,6 +58,7 @@ What differs from Android when you write a flow:
 - There is no Back key. The item "Feed" of the bar or the rail leads from Library to Feed, and a swipe down closes a sheet.
 - `notVisible` and `visible` go by the whole screen, so an element also counts when only its edge is on the screen or another one lies over it. Scroll a control above "Shuffle" before a drag.
 - A selected cell is `selected: true` itself, and on Android it is a `checked` parent of the cell. `shared/assert-selected.yaml` reads it on both platforms.
+- A picked theme is `selected: true` too, and `checked` on Android. `shared/assert-dark-theme.yaml` reads it on both platforms. A picked mode is `checked: true` on both.
 - An open dialog hides the screen behind it.
 - Whether a list is at the same place is checked with `takeScreenshot` and `assertScreenshot`, as in `turn-ios.yaml`. A name only says that the cell is somewhere on the screen.
 - A swipe takes no variable in `start` and `end`, so different positions need `when: platform`.
