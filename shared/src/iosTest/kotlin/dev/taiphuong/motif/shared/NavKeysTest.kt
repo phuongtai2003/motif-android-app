@@ -14,6 +14,9 @@ import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
+import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
+import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,6 +33,9 @@ class NavKeysTest {
             CollectionListNavKey,
             CollectionNavKey(CollectionId(9)),
             SettingsNavKey,
+            AppearanceNavKey,
+            AiModelsNavKey,
+            ChooseModelNavKey,
             BenchmarkNavKey,
         )
         val serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class))

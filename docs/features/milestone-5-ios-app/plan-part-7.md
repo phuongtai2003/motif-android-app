@@ -142,7 +142,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7c: `milestone-5/7c-settings-shared` (about 400 lines, 110 moved files)
 
-- [ ] 4. The three nav keys in `NavKeys.ios.kt` and `NavKeysTest`. `withDecimals`, `hasDynamicColors` and `offeredThemes` in `:core:designsystem` (`Decimals*.kt`, `ColorSchemes*.kt`), with `DecimalsTest` in `commonTest`: 2.48 with 1 and 2 decimals, 0.05, 9.96 with 1 decimal, 0.
+- [x] 4. The three nav keys in `NavKeys.ios.kt` and `NavKeysTest`. `withDecimals`, `hasDynamicColors` and `offeredThemes` in `:core:designsystem` (`Decimals*.kt`, `ColorSchemes*.kt`), with `DecimalsTest` in `commonTest`: 2.48 with 1 and 2 decimals, 0.05, 9.96 with 1 decimal, 0.
       Check: `./gradlew :core:designsystem:testAndroidHostTest :core:designsystem:iosSimulatorArm64Test :shared:iosSimulatorArm64Test` (T-6, T-7)
 - [ ] 5. `motif.shared.feature` for the module. Code to `src/commonMain/kotlin`, texts to `composeResources/values/strings.xml` (`\'` loses its backslash, `%1$.1f` becomes `%1$s`), `R` to `Res`, `NotificationQuestion` for each platform, `ThemeList` draws `offeredThemes`. The module goes into the lists of `SharedCodeRulesTest`.
       Check: `./gradlew :feature:settings:impl:compileAndroidMain :feature:settings:impl:compileKotlinIosArm64 :feature:settings:impl:compileCommonMainKotlinMetadata`
