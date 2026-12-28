@@ -1,5 +1,9 @@
 package dev.taiphuong.motif.core.designsystem
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -17,6 +21,8 @@ import org.robolectric.annotation.GraphicsMode
 class ColorThemeScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    private val drawnFrame = mutableIntStateOf(0)
 
     @Test
     fun limeSodaLight() = capture(ColorTheme.LIME_SODA, darkTheme = false)
@@ -44,8 +50,17 @@ class ColorThemeScreenshotTest {
 
     private fun capture(colorTheme: ColorTheme, darkTheme: Boolean) {
         composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme, colorTheme = colorTheme) { ThemeSheet(title = colorTheme.name) }
+            Box(Modifier.drawBehind { drawnFrame.intValue }, propagateMinConstraints = true) {
+                MotifTheme(darkTheme = darkTheme, colorTheme = colorTheme) { ThemeSheet(title = colorTheme.name) }
+            }
         }
+        drawSecondFrame()
         composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun drawSecondFrame() {
+        composeRule.waitForIdle()
+        drawnFrame.intValue++
+        composeRule.waitForIdle()
     }
 }

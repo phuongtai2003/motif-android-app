@@ -1,0 +1,134 @@
+package dev.taiphuong.motif.feature.detail.impl
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import kotlin.test.Test
+
+@OptIn(ExperimentalTestApi::class)
+class DetailScreenScreenshotTest {
+    @Test
+    fun detailLight() = capture("detailLight", savedState, darkTheme = false)
+
+    @Test
+    fun detailDark() = capture("detailDark", savedState, darkTheme = true)
+
+    @Test
+    fun notFoundLight() = capture("notFoundLight", notFoundState, darkTheme = false)
+
+    @Test
+    fun notFoundDark() = capture("notFoundDark", notFoundState, darkTheme = true)
+
+    @Test
+    fun sideBySide() = capture(
+        name = "sideBySide",
+        state = musicCardState,
+        darkTheme = false,
+        widthDp = 840,
+        heightDp = 600,
+        density = 2f,
+    )
+
+    @Test
+    fun expanded() = capture("expanded", musicCardState.copy(isExpanded = true), darkTheme = false)
+
+    @Test
+    fun selectedPhrase() = capture(
+        "selectedPhrase",
+        musicCardState.copy(highlightedToken = "radius"),
+        darkTheme = false,
+    )
+
+    @Test
+    fun tabletSize() = capture("tabletSize", musicCardState.copy(size = DesignSize.TABLET), darkTheme = false)
+
+    @Test
+    fun controlsLight() = captureAllPanels("controlsLight", smoothPressState, darkTheme = false)
+
+    @Test
+    fun controlsDark() = captureAllPanels("controlsDark", smoothPressState, darkTheme = true)
+
+    @Test
+    fun locksLight() = captureAllPanels("locksLight", stateWithLocks, darkTheme = false)
+
+    @Test
+    fun locksDark() = captureAllPanels("locksDark", stateWithLocks, darkTheme = true)
+
+    @Test
+    fun colorEditorLight() = capture("colorEditorLight", musicCardState, darkTheme = false) { openPrimaryColor() }
+
+    @Test
+    fun colorEditorDark() = capture("colorEditorDark", musicCardState, darkTheme = true) { openPrimaryColor() }
+
+    @Test
+    fun copyMenuLight() = captureCopyMenu("copyMenuLight", includeScreenSizes = false, darkTheme = false)
+
+    @Test
+    fun copyMenuDark() = captureCopyMenu("copyMenuDark", includeScreenSizes = false, darkTheme = true)
+
+    @Test
+    fun copyMenuCheckedLight() = captureCopyMenu("copyMenuCheckedLight", includeScreenSizes = true, darkTheme = false)
+
+    @Test
+    fun copyMenuCheckedDark() = captureCopyMenu("copyMenuCheckedDark", includeScreenSizes = true, darkTheme = true)
+
+    @Test
+    fun invalidHex() = capture("invalidHex", musicCardState, darkTheme = false) {
+        openPrimaryColor()
+        onNodeWithText("Hex").performTextReplacement("#12")
+    }
+
+    @Test
+    fun stageTemplatesLight() = captureStages("stageTemplatesLight", 412, 684) {
+        StageTemplatesPicture(darkTheme = false)
+    }
+
+    @Test
+    fun stageTemplatesDark() = captureStages("stageTemplatesDark", 412, 684) { StageTemplatesPicture(darkTheme = true) }
+
+    @Test
+    fun stageSizesLight() = captureStages("stageSizesLight", 380, 1029) { StageSizesPicture(darkTheme = false) }
+
+    @Test
+    fun stageSizesDark() = captureStages("stageSizesDark", 380, 1029) { StageSizesPicture(darkTheme = true) }
+
+    private fun SkikoComposeUiTest.openPrimaryColor() {
+        onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
+        onNodeWithText("Accent").performScrollTo()
+    }
+
+    private fun captureAllPanels(name: String, state: DetailUiState, darkTheme: Boolean) =
+        capture(name, state, darkTheme, heightDp = 3900, density = 2f)
+
+    private fun captureCopyMenu(name: String, includeScreenSizes: Boolean, darkTheme: Boolean) =
+        capture(name, musicCardState.copy(includeScreenSizes = includeScreenSizes), darkTheme) {
+            onNodeWithContentDescription("More copy options").performSemanticsAction(SemanticsActions.OnClick)
+        }
+
+    private fun captureStages(name: String, widthDp: Int, heightDp: Int, stages: @Composable () -> Unit) =
+        iosPicture("${this::class.qualifiedName}.$name", widthDp, heightDp, density = 2f, content = stages)
+
+    private fun capture(
+        name: String,
+        state: DetailUiState,
+        darkTheme: Boolean,
+        widthDp: Int = 412,
+        heightDp: Int = 915,
+        density: Float = 3f,
+        beforePicture: SkikoComposeUiTest.() -> Unit = {},
+    ) = iosPicture(
+        name = "${this::class.qualifiedName}.$name",
+        widthDp = widthDp,
+        heightDp = heightDp,
+        density = density,
+        beforePicture = beforePicture,
+    ) {
+        DetailPicture(state, darkTheme)
+    }
+}
