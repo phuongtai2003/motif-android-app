@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasStateDescription
@@ -11,6 +11,7 @@ import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

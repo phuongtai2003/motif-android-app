@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.os.Build
@@ -10,6 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

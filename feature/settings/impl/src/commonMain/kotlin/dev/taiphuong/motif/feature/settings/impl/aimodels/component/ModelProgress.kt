@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.designsystem.MotifBusyProgressBar
 import dev.taiphuong.motif.core.designsystem.MotifProgressBar
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.partialBytes
 
 @Composable
 internal fun ModelProgress(item: ModelItem) {

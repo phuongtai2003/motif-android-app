@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -32,6 +32,7 @@ import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
 import dev.taiphuong.motif.feature.settings.impl.component.animated
 import dev.taiphuong.motif.feature.settings.impl.settings_model_in_use

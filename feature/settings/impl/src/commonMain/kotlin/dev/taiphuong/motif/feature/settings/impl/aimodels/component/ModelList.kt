@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifLoadingIndicator
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
 
 @Composable

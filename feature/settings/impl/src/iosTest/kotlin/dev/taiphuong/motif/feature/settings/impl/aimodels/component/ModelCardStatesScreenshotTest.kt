@@ -1,6 +1,11 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.feature.settings.impl.aimodels.MILLIS_UNTIL_BAR_MOVED
+import dev.taiphuong.motif.feature.settings.impl.aimodels.ModelCardsPicture
+import dev.taiphuong.motif.feature.settings.impl.aimodels.downloadCards
+import dev.taiphuong.motif.feature.settings.impl.aimodels.errorCards
+import dev.taiphuong.motif.feature.settings.impl.aimodels.fileCards
 import dev.taiphuong.motif.feature.settings.impl.iosPicture
 import kotlin.test.Test
 

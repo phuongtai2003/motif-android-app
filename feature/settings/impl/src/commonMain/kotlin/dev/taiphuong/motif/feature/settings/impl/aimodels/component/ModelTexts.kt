@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.withDecimals

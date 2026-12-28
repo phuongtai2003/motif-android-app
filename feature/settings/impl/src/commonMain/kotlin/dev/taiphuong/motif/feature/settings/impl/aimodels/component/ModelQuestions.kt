@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -7,6 +7,10 @@ import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.Res
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.MemoryQuestion
+import dev.taiphuong.motif.feature.settings.impl.aimodels.partialBytes
 import dev.taiphuong.motif.feature.settings.impl.settings_model_cancel
 import dev.taiphuong.motif.feature.settings.impl.settings_model_delete
 import dev.taiphuong.motif.feature.settings.impl.settings_model_delete_explanation

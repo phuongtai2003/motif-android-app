@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -22,6 +22,7 @@ import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

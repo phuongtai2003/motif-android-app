@@ -9,7 +9,7 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
-import dev.taiphuong.motif.feature.settings.impl.aimodels.withNotificationQuestion
+import dev.taiphuong.motif.feature.settings.impl.aimodels.component.withNotificationQuestion
 import dev.taiphuong.motif.feature.settings.impl.choosemodel.ChooseModelScreen
 import dev.taiphuong.motif.feature.settings.impl.choosemodel.ChooseModelViewModel
 import org.koin.compose.viewmodel.koinViewModel

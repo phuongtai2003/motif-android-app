@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -15,6 +15,8 @@ import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.canBeDeleted
 import dev.taiphuong.motif.feature.settings.impl.settings_model_continue
 import dev.taiphuong.motif.feature.settings.impl.settings_model_continue_name
 import dev.taiphuong.motif.feature.settings.impl.settings_model_delete

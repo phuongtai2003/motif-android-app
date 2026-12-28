@@ -8,7 +8,7 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsScreen
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
-import dev.taiphuong.motif.feature.settings.impl.aimodels.withNotificationQuestion
+import dev.taiphuong.motif.feature.settings.impl.aimodels.component.withNotificationQuestion
 import org.koin.compose.viewmodel.koinViewModel
 
 fun EntryProviderScope<NavKey>.aiModelsEntry(navigator: Navigator) {

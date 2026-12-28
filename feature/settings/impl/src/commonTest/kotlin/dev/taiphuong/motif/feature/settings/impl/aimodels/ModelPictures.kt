@@ -19,6 +19,7 @@ import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelInfo
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.component.ModelCard
 
 internal const val MILLIS_UNTIL_BAR_MOVED = 1_000L
 

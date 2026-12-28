@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.aimodels
+package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.annotation.SuppressLint
@@ -14,6 +14,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 
 @SuppressLint("InlinedApi")
 private const val NOTIFICATION_PERMISSION = POST_NOTIFICATIONS
