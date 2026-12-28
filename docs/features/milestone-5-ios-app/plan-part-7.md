@@ -187,7 +187,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 - [x] 16. `appearance.yaml`: on iOS a theme is `selected: true`, and "Dynamic" is not visible. The step goes into a shared flow for both platforms. The other four flows change only their header.
       Check: on a new simulator, in this order and each once: `choose-model`, `ai-models`, `appearance`. Then the model file with `cp -c` into `Library/Application Support/models/` of the app (`xcrun simctl get_app_container <id> dev.taiphuong.motif data`), and `model-benchmark` and `engine-reuse`. `appearance.yaml` once on `Motif_No_Model` (T-10 to T-14). Delete the simulator after it: the model and its cache need 3.3 GB
-- [ ] 17. `.claude/rules/flows.md`: all thirteen flows run on both platforms, how the model file gets into a simulator, and that `choose-model.yaml` needs a new simulator.
+- [x] 17. `.claude/rules/flows.md`: all thirteen flows run on both platforms, how the model file gets into a simulator, and that `choose-model.yaml` needs a new simulator.
 
 ### Pull request 7j: `milestone-5/7j-docs` (about 150 lines)
 
