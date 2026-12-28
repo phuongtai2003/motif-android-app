@@ -445,10 +445,11 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - The 31 tests of the three view models of Settings and the 13 of the test screen run on the iOS simulator too.
   - `:feature:settings:impl` and `:feature:benchmark:impl`, on iOS only: 58 and 6 pictures, one test for each.
   - `:shared`, on iOS only: `IosGraphTest`, which builds every part of the iOS app and fails when one is missing. `NavKeysTest` also saves `AppearanceNavKey`, `AiModelsNavKey` and `ChooseModelNavKey`.
-  - `:core:designsystem`: `DecimalsTest`, which checks that a number in a text has the asked decimals and is rounded.
+  - `:core:designsystem`: `DecimalsTest`, which checks that a number in a text has the asked decimals and is rounded, and how a whole number is written.
+  - `:feature:settings:impl`, on the computer only: a case in `ModelTextsTest` for a phone in Arabic, where both numbers of a model have the digits of the phone.
   - `:data:generation`: two new cases in `DownloadSpaceTest` for the cache of the engine, and one in the iOS `GenerationDataModuleTest`, which checks that the iOS app counts it.
-  - `:architecture-tests`: one rule for log lines in all code, and new cases for the clipboard, for a definition that Koin gets after the start, for a wildcard import of a feature `api`, and for a ViewModel or a screen in a file for one platform.
-- After part 7 of Milestone 5 the project has 1565 tests on the computer, 253 of them screenshot tests with the baselines of Milestone 4, and 895 tests on the iOS simulator, 253 of them pictures. How they ran from scratch is in the test report of the part.
+  - `:architecture-tests`: one rule for log lines in all code, and new cases for the clipboard, for a definition that Koin gets after the start, for a wildcard import of a feature `api`, and for a ViewModel or a screen in a file for one platform or in `:app`.
+- After part 7 of Milestone 5 the project has 1568 tests on the computer, 253 of them screenshot tests with the baselines of Milestone 4, and 896 tests on the iOS simulator, 253 of them pictures. How they ran from scratch is in the test report of the part.
 - `FeedSizesScreenshotTest`, `LibrarySizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw Feed, Library, Detail and Appearance at 360, 412 and 600 dp wide, at 915 x 412 landscape and at 200% font size, each in light and dark mode. Appearance is also drawn at 840, 1280 and 1600 dp. Feed and Library are drawn as a pane of 400, 600 and 800 dp instead, and Detail as a pane of 344, 584 and 704 dp and half open at 701 x 841 dp. A collection has the sizes of Library, and "Collections" those of Appearance.
 - The thirteen Maestro flows in `.maestro/` are:
   - `smoke.yaml`: Feed to Detail and back.
@@ -627,6 +628,7 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - After a download the check of the file took 12 seconds for 2.48 GB, in a release build on the simulator. A real iPhone was not measured.
   - The code and the texts of the test screen are in the release build of both apps, but no button leads there.
   - On iOS a number in a text always has a dot, also in a language that writes a comma.
+  - On Android the whole numbers in the texts of Library, Detail and `:core:ui` always have the digits 0 to 9, also on a phone whose language has its own digits, since parts 5 and 6. Settings and the test screen use the digits of the phone (`withPhoneDigits`).
   - A simulator has no mobile network. So the tests check the settings that refuse mobile data and a hotspot, and make up the error that iOS gives then.
   - `scripts/run_ios.sh` starts the simulator without a window, and `open -a Simulator` shows it. The Xcode project was written by hand and never opened in the Xcode app.
   - `CollectionNameTest` holds invisible characters above U+FFFF, such as the tag characters in the flag of England, on the computer and on the iOS simulator. On iOS 27.3 all 127 format characters above U+FFFF are refused. Only iOS 27.3 was tried, and the app allows iOS 18.0.
