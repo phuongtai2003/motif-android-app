@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.architecture
 
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.Test
 
@@ -10,14 +11,22 @@ private const val COLLECTION_NAV_KEY =
     "feature/library/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
 private const val SHEET_SCENES = "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
-private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\s*:[^{=]*\bNavKey\b""")
+private val navKeyDeclaration =
+    Regex("""\b(?:class|object|interface)\s+(\w+)\s*(?:\([^{]*?\))?\s*:[^{=]*(?<!<)\bNavKey\b""")
+private val featureApiSource = Regex("""feature/\w+/api/src/commonMain/.+""")
 private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/NavKeys.ios.kt"
 private val sharedScreenSource = Regex("""(feature/\w+/impl|shared)/src/commonMain/.+""")
 private val navKeyWithPackage = Regex("""\bdev\.taiphuong\.motif\.feature\.\w+\.api\.(?:\w+\.)*(\w+NavKey)\b""")
 private val wildcardImportOfAnApi =
     Regex("""(?m)^\s*import\s+dev\.taiphuong\.motif\.feature\.\w+\.api\.(\w+\.)*\*""")
 private val renamedNavKeyImport = Regex("""(?m)^\s*import\s+[\w.]+NavKey\s+as\b""")
-private val savedNavKey = Regex("""\bsubclass\((\w+)::class\)""")
+private val savedNavKey = Regex("""(?m)^\s*subclass\((\w+)::class\)""")
+private const val ANDROID_START_VIEW = "app/src/main/kotlin/dev/taiphuong/motif/MainActivity.kt"
+private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
+private val valueOfDeveloperTools = Regex("""\bshow(?:DeveloperTools|ModelBenchmark)\s*=\s*([^,)\n]+)""")
+private val debuggableCheck =
+    Regex("""(?m)get\(\) = applicationInfo\.flags and ApplicationInfo\.FLAG_DEBUGGABLE != 0$""")
+private val valuesOfDebugBuilds = listOf("Platform.isDebugBinary", "showDeveloperTools", "showsDeveloperTools")
 private val textProperty = Regex("""\bva[lr]\s+\w+\s*:[^=,)\n]*\bString\b""")
 
 class NavigationRulesTest {
@@ -53,6 +62,65 @@ class NavigationRulesTest {
     @Test
     fun `the rule for the nav keys reads the key of a collection`() {
         assertTrue(navKeyDeclaration.containsMatchIn(sources.getValue(COLLECTION_NAV_KEY)))
+    }
+
+    @Test
+    fun `every nav key is named as one and is in the api of a feature`() {
+        assertEquals(
+            emptyList(),
+            navKeysInTheWrongPlace(sources),
+            "The rules for the nav keys find a key by a name that ends in NavKey, in the package of a feature api. " +
+                "Another key is missed, and the iOS app stops when it saves the back stack.",
+        )
+    }
+
+    @Test
+    fun `a nav key with another name or in another place is found, and a scene strategy is not`() {
+        val api = "feature/feed/api/src/commonMain/kotlin"
+        val screen = "feature/feed/impl/src/commonMain/kotlin/PlantedEntry.kt"
+        val files = mapOf(
+            "$api/PlantedPlace.kt" to "data class PlantedPlace(val id: Long = 0) : NavKey",
+            "$api/PlantedFamily.kt" to "sealed interface PlantedFamily : NavKey",
+            screen to "internal data object PlantedNavKey : NavKey",
+            "$api/FeedNavKey.kt" to "data object FeedNavKey : NavKey",
+            "shared/src/commonMain/kotlin/Scenes.kt" to "internal class SheetScenes : SceneStrategy<NavKey> {",
+        )
+
+        assertEquals(
+            listOf("PlantedPlace", "PlantedFamily", "PlantedNavKey"),
+            navKeysInTheWrongPlace(files),
+        )
+    }
+
+    @Test
+    fun `only a debug build shows the test screen`() {
+        assertEquals(
+            valuesOfDebugBuilds,
+            valuesOfDeveloperTools(sources),
+            "The test screen loads any model and shows raw errors, so a release build must not show it. Pass on " +
+                "showsDeveloperTools of MainActivity and Platform.isDebugBinary, and no other value.",
+        )
+        assertTrue(
+            debuggableCheck.containsMatchIn(sources.getValue(ANDROID_START_VIEW)),
+            "showsDeveloperTools of MainActivity asks only whether the build is debuggable.",
+        )
+    }
+
+    @Test
+    fun `a start file that always shows the test screen is found`() {
+        val androidStart = sources.getValue(ANDROID_START_VIEW)
+        val plantedInAndroid = androidStart.replace("= showsDeveloperTools", "= true")
+        val plantedInIos = sources.getValue(IOS_START_VIEW).replace("Platform.isDebugBinary", "true")
+
+        assertEquals(
+            listOf("Platform.isDebugBinary", "showDeveloperTools", "true"),
+            valuesOfDeveloperTools(sources + (ANDROID_START_VIEW to plantedInAndroid)),
+        )
+        assertEquals(
+            listOf("showDeveloperTools", "showsDeveloperTools", "true"),
+            valuesOfDeveloperTools(sources + (IOS_START_VIEW to plantedInIos)),
+        )
+        assertFalse(debuggableCheck.containsMatchIn(androidStart.replace("!= 0", "!= 0 || true")))
     }
 
     @Test
@@ -104,7 +172,7 @@ class NavigationRulesTest {
     }
 
     @Test
-    fun `a nav key of a shared screen that the iOS app only imports is found, and a listed one is not`() {
+    fun `a nav key that iOS only imports or has in a comment is found, and a listed one is not`() {
         val files = mapOf(
             "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt" to
                 "import dev.taiphuong.motif.feature.detail.api.DetailNavKey\n" +
@@ -116,7 +184,8 @@ class NavigationRulesTest {
             "app/src/main/kotlin/PlantedEntry.kt" to
                 "import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey\n",
             IOS_NAV_KEYS to
-                "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\nsubclass(DetailNavKey::class)",
+                "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\n" +
+                "// subclass(SettingsNavKey::class)\nsubclass(DetailNavKey::class)",
         )
 
         assertEquals(
@@ -203,6 +272,15 @@ class NavigationRulesTest {
     private fun otherFilesThatNameModalBottomSheet(files: Map<String, String>): List<String> = files
         .filter { (path, text) -> path != SHEET_SCENES && modalBottomSheet.containsMatchIn(text) }
         .keys.toList()
+
+    private fun valuesOfDeveloperTools(files: Map<String, String>): List<String> = files.values
+        .flatMap { text -> valueOfDeveloperTools.findAll(text).map { it.groupValues[1].trim() } }
+        .sorted()
+
+    private fun navKeysInTheWrongPlace(files: Map<String, String>): List<String> = files.flatMap { (path, text) ->
+        navKeyDeclaration.findAll(text).map { it.groupValues[1] }
+            .filterNot { name -> featureApiSource.matches(path) && name.endsWith("NavKey") }
+    }
 
     private fun navKeysThatIosCannotSave(files: Map<String, String>): Set<String> {
         val saved = savedNavKey.findAll(files.getValue(IOS_NAV_KEYS)).map { it.groupValues[1] }

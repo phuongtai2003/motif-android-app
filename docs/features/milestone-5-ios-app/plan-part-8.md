@@ -79,11 +79,11 @@ Who does what: a **builder** the steps 1 to 14 and 19, the **main session** with
 
 Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes into the test that already holds its topic, and gets a test with a planted fault. Planted code runs with `--no-build-cache`.
 
-- [ ] 2. `NavigationRulesTest`, the test screen: the values given to `showDeveloperTools` and `showModelBenchmark` in all production code are exactly `showsDeveloperTools`, `Platform.isDebugBinary` and `showDeveloperTools`, and `MainActivity.kt` holds `applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0`. Plant `true` in either start file.
-- [ ] 3. `NavigationRulesTest`, nav keys: each class or object that is a `NavKey` has a name that ends in `NavKey` and is in `feature/x/api`. There are 11 today. `SceneStrategy<NavKey>` is no key. A line in `NavKeys.ios.kt` that is a comment does not count.
-- [ ] 4. `InjectionRulesTest`: `rememberKoinModules` joins `loadModules` and `loadKoinModules`. `NetworkRulesTest`: no Kotlin or Swift production file names `openUri`, `UriHandler`, `LocalUriHandler`, `LinkAnnotation`, `ACTION_VIEW`, `ACTION_SEND`, `openURL`, `SFSafariViewController` or `UIActivityViewController`. The message says: "Opening an address or sharing a text sends data out of the app. Ask the developer first."
+- [x] 2. `NavigationRulesTest`, the test screen: the values given to `showDeveloperTools` and `showModelBenchmark` in all production code are exactly `showsDeveloperTools`, `Platform.isDebugBinary` and `showDeveloperTools`, and `MainActivity.kt` holds `applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0`. Plant `true` in either start file.
+- [x] 3. `NavigationRulesTest`, nav keys: each class or object that is a `NavKey` has a name that ends in `NavKey` and is in `feature/x/api`. There are 11 today. `SceneStrategy<NavKey>` is no key. A line in `NavKeys.ios.kt` that is a comment does not count.
+- [x] 4. `InjectionRulesTest`: `rememberKoinModules` joins `loadModules` and `loadKoinModules`. `NetworkRulesTest`: no Kotlin or Swift production file names `openUri`, `UriHandler`, `LocalUriHandler`, `LinkAnnotation`, `ACTION_VIEW`, `ACTION_SEND`, `openURL`, `SFSafariViewController` or `UIActivityViewController`. The message says: "Opening an address or sharing a text sends data out of the app. Ask the developer first."
       Check for 2 to 4: `./gradlew :architecture-tests:test`
-- [ ] 5. `gradle.properties`: `-Xmx6g` in place of `-Xmx4096m`, all else stays.
+- [x] 5. `gradle.properties`: `-Xmx6g` in place of `-Xmx4096m`, all else stays.
       Check: `./gradlew assembleDebug`. The iPhone build is the tester's
 
 ### Pull request 8c: `milestone-5/8c-digits` (about 90 lines, only with decision 3)
@@ -295,3 +295,8 @@ This list also goes into the test report and into the known gaps.
 - **What the engine does without room for its cache** on Android, on a GPU and on a real iPhone, and whether iOS empties the cache folder at a bad moment.
 - **The digits of a phone in Arabic or Persian** on a device. Tests cover them.
 - **The lines about the later milestones.** They come from reading.
+
+## Notes from the build
+
+- 29 December 2026, step 3: an interface that is a `NavKey` counts too, or a class of its family would be missed. The rule compares no number of keys, so a new key needs no change of the rule. The probe counted 11.
+- 29 December 2026, step 4: the rule reads the names in the list. Another way, such as `UIApplication.shared.open(address)` in Swift or the text of an Android action in quotes, is not found.

@@ -45,6 +45,11 @@ class NetworkRulesTest {
 
     private val downloadsOfXcode = Regex("""\b(curl|wget)\b""")
 
+    private val addressOrSharedText = Regex(
+        """\b(openUri|UriHandler|LocalUriHandler|LinkAnnotation|ACTION_VIEW|ACTION_SEND|openURL""" +
+            """|SFSafariViewController|UIActivityViewController)\b""",
+    )
+
     @Test
     fun `only HttpModelTransfer names a network library`() {
         assertEquals(
@@ -108,6 +113,34 @@ class NetworkRulesTest {
             "The app opens a connection only to download a model. Leave that to UrlSessionModelTransfer in " +
                 ":data:generation, and call shared code from Swift.",
         )
+    }
+
+    @Test
+    fun `no code opens an address or shares a text`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(addressOrSharedText, productionCode + readAll(swiftFiles)),
+            "Opening an address or sharing a text sends data out of the app. Ask the developer first.",
+        )
+    }
+
+    @Test
+    fun `every way to open an address or to share a text is found, and an address of the app is not`() {
+        val offenders = listOf(
+            "uriHandler.openUri(address)",
+            "class Planted(private val handler: UriHandler)",
+            "val handler = LocalUriHandler.current",
+            "LinkAnnotation.Url(address)",
+            "Intent(Intent.ACTION_VIEW, address)",
+            "Intent(Intent.ACTION_SEND)",
+            "@Environment(\\.openURL) private var openAddress",
+            "UIApplication.sharedApplication.openURL(address)",
+            "SFSafariViewController(url: address)",
+            "UIActivityViewController(activityItems: [text], applicationActivities: nil)",
+        )
+        val others = listOf("Intent(context, MainActivity::class.java)", "NSURL.fileURLWithPath(path)")
+
+        assertEquals(offenders, (offenders + others).filter { addressOrSharedText.containsMatchIn(it) })
     }
 
     @Test

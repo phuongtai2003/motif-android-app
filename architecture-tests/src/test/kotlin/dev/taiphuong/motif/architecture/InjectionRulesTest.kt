@@ -17,7 +17,7 @@ class InjectionRulesTest {
 
     private val overrideLoggerOrComment = Regex("""\ballowOverride\([^)]*\)|\w*(?i:logger)\w*|//.*|/\*""")
     private val startOfKoin = Regex("""\bstartKoin\b""")
-    private val laterDefinition = Regex("""\b(loadModules|loadKoinModules)\b|\bdeclare\s*[(<]""")
+    private val laterDefinition = Regex("""\b(loadModules|loadKoinModules|rememberKoinModules)\b|\bdeclare\s*[(<]""")
     private val replacedLibraries = Regex("""hilt|dagger|javax\.inject""", RegexOption.IGNORE_CASE)
     private val fileThatCanNameALibrary =
         Regex(""".*\.(kt|java|gradle\.kts|pro|keep)|libs\.versions\.toml|AndroidManifest\.xml""")
@@ -93,6 +93,7 @@ class InjectionRulesTest {
         val offenders = listOf(
             "koin.loadModules(listOf(planted))",
             "import org.koin.core.context.loadKoinModules",
+            "rememberKoinModules { listOf(planted) }",
             "koin.declare(repository)",
             "scope.declare<DesignRepository>(repository)",
         )
