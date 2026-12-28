@@ -1,16 +1,17 @@
 plugins {
-    id("motif.android.library")
-    id("motif.android.compose")
-    id("motif.android.screenshot")
+    id("motif.shared.compose")
 }
 
-dependencies {
-    implementation(projects.core.designsystem)
-    implementation(projects.core.model)
-    implementation(projects.core.render)
-    implementation(projects.domain.design)
-
-    testImplementation(projects.core.testing)
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.designsystem)
+            implementation(projects.core.model)
+            implementation(projects.core.render)
+            implementation(projects.domain.design)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(projects.core.testing)
+        }
+    }
 }

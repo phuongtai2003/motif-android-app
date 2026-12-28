@@ -58,7 +58,8 @@ internal class TemplateScreenshotTest(private val template: TemplateFile, privat
             }
         }
         drawSecondFrame()
-        composeRule.onRoot().captureRoboImage("src/test/screenshots/${template.id}.${look.name.lowercase()}.png")
+        composeRule.onRoot()
+            .captureRoboImage("src/screenshots/androidHostTest/${template.id}.${look.name.lowercase()}.png")
     }
 
     private fun drawSecondFrame() {

@@ -1,19 +1,21 @@
 plugins {
-    id("motif.android.library")
-    id("motif.android.compose")
-    id("motif.android.screenshot")
+    id("motif.shared.compose")
 }
 
-dependencies {
-    implementation(projects.core.designsystem)
-    implementation(projects.domain.design)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test)
-    testImplementation(libs.kotlinx.serialization.json)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.designsystem)
+            implementation(projects.domain.design)
+            implementation(libs.compose.ui.tooling.preview)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.kotlinx.serialization.json)
+        }
+    }
 }
 
 tasks.withType<Test>().configureEach {
-    inputs.files("src/main/kotlin", rootDir.resolve("data/design/assets"))
+    inputs.files("src/commonMain/kotlin", rootDir.resolve("data/design/assets"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

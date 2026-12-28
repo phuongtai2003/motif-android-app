@@ -4,7 +4,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import org.jetbrains.compose.resources.stringResource
 
 internal data class CellAction(val label: String, val onPick: () -> Unit)
 
@@ -15,9 +15,10 @@ internal fun cellActions(
     onAddToCollection: () -> Unit,
     onRemoveFromCollection: (() -> Unit)?,
 ): List<CellAction> {
-    val saveLabel = stringResource(if (isSaved) R.string.design_grid_remove_from_saved else R.string.design_grid_save)
-    val addLabel = stringResource(R.string.design_grid_add_to_collection)
-    val removeLabel = stringResource(R.string.design_grid_remove_from_collection)
+    val saveLabel =
+        stringResource(if (isSaved) Res.string.design_grid_remove_from_saved else Res.string.design_grid_save)
+    val addLabel = stringResource(Res.string.design_grid_add_to_collection)
+    val removeLabel = stringResource(Res.string.design_grid_remove_from_collection)
     return listOfNotNull(
         CellAction(saveLabel) { onSavedChange(!isSaved) },
         CellAction(addLabel, onAddToCollection),

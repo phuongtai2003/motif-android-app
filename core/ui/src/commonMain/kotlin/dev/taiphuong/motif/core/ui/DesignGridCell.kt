@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.core.ui
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -31,6 +29,8 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerToggleButton
 import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.domain.design.ComponentType
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun DesignGridCell(
@@ -77,7 +77,7 @@ private fun Modifier.cellSemantics(isSelected: Boolean, actions: List<CellAction
 
 @Composable
 private fun CellContent(cell: DesignCell, onSavedChange: (Boolean) -> Unit) {
-    val description = stringResource(cell.type.descriptionId(), cell.title)
+    val description = stringResource(cell.type.descriptionResource(), cell.title)
     DesignPreview(
         recipe = cell.recipe,
         modifier = Modifier
@@ -108,21 +108,20 @@ private fun SaveButton(isSaved: Boolean, onSavedChange: (Boolean) -> Unit) {
         onChange = onSavedChange,
         icon = MotifIcons.Bookmark,
         iconWhenOn = MotifIcons.BookmarkFilled,
-        name = stringResource(R.string.design_grid_save),
-        stateName = stringResource(if (isSaved) R.string.design_grid_saved else R.string.design_grid_not_saved),
+        name = stringResource(Res.string.design_grid_save),
+        stateName = stringResource(if (isSaved) Res.string.design_grid_saved else Res.string.design_grid_not_saved),
     )
 }
 
-@StringRes
-private fun ComponentType.descriptionId(): Int = when (this) {
-    ComponentType.CARD -> R.string.design_grid_card
-    ComponentType.BUTTON -> R.string.design_grid_button
-    ComponentType.INPUT -> R.string.design_grid_input
-    ComponentType.TOGGLE -> R.string.design_grid_toggle
-    ComponentType.NAVIGATION -> R.string.design_grid_navigation
-    ComponentType.LIST -> R.string.design_grid_list
-    ComponentType.CHART -> R.string.design_grid_chart
-    ComponentType.LOADER -> R.string.design_grid_loader
-    ComponentType.DATE_PICKER -> R.string.design_grid_date_picker
-    ComponentType.EMPTY_STATE -> R.string.design_grid_empty_state
+private fun ComponentType.descriptionResource(): StringResource = when (this) {
+    ComponentType.CARD -> Res.string.design_grid_card
+    ComponentType.BUTTON -> Res.string.design_grid_button
+    ComponentType.INPUT -> Res.string.design_grid_input
+    ComponentType.TOGGLE -> Res.string.design_grid_toggle
+    ComponentType.NAVIGATION -> Res.string.design_grid_navigation
+    ComponentType.LIST -> Res.string.design_grid_list
+    ComponentType.CHART -> Res.string.design_grid_chart
+    ComponentType.LOADER -> Res.string.design_grid_loader
+    ComponentType.DATE_PICKER -> Res.string.design_grid_date_picker
+    ComponentType.EMPTY_STATE -> Res.string.design_grid_empty_state
 }
