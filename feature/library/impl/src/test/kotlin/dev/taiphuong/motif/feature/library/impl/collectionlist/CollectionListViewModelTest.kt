@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collectionlist
 
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId

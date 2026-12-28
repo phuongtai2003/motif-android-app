@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collection
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu
@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import dev.taiphuong.motif.core.designsystem.BackButton
 import dev.taiphuong.motif.core.designsystem.FittingTitle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.feature.library.impl.R
 import org.jetbrains.compose.resources.painterResource
 
 @Composable

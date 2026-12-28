@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collectionlist
 
 import dev.taiphuong.motif.domain.design.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.DesignCollection

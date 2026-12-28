@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.addtocollection
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface

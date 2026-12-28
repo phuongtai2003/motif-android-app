@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collection
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue

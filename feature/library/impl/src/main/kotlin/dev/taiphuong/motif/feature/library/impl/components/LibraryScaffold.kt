@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.designsystem.TitleBadge
+import dev.taiphuong.motif.feature.library.impl.R
 
 @Composable
 internal fun LibraryScaffold(

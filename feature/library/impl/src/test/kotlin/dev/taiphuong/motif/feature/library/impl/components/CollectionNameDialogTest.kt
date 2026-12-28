@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsProperties

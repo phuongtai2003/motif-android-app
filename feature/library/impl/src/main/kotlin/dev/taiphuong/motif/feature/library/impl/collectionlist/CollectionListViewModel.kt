@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collectionlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

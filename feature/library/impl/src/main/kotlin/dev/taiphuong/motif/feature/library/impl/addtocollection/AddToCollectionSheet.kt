@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.addtocollection
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.feature.library.impl.R
+import dev.taiphuong.motif.feature.library.impl.components.CollectionNameDialog
 import org.jetbrains.compose.resources.painterResource
 
 private val SidePadding = 24.dp

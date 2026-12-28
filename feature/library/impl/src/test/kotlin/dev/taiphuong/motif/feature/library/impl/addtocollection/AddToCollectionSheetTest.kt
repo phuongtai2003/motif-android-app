@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.addtocollection
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collection
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +22,9 @@ import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
+import dev.taiphuong.motif.feature.library.impl.R
+import dev.taiphuong.motif.feature.library.impl.components.CollectionNameDialog
+import dev.taiphuong.motif.feature.library.impl.components.EmptyState
 
 @Composable
 internal fun CollectionScreen(

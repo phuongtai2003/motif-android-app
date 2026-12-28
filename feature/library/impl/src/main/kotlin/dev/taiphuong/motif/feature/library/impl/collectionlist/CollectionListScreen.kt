@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collectionlist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +33,13 @@ import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.feature.library.impl.R
+import dev.taiphuong.motif.feature.library.impl.components.CollectionNameDialog
+import dev.taiphuong.motif.feature.library.impl.components.EmptyState
+import dev.taiphuong.motif.feature.library.impl.components.LibraryContentMaxWidth
+import dev.taiphuong.motif.feature.library.impl.components.LibraryScaffold
+import dev.taiphuong.motif.feature.library.impl.components.LibraryView
+import dev.taiphuong.motif.feature.library.impl.components.LibraryViewSwitch
 import org.jetbrains.compose.resources.painterResource
 
 private val RoomForFloatingButton = 88.dp

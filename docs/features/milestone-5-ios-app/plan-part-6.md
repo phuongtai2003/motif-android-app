@@ -123,9 +123,9 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6b: `milestone-5/6b-library-folders` (2 commits, 45 moved files, 64 renamed pictures, about 130 changed lines)
 
-- [ ] 2. Commit 1: `git mv` the 45 files into the folders of "Architecture". No line changes.
+- [x] 2. Commit 1: `git mv` the 45 files into the folders of "Architecture". No line changes.
       Check: `git show --stat -M` shows 45 renames and 0 lines. `./gradlew :feature:library:impl:testDebugUnitTest --rerun`, 146 tests
-- [ ] 3. Commit 2: the package lines and the imports (`R`, `savedCells`, the components, the ViewModels in `LibraryFeatureModule.kt`), the four imports of `MotifApp.kt`, `git mv` of the 64 pictures to their new names, and the example paths of `conventions.md` and `docs/project-overview.md`.
+- [x] 3. Commit 2: the package lines and the imports (`R`, `savedCells`, the components, the ViewModels in `LibraryFeatureModule.kt`), the four imports of `MotifApp.kt`, `git mv` of the 64 pictures to their new names, and the example paths of `conventions.md` and `docs/project-overview.md`.
       Files: `feature/library/impl/**`, `app/…/MotifApp.kt`, the two docs
       Check: `./gradlew :feature:library:impl:verifyRoborazziDebug :app:compileDebugUnitTestKotlin :architecture-tests:test spotlessCheck`: 146 tests, 64 pictures unchanged, no untracked `.png`
 

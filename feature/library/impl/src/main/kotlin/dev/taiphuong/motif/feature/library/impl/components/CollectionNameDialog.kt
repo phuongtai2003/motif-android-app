@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.components
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Row
@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.domain.design.COLLECTION_NAME_MAX_LENGTH
 import dev.taiphuong.motif.domain.design.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.feature.library.impl.R
 
 private val NameFieldWidth = 272.dp
 

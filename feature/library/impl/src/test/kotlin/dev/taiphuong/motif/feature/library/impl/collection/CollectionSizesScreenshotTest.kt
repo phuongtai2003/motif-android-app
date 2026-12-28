@@ -1,9 +1,10 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.collection
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.feature.library.impl.savedCells
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
