@@ -144,9 +144,9 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 - [x] 4. The three nav keys in `NavKeys.ios.kt` and `NavKeysTest`. `withDecimals`, `hasDynamicColors` and `offeredThemes` in `:core:designsystem` (`Decimals*.kt`, `ColorSchemes*.kt`), with `DecimalsTest` in `commonTest`: 2.48 with 1 and 2 decimals, 0.05, 9.96 with 1 decimal, 0.
       Check: `./gradlew :core:designsystem:testAndroidHostTest :core:designsystem:iosSimulatorArm64Test :shared:iosSimulatorArm64Test` (T-6, T-7)
-- [ ] 5. `motif.shared.feature` for the module. Code to `src/commonMain/kotlin`, texts to `composeResources/values/strings.xml` (`\'` loses its backslash, `%1$.1f` becomes `%1$s`), `R` to `Res`, `NotificationQuestion` for each platform, `ThemeList` draws `offeredThemes`. The module goes into the lists of `SharedCodeRulesTest`.
+- [x] 5. `motif.shared.feature` for the module. Code to `src/commonMain/kotlin`, texts to `composeResources/values/strings.xml` (`\'` loses its backslash, `%1$.1f` becomes `%1$s`), `R` to `Res`, `NotificationQuestion` for each platform, `ThemeList` draws `offeredThemes`. The module goes into the lists of `SharedCodeRulesTest`.
       Check: `./gradlew :feature:settings:impl:compileAndroidMain :feature:settings:impl:compileKotlinIosArm64 :feature:settings:impl:compileCommonMainKotlinMetadata`
-- [ ] 6. Tests: the three ViewModel tests (31) to `commonTest`, with `kotlin.test`, `Dispatchers.setMain` and no comma in a name. The others to `androidHostTest` with `robolectric.properties`. `ModelTextsTest` reads its texts through a composable. The 58 pictures to `src/screenshots/androidHostTest/`. One reason in `PictureRulesTest`, until step 14.
+- [x] 6. Tests: the three ViewModel tests (31) to `commonTest`, with `kotlin.test`, `Dispatchers.setMain` and no comma in a name. The others to `androidHostTest` with `robolectric.properties`. `ModelTextsTest` reads its texts through a composable. The 58 pictures to `src/screenshots/androidHostTest/`. One reason in `PictureRulesTest`, until step 14.
       Check: `./gradlew :feature:settings:impl:verifyRoborazziDebug :feature:settings:impl:iosSimulatorArm64Test :architecture-tests:test`: 184 and 31 tests, no picture changes (T-1, T-2, T-3)
 
 ### Pull request 7d: `milestone-5/7d-benchmark-shared` (about 200 lines, 20 moved files)
@@ -291,3 +291,10 @@ In the probe:
 - The rule for `…ViewModel` and `…Screen` of step 11 as a test. A search finds no such file today.
 - The difference of the libraries of the Android release app, and its release build.
 - Other languages on iOS: `withDecimals` always writes a dot there.
+
+## Notes from the build
+
+- 28 December 2026, step 4: `:core:designsystem` had no test in `commonTest`, so its build file now names `kotlin-test` there. The library is in the project already.
+- 28 December 2026, steps 5 and 6 are one commit, because the module does not build its tests between them.
+- 28 December 2026, step 6: the examples of an Android module and of an Android unit test in `conventions.md` are now those of `:feature:benchmark:impl`. Step 7 makes them wrong again and has to change them.
+- 28 December 2026, step 6: `spotlessCheck` ran too, because three lines of the move were longer than 120 characters.

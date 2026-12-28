@@ -113,7 +113,7 @@ class DatabaseRulesTest {
     fun `a screen, the grid and the renderer that log are found, and an api module and a quiet screen are not`() {
         val offenders = listOf(
             "feature/detail/impl/src/commonMain/kotlin/Planted.kt",
-            "feature/settings/impl/src/main/kotlin/Planted.kt",
+            "feature/settings/impl/src/commonMain/kotlin/Planted.kt",
             "core/ui/src/commonMain/kotlin/Planted.kt",
             "core/render/src/iosMain/kotlin/Planted.ios.kt",
         ).map { SourceFile(it, "println(prompt)") }
@@ -363,7 +363,7 @@ class DatabaseRulesTest {
         )
         val others = mapOf(
             "core/database/src/androidMain/kotlin/Cipher.android.kt" to "import java.security.KeyStore",
-            "feature/settings/impl/src/main/kotlin/Rows.kt" to "val SecurityRow = SecondItem()",
+            "feature/settings/impl/src/commonMain/kotlin/Rows.kt" to "val SecurityRow = SecondItem()",
         )
 
         assertEquals(offenders.keys.toList(), filesThatName(keychain, offenders + others))
