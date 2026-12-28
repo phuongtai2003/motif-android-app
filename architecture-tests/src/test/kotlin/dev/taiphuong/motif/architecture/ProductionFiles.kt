@@ -35,6 +35,9 @@ internal val xcodeProjects: List<File> = projectFiles.filter { it.name == "proje
 internal val xcodeSettings: List<File> =
     projectFiles.filter { it.extension in setOf("plist", "xcconfig", "entitlements") }
 
+internal val sharedModulePictures: Set<String> =
+    projectFiles.map(::pathInProject).filter { "/src/screenshots/" in it && it.endsWith(".png") }.toSet()
+
 internal fun readAll(files: List<File>): Map<String, String> {
     assertTrue(
         files.isNotEmpty(),
