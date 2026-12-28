@@ -14,6 +14,7 @@ internal fun rememberGridStateAtLastScroll(): LazyGridState {
     val place =
         rememberSaveable(saver = DesignGridPlaceSaver) { DesignGridPlace(ScrollPosition(index = 0, offset = 0)) }
     LaunchedEffect(place) { place.keepEndOfEachScroll() }
+    LaunchedEffect(place) { place.goBackToLastScrollAtEachNewSize() }
     return place.gridState
 }
 
@@ -29,6 +30,13 @@ private class DesignGridPlace(start: ScrollPosition) {
             .drop(1)
             .filterNot { isScrolling -> isScrolling }
             .collect { endOfLastScroll = currentPosition() }
+    }
+
+    suspend fun goBackToLastScrollAtEachNewSize() {
+        snapshotFlow { gridState.layoutInfo.viewportSize }
+            .drop(1)
+            .filterNot { gridState.isScrollInProgress }
+            .collect { gridState.scrollToItem(endOfLastScroll.index, endOfLastScroll.offset) }
     }
 
     fun positionToSave(): ScrollPosition =

@@ -2,9 +2,13 @@ package dev.taiphuong.motif.core.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -38,6 +42,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
@@ -298,8 +303,57 @@ class DesignGridTest {
         cell("Design 1, card").assertIsNotDisplayed()
     }
 
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the design that was scrolled to is first again when the same grid gets 4 columns and 2 again`() {
+        var gridSize by mutableStateOf(DpSize(412.dp, 915.dp))
+        showTwelveCells { gridSize }
+        scrollByOneRow()
+        val placeBeforeTurn = boundsOf(cell("Design 3, card"))
+
+        gridSize = DpSize(800.dp, 412.dp)
+        composeRule.waitForIdle()
+        gridSize = DpSize(412.dp, 915.dp)
+
+        assertEquals(placeBeforeTurn, boundsOf(cell("Design 3, card")))
+        cell("Design 1, card").assertIsNotDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `a new size during a drag moves nothing, and the next turn goes back to the end of the drag`() {
+        var gridSize by mutableStateOf(DpSize(412.dp, 915.dp))
+        showTwelveCells { gridSize }
+        val rowHeight = rowHeight()
+        composeRule.onRoot().performTouchInput {
+            down(Offset(200.dp.toPx(), height * 0.8f))
+            moveBy(Offset(0f, -viewConfiguration.touchSlop))
+            moveBy(Offset(0f, -rowHeight), delayMillis = 500)
+        }
+        val placeInDrag = boundsOf(cell("Design 3, card"))
+
+        gridSize = DpSize(412.dp, 851.dp)
+        assertEquals(placeInDrag, boundsOf(cell("Design 3, card")))
+
+        composeRule.onRoot().performTouchInput {
+            advanceEventTime(500)
+            up()
+        }
+        gridSize = DpSize(800.dp, 412.dp)
+        composeRule.waitForIdle()
+        gridSize = DpSize(412.dp, 915.dp)
+
+        assertEquals(placeInDrag, boundsOf(cell("Design 3, card")))
+    }
+
+    private fun showTwelveCells(gridSize: () -> DpSize) = composeRule.setContent {
+        Box(Modifier.size(gridSize())) { Grid(List(12) { cardCell(it + 1L, "Design ${it + 1}") }) }
+    }
+
+    private fun rowHeight() = boundsOf(cell("Design 3, card")).top - boundsOf(cell("Design 1, card")).top
+
     private fun scrollByOneRow() {
-        val rowHeight = boundsOf(cell("Design 3, card")).top - boundsOf(cell("Design 1, card")).top
+        val rowHeight = rowHeight()
         composeRule.onRoot().performTouchInput {
             val start = Offset(200.dp.toPx(), height * 0.9f)
             swipe(start, start.copy(y = start.y - rowHeight - viewConfiguration.touchSlop), durationMillis = 2_000)

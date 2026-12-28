@@ -151,13 +151,13 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6e: `milestone-5/6e-ios-shell` (about 150 lines)
 
-- [ ] 11. `EncryptedDesignStorage` remembers that it was opened. `startFresh()` then returns `Ready` and calls no `gate.startFresh()`.
+- [x] 11. `EncryptedDesignStorage` remembers that it was opened. `startFresh()` then returns `Ready` and calls no `gate.startFresh()`.
       Files: `data/design/…/EncryptedDesignStorage.kt`, `EncryptedDesignStorageTest.kt`
       Check: `./gradlew :data:design:testAndroidHostTest --rerun :data:design:iosSimulatorArm64Test` (T-12)
-- [ ] 12. `DesignGridPlace` scrolls to the end of the last scroll at each new size of the grid. A test in `DesignGridTest` makes the grid wider and narrow again, without the saved state.
+- [x] 12. `DesignGridPlace` scrolls to the end of the last scroll at each new size of the grid. A test in `DesignGridTest` makes the grid wider and narrow again, without the saved state.
       Files: `core/ui/…/DesignGridPlace.kt`, `core/ui/src/androidHostTest/…/DesignGridTest.kt`
       Check: `./gradlew :core:ui:verifyRoborazziDebug :feature:feed:impl:verifyRoborazziDebug`, no picture changes (T-9)
-- [ ] 13. `MotifIosApp.ios.kt` calls `MotifScreens` with the entries of Feed, Detail and the four of library, and the fallback "Not on iOS yet".
+- [x] 13. `MotifIosApp.ios.kt` calls `MotifScreens` with the entries of Feed, Detail and the four of library, and the fallback "Not on iOS yet".
       Check: `scripts/run_ios.sh` and one look: bar and Library. `scripts/run_ios.sh "iPad Pro 13-inch (M5)"` and one look: rail and two panes
 
 ### Pull request 6f: `milestone-5/6f-rules` (about 200 lines)
@@ -287,3 +287,5 @@ In the probe:
 
 - 28 December 2026, step 6: the three nav keys are in the first commit of 6c, before the move of library. `NavigationRulesTest` asks for them as soon as library has a `src/commonMain`.
 - 28 December 2026, steps 4 to 6: the planted files of the rules follow library to `src/commonMain`. Two examples need a feature that only Android has, so in `DefinitionRulesTest` one names Settings now, and in `NavigationRulesTest` one names the benchmark.
+- 28 December 2026, step 9: `:app` keeps `motif.android.screenshot` without a screenshot test, because the plugin also brings Robolectric. It drops eight dependencies, and three aliases of androidx leave the version catalog.
+- 28 December 2026, step 12: the change of the probe had a fault. A new size during a drag stopped it for good, because a scroll by code may not interrupt a finger. So a new size during a scroll is skipped now, and a second test in `DesignGridTest` holds this.

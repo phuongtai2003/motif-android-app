@@ -24,16 +24,22 @@ internal class EncryptedDesignStorage(
         this(gate, designDao, templateRepository, { Clock.System.now().toEpochMilliseconds() })
 
     private val mutex = Mutex()
+    private var wasOpened = false
 
     override suspend fun open(): DesignStorageState = mutex.withLock { openGate() }
 
     override suspend fun startFresh(): DesignStorageState = mutex.withLock {
-        gate.startFresh()
-        openGate()
+        if (wasOpened) {
+            DesignStorageState.Ready
+        } else {
+            gate.startFresh()
+            openGate()
+        }
     }
 
     private suspend fun openGate(): DesignStorageState = when (gate.open()) {
         DatabaseOpenResult.Ready -> {
+            wasOpened = true
             addSamplesToEmptyTable()
             DesignStorageState.Ready
         }
