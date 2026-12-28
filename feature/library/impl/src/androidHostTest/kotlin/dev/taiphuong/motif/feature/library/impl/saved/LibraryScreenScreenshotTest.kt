@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.library.impl.saved
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.feature.library.impl.savedCells
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,14 +16,6 @@ import org.robolectric.annotation.GraphicsMode
 class LibraryScreenScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
-
-    private val nothingSaved = LibraryUiState(isLoading = false)
-    private val designsWithSelectedTag = LibraryUiState(
-        cells = savedCells("Tidal Glass", "Slow Harbor", "Rising Tide"),
-        tags = listOf("calm", "glassmorphism", "ocean"),
-        selectedTag = "calm",
-        isLoading = false,
-    )
 
     @Test
     fun savedLight() = capture(designsWithSelectedTag, darkTheme = false)

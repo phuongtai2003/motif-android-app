@@ -3,9 +3,6 @@ package dev.taiphuong.motif.feature.library.impl.components
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.domain.design.CollectionNameProblem
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,18 +24,7 @@ class CollectionNameDialogScreenshotTest {
     fun takenNameDark() = capture(darkTheme = true)
 
     private fun capture(darkTheme: Boolean) {
-        composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                CollectionNameDialog(
-                    title = "New collection",
-                    confirmLabel = "Create",
-                    lastResult = CollectionWriteResult.NameRefused(CollectionNameProblem.TAKEN),
-                    onConfirm = {},
-                    onDismiss = {},
-                    firstName = "Music app",
-                )
-            }
-        }
+        composeRule.setContent { TakenNamePicture(darkTheme) }
         composeRule.onNode(isDialog()).captureRoboImage()
     }
 }

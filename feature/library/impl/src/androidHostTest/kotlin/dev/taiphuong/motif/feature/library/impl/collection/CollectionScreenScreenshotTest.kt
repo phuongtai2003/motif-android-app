@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.library.impl.collection
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.feature.library.impl.savedCells
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,20 +17,17 @@ class CollectionScreenScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val empty = CollectionUiState(name = "Music app", isLoading = false)
-    private val threeDesigns = empty.copy(cells = savedCells("Tidal Glass", "Slow Harbor", "Rising Tide"))
+    @Test
+    fun designsLight() = capture(collectionOfThreeDesigns, darkTheme = false)
 
     @Test
-    fun designsLight() = capture(threeDesigns, darkTheme = false)
+    fun designsDark() = capture(collectionOfThreeDesigns, darkTheme = true)
 
     @Test
-    fun designsDark() = capture(threeDesigns, darkTheme = true)
+    fun emptyLight() = capture(emptyCollection, darkTheme = false)
 
     @Test
-    fun emptyLight() = capture(empty, darkTheme = false)
-
-    @Test
-    fun emptyDark() = capture(empty, darkTheme = true)
+    fun emptyDark() = capture(emptyCollection, darkTheme = true)
 
     private fun capture(state: CollectionUiState, darkTheme: Boolean) {
         composeRule.showCollectionWithSecondFrame(state, darkTheme)
