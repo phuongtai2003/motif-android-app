@@ -11,6 +11,10 @@ class PictureRulesTest {
     private val reasonsWithoutIosPicture = mapOf(
         "feature/library/impl$ANDROID_FOLDER" to
             "The iOS pictures of Library are drawn in step 16 of part 6 of Milestone 5.",
+        "shared${ANDROID_FOLDER}dev.taiphuong.motif.shared.MotifNavigationScreenshotTest." to
+            "The iOS pictures of the bar and the rail are drawn in step 17 of part 6 of Milestone 5.",
+        "shared${ANDROID_FOLDER}dev.taiphuong.motif.shared.PaneShellScreenshotTest." to
+            "The iOS pictures of the panes are drawn in step 17 of part 6 of Milestone 5.",
     )
 
     @Test

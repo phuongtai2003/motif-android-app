@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.test.assertCountEquals

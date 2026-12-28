@@ -24,6 +24,7 @@ import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
 import dev.taiphuong.motif.feature.settings.impl.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.settingsEntry
 import dev.taiphuong.motif.shared.DatabaseErrorScreen
+import dev.taiphuong.motif.shared.MotifScreens
 import dev.taiphuong.motif.shared.StartScreen
 
 @Composable
@@ -46,21 +47,16 @@ internal fun MotifApp(
             if (startKey == null) {
                 DatabaseErrorScreen(hasTryAgainFailed, onTryAgain, onStartFresh)
             } else {
-                MotifScreens(startKey, showDeveloperTools)
+                AndroidScreens(startKey, showDeveloperTools)
             }
         }
     }
 }
 
 @Composable
-private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
-    val backStacks = rememberBackStacks(startKey)
-    val navigator = rememberNavigator(backStacks)
-
-    MotifShell(
-        navigator = navigator,
-        backStacks = backStacks,
-        entryProvider = entryProvider {
+private fun AndroidScreens(startKey: NavKey, showDeveloperTools: Boolean) {
+    MotifScreens(startKey) { navigator ->
+        entryProvider {
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
             libraryEntry(navigator)
@@ -72,8 +68,8 @@ private fun MotifScreens(startKey: NavKey, showDeveloperTools: Boolean) {
             appearanceEntry(navigator)
             aiModelsEntry(navigator)
             chooseModelEntry(navigator)
-        },
-    )
+        }
+    }
 }
 
 private fun StartScreen.navKey(): NavKey? = when (this) {

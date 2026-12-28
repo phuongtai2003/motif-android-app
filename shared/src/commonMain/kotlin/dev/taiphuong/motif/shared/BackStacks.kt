@@ -1,30 +1,27 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
-import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.runtime.serialization.NavKeySerializer
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 
 @Composable
 internal fun rememberBackStacks(startKey: NavKey): Map<NavKey, NavBackStack<NavKey>> = mapOf(
-    FeedNavKey to rememberNavBackStack(startKey),
-    LibraryNavKey to rememberNavBackStack(LibraryNavKey),
+    FeedNavKey to rememberSavedBackStack(startKey),
+    LibraryNavKey to rememberSavedBackStack(LibraryNavKey),
 )
 
 @Composable
 internal fun rememberNavigator(backStacks: Map<NavKey, NavBackStack<NavKey>>): Navigator {
-    val selected = rememberSerializable(stateSerializer = NavKeySerializer()) { mutableStateOf<NavKey>(FeedNavKey) }
+    val selected = rememberSavedDestination(FeedNavKey)
     return remember(backStacks, selected) { Navigator(backStacks, selected) }
 }
 
@@ -58,3 +55,9 @@ private fun NavEntry<NavKey>.inDestination(key: NavKey, destination: NavKey): Na
     contentKey = "$destination: $contentKey",
     metadata = metadata + paneMetadata(key, destination) + sheetMetadata(key),
 ) { Content() }
+
+@Composable
+internal expect fun rememberSavedBackStack(firstKey: NavKey): NavBackStack<NavKey>
+
+@Composable
+internal expect fun rememberSavedDestination(first: NavKey): MutableState<NavKey>

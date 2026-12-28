@@ -460,7 +460,7 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 | Extra-large, 1600 dp and up | Rail | Two panes: grid 800 dp wide with 4 columns, Detail beside it |
 | Any width, under 480 dp high (phone on its side) | Rail | One pane, and Detail opens full screen |
 
-- `NavigationSuiteScaffold` draws the bar or the rail. The app picks it, and one pane or two, from the size of the window in dp (`NavigationPlace.kt` and `PaneLayout.kt` in `app`). The app uses Navigation 3, so the panes come from `ListDetailSceneStrategy` (`androidx.compose.material3.adaptive:adaptive-navigation3`) passed to `NavDisplay`, not from `NavigableListDetailPaneScaffold`. Feed, "Saved" and a collection are list panes, and Detail is the detail pane. "Collections" is no pane and fills the window.
+- `NavigationSuiteScaffold` draws the bar or the rail. The app picks it, and one pane or two, from the size of the window in dp (`NavigationPlace.kt` and `PaneLayout.kt` in `shared`). The app uses Navigation 3, so the panes come from `ListDetailSceneStrategy` (`androidx.compose.material3.adaptive:adaptive-navigation3`) passed to `NavDisplay`, not from `NavigableListDetailPaneScaffold`. Feed, "Saved" and a collection are list panes, and Detail is the detail pane. "Collections" is no pane and fills the window.
 - With two panes, select the first design automatically, so Detail is never empty.
 - **Detail** decides from its own size. It puts the design and the controls side by side if the pane is at least 600 dp wide or under 480 dp high. Otherwise, the design is on top with the controls below.
 - **Onboarding** puts the sample card beside the options under the same rule. Limit its content to 1000 dp wide.

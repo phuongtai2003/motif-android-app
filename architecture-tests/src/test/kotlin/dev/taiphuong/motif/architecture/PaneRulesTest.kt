@@ -4,8 +4,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 
-private const val APP_MODULE = "app/"
-private const val PANE_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/PaneScenes.kt"
+private const val SHARED_MODULE = "shared/"
+private const val PANE_SCENES =
+    "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/PaneScenes.kt"
 private const val ADAPTIVE_OPT_IN = "ExperimentalMaterial3AdaptiveApi"
 private const val PANE_LAYOUT = "androidx.compose.material3.adaptive.layout"
 private const val TABLETOP_FOLD =
@@ -29,33 +30,33 @@ class PaneRulesTest {
         assertEquals(
             emptyList(),
             otherFilesThatNameTheOptIn(sources),
-            "The experimental parts of the pane libraries are wrapped in PaneScenes.kt in :app, " +
+            "The experimental parts of the pane libraries are wrapped in PaneScenes.kt in :shared, " +
                 "so an update that changes them breaks one file.",
         )
     }
 
     @Test
-    fun `only the app module names a pane library`() {
+    fun `only the shared module names a pane library`() {
         assertEquals(
             emptyList(),
-            filesOutsideAppThatNameAPaneLibrary(sources),
-            "Which screen is a pane is decided in :app, by paneMetadata. A feature only draws its screen.",
+            filesOutsideSharedThatNameAPaneLibrary(sources),
+            "Which screen is a pane is decided in :shared, by paneMetadata. A feature only draws its screen.",
         )
     }
 
     @Test
-    fun `the rule for the app module finds both pane libraries in PaneScenes`() {
+    fun `the rule for the shared module finds both pane libraries in PaneScenes`() {
         val paneScenes = sources.getValue(PANE_SCENES)
 
         assertTrue(paneLibraries.all { it.containsMatchIn(paneScenes) })
     }
 
     @Test
-    fun `in the app module only PaneScenes names a pane library`() {
+    fun `in the shared module only PaneScenes names a pane library`() {
         assertEquals(
             emptyList(),
-            otherFilesOfAppThatNameAPaneLibrary(sources),
-            "The panes are built in PaneScenes.kt only, so an update of a pane library changes one file of :app.",
+            otherFilesOfSharedThatNameAPaneLibrary(sources),
+            "The panes are built in PaneScenes.kt only, so an update of a pane library changes one file of :shared.",
         )
     }
 
@@ -65,41 +66,43 @@ class PaneRulesTest {
     }
 
     @Test
-    fun `outside the app module only TabletopFold names the adaptive library`() {
+    fun `outside the shared module only TabletopFold names the adaptive library`() {
         assertEquals(
             emptyList(),
-            otherFilesOutsideAppThatNameTheAdaptiveLibrary(sources),
+            otherFilesOutsideSharedThatNameTheAdaptiveLibrary(sources),
             "Detail reads the fold in TabletopFold.kt only and hands it to its screen as a value.",
         )
     }
 
     @Test
     fun `a file that names the opt-in is found, and PaneScenes is not`() {
-        val planted = "app/src/main/kotlin/Planted.kt"
+        val planted = "shared/src/commonMain/kotlin/Planted.kt"
         val optIn = "@OptIn($ADAPTIVE_OPT_IN::class)"
 
         assertEquals(listOf(planted), otherFilesThatNameTheOptIn(mapOf(planted to optIn, PANE_SCENES to optIn)))
     }
 
     @Test
-    fun `a feature that names a pane library is found, and a file of the app module is not`() {
+    fun `a feature or the app module that names a pane library is found, and a file of the shared module is not`() {
         val layoutInFeature = "feature/feed/impl/src/commonMain/kotlin/PlantedLayout.kt"
         val navigationInFeature = "feature/feed/impl/src/commonMain/kotlin/PlantedNavigation.kt"
         val app = "app/src/main/kotlin/Planted.kt"
+        val shared = "shared/src/commonMain/kotlin/Planted.kt"
         val files = mapOf(
             layoutInFeature to "import $PANE_LAYOUT.AnimatedPane",
             navigationInFeature to "import $PANE_NAVIGATION.ListDetailSceneStrategy",
             app to "import $PANE_LAYOUT.AnimatedPane",
+            shared to "import $PANE_LAYOUT.AnimatedPane",
         )
 
-        assertEquals(listOf(layoutInFeature, navigationInFeature), filesOutsideAppThatNameAPaneLibrary(files))
+        assertEquals(listOf(layoutInFeature, navigationInFeature, app), filesOutsideSharedThatNameAPaneLibrary(files))
     }
 
     @Test
-    fun `a second file of the app module that names a pane library is found, and PaneScenes and a string are not`() {
-        val layout = "app/src/main/kotlin/PlantedLayout.kt"
-        val navigation = "app/src/main/kotlin/PlantedNavigation.kt"
-        val string = "app/src/main/kotlin/PlantedString.kt"
+    fun `a second file of the shared module that names a pane library is found, and PaneScenes and a string are not`() {
+        val layout = "shared/src/commonMain/kotlin/PlantedLayout.kt"
+        val navigation = "shared/src/commonMain/kotlin/PlantedNavigation.kt"
+        val string = "shared/src/commonMain/kotlin/PlantedString.kt"
         val files = mapOf(
             layout to "import $PANE_LAYOUT.AnimatedPane",
             navigation to "import $PANE_NAVIGATION.ListDetailSceneStrategy",
@@ -107,33 +110,34 @@ class PaneRulesTest {
             PANE_SCENES to "import $PANE_LAYOUT.PaneScaffoldDirective",
         )
 
-        assertEquals(listOf(layout, navigation), otherFilesOfAppThatNameAPaneLibrary(files))
+        assertEquals(listOf(layout, navigation), otherFilesOfSharedThatNameAPaneLibrary(files))
     }
 
     @Test
-    fun `a feature that names the adaptive library is found, and TabletopFold and the app module are not`() {
+    fun `a file outside the shared module that names the adaptive library is found, and TabletopFold is not`() {
         val feature = "feature/detail/impl/src/commonMain/kotlin/Planted.kt"
         val app = "app/src/main/kotlin/Planted.kt"
+        val shared = "shared/src/commonMain/kotlin/Planted.kt"
         val adaptive = "import $ADAPTIVE.currentWindowAdaptiveInfoV2"
-        val files = listOf(feature, app, TABLETOP_FOLD).associateWith { adaptive }
+        val files = listOf(feature, app, shared, TABLETOP_FOLD).associateWith { adaptive }
 
-        assertEquals(listOf(feature), otherFilesOutsideAppThatNameTheAdaptiveLibrary(files))
+        assertEquals(listOf(feature, app), otherFilesOutsideSharedThatNameTheAdaptiveLibrary(files))
     }
 
-    private fun otherFilesOfAppThatNameAPaneLibrary(files: Map<String, String>): List<String> = files
-        .filter { (path, _) -> path.startsWith(APP_MODULE) && path != PANE_SCENES }
+    private fun otherFilesOfSharedThatNameAPaneLibrary(files: Map<String, String>): List<String> = files
+        .filter { (path, _) -> path.startsWith(SHARED_MODULE) && path != PANE_SCENES }
         .filter { (_, text) -> paneLibraries.any { it.containsMatchIn(text) } }
         .keys.toList()
 
-    private fun otherFilesOutsideAppThatNameTheAdaptiveLibrary(files: Map<String, String>): List<String> = files
-        .filter { (path, text) -> !path.startsWith(APP_MODULE) && path != TABLETOP_FOLD && ADAPTIVE in text }
+    private fun otherFilesOutsideSharedThatNameTheAdaptiveLibrary(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> !path.startsWith(SHARED_MODULE) && path != TABLETOP_FOLD && ADAPTIVE in text }
         .keys.toList()
 
     private fun otherFilesThatNameTheOptIn(files: Map<String, String>): List<String> = files
         .filter { (path, text) -> path != PANE_SCENES && ADAPTIVE_OPT_IN in text }
         .keys.toList()
 
-    private fun filesOutsideAppThatNameAPaneLibrary(files: Map<String, String>): List<String> = files
-        .filter { (path, text) -> !path.startsWith(APP_MODULE) && (PANE_LAYOUT in text || PANE_NAVIGATION in text) }
+    private fun filesOutsideSharedThatNameAPaneLibrary(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> !path.startsWith(SHARED_MODULE) && (PANE_LAYOUT in text || PANE_NAVIGATION in text) }
         .keys.toList()
 }
