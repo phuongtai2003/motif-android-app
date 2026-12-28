@@ -72,6 +72,10 @@ class DesignGridTest {
     private val designsToAdd = mutableListOf<DesignId>()
     private val designsToRemove = mutableListOf<DesignId>()
     private val tidalGlassInTwoCollections = tidalGlass.copy(collectionCount = 2)
+    private val portrait = DpSize(412.dp, 915.dp)
+    private val landscape = DpSize(800.dp, 412.dp)
+    private var gridSize by mutableStateOf(portrait)
+    private var listedCells by mutableStateOf(List(12) { cardCell(it + 1L, "Design ${it + 1}") })
 
     @Test
     fun `a screen reader finds each cell with its title and type`() {
@@ -344,6 +348,108 @@ class DesignGridTest {
         gridSize = DpSize(412.dp, 915.dp)
 
         assertEquals(placeInDrag, boundsOf(cell("Design 3, card")))
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the design that was scrolled to is first again after a turn when a design above it left the list`() {
+        composeRule.setContent { TurningGrid() }
+        scrollByOneRow()
+        listedCells = listedCells.drop(1)
+        composeRule.waitForIdle()
+        val placeBeforeTurn = boundsOf(cell("Design 3, card"))
+
+        turnAndTurnBack()
+
+        assertEquals(placeBeforeTurn, boundsOf(cell("Design 3, card")))
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the design that was scrolled to is first again after a turn when designs came in above it`() {
+        composeRule.setContent { TurningGrid() }
+        scrollByOneRow()
+        listedCells = listOf(cardCell(20, "Design 20"), cardCell(21, "Design 21")) + listedCells
+        composeRule.waitForIdle()
+        val placeBeforeTurn = boundsOf(cell("Design 3, card"))
+
+        turnAndTurnBack()
+
+        assertEquals(placeBeforeTurn, boundsOf(cell("Design 3, card")))
+        cell("Design 1, card").assertIsNotDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the design that was scrolled to is in the first row again when a design left the list between two turns`() {
+        composeRule.setContent { TurningGrid() }
+        scrollByOneRow()
+        val topBeforeTurn = boundsOf(cell("Design 3, card")).top
+
+        turnAndTurnBack { listedCells = listedCells.drop(1) }
+
+        assertEquals(topBeforeTurn, boundsOf(cell("Design 3, card")).top)
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the next design takes the place after a turn when the one that was scrolled to left the list`() {
+        composeRule.setContent { TurningGrid() }
+        scrollByOneRow()
+        val placeBeforeTurn = boundsOf(cell("Design 3, card"))
+        listedCells = listedCells.filterNot { it.id == DesignId(3) }
+        composeRule.waitForIdle()
+
+        turnAndTurnBack()
+
+        assertEquals(placeBeforeTurn, boundsOf(cell("Design 4, card")))
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `a list that was empty and is filled again stays at its start after a turn`() {
+        val allCells = listedCells
+        composeRule.setContent { TurningGrid() }
+        val placeAtStart = boundsOf(cell("Design 1, card"))
+        scrollByOneRow()
+        listedCells = emptyList()
+        composeRule.waitForIdle()
+        listedCells = allCells
+        composeRule.waitForIdle()
+
+        turnAndTurnBack()
+
+        assertEquals(placeAtStart, boundsOf(cell("Design 1, card")))
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `a screen that is made again after a design above left the list shows the same design first`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { TurningGrid() }
+        scrollByOneRow()
+        listedCells = listedCells.drop(1)
+        composeRule.waitForIdle()
+        val placeBeforeTurn = boundsOf(cell("Design 3, card"))
+
+        gridSize = landscape
+        restoration.emulateSavedInstanceStateRestore()
+        gridSize = portrait
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBeforeTurn, boundsOf(cell("Design 3, card")))
+    }
+
+    @Composable
+    private fun TurningGrid() = Box(Modifier.size(gridSize)) { Grid(listedCells) }
+
+    private fun turnAndTurnBack(betweenTheTurns: () -> Unit = {}) {
+        gridSize = landscape
+        composeRule.waitForIdle()
+        betweenTheTurns()
+        composeRule.waitForIdle()
+        gridSize = portrait
+        composeRule.waitForIdle()
     }
 
     private fun showTwelveCells(gridSize: () -> DpSize) = composeRule.setContent {

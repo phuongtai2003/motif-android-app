@@ -190,9 +190,15 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 - [x] 22. `./gradlew spotlessApply`. The docs: module map and graph of `docs/project-overview.md`, `conventions.md`, `flows.md` (eight flows on both platforms), `docs/motif.md`, and "84" to "80" in `parts.md`. The final numbers go in before the tester starts.
       Check: the modules this pull request changed. The full run from scratch is the tester's
 
-### Pull request 6j: `milestone-5/6j-part-6-reports`
+### Pull request 6j: `milestone-5/6j-grid-place` (about 150 lines)
 
-- [ ] 23. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
+- [x] 23. Problem 1 of the review: the place of the grid follows its design when the list changes. Tests for a design that leaves or comes in above the place, also between two turns and through the saved state, for the design at the place that leaves, and for an emptied list.
+      Files: `core/ui/…/DesignGridPlace.kt`, `DesignGrid.kt`, `core/ui/src/androidHostTest/…/DesignGridTest.kt`, `review-part-6.md`
+      Check: `./gradlew :core:ui:verifyRoborazziDebug :feature:feed:impl:verifyRoborazziDebug :feature:library:impl:verifyRoborazziDebug :core:ui:compileKotlinIosSimulatorArm64 :architecture-tests:test spotlessCheck`, and `turn-ios.yaml` once on the iPhone and once on the iPad simulator
+
+### Pull request 6k: `milestone-5/6k-part-6-reports`
+
+- [ ] 24. The security report, then the test report, the status in `parts.md` and the ticks of this plan.
 
 ## Test cases
 
@@ -293,3 +299,4 @@ In the probe:
 - 28 December 2026, steps 18 and 19: `shared/assert-saved.yaml` and `shared/assert-selected.yaml` are new. They read the save mark and the selected cell on both platforms.
 - 28 December 2026, step 20: the scrolled cell is checked as a picture of the whole Feed, on which 1% may differ, not by its name. Feed is turned before a design is open, because on the iPhone Detail hides it. The app was also built once without the change of step 12: the flow failed on both simulators, with 41% (iPhone) and 21% (iPad) of the picture changed.
 - 28 December 2026, step 21: `slider-ends.yaml` passed on `Motif_No_Model`, so it did not change. In Library in landscape on the iPhone a cell has no name until it is scrolled, as in Feed. A paste of 100 characters left "Jazz" and "4/30".
+- 28 December 2026, step 23 (new): the review found that a turn moved the grid by one row when a design above the first cell had left the list. The place now belongs to the design, not to a number in the list. This also closes the same old problem of Android in the saved state. The reports are pull request 6k and step 24 now.
