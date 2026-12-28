@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl.collection
+package dev.taiphuong.motif.feature.library.impl.collection.component
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DropdownMenu

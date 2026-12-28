@@ -1,10 +1,11 @@
-package dev.taiphuong.motif.feature.library.impl.collection
+package dev.taiphuong.motif.feature.library.impl.collection.component
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.taiphuong.motif.feature.library.impl.Res
+import dev.taiphuong.motif.feature.library.impl.collection.CollectionMessage
 import dev.taiphuong.motif.feature.library.impl.library_could_not_delete
 import dev.taiphuong.motif.feature.library.impl.library_could_not_remove
 import kotlinx.coroutines.launch

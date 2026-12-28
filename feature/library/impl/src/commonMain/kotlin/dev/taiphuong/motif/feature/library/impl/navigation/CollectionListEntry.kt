@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl.collectionlist
+package dev.taiphuong.motif.feature.library.impl.navigation
 
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -8,6 +8,8 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.library.impl.collectionlist.CollectionListScreen
+import dev.taiphuong.motif.feature.library.impl.collectionlist.CollectionListViewModel
 import org.koin.compose.viewmodel.koinViewModel
 
 fun EntryProviderScope<NavKey>.collectionListEntry(navigator: Navigator) {

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl
+package dev.taiphuong.motif.feature.library.impl.di
 
 import dev.taiphuong.motif.feature.library.impl.addtocollection.AddToCollectionViewModel
 import dev.taiphuong.motif.feature.library.impl.collection.CollectionViewModel

@@ -22,6 +22,8 @@ import dev.taiphuong.motif.core.designsystem.ColorClouds
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
 import dev.taiphuong.motif.feature.library.impl.Res
+import dev.taiphuong.motif.feature.library.impl.collection.component.CollectionMessageSnackbar
+import dev.taiphuong.motif.feature.library.impl.collection.component.CollectionTopBar
 import dev.taiphuong.motif.feature.library.impl.components.CollectionNameDialog
 import dev.taiphuong.motif.feature.library.impl.components.EmptyState
 import dev.taiphuong.motif.feature.library.impl.library_collection_empty
