@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.rememberLifecycleOwner
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeDesignRepository
@@ -583,6 +587,23 @@ class DetailScreenTest {
     @Test
     fun `Back is left to the app when the design is not expanded`() {
         show(musicCard())
+
+        pressBack()
+
+        assertEquals(emptyList(), actions)
+        assertEquals(1, backsOutsideDetail)
+    }
+
+    @Test
+    fun `Back is left to the app while an expanded design leaves the screen`() {
+        state = musicCard().copy(isExpanded = true)
+        composeRule.setContent {
+            BackHandler { backsOutsideDetail++ }
+            val leavingOwner = rememberLifecycleOwner(maxLifecycle = Lifecycle.State.CREATED)
+            CompositionLocalProvider(LocalLifecycleOwner provides leavingOwner) {
+                MotifTheme { DetailScreen(state = state, onAction = actions::add, onBack = {}) }
+            }
+        }
 
         pressBack()
 
