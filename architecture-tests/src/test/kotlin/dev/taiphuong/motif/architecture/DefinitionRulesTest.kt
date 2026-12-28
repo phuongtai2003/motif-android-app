@@ -29,8 +29,8 @@ class DefinitionRulesTest {
     @Test
     fun `a ViewModel that only another module or an import names is found, and one with a definition is not`() {
         val files = mapOf(
-            "feature/feed/impl/src/main/kotlin/FeedViewModel.kt" to "internal class FeedViewModel : ViewModel()",
-            "feature/feed/impl/src/main/kotlin/FeedFeatureModule.kt" to "viewModelOf(::FeedViewModel)",
+            "feature/feed/impl/src/commonMain/kotlin/FeedViewModel.kt" to "internal class FeedViewModel : ViewModel()",
+            "feature/feed/impl/src/commonMain/kotlin/FeedFeatureModule.kt" to "viewModelOf(::FeedViewModel)",
             "feature/library/impl/src/main/kotlin/LibraryViewModels.kt" to
                 "internal class CollectionViewModel : ViewModel()\ninternal class SavedViewModel : ViewModel()",
             "feature/library/impl/src/main/kotlin/LibraryFeatureModule.kt" to
@@ -65,7 +65,7 @@ class DefinitionRulesTest {
                 "val generationDataModule: Module = module { includes(engineModule) }",
             "data/generation/src/androidMain/kotlin/EngineModule.android.kt" to
                 "val engineModule: Module = module {}",
-            "feature/feed/impl/src/main/kotlin/FeedFeatureModule.kt" to "val feedFeatureModule = module {}",
+            "feature/feed/impl/src/commonMain/kotlin/FeedFeatureModule.kt" to "val feedFeatureModule = module {}",
         )
 
         assertEquals(listOf("forgottenModule", "feedFeatureModule"), unusedModules(files))

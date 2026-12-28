@@ -181,7 +181,7 @@ class DatabaseRulesTest {
 
     @Test
     fun `a file that breaks a rule is found, and a file that keeps it is not`() {
-        val feature = "feature/feed/impl/src/main/kotlin/Planted.kt"
+        val feature = "feature/feed/impl/src/commonMain/kotlin/Planted.kt"
         val data = "data/design/src/main/kotlin/Planted.kt"
         val database = "core/database/src/main/kotlin/Planted.kt"
 
