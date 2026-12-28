@@ -217,7 +217,7 @@ The app's icons are twenty Material Symbols in the rounded style. Screens take t
 
 ## How one feature works
 
-The reference feature is Feed, which opens Detail. Paths are shortened: `...` stands for `src/main/kotlin/dev/taiphuong/motif/<module path>`, and in a shared module for `src/commonMain/kotlin/dev/taiphuong/motif/<module path>`.
+The reference feature is Feed, which opens Detail. Paths are shortened: `...` stands for `src/commonMain/kotlin/dev/taiphuong/motif/<module path>`, and in `:app` for `src/main/kotlin/dev/taiphuong/motif`.
 
 1. `shared/.../MotifApp.kt` calls `MotifScreens`, which creates the back stacks, the one of Feed with `ChooseModelNavKey` or `FeedNavKey` as the start, and a `Navigator`. With that navigator `MotifApp.kt` calls `feedEntry(navigator, showModelBenchmark)`, `detailEntry(navigator)` and the entries of the other screens inside `entryProvider { }`. `MotifShell` draws them, in one pane or two.
 2. `feature/feed/impl/.../FeedEntry.kt` registers the entry for `FeedNavKey`. It gets `FeedViewModel` from Koin with `koinViewModel`, collects its state and calls `FeedScreen`. When `LocalShowsTwoPanes` is true, it gives the screen the open design as `selectedDesign`, and it opens the first design by itself when none is open.

@@ -21,7 +21,6 @@ fun Project.lib(alias: String): Provider<MinimalExternalModuleDependency> =
 fun Project.motifNamespace(): String =
     "dev.taiphuong.motif" + path.replace(':', '.').replace('-', '_')
 
-/** Settings shared by the app and every Android library. */
 fun Project.configureAndroid() {
     extensions.configure(CommonExtension::class.java) {
         compileSdk = COMPILE_SDK

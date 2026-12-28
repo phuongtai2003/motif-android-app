@@ -158,7 +158,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 - [x] 8. `MotifApp.kt` to `shared/src/commonMain/…/shared/`. `MainActivity` and `MainViewController.ios.kt` call it. iOS passes `showDeveloperTools = Platform.isDebugBinary`. Delete `MotifIosApp.ios.kt`, the text `not_on_ios_yet` and `MotifModules.kt`. `MotifApplication` and `MotifGraphTest` use `sharedModules`. `:app` drops the project dependencies it names no more (8 in the probe). Examples in `InjectionRulesTest` and `DefinitionRulesTest`.
       Check: `./gradlew :app:testDebugUnitTest :app:assembleDebug :shared:verifyRoborazziDebug :shared:iosSimulatorArm64Test :architecture-tests:test`: 10, 96 and 48 tests. Save the difference of `:app:dependencies --configuration releaseRuntimeClasspath`: no new entry
-- [ ] 9. Delete the convention plugins `motif.feature.impl` and `motif.android.library`, which no module uses now, and their names in `conventions.md`.
+- [x] 9. Delete the convention plugins `motif.feature.impl` and `motif.android.library`, which no module uses now, and their names in `conventions.md`.
       Check: `./gradlew :app:assembleDebug`, then `scripts/run_ios.sh` and one look: "Choose a model", Settings, Appearance, "AI models", the test screen
 
 ### Pull request 7f: `milestone-5/7f-graph-and-rules` (about 350 lines)
@@ -300,3 +300,4 @@ In the probe:
 - 28 December 2026, step 6: `spotlessCheck` ran too, because three lines of the move were longer than 120 characters.
 - 28 December 2026, step 7: the example of a unit test for Android in `conventions.md` is now one of `:app`, the only Android module that is left. In `NavigationRulesTest` the planted screen that is not shared is now one of `:app` too.
 - 28 December 2026, step 8: `:app` drops 9 project dependencies, not 8. `:core:designsystem` was named only by `MotifApp.kt`. No entry of the release libraries is new or gone, compared with `main`.
+- 28 December 2026, step 9: the planted example in `SharedCodeRulesTest` still names `motif.android.library`. Step 11 rewrites that rule and its example.
