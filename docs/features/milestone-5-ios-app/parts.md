@@ -200,7 +200,7 @@ Goal: the iOS app has its bar or rail, Library with "Saved" and collections, the
 Build:
 - `:feature:library:impl` as a shared module, with its ViewModels and tests.
 - The rest of the shell in `:shared`: the navigation suite, `PaneScenes.kt` and `SheetScenes.kt`.
-- The iOS twins of the 84 pictures of Library and of the shell.
+- The iOS twins of the 80 pictures of Library and of the shell.
 - `save.yaml`, `collections.yaml` and `panes.yaml` with their iOS steps. `panes.yaml` runs on the iPad Pro 13-inch simulator.
 - A turn of the iPhone and of the iPad, once, for AC-23.
 - The field for the name of a collection keeps its limit of 30 characters on iOS, also for a pasted text, because the name check is slow there for a very long name (note 3 of the security report of part 2).
@@ -222,7 +222,7 @@ Completes: AC-18, AC-19, AC-22, AC-23.
 
 Hidden by: the iOS app has no way to Settings yet.
 
-Done when: the three flows pass on the simulators, the 84 iOS pictures are recorded and looked at, and the Android pictures are unchanged.
+Done when: the three flows pass on the simulators, the 80 iOS pictures are recorded and looked at, and the Android pictures are unchanged.
 
 ## Part 7: Settings, the model screens and the test screen on iOS
 
