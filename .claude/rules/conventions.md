@@ -56,6 +56,41 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 - Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.
 - Reference feature: Feed opens Detail. `...` below stands for `src/commonMain/kotlin/dev/taiphuong/motif/<module path>`, and in `:app` for `src/main/kotlin/dev/taiphuong/motif`. Copy its shape for a new feature:
   `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../FeedEntry.kt`, `FeedScreen.kt`, `FeedViewModel.kt`, `FeedUiState.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../RoomDesignRepository.kt`.
+- Folders of a feature `impl` module. A new feature starts with them. The features of today move by `docs/features/feature-folders/plan.md`, one pull request each. Until then a feature keeps its old places, and the examples in this file name the old places.
+
+  ```
+  feature/<name>/impl/
+  ├── navigation/            the entry builders, XxxEntry.kt
+  ├── di/                    the Koin module, XxxFeatureModule.kt
+  ├── <Name>Contract.kt      XxxUiState, XxxAction and XxxMessage, as far as the screen has them
+  ├── <Name>ViewModel.kt
+  ├── <Name>Screen.kt
+  └── component/             composables that only this feature uses, and their helpers
+  ```
+
+  - A folder exists only when it holds a file. With more than about ten files, `component/` gets subfolders named after what they are about, such as `color`, with at least two files each.
+  - A feature with several screens has one subfolder for each screen, with its contract, ViewModel, screen and own `component/`. `navigation/`, `di/` and the `component/` for what several screens use stay at the top. A screen without state has no contract.
+  - A contract and a ViewModel import nothing from `component/`. A helper that they need stays beside them.
+  - Tests are in the same folders as the code they test. The name of a picture starts with the package of its test, so a moved screenshot test needs its baselines renamed on both platforms.
+- Folders of the other modules. The modules of today move by `docs/features/layer-folders/plan.md`, after the features. Until then a module keeps its old places.
+
+  ```
+  domain/<name>/                              data/<name>/
+  ├── di/          XxxDomainModule.kt         ├── di/          XxxDataModule.kt
+  ├── model/       the types                  ├── repository/  the repositories and what only they use
+  ├── repository/  the interfaces that data   ├── mapper/      from rows and JSON to the types of domain
+  │                implements, and the        └── <subject>/   the rest, such as download/ or engine/
+  │                results of their calls
+  ├── rule/        pure functions, such as
+  │                shuffleRecipe
+  ├── usecase/     one class for each action
+  └── <subject>/   the rest, such as engine/
+  ```
+
+  - A `core` module and `:shared` have `di/` when they have a Koin module of their own, and name their other folders after their subject, such as `theme/` or `passphrase/`.
+  - A module with up to about ten files stays flat, apart from `usecase/`. A folder with more than about ten files is split by subject.
+  - `ModelDownloadWorker` and `MotifDatabase` never move and never get another name. WorkManager keeps the full class name of a worker on the phone, so a download that waits during an update of the app would fail. Room names its schema folder after the full class name of the database.
+  - The constants that a build file generates (`MODEL_LIST_JSON`, `TOKENS_JSON` and others), `R` and `Res` stay in the package of the module. A file in a subfolder imports them.
 - Create a module only when a milestone needs it. Apply a convention plugin from `build-logic/convention/src/main/kotlin/`, add the module to `settings.gradle.kts`, and add it to `docs/project-overview.md`.
 - Convention plugins: `motif.android.application`, `motif.android.compose` and `motif.android.screenshot` (the three for `:app` only), `motif.shared.library` (Kotlin Multiplatform for Android and iOS, includes the serialization plugin, and has no lint: a shared module with a lot of Android code, such as `:data:generation`, also applies `com.android.lint`), `motif.shared.compose` (`motif.shared.library` with Compose Multiplatform, Compose resources, Roborazzi and lint, for a shared module of the presentation layer), `motif.shared.feature` (`motif.shared.compose` with what the `impl` module of a feature needs), `motif.feature.api`, `motif.jvm.library` (for `:architecture-tests` only). `motif.spotless` goes on the root build only and covers every module.
 
@@ -68,7 +103,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 - **Screen:** `XxxScreen(state, callbacks)` holds no ViewModel, so screenshot tests can draw it. It never navigates by itself.
 - **ViewModel:** a plain `internal class XxxViewModel`, defined with `viewModelOf` in the `XxxFeatureModule.kt` of its module, with `private val _state = MutableStateFlow(XxxUiState())` and `val state = _state.asStateFlow()`. Start with MVVM, one public function per user action. Switch to MVI, one `onAction(action: XxxAction)` with a sealed interface, when a screen has more than about 5 actions (assumed).
 - **Nav key arguments:** the whole nav key is a constructor parameter of the ViewModel, and the entry passes it with `koinViewModel<XxxViewModel> { parametersOf(key) }`. Koin fills a parameter by its type, so each nav key type exists once. Example: `feature/detail/impl/.../DetailEntry.kt`.
-- **UiState:** one immutable data class with defaults, in `XxxUiState.kt`.
+- **UiState:** one immutable data class with defaults, in `XxxContract.kt` (`XxxUiState.kt` in a feature that has not moved yet).
 - **Domain models** check their rules in `init {}`. Example: `domain/design/.../Design.kt`.
 - **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `DataStoreAppearanceRepository`, not `DesignRepositoryImpl`), and bound to its interface in the Koin module of its data module, `XxxDataModule.kt`.
 - **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with a plain constructor and one `operator fun invoke`, and listed in the Koin module of its domain module, `XxxDomainModule.kt`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).
