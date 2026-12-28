@@ -4,12 +4,14 @@
 # The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
 # Maestro's swipe stops at 2 dp, so a tap near the left end of the slider finishes the way to 0.
 # The tap is at 3% because Android's back gesture swallows a tap closer to the edge of the screen.
+# "Blur" can come into view at the very bottom of the screen, where a finger does not reach it on the iPhone. So it is
+# scrolled above the Shuffle button.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
 - launchApp
 - runFlow: shared/answer-choose-model.yaml
-- tapOn: "Tidal Glass"
+- tapOn: "Tidal Glass.*"
 - assertVisible: "Play"
 - repeat:
     times: 8
@@ -20,6 +22,17 @@ appId: dev.taiphuong.motif
           start: 50%, 90%
           end: 50%, 70%
           duration: 600
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        text: "Blur, .*"
+        above: "Shuffle"
+    commands:
+      - swipe:
+          start: 50%, 88%
+          end: 50%, 78%
+          duration: 2000
 - assertVisible: "Blur, 24 dp"
 - waitForAnimationToEnd
 - takeScreenshot: tidal-glass-blur-24
