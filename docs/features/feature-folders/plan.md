@@ -153,7 +153,7 @@ Each step leaves the project building. "The checks of `x`" are:
       Check: the checks of `library`
 - [x] 9. Rename `components/` to `component/`, with its tests and 4 baselines (AC-1 to AC-3)
       Check: the checks of `library`, then `./gradlew :feature:library:impl:verifyRoborazziDebug` in its own call
-- [ ] 10. Docs: the examples of "Message of a failed write", "Sheets" and "Views of one destination" in `conventions.md`, and the row of `:feature:library:impl` in `project-overview.md`
+- [x] 10. Docs: the examples of "Message of a failed write", "Sheets" and "Views of one destination" in `conventions.md`, and the row of `:feature:library:impl` in `project-overview.md`
       Check: read the diff
 
 ### Pull request 4: Settings and the rule
