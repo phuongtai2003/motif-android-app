@@ -1,7 +1,9 @@
 package dev.taiphuong.motif.shared
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import kotlin.test.Test
 
+@OptIn(ExperimentalTestApi::class)
 class DatabaseErrorScreenScreenshotTest {
     @Test
     fun databaseErrorLight() = capture("databaseErrorLight", darkTheme = false)

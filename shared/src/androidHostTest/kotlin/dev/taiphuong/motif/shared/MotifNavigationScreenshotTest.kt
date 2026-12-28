@@ -1,14 +1,11 @@
 package dev.taiphuong.motif.shared
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.ColorClouds
-import dev.taiphuong.motif.core.designsystem.MotifTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,11 +56,7 @@ class MotifNavigationScreenshotTest {
         RuntimeEnvironment.setFontScale(fontScale)
         val drawnFrame = mutableIntStateOf(0)
         composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                MotifNavigation(AppDestination.FEED, isVisible = true, onSelect = {}) {
-                    ColorClouds(Modifier.fillMaxSize().drawBehind { drawnFrame.intValue })
-                }
-            }
+            NavigationPicture(darkTheme, Modifier.drawBehind { drawnFrame.intValue })
         }
         composeRule.waitForIdle()
         drawnFrame.intValue++
