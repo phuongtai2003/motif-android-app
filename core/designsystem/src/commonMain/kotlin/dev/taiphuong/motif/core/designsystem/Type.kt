@@ -8,6 +8,8 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import org.jetbrains.compose.resources.Font
 
+private const val DEFAULT_OPTICAL_SIZE = 18f
+
 @Composable
 internal fun googleSansFlex(): FontFamily = flexFamily(roundness = 0f)
 
@@ -44,5 +46,6 @@ private fun flexFont(weight: FontWeight, roundness: Float) = Font(
     variationSettings = FontVariation.Settings(
         FontVariation.weight(weight.weight),
         FontVariation.Setting("ROND", roundness),
+        FontVariation.Setting("opsz", DEFAULT_OPTICAL_SIZE),
     ),
 )
