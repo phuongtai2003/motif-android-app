@@ -30,7 +30,7 @@ Tick a line when its milestone has been checked (section 11).
 
 | Topic | Decision |
 |---|---|
-| Platform | Android, Kotlin, Jetpack Compose. Milestone 5 adds an iOS app from the same code, with Compose Multiplatform. Since its part 6 it shows Feed, Detail and Library, on the simulator only |
+| Platform | Android, Kotlin, Jetpack Compose. Milestone 5 adds an iOS app from the same code, with Compose Multiplatform. Since its part 7 it shows every screen of the Android app, on the simulator only |
 | Audience | Personal use, not published to a store |
 | Backend | No server of Motif's own. From Milestone 12, a backup at Supabase that the user can turn on with a Google sign-in (F18). No sync between phones, no analytics and no community feed |
 | AI | A model on the phone, through LiteRT-LM. The user picks it from a list of five: two Gemma 4 models and three smaller Qwen models. The mark "Recommended" follows the memory of the phone (7.3). Where this file says Gemma, it means the picked model |
@@ -478,8 +478,7 @@ Motif must work on phones, foldables, tablets, desktop windows and split screen.
 The app is split into Gradle modules in three layers: presentation, domain and data. `core` holds what is shared inside a layer. The dependency rules are in `.claude/rules/conventions.md` and `.claude/rules/preferences.md`. `docs/project-overview.md` has the module diagram and says which modules exist today. A module is created when the first milestone needs it.
 
 ```
-app/                    The Android app: start of Koin, MainActivity, WorkManager setup, NavDisplay,
-                        adaptive navigation
+app/                    The Android app: start of Koin, MainActivity, WorkManager setup
 build-logic/            Gradle convention plugins
 architecture-tests/     Konsist rules for the whole project
 
@@ -525,9 +524,9 @@ core/datastore          The folder of the DataStore files on iOS, without backup
 core/common             Coroutine dispatchers
 core/testing            Fakes and test rules
 
-shared/                 What both apps start with: the first screen, the database error screen and the
-                        list of Koin modules. Also the shell of the iOS app and its framework Shared
-                        (Milestone 5)
+shared/                 What both apps start with: the first screen, the database error screen, the list of
+                        Koin modules, and MotifApp with the NavDisplay, the bar, the rail and the panes.
+                        Also the framework Shared of the iOS app (Milestone 5)
 iosApp/                 The Xcode project of the iOS app, not a Gradle module (Milestone 5)
 ```
 
@@ -1056,7 +1055,7 @@ try {
 - **A cancel** goes through `litert_lm_conversation_cancel_process`. It ended a running reply within 30 ms. The library can't stop while it reads the prompt, and it forgets a cancel that comes before its work has begun, in about the first millisecond of a reply. So the engine repeats the cancel every 100 ms until the reply has ended. In 51 tries, 38 of them in about the first 2 milliseconds, each reply ended within 0.3 seconds.
 - **A close** gives no result, so there is no line `Model close failed` on iOS.
 - **The result in the simulator:** 10 of 10 valid recipes with no retry, the slowest after 4.3 seconds, the median 2.9 seconds. The simulator uses the processor and the memory of the Mac, so these numbers say nothing about an iPhone.
-- **The size of the app.** The debug app for the simulator has 55 MB, and 46 MB of them are the library. The release build was not measured.
+- **The size of the app.** On 28 December 2026, with every screen in it, the release app for the simulator had 101 MB and the debug app 133 MB. 46 MB of each are the library. An app for a real iPhone was not measured.
 
 ### 7.3 Model files
 
@@ -1584,7 +1583,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 **Tools**
 - **Unit tests:** JUnit 4, `kotlinx-coroutines-test` and Turbine. Use fakes from `:core:testing`, not a mocking library. The tests of the shared modules use `kotlin.test` without JUnit, because they run on the computer and on the iOS simulator.
 - **Screenshot tests:** Roborazzi. They run on the computer with Robolectric, so no phone is needed. The pictures of the shared modules are also drawn on the iOS simulator, with their own baselines.
-- **End-to-end tests:** Maestro flows in `.maestro/`, run against a phone, an emulator or, for eight of them, the iOS simulator.
+- **End-to-end tests:** Maestro flows in `.maestro/`, run against a phone, an emulator or the iOS simulator.
 - **Architecture tests:** Konsist rules in `:architecture-tests` check the layer and naming rules of section 5 for the whole project.
 - **ABI check:** each `feature:*:api` module has two saved ABI dumps, one for Android and one for iOS. The build fails when the public API changes and the dumps were not updated.
 
@@ -1608,7 +1607,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - **Backup (F18):** with `FakeBackupRepository`, the Backup screen in each of its states. Against a small local server or a fake, never against the real project: a backup, a restore that skips a row with an unknown template, a text that is too long or a name with invisible characters, a restore that doubles nothing, a session that Supabase ended and a paused project. The schema change with `backupId` keeps the saved designs. The policies at Supabase with two users: the second reads, changes and deletes no row of the first, and a request without a sign-in gets no row. On device: no request to Supabase before the sign-in, and no token in the log or in a file outside the database. The account sheet of Google belongs to Android, so one sign-in by hand on the vivo proves it (assumed).
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Library, a collection, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. From 840 dp on, a screen that is a pane is drawn at the width of its pane. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
-- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation and the size of the `Pixel_10_Pro_XL`. `engine-reuse.yaml` a debug build and a ready model, and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. Eight of them also run on the iOS simulators, and `turn-ios.yaml`, which is not one of the thirteen, only there. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/flows.md`.
+- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation and the size of the `Pixel_10_Pro_XL`. `engine-reuse.yaml` and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. All thirteen also run on the iOS simulators, and `turn-ios.yaml`, which is not one of the thirteen, only there. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/flows.md`.
 - **End to end (Maestro), later:** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, and Create once the model is installed.
 - **On device:** the 20 typed requests of F4 with the values that are expected for each, saved like the benchmark, and Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 
