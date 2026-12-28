@@ -10,24 +10,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
-import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.designsystem.BackButton
 import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.detail.impl.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.feedEntry
+import dev.taiphuong.motif.feature.library.impl.addtocollection.addToCollectionEntry
+import dev.taiphuong.motif.feature.library.impl.collection.collectionEntry
+import dev.taiphuong.motif.feature.library.impl.collectionlist.collectionListEntry
+import dev.taiphuong.motif.feature.library.impl.saved.libraryEntry
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -47,33 +44,26 @@ internal fun MotifIosApp(
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (startScreen) {
                 StartScreen.DATABASE_ERROR -> DatabaseErrorScreen(hasTryAgainFailed, onTryAgain, onStartFresh)
-                StartScreen.CHOOSE_MODEL, StartScreen.FEED -> MotifScreens()
+                StartScreen.CHOOSE_MODEL, StartScreen.FEED -> IosScreens()
             }
         }
     }
 }
 
 @Composable
-private fun MotifScreens() {
-    val backStack = rememberNavBackStack(savedNavKeys, FeedNavKey)
-    val navigator = remember(backStack) {
-        Navigator(mapOf(FeedNavKey to backStack), mutableStateOf(FeedNavKey))
-    }
-
-    NavDisplay(
-        backStack = backStack,
-        onBack = navigator::goBack,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = entryProvider(
+private fun IosScreens() {
+    MotifScreens(FeedNavKey) { navigator ->
+        entryProvider(
             fallback = { key -> NavEntry(key) { NotOnIosYetScreen(onBack = navigator::goBack) } },
         ) {
             feedEntry(navigator, showModelBenchmark = false)
             detailEntry(navigator)
-        },
-    )
+            libraryEntry(navigator)
+            collectionListEntry(navigator)
+            collectionEntry(navigator)
+            addToCollectionEntry()
+        }
+    }
 }
 
 @Composable

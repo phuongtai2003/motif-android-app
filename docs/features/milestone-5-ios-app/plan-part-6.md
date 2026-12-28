@@ -157,7 +157,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 - [x] 12. `DesignGridPlace` scrolls to the end of the last scroll at each new size of the grid. A test in `DesignGridTest` makes the grid wider and narrow again, without the saved state.
       Files: `core/ui/…/DesignGridPlace.kt`, `core/ui/src/androidHostTest/…/DesignGridTest.kt`
       Check: `./gradlew :core:ui:verifyRoborazziDebug :feature:feed:impl:verifyRoborazziDebug`, no picture changes (T-9)
-- [ ] 13. `MotifIosApp.ios.kt` calls `MotifScreens` with the entries of Feed, Detail and the four of library, and the fallback "Not on iOS yet".
+- [x] 13. `MotifIosApp.ios.kt` calls `MotifScreens` with the entries of Feed, Detail and the four of library, and the fallback "Not on iOS yet".
       Check: `scripts/run_ios.sh` and one look: bar and Library. `scripts/run_ios.sh "iPad Pro 13-inch (M5)"` and one look: rail and two panes
 
 ### Pull request 6f: `milestone-5/6f-rules` (about 200 lines)
