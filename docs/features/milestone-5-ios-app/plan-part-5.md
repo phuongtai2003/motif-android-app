@@ -219,7 +219,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
       Files: `iosApp/Info.plist` (new), `iosApp/iosApp.xcodeproj/project.pbxproj`, `IosProjectRulesTest.kt`, `InjectionRulesTest.kt`, `DefinitionRulesTest.kt`, `NavigationRulesTest.kt`
       Check: `./gradlew :architecture-tests:test`, and `scripts/run_ios.sh`: Feed with 10 designs, a tap opens Detail (one screenshot as evidence)
 - [x] 16. A test in `shared/src/iosTest` saves and reads each nav key through the list of the shell (T-14). Look up the functions of `androidx.savedstate.serialization` in the sources before use.
-- [ ] 17. The swipe is tried here, before any picture or flow is built on Detail: a swipe from the left edge in Detail leads to Feed (T-7), and a drag that starts on the thumb of "Corner radius" at 0 moves the slider (T-9). Maestro can't do either: see "Decisions to check", point 1. If the swipe takes the drag, stop and tell the developer (point 2).
+- [x] 17. The swipe is tried here, before any picture or flow is built on Detail: a swipe from the left edge in Detail leads to Feed (T-7), and a drag that starts on the thumb of "Corner radius" at 0 moves the slider (T-9). Maestro can't do either: see "Decisions to check", point 1. If the swipe takes the drag, stop and tell the developer (point 2).
 
 ### Pull request 5i: `milestone-5/5i-ios-pictures-core` (about 450 lines, 34 pictures)
 
@@ -374,3 +374,4 @@ In the probe:
 - **5h, step 14:** the list of nav keys has five keys, not two: also `SettingsNavKey` and `AddToCollectionNavKey`, which the fallback screen shows, and `BenchmarkNavKey`, which Feed names. Compose for iOS saves the back stack when the view leaves the window, and a key that is not in the list throws then. `NavigationRulesTest` has a new rule for it: each nav key that a shared screen names is in the list.
 - **5h, step 15:** `SharedCodeRulesTest` changed too: only `MainViewController.ios.kt` may name `platform.UIKit`, and nothing else of iOS. `DatabaseRulesTest` did not change. Planted log lines in Kotlin and Swift still fail it.
 - **5h, step 15:** `overrideUserInterfaceStyle` works, tried with a planted choice of dark mode on a light phone: the screen and the icons of the status bar change. The user can't choose a mode on iOS before part 7.
+- **5h, step 17:** both work on the iPhone 18 Pro simulator, tried with the iOS Simulator tool. The swipe from the left edge leads to Feed, also at the height of a slider. A drag from the thumb of "Corner radius" at 0, and one from the first point of the slider's touch area (23 points from the edge), move the value from 0 to 19 dp and Detail stays. No more room at the start of the sliders is needed.
