@@ -72,7 +72,7 @@ Other paths:
 - AC-21 Given Appearance, when the user looks at the two theme lists, then each has the four own themes and no "Dynamic". A picked theme and mode change the look at once, the icons of the status bar included, and are still picked after a restart.
 - AC-22 Given an iPad simulator with a window of 840 dp or wider, when the app shows Feed or "Saved", then a rail is at the side, Detail is beside the list, and the first design is selected by itself.
 - AC-23 Given an iPhone or iPad simulator, when it is rotated, then the selected design, the edited values, the locks and the scroll place stay.
-- AC-24 Given the debug build, when the user opens Settings, then the test screen can be reached. Given the release build, then it can't, as on Android.
+- AC-24 Given the debug build, when the user opens Feed, then the test screen can be reached. Given the release build, then it can't, as on Android.
 
 **The database on iOS**
 
@@ -82,7 +82,7 @@ Other paths:
 
 **The models on iOS**
 
-- AC-28 Given "AI models", when the user taps Download on the smallest model, then the file comes into the private folder of the app and the card says "Ready". Given the user leaves the app halfway and comes back, then the download goes on from the same byte. A file with a wrong SHA-256 is never "Ready".
+- AC-28 Given "AI models", when the user taps Download on the smallest model, then the file comes into the private folder of the app and the card says "In use", or "Ready" when another model is picked. Given the user leaves the app halfway and comes back, then the download goes on from the same byte. A file with a wrong SHA-256 is never "Ready".
 - AC-29 Given the download tests of today (a new download, a resume, a server that ignores the range, a connection that ends early, a wrong SHA-256, too little space), when they run against the shared download code, then they pass on the computer and on the iOS simulator.
 - AC-30 Given Gemma 4 E2B in the simulator, when the benchmark makes 10 recipes, then at least 8 are valid, with one retry allowed. The times are saved to a file. They do not count, because the simulator uses the Mac.
 - AC-31 Given a loaded model, when 60 seconds pass without a request, then the engine closes. A second run before that finds the model loaded.
@@ -215,3 +215,4 @@ Answers of the developer on 27 December 2026.
 13. Part 1 is built first, so the gates stay inside parts 2 to 5. The developer asked for part 1 on 27 December 2026.
 14. The engine on iOS runs on the CPU only until there is a real iPhone, because the GPU backend ends the app in the simulator. The build downloads the engine library for iOS and checks its pinned SHA-256 (approved with the plan of part 3).
 15. SQLCipher for iOS comes in the same way: the build downloads it and checks two pinned sums. The JSON files of the data layer are generated constants, not Compose resources (approved with the plan of part 4 on 28 December 2026).
+16. The words of AC-28 and AC-24 follow what the Android app does: the first downloaded model is picked at once and says "In use", and the test screen is reached from Feed. On iOS the free-space check counts the size of the model file once more, as room for the cache of the engine (approved with the plan of part 7 on 28 December 2026).
