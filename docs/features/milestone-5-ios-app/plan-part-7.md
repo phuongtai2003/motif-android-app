@@ -185,7 +185,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7i: `milestone-5/7i-ios-flows` (about 120 lines)
 
-- [ ] 16. `appearance.yaml`: on iOS a theme is `selected: true`, and "Dynamic" is not visible. The step goes into a shared flow for both platforms. The other four flows change only their header.
+- [x] 16. `appearance.yaml`: on iOS a theme is `selected: true`, and "Dynamic" is not visible. The step goes into a shared flow for both platforms. The other four flows change only their header.
       Check: on a new simulator, in this order and each once: `choose-model`, `ai-models`, `appearance`. Then the model file with `cp -c` into `Library/Application Support/models/` of the app (`xcrun simctl get_app_container <id> dev.taiphuong.motif data`), and `model-benchmark` and `engine-reuse`. `appearance.yaml` once on `Motif_No_Model` (T-10 to T-14). Delete the simulator after it: the model and its cache need 3.3 GB
 - [ ] 17. `.claude/rules/flows.md`: all thirteen flows run on both platforms, how the model file gets into a simulator, and that `choose-model.yaml` needs a new simulator.
 
@@ -306,3 +306,4 @@ In the probe:
 - 28 December 2026, step 12: the three log rules for the database, `:shared` and the screens are now one rule for all code. The rules for the clipboard are in `DetailRulesTest`, because the copy button is in Detail. They read Swift files too.
 - 28 December 2026, step 13: one more test in the iOS `GenerationDataModuleTest` checks that the module of the iOS app really counts the cache.
 - 28 December 2026, step 14: with the large font the texts of iOS are larger than on Android, because iOS doubles every size and Android makes large texts grow less. "Wi-Fi" can break after its hyphen on iOS, as in the wide pictures of "AI models". Both come from the platform, and the names, order and colors are the same.
+- 28 December 2026, step 16: only the check of the dark theme is a shared flow, `shared/assert-dark-theme.yaml`, because it is used three times. The one of the light theme is used once and stays in `appearance.yaml`, with the check that iOS shows no "Dynamic". `model-benchmark.yaml` had no header and has one now.

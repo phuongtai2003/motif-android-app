@@ -1,5 +1,5 @@
 # Feed opens Settings, Settings opens "AI models" with every model of the list, and Back twice returns to Feed.
-# Run with: maestro test .maestro/ai-models.yaml (needs a phone or an emulator)
+# Run with: maestro test .maestro/ai-models.yaml (needs a phone, an emulator or a simulator)
 # No button of a model card is tapped, because that would start a download or change the picked model.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 # The recommended card comes first, and which one that is depends on the memory of the device. Only Qwen2.5 1.5B can

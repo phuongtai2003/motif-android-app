@@ -1,3 +1,7 @@
+# One run of the test screen ends with a result and a saved file.
+# Run with: maestro test --device <serial> .maestro/model-benchmark.yaml (needs a debug build and Gemma 4 E2B)
+# On iOS the device is the id of a simulator, with the model file copied into it as flows.md says.
+# State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
 - launchApp

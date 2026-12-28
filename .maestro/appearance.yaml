@@ -1,11 +1,12 @@
 # Opens Appearance from Settings and sets the default picks: System, and Lime Soda for light and for dark mode.
 # Then it picks Dark, and Blueberry for dark mode.
 # Then it stops the app and sees both picks still selected after it opens again.
-# Run with: maestro test .maestro/appearance.yaml (needs a phone or an emulator)
+# Run with: maestro test .maestro/appearance.yaml (needs a phone, an emulator or a simulator)
 # "Light" and "Dark" are also the labels of the preview tiles, so the mode is tapped below the heading "Mode".
 # A mode's label is a child of its button, and only the button is marked as checked.
 # Both theme lists have the same names, so a theme for dark mode is looked for below the heading "Dark theme",
 # and a theme for light mode between the headings "Light theme" and "Dark theme".
+# A picked theme is read as checked on Android and as selected on iOS. iOS has no theme "Dynamic".
 # The flow runs from any picks and ends with the default picks, so it replaces the picks of the device.
 # On a device with your own picks, write them down before a run and put them back after it.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
@@ -26,15 +27,29 @@ appId: dev.taiphuong.motif
 - assertVisible:
     checked: true
     containsChild: "System"
-- assertVisible:
-    text: "Lime Soda"
-    below: "Light theme"
-    above: "Dark theme"
-    checked: true
-- assertVisible:
-    text: "Lime Soda"
-    below: "Dark theme"
-    checked: true
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: "Lime Soda"
+          below: "Light theme"
+          above: "Dark theme"
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          text: "Lime Soda"
+          below: "Light theme"
+          above: "Dark theme"
+          selected: true
+      - assertNotVisible: "Dynamic"
+- runFlow:
+    file: shared/assert-dark-theme.yaml
+    env:
+      THEME: Lime Soda
 - tapOn:
     text: "Dark"
     below: "Mode"
@@ -49,10 +64,10 @@ appId: dev.taiphuong.motif
 - assertVisible:
     checked: true
     containsChild: "Dark"
-- assertVisible:
-    text: "Blueberry"
-    below: "Dark theme"
-    checked: true
+- runFlow:
+    file: shared/assert-dark-theme.yaml
+    env:
+      THEME: Blueberry
 - tapOn: "Back"
 - assertVisible: "Mode and color themes"
 
@@ -64,10 +79,10 @@ appId: dev.taiphuong.motif
 - assertVisible:
     checked: true
     containsChild: "System"
-- assertVisible:
-    text: "Lime Soda"
-    below: "Dark theme"
-    checked: true
+- runFlow:
+    file: shared/assert-dark-theme.yaml
+    env:
+      THEME: Lime Soda
 - tapOn: "Back"
 - assertVisible: "Mode and color themes"
 - tapOn: "Back"
