@@ -22,7 +22,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
 | Record the iOS baselines of the shared modules, on the iOS simulator (needs Xcode, and no booted simulator) | `./gradlew recordRoborazziIosSimulatorArm64` |
-| Compare the iOS pictures with their baselines (in its own call too. `./gradlew check` does not do it) | `./gradlew verifyRoborazziIosSimulatorArm64` |
+| Compare the iOS pictures with their baselines (in its own call too, about 6 minutes. `./gradlew check` does not do it) | `./gradlew verifyRoborazziIosSimulatorArm64` |
 | Check the ABI of feature `api` modules | `./gradlew checkKotlinAbi` |
 | Update ABI dumps after an intended `api` change | `./gradlew updateKotlinAbi` |
 | Architecture rules only | `./gradlew :architecture-tests:test` |
@@ -48,7 +48,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | `:data:x` | Data | `:domain:*`, `:core:model`, `:core:database`, `:core:datastore`, `:core:common`. A shared module |
 | `:core:database`, `:core:datastore` | Data | No module of the project. Only `:data:*` modules may depend on them. Shared modules |
 | `:core:testing` | Tests | `:domain:*`, `:core:model`. A shared module |
-| `:shared` | | `:domain:*`, `:core:*`, `:data:*` and the `impl` and `api` modules of shared features. A shared module with what both apps start with. Only `:app` imports it, which `LayerRulesTest` checks. It makes the framework of the iOS app, and no other module makes one, which `SharedCodeRulesTest` checks |
+| `:shared` | | `:domain:*`, `:core:*`, `:data:*`, the `impl` modules of shared features and every feature `api`. A shared module with what both apps start with. Only `:app` imports it, which `LayerRulesTest` checks. It makes the framework of the iOS app, and no other module makes one, which `SharedCodeRulesTest` checks |
 
 - The package is the module path: `:feature:feed:impl` is `dev.taiphuong.motif.feature.feed.impl`. Konsist reads the layer from the package, so keep them equal.
 - Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.

@@ -194,7 +194,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5f: `milestone-5/5f-detail-shared` (about 500 lines, 90 moved files)
 
-- [x] 9. `:feature:detail:impl` moves with its 65 texts and 49 pictures. Two texts change their escapes: `detail_unit_percent` is `%1$d%`, `detail_could_not_save` is `Couldn't save`. The three `expect` functions of "Data and API", `NavigationBackHandler`, and the hex text with `toString(16).uppercase().padStart(6, '0')`. `TokenLabels` holds `StringResource`. `DetailScreenTest` reads a text with `getString` of Compose resources.
+- [x] 9. `:feature:detail:impl` moves with its 59 texts and 49 pictures. Two texts change their escapes: `detail_unit_percent` is `%1$d%`, `detail_could_not_save` is `Couldn't save`. The three `expect` functions of "Data and API", `NavigationBackHandler`, and the hex text with `toString(16).uppercase().padStart(6, '0')`. `TokenLabels` holds `StringResource`. `DetailScreenTest` reads a text with `getString` of Compose resources.
       Files: `feature/detail/impl/**`, `PaneRulesTest.kt`, `DetailRulesTest.kt`
       Check: `./gradlew :feature:detail:impl:verifyRoborazziDebug :feature:detail:impl:compileCommonMainKotlinMetadata :feature:detail:impl:compileKotlinIosArm64`, 212 tests, 49 pictures renamed and none changed
 - [x] 10. `DetailViewModelTest` goes to `commonTest`, as step 8. Its 9 names with a comma get a name without one.
@@ -245,7 +245,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5l: `milestone-5/5l-docs` (about 200 lines)
 
-- [ ] 24. `./gradlew spotlessApply`. The docs: the module map and known gaps in `docs/project-overview.md`, the commands, the table of modules, the folders, the texts and the screenshot lines of `conventions.md`, `docs/motif.md`. The final numbers go in before the tester starts.
+- [x] 24. `./gradlew spotlessApply`. The docs: the module map and known gaps in `docs/project-overview.md`, the commands, the table of modules, the folders, the texts and the screenshot lines of `conventions.md`, `docs/motif.md`. The final numbers go in before the tester starts.
       Check: `./gradlew check`, `verifyRoborazziDebug`, `verifyRoborazziIosSimulatorArm64`, `assembleRelease` and the Python tests on the last commit, their outputs saved in `evidence/part-5/`
 
 ### Pull request 5m: `milestone-5/5m-part-5-reports`
@@ -361,6 +361,7 @@ In the probe:
 - **5e, step 8:** the example paths in `DatabaseRulesTest`, `NavigationRulesTest` and `PaneRulesTest` follow the move too, and `SharedCodeRulesTest` got the module in its list.
 - **5e, step 8:** the test binary for iOS links faster than the 2 minutes in "Risks". The first link of Feed took 28 seconds together with what it compiles before. In a `./gradlew check --rerun-tasks` the link takes 9 seconds and the 7 tests 1 second.
 - **5f, step 9:** `NavigationBackHandler` does not look at the lifecycle, as `BackHandler` does. An expanded design that is leaving the screen would take the next Back. So the handler is on only from `STARTED`. A new test in `DetailScreenTest` holds this: it passed with the old code, failed with the plain `NavigationBackHandler`, and passes now. So Detail has 213 tests on the computer, not 212.
+- **5f, step 9:** `:feature:detail:impl` has 59 texts, before and after the move. The plan said 65, and 5l corrected it.
 - **5f, step 9:** `DetailRulesTest.kt` did not change, because it goes by the package and the name of the class. Planted code in the shared folders still fails its rules. `SharedCodeRulesTest` got the module in its list.
 - **5f, step 9:** the Android release app has three more library entries, `adaptive`, `adaptive-android` and `window-core` of JetBrains. With them all 13 new entries are there, the same list as in the probe.
 - **5f, step 11:** both flows passed at the first run on `Pixel_10_Pro_XL` with the debug build. The heights in `slider-ends.yaml` did not change.
@@ -394,3 +395,4 @@ In the probe:
 - **5k, step 22:** two flows, `database-error-ios.yaml` and `start-fresh-ios.yaml`, because a flow can't compare the files between "Try again" and "Start fresh". `smoke.yaml` runs before the reset and shows that the app works with its key.
 - **5k, step 22:** the script leaves the four files of `Library/Caches/dev.taiphuong.motif/com.apple.metal/` out of the comparison. iOS writes this cache when the app draws, and they changed in the first run. The other 15 files, the database among them, did not change.
 - **5k, step 22:** the script takes no argument, so nobody can give it a simulator. It also refuses to start when a simulator with its name is there already.
+- **5l, step 24:** only documents changed. `spotlessApply` changed nothing. The five runs belong to the first commit of 5l, `68acdc1a`, and the second one only writes down their numbers. `assembleRelease` had little to do, because no code changed since the build before it, so its APK was not built from scratch.
