@@ -90,7 +90,7 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 
 - [x] 6. `%1$d` and `%2$d` become `%1$s` and `%2$s` in the 8 texts: `remove_from_saved_collections`, `library_design_count` (one and other), `library_name_length`, `detail_unit_dp`, `_percent`, `_ms`, `_degrees`. The callers pass `number.withPhoneDigits()`. The plural still gets the number as its quantity. The change is in `trial/digits.diff`. `collection.designCount.toString()` in `AddToCollectionSheet.kt` stays, it had 0 to 9 in Milestone 4 too.
 - [x] 7. One Android test for each of the three modules with `@Config(qualifiers = "ar-rEG")`: "It also leaves its ٢ collections.", "٥/٣٠", and "٢٤ dp" with "١٤%". They are in the diff too.
-- [ ] 8. `SharedCodeRulesTest`: no `strings.xml` below `composeResources` holds `%d` or `%1$d`, because Compose always writes 0 to 9 there. The line in "Strings" of `conventions.md` says so.
+- [x] 8. `SharedCodeRulesTest`: no `strings.xml` below `composeResources` holds `%d` or `%1$d`, because Compose always writes 0 to 9 there. The line in "Strings" of `conventions.md` says so.
       Check for 6 to 8: `./gradlew :core:ui:verifyRoborazziDebug :feature:library:impl:verifyRoborazziDebug :feature:detail:impl:verifyRoborazziDebug :architecture-tests:test`
 
 ### Pull request 8d: `milestone-5/8d-ios-icon` (about 30 lines and one picture, only with decision 4)

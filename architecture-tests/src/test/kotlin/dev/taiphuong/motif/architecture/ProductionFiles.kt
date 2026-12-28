@@ -28,6 +28,9 @@ internal val buildFiles: List<File> = projectFiles.filter { isBuildFile(pathInPr
 
 internal val swiftFiles: List<File> = projectFiles.filter { it.extension == "swift" }
 
+internal val composeTexts: List<File> =
+    projectFiles.filter { it.name == "strings.xml" && "/composeResources/" in pathInProject(it) }
+
 internal val cinteropDefinitions: List<File> = projectFiles.filter { it.extension == "def" }
 
 internal val xcodeProjects: List<File> = projectFiles.filter { it.name == "project.pbxproj" }
