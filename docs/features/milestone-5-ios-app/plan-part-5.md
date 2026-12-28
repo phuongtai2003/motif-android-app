@@ -203,10 +203,10 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 
 ### Pull request 5g: `milestone-5/5g-shared-start` (about 350 lines, 12 moved files)
 
-- [ ] 12. `:shared` applies `motif.shared.compose` and keeps its framework and its two embed tasks. `MainViewModel`, `MainUiState`, `StartScreen` and `DatabaseErrorScreen` move from `:app` to its `commonMain`, with the 8 texts of the error screen (`can't` without the backslash), their three test classes and `SilentDesignStorage`. `MainViewModelTest` goes to `commonTest`. The 4 pictures of the error screen move and get the new package in their name. `:app` depends on `:shared` and imports the four from there.
+- [x] 12. `:shared` applies `motif.shared.compose` and keeps its framework and its two embed tasks. `MainViewModel`, `MainUiState`, `StartScreen` and `DatabaseErrorScreen` move from `:app` to its `commonMain`, with the 8 texts of the error screen (`can't` without the backslash), their three test classes and `SilentDesignStorage`. `MainViewModelTest` goes to `commonTest`. The 4 pictures of the error screen move and get the new package in their name. `:app` depends on `:shared` and imports the four from there.
       Files: `shared/build.gradle.kts`, `app/build.gradle.kts`, `MainActivity.kt`, `MotifApp.kt`, `MotifModules.kt`, `shared/src/commonMain/**`, `shared/src/commonTest/**`, `shared/src/androidHostTest/**`, `shared/src/screenshots/androidHostTest/` (4 renamed), `app/src/main/kotlin/dev/taiphuong/motif/` (4 files leave), `app/src/main/res/values/strings.xml`
       Check: `./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test`, 27 tests of `MainViewModelTest` on each (T-1, T-13)
-- [ ] 13. `SharedModules.kt` gets `sharedModules` in `commonMain`. `MotifModules.kt` of `:app` builds `motifModules` from it. The rules know that `:shared` serves both platforms, and that a Koin module file of `:shared` defines `MainViewModel`. The temporary Koin of iOS stays for this one pull request.
+- [x] 13. `SharedModules.kt` gets `sharedModules` in `commonMain`. `MotifModules.kt` of `:app` builds `motifModules` from it. The rules know that `:shared` serves both platforms, and that a Koin module file of `:shared` defines `MainViewModel`. The temporary Koin of iOS stays for this one pull request.
       Files: `shared/src/commonMain/…/SharedModules.kt`, the old iOS file of the temporary Koin under a name that the rules allow, `app/…/MotifModules.kt`, `DefinitionRulesTest.kt`, `InjectionRulesTest.kt`, `LayerRulesTest.kt`, `SharedCodeRulesTest.kt`
       Check: `./gradlew check verifyRoborazziDebug assembleRelease`, `MotifGraphTest` passes, the tests of `:app` and `:shared` together are the 106 of today
 
@@ -364,3 +364,8 @@ In the probe:
 - **5f, step 9:** `DetailRulesTest.kt` did not change, because it goes by the package and the name of the class. Planted code in the shared folders still fails its rules. `SharedCodeRulesTest` got the module in its list.
 - **5f, step 9:** the Android release app has three more library entries, `adaptive`, `adaptive-android` and `window-core` of JetBrains. With them all 13 new entries are there, the same list as in the probe.
 - **5f, step 11:** both flows passed at the first run on `Pixel_10_Pro_XL` with the debug build. The heights in `slider-ends.yaml` did not change.
+- **5g, step 12:** `SilentDesignStorage` is in `:core:testing`, not in `:shared`, because tests of both `:app` and `:shared` use it. It is there once instead of twice.
+- **5g, step 12:** `:app` no longer names the three data modules, and it names `:domain:design` and `:domain:generation` for its tests only. They come with `:shared`.
+- **5g, step 12:** `:shared:compileCommonMainKotlinMetadata` can't run, because it needs the one of `:data:generation`, which fails since part 4 (see "Known gaps" of the overview). The compile for the iPhone checks the common code of `:shared`.
+- **5g, step 13:** the temporary Koin is in `TemporaryModules.ios.kt`. `SharedCodeProof.kt` is `SharedCodeProof.ios.kt` now, as the rules want it, so the Swift app calls `SharedCodeProof_iosKt`. Both go in 5h.
+- **5g, step 13:** `LayerRulesTest` has a new rule: only `:app` imports from `:shared`. Without it a feature could reach the data modules through `:shared`. `InjectionRulesTest` needed new cases only.
