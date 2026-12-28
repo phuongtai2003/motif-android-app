@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
@@ -6,7 +6,7 @@ import dev.taiphuong.motif.core.testing.FakeAppearanceRepository
 import dev.taiphuong.motif.core.testing.FakeDesignStorage
 import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.core.testing.SilentDesignStorage
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.design.DesignStorage
 import dev.taiphuong.motif.domain.design.DesignStorageState
@@ -16,26 +16,28 @@ import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
-import org.junit.Rule
-import org.junit.Test
+import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
-
     private val picked = Appearance(
         mode = ThemeMode.LIGHT,
         lightTheme = ColorTheme.TANGERINE,
@@ -61,6 +63,12 @@ class MainViewModelTest {
         modelRepository,
         modelSession,
     )
+
+    @BeforeTest
+    fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMainDispatcher() = Dispatchers.resetMain()
 
     @Test
     fun `a new mode keeps the theme of each mode`() = runTest {

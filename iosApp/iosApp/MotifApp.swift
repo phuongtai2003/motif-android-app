@@ -5,7 +5,7 @@ import SwiftUI
 struct MotifApp: App {
     var body: some Scene {
         WindowGroup {
-            Text(SharedCodeProofKt.sharedCodeProof())
+            Text(SharedCodeProof_iosKt.sharedCodeProof())
         }
     }
 }

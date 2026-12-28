@@ -46,4 +46,12 @@ class LayerRulesTest {
                 "modules, so a storage change never touches a screen.",
         ) { file -> file.imports.any { it.name.startsWith("$ROOT.data.") } }
     }
+
+    @Test
+    fun `only the app imports from shared`() {
+        files.withPackage("$ROOT.feature..", "$ROOT.domain..", "$ROOT.data..", "$ROOT.core..").assertFalse(
+            additionalMessage = ":shared puts the app together for Android and iOS, so it knows the data modules. " +
+                "A module that imports it would reach them too. Move what the module needs to :domain or :core.",
+        ) { file -> file.imports.any { it.name.startsWith("$ROOT.shared.") } }
+    }
 }

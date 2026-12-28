@@ -1,6 +1,7 @@
 package dev.taiphuong.motif
 
 import androidx.work.WorkManager
+import dev.taiphuong.motif.core.testing.SilentDesignStorage
 import dev.taiphuong.motif.domain.design.CollectionRepository
 import dev.taiphuong.motif.domain.design.DesignRepository
 import dev.taiphuong.motif.domain.design.DesignStorage
@@ -19,6 +20,7 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.shared.MainViewModel
 import kotlin.reflect.KClass
 import kotlin.test.assertIs
 import kotlin.test.assertNull

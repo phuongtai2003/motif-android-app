@@ -7,7 +7,7 @@ import org.junit.Test
 class SharedCodeRulesTest {
     private val sharedScreenModule = "(core/(designsystem|navigation|render|ui)|feature/(feed|detail)/impl)"
     private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
-        "feature/[^/]+/api|$sharedScreenModule)"
+        "feature/[^/]+/api|shared|$sharedScreenModule)"
     private val sharedSource = Regex("""$sharedModule/src/.+""")
     private val allowedPlace =
         Regex(""".+/src/(commonMain/.+|androidMain/.+\.android\.kt|iosMain/.+\.ios\.kt)""")
@@ -34,8 +34,8 @@ class SharedCodeRulesTest {
         assertEquals(
             emptyList(),
             sourcesInTheWrongPlace(sources),
-            "The models, the domain, the nav keys and the shared screens are the same on Android and iOS, so their " +
-                "code is in src/commonMain. A function that needs the platform is in " +
+            "The models, the domain, the nav keys, the shared screens and the start are the same on Android and iOS, " +
+                "so their code is in src/commonMain. A function that needs the platform is in " +
                 "src/androidMain/.../Name.android.kt and src/iosMain/.../Name.ios.kt.",
         )
     }
@@ -79,17 +79,20 @@ class SharedCodeRulesTest {
         assertEquals(
             emptyMap(),
             otherIosLibraries(codeIn(iosSource)),
-            "A domain module uses only platform.Foundation, with kotlinx.cinterop, and a module with Compose uses " +
-                "only Compose. Move code that needs more of iOS to a data module or to the app. A library that the " +
-                "model code or the database needs goes into the list of this rule.",
+            "A domain module and :shared use only platform.Foundation, with kotlinx.cinterop, and a module of " +
+                "screens uses only Compose. Move code that needs more of iOS to a data module or to the app. A " +
+                "library that the model code or the database needs goes into the list of this rule.",
         )
     }
 
     @Test
     fun `a use case for Android only and a module for the JVM only are found`() {
         val useCase = "domain/design/src/androidMain/kotlin/dev/taiphuong/motif/domain/design/usecase/Planted.kt"
+        val startScreen = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/StartScreen.kt"
         val sources = listOf(
             useCase,
+            startScreen,
+            "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/MainViewModel.kt",
             "domain/design/src/commonMain/kotlin/dev/taiphuong/motif/domain/design/usecase/Shared.kt",
             "domain/design/src/androidMain/kotlin/dev/taiphuong/motif/domain/design/Platform.android.kt",
             "domain/design/src/iosMain/kotlin/dev/taiphuong/motif/domain/design/Platform.ios.kt",
@@ -101,9 +104,10 @@ class SharedCodeRulesTest {
             "feature/feed/impl/build.gradle.kts" to "plugins { id(\"motif.shared.feature\") }",
             "core/navigation/build.gradle.kts" to "plugins { id(\"motif.shared.compose\") }",
             "core/planted/build.gradle.kts" to "plugins { id(\"motif.android.library\") }",
+            "shared/build.gradle.kts" to "plugins { id(\"motif.shared.compose\") }",
         )
 
-        assertEquals(listOf(useCase), sourcesInTheWrongPlace(sources))
+        assertEquals(listOf(useCase, startScreen), sourcesInTheWrongPlace(sources))
         assertEquals(
             listOf("domain/planted/build.gradle.kts", "core/planted/build.gradle.kts"),
             buildFilesWithoutSharedPlugin(buildFiles),

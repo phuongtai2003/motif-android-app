@@ -4,7 +4,7 @@ import java.io.File
 import kotlin.test.assertEquals
 import org.junit.Test
 
-private const val MODULE_LIST = "MotifModules.kt"
+private val MODULE_LISTS = setOf("MotifModules.kt", "SharedModules.kt")
 
 class DefinitionRulesTest {
     private val moduleFile = Regex("""\w*Modules?(\.(android|ios))?\.kt""")
@@ -35,18 +35,26 @@ class DefinitionRulesTest {
                 "internal class CollectionViewModel : ViewModel()\ninternal class SavedViewModel : ViewModel()",
             "feature/library/impl/src/main/kotlin/LibraryFeatureModule.kt" to
                 "import motif.SavedViewModel\nviewModelOf(::AddToCollectionViewModel)",
-            "app/src/main/kotlin/MotifModules.kt" to "viewModelOf(::CollectionViewModel)",
+            "app/src/main/kotlin/MotifModules.kt" to
+                "viewModelOf(::CollectionViewModel)\nviewModel { LostViewModel() }",
+            "shared/src/commonMain/kotlin/MainViewModel.kt" to "class MainViewModel : ViewModel()",
+            "shared/src/commonMain/kotlin/LostViewModel.kt" to "class LostViewModel : ViewModel()",
+            "shared/src/commonMain/kotlin/SharedModules.kt" to "viewModel { MainViewModel(get(), inject()) }",
         )
 
-        assertEquals(listOf("CollectionViewModel", "SavedViewModel"), viewModelsWithoutDefinition(files))
+        assertEquals(
+            listOf("CollectionViewModel", "SavedViewModel", "LostViewModel"),
+            viewModelsWithoutDefinition(files),
+        )
     }
 
     @Test
-    fun `every Koin module is in the list of the app or included by another module`() {
+    fun `every Koin module is in a list of the apps or included by another module`() {
         assertEquals(
             emptyList(),
             unusedModules(sources),
-            "Koin does not know the definitions of this module. Add it to motifModules in $MODULE_LIST, or to the " +
+            "Koin does not know the definitions of this module. Add it to sharedModules in SharedModules.kt when " +
+                "both apps need it, to motifModules in MotifModules.kt when only the Android app does, or to the " +
                 "includes(...) of the module that needs it.",
         )
     }
@@ -55,9 +63,13 @@ class DefinitionRulesTest {
     fun `a Koin module that is only declared or imported is found, and a listed or included one is not`() {
         val files = mapOf(
             "app/src/main/kotlin/MotifModules.kt" to
-                "import motif.feedFeatureModule\nprivate val appModule: Module = module {}\n" +
+                "import motif.feedFeatureModule\n" +
+                "internal val motifModules: List<Module> = sharedModules + listOf(libraryFeatureModule)",
+            "shared/src/commonMain/kotlin/SharedModules.kt" to
+                "import motif.feedFeatureModule\nprivate val startModule: Module = module {}\n" +
                 "private val forgottenModule: Module = module {}\n" +
-                "internal val motifModules: List<Module> = listOf(appModule, designDataModule, generationDataModule)",
+                "val sharedModules: List<Module> = listOf(startModule, designDataModule, generationDataModule)",
+            "feature/library/impl/src/main/kotlin/LibraryFeatureModule.kt" to "val libraryFeatureModule = module {}",
             "data/design/src/main/kotlin/DesignDataModule.kt" to
                 "val designDataModule: Module = module { includes(databaseModule) }",
             "core/database/src/main/kotlin/DatabaseModule.kt" to "val databaseModule: Module = module {}",
@@ -106,7 +118,7 @@ class DefinitionRulesTest {
     }
 
     private fun unusedModules(files: Map<String, String>): List<String> {
-        val listed = files.filterKeys { File(it).name == MODULE_LIST }.values
+        val listed = files.filterKeys { File(it).name in MODULE_LISTS }.values
             .flatMap { wordsAfterImports(it.replace(moduleDeclaration, "")) }
         val included = moduleFilesIn(files).values
             .flatMap { firstGroups(includedModules, it) }

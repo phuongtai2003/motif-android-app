@@ -1,33 +1,13 @@
 package dev.taiphuong.motif
 
-import dev.taiphuong.motif.data.design.designDataModule
-import dev.taiphuong.motif.data.generation.generationDataModule
-import dev.taiphuong.motif.data.settings.settingsDataModule
-import dev.taiphuong.motif.domain.design.designDomainModule
-import dev.taiphuong.motif.domain.generation.generationDomainModule
 import dev.taiphuong.motif.feature.benchmark.impl.benchmarkFeatureModule
-import dev.taiphuong.motif.feature.detail.impl.detailFeatureModule
-import dev.taiphuong.motif.feature.feed.impl.feedFeatureModule
 import dev.taiphuong.motif.feature.library.impl.libraryFeatureModule
 import dev.taiphuong.motif.feature.settings.impl.settingsFeatureModule
+import dev.taiphuong.motif.shared.sharedModules
 import org.koin.core.module.Module
-import org.koin.core.module.dsl.viewModel
-import org.koin.dsl.module
 
-private val appModule: Module = module {
-    viewModel { MainViewModel(get(), get(), get(), get(), inject()) }
-}
-
-internal val motifModules: List<Module> = listOf(
-    appModule,
-    designDataModule,
-    generationDataModule,
-    settingsDataModule,
-    designDomainModule,
-    generationDomainModule,
+internal val motifModules: List<Module> = sharedModules + listOf(
     benchmarkFeatureModule,
-    detailFeatureModule,
-    feedFeatureModule,
     libraryFeatureModule,
     settingsFeatureModule,
 )
