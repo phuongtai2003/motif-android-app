@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.stage
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition

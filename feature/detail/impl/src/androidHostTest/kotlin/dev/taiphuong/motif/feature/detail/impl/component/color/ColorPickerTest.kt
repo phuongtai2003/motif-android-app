@@ -34,10 +34,10 @@ import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.resolved
-import dev.taiphuong.motif.feature.detail.impl.ControlPanels
 import dev.taiphuong.motif.feature.detail.impl.DetailAction
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailUiState
+import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
 import dev.taiphuong.motif.feature.detail.impl.distinctColors
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals

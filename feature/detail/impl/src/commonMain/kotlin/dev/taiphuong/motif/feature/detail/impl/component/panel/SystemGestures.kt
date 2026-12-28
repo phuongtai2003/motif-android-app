@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.panel
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect

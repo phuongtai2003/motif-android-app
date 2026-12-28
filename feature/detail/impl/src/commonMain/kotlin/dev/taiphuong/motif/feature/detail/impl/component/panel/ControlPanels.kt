@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.panel
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -27,10 +27,18 @@ import dev.taiphuong.motif.domain.design.TokenSpec
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.sharedTokens
 import dev.taiphuong.motif.domain.design.usesToken
+import dev.taiphuong.motif.feature.detail.impl.DetailAction
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailUiState
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.TokenLabel
+import dev.taiphuong.motif.feature.detail.impl.TokenPanel
 import dev.taiphuong.motif.feature.detail.impl.component.color.ColorRow
+import dev.taiphuong.motif.feature.detail.impl.detail_lock
+import dev.taiphuong.motif.feature.detail.impl.optionLabels
+import dev.taiphuong.motif.feature.detail.impl.tokenLabels
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

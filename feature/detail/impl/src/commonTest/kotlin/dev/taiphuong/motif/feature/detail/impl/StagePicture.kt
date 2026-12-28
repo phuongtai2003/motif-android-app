@@ -15,6 +15,7 @@ import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.design.Recipe
 import dev.taiphuong.motif.domain.design.TokenValue
 import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.feature.detail.impl.component.stage.Stage
 
 @Composable
 internal fun StageTemplatesPicture(darkTheme: Boolean) = StagesPicture(darkTheme) {

@@ -11,7 +11,7 @@ import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction
 import dev.taiphuong.motif.feature.detail.impl.DetailScreen
 import dev.taiphuong.motif.feature.detail.impl.DetailViewModel
-import dev.taiphuong.motif.feature.detail.impl.tabletopFold
+import dev.taiphuong.motif.feature.detail.impl.component.stage.tabletopFold
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf

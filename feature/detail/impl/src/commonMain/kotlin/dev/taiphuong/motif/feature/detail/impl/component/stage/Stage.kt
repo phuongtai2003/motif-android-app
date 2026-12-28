@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.stage
 
 import androidx.compose.foundation.border
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +10,11 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.feature.detail.impl.DesignSize
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.detail_size_foldable
+import dev.taiphuong.motif.feature.detail.impl.detail_size_phone
+import dev.taiphuong.motif.feature.detail.impl.detail_size_tablet
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component
 
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -13,8 +13,17 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.designsystem.StickerToggleButton
 import dev.taiphuong.motif.core.designsystem.stickerShape
+import dev.taiphuong.motif.feature.detail.impl.DetailAction
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailUiState
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.detail_add_to_collection
+import dev.taiphuong.motif.feature.detail.impl.detail_collapse
+import dev.taiphuong.motif.feature.detail.impl.detail_expand
+import dev.taiphuong.motif.feature.detail.impl.detail_not_saved
+import dev.taiphuong.motif.feature.detail.impl.detail_save
+import dev.taiphuong.motif.feature.detail.impl.detail_saved
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 

@@ -140,7 +140,7 @@ Each step leaves the project building. "The checks of `x`" are:
 - [x] 5. Move `component/color/` and `component/prompt/`, with their tests and 12 baselines (AC-1 to AC-3)
       Files: as listed, `DetailRulesTest.kt` (`COPY_BUTTON`)
       Check: the checks of `detail`, then `./gradlew :feature:detail:impl:verifyRoborazziDebug` in its own call
-- [ ] 6. Move `component/panel/`, `component/stage/` and the rest of `component/`, with `EdgeSafeSliderTest` and `PanelGap` (AC-1, AC-2)
+- [x] 6. Move `component/panel/`, `component/stage/` and the rest of `component/`, with `EdgeSafeSliderTest` and `PanelGap` (AC-1, AC-2)
       Files: as listed, `PaneRulesTest.kt` (`TABLETOP_FOLD`)
       Check: the checks of `detail`
 - [ ] 7. Docs: the examples of "Nav key arguments" and "Locks in Detail" in `conventions.md`, and the lines of Detail in `project-overview.md` ("How one feature works", "Where to find things")
