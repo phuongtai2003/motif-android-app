@@ -8,7 +8,7 @@ private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/moti
 
 class SharedCodeRulesTest {
     private val sharedScreenModule =
-        "(core/(designsystem|navigation|render|ui)|feature/(feed|detail|library|settings)/impl)"
+        "(core/(designsystem|navigation|render|ui)|feature/(benchmark|detail|feed|library|settings)/impl)"
     private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
         "feature/[^/]+/api|shared|$sharedScreenModule)"
     private val sharedSource = Regex("""$sharedModule/src/.+""")

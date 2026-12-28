@@ -151,7 +151,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7d: `milestone-5/7d-benchmark-shared` (about 200 lines, 20 moved files)
 
-- [ ] 7. The same for `:feature:benchmark:impl`: `LeaveAppEffect` for each platform, `Modifier.keepScreenOn()`, `withDecimals` in the texts. `BenchmarkViewModelTest` (13) to `commonTest`, 6 pictures, one reason, until step 15.
+- [x] 7. The same for `:feature:benchmark:impl`: `LeaveAppEffect` for each platform, `Modifier.keepScreenOn()`, `withDecimals` in the texts. `BenchmarkViewModelTest` (13) to `commonTest`, 6 pictures, one reason, until step 15.
       Check: `./gradlew :feature:benchmark:impl:verifyRoborazziDebug :feature:benchmark:impl:iosSimulatorArm64Test :feature:benchmark:impl:compileKotlinIosArm64 :architecture-tests:test`: 35 and 13 tests, no picture changes
 
 ### Pull request 7e: `milestone-5/7e-one-app` (about 250 lines)
@@ -298,3 +298,4 @@ In the probe:
 - 28 December 2026, steps 5 and 6 are one commit, because the module does not build its tests between them.
 - 28 December 2026, step 6: the examples of an Android module and of an Android unit test in `conventions.md` are now those of `:feature:benchmark:impl`. Step 7 makes them wrong again and has to change them.
 - 28 December 2026, step 6: `spotlessCheck` ran too, because three lines of the move were longer than 120 characters.
+- 28 December 2026, step 7: the example of a unit test for Android in `conventions.md` is now one of `:app`, the only Android module that is left. In `NavigationRulesTest` the planted screen that is not shared is now one of `:app` too.
