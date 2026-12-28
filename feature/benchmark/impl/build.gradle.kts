@@ -1,10 +1,15 @@
 plugins {
-    id("motif.feature.impl")
+    id("motif.shared.feature")
 }
 
-dependencies {
-    implementation(projects.domain.generation)
-    implementation(libs.kotlinx.coroutines.core)
-
-    testImplementation(projects.domain.design)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.domain.generation)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(projects.domain.design)
+        }
+    }
 }

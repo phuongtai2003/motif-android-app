@@ -97,7 +97,7 @@ class NavigationRulesTest {
             "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt" to
                 "import dev.taiphuong.motif.feature.detail.api.DetailNavKey\n" +
                 "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\n",
-            "feature/benchmark/impl/src/main/kotlin/BenchmarkEntry.kt" to
+            "app/src/main/kotlin/PlantedEntry.kt" to
                 "import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey\n",
             IOS_NAV_KEYS to
                 "import dev.taiphuong.motif.feature.settings.api.SettingsNavKey\nsubclass(DetailNavKey::class)",
