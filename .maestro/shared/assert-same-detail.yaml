@@ -1,0 +1,13 @@
+# Sees that Detail shows the prompt in output.prompt and that the Template card is still unlocked.
+# Not run on its own: turn-ios.yaml runs it.
+appId: dev.taiphuong.motif
+---
+- assertVisible: "Concrete Hour"
+- copyTextFrom: "Lock template"
+- assertTrue:
+    condition: ${maestro.copiedText === "Not locked"}
+    label: "Template is still unlocked"
+- copyTextFrom: "Design a.*"
+- assertTrue:
+    condition: ${maestro.copiedText === output.prompt}
+    label: "the prompt is as before the turn"

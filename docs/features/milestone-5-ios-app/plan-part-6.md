@@ -176,13 +176,13 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6h: `milestone-5/6h-ios-flows` (about 250 lines)
 
-- [ ] 18. `save.yaml` and `collections.yaml` for both platforms. Selectors as `"Tidal Glass.*"`. iOS steps through `runFlow` with `when: platform`: the state of Save as a text, the item "Feed" in place of the Back key, a swipe down that closes the sheet. New in `collections.yaml`, on both: 40 typed characters stop at "30/30", and a tap on the save mark of a design in a collection shows "Remove from saved?", which "Cancel" closes.
+- [x] 18. `save.yaml` and `collections.yaml` for both platforms. Selectors as `"Tidal Glass.*"`. iOS steps through `runFlow` with `when: platform`: the state of Save as a text, the item "Feed" in place of the Back key, a swipe down that closes the sheet. New in `collections.yaml`, on both: 40 typed characters stop at "30/30", and a tap on the save mark of a design in a collection shows "Remove from saved?", which "Cancel" closes.
       Check: each once on the iPhone 18 Pro simulator and once on the `Pixel_10_Pro_XL` emulator (T-6, T-7)
-- [ ] 19. `panes.yaml`: on iOS `selected: true` on the cell, the item "Feed" of the rail in place of the Back key, and no `adb`.
+- [x] 19. `panes.yaml`: on iOS `selected: true` on the cell, the item "Feed" of the rail in place of the Back key, and no `adb`.
       Check: once on the iPad Pro 13-inch (M5) simulator, once on `Motif_No_Model` with its window (T-8)
-- [ ] 20. `turn-ios.yaml` (new, iOS only): scroll Feed, open a design, change the lock of the template, Shuffle, keep the prompt. After a turn to landscape and after the turn back: the same design, lock and prompt, and the cell that was scrolled to. It ends upright, also when it fails. A row in `flows.md`.
+- [x] 20. `turn-ios.yaml` (new, iOS only): scroll Feed, open a design, change the lock of the template, Shuffle, keep the prompt. After a turn to landscape and after the turn back: the same design, lock and prompt, and the cell that was scrolled to. It ends upright, also when it fails. A row in `flows.md`.
       Check: once on the iPhone and once on the iPad simulator (T-10)
-- [ ] 21. Each once. 100 characters into `xcrun simctl pbcopy <simulator>`, then Paste after "Jazz" in the name field: "4/30" stays (T-11). `maestro hierarchy` of Library in landscape on the iPhone: what it says about the cells goes into `flows.md`. `slider-ends.yaml` on `Motif_No_Model`: if it fails, the flow finds "Hue" by its name and runs on both emulators.
+- [x] 21. Each once. 100 characters into `xcrun simctl pbcopy <simulator>`, then Paste after "Jazz" in the name field: "4/30" stays (T-11). `maestro hierarchy` of Library in landscape on the iPhone: what it says about the cells goes into `flows.md`. `slider-ends.yaml` on `Motif_No_Model`: if it fails, the flow finds "Hue" by its name and runs on both emulators.
       Files: `.maestro/**`, `.claude/rules/flows.md`
 
 ### Pull request 6i: `milestone-5/6i-docs` (about 150 lines)
@@ -289,3 +289,7 @@ In the probe:
 - 28 December 2026, steps 4 to 6: the planted files of the rules follow library to `src/commonMain`. Two examples need a feature that only Android has, so in `DefinitionRulesTest` one names Settings now, and in `NavigationRulesTest` one names the benchmark.
 - 28 December 2026, step 9: `:app` keeps `motif.android.screenshot` without a screenshot test, because the plugin also brings Robolectric. It drops eight dependencies, and three aliases of androidx leave the version catalog.
 - 28 December 2026, step 12: the change of the probe had a fault. A new size during a drag stopped it for good, because a scroll by code may not interrupt a finger. So a new size during a scroll is skipped now, and a second test in `DesignGridTest` holds this.
+- 28 December 2026, step 16: the states that both tests draw are in the picture files of `commonTest` too, as in Feed, so the Android tests lost their copies.
+- 28 December 2026, steps 18 and 19: `shared/assert-saved.yaml` and `shared/assert-selected.yaml` are new. They read the save mark and the selected cell on both platforms.
+- 28 December 2026, step 20: the scrolled cell is checked as a picture of the whole Feed, on which 1% may differ, not by its name. Feed is turned before a design is open, because on the iPhone Detail hides it. The app was also built once without the change of step 12: the flow failed on both simulators, with 41% (iPhone) and 21% (iPad) of the picture changed.
+- 28 December 2026, step 21: `slider-ends.yaml` passed on `Motif_No_Model`, so it did not change. In Library in landscape on the iPhone a cell has no name until it is scrolled, as in Feed. A paste of 100 characters left "Jazz" and "4/30".
