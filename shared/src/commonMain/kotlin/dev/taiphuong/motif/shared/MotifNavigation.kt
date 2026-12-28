@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -7,8 +7,8 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun MotifNavigation(

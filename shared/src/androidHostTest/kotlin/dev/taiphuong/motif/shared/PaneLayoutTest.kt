@@ -1,9 +1,9 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.PaneLayout.OnePane
-import dev.taiphuong.motif.PaneLayout.TwoPanes
+import dev.taiphuong.motif.shared.PaneLayout.OnePane
+import dev.taiphuong.motif.shared.PaneLayout.TwoPanes
 import kotlin.test.assertEquals
 import org.junit.Test
 

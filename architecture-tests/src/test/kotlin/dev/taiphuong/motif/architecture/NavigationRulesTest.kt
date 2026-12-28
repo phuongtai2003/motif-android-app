@@ -4,11 +4,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 
-private const val APP_MODULE = "app/"
+private const val SHARED_MODULE = "shared/"
 private const val NAVIGATION_SUITE = "androidx.compose.material3.adaptive.navigationsuite"
 private const val COLLECTION_NAV_KEY =
     "feature/library/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
-private const val SHEET_SCENES = "app/src/main/kotlin/dev/taiphuong/motif/SheetScenes.kt"
+private const val SHEET_SCENES = "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
 private val navKeyDeclaration = Regex("""\b(class|object)\s+\w+\s*(\([^{]*?\))?\s*:[^{=]*\bNavKey\b""")
 private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/NavKeys.ios.kt"
@@ -21,16 +21,16 @@ class NavigationRulesTest {
     private val sources = productionCodeFiles.associate { pathInProject(it) to it.readText() }
 
     @Test
-    fun `the rule reads the file of the app module that names the navigation suite`() {
-        assertTrue(sources.any { (path, text) -> path.startsWith(APP_MODULE) && NAVIGATION_SUITE in text })
+    fun `the rule reads the file of the shared module that names the navigation suite`() {
+        assertTrue(sources.any { (path, text) -> path.startsWith(SHARED_MODULE) && NAVIGATION_SUITE in text })
     }
 
     @Test
-    fun `only the app module names the navigation suite`() {
+    fun `only the shared module names the navigation suite`() {
         assertEquals(
             emptyList(),
-            filesOutsideAppThatNameTheNavigationSuite(sources),
-            "The bar and the rail are drawn once, around every screen, by MotifNavigation in :app.",
+            filesOutsideSharedThatNameTheNavigationSuite(sources),
+            "The bar and the rail are drawn once, around every screen, by MotifNavigation in :shared.",
         )
     }
 
@@ -38,11 +38,12 @@ class NavigationRulesTest {
     fun `a file that breaks the rule is found, and a file that keeps it is not`() {
         val feature = "feature/feed/impl/src/commonMain/kotlin/Planted.kt"
         val app = "app/src/main/kotlin/Planted.kt"
+        val shared = "shared/src/commonMain/kotlin/Planted.kt"
         val import = "import $NAVIGATION_SUITE.NavigationSuiteScaffold"
 
         assertEquals(
-            listOf(feature),
-            filesOutsideAppThatNameTheNavigationSuite(mapOf(feature to import, app to import)),
+            listOf(feature, app),
+            filesOutsideSharedThatNameTheNavigationSuite(listOf(feature, app, shared).associateWith { import }),
         )
     }
 
@@ -114,7 +115,7 @@ class NavigationRulesTest {
         assertEquals(
             emptyList(),
             otherFilesThatNameModalBottomSheet(sources),
-            "A sheet is a destination with its own nav key, and SheetScenes.kt in :app draws the sheet around it. " +
+            "A sheet is a destination with its own nav key, and SheetScenes.kt in :shared draws the sheet around it. " +
                 "A screen draws only its content.",
         )
     }
@@ -149,7 +150,7 @@ class NavigationRulesTest {
         .filter { (_, text) -> navKeyDeclaration.containsMatchIn(text) && textProperty.containsMatchIn(text) }
         .keys.toList()
 
-    private fun filesOutsideAppThatNameTheNavigationSuite(files: Map<String, String>): List<String> = files
-        .filter { (path, text) -> !path.startsWith(APP_MODULE) && NAVIGATION_SUITE in text }
+    private fun filesOutsideSharedThatNameTheNavigationSuite(files: Map<String, String>): List<String> = files
+        .filter { (path, text) -> !path.startsWith(SHARED_MODULE) && NAVIGATION_SUITE in text }
         .keys.toList()
 }

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize

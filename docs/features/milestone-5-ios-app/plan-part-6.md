@@ -140,13 +140,13 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6d: `milestone-5/6d-shell-shared` (about 350 lines, 31 moved files)
 
-- [ ] 7. The three catalog lines and the dependencies of `shared/build.gradle.kts`. Ask osv.dev about the three libraries and the 13 new entries, and save questions and answers. Save the difference of `:app:dependencies --configuration releaseRuntimeClasspath`.
+- [x] 7. The three catalog lines and the dependencies of `shared/build.gradle.kts`. Ask osv.dev about the three libraries and the 13 new entries, and save questions and answers. Save the difference of `:app:dependencies --configuration releaseRuntimeClasspath`.
       Check: 13 new, none gone, only the two `savedstate` wrappers change
-- [ ] 8. `git mv` the nine shell files to `:shared`, package `dev.taiphuong.motif.shared`. The two `expect` functions with their `actual` files, `MotifScreens.kt`, the three texts. `MotifApp.kt` calls `MotifScreens`. `:app` drops the dependencies it names no more.
+- [x] 8. `git mv` the nine shell files to `:shared`, package `dev.taiphuong.motif.shared`. The two `expect` functions with their `actual` files, `MotifScreens.kt`, the three texts. `MotifApp.kt` calls `MotifScreens`. `:app` drops the dependencies it names no more.
       Check: `./gradlew :shared:compileAndroidMain :shared:compileKotlinIosSimulatorArm64 :app:compileDebugKotlin`
-- [ ] 9. The six shell test classes to `shared/src/androidHostTest/…/shared/`, their 16 pictures to `shared/src/screenshots/androidHostTest/dev.taiphuong.motif.shared.<TestClass>.<name>.png`. Two reasons in `PictureRulesTest`, until step 17.
+- [x] 9. The six shell test classes to `shared/src/androidHostTest/…/shared/`, their 16 pictures to `shared/src/screenshots/androidHostTest/dev.taiphuong.motif.shared.<TestClass>.<name>.png`. Two reasons in `PictureRulesTest`, until step 17.
       Check: `./gradlew :shared:verifyRoborazziDebug :app:testDebugUnitTest`: 96 and 10 tests, 20 pictures unchanged (T-1, T-2)
-- [ ] 10. `PaneRulesTest` and `NavigationRulesTest` name `:shared` and the new paths of `PaneScenes.kt` and `SheetScenes.kt`. The lines "Bar and rail", "Panes", "Sheets" and "Shell" of `conventions.md`.
+- [x] 10. `PaneRulesTest` and `NavigationRulesTest` name `:shared` and the new paths of `PaneScenes.kt` and `SheetScenes.kt`. The lines "Bar and rail", "Panes", "Sheets" and "Shell" of `conventions.md`.
       Check: `./gradlew :architecture-tests:test`. The 10 rules of the probe pass, each planted fault is still found (T-14)
 
 ### Pull request 6e: `milestone-5/6e-ios-shell` (about 150 lines)

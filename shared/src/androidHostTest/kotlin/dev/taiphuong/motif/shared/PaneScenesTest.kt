@@ -1,4 +1,4 @@
-package dev.taiphuong.motif
+package dev.taiphuong.motif.shared
 
 import androidx.activity.ComponentActivity
 import androidx.activity.ComponentDialog

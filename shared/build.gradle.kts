@@ -14,31 +14,45 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
             implementation(projects.core.model)
+            implementation(projects.core.navigation)
             implementation(projects.data.design)
             implementation(projects.data.generation)
             implementation(projects.data.settings)
             implementation(projects.domain.design)
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
+            implementation(projects.feature.detail.api)
             implementation(projects.feature.detail.impl)
+            implementation(projects.feature.feed.api)
             implementation(projects.feature.feed.impl)
+            implementation(projects.feature.library.api)
             implementation(projects.feature.library.impl)
+            implementation(libs.androidx.navigation3.runtime)
+            implementation(libs.compose.material3.adaptive.layout)
+            implementation(libs.compose.material3.adaptive.navigation3)
+            implementation(libs.compose.material3.adaptive.navigation.suite)
+            implementation(libs.jetbrains.lifecycle.runtime.compose)
             implementation(libs.jetbrains.lifecycle.viewmodel.compose)
+            implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+            implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.kotlinx.coroutines.core)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.lifecycle.runtime.compose)
+            implementation(libs.androidx.lifecycle.viewmodel.compose)
+            implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+            implementation(libs.androidx.navigation3.ui)
+        }
         iosMain.dependencies {
-            implementation(projects.core.navigation)
             implementation(projects.feature.benchmark.api)
-            implementation(projects.feature.detail.api)
-            implementation(projects.feature.feed.api)
-            implementation(projects.feature.library.api)
             implementation(projects.feature.settings.api)
-            implementation(libs.androidx.navigation3.runtime)
-            implementation(libs.jetbrains.lifecycle.runtime.compose)
-            implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
-            implementation(libs.jetbrains.navigation3.ui)
             implementation(libs.kotlinx.serialization.core)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(projects.feature.benchmark.api)
+            implementation(projects.feature.settings.api)
+            implementation(libs.androidx.activity.compose)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
