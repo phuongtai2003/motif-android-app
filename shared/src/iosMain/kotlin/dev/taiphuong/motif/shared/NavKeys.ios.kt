@@ -6,6 +6,9 @@ import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -16,8 +19,11 @@ internal val savedNavKeys = SavedStateConfiguration {
         polymorphic(NavKey::class) {
             subclass(AddToCollectionNavKey::class)
             subclass(BenchmarkNavKey::class)
+            subclass(CollectionListNavKey::class)
+            subclass(CollectionNavKey::class)
             subclass(DetailNavKey::class)
             subclass(FeedNavKey::class)
+            subclass(LibraryNavKey::class)
             subclass(SettingsNavKey::class)
         }
     }
