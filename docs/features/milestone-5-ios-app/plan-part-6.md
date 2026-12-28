@@ -187,7 +187,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6i: `milestone-5/6i-docs` (about 150 lines)
 
-- [ ] 22. `./gradlew spotlessApply`. The docs: module map and graph of `docs/project-overview.md`, `conventions.md`, `flows.md` (eight flows on both platforms), `docs/motif.md`, and "84" to "80" in `parts.md`. The final numbers go in before the tester starts.
+- [x] 22. `./gradlew spotlessApply`. The docs: module map and graph of `docs/project-overview.md`, `conventions.md`, `flows.md` (eight flows on both platforms), `docs/motif.md`, and "84" to "80" in `parts.md`. The final numbers go in before the tester starts.
       Check: the modules this pull request changed. The full run from scratch is the tester's
 
 ### Pull request 6j: `milestone-5/6j-part-6-reports`
