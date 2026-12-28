@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.color
 
 import androidx.compose.ui.graphics.Color
 

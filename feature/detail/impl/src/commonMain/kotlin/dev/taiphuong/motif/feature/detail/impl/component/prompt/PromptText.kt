@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.material3.ColorScheme
@@ -33,6 +33,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.taiphuong.motif.domain.design.CompiledPrompt
 import dev.taiphuong.motif.domain.design.PromptSegment.Phrase
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.detail_selected_phrase
+import dev.taiphuong.motif.feature.detail.impl.tokenLabels
 import org.jetbrains.compose.resources.stringResource
 
 private val GapBetweenLines = 2.dp

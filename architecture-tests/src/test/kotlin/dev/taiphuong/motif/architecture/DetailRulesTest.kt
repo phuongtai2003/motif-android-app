@@ -10,7 +10,7 @@ import org.junit.Test
 
 private const val ROOT = "dev.taiphuong.motif"
 private const val COPY_BUTTON =
-    "feature/detail/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/detail/impl/CopyButton.kt"
+    "feature/detail/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/detail/impl/component/prompt/CopyButton.kt"
 
 class DetailRulesTest {
     private val projectRoot: File = generateSequence(File("").absoluteFile) { it.parentFile }

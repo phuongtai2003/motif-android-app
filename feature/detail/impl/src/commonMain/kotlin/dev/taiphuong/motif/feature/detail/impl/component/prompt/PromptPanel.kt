@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -9,6 +9,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.design.CompiledPrompt
+import dev.taiphuong.motif.feature.detail.impl.Panel
+import dev.taiphuong.motif.feature.detail.impl.PanelHeading
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.detail_prompt
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

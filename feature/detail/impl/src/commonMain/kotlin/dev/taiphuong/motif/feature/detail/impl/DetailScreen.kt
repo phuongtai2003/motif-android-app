@@ -62,6 +62,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.component.prompt.PromptPanel
 import org.jetbrains.compose.resources.stringResource
 
 private val ScreenPadding = 16.dp

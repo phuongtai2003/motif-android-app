@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.ui.platform.ClipEntry
 

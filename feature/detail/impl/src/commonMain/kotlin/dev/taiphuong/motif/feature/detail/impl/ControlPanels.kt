@@ -30,6 +30,7 @@ import dev.taiphuong.motif.domain.design.usesToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.component.color.ColorRow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

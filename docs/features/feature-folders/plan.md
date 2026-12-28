@@ -137,7 +137,7 @@ Each step leaves the project building. "The checks of `x`" are:
 - [x] 4. Make `DetailContract.kt` out of the four files, and move `DetailEntry` and `DetailFeatureModule` (AC-1, AC-2)
       Files: these six files, and the two files of `:shared`
       Check: the checks of `detail`
-- [ ] 5. Move `component/color/` and `component/prompt/`, with their tests and 12 baselines (AC-1 to AC-3)
+- [x] 5. Move `component/color/` and `component/prompt/`, with their tests and 12 baselines (AC-1 to AC-3)
       Files: as listed, `DetailRulesTest.kt` (`COPY_BUTTON`)
       Check: the checks of `detail`, then `./gradlew :feature:detail:impl:verifyRoborazziDebug` in its own call
 - [ ] 6. Move `component/panel/`, `component/stage/` and the rest of `component/`, with `EdgeSafeSliderTest` and `PanelGap` (AC-1, AC-2)

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.geometry.Offset
@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.feature.detail.impl.TokenPanel
 import kotlin.test.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith

@@ -1,10 +1,13 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.color
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import dev.taiphuong.motif.feature.detail.impl.DetailPicture
+import dev.taiphuong.motif.feature.detail.impl.iosPicture
+import dev.taiphuong.motif.feature.detail.impl.musicCardState
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)

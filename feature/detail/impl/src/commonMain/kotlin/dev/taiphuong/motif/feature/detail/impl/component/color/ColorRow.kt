@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.color
 
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
@@ -36,6 +36,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.feature.detail.impl.ExpandingRow
+import dev.taiphuong.motif.feature.detail.impl.LineWithLock
+import dev.taiphuong.motif.feature.detail.impl.ValuePill
 import org.jetbrains.compose.resources.painterResource
 
 private val ColorRowGap = 8.dp

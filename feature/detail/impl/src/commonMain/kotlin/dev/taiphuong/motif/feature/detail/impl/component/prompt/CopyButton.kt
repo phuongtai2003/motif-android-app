@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -18,6 +18,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.detail_copy
+import dev.taiphuong.motif.feature.detail.impl.detail_include_screen_sizes
+import dev.taiphuong.motif.feature.detail.impl.detail_more_copy_options
+import dev.taiphuong.motif.feature.detail.impl.detail_prompt
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource

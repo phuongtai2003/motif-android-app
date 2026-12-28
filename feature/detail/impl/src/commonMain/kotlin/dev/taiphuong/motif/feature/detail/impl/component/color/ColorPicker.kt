@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl
+package dev.taiphuong.motif.feature.detail.impl.component.color
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +36,19 @@ import dev.taiphuong.motif.core.designsystem.SwatchButton
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.design.colorName
 import dev.taiphuong.motif.domain.design.isHexColor
+import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.SliderRow
+import dev.taiphuong.motif.feature.detail.impl.detail_brightness
+import dev.taiphuong.motif.feature.detail.impl.detail_hex
+import dev.taiphuong.motif.feature.detail.impl.detail_hex_error
+import dev.taiphuong.motif.feature.detail.impl.detail_hue
+import dev.taiphuong.motif.feature.detail.impl.detail_saturation
+import dev.taiphuong.motif.feature.detail.impl.detail_swatch
+import dev.taiphuong.motif.feature.detail.impl.detail_swatches
+import dev.taiphuong.motif.feature.detail.impl.detail_unit_degrees
+import dev.taiphuong.motif.feature.detail.impl.detail_unit_percent
+import dev.taiphuong.motif.feature.detail.impl.isKeyboardOpen
+import dev.taiphuong.motif.feature.detail.impl.isKeyboardOpenInLowWindow
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
