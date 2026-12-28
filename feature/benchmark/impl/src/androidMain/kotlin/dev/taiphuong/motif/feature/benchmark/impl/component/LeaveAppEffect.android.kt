@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.benchmark.impl
+package dev.taiphuong.motif.feature.benchmark.impl.component
 
 import android.app.Activity
 import android.content.Context

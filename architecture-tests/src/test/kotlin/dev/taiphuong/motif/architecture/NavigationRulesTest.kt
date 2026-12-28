@@ -34,7 +34,7 @@ private const val FEED_ENTRY =
     "feature/feed/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/feed/impl/navigation/FeedEntry.kt"
 private val filesOfTheTestScreen = listOf(
     "feature/benchmark/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/api/BenchmarkNavKey.kt",
-    "feature/benchmark/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/impl/BenchmarkEntry.kt",
+    "feature/benchmark/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/benchmark/impl/navigation/BenchmarkEntry.kt",
     FEED_ENTRY,
     IOS_NAV_KEYS,
 )

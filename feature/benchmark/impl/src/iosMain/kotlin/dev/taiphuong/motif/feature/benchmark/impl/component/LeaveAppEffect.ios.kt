@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.benchmark.impl
+package dev.taiphuong.motif.feature.benchmark.impl.component
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.Lifecycle

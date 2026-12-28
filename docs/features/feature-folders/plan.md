@@ -126,7 +126,7 @@ Each step leaves the project building. "The checks of `x`" are:
 - [x] 1. Add the exemption for `*Contract.kt` to `.editorconfig`, below the one of `RecipeValidator.kt`, and move Feed (AC-1, AC-2)
       Files: `FeedEntry.kt`, `FeedFeatureModule.kt`, `FeedUiState.kt`, `.editorconfig`, `MotifApp.kt` and `SharedModules.kt` in `:shared`, `NavigationRulesTest.kt` (`FEED_ENTRY`)
       Check: `./gradlew :spotlessKotlin --rerun` once, then the checks of `feed`
-- [ ] 2. Move Benchmark (AC-1, AC-2)
+- [x] 2. Move Benchmark (AC-1, AC-2)
       Files: `BenchmarkEntry.kt`, `BenchmarkFeatureModule.kt`, `BenchmarkUiState.kt`, the three `LeaveAppEffect` files, the same two files of `:shared`, `NavigationRulesTest.kt` (`filesOfTheTestScreen`)
       Check: the checks of `benchmark`
 - [ ] 3. Docs: the reference feature and the example of "Panes" in `conventions.md`, the lines of Feed under "How one feature works" in `project-overview.md`, and the line of `feature/<name>/impl` in section 5 of `motif.md`
