@@ -22,7 +22,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | 5 | Feed and Detail on the simulator | 4 | L | Done |
 | 6 | Library, collections, panes and sheets on iOS | 5 | L | Done |
 | 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | Done |
-| 8 | The final test and the docs | 1 to 7 | M | To do |
+| 8 | The final test and the docs | 1 to 7 | M | Done. AC-5 is missed and accepted, see `test-report-part-8.md` |
 
 Parts 3 and 4 don't need each other. Part 3 comes first because its gate has the most unknowns, and its answer can change the scope of the milestone.
 
@@ -306,11 +306,17 @@ Milestone 5 has no real iPhone and gives the app to nobody. These points wait fo
 - **The backup of iOS.** The flags are set and read back. No backup was made. Look into one of the first signed build, and restore it.
 - **The Keychain while the phone is locked,** with the first signed build. The item can be read after the first unlock. It was not tried on the simulator.
 - **A page "Licenses", before the app is given to anybody,** TestFlight included. The library of the engine is under the Apache License 2.0 and brings the notices of 160 other parts. The files are inside the app, but no screen shows them. SQLCipher has a licence in the style of BSD, which asks for its notice in the app too. Whether the Android app needs the same was not checked.
-- **The App Store:** a privacy manifest, which neither the app nor the library of the engine has. SQLCipher brings its own.
+- **The App Store:** a privacy manifest, which neither the app nor the library of the engine has. SQLCipher brings its own. The app names functions for the free space and for the times of files, for which the store probably asks a reason. Compose brings the camera class of iOS into the app, and the store may ask for a text about the camera. The app never uses it. Both are general knowledge and were not tried (notes 1 and 3 of the security report of part 8).
 
-One point waits for Create (Milestone 7), when the text of a user reaches the engine:
+These points wait for Create (Milestone 7), when a user of a release can load a model and write to it:
 
 - **A prompt that is too long** fails on iOS with the reason "out of memory", because the library gives the same status for both. Limit the length of the request before it is sent, and do not tell the user that the memory is full on this status alone (note 4 of the security report of part 3).
+- **The engine ends the whole app when its cache has no room.** This is the first step of Milestone 7, decided by the developer on 29 December 2026. The library calls `abort`, so no code of the app can catch it. A finished cache needs no room and a half written one does, and nothing tells them apart today. Android and a GPU were not tried. The probe of part 8 has the details (`plan-part-8.md`).
+- **The picture of the last screen** that iOS keeps is not encrypted. Decide whether the app covers it before it shows the text of a user (note 2 of the security report of part 8).
+
+One point has no milestone yet:
+
+- **The cold start on the vivo** has a median of 420 ms, over the limit of 300 ms. The build of Milestone 4 had 418.5 and 410 ms in the same session and 258 ms on 27 December 2026. Why the phone is slower since then is not known.
 
 ## What each criterion belongs to
 

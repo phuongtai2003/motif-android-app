@@ -129,8 +129,8 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 
 ### Pull request 8h: `milestone-5/8h-milestone-reports`
 
-- [ ] 20. The security report, then the test report of the milestone. The tester reads the docs of 8g for AC-36 and AC-37.
-- [ ] 21. Only when both say Ready: the tick and the text of Milestone 5 in `docs/motif.md`, the status in `parts.md`, "After Milestone 5" with the new points, and the ticks of this plan. The main session does this.
+- [x] 20. The security report, then the test report of the milestone. The tester reads the docs of 8g for AC-36 and AC-37.
+- [x] 21. Only when both say Ready: the tick and the text of Milestone 5 in `docs/motif.md`, the status in `parts.md`, "After Milestone 5" with the new points, and the ticks of this plan. The main session does this.
 
 ## The phone block
 
@@ -307,3 +307,5 @@ This list also goes into the test report and into the known gaps.
 - 29 December 2026, step 16: the swipe leads from Detail to Feed, and a drag from the end of a slider moves the slider. A drag that starts 11 points from the edge moves nothing. The swipe from the edge does not close a sheet, a swipe down or a tap beside it does.
 - 29 December 2026, step 17: the six problems of the review are fixed, all in tests, rules and docs. No code of the app changed. The rule of step 4 finds `UIApplication.shared.open` in Swift now, and also `Link`, `ShareLink`, `ACTION_SENDTO` and `ACTION_SEND_MULTIPLE`.
 - 29 December 2026, step 18: another session used `Motif_No_Model` by mistake during the first Android flows, so they were run again from the start.
+- 29 December 2026, step 18, T-8: the flow `pick-old.yaml` picks Qwen3 0.6B, not 1.7B as the test table says. The first check flow looked for "In use" before it had scrolled to it and failed there. A corrected copy passed all 28 steps after both updates.
+- 29 December 2026, step 15: the start is over 300 ms with both builds, so decision 6 holds. The build of this milestone is 7.5 ms over the one of Milestone 4.
