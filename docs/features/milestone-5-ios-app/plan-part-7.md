@@ -163,7 +163,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7f: `milestone-5/7f-graph-and-rules` (about 350 lines)
 
-- [ ] 10. `IosGraphTest` in `shared/src/iosTest`. It opens a Koin of its own with `allowOverride(false)` and `sharedModules`, holds `Dispatchers.Main`, builds each definition of `koin.instanceRegistry` with the three nav keys as parameters, and closes it. A second test plants a class with a missing part. `shared/build.gradle.kts` links `CLiteRTLM` and `SQLCipher` into the test program of the simulator and lets it depend on the two fetch tasks.
+- [x] 10. `IosGraphTest` in `shared/src/iosTest`. It opens a Koin of its own with `allowOverride(false)` and `sharedModules`, holds `Dispatchers.Main`, builds each definition of `koin.instanceRegistry` with the three nav keys as parameters, and closes it. A second test plants a class with a missing part. `shared/build.gradle.kts` links `CLiteRTLM` and `SQLCipher` into the test program of the simulator and lets it depend on the two fetch tasks.
       Check: `./gradlew :shared:iosSimulatorArm64Test`. Once with the line of `UrlSessionModelTransfer` taken out, with `--no-build-cache`: the test fails. Save the output (T-4)
 - [ ] 11. `SharedCodeRulesTest`: every module but `:app` and `:architecture-tests` applies a shared plugin, without a list of names. In a file for one platform no class is named `…ViewModel` and no function `…Screen`. `:core:testing` stays out of the rule for places, because its `MainDispatcherRule.kt` is for JUnit.
       Check: `./gradlew :architecture-tests:test --tests "*SharedCodeRulesTest*"`, each with a planted fault (T-5)
@@ -301,3 +301,4 @@ In the probe:
 - 28 December 2026, step 7: the example of a unit test for Android in `conventions.md` is now one of `:app`, the only Android module that is left. In `NavigationRulesTest` the planted screen that is not shared is now one of `:app` too.
 - 28 December 2026, step 8: `:app` drops 9 project dependencies, not 8. `:core:designsystem` was named only by `MotifApp.kt`. No entry of the release libraries is new or gone, compared with `main`.
 - 28 December 2026, step 9: the planted example in `SharedCodeRulesTest` still names `motif.android.library`. Step 11 rewrites that rule and its example.
+- 28 December 2026, step 10: `IosGraphTest` asserts no number. It checks that each module of `sharedModules` gave at least one part that was built. `app/build.gradle.kts` keeps `androidx.navigation3.runtime`, because `MotifGraphTest` does not compile without it.
