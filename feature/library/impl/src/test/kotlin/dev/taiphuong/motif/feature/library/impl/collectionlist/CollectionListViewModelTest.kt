@@ -1,0 +1,78 @@
+package dev.taiphuong.motif.feature.library.impl.collectionlist
+
+import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.MainDispatcherRule
+import dev.taiphuong.motif.domain.design.CollectionNameProblem
+import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.usecase.CreateCollection
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import org.junit.Rule
+import org.junit.Test
+
+class CollectionListViewModelTest {
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private val repository = FakeCollectionRepository()
+
+    @Test
+    fun `every collection is listed, the newest first, with its number of designs`() = runTest {
+        listOf("Music app", "Calm moods", "Travel").forEach { repository.create(it) }
+        repository.addDesign(CollectionId(1), DesignId(7))
+        repository.addDesign(CollectionId(1), DesignId(8))
+        repository.addDesign(CollectionId(2), DesignId(7))
+
+        val state = viewModel().state.value
+
+        assertEquals(
+            listOf("Travel" to 0, "Calm moods" to 1, "Music app" to 2),
+            state.collections.map { it.name to it.designCount },
+        )
+        assertFalse(state.isLoading)
+    }
+
+    @Test
+    fun `without a collection the list is empty and nothing loads`() = runTest {
+        assertEquals(CollectionListUiState(isLoading = false), viewModel().state.value)
+    }
+
+    @Test
+    fun `a good name makes a collection and closes the dialog`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onNewCollection()
+        assertTrue(viewModel.state.value.isNamingCollection)
+
+        viewModel.onCreate(" Buttons ")
+
+        assertFalse(viewModel.state.value.isNamingCollection)
+        assertEquals(listOf("Buttons"), viewModel.state.value.collections.map { it.name })
+    }
+
+    @Test
+    fun `a refused name keeps the dialog with the problem, and the next time it opens without it`() = runTest {
+        repository.create("Music app")
+        val viewModel = viewModel()
+        viewModel.onNewCollection()
+
+        viewModel.onCreate("music APP")
+
+        assertTrue(viewModel.state.value.isNamingCollection)
+        assertEquals(
+            CollectionWriteResult.NameRefused(CollectionNameProblem.TAKEN),
+            viewModel.state.value.lastCreateResult,
+        )
+
+        viewModel.onNamingDismiss()
+        assertFalse(viewModel.state.value.isNamingCollection)
+
+        viewModel.onNewCollection()
+        assertEquals(null, viewModel.state.value.lastCreateResult)
+    }
+
+    private fun viewModel() = CollectionListViewModel(repository, CreateCollection(repository))
+}
