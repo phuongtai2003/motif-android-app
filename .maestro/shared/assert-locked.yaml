@@ -1,0 +1,20 @@
+# Sees that the lock with the name in LOCK is on.
+# Not run on its own: shuffle.yaml and lock-panel.yaml run it.
+# iOS gives a toggle no "checked". Its state is the text of the button there, so it is read from the button by its name.
+appId: dev.taiphuong.motif
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          text: "${LOCK}"
+          checked: true
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - copyTextFrom: "${LOCK}"
+      - assertTrue:
+          condition: ${maestro.copiedText === "Locked"}
+          label: "${LOCK} is on"

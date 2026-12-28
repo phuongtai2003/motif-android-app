@@ -22,6 +22,7 @@ appId: dev.taiphuong.motif
     duration: 2000
 - waitForAnimationToEnd
 - tapOn: "Lock ${PANEL}"
-- assertVisible:
-    text: "Lock ${PANEL}"
-    checked: true
+- runFlow:
+    file: assert-locked.yaml
+    env:
+      LOCK: Lock ${PANEL}

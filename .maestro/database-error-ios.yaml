@@ -1,0 +1,19 @@
+# Sees the error screen of a database that can't be opened, and sees it stay after "Try again".
+# Run by scripts/ios_error_screen.sh, which makes a simulator for it and deletes the key of the database there.
+# Never run it on its own: it needs a database that has lost its key.
+# "Still can't be opened." shows only after "Try again" has failed.
+# The flow stops before "Start fresh", so that the script can compare the files. start-fresh-ios.yaml goes on.
+appId: dev.taiphuong.motif
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Your designs can't be opened"
+    timeout: 20000
+- assertVisible: "Start fresh"
+- assertNotVisible: "Feed"
+- assertNotVisible: "Still can't be opened."
+- takeScreenshot: database-error
+- tapOn: "Try again"
+- assertVisible: "Still can't be opened."
+- assertVisible: "Start fresh"
+- assertNotVisible: "Feed"

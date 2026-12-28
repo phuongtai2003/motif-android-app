@@ -7,6 +7,8 @@ paths:
 
 Each flow, the device it needs and what it leaves behind.
 
+## On Android
+
 | What | Command |
 |---|---|
 | End-to-end flows | `maestro test .maestro/smoke.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Add `--device <serial>` when more than one is connected) |
@@ -22,3 +24,29 @@ Each flow, the device it needs and what it leaves behind.
 | Choose a model flow: the screen shows every model of the list until "Not now", then Feed is first | `maestro test --device <serial> .maestro/choose-model.yaml` (only for a second emulator with no model file, after `adb -s <serial> shell pm clear dev.taiphuong.motif`. Never clear a device that holds the model file. Taps no button of a model card) |
 | Engine reuse flow: a second run of the test screen finds the model loaded | `maestro test --device <serial> .maestro/engine-reuse.yaml` (needs a debug build and a ready model on the device. Two runs, about 2 minutes on the `Pixel_10_Pro_XL` emulator) |
 | Model benchmark flow: one run of the test screen ends with a result and a saved file | `maestro test --device <serial> .maestro/model-benchmark.yaml` (needs a debug build and Gemma 4 E2B on the device. Passes on the `Pixel_10_Pro_XL` emulator) |
+
+## On iOS
+
+Five flows run on both platforms with the same checks: `smoke.yaml`, `slider.yaml`, `slider-ends.yaml`, `blur.yaml` and `shuffle.yaml`. The other eight are for Android only until parts 6 and 7 of Milestone 5.
+
+- Before: `scripts/run_ios.sh` builds the app and starts it on the iPhone 18 Pro simulator. The simulator must be upright.
+- Run: `maestro --device <simulator id> test .maestro/<flow>.yaml`. The id is in `xcrun simctl list devices booted`. One run at a time.
+- After: `xcrun simctl shutdown "iPhone 18 Pro"`. `./gradlew check` needs no booted simulator.
+
+| Flow | Simulator | What it leaves behind |
+|---|---|---|
+| `smoke.yaml`, `slider.yaml`, `blur.yaml`, `shuffle.yaml` | iPhone 18 Pro. They hold no positions that fit only one screen, but no other simulator was tried | Nothing. A changed value and a lock are gone when Detail closes |
+| `slider-ends.yaml` | iPhone 18 Pro only, its positions fit that screen | Nothing. It turns the simulator back to portrait, also when it fails |
+| `database-error-ios.yaml`, then `start-fresh-ios.yaml` | Only the one of `scripts/ios_error_screen.sh`. **Never run them on their own:** "Start fresh" removes every saved design | Nothing. The script deletes its simulator, also when a step fails. The SHA-256 sums and the pictures are in `build/ios-error-screen/` |
+
+`scripts/ios_error_screen.sh` takes no argument and needs Xcode and about 2 minutes. It makes the simulator "Motif Error Screen", deletes the Keychain of that one, and compares all files of the app before and after the error screen, apart from the shader cache that iOS writes at every drawing. It refuses to start when a simulator of that name is there already.
+
+What differs from Android when you write a flow:
+
+- A cell of a grid is named with its type, such as "Tidal Glass, card". So a flow looks for `"Tidal Glass.*"`, also in `assertNotVisible`, where the short name would never match and the check would always pass.
+- A cell whose title is below the edge of the screen has no name yet. In landscape that is every cell of Feed until it is scrolled.
+- A toggle has no `checked`. Its state is its text, such as "Locked". `shared/assert-locked.yaml` reads it on both platforms.
+- `notVisible` and `visible` go by the whole screen, so an element also counts when only its edge is on the screen or another one lies over it. Scroll a control above "Shuffle" before a drag.
+- An open dialog hides the screen behind it.
+- A swipe takes no variable in `start` and `end`, so different positions need `when: platform`.
+- Maestro can't make the swipe from the left edge that leads back. It is tried by hand.

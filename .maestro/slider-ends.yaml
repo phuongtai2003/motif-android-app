@@ -1,12 +1,19 @@
-# Needs an emulator with gesture navigation (the positions fit the Pixel_10_Pro_XL).
+# Needs the Pixel_10_Pro_XL emulator with gesture navigation, or the iPhone 18 Pro simulator: the positions fit these two.
 # Drags sliders away from their lowest and highest value and sees that Detail stays open, in portrait and in landscape.
 # Run with: maestro test .maestro/slider-ends.yaml
 # A finger at 5%, 95% or, in landscape, 97% of the width is within the 48 dp around the thumb,
 # and is inside the area of Android's back gesture.
+# On the iPhone a slider takes a finger from 6% to 94% of the width and, in landscape, up to 90%. So the drags from its
+# ends start there. Maestro makes no edge swipe on iOS, so there the flow does not show that a drag wins against the
+# swipe that leads back.
 # In landscape only the right end of a slider is near the edge of the screen, and only with this orientation:
 # in the other one the camera is on that side.
 # The swipes that scroll are slow, so that the panels do not fling and every slider ends up at the same height.
-# The heights of the drags depend on the rows of Detail. When a row changes its height, measure them again.
+# The heights of the drags depend on the rows of Detail. When a row changes its height, measure them again, on both.
+# On the iPhone one more swipe scrolls each slider to the height that it has on the emulator.
+# There the prompt gets a line shorter with sharp corners, which moves "Corner radius" up by half its height. So the
+# finger is a little above the middle of the slider at first, and a little below it after that.
+# Detail opens before the turn to landscape, because on the iPhone the names of the cells are below the screen then.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 onFlowComplete:
@@ -15,7 +22,7 @@ onFlowComplete:
 - setOrientation: PORTRAIT
 - launchApp
 - runFlow: shared/answer-choose-model.yaml
-- tapOn: "Tidal Glass"
+- tapOn: "Tidal Glass.*"
 - repeat:
     times: 8
     while:
@@ -25,30 +32,62 @@ onFlowComplete:
           start: 50%, 90%
           end: 50%, 70%
           duration: 5000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 81%
+          duration: 5000
 - waitForAnimationToEnd
 - swipe:
     start: 50%, 80%
     end: 1%, 80%
     duration: 1500
 - assertVisible: "Corner radius, 0 dp"
-- swipe:
-    start: 5%, 80%
-    end: 50%, 80%
-    duration: 1000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 5%, 80%
+          end: 50%, 80%
+          duration: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 6%, 80%
+          end: 50%, 80%
+          duration: 1000
 - assertVisible: "Corner radius, (1|2)\\d dp"
 - swipe:
     start: 50%, 80%
     end: 99%, 80%
     duration: 1500
 - assertVisible: "Corner radius, 40 dp"
-- swipe:
-    start: 95%, 80%
-    end: 50%, 80%
-    duration: 1000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 95%, 80%
+          end: 50%, 80%
+          duration: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 94%, 80%
+          end: 50%, 80%
+          duration: 1000
 - assertVisible: "Corner radius, (1|2)\\d dp"
 
 - launchApp
-- tapOn: "Tidal Glass"
+- tapOn: "Tidal Glass.*"
 - repeat:
     times: 8
     while:
@@ -64,31 +103,63 @@ onFlowComplete:
     start: 50%, 90%
     end: 50%, 70%
     duration: 5000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 84%
+          duration: 5000
 - waitForAnimationToEnd
 - swipe:
     start: 50%, 76%
     end: 1%, 76%
     duration: 1500
 - assertVisible: "Hue, 0°"
-- swipe:
-    start: 5%, 76%
-    end: 50%, 76%
-    duration: 1000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 5%, 76%
+          end: 50%, 76%
+          duration: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 6%, 76%
+          end: 50%, 76%
+          duration: 1000
 - assertVisible: "Hue, (1|2)\\d\\d°"
 - swipe:
     start: 50%, 76%
     end: 99%, 76%
     duration: 1500
 - assertVisible: "Hue, 360°"
-- swipe:
-    start: 95%, 76%
-    end: 50%, 76%
-    duration: 1000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 95%, 76%
+          end: 50%, 76%
+          duration: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 94%, 76%
+          end: 50%, 76%
+          duration: 1000
 - assertVisible: "Hue, (1|2)\\d\\d°"
 
 - launchApp
+- tapOn: "Tidal Glass.*"
 - setOrientation: LANDSCAPE_LEFT
-- tapOn: "Tidal Glass"
 - repeat:
     times: 12
     while:
@@ -102,14 +173,34 @@ onFlowComplete:
     start: 75%, 80%
     end: 75%, 50%
     duration: 4000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 75%, 80%
+          end: 75%, 67%
+          duration: 4000
 - waitForAnimationToEnd
 - swipe:
     start: 75%, 50%
     end: 99%, 50%
     duration: 1500
 - assertVisible: "Corner radius, 40 dp"
-- swipe:
-    start: 97%, 50%
-    end: 75%, 50%
-    duration: 1000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - swipe:
+          start: 97%, 50%
+          end: 75%, 50%
+          duration: 1000
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - swipe:
+          start: 90%, 50%
+          end: 75%, 50%
+          duration: 1000
 - assertVisible: "Corner radius, (1|2)\\d dp"

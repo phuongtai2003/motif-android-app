@@ -2,7 +2,8 @@
 # says "Everything is locked". The Template card starts locked.
 # It reads the prompt before and after the first tap on Shuffle, and fails when both are equal. The prompt is above
 # "Colors", so the panels are scrolled back before the second read.
-# Run with: maestro test .maestro/shuffle.yaml (needs a phone or an emulator)
+# Run with: maestro test .maestro/shuffle.yaml (needs a phone, an emulator or a simulator)
+# The iPhone does not show all rows of "Colors" together, so the first one is checked before the scroll to the last one.
 # "#FFFFFF" is the value of two rows, "Surface" and "Text".
 # The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
 # The flow saves nothing, and the locks are gone when Detail closes. So it leaves nothing behind.
@@ -11,10 +12,11 @@ appId: dev.taiphuong.motif
 ---
 - launchApp
 - runFlow: shared/answer-choose-model.yaml
-- tapOn: "Tidal Glass"
-- assertVisible:
-    text: "Lock template"
-    checked: true
+- tapOn: "Tidal Glass.*"
+- runFlow:
+    file: shared/assert-locked.yaml
+    env:
+      LOCK: Lock template
 - copyTextFrom: "Design a music player card.*"
 - evalScript: ${output.promptBeforeShuffle = maestro.copiedText}
 - runFlow:
@@ -26,6 +28,16 @@ appId: dev.taiphuong.motif
 - repeat:
     times: 5
     while:
+      notVisible: "#0E2A33"
+    commands:
+      - swipe:
+          start: 50%, 88%
+          end: 50%, 78%
+          duration: 2000
+- assertVisible: "#0E2A33"
+- repeat:
+    times: 5
+    while:
       notVisible:
         text: "Lock Text"
         above: "Shuffle"
@@ -34,7 +46,6 @@ appId: dev.taiphuong.motif
           start: 50%, 88%
           end: 50%, 78%
           duration: 2000
-- assertVisible: "#0E2A33"
 - assertVisible: "#2FA8A0"
 - assertVisible: "#F2C38B"
 - assertVisible: "#FFFFFF"

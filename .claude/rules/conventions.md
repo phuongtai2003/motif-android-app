@@ -17,6 +17,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | Check the format of all Kotlin and Gradle files | `./gradlew spotlessCheck` |
 | The tests, lint and the format check above, plus the ABI check. It compares no pictures, builds no APK and skips the benchmark of the engine. Needs Xcode, because it also compiles the shared modules for the iPhone, runs their tests on the iOS simulator and links the iOS framework | `./gradlew check` |
 | Build the iOS app, install it and start it on the iPhone 18 Pro simulator | `scripts/run_ios.sh` (needs Xcode. The name of another simulator is its one argument. It boots the simulator without a window, and `open -a Simulator` shows it. After: `xcrun simctl shutdown "iPhone 18 Pro"`) |
+| Try the error screen of the database on iOS, on a simulator that the script makes and deletes | `scripts/ios_error_screen.sh` (needs Xcode and Maestro, takes no argument, about 2 minutes) |
 | Fix the format of all Kotlin and Gradle files | `./gradlew spotlessApply` |
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
