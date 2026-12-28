@@ -1042,6 +1042,16 @@ try {
 - **The library** is the C library `CLiteRTLM` of the same LiteRT-LM version. `LiteRtModelEngine.ios.kt` calls it from Kotlin. The first build for iOS downloads it, 100 MB. How the build gets it is in `docs/project-overview.md` under "Models on the phone".
 - **CPU only.** In the simulator the GPU ends the whole process (signal 11, two of two tries), and no error comes back. So "GPU first, then CPU" can't work there. The first run on a real iPhone tries the GPU, after Milestone 5.
 - **The cache folder** must be there before the load, or the load fails with `INVALID_ARGUMENT`. The first load writes a cache into it, 788 MB for Gemma 4 E2B. In the test the first load took 3.5 seconds and the second 0.2 seconds.
+- **The size of the cache** was measured on the simulator, on 28 December 2026 for the three Qwen models. A real iPhone was not measured, and E4B was not tried:
+
+  | Model | Model file | Cache |
+  |---|---|---|
+  | Gemma 4 E2B | 2,482 MB | 788 MB |
+  | Qwen2.5 1.5B | 1,598 MB | 1,553 MB |
+  | Qwen3 1.7B | 977 MB | 974 MB |
+  | Qwen3 0.6B | 343 MB | 339 MB |
+
+  So the free-space check on iOS counts the size of the file once more. That is safe for each of the four, and 1.7 GB too much for E2B.
 - **The JSON format** needs a provider for the constraint, `LlGuidance`. Without one the library ignores the schema and reports no error.
 - **A cancel** goes through `litert_lm_conversation_cancel_process`. It ended a running reply within 30 ms. The library can't stop while it reads the prompt, and it forgets a cancel that comes before its work has begun, in about the first millisecond of a reply. So the engine repeats the cancel every 100 ms until the reply has ended. In 51 tries, 38 of them in about the first 2 milliseconds, each reply ended within 0.3 seconds.
 - **A close** gives no result, so there is no line `Model close failed` on iOS.
@@ -1065,7 +1075,7 @@ The app has a list of five models, in `data/generation/models.json`. All files c
 - "Recommended" goes to the first model of the list that may have the mark and fits the memory of the phone: Gemma 4 E2B from 8 GB on, Qwen2.5 1.5B with 4 to 7 GB, and none below 4 GB. Gemma 4 E4B never has it.
 - The app downloads a file itself: only after the user taps Download, over Wi-Fi, with progress, resume, a free-space check and a file check (section 11). Don't package it in the APK.
 - During development, a file can also be copied with `adb` into `models/` in the app's private files folder. This works in the debug build only. The file counts as ready when its name and its exact size are those of the list. The commands are in `docs/project-overview.md`.
-- On iOS a download runs only while the app is in front, and goes on from the saved bytes at the next start. The app has no screen for it before part 7 of Milestone 5. The free-space check there does not count the cache of the engine, which is larger than the 500 MB spare (7.2). Part 7 decides about it.
+- On iOS a download runs only while the app is in front, and goes on from the saved bytes at the next start. The free-space check there also counts the cache of the engine, as large as the file (7.2), and the card names the missing space with it.
 - Published speed of Gemma 4 E2B on a Galaxy S26 Ultra: about 52 tokens a second on GPU and 47 on CPU. Memory was about 0.7 GB on GPU and 1.7 GB on CPU. Older phones will be slower.
 
 ### 7.4 Generating one recipe
@@ -1455,7 +1465,7 @@ No new module was needed. The list, the download and `ModelDownloadWorker` are i
 - **A model that misses the gate.** A model that is only too slow stays in the list with the note "Slow on this phone" and is never recommended. A model that writes wrong text, copies the example, or is ended by Android for its memory leaves the list. No model has the note today.
 - **WorkManager or a user-initiated data transfer job.** WorkManager, as in the Gallery. Two downloads on the vivo with the screen off were stopped once each and finished (`test-report-part-4.md`), so it stays. The final test had no stop, with the phone on USB power.
 - **The way into the "AI models" screen.** The button in Feed opens a Settings screen with two rows, Appearance and AI models.
-- **Free space.** The bytes still missing plus 500 MB. The cache of the engine for E4B is about 17 MB, so this is enough.
+- **Free space.** The bytes still missing plus 500 MB. The cache of the engine for E4B is about 17 MB, so this is enough. This is for Android. On iOS the cache is much larger and counts too (7.2).
 - **A new install** has no model and opens on "Choose a model".
 - **The mark** follows the memory of the phone, and the recommended card comes first. Qwen2.5 1.5B stays before Qwen3 1.7B in the list.
 - **No time limit for a reply.** It stays an open point (section 1).

@@ -254,7 +254,7 @@ On iOS only tests use the engine, the jobs and the connection so far. The app ha
 **The download.**
 
 1. The first start shows "Choose a model" until the user starts a download or taps "Not now". Later the list is in Settings, "AI models".
-2. `DownloadModel` starts a job, on Wi-Fi only. One download runs at a time, and it needs free space for the missing bytes and 500 MB more. On Android a notification shows the progress and has a Stop button.
+2. `DownloadModel` starts a job, on Wi-Fi only. One download runs at a time, and it needs free space for the missing bytes and 500 MB more, on iOS also for the cache of the engine, as large as the file. On Android a notification shows the progress and has a Stop button.
 3. A job makes one or more runs. Each is a `DownloadRun`, which holds the rules in shared code: the free space, the limits, the check and the final name. It loads the file through `ModelTransfer`, whose two classes are the only ones that open a connection. `ModelTransfer.kt` holds the rules that say what a reply is good for. The address holds the exact revision of the model. After a cut or a Stop, the next run goes on from the saved bytes.
 4. The job ends with an error after 10 runs in a row without progress, or when it has loaded more than 3 times the size of the file. On iOS a run without Wi-Fi ends at once and does not count, and the next one comes after 10 seconds. The other waits are those of WorkManager.
 5. `ModelFileCheck.kt` compares the size and the SHA-256 with the list. Only then does the file get its real name. A wrong file is deleted.
@@ -616,7 +616,6 @@ The final test of Milestone 4 ran every test again from scratch on 27 December 2
   - Maestro can't make the swipe from the left edge, so no flow covers it. It was tried by hand on the iPhone 18 Pro simulator (step 17 of the plan of part 5): it leads from Detail back to Feed, and a drag that starts on the end of a slider moves the slider.
   - The engine ran on the simulator only, in tests and in a probe app, and the app of the project never loaded a model. No model was downloaded on iOS from the real server: the tests use a server on the Mac, without `https`.
   - A simulator has no mobile network. So the tests check the settings that refuse mobile data and a hotspot, and make up the error that iOS gives then.
-  - The free-space check does not count the cache that the engine writes at the first load on iOS ([motif.md](motif.md) section 7.3).
   - `scripts/run_ios.sh` starts the simulator without a window, and `open -a Simulator` shows it. The Xcode project was written by hand and never opened in the Xcode app.
   - `CollectionNameTest` holds invisible characters above U+FFFF, such as the tag characters in the flag of England, on the computer and on the iOS simulator. On iOS 27.3 all 127 format characters above U+FFFF are refused. Only iOS 27.3 was tried, and the app allows iOS 18.0.
   - On iOS the name check is slow for a very long name: 7.5 seconds for 10,000 characters of emoji that are glued from two, in a debug build on the simulator. With 30 characters it takes 22 ms. No user can reach it, because the field for the name of a collection refuses a change that makes the name longer than 30 characters. Tried on the simulator with 40 typed and 100 pasted characters.

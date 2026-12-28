@@ -173,7 +173,7 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 7g: `milestone-5/7g-space-for-the-cache` (about 60 lines)
 
-- [ ] 13. `DownloadSpace` also counts `cacheBytes(info)`. The iOS module passes the size of the file, Android nothing. Section 7.2 of `docs/motif.md` gets the four measured sizes.
+- [x] 13. `DownloadSpace` also counts `cacheBytes(info)`. The iOS module passes the size of the file, Android nothing. Section 7.2 of `docs/motif.md` gets the four measured sizes.
       Files: `data/generation/…/DownloadSpace.kt`, `GenerationDataModule.ios.kt`, `DownloadSpaceTest.kt`, `docs/motif.md`
       Check: `./gradlew :data:generation:testAndroidHostTest :data:generation:iosSimulatorArm64Test` (T-8)
 
@@ -304,3 +304,4 @@ In the probe:
 - 28 December 2026, step 10: `IosGraphTest` asserts no number. It checks that each module of `sharedModules` gave at least one part that was built. `app/build.gradle.kts` keeps `androidx.navigation3.runtime`, because `MotifGraphTest` does not compile without it.
 - 28 December 2026, step 11: the rule for the places of files and the one for the libraries of iOS have no list of module names any more either, so a new module is checked from its first file.
 - 28 December 2026, step 12: the three log rules for the database, `:shared` and the screens are now one rule for all code. The rules for the clipboard are in `DetailRulesTest`, because the copy button is in Detail. They read Swift files too.
+- 28 December 2026, step 13: one more test in the iOS `GenerationDataModuleTest` checks that the module of the iOS app really counts the cache.

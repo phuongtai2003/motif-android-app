@@ -29,7 +29,7 @@ val generationDataModule: Module = module {
         ModelFiles(cacheFolder = device::cacheFolder, filesFolder = device::filesFolder)
     }
     factory { ModelCatalog() }
-    factory { DownloadSpace(get<AndroidDevice>()::freeBytes) }
+    factory { DownloadSpace(freeBytes = get<AndroidDevice>()::freeBytes) }
     factory { HttpModelTransfer() } bind ModelTransfer::class
     factoryOf(::DownloadRun)
     factory { WorkManagerDownloadJobs(inject()) } bind DownloadJobs::class
