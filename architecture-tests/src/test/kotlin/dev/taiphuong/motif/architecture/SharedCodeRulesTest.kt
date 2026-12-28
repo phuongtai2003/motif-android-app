@@ -5,17 +5,19 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 class SharedCodeRulesTest {
-    private val sharedModule =
-        """(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|feature/[^/]+/api)"""
+    private val sharedScreenModule = "core/navigation"
+    private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
+        "feature/[^/]+/api|$sharedScreenModule)"
     private val sharedSource = Regex("""$sharedModule/src/.+""")
     private val allowedPlace =
         Regex(""".+/src/(commonMain/.+|androidMain/.+\.android\.kt|iosMain/.+\.ios\.kt)""")
     private val sharedBuildFile = Regex("""($sharedModule|core/testing)/build\.gradle\.kts""")
-    private val sharedPlugin = Regex("""\bid\("motif\.(shared\.library|feature\.api)"\)""")
+    private val sharedPlugin = Regex("""\bid\("motif\.(shared\.(library|compose|feature)|feature\.api)"\)""")
     private val frameworkDeclaration = Regex("""\b(XCF|f)ramework\s*[({]""")
     private val projectBuildFiles = readAll(buildFiles)
     private val platformFileOfTheDomain = Regex("""(core/model|domain/[^/]+)/src/.+\.(android|ios)\.kt""")
     private val typeDeclaration = Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w""")
+    private val pathInScreenModule = Regex("""$sharedScreenModule/.+""")
     private val iosSource = Regex("""$sharedModule/src/iosMain/.+""")
     private val iosLibrary = Regex("""(?<![\w.])(platform\.\w+|kotlinx\.cinterop|(litertlm|sqlcipher)(?=\.))""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
@@ -32,9 +34,9 @@ class SharedCodeRulesTest {
         assertEquals(
             emptyList(),
             sourcesInTheWrongPlace(sources),
-            "The models, the domain and the nav keys are the same on Android and iOS, so their code is in " +
-                "src/commonMain. A function that needs the platform is in src/androidMain/.../Name.android.kt " +
-                "and src/iosMain/.../Name.ios.kt.",
+            "The models, the domain, the nav keys and the shared screens are the same on Android and iOS, so their " +
+                "code is in src/commonMain. A function that needs the platform is in " +
+                "src/androidMain/.../Name.android.kt and src/iosMain/.../Name.ios.kt.",
         )
     }
 
@@ -46,8 +48,9 @@ class SharedCodeRulesTest {
         assertEquals(
             emptyList(),
             buildFilesWithoutSharedPlugin(sharedBuildFiles),
-            "These modules build for Android and iOS. Apply motif.shared.library, or motif.feature.api in the " +
-                "api module of a feature.",
+            "These modules build for Android and iOS. Apply motif.shared.library, motif.shared.compose in a module " +
+                "with Compose, motif.shared.feature in the impl module of a feature, or motif.feature.api in its " +
+                "api module.",
         )
     }
 
@@ -76,9 +79,9 @@ class SharedCodeRulesTest {
         assertEquals(
             emptyMap(),
             otherIosLibraries(codeIn(iosSource)),
-            "A domain module uses only platform.Foundation, with kotlinx.cinterop. Move code that needs more of iOS " +
-                "to a data module or to the app. A library that the model code or the database needs goes into the " +
-                "list of this rule.",
+            "A domain module uses only platform.Foundation, with kotlinx.cinterop, and a module with Compose uses " +
+                "only Compose. Move code that needs more of iOS to a data module or to the app. A library that the " +
+                "model code or the database needs goes into the list of this rule.",
         )
     }
 
@@ -95,10 +98,16 @@ class SharedCodeRulesTest {
             "domain/planted/build.gradle.kts" to "plugins { id(\"motif.jvm.library\") }",
             "domain/design/build.gradle.kts" to "plugins { id(\"motif.shared.library\") }",
             "feature/feed/api/build.gradle.kts" to "plugins { id(\"motif.feature.api\") }",
+            "feature/feed/impl/build.gradle.kts" to "plugins { id(\"motif.shared.feature\") }",
+            "core/navigation/build.gradle.kts" to "plugins { id(\"motif.shared.compose\") }",
+            "core/planted/build.gradle.kts" to "plugins { id(\"motif.android.library\") }",
         )
 
         assertEquals(listOf(useCase), sourcesInTheWrongPlace(sources))
-        assertEquals(listOf("domain/planted/build.gradle.kts"), buildFilesWithoutSharedPlugin(buildFiles))
+        assertEquals(
+            listOf("domain/planted/build.gradle.kts", "core/planted/build.gradle.kts"),
+            buildFilesWithoutSharedPlugin(buildFiles),
+        )
     }
 
     @Test
@@ -157,6 +166,22 @@ class SharedCodeRulesTest {
         )
     }
 
+    @Test
+    fun `a screen module that uses more of iOS than Compose is found`() {
+        val screenFile = "core/navigation/src/iosMain/kotlin/Planted.ios.kt"
+        val sources = mapOf(
+            screenFile to "import kotlinx.cinterop.useContents\nimport platform.Foundation.NSString",
+            "core/navigation/src/iosMain/kotlin/Keyboard.ios.kt" to
+                "import androidx.compose.foundation.layout.WindowInsets\n" +
+                "import androidx.compose.ui.platform.LocalDensity",
+        )
+
+        assertEquals(
+            mapOf(screenFile to setOf("kotlinx.cinterop", "platform.Foundation")),
+            otherIosLibraries(sources),
+        )
+    }
+
     private fun codeIn(place: Regex): Map<String, String> =
         readAll(productionCodeFiles.filter { place.matches(pathInProject(it)) })
 
@@ -169,6 +194,7 @@ class SharedCodeRulesTest {
     private fun allowedIosLibraries(path: String): Set<String> = when {
         path.startsWith("data/generation/") -> iosLibrariesOfTheModelCode
         path.startsWith("core/database/") -> iosLibrariesOfTheDatabase
+        pathInScreenModule.matches(path) -> emptySet()
         else -> iosLibrariesOfTheDomain
     }
 

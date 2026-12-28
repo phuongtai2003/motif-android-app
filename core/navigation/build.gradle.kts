@@ -1,10 +1,11 @@
 plugins {
-    id("motif.android.library")
+    id("motif.shared.compose")
 }
 
-dependencies {
-    implementation(libs.androidx.navigation3.runtime)
-
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlin.test)
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(libs.androidx.navigation3.runtime)
+        }
+    }
 }

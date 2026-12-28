@@ -164,7 +164,7 @@ Stacked pull requests: the base of each is the branch below it. After each one `
 - [x] 2. Catalog entries of "Data and API", Roborazzi 1.84.0, and the plugin `motif.shared.compose`. Ask osv.dev about each new library and about what `:shared` resolves for iOS, and save the questions and the answers as evidence.
       Files: `gradle/libs.versions.toml`, `build-logic/convention/build.gradle.kts`, `build-logic/convention/src/main/kotlin/motif.shared.compose.gradle.kts` (new)
       Check: `./gradlew verifyRoborazziDebug` passes with 1.84.0, no picture changes
-- [ ] 3. `:core:navigation` becomes the first shared Compose module: 2 files to `commonMain`, its tests to `androidHostTest`. `SharedCodeRulesTest` knows the two new plugins and the module, and allows only Compose in iOS code of a presentation module.
+- [x] 3. `:core:navigation` becomes the first shared Compose module: 2 files to `commonMain`, its tests to `androidHostTest`. `SharedCodeRulesTest` knows the two new plugins and the module, and allows only Compose in iOS code of a presentation module.
       Files: `core/navigation/**`, `architecture-tests/…/SharedCodeRulesTest.kt`
       Check: `./gradlew :core:navigation:testAndroidHostTest :core:navigation:compileCommonMainKotlinMetadata :core:navigation:compileKotlinIosArm64`, 21 tests
 
@@ -345,3 +345,10 @@ In the probe:
 - `overrideUserInterfaceStyle`, the nav key test, `slider-ends.yaml` with iOS positions, `shuffle.yaml` to its end and `scripts/ios_error_screen.sh` as a whole.
 - `DetailViewModelTest` on the simulator. The other two ViewModel tests ran there.
 - A release build of the iOS app, dark mode on the simulator, and a restart after iOS ended the app.
+
+## Changes to the plan
+
+- **5b, step 2:** the new Gradle plugin of Compose brings one more plugin into the build, `org.jetbrains.compose.hot-reload:hot-reload-gradle-plugin` 1.3.0. It is not in the app.
+- **5b, step 2:** osv.dev was asked about 673 libraries, also those of the build tools and those that `:shared` resolves for iOS in the probe. No finding is about a new library. Six build tools that were there before (`guava`, `commons-lang3`, `jose4j`, `bcpkix-jdk18on`, `bcprov-jdk18on` and `jdom2`) have known flaws. None of these versions is in the app.
+- **5b, step 3:** three files moved, not six. The Android release app has 8 of the 13 new entries now. The others come with the later moves.
+- **5b, step 3:** `SharedCodeRulesTest` already accepts `motif.shared.feature`. The plugin itself comes with the first feature, in 5e.
