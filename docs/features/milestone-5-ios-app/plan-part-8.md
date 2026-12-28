@@ -111,7 +111,7 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 
 ### Phone block and swipe (no pull request, main session)
 
-- [ ] 15. The phone, see "The phone block". Outputs to `evidence/part-8/vivo/`.
+- [x] 15. The phone, see "The phone block". Outputs to `evidence/part-8/vivo/`.
 - [x] 16. The swipe from the left edge on the final app: Detail to Feed, a drag from the end of a slider, and a sheet. Maestro can't make it. The main session does it with the iOS Simulator tool on a new simulator, as in step 17 of part 5: a swipe that starts within 3 points of the left edge. The tool asks the developer for access. Without access the developer does it by hand in the Simulator app, about 2 minutes. One picture after each swipe to `evidence/part-8/swipe/`.
 
 ### Pull request 8f: `milestone-5/8f-review-fixes`
@@ -120,11 +120,11 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 
 ### Security test and full run (no pull request)
 
-- [ ] 18. A new agent does the security test of the milestone. Then a new agent, the tester, does the full run from scratch by the test table and saves every output to `evidence/part-8/final/` at once. The tester writes no report yet.
+- [x] 18. A new agent does the security test of the milestone. Then a new agent, the tester, does the full run from scratch by the test table and saves every output to `evidence/part-8/final/` at once. The tester writes no report yet.
 
 ### Pull request 8g: `milestone-5/8g-final-numbers`
 
-- [ ] 19. A builder writes the final numbers from the saved outputs into `docs/project-overview.md` and `docs/motif.md`. No tick yet.
+- [x] 19. A builder writes the final numbers from the saved outputs into `docs/project-overview.md` and `docs/motif.md`. No tick yet.
       Check: each number is found in a file of `evidence/part-8/`. `./gradlew spotlessCheck`
 
 ### Pull request 8h: `milestone-5/8h-milestone-reports`
@@ -306,3 +306,4 @@ This list also goes into the test report and into the known gaps.
 - 29 December 2026, step 11: the two new commands did not run again here. The one for the iPhone ran in the probe with another name of the folder (`a-iphone-4g.txt` and `a-iphone-6g.txt`), and T-10 runs it as it is written. The one for the flows is the one of `flows.md`, which the final test of part 7 used.
 - 29 December 2026, step 16: the swipe leads from Detail to Feed, and a drag from the end of a slider moves the slider. A drag that starts 11 points from the edge moves nothing. The swipe from the edge does not close a sheet, a swipe down or a tap beside it does.
 - 29 December 2026, step 17: the six problems of the review are fixed, all in tests, rules and docs. No code of the app changed. The rule of step 4 finds `UIApplication.shared.open` in Swift now, and also `Link`, `ShareLink`, `ACTION_SENDTO` and `ACTION_SEND_MULTIPLE`.
+- 29 December 2026, step 18: another session used `Motif_No_Model` by mistake during the first Android flows, so they were run again from the start.
