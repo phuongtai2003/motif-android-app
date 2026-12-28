@@ -83,7 +83,7 @@ Start from `evidence/part-8/probe/trial/TrialRulesTest.kt.txt`. Each rule goes i
 - [x] 3. `NavigationRulesTest`, nav keys: each class or object that is a `NavKey` has a name that ends in `NavKey` and is in `feature/x/api`. There are 11 today. `SceneStrategy<NavKey>` is no key. A line in `NavKeys.ios.kt` that is a comment does not count.
 - [x] 4. `InjectionRulesTest`: `rememberKoinModules` joins `loadModules` and `loadKoinModules`. `NetworkRulesTest`: no Kotlin or Swift production file names `openUri`, `UriHandler`, `LocalUriHandler`, `LinkAnnotation`, `ACTION_VIEW`, `ACTION_SEND`, `openURL`, `SFSafariViewController` or `UIActivityViewController`. The message says: "Opening an address or sharing a text sends data out of the app. Ask the developer first."
       Check for 2 to 4: `./gradlew :architecture-tests:test`
-- [ ] 5. `gradle.properties`: `-Xmx6g` in place of `-Xmx4096m`, all else stays.
+- [x] 5. `gradle.properties`: `-Xmx6g` in place of `-Xmx4096m`, all else stays.
       Check: `./gradlew assembleDebug`. The iPhone build is the tester's
 
 ### Pull request 8c: `milestone-5/8c-digits` (about 90 lines, only with decision 3)
