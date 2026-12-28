@@ -21,7 +21,7 @@ A module moves to shared code in the part that first shows it on iOS. So a part 
 | 4 | The encrypted database and the stores on iOS | 2. Built after 3, because both change `:shared` and the build | L | Done |
 | 5 | Feed and Detail on the simulator | 4 | L | Done |
 | 6 | Library, collections, panes and sheets on iOS | 5 | L | Done |
-| 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | To do |
+| 7 | Settings, the model screens and the test screen on iOS | 3 and 6 | L | Done |
 | 8 | The final test and the docs | 1 to 7 | M | To do |
 
 Parts 3 and 4 don't need each other. Part 3 comes first because its gate has the most unknowns, and its answer can change the scope of the milestone.
@@ -276,6 +276,15 @@ Build:
 
 From part 3:
 - **The words of AC-1.** It reads as if `./gradlew check` compared the pictures. Only `./gradlew verifyRoborazziDebug` does, so AC-1 needs both runs, and the developer decides about its words.
+
+From part 7:
+- **The release build of the iOS app for the iPhone,** from a clean state. In part 7 the one for the simulator took 5 to 6 minutes, and Gradle warned that its memory was full.
+- **A rule for the test screen.** Nothing holds that it stays out of the release: `showDeveloperTools = true` passed all rules. One rule: the two start files name `Platform.isDebugBinary` and `FLAG_DEBUGGABLE` (note 1 of the security report of part 7).
+- **Rarer ways past the rules:** a nav key with another name, `rememberKoinModules`, and `openUri`, for which a rule is due before Create (note 2).
+- **The swipe from the left edge** was tried by hand in part 5 only. Try it once more on the final app.
+- **An almost full phone on iOS.** Nobody saw the card "Not enough space" there, and nobody knows what the engine does without room for its cache. A small disk image as the place of the files could show it.
+- **The iOS app has no icon.** The home screen shows the empty grid of Xcode. The developer decides whether it gets one in this milestone.
+- **Whole numbers on Android** in Library, Detail and `:core:ui` have the digits 0 to 9 in every language since parts 5 and 6, before that the digits of the phone. The developer decides whether to change it back, as Settings did.
 
 Leave out: new code, except fixes that the tests ask for.
 
