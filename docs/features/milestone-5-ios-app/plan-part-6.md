@@ -131,9 +131,9 @@ Stacked pull requests: the base of each is the branch below it. Rules for every 
 
 ### Pull request 6c: `milestone-5/6c-library-shared` (about 250 lines, 110 moved files)
 
-- [ ] 4. `motif.shared.feature` for the module. `src/main/kotlin` to `src/commonMain/kotlin`, the texts to `composeResources/values/strings.xml`, `R` to `Res`, the three `StringResource` parameters. The module goes into the lists of `SharedCodeRulesTest` and the table of modules.
+- [x] 4. `motif.shared.feature` for the module. `src/main/kotlin` to `src/commonMain/kotlin`, the texts to `composeResources/values/strings.xml`, `R` to `Res`, the three `StringResource` parameters. The module goes into the lists of `SharedCodeRulesTest` and the table of modules.
       Check: `./gradlew :feature:library:impl:compileAndroidMain :feature:library:impl:compileKotlinIosSimulatorArm64 :feature:library:impl:compileCommonMainKotlinMetadata`
-- [ ] 5. Tests: the four ViewModel tests (29 tests) and `SavedCells.kt` to `commonTest`, with `kotlin.test` and `Dispatchers.setMain`. 11 test names lose a comma, a dot or a bracket. The other 13 test classes and the three `Show*.kt` to `androidHostTest`, `robolectric.properties` beside them. The 64 pictures to `src/screenshots/androidHostTest/`. One reason in `PictureRulesTest` for the folder, until step 16.
+- [x] 5. Tests: the four ViewModel tests (29 tests) and `SavedCells.kt` to `commonTest`, with `kotlin.test` and `Dispatchers.setMain`. 11 test names lose a comma, a dot or a bracket. The other 13 test classes and the three `Show*.kt` to `androidHostTest`, `robolectric.properties` beside them. The 64 pictures to `src/screenshots/androidHostTest/`. One reason in `PictureRulesTest` for the folder, until step 16.
       Check: `./gradlew :feature:library:impl:verifyRoborazziDebug` (146 tests, 64 unchanged), `:feature:library:impl:iosSimulatorArm64Test` (29 tests) (T-1, T-2, T-3)
 - [ ] 6. `:shared` depends on `:feature:library:impl`. `libraryFeatureModule` moves from `MotifModules.kt` to `SharedModules.kt`. The three nav keys into `NavKeys.ios.kt` and `NavKeysTest`.
       Check: `./gradlew :shared:iosSimulatorArm64Test :app:testDebugUnitTest --tests "*MotifGraphTest*" :architecture-tests:test` (T-13)

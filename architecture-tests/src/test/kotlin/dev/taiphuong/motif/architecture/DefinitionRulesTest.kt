@@ -31,9 +31,9 @@ class DefinitionRulesTest {
         val files = mapOf(
             "feature/feed/impl/src/commonMain/kotlin/FeedViewModel.kt" to "internal class FeedViewModel : ViewModel()",
             "feature/feed/impl/src/commonMain/kotlin/FeedFeatureModule.kt" to "viewModelOf(::FeedViewModel)",
-            "feature/library/impl/src/main/kotlin/LibraryViewModels.kt" to
+            "feature/library/impl/src/commonMain/kotlin/LibraryViewModels.kt" to
                 "internal class CollectionViewModel : ViewModel()\ninternal class SavedViewModel : ViewModel()",
-            "feature/library/impl/src/main/kotlin/LibraryFeatureModule.kt" to
+            "feature/library/impl/src/commonMain/kotlin/LibraryFeatureModule.kt" to
                 "import motif.SavedViewModel\nviewModelOf(::AddToCollectionViewModel)",
             "app/src/main/kotlin/MotifModules.kt" to
                 "viewModelOf(::CollectionViewModel)\nviewModel { LostViewModel() }",
@@ -64,12 +64,12 @@ class DefinitionRulesTest {
         val files = mapOf(
             "app/src/main/kotlin/MotifModules.kt" to
                 "import motif.feedFeatureModule\n" +
-                "internal val motifModules: List<Module> = sharedModules + listOf(libraryFeatureModule)",
+                "internal val motifModules: List<Module> = sharedModules + listOf(settingsFeatureModule)",
             "shared/src/commonMain/kotlin/SharedModules.kt" to
                 "import motif.feedFeatureModule\nprivate val startModule: Module = module {}\n" +
                 "private val forgottenModule: Module = module {}\n" +
                 "val sharedModules: List<Module> = listOf(startModule, designDataModule, generationDataModule)",
-            "feature/library/impl/src/main/kotlin/LibraryFeatureModule.kt" to "val libraryFeatureModule = module {}",
+            "feature/settings/impl/src/main/kotlin/SettingsFeatureModule.kt" to "val settingsFeatureModule = module {}",
             "data/design/src/main/kotlin/DesignDataModule.kt" to
                 "val designDataModule: Module = module { includes(databaseModule) }",
             "core/database/src/main/kotlin/DatabaseModule.kt" to "val databaseModule: Module = module {}",
