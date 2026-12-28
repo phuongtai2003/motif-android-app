@@ -1,8 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.activity.ComponentActivity
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -15,12 +13,6 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.core.testing.sampleTokenWording
-import dev.taiphuong.motif.domain.design.compilePrompt
-import dev.taiphuong.motif.domain.design.resolved
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -142,21 +134,7 @@ class DetailSizesScreenshotTest {
         beforePicture: () -> Unit = {},
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
-        val design = sampleDesign(1, "Tidal Glass")
-        val state = DetailUiState(
-            design = design,
-            recipe = design.recipe.resolved(musicCard03),
-            manifest = musicCard03,
-            prompt = compilePrompt(design.recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
-            isLoading = false,
-        )
-        composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                Surface(color = MaterialTheme.colorScheme.background) {
-                    DetailScreen(state = state, onAction = {}, onBack = onBack, tabletopFold = tabletopFold)
-                }
-            }
-        }
+        composeRule.setContent { DetailPicture(musicCardState, darkTheme, onBack, tabletopFold) }
         beforePicture()
         composeRule.onAllNodes(isRoot()).onFirst().captureRoboImage()
     }

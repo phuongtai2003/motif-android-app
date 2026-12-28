@@ -18,19 +18,6 @@ class FeedSizesScreenshotTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val cells = listOf(
-        cardCell(1, "Tidal Glass").copy(isSaved = true),
-        cardCell(2, "Slow Harbor").withoutBlur(),
-        cardCell(3, "Midnight Aquarium Lounge Sessions"),
-        buttonCell(4, "Lemon Press"),
-        cardCell(5, "Velvet Signal"),
-        cardCell(6, "Quiet Orchard"),
-        cardCell(7, "Concrete Hour"),
-        buttonCell(8, "Sunday Market"),
-        buttonCell(9, "Night Shift"),
-        cardCell(10, "Amber Static"),
-    )
-
     @Test
     @Config(qualifiers = "w360dp-h800dp-xhdpi")
     fun width360Light() = capture(darkTheme = false)
@@ -96,11 +83,11 @@ class FeedSizesScreenshotTest {
     fun largeFontDark() = capture(darkTheme = true, fontScale = 2f)
 
     private fun capturePane(darkTheme: Boolean) =
-        capture(darkTheme, selectedDesign = cells.first().id)
+        capture(darkTheme, selectedDesign = cellsOfTenDesigns.first().id)
 
     private fun capture(darkTheme: Boolean, fontScale: Float = 1f, selectedDesign: DesignId? = null) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.showFeedWithSecondFrame(cells, darkTheme, selectedDesign, onModelBenchmarkClick = {})
+        composeRule.showFeedWithSecondFrame(cellsOfTenDesigns, darkTheme, selectedDesign, onModelBenchmarkClick = {})
         composeRule.onRoot().captureRoboImage()
     }
 }

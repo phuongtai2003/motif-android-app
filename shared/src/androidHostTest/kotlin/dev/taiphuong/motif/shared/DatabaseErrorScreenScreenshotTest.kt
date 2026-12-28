@@ -1,11 +1,8 @@
 package dev.taiphuong.motif.shared
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -33,13 +30,7 @@ class DatabaseErrorScreenScreenshotTest {
     fun databaseErrorAfterFailedTryDark() = capture(darkTheme = true, hasTryAgainFailed = true)
 
     private fun capture(darkTheme: Boolean, hasTryAgainFailed: Boolean = false) {
-        composeRule.setContent {
-            MotifTheme(darkTheme = darkTheme) {
-                Surface(color = MaterialTheme.colorScheme.background) {
-                    DatabaseErrorScreen(hasTryAgainFailed, onTryAgain = {}, onStartFresh = {})
-                }
-            }
-        }
+        composeRule.setContent { DatabaseErrorPicture(darkTheme, hasTryAgainFailed) }
         composeRule.onRoot().captureRoboImage()
     }
 }
