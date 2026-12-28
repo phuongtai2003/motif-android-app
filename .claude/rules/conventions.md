@@ -22,7 +22,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | Record screenshot baselines | `./gradlew recordRoborazziDebug` |
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
 | Record the iOS baselines of the shared modules, on the iOS simulator (needs Xcode, and no booted simulator) | `./gradlew recordRoborazziIosSimulatorArm64` |
-| Compare the iOS pictures with their baselines (in its own call too, about 12 minutes. `./gradlew check` does not do it) | `./gradlew verifyRoborazziIosSimulatorArm64` |
+| Compare the iOS pictures with their baselines (in its own call too, about 6 minutes after a `check`. `./gradlew check` does not do it) | `./gradlew verifyRoborazziIosSimulatorArm64` |
 | Check the ABI of feature `api` modules | `./gradlew checkKotlinAbi` |
 | Update ABI dumps after an intended `api` change | `./gradlew updateKotlinAbi` |
 | Architecture rules only | `./gradlew :architecture-tests:test` |
