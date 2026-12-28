@@ -1,0 +1,38 @@
+# Goes on where database-error-ios.yaml stops: "Start fresh" leads to Feed with the 10 sample designs, also after a
+# restart.
+# Run by scripts/ios_error_screen.sh. Never run it on its own: "Start fresh" removes every saved design.
+# An open dialog hides the screen behind it on iOS, so the second "Start fresh" is the one of the question.
+appId: dev.taiphuong.motif
+---
+- tapOn: "Start fresh"
+- assertVisible: "Remove all saved designs\\?"
+- tapOn: "Start fresh"
+- repeat:
+    times: 2
+    commands:
+      - extendedWaitUntil:
+          visible: "Feed"
+          timeout: 20000
+      - scrollUntilVisible:
+          element: "Tidal Glass, .*"
+      - scrollUntilVisible:
+          element: "Slow Harbor, .*"
+      - scrollUntilVisible:
+          element: "Paper Lantern, .*"
+      - scrollUntilVisible:
+          element: "Velvet Signal, .*"
+      - scrollUntilVisible:
+          element: "Quiet Orchard, .*"
+      - scrollUntilVisible:
+          element: "Amber Static, .*"
+      - scrollUntilVisible:
+          element: "Concrete Hour, .*"
+      - scrollUntilVisible:
+          element: "Sunday Market, .*"
+      - scrollUntilVisible:
+          element: "Night Shift, .*"
+      - scrollUntilVisible:
+          element: "Lemon Press, .*"
+      - stopApp
+      - launchApp
+- assertVisible: "Feed"
