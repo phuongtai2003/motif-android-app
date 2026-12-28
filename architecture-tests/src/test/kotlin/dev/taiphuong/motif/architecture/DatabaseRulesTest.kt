@@ -7,15 +7,14 @@ import org.junit.Test
 
 private const val DATABASE_MODULE = "core/database/"
 private const val DATA_MODULES = "data/"
-private const val IOS_FRAMEWORK_MODULE = "shared/"
 private const val IOS_DATABASE_CODE = "core/database/src/iosMain/kotlin/dev/taiphuong/motif/core/database"
 private const val IOS_PASSPHRASE = "$IOS_DATABASE_CODE/KeychainPassphrase.ios.kt"
+private const val ENGINE_FILE = "kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine"
+private const val ANDROID_ENGINE = "data/generation/src/androidMain/$ENGINE_FILE.android.kt"
+private const val IOS_ENGINE = "data/generation/src/iosMain/$ENGINE_FILE.ios.kt"
 private const val IOS_DRIVER = "$IOS_DATABASE_CODE/EncryptedDriver.ios.kt"
 
 class DatabaseRulesTest {
-    private val databaseCode = Regex("^$DATABASE_MODULE")
-    private val iosFrameworkCode = Regex("^$IOS_FRAMEWORK_MODULE")
-    private val screenCode = Regex("""^(feature/\w+/impl|core/ui|core/render)/""")
     private val databaseTools =
         Regex("""\b(androidx\.room3|net\.zetetic|android\.security\.keystore|AndroidKeyStore)\b""")
     private val databaseModule = Regex("""\bdev\.taiphuong\.motif\.core\.database\b""")
@@ -69,60 +68,33 @@ class DatabaseRulesTest {
     }
 
     @Test
-    fun `the database module never logs`() {
+    fun `only the two engines of the model log`() {
         assertEquals(
-            emptyList(),
-            filesThatLog(databaseCode, sources),
-            ":core:database holds the passphrase of the database, so it has no log line at all.",
+            listOf(ANDROID_ENGINE, IOS_ENGINE),
+            filesThatName(logCall, productionCode).sorted(),
+            "The passphrase of the database and the texts of the user pass through the code, and everybody with a " +
+                "cable can read the log. Take the log line out. The two LiteRtModelEngine files log only when a " +
+                "model is loaded or closed, with its name.",
         )
     }
 
     @Test
-    fun `the module of the iOS framework never logs`() {
-        assertEquals(
-            emptyList(),
-            filesThatLog(iosFrameworkCode, sources),
-            "The texts of the user pass through :shared, and everybody with a cable can read the log. Take the log " +
-                "line out.",
-        )
-    }
-
-    @Test
-    fun `the rule for the screens reads features, the grid and the renderer`() {
-        val modules = listOf("feature/detail/impl/", "feature/settings/impl/", "core/ui/", "core/render/")
-
-        assertEquals(
-            modules,
-            modules.filter { module ->
-                sources.any { it.path.startsWith(module) && screenCode.containsMatchIn(it.path) }
-            },
-        )
-    }
-
-    @Test
-    fun `no module that draws designs or screens logs`() {
-        assertEquals(
-            emptyList(),
-            filesThatLog(screenCode, sources),
-            "The texts of the user pass through the screens, and everybody with a cable can read the log. Take the " +
-                "log line out.",
-        )
-    }
-
-    @Test
-    fun `a screen, the grid and the renderer that log are found, and an api module and a quiet screen are not`() {
+    fun `a log line in any module is found, and a quiet screen is not`() {
         val offenders = listOf(
-            "feature/detail/impl/src/commonMain/kotlin/Planted.kt",
-            "feature/settings/impl/src/commonMain/kotlin/Planted.kt",
-            "core/ui/src/commonMain/kotlin/Planted.kt",
+            "app/src/main/kotlin/Planted.kt",
+            "core/database/src/commonMain/kotlin/Planted.kt",
+            "core/designsystem/src/commonMain/kotlin/Planted.kt",
             "core/render/src/iosMain/kotlin/Planted.ios.kt",
-        ).map { SourceFile(it, "println(prompt)") }
-        val others = listOf(
-            SourceFile("feature/detail/api/src/commonMain/kotlin/Planted.kt", "println(prompt)"),
-            SourceFile("feature/feed/impl/src/commonMain/kotlin/Planted.kt", "Text(prompt)"),
-        )
+            "core/ui/src/commonMain/kotlin/Planted.kt",
+            "data/design/src/commonMain/kotlin/Planted.kt",
+            "domain/design/src/commonMain/kotlin/Planted.kt",
+            "feature/detail/api/src/commonMain/kotlin/Planted.kt",
+            "feature/settings/impl/src/commonMain/kotlin/Planted.kt",
+            "shared/src/commonMain/kotlin/Planted.kt",
+        ).associateWith { "println(prompt)" }
+        val others = mapOf("feature/feed/impl/src/commonMain/kotlin/Planted.kt" to "Text(prompt)")
 
-        assertEquals(offenders.map { it.path }, filesThatLog(screenCode, offenders + others))
+        assertEquals(offenders.keys.toList(), filesThatName(logCall, offenders + others))
     }
 
     @Test
@@ -245,24 +217,13 @@ class DatabaseRulesTest {
                     .map { SourceFile(it, "import dev.taiphuong.motif.core.database.DesignDao") },
             ),
         )
-        assertEquals(
-            listOf(database, database),
-            filesThatLog(
-                databaseCode,
-                listOf(
-                    SourceFile(database, "import android.util.Log"),
-                    SourceFile(database, "println(key)"),
-                    SourceFile(database, "val rows = dao.count()"),
-                    SourceFile(data, "import android.util.Log"),
-                ),
-            ),
-        )
     }
 
     @Test
     fun `every log call is found, and a name that only looks like one is not`() {
-        val shared = "shared/src/iosMain/kotlin/Planted.kt"
         val logCalls = listOf(
+            "import android.util.Log",
+            "Log.d(TAG, key)",
             "import platform.Foundation.NSLog",
             "platform.Foundation.NSLog(\"%@\", key)",
             "import platform.darwin._os_log_internal",
@@ -274,12 +235,7 @@ class DatabaseRulesTest {
         )
         val others = listOf("printDesign(design)", "blueprint(design)", "footprint(size)", "val print = 1")
 
-        assertEquals(
-            logCalls,
-            (logCalls + others).filter {
-                filesThatLog(iosFrameworkCode, listOf(SourceFile(shared, it))).isNotEmpty()
-            },
-        )
+        assertEquals(logCalls, (logCalls + others).filter { logCall.containsMatchIn(it) })
     }
 
     @Test
@@ -451,10 +407,6 @@ class DatabaseRulesTest {
         .filter { databaseModule.containsMatchIn(it.text) }
         .map { it.path }
         .filterNot { it.startsWith(DATABASE_MODULE) || it.startsWith(DATA_MODULES) }
-
-    private fun filesThatLog(place: Regex, files: List<SourceFile>): List<String> = files
-        .filter { place.containsMatchIn(it.path) && logCall.containsMatchIn(it.text) }
-        .map { it.path }
 
     private fun settingsOfTheKeychainItem(code: String): List<String> = keychainSetting
         .findAll(code.lines().filterNot { it.startsWith("import ") }.joinToString("\n"))

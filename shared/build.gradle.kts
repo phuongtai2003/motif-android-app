@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
+
 plugins {
     id("motif.shared.compose")
 }
@@ -7,6 +9,19 @@ kotlin {
         target.binaries.framework {
             baseName = "Shared"
             isStatic = true
+        }
+    }
+
+    iosSimulatorArm64().binaries.withType<TestExecutable>().configureEach {
+        val libraries = listOf(
+            engineLibraryFolder().resolve("ios-arm64-simulator") to "CLiteRTLM",
+            cipherLibraryFolder().resolve("ios-arm64_x86_64-simulator") to "SQLCipher",
+        )
+        libraries.forEach { (folder, framework) ->
+            linkerOpts("-F$folder", "-framework", framework, "-rpath", "$folder")
+        }
+        linkTaskProvider.configure {
+            dependsOn(":data:generation:fetchEngineLibrary", ":core:database:fetchCipherLibrary")
         }
     }
 

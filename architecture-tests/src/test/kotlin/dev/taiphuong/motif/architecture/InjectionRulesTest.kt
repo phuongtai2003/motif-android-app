@@ -2,9 +2,9 @@ package dev.taiphuong.motif.architecture
 
 import java.io.File
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import org.junit.Test
 
+private const val ANDROID_START = "app/src/main/kotlin/dev/taiphuong/motif/MotifApplication.kt"
 private const val IOS_START = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MotifApplication.ios.kt"
 
 class InjectionRulesTest {
@@ -16,11 +16,14 @@ class InjectionRulesTest {
         )
 
     private val overrideLoggerOrComment = Regex("""\ballowOverride\([^)]*\)|\w*(?i:logger)\w*|//.*|/\*""")
+    private val startOfKoin = Regex("""\bstartKoin\b""")
+    private val laterDefinition = Regex("""\b(loadModules|loadKoinModules)\b|\bdeclare\s*[(<]""")
     private val replacedLibraries = Regex("""hilt|dagger|javax\.inject""", RegexOption.IGNORE_CASE)
     private val fileThatCanNameALibrary =
         Regex(""".*\.(kt|java|gradle\.kts|pro|keep)|libs\.versions\.toml|AndroidManifest\.xml""")
     private val fileThatMayNameTheReplacedLibraries =
         "architecture-tests/src/test/kotlin/dev/taiphuong/motif/architecture/InjectionRulesTest.kt"
+    private val productionCode = readAll(productionCodeFiles)
     private val filesThatCanNameALibrary = projectRoot.walkTopDown()
         .onEnter { mayHoldProductionCode(pathInProject(it)) }
         .filter { it.isFile && fileThatCanNameALibrary.matches(it.name) }
@@ -29,7 +32,7 @@ class InjectionRulesTest {
     fun `only module files, entry files and the files that start an app name Koin`() {
         assertEquals(
             emptyList(),
-            otherFilesThatNameKoin(productionCodeFiles.associate { pathInProject(it) to it.readText() }),
+            otherFilesThatNameKoin(productionCode),
             "Give a class its parts through its constructor and write its definition in the XxxModule.kt of its " +
                 "module, so the class does not know the injection library.",
         )
@@ -59,12 +62,43 @@ class InjectionRulesTest {
     }
 
     @Test
-    fun `the iOS app starts Koin without a logger and with each definition once`() {
-        assertTrue(
-            startsKoinSafely(File(projectRoot, IOS_START).readText()),
-            "Koin would log the names of its classes, or one definition could replace another without a word. Keep " +
-                "allowOverride(false) in $IOS_START, and name no logger there.",
+    fun `both apps start Koin without a logger and with each definition once`() {
+        val starts = productionCode.filterValues(startOfKoin::containsMatchIn)
+
+        assertEquals(
+            listOf(ANDROID_START, IOS_START),
+            starts.keys.sorted(),
+            "Each app starts Koin once, in its own start file.",
         )
+        assertEquals(
+            emptySet(),
+            starts.filterValues { !startsKoinSafely(it) }.keys,
+            "Koin would log the names of its classes, or one definition could replace another without a word. Keep " +
+                "allowOverride(false) in these files, and name no logger there.",
+        )
+    }
+
+    @Test
+    fun `no code gives Koin a definition after the start`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(laterDefinition, productionCode),
+            "The tests of the graph read only the modules of SharedModules.kt. Write the definition in the " +
+                "XxxModule.kt of its module.",
+        )
+    }
+
+    @Test
+    fun `a definition after the start is found, and a name that only looks like one is not`() {
+        val offenders = listOf(
+            "koin.loadModules(listOf(planted))",
+            "import org.koin.core.context.loadKoinModules",
+            "koin.declare(repository)",
+            "scope.declare<DesignRepository>(repository)",
+        )
+        val others = listOf("modules(sharedModules)", "val declared = 1", "declareTheme()")
+
+        assertEquals(offenders, (offenders + others).filter { laterDefinition.containsMatchIn(it) })
     }
 
     @Test
@@ -77,6 +111,7 @@ class InjectionRulesTest {
             safe.replace("allowOverride(false)", "allowOverride(true)"),
             safe.replace("allowOverride(false)", "// allowOverride(false)"),
             safe.replace("    allowOverride(false)\n", ""),
+            safe.replace("modules(", "androidLogger()\n    modules("),
         )
 
         assertEquals(offenders, (offenders + safe).filterNot(::startsKoinSafely))
