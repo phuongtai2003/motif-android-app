@@ -486,7 +486,7 @@ build-logic/            Gradle convention plugins
 architecture-tests/     Konsist rules for the whole project
 
 feature/<name>/api      NavKey, and any interface another feature needs
-feature/<name>/impl     Screens, ViewModel, UiState and the entry builder
+feature/<name>/impl     Screens, ViewModel, contract (UiState and actions), entry builder and Koin module
                         Today: feed, detail, library (Saved, Collections, a collection, the sheet
                         Add to collection), benchmark (test screen, debug only), settings (Settings,
                         Appearance, AI models, Choose a model)
