@@ -9,6 +9,9 @@ class IosProjectRulesTest {
             """|signingCertificate|PROVISIONING_?PROFILE""",
         RegexOption.IGNORE_CASE,
     )
+    private val propertyListKey = Regex("""<key>\s*([^<]*?)\s*</key>""")
+    private val startAddress =
+        Regex("""\b(onOpenURL|onContinueUserActivity|openURLContexts|NSUserActivity)\b|\bopen url\b""")
 
     @Test
     fun `the Xcode project names no team, no signing identity and no exception for unsafe connections`() {
@@ -44,4 +47,52 @@ class IosProjectRulesTest {
 
         assertEquals(offenders.keys.toList(), filesThatName(signingOrUnsafeConnection, offenders + others))
     }
+
+    @Test
+    fun `the only property list of the iOS app holds one key and no address type`() {
+        assertEquals(
+            mapOf("iosApp/Info.plist" to listOf("CADisableMinimumFrameDurationOnPhone")),
+            propertyListKeys(readAll(xcodeSettings)),
+            "Compose needs this key, and Xcode makes the others. An address type (CFBundleURLTypes) would let " +
+                "another app open a screen of this one.",
+        )
+    }
+
+    @Test
+    fun `an address type in a property list is found`() {
+        val files = mapOf(
+            "iosApp/Info.plist" to "<dict>\n\t<key>CFBundleURLTypes</key>\n\t<array/>\n</dict>",
+            "iosApp/Signing.xcconfig" to "SWIFT_VERSION = 5.0",
+        )
+
+        assertEquals(mapOf("iosApp/Info.plist" to listOf("CFBundleURLTypes")), propertyListKeys(files))
+    }
+
+    @Test
+    fun `no Swift file takes a start address`() {
+        assertEquals(
+            emptyList(),
+            filesThatName(startAddress, readAll(swiftFiles)),
+            "An address from outside could open a screen with a made-up id. The app always starts with its first " +
+                "screen.",
+        )
+    }
+
+    @Test
+    fun `every way to take a start address in Swift is found, and other Swift code is not`() {
+        val offenders = mapOf(
+            "First.swift" to "MotifView().onOpenURL { url in open(url) }",
+            "Second.swift" to "MotifView().onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { _ in }",
+            "Third.swift" to "func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {}",
+            "Fourth.swift" to "func application(_ app: UIApplication, open url: URL) -> Bool { true }",
+            "Fifth.swift" to "func scene(_ scene: UIScene, continue activity: NSUserActivity) {}",
+        )
+        val others = mapOf("MotifApp.swift" to "WindowGroup { MotifView().ignoresSafeArea() }")
+
+        assertEquals(offenders.keys.toList(), filesThatName(startAddress, offenders + others))
+    }
+
+    private fun propertyListKeys(files: Map<String, String>): Map<String, List<String>> = files
+        .filterKeys { it.endsWith(".plist") }
+        .mapValues { (_, text) -> propertyListKey.findAll(text).map { it.groupValues[1] }.toList() }
 }

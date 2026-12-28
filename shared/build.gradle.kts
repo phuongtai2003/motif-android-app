@@ -26,6 +26,19 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
             implementation(libs.kotlinx.coroutines.core)
         }
+        iosMain.dependencies {
+            implementation(projects.core.navigation)
+            implementation(projects.feature.benchmark.api)
+            implementation(projects.feature.detail.api)
+            implementation(projects.feature.feed.api)
+            implementation(projects.feature.library.api)
+            implementation(projects.feature.settings.api)
+            implementation(libs.androidx.navigation3.runtime)
+            implementation(libs.jetbrains.lifecycle.runtime.compose)
+            implementation(libs.jetbrains.lifecycle.viewmodel.navigation3)
+            implementation(libs.jetbrains.navigation3.ui)
+            implementation(libs.kotlinx.serialization.core)
+        }
         commonTest.dependencies {
             implementation(projects.core.testing)
             implementation(libs.kotlin.test)

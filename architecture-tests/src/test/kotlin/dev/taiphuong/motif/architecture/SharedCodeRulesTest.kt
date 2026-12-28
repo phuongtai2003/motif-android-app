@@ -4,6 +4,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
 
+private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
+
 class SharedCodeRulesTest {
     private val sharedScreenModule = "(core/(designsystem|navigation|render|ui)|feature/(feed|detail)/impl)"
     private val sharedModule = "(core/(model|database|datastore)|domain/[^/]+|data/(design|generation|settings)|" +
@@ -80,8 +82,9 @@ class SharedCodeRulesTest {
             emptyMap(),
             otherIosLibraries(codeIn(iosSource)),
             "A domain module and :shared use only platform.Foundation, with kotlinx.cinterop, and a module of " +
-                "screens uses only Compose. Move code that needs more of iOS to a data module or to the app. A " +
-                "library that the model code or the database needs goes into the list of this rule.",
+                "screens uses only Compose. Only MainViewController.ios.kt of :shared uses platform.UIKit. Move " +
+                "code that needs more of iOS to a data module or to the app. A library that the model code or the " +
+                "database needs goes into the list of this rule.",
         )
     }
 
@@ -171,6 +174,14 @@ class SharedCodeRulesTest {
     }
 
     @Test
+    fun `a file of the start with UIKit is found, and the view controller of the iOS app is not`() {
+        val otherStartFile = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MotifApplication.ios.kt"
+        val sources = listOf(IOS_START_VIEW, otherStartFile).associateWith { "import platform.UIKit.UIPasteboard" }
+
+        assertEquals(mapOf(otherStartFile to setOf("platform.UIKit")), otherIosLibraries(sources))
+    }
+
+    @Test
     fun `a screen module that uses more of iOS than Compose is found`() {
         val screenFile = "core/designsystem/src/iosMain/kotlin/Planted.ios.kt"
         val sources = mapOf(
@@ -196,6 +207,7 @@ class SharedCodeRulesTest {
     private fun iosLibrariesIn(text: String): Set<String> = iosLibrary.findAll(text).map { it.value }.toSet()
 
     private fun allowedIosLibraries(path: String): Set<String> = when {
+        path == IOS_START_VIEW -> setOf("platform.UIKit")
         path.startsWith("data/generation/") -> iosLibrariesOfTheModelCode
         path.startsWith("core/database/") -> iosLibrariesOfTheDatabase
         pathInScreenModule.matches(path) -> emptySet()

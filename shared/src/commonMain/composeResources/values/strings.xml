@@ -7,4 +7,5 @@
     <string name="database_error_question">Remove all saved designs?</string>
     <string name="database_error_warning">This can't be undone.</string>
     <string name="database_error_cancel">Cancel</string>
+    <string name="not_on_ios_yet">Not on iOS yet</string>
 </resources>
