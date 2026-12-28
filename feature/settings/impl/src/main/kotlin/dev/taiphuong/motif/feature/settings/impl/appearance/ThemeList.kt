@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +18,7 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.SwatchButton
 import dev.taiphuong.motif.core.designsystem.colorScheme
 import dev.taiphuong.motif.core.model.ColorTheme
+import dev.taiphuong.motif.feature.settings.impl.R
 
 private val ThemeSwatchSize = 48.dp
 

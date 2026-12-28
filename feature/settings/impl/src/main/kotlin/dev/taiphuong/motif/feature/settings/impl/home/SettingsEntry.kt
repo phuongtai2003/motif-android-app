@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.home
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey

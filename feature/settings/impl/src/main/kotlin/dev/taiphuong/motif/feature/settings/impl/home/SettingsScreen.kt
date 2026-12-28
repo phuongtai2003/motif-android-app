@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +27,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.feature.settings.impl.R
+import dev.taiphuong.motif.feature.settings.impl.components.IconSticker
+import dev.taiphuong.motif.feature.settings.impl.components.SettingsTopBar
 
 internal val ContentMaxWidth = 600.dp
 private val RowStickerSize = 40.dp

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +28,7 @@ import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.designsystem.colorScheme
 import dev.taiphuong.motif.core.model.ColorTheme
+import dev.taiphuong.motif.feature.settings.impl.R
 
 private const val PREVIEW_SLIDER_VALUE = 0.4f
 private val PreviewStickerSize = 28.dp

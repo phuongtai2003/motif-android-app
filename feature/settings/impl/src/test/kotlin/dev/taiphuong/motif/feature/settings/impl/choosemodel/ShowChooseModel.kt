@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import dev.taiphuong.motif.core.designsystem.MotifTheme
@@ -6,6 +6,7 @@ import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 
 internal val noModelInstalled = AiModelsUiState(
     isLoading = false,

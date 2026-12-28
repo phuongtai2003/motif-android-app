@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

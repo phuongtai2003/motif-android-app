@@ -19,10 +19,10 @@ import dev.taiphuong.motif.feature.library.impl.collection.collectionEntry
 import dev.taiphuong.motif.feature.library.impl.collectionlist.collectionListEntry
 import dev.taiphuong.motif.feature.library.impl.saved.libraryEntry
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
-import dev.taiphuong.motif.feature.settings.impl.aiModelsEntry
-import dev.taiphuong.motif.feature.settings.impl.appearanceEntry
-import dev.taiphuong.motif.feature.settings.impl.chooseModelEntry
-import dev.taiphuong.motif.feature.settings.impl.settingsEntry
+import dev.taiphuong.motif.feature.settings.impl.aimodels.aiModelsEntry
+import dev.taiphuong.motif.feature.settings.impl.appearance.appearanceEntry
+import dev.taiphuong.motif.feature.settings.impl.choosemodel.chooseModelEntry
+import dev.taiphuong.motif.feature.settings.impl.home.settingsEntry
 import dev.taiphuong.motif.shared.DatabaseErrorScreen
 import dev.taiphuong.motif.shared.MotifScreens
 import dev.taiphuong.motif.shared.StartScreen

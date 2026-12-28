@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.FakeModelRepository
@@ -9,6 +9,8 @@ import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

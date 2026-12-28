@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,6 +8,8 @@ import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
+import dev.taiphuong.motif.feature.settings.impl.aimodels.withNotificationQuestion
 import org.koin.compose.viewmodel.koinViewModel
 
 fun EntryProviderScope<NavKey>.chooseModelEntry(navigator: Navigator) {

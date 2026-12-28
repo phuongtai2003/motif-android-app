@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.components
 
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme

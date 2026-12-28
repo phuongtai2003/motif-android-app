@@ -1,8 +1,11 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.FIVE_CARDS_IN_VIEW
+import dev.taiphuong.motif.feature.settings.impl.aimodels.fiveModels
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

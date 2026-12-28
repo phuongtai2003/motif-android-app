@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -15,6 +15,8 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger
+import dev.taiphuong.motif.feature.settings.impl.isButton
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

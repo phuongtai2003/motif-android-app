@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -33,6 +33,9 @@ import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.R
+import dev.taiphuong.motif.feature.settings.impl.appearance.animated
+import dev.taiphuong.motif.feature.settings.impl.components.IconSticker
 
 private val ModelStickerSize = 24.dp
 

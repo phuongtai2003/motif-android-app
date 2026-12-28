@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

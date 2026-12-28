@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import dev.taiphuong.motif.domain.settings.Appearance
 

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.feature.settings.impl.R
 
 @Composable
 internal fun ModelQuestions(state: AiModelsUiState, onAction: (AiModelsAction) -> Unit) {

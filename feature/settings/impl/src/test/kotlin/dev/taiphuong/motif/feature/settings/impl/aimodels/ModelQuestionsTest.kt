@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.compose.ui.semantics.SemanticsProperties.Text
 import androidx.compose.ui.test.assertAll
@@ -13,6 +13,8 @@ import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.DownloadFailure
 import dev.taiphuong.motif.domain.generation.ModelItem
 import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger
+import dev.taiphuong.motif.feature.settings.impl.isButton
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

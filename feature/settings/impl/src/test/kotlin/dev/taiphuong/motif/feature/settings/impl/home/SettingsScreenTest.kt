@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.home
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextEquals
@@ -8,6 +8,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger
+import dev.taiphuong.motif.feature.settings.impl.isButton
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
@@ -30,6 +30,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.feature.settings.impl.R
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.ModelList
+import dev.taiphuong.motif.feature.settings.impl.components.IconSticker
+import dev.taiphuong.motif.feature.settings.impl.components.SaveFailureMessage
+import dev.taiphuong.motif.feature.settings.impl.home.ContentMaxWidth
 
 private val WelcomeStickerSize = 56.dp
 

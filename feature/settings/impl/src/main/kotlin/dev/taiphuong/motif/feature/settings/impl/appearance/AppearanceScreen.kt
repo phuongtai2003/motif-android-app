@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl
+package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +26,9 @@ import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
+import dev.taiphuong.motif.feature.settings.impl.R
+import dev.taiphuong.motif.feature.settings.impl.components.SaveFailureMessage
+import dev.taiphuong.motif.feature.settings.impl.components.SettingsTopBar
 
 private val WideScreenMinWidth = 600.dp
 private val SectionGap = 24.dp
