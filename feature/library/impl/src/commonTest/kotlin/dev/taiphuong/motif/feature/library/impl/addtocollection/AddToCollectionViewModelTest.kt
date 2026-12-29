@@ -3,9 +3,17 @@ package dev.taiphuong.motif.feature.library.impl.addtocollection
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -27,6 +35,8 @@ class AddToCollectionViewModelTest {
     private val calm = CollectionId(2)
     private val travel = CollectionId(3)
     private val repository = FakeCollectionRepository()
+    private val designRepository = FakeDesignRepository(listOf(warmDesign(design)))
+    private val tasteRepository = FakeTasteRepository()
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -52,6 +62,17 @@ class AddToCollectionViewModelTest {
 
         viewModel.onIntent(AddToCollectionIntent.SetInCollection(music, holdsDesign = false))
         assertEquals(setOf(calm, travel), viewModel.state.value.collectionsOfDesign)
+    }
+
+    @Test
+    fun `a design that is put in teaches its tags and taking it out changes no weight`() = runTest {
+        val viewModel = viewModelWithThreeCollections()
+
+        viewModel.onIntent(AddToCollectionIntent.SetInCollection(travel, holdsDesign = true))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
+
+        viewModel.onIntent(AddToCollectionIntent.SetInCollection(travel, holdsDesign = false))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
     }
 
     @Test
@@ -112,10 +133,18 @@ class AddToCollectionViewModelTest {
         assertEquals(CollectionWriteResult.Failed, viewModel.state.value.lastCreateResult)
     }
 
+    private fun warmDesign(id: DesignId): Design =
+        sampleDesign(id.value, "Tidal Glass").run { copy(recipe = recipe.copy(tags = listOf("warm"))) }
+
     private suspend fun viewModelWithThreeCollections(): AddToCollectionViewModel {
         listOf("Music app", "Calm moods", "Travel").forEach { repository.create(it) }
         repository.addDesign(music, design)
         repository.addDesign(calm, design)
-        return AddToCollectionViewModel(repository, CreateCollection(repository), AddToCollectionNavKey(design))
+        return AddToCollectionViewModel(
+            repository,
+            CreateCollection(repository),
+            RateDesign(designRepository, repository, FakeTemplateRepository(), tasteRepository),
+            AddToCollectionNavKey(design),
+        )
     }
 }

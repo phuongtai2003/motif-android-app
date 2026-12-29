@@ -35,7 +35,7 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         table.map { rows -> rowsOfFeed(rows, componentType).firstOrNull()?.id }
 
     override suspend fun newestOfFeed(count: Int): List<DesignEntity> {
-        if (failsReads) throwSQLiteException(SQLITE_IOERR, "disk I/O error")
+        checkReadable()
         return rows.filter { it.feedId != null }
             .sortedWith(compareByDescending(DesignEntity::feedId).thenByDescending { it.position })
             .take(count)
@@ -57,7 +57,10 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         rows.filter { it.bookmarkedAt != null }.sortedByDescending { it.bookmarkedAt }
     }
 
-    override suspend fun design(id: Long): DesignEntity? = rows.find { it.id == id }
+    override suspend fun design(id: Long): DesignEntity? {
+        checkReadable()
+        return rows.find { it.id == id }
+    }
 
     override suspend fun setBookmarkedAt(id: Long, bookmarkedAt: Long?) {
         checkWritable()
@@ -73,6 +76,10 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     fun checkWritable() {
         if (failsWrites) throwSQLiteException(SQLITE_FULL, "the disk is full")
+    }
+
+    private fun checkReadable() {
+        if (failsReads) throwSQLiteException(SQLITE_IOERR, "disk I/O error")
     }
 
     private fun write(change: (List<DesignEntity>) -> List<DesignEntity>) {

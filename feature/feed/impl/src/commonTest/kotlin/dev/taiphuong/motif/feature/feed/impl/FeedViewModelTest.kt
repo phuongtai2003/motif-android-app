@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -13,10 +14,15 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.AfterTest
@@ -26,6 +32,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -49,6 +56,7 @@ class FeedViewModelTest {
     private val buttonTemplate = ctaButton01
     private val bothTemplates = listOf(musicCard03, buttonTemplate)
     private val templates = FakeTemplateRepository(bothTemplates)
+    private val tasteRepository = FakeTasteRepository()
 
     private val tidalGlass = sampleDesign(1, "Tidal Glass")
     private val lemonPress = sampleDesign(2, "Lemon Press").withTemplate(buttonTemplate.id)
@@ -188,6 +196,18 @@ class FeedViewModelTest {
 
         viewModel.onIntent(FeedIntent.SetSaved(lemonPress.id, isSaved = false))
         assertEquals(listOf(false, false), viewModel.savedMarks())
+    }
+
+    @Test
+    fun `a save teaches the tags of the design and taking it away takes the lesson back`() = runTest {
+        val warmDesign = tidalGlass.copy(recipe = tidalGlass.recipe.copy(tags = listOf("warm")))
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(warmDesign)))
+
+        viewModel.onIntent(FeedIntent.SetSaved(warmDesign.id, isSaved = true))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
+
+        viewModel.onIntent(FeedIntent.SetSaved(warmDesign.id, isSaved = false))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 1.0), tasteRepository.weights())
     }
 
     @Test
@@ -345,12 +365,14 @@ class FeedViewModelTest {
     fun `a check that began before the page was written starts no second page`() = runTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
-        val answers = HeldAnswers(repository)
+        val pageMayBeWritten = CompletableDeferred<Unit>()
+        val answers = HeldAnswers(repository, pageMayBeWritten)
         val viewModel = viewModelOf(answers)
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         val reportOfButtons = newestAnswer(answers)
+        pageMayBeWritten.complete(Unit)
         awaitEndOfMix(viewModel, MixState.ADDED)
         val checkAfterMix = newestAnswer(answers)
         reportOfButtons.arrive()
@@ -512,7 +534,12 @@ class FeedViewModelTest {
         addedPages.map { page -> page.map { it.template }.distinct().single() }
 
     private fun viewModelOf(repository: DesignRepository, templates: FakeTemplateRepository = this.templates) =
-        FeedViewModel(repository, templates, AddQuickMix(repository, templates, FakeTasteRepository()))
+        FeedViewModel(
+            repository,
+            templates,
+            AddQuickMix(repository, templates, tasteRepository),
+            RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
+        )
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }
 
@@ -528,8 +555,16 @@ class FeedViewModelTest {
     private fun Design.withTemplate(id: String): Design = copy(recipe = recipe.copy(template = id))
 }
 
-private class HeldAnswers(private val repository: DesignRepository) : DesignRepository by repository {
+private class HeldAnswers(
+    private val repository: DesignRepository,
+    private val pageMayBeWritten: CompletableDeferred<Unit> = CompletableDeferred(Unit),
+) : DesignRepository by repository {
     val held = mutableListOf<HeldAnswer>()
+
+    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
+        pageMayBeWritten.await()
+        return repository.addToFeed(recipes)
+    }
 
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> = flow {
         val answer = HeldAnswer(repository.observeFirstOfFeed(type).first())

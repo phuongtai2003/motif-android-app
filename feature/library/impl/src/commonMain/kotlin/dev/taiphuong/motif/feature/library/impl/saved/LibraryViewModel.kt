@@ -7,6 +7,8 @@ import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.taste.model.DesignRating
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.launch
 internal class LibraryViewModel(
     private val designRepository: DesignRepository,
     templateRepository: TemplateRepository,
+    private val rateDesign: RateDesign,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
@@ -53,7 +56,7 @@ internal class LibraryViewModel(
 
     private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
-            if (isSaved) designRepository.save(id) else designRepository.unsave(id)
+            rateDesign(if (isSaved) DesignRating.Save(id) else DesignRating.Unsave(id))
         }
     }
 }

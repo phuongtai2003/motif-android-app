@@ -13,7 +13,9 @@ import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlinx.coroutines.Job
@@ -36,6 +38,7 @@ internal class FeedViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val addQuickMix: AddQuickMix,
+    private val rateDesign: RateDesign,
 ) : ViewModel() {
     private var cellsJob: Job? = null
     private val _state = MutableStateFlow(FeedUiState(cells = newCellsOf(type = null)))
@@ -96,7 +99,7 @@ internal class FeedViewModel(
 
     private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
-            if (isSaved) designRepository.save(id) else designRepository.unsave(id)
+            rateDesign(if (isSaved) DesignRating.Save(id) else DesignRating.Unsave(id))
         }
     }
 

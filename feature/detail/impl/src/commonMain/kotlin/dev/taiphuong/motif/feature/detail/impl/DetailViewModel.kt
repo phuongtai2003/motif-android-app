@@ -16,6 +16,8 @@ import dev.taiphuong.motif.domain.design.rule.ShuffleLocks
 import dev.taiphuong.motif.domain.design.rule.ShuffleResult
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.taste.model.DesignRating
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
@@ -44,6 +46,7 @@ internal class DetailViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val shuffleDesign: ShuffleDesign,
+    private val rateDesign: RateDesign,
     key: DetailNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
@@ -125,13 +128,13 @@ internal class DetailViewModel(
             state.value.isChanged -> saveAsNew(design.id, recipe)
 
             design.isSaved -> showMark(
-                result = designRepository.unsave(design.id),
+                result = rateDesign(DesignRating.Unsave(design.id)),
                 isSaved = false,
                 message = DetailMessage.REMOVED_FROM_SAVED,
             )
 
             else -> showMark(
-                result = designRepository.save(design.id),
+                result = rateDesign(DesignRating.Save(design.id)),
                 isSaved = true,
                 message = DetailMessage.SAVED,
             )
@@ -162,7 +165,7 @@ internal class DetailViewModel(
     }
 
     private suspend fun saveAsNew(parent: DesignId, recipe: Recipe): DesignId? =
-        when (val result = designRepository.saveCopy(parent, recipe)) {
+        when (val result = rateDesign(DesignRating.SaveCopy(parent, recipe))) {
             is DesignWriteResult.Written -> {
                 openCopy(Design(result.id, recipe, isSaved = true))
                 result.id

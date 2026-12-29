@@ -187,6 +187,24 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `one read gives the design with its save mark`() = runTest {
+        repository.save(DesignId(4))
+
+        assertEquals(listOf(true, false), listOf(4L, 2L).map { repository.design(DesignId(it))?.isSaved })
+        assertEquals("Lemon Press", repository.design(DesignId(2))?.title)
+    }
+
+    @Test
+    fun `one read gives no design for an unknown id and a damaged row and a failed read`() = runTest {
+        assertNull(repository.design(DesignId(99)))
+        assertNull(repository.design(DesignId(3)))
+
+        designDao.failsReads = true
+
+        assertNull(repository.design(DesignId(4)))
+    }
+
+    @Test
     fun `a saved design has the time of the save in its row and reads as saved`() = runTest {
         val result = repository.save(DesignId(4))
 

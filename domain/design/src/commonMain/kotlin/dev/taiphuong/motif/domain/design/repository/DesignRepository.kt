@@ -16,6 +16,8 @@ interface DesignRepository {
 
     suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult
 
+    suspend fun design(id: DesignId): Design?
+
     fun observeDesign(id: DesignId): Flow<Design?>
 
     fun observeSavedDesigns(): Flow<List<Design>>

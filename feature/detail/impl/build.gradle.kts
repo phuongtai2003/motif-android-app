@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.core.render)
             implementation(projects.core.ui)
             implementation(projects.domain.design)
+            implementation(projects.domain.taste)
             implementation(projects.feature.library.api)
             implementation(libs.androidx.navigationevent.compose)
             implementation(libs.compose.material3.adaptive)

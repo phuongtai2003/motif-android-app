@@ -2,7 +2,9 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
@@ -13,6 +15,9 @@ import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
@@ -58,6 +63,7 @@ private val cardWithoutBlur = musicCard03.copy(
 class DetailViewModelTest {
     private val design = sampleDesign(1, "Tidal Glass")
     private val designs = FakeDesignRepository(listOf(design))
+    private val tasteRepository = FakeTasteRepository()
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -268,6 +274,29 @@ class DetailViewModelTest {
             ),
             effects,
         )
+    }
+
+    @Test
+    fun `Save teaches the tags of the design and a second tap takes the lesson back`() = runTest {
+        designs.setDesigns(listOf(design.withTags("warm")))
+        val viewModel = viewModel()
+
+        viewModel.onIntent(ToggleSave)
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
+
+        viewModel.onIntent(ToggleSave)
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 1.0), tasteRepository.weights())
+    }
+
+    @Test
+    fun `Save on a changed design teaches the tags of the copy`() = runTest {
+        designs.setDesigns(listOf(design.withTags("warm")))
+        val viewModel = viewModel()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+
+        viewModel.onIntent(ToggleSave)
+
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
     }
 
     @Test
@@ -618,9 +647,12 @@ class DetailViewModelTest {
             designs,
             templateRepository,
             ShuffleDesign(templateRepository),
+            RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
             DetailNavKey(DesignId(id)),
         )
     }
+
+    private fun Design.withTags(vararg tags: String): Design = copy(recipe = recipe.copy(tags = tags.toList()))
 
     private fun DetailViewModel.shuffleUntil(template: String) = repeat(MAX_SHUFFLES) {
         if (state.value.recipe?.template != template) onIntent(Shuffle)
