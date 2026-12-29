@@ -336,7 +336,7 @@ Rules for the builder:
 
   This is one run on an emulator on 29 December 2026, so it is an early sign and no proof. The script scrolled 5 times near the start of Feed. It did not go through all 100 designs, and nothing was measured before this part to compare with.
 
-- [ ] 26. The rules that changed.
+- [x] 26. The rules that changed.
   Files: `.claude/rules/conventions.md` ("Lists of designs", "Shared components", the design of the slider measurement), `.claude/rules/flows.md` (each changed flow, the new one, and the number of flows), `docs/project-overview.md` ("Where to find things", "Known gaps"), `docs/motif.md` (the paging numbers of 4.2)
 
 ### 2o: the end of the part
@@ -434,3 +434,5 @@ Rules for the builder:
 - **Step 23: `quick-mix.yaml` reads the name of the top design in Detail.** The first cell that Maestro finds can be one behind the top bar, on both platforms. The place itself is compared as a picture, as in `turn-ios.yaml`.
 - **Step 23: `smoke.yaml` on a cleared app on iOS is the run inside `ios_error_screen.sh`,** which starts it on a new simulator.
 - **Step 24: 32 new pictures on each platform,** the footer and the failure at eight sizes, light and dark. The footer is pictured in its state "ready". `FeedProblem` shows the longest line, the one of the failure.
+- **Step 26: `frame_times.py` takes a name on the first screen of Feed,** because it does not scroll. Its example drags "Corner radius" now: a button has no "Blur".
+- **Step 26: decision 8 is wrong about the footer.** `PagedDesignGrid` draws it only when there is a cell. So a type with only designs that can't be read or have no template shows neither a cell nor "Quick mix". It was seen in a test of the screen that was not kept. A quick mix in "All" helps out of it, as long as "All" has a cell. It is written down under "Known gaps" and waits for a decision.
