@@ -1,0 +1,16 @@
+plugins {
+    id("motif.shared.feature")
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.render)
+            implementation(projects.core.ui)
+            implementation(projects.domain.design)
+            implementation(projects.domain.generation)
+            implementation(projects.domain.taste)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+    }
+}
