@@ -157,7 +157,7 @@ class DesignDaoTest {
 
         assertFailsWith<SQLiteException> { dao.insertAtEndOfFeed(pageOf("New 1", "New 2") + rowWithUsedId) }
 
-        assertEquals(1, dao.count())
+        assertEquals(listOf(Triple("Stored", 1L, 0L)), placesInFeed())
         assertEquals("Stored", dao.design(rowWithUsedId.id)?.title)
     }
 
@@ -191,13 +191,6 @@ class DesignDaoTest {
         dao.insertAll(listOf(designRow(title = "First")))
 
         assertNull(dao.observeDesign(id = 99).first())
-    }
-
-    @Test
-    fun `inserted rows are counted`() = runTest {
-        dao.insertAll(listOf(designRow(title = "First"), designRow(title = "Second")))
-
-        assertEquals(2, dao.count())
     }
 
     @Test

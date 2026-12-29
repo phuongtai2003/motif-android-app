@@ -18,6 +18,6 @@ val designDataModule: Module = module {
     includes(databaseModule)
     single { RoomDesignRepository(get(), get(), get()) } bind DesignRepository::class
     single { RoomCollectionRepository(get()) } bind CollectionRepository::class
-    single { EncryptedDesignStorage(get(), get(), get()) } bind DesignStorage::class
+    singleOf(::EncryptedDesignStorage) bind DesignStorage::class
     singleOf(::AssetTemplateRepository) bind TemplateRepository::class
 }

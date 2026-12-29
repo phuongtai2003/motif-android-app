@@ -317,7 +317,7 @@ Rules for the builder:
 ### 2m: Feed fills itself, and the samples go
 
 - [x] 21. An empty Feed or type fills itself (AC-25). "No designs yet" goes, and `FeedProblem.kt` shows the failure with an empty grid. T-16.
-- [ ] 22. A new database gets no samples (AC-32). `EncryptedDesignStorage` loses its templates and its clock, `DesignDao.count` goes, and `SampleDesigns.kt` moves to `src/commonTest`. `DesignSource.SAMPLE` stays for existing installs. T-17.
+- [x] 22. A new database gets no samples (AC-32). `EncryptedDesignStorage` loses its templates and its clock, `DesignDao.count` goes, and `SampleDesigns.kt` moves to `src/commonTest`. `DesignSource.SAMPLE` stays for existing installs. T-17.
   Files: `FeedProblem` (new), the Feed files, `EncryptedDesignStorage`, `DesignDataModule`, `SampleDesigns` (moved), `DesignDao`, their tests, the pictures `emptyLight` and `emptyDark`
   Check: unit `:feature:feed:impl`, `:data:design`, `:core:database`
 - [ ] 23. `start-fresh-ios.yaml`: Feed has a cell and "Quick mix" at its end, and the same first name after the restart. New is `quick-mix.yaml`, for both platforms, T-18.
@@ -422,3 +422,4 @@ Rules for the builder:
 - **Step 21: only the newest check of `fillIfEmpty()` can start a page.** A newer check and the start of a mix cancel the one before. So a check that read "empty" before a page was written, or before a mix failed, ends without an effect.
 - **Step 21: `AfterLoadingWait.kt` is new.** The footer and the empty grid both wait 300 ms before they show `MotifLoadingIndicator`.
 - **Step 21: `emptyLight` and `emptyDark` change here and not in step 22,** because they now show `FeedProblem`.
+- **Step 22: T-17 checks that the storage only opens the database.** It has no way to write a row any more, because it gets the `DatabaseGate` and nothing else.
