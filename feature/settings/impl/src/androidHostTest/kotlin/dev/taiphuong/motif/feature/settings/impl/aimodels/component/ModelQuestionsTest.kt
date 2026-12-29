@@ -13,7 +13,7 @@ import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.MemoryQuestion
 import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger
@@ -32,7 +32,7 @@ class ModelQuestionsTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val actions = mutableListOf<AiModelsAction>()
+    private val intents = mutableListOf<AiModelsIntent>()
 
     @Test
     fun `the delete question names the model`() {
@@ -63,13 +63,13 @@ class ModelQuestionsTest {
     }
 
     @Test
-    fun `Delete confirms the delete question`() = assertTapSends(deleteQuestion, "Delete", AiModelsAction.ConfirmDelete)
+    fun `Delete confirms the delete question`() = assertTapSends(deleteQuestion, "Delete", AiModelsIntent.ConfirmDelete)
 
     @Test
     fun `Cancel dismisses the delete question`() = assertTapSends(
         deleteQuestion,
         "Cancel",
-        AiModelsAction.DismissDelete,
+        AiModelsIntent.DismissDelete,
     )
 
     @Test
@@ -84,11 +84,11 @@ class ModelQuestionsTest {
 
     @Test
     fun `Download anyway confirms the memory question`() =
-        assertTapSends(memoryQuestion, "Download anyway", AiModelsAction.ConfirmMemoryWarning)
+        assertTapSends(memoryQuestion, "Download anyway", AiModelsIntent.ConfirmMemoryWarning)
 
     @Test
     fun `Cancel dismisses the memory question`() =
-        assertTapSends(memoryQuestion, "Cancel", AiModelsAction.DismissMemoryWarning)
+        assertTapSends(memoryQuestion, "Cancel", AiModelsIntent.DismissMemoryWarning)
 
     @Test
     fun `the buttons of the delete question have room for a finger`() {
@@ -117,12 +117,12 @@ class ModelQuestionsTest {
             .assertIsDisplayed()
     }
 
-    private fun assertTapSends(state: AiModelsUiState, button: String, action: AiModelsAction) {
+    private fun assertTapSends(state: AiModelsUiState, button: String, intent: AiModelsIntent) {
         show(state)
 
         composeRule.onNodeWithText(button).performClick()
 
-        assertEquals(listOf(action), actions)
+        assertEquals(listOf(intent), intents)
     }
 
     private fun assertButtonsAreRead(state: AiModelsUiState, names: Set<String>) {
@@ -134,7 +134,7 @@ class ModelQuestionsTest {
     }
 
     private fun show(state: AiModelsUiState) = composeRule.setContent {
-        MotifTheme(darkTheme = false) { ModelQuestions(state, onAction = { actions += it }) }
+        MotifTheme(darkTheme = false) { ModelQuestions(state, onIntent = { intents += it }) }
     }
 }
 

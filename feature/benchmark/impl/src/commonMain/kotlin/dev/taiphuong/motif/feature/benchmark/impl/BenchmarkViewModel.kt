@@ -10,10 +10,13 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -24,6 +27,8 @@ internal class BenchmarkViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(BenchmarkUiState())
     val state: StateFlow<BenchmarkUiState> = _state.asStateFlow()
+    private val _effects = Channel<BenchmarkEffect>(Channel.BUFFERED)
+    val effects: Flow<BenchmarkEffect> = _effects.receiveAsFlow()
 
     private var runJob: Job? = null
     private var pickJob: Job? = null
@@ -32,11 +37,23 @@ internal class BenchmarkViewModel(
         refreshModels()
     }
 
-    fun refreshModels() {
+    fun onIntent(intent: BenchmarkIntent) {
+        when (intent) {
+            BenchmarkIntent.RefreshModels -> refreshModels()
+            is BenchmarkIntent.PickModel -> pick(intent.id)
+            is BenchmarkIntent.SetMultiTokenPrediction -> setMultiTokenPrediction(intent.on)
+            is BenchmarkIntent.SetReplyFormat -> setReplyFormat(intent.format)
+            BenchmarkIntent.Run -> run()
+            BenchmarkIntent.Cancel -> cancel()
+            BenchmarkIntent.GoBack -> goBack()
+        }
+    }
+
+    private fun refreshModels() {
         viewModelScope.launch { readModels() }
     }
 
-    fun pick(id: ModelId) {
+    private fun pick(id: ModelId) {
         val current = _state.value
         if (current.isRunning || current.pickedModel?.id == id || pickJob?.isActive == true) return
         pickJob = viewModelScope.launch {
@@ -45,15 +62,15 @@ internal class BenchmarkViewModel(
         }
     }
 
-    fun setMultiTokenPrediction(on: Boolean) {
+    private fun setMultiTokenPrediction(on: Boolean) {
         _state.update { if (it.isRunning) it else it.copy(multiTokenPrediction = on) }
     }
 
-    fun setReplyFormat(format: ReplyFormat) {
+    private fun setReplyFormat(format: ReplyFormat) {
         _state.update { if (it.isRunning) it else it.copy(replyFormat = format) }
     }
 
-    fun run() {
+    private fun run() {
         val current = _state.value
         if (!current.canRun || runJob?.isActive == true) return
         val settings =
@@ -74,9 +91,14 @@ internal class BenchmarkViewModel(
         }
     }
 
-    fun cancel() {
+    private fun cancel() {
         runJob?.cancel()
         _state.update { if (it.isRunning) it.copy(phase = RunPhase.CANCELLED) else it }
+    }
+
+    private fun goBack() {
+        cancel()
+        _effects.trySend(BenchmarkEffect.GoBack)
     }
 
     private suspend fun readModels() {

@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.Res
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.MemoryQuestion
 import dev.taiphuong.motif.feature.settings.impl.aimodels.partialBytes
@@ -21,25 +21,25 @@ import dev.taiphuong.motif.feature.settings.impl.settings_model_memory_question
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun ModelQuestions(state: AiModelsUiState, onAction: (AiModelsAction) -> Unit) {
-    state.deleteQuestion?.let(state::findModel)?.let { DeleteQuestion(it, onAction) }
-    state.memoryQuestion?.let { MemoryWarning(it, onAction) }
+internal fun ModelQuestions(state: AiModelsUiState, onIntent: (AiModelsIntent) -> Unit) {
+    state.deleteQuestion?.let(state::findModel)?.let { DeleteQuestion(it, onIntent) }
+    state.memoryQuestion?.let { MemoryWarning(it, onIntent) }
 }
 
 @Composable
-private fun DeleteQuestion(item: ModelItem, onAction: (AiModelsAction) -> Unit) {
+private fun DeleteQuestion(item: ModelItem, onIntent: (AiModelsIntent) -> Unit) {
     val size = sizeText(item.state.partialBytes() ?: item.info.sizeBytes)
     QuestionDialog(
         title = stringResource(Res.string.settings_model_delete_question, item.info.name),
         text = stringResource(Res.string.settings_model_delete_explanation, size),
         confirmLabel = stringResource(Res.string.settings_model_delete),
-        onConfirm = { onAction(AiModelsAction.ConfirmDelete) },
-        onDismiss = { onAction(AiModelsAction.DismissDelete) },
+        onConfirm = { onIntent(AiModelsIntent.ConfirmDelete) },
+        onDismiss = { onIntent(AiModelsIntent.DismissDelete) },
     )
 }
 
 @Composable
-private fun MemoryWarning(question: MemoryQuestion, onAction: (AiModelsAction) -> Unit) {
+private fun MemoryWarning(question: MemoryQuestion, onIntent: (AiModelsIntent) -> Unit) {
     val model = question.model
     QuestionDialog(
         title = stringResource(Res.string.settings_model_memory_question),
@@ -50,8 +50,8 @@ private fun MemoryWarning(question: MemoryQuestion, onAction: (AiModelsAction) -
             question.phoneMemoryGb.withPhoneDigits(),
         ),
         confirmLabel = stringResource(Res.string.settings_model_download_anyway),
-        onConfirm = { onAction(AiModelsAction.ConfirmMemoryWarning) },
-        onDismiss = { onAction(AiModelsAction.DismissMemoryWarning) },
+        onConfirm = { onIntent(AiModelsIntent.ConfirmMemoryWarning) },
+        onDismiss = { onIntent(AiModelsIntent.DismissMemoryWarning) },
     )
 }
 

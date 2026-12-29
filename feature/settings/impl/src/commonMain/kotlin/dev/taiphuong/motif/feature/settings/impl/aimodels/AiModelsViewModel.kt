@@ -9,10 +9,13 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -24,6 +27,8 @@ internal class AiModelsViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(AiModelsUiState())
     val state: StateFlow<AiModelsUiState> = _state.asStateFlow()
+    private val _effects = Channel<AiModelsEffect>(Channel.BUFFERED)
+    val effects: Flow<AiModelsEffect> = _effects.receiveAsFlow()
 
     init {
         viewModelScope.launch {
@@ -33,17 +38,17 @@ internal class AiModelsViewModel(
         }
     }
 
-    fun onAction(action: AiModelsAction) {
-        when (action) {
-            is AiModelsAction.Download -> download(action.id)
-            is AiModelsAction.Stop -> stop(action.id)
-            is AiModelsAction.Use -> use(action.id)
-            is AiModelsAction.AskToDelete -> askToDelete(action.id)
-            AiModelsAction.ConfirmDelete -> confirmDelete()
-            AiModelsAction.DismissDelete -> dismissDelete()
-            AiModelsAction.ConfirmMemoryWarning -> confirmMemoryWarning()
-            AiModelsAction.DismissMemoryWarning -> dismissMemoryWarning()
-            AiModelsAction.DismissPickFailure -> dismissPickFailure()
+    fun onIntent(intent: AiModelsIntent) {
+        when (intent) {
+            is AiModelsIntent.Download -> download(intent.id)
+            is AiModelsIntent.Stop -> stop(intent.id)
+            is AiModelsIntent.Use -> use(intent.id)
+            is AiModelsIntent.AskToDelete -> askToDelete(intent.id)
+            AiModelsIntent.ConfirmDelete -> confirmDelete()
+            AiModelsIntent.DismissDelete -> dismissDelete()
+            AiModelsIntent.ConfirmMemoryWarning -> confirmMemoryWarning()
+            AiModelsIntent.DismissMemoryWarning -> dismissMemoryWarning()
+            AiModelsIntent.GoBack -> send(AiModelsEffect.GoBack)
         }
     }
 
@@ -98,12 +103,12 @@ internal class AiModelsViewModel(
         _state.update { it.copy(deleteQuestion = null) }
     }
 
-    private fun dismissPickFailure() {
-        _state.update { it.copy(showsPickFailure = false) }
+    private fun send(effect: AiModelsEffect) {
+        _effects.trySend(effect)
     }
 
     private fun showIfNotSaved(result: ModelPickResult) {
-        if (result == ModelPickResult.NotSaved) _state.update { it.copy(showsPickFailure = true) }
+        if (result == ModelPickResult.NotSaved) send(AiModelsEffect.ShowPickFailure)
     }
 }
 

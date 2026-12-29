@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fixture.largeModel
 import dev.taiphuong.motif.core.testing.fixture.smallModel
@@ -31,6 +33,12 @@ internal fun ChooseModelPicture(
     onLeave: () -> Unit = {},
 ) {
     MotifTheme(darkTheme = darkTheme) {
-        ChooseModelScreen(models = models, isAnswered = isAnswered, onAction = {}, onLeave = onLeave)
+        ChooseModelContent(
+            models = models,
+            state = ChooseModelUiState(isAnswered),
+            snackbarHostState = remember { SnackbarHostState() },
+            onModelsIntent = {},
+            onIntent = { onLeave() },
+        )
     }
 }

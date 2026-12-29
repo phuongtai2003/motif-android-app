@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
@@ -69,11 +71,10 @@ internal val errorCards = listOf(
 internal fun AiModelsPicture(
     state: AiModelsUiState,
     darkTheme: Boolean,
-    onAction: (AiModelsAction) -> Unit = {},
-    onBack: () -> Unit = {},
+    onIntent: (AiModelsIntent) -> Unit = {},
 ) {
     MotifTheme(darkTheme = darkTheme) {
-        AiModelsScreen(state = state, onAction = onAction, onBack = onBack)
+        AiModelsContent(state = state, snackbarHostState = remember { SnackbarHostState() }, onIntent = onIntent)
     }
 }
 
@@ -82,7 +83,7 @@ internal fun ModelCardsPicture(items: List<ModelItem>, darkTheme: Boolean) {
     MotifTheme(darkTheme = darkTheme) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                items.forEach { ModelCard(item = it, canStartDownload = true, onAction = {}) }
+                items.forEach { ModelCard(item = it, canStartDownload = true, onIntent = {}) }
             }
         }
     }

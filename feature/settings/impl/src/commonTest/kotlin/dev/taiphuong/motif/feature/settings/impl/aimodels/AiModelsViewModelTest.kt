@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl.aimodels
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fixture.largeModel
@@ -23,6 +24,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
@@ -58,12 +61,19 @@ class AiModelsViewModelTest {
         allModels = listOf(smallModel, largeModel, tinyModel),
     )
 
+    private fun TestScope.effectsOf(viewModel: AiModelsViewModel): List<AiModelsEffect> {
+        val effects = mutableListOf<AiModelsEffect>()
+        viewModel.viewModelScope.launch { viewModel.effects.toList(effects) }
+        runCurrent()
+        return effects
+    }
+
     private fun AiModelsViewModel.shownModels() = state.value.models.map { it.info }
 
     private fun TestScope.viewModelWithMemoryQuestion(): AiModelsViewModel {
         repository.memoryGb = 8
         repository.show(largeModel, ModelState.NotInstalled())
-        return loadedViewModel().also { send(it, AiModelsAction.Download(largeModel.id)) }
+        return loadedViewModel().also { send(it, AiModelsIntent.Download(largeModel.id)) }
     }
 
     private fun TestScope.assertDownloadStartsWithoutQuestion(phoneMemoryGb: Int, state: ModelState) {
@@ -71,14 +81,14 @@ class AiModelsViewModelTest {
         repository.show(largeModel, state)
         val viewModel = loadedViewModel()
 
-        send(viewModel, AiModelsAction.Download(largeModel.id))
+        send(viewModel, AiModelsIntent.Download(largeModel.id))
 
         assertNull(viewModel.state.value.memoryQuestion)
         assertEquals(listOf(largeModel.id), repository.requestedDownloads)
     }
 
-    private fun TestScope.send(viewModel: AiModelsViewModel, action: AiModelsAction) {
-        viewModel.onAction(action)
+    private fun TestScope.send(viewModel: AiModelsViewModel, intent: AiModelsIntent) {
+        viewModel.onIntent(intent)
         runCurrent()
     }
 
@@ -124,7 +134,7 @@ class AiModelsViewModelTest {
     fun `Download asks for one download of this model`() = runTest {
         val viewModel = loadedViewModel()
 
-        send(viewModel, AiModelsAction.Download(largeModel.id))
+        send(viewModel, AiModelsIntent.Download(largeModel.id))
 
         assertEquals(listOf(largeModel.id), repository.requestedDownloads)
     }
@@ -133,7 +143,7 @@ class AiModelsViewModelTest {
     fun `a download that starts answers the model choice`() = runTest {
         val viewModel = loadedViewModel()
 
-        send(viewModel, AiModelsAction.Download(largeModel.id))
+        send(viewModel, AiModelsIntent.Download(largeModel.id))
 
         assertTrue(repository.isModelChoiceAnswered.first())
     }
@@ -142,7 +152,7 @@ class AiModelsViewModelTest {
     fun `a dismissed memory warning leaves the model choice open`() = runTest {
         val viewModel = viewModelWithMemoryQuestion()
 
-        send(viewModel, AiModelsAction.DismissMemoryWarning)
+        send(viewModel, AiModelsIntent.DismissMemoryWarning)
 
         assertFalse(repository.isModelChoiceAnswered.first())
     }
@@ -151,7 +161,7 @@ class AiModelsViewModelTest {
     fun `Stop asks the repository to stop this model`() = runTest {
         val viewModel = loadedViewModel()
 
-        send(viewModel, AiModelsAction.Stop(largeModel.id))
+        send(viewModel, AiModelsIntent.Stop(largeModel.id))
 
         assertEquals(listOf(largeModel.id), repository.requestedStops)
     }
@@ -162,7 +172,7 @@ class AiModelsViewModelTest {
         session.load(EngineSettings())
         val viewModel = loadedViewModel(session)
 
-        send(viewModel, AiModelsAction.Use(largeModel.id))
+        send(viewModel, AiModelsIntent.Use(largeModel.id))
 
         assertEquals(largeModel, viewModel.state.value.models.single { it.isPicked }.info)
         assertEquals(listOf("load", "close"), engine.events)
@@ -172,21 +182,35 @@ class AiModelsViewModelTest {
     fun `a pick that cannot be saved shows the failure`() = runTest {
         repository.pickResult = ModelPickResult.NotSaved
         val viewModel = loadedViewModel()
+        val effects = effectsOf(viewModel)
+        val stateBefore = viewModel.state.value
 
-        send(viewModel, AiModelsAction.Use(largeModel.id))
+        send(viewModel, AiModelsIntent.Use(largeModel.id))
 
-        assertTrue(viewModel.state.value.showsPickFailure)
+        assertEquals(listOf<AiModelsEffect>(AiModelsEffect.ShowPickFailure), effects)
+        assertEquals(stateBefore, viewModel.state.value)
     }
 
     @Test
-    fun `a dismissed pick failure no longer shows`() = runTest {
+    fun `a failure that was shown is not sent again`() = runTest {
         repository.pickResult = ModelPickResult.NotSaved
         val viewModel = loadedViewModel()
-        send(viewModel, AiModelsAction.Use(largeModel.id))
+        send(viewModel, AiModelsIntent.Use(largeModel.id))
+        viewModel.effects.first()
 
-        send(viewModel, AiModelsAction.DismissPickFailure)
+        val effects = effectsOf(viewModel)
 
-        assertFalse(viewModel.state.value.showsPickFailure)
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `Back asks to go back`() = runTest {
+        val viewModel = loadedViewModel()
+        val effects = effectsOf(viewModel)
+
+        send(viewModel, AiModelsIntent.GoBack)
+
+        assertEquals(listOf<AiModelsEffect>(AiModelsEffect.GoBack), effects)
     }
 
     @Test
@@ -201,7 +225,7 @@ class AiModelsViewModelTest {
     fun `a confirmed memory warning starts the download`() = runTest {
         val viewModel = viewModelWithMemoryQuestion()
 
-        send(viewModel, AiModelsAction.ConfirmMemoryWarning)
+        send(viewModel, AiModelsIntent.ConfirmMemoryWarning)
 
         assertNull(viewModel.state.value.memoryQuestion)
         assertEquals(listOf(largeModel.id), repository.requestedDownloads)
@@ -211,7 +235,7 @@ class AiModelsViewModelTest {
     fun `a dismissed memory warning starts nothing`() = runTest {
         val viewModel = viewModelWithMemoryQuestion()
 
-        send(viewModel, AiModelsAction.DismissMemoryWarning)
+        send(viewModel, AiModelsIntent.DismissMemoryWarning)
 
         assertNull(viewModel.state.value.memoryQuestion)
         assertEquals(emptyList(), repository.requestedDownloads)
@@ -249,7 +273,7 @@ class AiModelsViewModelTest {
     fun `Delete asks first and deletes nothing`() = runTest {
         val viewModel = loadedViewModel()
 
-        send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
+        send(viewModel, AiModelsIntent.AskToDelete(largeModel.id))
 
         assertEquals(largeModel.id, viewModel.state.value.deleteQuestion)
         assertEquals(emptyList(), repository.requestedDeletes)
@@ -258,9 +282,9 @@ class AiModelsViewModelTest {
     @Test
     fun `a cancelled delete closes the question and deletes nothing`() = runTest {
         val viewModel = loadedViewModel()
-        send(viewModel, AiModelsAction.AskToDelete(largeModel.id))
+        send(viewModel, AiModelsIntent.AskToDelete(largeModel.id))
 
-        send(viewModel, AiModelsAction.DismissDelete)
+        send(viewModel, AiModelsIntent.DismissDelete)
 
         assertNull(viewModel.state.value.deleteQuestion)
         assertEquals(emptyList(), repository.requestedDeletes)
@@ -271,9 +295,9 @@ class AiModelsViewModelTest {
         val session = modelSession()
         session.load(EngineSettings())
         val viewModel = loadedViewModel(session)
-        send(viewModel, AiModelsAction.AskToDelete(smallModel.id))
+        send(viewModel, AiModelsIntent.AskToDelete(smallModel.id))
 
-        send(viewModel, AiModelsAction.ConfirmDelete)
+        send(viewModel, AiModelsIntent.ConfirmDelete)
 
         assertNull(viewModel.state.value.deleteQuestion)
         assertEquals(listOf("load", "close"), engine.events)

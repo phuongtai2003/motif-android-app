@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 private val RowStickerSize = 40.dp
 
 @Composable
-internal fun SettingsScreen(
+internal fun SettingsContent(
     onAppearanceClick: () -> Unit,
     onAiModelsClick: () -> Unit,
     onBack: () -> Unit,

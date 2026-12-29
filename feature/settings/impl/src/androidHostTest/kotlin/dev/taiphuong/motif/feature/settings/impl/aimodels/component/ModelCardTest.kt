@@ -11,7 +11,7 @@ import dev.taiphuong.motif.core.testing.fixture.largeModel
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -23,7 +23,7 @@ class ModelCardTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val actions = mutableListOf<AiModelsAction>()
+    private val intents = mutableListOf<AiModelsIntent>()
 
     @Test
     fun `the card shows the name, the line about the model, its size and its memory`() {
@@ -64,7 +64,7 @@ class ModelCardTest {
 
         composeRule.onNodeWithContentDescription("Download Large model").performClick()
 
-        assertEquals(listOf<AiModelsAction>(AiModelsAction.Download(largeModel.id)), actions)
+        assertEquals(listOf<AiModelsIntent>(AiModelsIntent.Download(largeModel.id)), intents)
     }
 
     @Test
@@ -74,7 +74,7 @@ class ModelCardTest {
 
         composeRule.onNodeWithContentDescription("Use Large model").performClick()
 
-        assertEquals(listOf<AiModelsAction>(AiModelsAction.Use(largeModel.id)), actions)
+        assertEquals(listOf<AiModelsIntent>(AiModelsIntent.Use(largeModel.id)), intents)
     }
 
     @Test
@@ -88,7 +88,7 @@ class ModelCardTest {
 
     private fun showCard(item: ModelItem) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
-            ModelCard(item = item, canStartDownload = true, onAction = { actions += it })
+            ModelCard(item = item, canStartDownload = true, onIntent = { intents += it })
         }
     }
 }

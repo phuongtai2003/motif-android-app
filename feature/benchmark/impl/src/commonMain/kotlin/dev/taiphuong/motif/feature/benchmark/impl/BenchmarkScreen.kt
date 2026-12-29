@@ -23,15 +23,21 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.BackButton
 import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.withDecimals
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
+import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
@@ -42,6 +48,7 @@ import dev.taiphuong.motif.domain.generation.model.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.SaveResult
+import dev.taiphuong.motif.feature.benchmark.impl.component.LeaveAppEffect
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -50,35 +57,46 @@ private const val BYTES_PER_GB = 1_000_000_000.0
 private const val MILLIS_PER_SECOND = 1000.0
 
 @Composable
-internal fun BenchmarkScreen(
+internal fun BenchmarkScreen(viewModel: BenchmarkViewModel, onGoBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            BenchmarkEffect.GoBack -> onGoBack()
+        }
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.onIntent(BenchmarkIntent.RefreshModels) }
+    LeaveAppEffect(onLeave = { viewModel.onIntent(BenchmarkIntent.Cancel) })
+    BenchmarkContent(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = if (state.isRunning) Modifier.keepScreenOn() else Modifier,
+    )
+}
+
+@Composable
+internal fun BenchmarkContent(
     state: BenchmarkUiState,
-    onBack: () -> Unit,
-    onModelPick: (ModelId) -> Unit,
-    onMultiTokenPredictionChange: (Boolean) -> Unit,
-    onReplyFormatChange: (ReplyFormat) -> Unit,
-    onRun: () -> Unit,
-    onCancel: () -> Unit,
+    onIntent: (BenchmarkIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(modifier = modifier, topBar = { BenchmarkTopBar(onBack) }) { barPadding ->
+    Scaffold(
+        modifier = modifier,
+        topBar = { BenchmarkTopBar { onIntent(BenchmarkIntent.GoBack) } },
+    ) { barPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = barPadding + PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             state.pickedModel?.let { model ->
-                item { PickedModelPanel(model, state.readyModels, !state.isRunning, onModelPick) }
+                item {
+                    PickedModelPanel(model, state.readyModels, !state.isRunning) {
+                        onIntent(BenchmarkIntent.PickModel(it))
+                    }
+                }
             }
             if (state.isModelMissing) item { MissingModelPanel() }
-            item {
-                SettingsPanel(
-                    state = state,
-                    onMultiTokenPredictionChange = onMultiTokenPredictionChange,
-                    onReplyFormatChange = onReplyFormatChange,
-                    onRun = onRun,
-                    onCancel = onCancel,
-                )
-            }
+            item { SettingsPanel(state, onIntent) }
             item { StatusPanel(state) }
             items(state.rows, key = { it.number }) { row -> RowPanel(row) }
             state.summary?.let { summary -> item { SummaryPanel(summary, state.rows.size, state.save) } }
@@ -153,20 +171,13 @@ private fun MissingModelPanel() {
 }
 
 @Composable
-private fun SettingsPanel(
-    state: BenchmarkUiState,
-    onMultiTokenPredictionChange: (Boolean) -> Unit,
-    onReplyFormatChange: (ReplyFormat) -> Unit,
-    onRun: () -> Unit,
-    onCancel: () -> Unit,
-) {
+private fun SettingsPanel(state: BenchmarkUiState, onIntent: (BenchmarkIntent) -> Unit) {
     Panel {
         SwitchRow(
             stringResource(Res.string.benchmark_multi_token),
             state.multiTokenPrediction,
             !state.isRunning,
-            onMultiTokenPredictionChange,
-        )
+        ) { on -> onIntent(BenchmarkIntent.SetMultiTokenPrediction(on)) }
         listOf(
             ReplyFormat.FULL to stringResource(Res.string.benchmark_full_reply),
             ReplyFormat.JSON_SCHEMA to stringResource(Res.string.benchmark_json_format),
@@ -174,15 +185,19 @@ private fun SettingsPanel(
                 stringResource(Res.string.benchmark_batch_reply, BENCHMARK_BATCH_SIZE.withPhoneDigits()),
         ).forEach { (format, label) ->
             SwitchRow(label, state.replyFormat == format, !state.isRunning) { on ->
-                onReplyFormatChange(if (on) format else ReplyFormat.SHORT)
+                onIntent(BenchmarkIntent.SetReplyFormat(if (on) format else ReplyFormat.SHORT))
             }
         }
         if (state.isRunning) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { onIntent(BenchmarkIntent.Cancel) }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(Res.string.benchmark_cancel))
             }
         } else {
-            Button(onClick = onRun, enabled = state.canRun, modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = { onIntent(BenchmarkIntent.Run) },
+                enabled = state.canRun,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(stringResource(Res.string.benchmark_run))
             }
         }

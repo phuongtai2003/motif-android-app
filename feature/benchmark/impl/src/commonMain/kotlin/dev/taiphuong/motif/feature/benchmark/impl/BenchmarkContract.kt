@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
 import dev.taiphuong.motif.domain.generation.model.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.model.BenchmarkSummary
+import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
@@ -32,4 +33,24 @@ internal data class BenchmarkUiState(
     val isModelMissing: Boolean get() = models.isNotEmpty() && pickedModel == null
     val isRunning: Boolean get() = phase == RunPhase.LOADING_MODEL || phase == RunPhase.RUNNING
     val canRun: Boolean get() = pickedModel != null && !isRunning
+}
+
+internal sealed interface BenchmarkIntent {
+    data object RefreshModels : BenchmarkIntent
+
+    data class PickModel(val id: ModelId) : BenchmarkIntent
+
+    data class SetMultiTokenPrediction(val on: Boolean) : BenchmarkIntent
+
+    data class SetReplyFormat(val format: ReplyFormat) : BenchmarkIntent
+
+    data object Run : BenchmarkIntent
+
+    data object Cancel : BenchmarkIntent
+
+    data object GoBack : BenchmarkIntent
+}
+
+internal sealed interface BenchmarkEffect {
+    data object GoBack : BenchmarkEffect
 }
