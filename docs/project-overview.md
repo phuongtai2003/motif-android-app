@@ -332,7 +332,7 @@ Run the last line only when the size of the new file is the one of the list.
 | How a design is saved in a row, or the sample designs | `DesignRows.kt` and `SampleDesigns.kt` in `data/design` |
 | The list of models | `data/generation/models.json` |
 | The download of a model | `DownloadRun.kt`, `WorkManagerDownloadJobs.android.kt`, `ModelDownloadWorker.android.kt`, `CoroutineDownloadJobs.ios.kt`, `ModelTransfer.kt`, `HttpModelTransfer.android.kt` and `UrlSessionModelTransfer.ios.kt` in `data/generation` |
-| When a model is loaded and closed | `domain/generation/.../ModelSession.kt` |
+| When a model is loaded and closed | `domain/generation/.../engine/ModelSession.kt` |
 | How the engine is called | `LiteRtModelEngine.android.kt` and `LiteRtModelEngine.ios.kt` in `data/generation` |
 | The libraries for iOS, the engine and SQLCipher: their sums, their headers and their way into the app | `IosLibraries.kt` in `build-logic/convention`, `litertlm.def` in `data/generation/src/nativeInterop/cinterop`, `sqlcipher.def` in the same folder of `core/database`, and `registerEmbedForXcode` in `shared/build.gradle.kts` |
 | The folders, the free space or the memory of the device | `AndroidDevice.android.kt` and `IosDevice.ios.kt` in `data/generation` |

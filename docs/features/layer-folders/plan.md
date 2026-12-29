@@ -131,7 +131,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 - [x] 3. Move the module (AC-1, AC-2)
       Files: as listed, `ModelRulesTest.kt` (`filesThatMayNameTheEngine`), `scripts/blind_comparison.py` (`REQUESTS_FILE`)
       Check: also `python3 -m unittest discover -s scripts -p "test_*.py"`
-- [ ] 4. Docs: `ModelSession.kt` in `project-overview.md`
+- [x] 4. Docs: `ModelSession.kt` in `project-overview.md`
 
 ### Pull request 3: `:data:design` and `:core:database`
 
