@@ -6,9 +6,10 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
-import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.domain.taste.model.DesignRating
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlinx.coroutines.Job
@@ -26,9 +27,9 @@ import kotlinx.coroutines.launch
 
 internal class CollectionViewModel(
     private val collectionRepository: CollectionRepository,
-    private val designRepository: DesignRepository,
     templateRepository: TemplateRepository,
     private val renameCollection: RenameCollection,
+    private val rateDesign: RateDesign,
     key: CollectionNavKey,
 ) : ViewModel() {
     private val collectionId = key.collectionId
@@ -83,7 +84,7 @@ internal class CollectionViewModel(
 
     private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
-            if (isSaved) designRepository.save(id) else designRepository.unsave(id)
+            rateDesign(if (isSaved) DesignRating.Save(id) else DesignRating.Unsave(id))
         }
     }
 

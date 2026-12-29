@@ -6,6 +6,8 @@ import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
+import dev.taiphuong.motif.domain.taste.model.DesignRating
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,6 +20,7 @@ import kotlinx.coroutines.launch
 internal class AddToCollectionViewModel(
     private val collectionRepository: CollectionRepository,
     private val createCollection: CreateCollection,
+    private val rateDesign: RateDesign,
     private val key: AddToCollectionNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(AddToCollectionUiState())
@@ -54,7 +57,7 @@ internal class AddToCollectionViewModel(
     private fun setInCollection(id: CollectionId, holdsDesign: Boolean) {
         viewModelScope.launch {
             if (holdsDesign) {
-                collectionRepository.addDesign(id, key.designId)
+                rateDesign(DesignRating.SaveInCollection(key.designId, id))
             } else {
                 collectionRepository.removeDesign(id, key.designId)
             }

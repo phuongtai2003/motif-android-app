@@ -22,8 +22,10 @@ import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import kotlin.time.Clock
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 
 private val feedPaging = PagingConfig(
     pageSize = 20,
@@ -59,6 +61,14 @@ internal class RoomDesignRepository(
     override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
         designDao.insertAtEndOfFeed(newRows(recipes))
         FeedWriteResult.Written
+    }
+
+    override suspend fun design(id: DesignId): Design? = withContext(Dispatchers.Default) {
+        try {
+            designDao.design(id.value)?.toDesign()
+        } catch (_: SQLiteException) {
+            null
+        }
     }
 
     override fun observeDesign(id: DesignId): Flow<Design?> =

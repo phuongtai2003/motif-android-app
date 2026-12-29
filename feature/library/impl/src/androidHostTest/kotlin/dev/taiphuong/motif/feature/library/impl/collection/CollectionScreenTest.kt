@@ -29,10 +29,12 @@ import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.impl.savedCells
 import kotlin.test.assertEquals
@@ -183,11 +185,12 @@ class CollectionScreenTest {
             collections.create("Music app")
             collections.addDesign(CollectionId(1), DesignId(1))
         }
+        val templates = FakeTemplateRepository(listOf(musicCard03))
         val viewModel = CollectionViewModel(
             collections,
-            FakeDesignRepository(designs),
-            FakeTemplateRepository(listOf(musicCard03)),
+            templates,
             RenameCollection(collections),
+            RateDesign(FakeDesignRepository(designs), collections, templates, FakeTasteRepository()),
             CollectionNavKey(CollectionId(1)),
         )
         composeRule.setContent {

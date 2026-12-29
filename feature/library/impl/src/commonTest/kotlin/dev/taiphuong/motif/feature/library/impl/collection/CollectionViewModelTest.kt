@@ -4,12 +4,16 @@ import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlin.test.AfterTest
@@ -37,6 +41,8 @@ class CollectionViewModelTest {
     private val music = CollectionId(1)
     private val collectionRepository = FakeCollectionRepository(designs)
     private val designRepository = FakeDesignRepository(designs)
+    private val templates = FakeTemplateRepository(listOf(musicCard03))
+    private val tasteRepository = FakeTasteRepository()
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -98,6 +104,19 @@ class CollectionViewModelTest {
         viewModel.onIntent(CollectionIntent.SetSaved(tidalGlass, isSaved = false))
 
         assertFalse(isSaved())
+    }
+
+    @Test
+    fun `the save button teaches the tags of the design and takes the lesson back`() = runTest {
+        val warmDesign = designs.first().run { copy(recipe = recipe.copy(tags = listOf("warm"))) }
+        val viewModel = viewModelWithThreeDesigns()
+        designRepository.setDesigns(listOf(warmDesign))
+
+        viewModel.onIntent(CollectionIntent.SetSaved(tidalGlass, isSaved = true))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
+
+        viewModel.onIntent(CollectionIntent.SetSaved(tidalGlass, isSaved = false))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 1.0), tasteRepository.weights())
     }
 
     @Test
@@ -214,9 +233,9 @@ class CollectionViewModelTest {
 
     private fun viewModel(id: CollectionId) = CollectionViewModel(
         collectionRepository,
-        designRepository,
-        FakeTemplateRepository(listOf(musicCard03)),
+        templates,
         RenameCollection(collectionRepository),
+        RateDesign(designRepository, collectionRepository, templates, tasteRepository),
         CollectionNavKey(id),
     )
 }

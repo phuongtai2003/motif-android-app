@@ -121,8 +121,8 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 - [x] 4. `AddQuickMix` with the weights. T-8
 
 ### 3c: saves teach
-- [ ] 5. `DesignRepository.design`, `DesignRating`, `RateDesign` with the four saves. T-6
-- [ ] 6. The ViewModels of Feed, Detail, Saved, Collection and Add to collection use it. `TasteRulesTest` (new): no other production code saves. One line in `conventions.md`. T-7, T-9
+- [x] 5. `DesignRepository.design`, `DesignRating`, `RateDesign` with the four saves. T-6
+- [x] 6. The ViewModels of Feed, Detail, Saved, Collection and Add to collection use it. `TasteRulesTest` (new): no other production code saves. One line in `conventions.md`. T-7, T-9
 
 ### 3d: "Not for me"
 - [ ] 7. `setHiddenAt`, `hide`, `show`, and the two ratings. T-6, T-10

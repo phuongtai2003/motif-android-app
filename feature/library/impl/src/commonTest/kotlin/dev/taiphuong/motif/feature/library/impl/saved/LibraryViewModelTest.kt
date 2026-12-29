@@ -1,12 +1,17 @@
 package dev.taiphuong.motif.feature.library.impl.saved
 
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -29,6 +34,7 @@ class LibraryViewModelTest {
     private val slowHarbor = sampleDesign(2, "Slow Harbor")
     private val risingTide = sampleDesign(3, "Rising Tide")
     private val repository = FakeDesignRepository(listOf(tidalGlass, slowHarbor, risingTide))
+    private val tasteRepository = FakeTasteRepository()
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -41,7 +47,7 @@ class LibraryViewModelTest {
         repository.save(tidalGlass.id)
         repository.save(risingTide.id)
 
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         val savedDesigns = listOf(risingTide.copy(isSaved = true), tidalGlass.copy(isSaved = true))
         assertEquals(savedDesigns.toCells(mapOf(musicCard03.id to musicCard03)), viewModel.state.value.cells)
@@ -50,7 +56,7 @@ class LibraryViewModelTest {
 
     @Test
     fun `without a saved design there is no cell and nothing loads`() = runTest {
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         assertEquals(LibraryUiState(cells = emptyList(), isLoading = false), viewModel.state.value)
     }
@@ -59,7 +65,7 @@ class LibraryViewModelTest {
     fun `a design that is no longer saved leaves the list`() = runTest {
         repository.save(tidalGlass.id)
         repository.save(risingTide.id)
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         viewModel.onIntent(LibraryIntent.SetSaved(risingTide.id, isSaved = false))
 
@@ -67,9 +73,21 @@ class LibraryViewModelTest {
     }
 
     @Test
+    fun `a design that leaves the list takes its lesson back and teaches it again when it is saved again`() = runTest {
+        repository.setDesigns(listOf(tidalGlass.withTags("warm")))
+        val viewModel = libraryViewModel()
+
+        viewModel.onIntent(LibraryIntent.SetSaved(tidalGlass.id, isSaved = true))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
+
+        viewModel.onIntent(LibraryIntent.SetSaved(tidalGlass.id, isSaved = false))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 1.0), tasteRepository.weights())
+    }
+
+    @Test
     fun `when a save mark can't be removed the list stays as it is`() = runTest {
         repository.save(tidalGlass.id)
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
         val stateBefore = viewModel.state.value
         repository.failsWrites = true
 
@@ -90,7 +108,7 @@ class LibraryViewModelTest {
             ),
         )
 
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         assertEquals(listOf("warm", "calm", "night", "ocean"), viewModel.state.value.tags)
         assertNull(viewModel.state.value.selectedTag)
@@ -147,7 +165,7 @@ class LibraryViewModelTest {
 
     @Test
     fun `a tap on a design asks for its Detail`() = runTest {
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         viewModel.onIntent(LibraryIntent.OpenDesign(tidalGlass.id))
 
@@ -156,7 +174,7 @@ class LibraryViewModelTest {
 
     @Test
     fun `Add to collection asks for the sheet of that design`() = runTest {
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         viewModel.onIntent(LibraryIntent.AddToCollection(tidalGlass.id))
 
@@ -165,16 +183,22 @@ class LibraryViewModelTest {
 
     @Test
     fun `Collections asks for the list of collections`() = runTest {
-        val viewModel = LibraryViewModel(repository, templates)
+        val viewModel = libraryViewModel()
 
         viewModel.onIntent(LibraryIntent.ShowCollections)
 
         assertEquals(LibraryEffect.ShowCollections, viewModel.effects.first())
     }
 
+    private fun libraryViewModel() = LibraryViewModel(
+        repository,
+        templates,
+        RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
+    )
+
     private fun viewModelWithTwoTags(): LibraryViewModel {
         repository.setDesigns(listOf(savedDesign(1, "warm"), savedDesign(2, "warm"), savedDesign(3, "ocean")))
-        return LibraryViewModel(repository, templates)
+        return libraryViewModel()
     }
 
     private fun LibraryViewModel.savedIds(): List<Long> = state.value.cells.map { it.id.value }

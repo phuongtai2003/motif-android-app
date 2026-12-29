@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -16,7 +17,10 @@ import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.AfterTest
@@ -49,6 +53,7 @@ class FeedViewModelTest {
     private val buttonTemplate = ctaButton01
     private val bothTemplates = listOf(musicCard03, buttonTemplate)
     private val templates = FakeTemplateRepository(bothTemplates)
+    private val tasteRepository = FakeTasteRepository()
 
     private val tidalGlass = sampleDesign(1, "Tidal Glass")
     private val lemonPress = sampleDesign(2, "Lemon Press").withTemplate(buttonTemplate.id)
@@ -188,6 +193,18 @@ class FeedViewModelTest {
 
         viewModel.onIntent(FeedIntent.SetSaved(lemonPress.id, isSaved = false))
         assertEquals(listOf(false, false), viewModel.savedMarks())
+    }
+
+    @Test
+    fun `a save teaches the tags of the design and taking it away takes the lesson back`() = runTest {
+        val warmDesign = tidalGlass.copy(recipe = tidalGlass.recipe.copy(tags = listOf("warm")))
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(warmDesign)))
+
+        viewModel.onIntent(FeedIntent.SetSaved(warmDesign.id, isSaved = true))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 2.0), tasteRepository.weights())
+
+        viewModel.onIntent(FeedIntent.SetSaved(warmDesign.id, isSaved = false))
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 1.0), tasteRepository.weights())
     }
 
     @Test
@@ -512,7 +529,12 @@ class FeedViewModelTest {
         addedPages.map { page -> page.map { it.template }.distinct().single() }
 
     private fun viewModelOf(repository: DesignRepository, templates: FakeTemplateRepository = this.templates) =
-        FeedViewModel(repository, templates, AddQuickMix(repository, templates, FakeTasteRepository()))
+        FeedViewModel(
+            repository,
+            templates,
+            AddQuickMix(repository, templates, tasteRepository),
+            RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
+        )
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }
 

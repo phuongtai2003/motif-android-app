@@ -61,6 +61,8 @@ class FakeDesignRepository(
         return FeedWriteResult.Written
     }
 
+    override suspend fun design(id: DesignId): Design? = find(id)?.design
+
     override fun observeDesign(id: DesignId): Flow<Design?> =
         storedDesigns.map { stored -> stored.find { it.design.id == id }?.design }
 

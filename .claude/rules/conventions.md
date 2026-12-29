@@ -76,6 +76,7 @@ Reference feature: Feed. Copy its shape.
 - **Shared components:** look into `:core:designsystem` and `:core:ui` before building one. Lists of designs use `DesignGrid` or `PagedDesignGrid`.
 - **Icons:** `MotifIcons`, in `composeResources/drawable/` with the color `#FFFFFFFF`.
 - **Collections:** a design that would leave them shows `RemoveFromSavedDialog` first. Names go through `CreateCollection` and `RenameCollection`.
+- **Saves:** only `RateDesign` calls `save`, `unsave`, `saveCopy` and `addDesign` of the repositories, so that every save teaches.
 - **Database:** only `:core:database` names Room and SQLCipher. A changed table needs a schema file and a migration test.
 - **Models:** only `models.json` names a model, and only `ModelSession` calls the engine.
 - **Network:** only `HttpModelTransfer` and `UrlSessionModelTransfer` open a connection. Nothing opens an address or shares text. Ask first.

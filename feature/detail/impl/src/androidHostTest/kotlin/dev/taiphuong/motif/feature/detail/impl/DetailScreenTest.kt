@@ -74,7 +74,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.rememberLifecycleOwner
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
@@ -90,6 +92,7 @@ import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
@@ -1499,7 +1502,8 @@ class DetailScreenTest {
         designs: FakeDesignRepository = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass"))),
     ): DetailViewModel {
         val templates = FakeTemplateRepository()
-        return DetailViewModel(designs, templates, ShuffleDesign(templates), DetailNavKey(DesignId(1)))
+        val rateDesign = RateDesign(designs, FakeCollectionRepository(), templates, FakeTasteRepository())
+        return DetailViewModel(designs, templates, ShuffleDesign(templates), rateDesign, DetailNavKey(DesignId(1)))
     }
 
     private fun showWithViewModel(
