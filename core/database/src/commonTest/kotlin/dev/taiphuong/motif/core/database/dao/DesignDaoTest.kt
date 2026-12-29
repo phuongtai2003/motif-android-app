@@ -4,6 +4,8 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.testing.TestPager
 import androidx.room3.Room
+import androidx.room3.executeSQL
+import androidx.room3.useWriterConnection
 import androidx.sqlite.SQLiteException
 import app.cash.turbine.test
 import dev.taiphuong.motif.core.database.MotifDatabase
@@ -113,6 +115,46 @@ class DesignDaoTest {
         end.await()
 
         assertEquals(listOf("New"), feedPages(componentType = null).flatten().map { it.design.title })
+    }
+
+    @Test
+    fun `a feed that starts again holds only the new page and no old row is deleted`() = runTest {
+        val oldRows = listOf(
+            designRow(title = "Old", feedId = 1, position = 0),
+            designRow(title = "Old, saved", feedId = 1, position = 1, bookmarkedAt = 5),
+            designRow(title = "Old, hidden", feedId = 2, position = 0, hiddenAt = 5),
+            designRow(title = "Copy", feedId = null, position = null, bookmarkedAt = 6),
+        )
+        dao.insertAll(oldRows)
+
+        dao.startFeedAgain(pageOf("New 1", "New 2"))
+
+        assertEquals(listOf("New 1", "New 2"), feedPages(componentType = null).flatten().map { it.design.title })
+        assertEquals(
+            oldRows.map { it.copy(id = 0, feedId = null, position = null) },
+            (1L..4L).map { dao.design(it)!!.copy(id = 0) },
+        )
+    }
+
+    @Test
+    fun `an old saved design stays out of the feed when the new page is deleted`() = runTest {
+        dao.insertAll(listOf(designRow(title = "Old, saved", bookmarkedAt = 5)))
+        dao.startFeedAgain(pageOf("New 1", "New 2"))
+
+        database.useWriterConnection { it.executeSQL("DELETE FROM designs WHERE title LIKE 'New%'") }
+
+        assertEquals(emptyList(), feedPages(componentType = null).flatten())
+        assertEquals(listOf("Old, saved"), dao.observeSaved().first().map { it.title })
+    }
+
+    @Test
+    fun `a new page that can't be written leaves the old feed as it is`() = runTest {
+        dao.insertAll(listOf(designRow(title = "Old 1", position = 0), designRow(title = "Old 2", position = 1)))
+        val pageWithAUsedId = pageOf("New 1", "New 2").map { it.copy(id = 1) }
+
+        assertFailsWith<SQLiteException> { dao.startFeedAgain(pageWithAUsedId) }
+
+        assertEquals(listOf(Triple("Old 1", 1L, 0L), Triple("Old 2", 1L, 1L)), placesInFeed())
     }
 
     @Test

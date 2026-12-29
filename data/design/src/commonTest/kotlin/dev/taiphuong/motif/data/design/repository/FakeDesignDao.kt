@@ -41,6 +41,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
             .take(count)
     }
 
+    override suspend fun emptyFeed() {
+        checkWritable()
+        write { rows -> rows.map { it.copy(feedId = null, position = null) } }
+    }
+
     override suspend fun highestFeedId(): Long? = rows.mapNotNull { it.feedId }.maxOrNull()
 
     override suspend fun highestPosition(feedId: Long): Long? =

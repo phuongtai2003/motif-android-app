@@ -154,6 +154,33 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `a feed that starts again holds only its new page in order and keeps every old row`() = runTest {
+        val card = changedRecipe.copy(template = "music_card_03")
+        val button = changedRecipe.copy(template = "cta_button_01")
+
+        val result = repository.startFeedAgain(listOf(button, card))
+
+        assertEquals(FeedWriteResult.Written, result)
+        assertEquals(
+            listOf(firstRow, unreadableRow, secondRow).map { it.copy(feedId = null, position = null) } + listOf(
+                button.toRow(ComponentType.BUTTON, DesignSource.SHUFFLE, NOW).copy(id = 5, feedId = 1, position = 0),
+                card.toRow(ComponentType.CARD, DesignSource.SHUFFLE, NOW).copy(id = 6, feedId = 1, position = 1),
+            ),
+            designDao.rows,
+        )
+    }
+
+    @Test
+    fun `a feed that can't start again keeps its old designs`() = runTest {
+        designDao.failsWrites = true
+
+        val result = repository.startFeedAgain(List(20) { changedRecipe })
+
+        assertEquals(FeedWriteResult.Failed, result)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
+    }
+
+    @Test
     fun `the newest designs of the feed come last first with the hidden ones and without unreadable ones`() = runTest {
         val hiddenRow = row(id = 5, title = "Slow Harbor").copy(hiddenAt = NOW)
         val rows = listOf(firstRow, secondRow, unreadableRow, hiddenRow)

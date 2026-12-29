@@ -74,6 +74,11 @@ internal class RoomDesignRepository(
         FeedWriteResult.Written
     }
 
+    override suspend fun startFeedAgain(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
+        designDao.startFeedAgain(newRows(recipes))
+        FeedWriteResult.Written
+    }
+
     override suspend fun design(id: DesignId): Design? = withContext(Dispatchers.Default) {
         try {
             designDao.design(id.value)?.toDesign()
