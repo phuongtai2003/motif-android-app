@@ -124,8 +124,8 @@ Specs come from `MotionScheme.expressive()`. With system animations off everythi
 
 ## New parts
 
-- `:core:designsystem`: `PickCard`, moved `EdgeSafeSlider`, `IconSticker` and the sizing of `CellTitle`. Icons: `music_note`, `travel`, `restaurant`, `fitness_center`, `savings`, `partly_cloudy_day`, `eco`, `sports_esports`, `menu_book`, `rocket_launch`, `checkroom`, `event_note`, `interests` (Tastes), `tune` (Feel).
-- Onboarding: `StepDots`, `PaletteBlock`, `TasteLine`.
+- `:core:designsystem`: `PickCard`, `PaletteBlock`, moved `EdgeSafeSlider`, `IconSticker` and the sizing of `CellTitle`. Icons: `music_note`, `travel`, `restaurant`, `fitness_center`, `savings`, `partly_cloudy_day`, `eco`, `sports_esports`, `menu_book`, `rocket_launch`, `checkroom`, `event_note`, `interests` (Tastes), `tune` (Feel).
+- Onboarding: `StepDots`, `TasteLine`.
 
 ## To see when it is built
 
