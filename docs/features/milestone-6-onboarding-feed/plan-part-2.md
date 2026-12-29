@@ -198,7 +198,7 @@ No taste is stored yet: `Tastes()` has weight 1 for all tags and sliders in the 
 
 - Loading without a design: bar, chips and clouds, and after 300 ms `MotifLoadingIndicator` in the middle.
 - The button is a `Button`, the line `bodyMedium` in `onSurfaceVariant`. The 20 goes through `withPhoneDigits()`.
-- New cells fade in (`animateItem` with the default effects spec, no placement). Feed does not scroll by itself.
+- New cells come in without a fade. Feed does not scroll by itself.
 - A screen reader reads "20 designs added", from a live region of the screen, because the footer moves out of view. On iOS this is not tried yet.
 
 ## Steps
@@ -442,3 +442,4 @@ Rules for the builder:
 - **After step 26: Android and iOS run at the same time.** All changed flows, eleven on each platform, passed like that in 17.5 minutes. One after the other they add up to 28. Step 28 does the same, with `quick-mix.yaml` last.
 - **After step 26: the testing budget changed.** While building, a changed flow runs once on Android only, and an iOS-only flow once on iOS. All flows run on both platforms at the end of a part. The faster flows still ran on both, because they were the trial for it.
 - **Step 27, problem 1: a picked type begins with new pages.** Until then the ViewModel kept the pages of each type. After a long scroll they no longer held the start, and Paging lost the first wishes of the new grid, so "All" showed only empty cards. Now `FeedUiState` holds the pages of the selected type, so the type and its pages change in one step, and `cellsOf` is gone. The next type cancels the job of the old pages. A turn, a return and a save keep them. `quick-mix.yaml` ends with "All" and looks for the first design.
+- **Step 27, problem 2: no fade in the grid.** A design has another key than the empty card before it, so `animateItem` took each design that was read again for a new one. After a save in Detail and after a fast scroll the cards vanished and faded in. "Risks" already named the fade as the first thing to go.

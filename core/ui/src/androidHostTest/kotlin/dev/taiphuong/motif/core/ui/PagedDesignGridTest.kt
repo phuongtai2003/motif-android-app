@@ -10,14 +10,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -60,8 +64,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 private const val FOOTER = "Quick mix"
+private const val FRAMES_OF_A_FADE = 20
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w800dp-h915dp-xhdpi")
@@ -164,6 +170,47 @@ class PagedDesignGridTest {
         assertEquals(placeBefore, boundsOf(cell(200)))
         cell(201).assertIsDisplayed()
         composeRule.onNodeWithText(FOOTER).assertDoesNotExist()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the designs are there at once after a save while the grid was away`() {
+        var isAway by mutableStateOf(false)
+        composeRule.setContent {
+            val savedStates = rememberSaveableStateHolder()
+            Box(Modifier.size(portrait)) {
+                if (!isAway) savedStates.SaveableStateProvider("grid") { Grid() }
+            }
+        }
+        val cardColor = colorOfFirstCard()
+        isAway = true
+        composeRule.waitForIdle()
+        feed.update { cells -> cells.map { if (it.id.value == 1L) it.copy(isSaved = true) else it } }
+        composeRule.waitForIdle()
+
+        composeRule.mainClock.autoAdvance = false
+        isAway = false
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+
+        assertEquals(setOf(cardColor), colorsOfFirstCardInNextFrames())
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `an empty cell becomes a design without a fade`() {
+        composeRule.setContent { Grid() }
+        composeRule.waitForIdle()
+        mayRead.value = false
+        grid().performScrollToIndex(100)
+        composeRule.onAllNodes(hasContentDescription(", card", substring = true)).assertCountEquals(0)
+        val cardColor = colorOfFirstCard()
+
+        composeRule.mainClock.autoAdvance = false
+        mayRead.value = true
+
+        assertEquals(setOf(cardColor), colorsOfFirstCardInNextFrames())
+        cell(101).assertIsDisplayed()
     }
 
     @Test
@@ -283,6 +330,16 @@ class PagedDesignGridTest {
     private fun cell(number: Int) = composeRule.onNodeWithContentDescription("Design $number, card")
 
     private fun boundsOf(node: SemanticsNodeInteraction): Rect = node.fetchSemanticsNode().boundsInRoot
+
+    private fun colorsOfFirstCardInNextFrames(): Set<Color> = List(FRAMES_OF_A_FADE) {
+        composeRule.mainClock.advanceTimeByFrame()
+        colorOfFirstCard()
+    }.toSet()
+
+    private fun colorOfFirstCard(): Color {
+        val insideOfCard = 22.dp.inPixels().toInt()
+        return composeRule.onRoot().captureToImage().toPixelMap()[insideOfCard + 20, insideOfCard]
+    }
 
     private fun Dp.inPixels(): Float = with(composeRule.density) { toPx() }
 }
