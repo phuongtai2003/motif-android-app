@@ -1,9 +1,8 @@
 package dev.taiphuong.motif.feature.library.impl.collection
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
@@ -26,9 +25,18 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.impl.savedCells
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,7 +57,7 @@ class CollectionScreenTest {
         cells = savedCells("Tidal Glass", "Slow Harbor").map { it.copy(collectionCount = 1) },
         isLoading = false,
     )
-    private val actions = mutableListOf<CollectionAction>()
+    private val intents = mutableListOf<CollectionIntent>()
     private val clickedDesigns = mutableListOf<DesignId>()
     private val designsToAdd = mutableListOf<DesignId>()
     private var backTaps = 0
@@ -76,7 +84,7 @@ class CollectionScreenTest {
 
         pickFromMoreOptions("Rename")
 
-        assertEquals(listOf<CollectionAction>(CollectionAction.StartRename), actions)
+        assertEquals(listOf<CollectionIntent>(CollectionIntent.StartRename), intents)
     }
 
     @Test
@@ -87,7 +95,7 @@ class CollectionScreenTest {
         composeRule.onNode(hasSetTextAction()).assert(hasText("Music app"))
         composeRule.onNodeWithText("Save").performClick()
 
-        assertEquals(listOf<CollectionAction>(CollectionAction.Rename("Music app")), actions)
+        assertEquals(listOf<CollectionIntent>(CollectionIntent.Rename("Music app")), intents)
     }
 
     @Test
@@ -99,13 +107,13 @@ class CollectionScreenTest {
         composeRule.onNodeWithText("Its designs stay saved.").assertIsDisplayed()
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.onNode(isDialog()).assertDoesNotExist()
-        assertEquals(emptyList(), actions)
+        assertEquals(emptyList(), intents)
 
         pickFromMoreOptions("Delete")
         composeRule.onNodeWithText("Delete").performClick()
 
         composeRule.onNode(isDialog()).assertDoesNotExist()
-        assertEquals(listOf<CollectionAction>(CollectionAction.Delete), actions)
+        assertEquals(listOf<CollectionIntent>(CollectionIntent.Delete), intents)
     }
 
     @Test
@@ -126,7 +134,7 @@ class CollectionScreenTest {
         pickFromCellMenu("Remove from this collection")
         pickFromCellMenu("Add to collection")
 
-        assertEquals(listOf<CollectionAction>(CollectionAction.RemoveDesign(DesignId(2))), actions)
+        assertEquals(listOf<CollectionIntent>(CollectionIntent.RemoveDesign(DesignId(2))), intents)
         assertEquals(listOf(DesignId(2)), designsToAdd)
     }
 
@@ -135,10 +143,10 @@ class CollectionScreenTest {
         show(twoDesigns)
 
         composeRule.onAllNodesWithContentDescription("Save")[0].performClick()
-        assertEquals(emptyList(), actions)
+        assertEquals(emptyList(), intents)
         composeRule.onNodeWithText("Remove").performClick()
 
-        assertEquals(listOf<CollectionAction>(CollectionAction.SetSaved(DesignId(1), isSaved = false)), actions)
+        assertEquals(listOf<CollectionIntent>(CollectionIntent.SetSaved(DesignId(1), isSaved = false)), intents)
     }
 
     @Test
@@ -168,17 +176,39 @@ class CollectionScreenTest {
     }
 
     @Test
-    fun `each message shows in a snackbar and is dismissed once`() {
-        var state by mutableStateOf(twoDesigns)
-        composeRule.setContent { Screen(state) }
+    fun `each message shows in a snackbar`() {
+        val designs = listOf(sampleDesign(1, "Tidal Glass"))
+        val collections = FakeCollectionRepository(designs)
+        runBlocking {
+            collections.create("Music app")
+            collections.addDesign(CollectionId(1), DesignId(1))
+        }
+        val viewModel = CollectionViewModel(
+            collections,
+            FakeDesignRepository(designs),
+            FakeTemplateRepository(listOf(musicCard03)),
+            RenameCollection(collections),
+            CollectionNavKey(CollectionId(1)),
+        )
+        composeRule.setContent {
+            MotifTheme(darkTheme = false) {
+                CollectionScreen(
+                    viewModel = viewModel,
+                    openDesign = null,
+                    isOnTop = true,
+                    onShowDetail = {},
+                    onNavigate = {},
+                    onGoBack = {},
+                )
+            }
+        }
+        collections.failsWrites = true
 
-        state = twoDesigns.copy(message = CollectionMessage.COULD_NOT_DELETE)
+        composeRule.runOnUiThread { viewModel.onIntent(CollectionIntent.Delete) }
         composeRule.onNodeWithText("Couldn't delete").assertIsDisplayed()
 
-        state = twoDesigns.copy(message = CollectionMessage.COULD_NOT_REMOVE)
+        composeRule.runOnUiThread { viewModel.onIntent(CollectionIntent.RemoveDesign(DesignId(1))) }
         composeRule.onNodeWithText("Couldn't remove").assertIsDisplayed()
-
-        assertEquals(List(2) { CollectionAction.DismissMessage }, actions.toList())
     }
 
     private fun pickFromMoreOptions(entry: String) {
@@ -197,14 +227,21 @@ class CollectionScreenTest {
     @Composable
     private fun Screen(state: CollectionUiState, selectedDesign: DesignId? = null) {
         MotifTheme(darkTheme = false) {
-            CollectionScreen(
+            CollectionContent(
                 state = state,
+                snackbarHostState = remember { SnackbarHostState() },
                 selectedDesign = selectedDesign,
-                onBack = { backTaps++ },
-                onDesignClick = { clickedDesigns += it },
-                onAddToCollection = { designsToAdd += it },
-                onAction = { actions += it },
+                onIntent = ::record,
             )
+        }
+    }
+
+    private fun record(intent: CollectionIntent) {
+        when (intent) {
+            is CollectionIntent.OpenDesign -> clickedDesigns += intent.id
+            is CollectionIntent.AddToCollection -> designsToAdd += intent.id
+            CollectionIntent.GoBack -> backTaps++
+            else -> intents += intent
         }
     }
 }

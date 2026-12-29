@@ -5,11 +5,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.DesignGrid
+import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.component.EmptyState
 import dev.taiphuong.motif.feature.library.impl.component.LibraryScaffold
@@ -22,26 +28,37 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun LibraryScreen(
+    viewModel: LibraryViewModel,
+    openDesign: DesignId?,
+    isOnTop: Boolean,
+    onShowDetail: (DesignId) -> Unit,
+    onNavigate: (NavKey) -> Unit,
+    onShowCollections: () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val showsTwoPanes = LocalShowsTwoPanes.current
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is LibraryEffect.ShowDetail -> onShowDetail(effect.id)
+            is LibraryEffect.Navigate -> onNavigate(effect.key)
+            LibraryEffect.ShowCollections -> onShowCollections()
+        }
+    }
+    if (showsTwoPanes && isOnTop) {
+        SelectFirstDesign(firstDesign = state.cells.firstOrNull()?.id, onSelect = onShowDetail)
+    }
+    LibraryContent(state, selectedDesign = openDesign.takeIf { showsTwoPanes }, onIntent = viewModel::onIntent)
+}
+
+@Composable
+internal fun LibraryContent(
     state: LibraryUiState,
     selectedDesign: DesignId?,
-    onDesignClick: (DesignId) -> Unit,
-    onSavedChange: (DesignId, Boolean) -> Unit,
-    onAddToCollection: (DesignId) -> Unit,
-    onTagSelect: (String?) -> Unit,
-    onShowCollections: () -> Unit,
+    onIntent: (LibraryIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LibraryScaffold(modifier) { barPadding ->
-        SavedDesigns(
-            state = state,
-            selectedDesign = selectedDesign,
-            onDesignClick = onDesignClick,
-            onSavedChange = onSavedChange,
-            onAddToCollection = onAddToCollection,
-            onTagSelect = onTagSelect,
-            onShowCollections = onShowCollections,
-            barPadding = barPadding,
-        )
+        SavedDesigns(state, selectedDesign, onIntent, barPadding)
     }
 }
 
@@ -49,13 +66,10 @@ internal fun LibraryScreen(
 private fun SavedDesigns(
     state: LibraryUiState,
     selectedDesign: DesignId?,
-    onDesignClick: (DesignId) -> Unit,
-    onSavedChange: (DesignId, Boolean) -> Unit,
-    onAddToCollection: (DesignId) -> Unit,
-    onTagSelect: (String?) -> Unit,
-    onShowCollections: () -> Unit,
+    onIntent: (LibraryIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
+    val onShowCollections = { onIntent(LibraryIntent.ShowCollections) }
     if (state.cells.isEmpty() && !state.isLoading) {
         Column(Modifier.padding(barPadding)) {
             LibraryViewSwitch(LibraryView.SAVED, onShowCollections, Modifier.padding(16.dp))
@@ -67,15 +81,15 @@ private fun SavedDesigns(
     } else {
         DesignGrid(
             cells = state.cells,
-            onDesignClick = onDesignClick,
-            onSavedChange = onSavedChange,
-            onAddToCollection = onAddToCollection,
+            onDesignClick = { onIntent(LibraryIntent.OpenDesign(it)) },
+            onSavedChange = { id, isSaved -> onIntent(LibraryIntent.SetSaved(id, isSaved)) },
+            onAddToCollection = { onIntent(LibraryIntent.AddToCollection(it)) },
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
             header = if (state.isLoading) {
                 null
             } else {
-                { SavedHeader(state, onTagSelect, onShowCollections) }
+                { SavedHeader(state, { onIntent(LibraryIntent.SelectTag(it)) }, onShowCollections) }
             },
         )
     }

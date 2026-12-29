@@ -7,9 +7,13 @@ import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -19,6 +23,8 @@ internal class LibraryViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(LibraryUiState())
     val state: StateFlow<LibraryUiState> = _state.asStateFlow()
+    private val _effects = Channel<LibraryEffect>(Channel.BUFFERED)
+    val effects: Flow<LibraryEffect> = _effects.receiveAsFlow()
     private var savedCells = emptyList<DesignCell>()
 
     init {
@@ -31,11 +37,21 @@ internal class LibraryViewModel(
         }
     }
 
-    fun onTagSelect(tag: String?) {
-        _state.update { it.showing(savedCells, tag) }
+    fun onIntent(intent: LibraryIntent) {
+        when (intent) {
+            is LibraryIntent.OpenDesign -> send(LibraryEffect.ShowDetail(intent.id))
+            is LibraryIntent.SetSaved -> setSaved(intent.id, intent.isSaved)
+            is LibraryIntent.AddToCollection -> send(LibraryEffect.Navigate(AddToCollectionNavKey(intent.id)))
+            is LibraryIntent.SelectTag -> _state.update { it.showing(savedCells, intent.tag) }
+            LibraryIntent.ShowCollections -> send(LibraryEffect.ShowCollections)
+        }
     }
 
-    fun onSavedChange(id: DesignId, isSaved: Boolean) {
+    private fun send(effect: LibraryEffect) {
+        _effects.trySend(effect)
+    }
+
+    private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
             if (isSaved) designRepository.save(id) else designRepository.unsave(id)
         }

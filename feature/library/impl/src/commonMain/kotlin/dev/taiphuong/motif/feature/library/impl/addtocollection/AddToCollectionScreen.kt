@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -27,9 +28,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
-import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.model.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.component.CollectionNameDialog
@@ -47,12 +48,15 @@ private val RowHeight = 56.dp
 private val LeadingSize = 24.dp
 
 @Composable
-internal fun AddToCollectionSheet(
+internal fun AddToCollectionScreen(viewModel: AddToCollectionViewModel) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    AddToCollectionContent(state, onIntent = viewModel::onIntent)
+}
+
+@Composable
+internal fun AddToCollectionContent(
     state: AddToCollectionUiState,
-    onCollectionChange: (CollectionId, Boolean) -> Unit,
-    onNewCollection: () -> Unit,
-    onCreate: (String) -> Unit,
-    onNamingDismiss: () -> Unit,
+    onIntent: (AddToCollectionIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier) {
@@ -62,13 +66,13 @@ internal fun AddToCollectionSheet(
             style = MaterialTheme.typography.titleLarge,
         )
         LazyColumn(contentPadding = PaddingValues(bottom = 16.dp)) {
-            item { NewCollectionRow(onNewCollection) }
+            item { NewCollectionRow { onIntent(AddToCollectionIntent.StartNaming) } }
             if (state.collections.isEmpty() && !state.isLoading) item { NoCollections() }
             items(state.collections, key = { it.id.value }) { collection ->
                 CollectionRow(
                     collection = collection,
                     holdsDesign = collection.id in state.collectionsOfDesign,
-                    onChange = { onCollectionChange(collection.id, it) },
+                    onChange = { onIntent(AddToCollectionIntent.SetInCollection(collection.id, it)) },
                 )
             }
         }
@@ -78,8 +82,8 @@ internal fun AddToCollectionSheet(
             title = stringResource(Res.string.library_new_collection),
             confirmLabel = stringResource(Res.string.library_name_create),
             lastResult = state.lastCreateResult,
-            onConfirm = onCreate,
-            onDismiss = onNamingDismiss,
+            onConfirm = { onIntent(AddToCollectionIntent.Create(it)) },
+            onDismiss = { onIntent(AddToCollectionIntent.DismissNaming) },
         )
     }
 }

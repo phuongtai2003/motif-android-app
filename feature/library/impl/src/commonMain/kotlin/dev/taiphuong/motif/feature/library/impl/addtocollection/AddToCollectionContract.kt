@@ -11,3 +11,13 @@ internal data class AddToCollectionUiState(
     val isNamingCollection: Boolean = false,
     val lastCreateResult: CollectionWriteResult? = null,
 )
+
+internal sealed interface AddToCollectionIntent {
+    data class SetInCollection(val id: CollectionId, val holdsDesign: Boolean) : AddToCollectionIntent
+
+    data object StartNaming : AddToCollectionIntent
+
+    data class Create(val typedName: String) : AddToCollectionIntent
+
+    data object DismissNaming : AddToCollectionIntent
+}

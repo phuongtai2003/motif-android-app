@@ -11,7 +11,7 @@ import dev.taiphuong.motif.domain.design.model.DesignCollection
 internal fun TwoCollectionsPicture(darkTheme: Boolean) {
     MotifTheme(darkTheme = darkTheme) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
-            AddToCollectionSheet(
+            AddToCollectionContent(
                 state = AddToCollectionUiState(
                     collections = listOf(
                         DesignCollection(CollectionId(2), "Music app", designCount = 4),
@@ -20,10 +20,7 @@ internal fun TwoCollectionsPicture(darkTheme: Boolean) {
                     collectionsOfDesign = setOf(CollectionId(2)),
                     isLoading = false,
                 ),
-                onCollectionChange = { _, _ -> },
-                onNewCollection = {},
-                onCreate = {},
-                onNamingDismiss = {},
+                onIntent = {},
             )
         }
     }

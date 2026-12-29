@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.library.impl.collection
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -9,6 +10,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -19,6 +21,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -47,16 +51,15 @@ class CollectionViewModelTest {
         assertEquals("Music app", state.name)
         assertEquals(listOf("Rising Tide", "Slow Harbor", "Tidal Glass"), state.cells.map { it.title })
         assertFalse(state.isLoading)
-        assertFalse(state.isGone)
     }
 
     @Test
     fun `a good name renames the collection and closes the dialog`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
-        viewModel.onAction(CollectionAction.StartRename)
+        viewModel.onIntent(CollectionIntent.StartRename)
         assertTrue(viewModel.state.value.isRenaming)
 
-        viewModel.onAction(CollectionAction.Rename(" Player "))
+        viewModel.onIntent(CollectionIntent.Rename(" Player "))
 
         assertEquals("Player", viewModel.state.value.name)
         assertFalse(viewModel.state.value.isRenaming)
@@ -65,16 +68,16 @@ class CollectionViewModelTest {
     @Test
     fun `a refused name keeps the dialog with the problem until it is dismissed`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
-        viewModel.onAction(CollectionAction.StartRename)
+        viewModel.onIntent(CollectionIntent.StartRename)
 
-        viewModel.onAction(CollectionAction.Rename("calm MOODS"))
+        viewModel.onIntent(CollectionIntent.Rename("calm MOODS"))
 
         val refused = CollectionWriteResult.NameRefused(CollectionNameProblem.TAKEN)
         assertEquals("Music app", viewModel.state.value.name)
         assertTrue(viewModel.state.value.isRenaming)
         assertEquals(refused, viewModel.state.value.lastRenameResult)
 
-        viewModel.onAction(CollectionAction.DismissRename)
+        viewModel.onIntent(CollectionIntent.DismissRename)
         assertFalse(viewModel.state.value.isRenaming)
     }
 
@@ -82,7 +85,7 @@ class CollectionViewModelTest {
     fun `a removed design leaves the collection and stays saved`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
 
-        viewModel.onAction(CollectionAction.RemoveDesign(tidalGlass))
+        viewModel.onIntent(CollectionIntent.RemoveDesign(tidalGlass))
 
         assertEquals(listOf("Rising Tide", "Slow Harbor"), viewModel.state.value.cells.map { it.title })
         assertTrue(isSaved())
@@ -92,34 +95,44 @@ class CollectionViewModelTest {
     fun `the save button takes the save mark of a design`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
 
-        viewModel.onAction(CollectionAction.SetSaved(tidalGlass, isSaved = false))
+        viewModel.onIntent(CollectionIntent.SetSaved(tidalGlass, isSaved = false))
 
         assertFalse(isSaved())
     }
 
     @Test
-    fun `a deleted collection is gone`() = runTest {
+    fun `a deleted collection asks once to go back and keeps what it showed`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
+        val effects = viewModel.recordEffects()
+        val stateBefore = viewModel.state.value
 
-        viewModel.onAction(CollectionAction.Delete)
+        viewModel.onIntent(CollectionIntent.Delete)
+        collectionRepository.create("Travel")
 
-        assertTrue(viewModel.state.value.isGone)
+        assertEquals(listOf<CollectionEffect>(CollectionEffect.GoBack), effects)
+        assertEquals(stateBefore, viewModel.state.value)
         assertTrue(isSaved())
     }
 
     @Test
-    fun `a collection that is not stored is gone`() = runTest {
-        assertEquals(CollectionUiState(isGone = true), viewModel(CollectionId(9)).state.value)
+    fun `a collection that is not stored asks once to go back`() = runTest {
+        val viewModel = viewModel(CollectionId(9))
+        val effects = viewModel.recordEffects()
+
+        collectionRepository.create("Travel")
+
+        assertEquals(listOf<CollectionEffect>(CollectionEffect.GoBack), effects)
+        assertEquals(CollectionUiState(), viewModel.state.value)
     }
 
     @Test
     fun `the name dialog stays when the new name can't be written`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
-        viewModel.onAction(CollectionAction.StartRename)
+        viewModel.onIntent(CollectionIntent.StartRename)
         val stateBefore = viewModel.state.value
         collectionRepository.failsWrites = true
 
-        viewModel.onAction(CollectionAction.Rename("Player"))
+        viewModel.onIntent(CollectionIntent.Rename("Player"))
 
         assertEquals(stateBefore.copy(lastRenameResult = CollectionWriteResult.Failed), viewModel.state.value)
     }
@@ -127,26 +140,64 @@ class CollectionViewModelTest {
     @Test
     fun `a delete that can't be written says so and changes nothing else`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
+        val effects = viewModel.recordEffects()
         val stateBefore = viewModel.state.value
         collectionRepository.failsWrites = true
 
-        viewModel.onAction(CollectionAction.Delete)
-        assertEquals(stateBefore.copy(message = CollectionMessage.COULD_NOT_DELETE), viewModel.state.value)
+        viewModel.onIntent(CollectionIntent.Delete)
 
-        viewModel.onAction(CollectionAction.DismissMessage)
         assertEquals(stateBefore, viewModel.state.value)
+        assertEquals(
+            listOf<CollectionEffect>(CollectionEffect.ShowMessage(CollectionMessage.COULD_NOT_DELETE)),
+            effects,
+        )
     }
 
     @Test
     fun `a design that can't be removed stays in the collection with a message`() = runTest {
         val viewModel = viewModelWithThreeDesigns()
+        val effects = viewModel.recordEffects()
         val stateBefore = viewModel.state.value
         collectionRepository.failsWrites = true
 
-        viewModel.onAction(CollectionAction.RemoveDesign(tidalGlass))
+        viewModel.onIntent(CollectionIntent.RemoveDesign(tidalGlass))
 
-        assertEquals(stateBefore.copy(message = CollectionMessage.COULD_NOT_REMOVE), viewModel.state.value)
+        assertEquals(stateBefore, viewModel.state.value)
+        assertEquals(
+            listOf<CollectionEffect>(CollectionEffect.ShowMessage(CollectionMessage.COULD_NOT_REMOVE)),
+            effects,
+        )
     }
+
+    @Test
+    fun `a tap on a design asks for its Detail`() = runTest {
+        val viewModel = viewModelWithThreeDesigns()
+
+        viewModel.onIntent(CollectionIntent.OpenDesign(tidalGlass))
+
+        assertEquals(CollectionEffect.ShowDetail(tidalGlass), viewModel.effects.first())
+    }
+
+    @Test
+    fun `Add to collection asks for the sheet of that design`() = runTest {
+        val viewModel = viewModelWithThreeDesigns()
+
+        viewModel.onIntent(CollectionIntent.AddToCollection(tidalGlass))
+
+        assertEquals(CollectionEffect.Navigate(AddToCollectionNavKey(tidalGlass)), viewModel.effects.first())
+    }
+
+    @Test
+    fun `the Back button asks to go back`() = runTest {
+        val viewModel = viewModelWithThreeDesigns()
+
+        viewModel.onIntent(CollectionIntent.GoBack)
+
+        assertEquals(CollectionEffect.GoBack, viewModel.effects.first())
+    }
+
+    private fun CollectionViewModel.recordEffects(): List<CollectionEffect> =
+        mutableListOf<CollectionEffect>().also { viewModelScope.launch { effects.toList(it) } }
 
     private suspend fun isSaved(): Boolean =
         designRepository.observeSavedDesigns().first().any { it.id == tidalGlass }

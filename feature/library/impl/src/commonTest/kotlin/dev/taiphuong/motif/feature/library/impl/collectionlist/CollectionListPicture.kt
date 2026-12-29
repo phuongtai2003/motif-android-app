@@ -39,14 +39,6 @@ internal fun CollectionListPicture(
     modifier: Modifier = Modifier,
 ) {
     MotifTheme(darkTheme = darkTheme) {
-        CollectionListScreen(
-            state = state,
-            onShowSaved = {},
-            onCollectionClick = {},
-            onNewCollection = {},
-            onCreate = {},
-            onNamingDismiss = {},
-            modifier = modifier,
-        )
+        CollectionListContent(state = state, onIntent = {}, modifier = modifier)
     }
 }

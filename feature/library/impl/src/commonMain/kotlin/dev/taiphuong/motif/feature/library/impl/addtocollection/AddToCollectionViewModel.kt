@@ -38,7 +38,20 @@ internal class AddToCollectionViewModel(
         }
     }
 
-    fun onCollectionChange(id: CollectionId, holdsDesign: Boolean) {
+    fun onIntent(intent: AddToCollectionIntent) {
+        when (intent) {
+            is AddToCollectionIntent.SetInCollection -> setInCollection(intent.id, intent.holdsDesign)
+
+            AddToCollectionIntent.StartNaming ->
+                _state.update { it.copy(isNamingCollection = true, lastCreateResult = null) }
+
+            is AddToCollectionIntent.Create -> create(intent.typedName)
+
+            AddToCollectionIntent.DismissNaming -> _state.update { it.copy(isNamingCollection = false) }
+        }
+    }
+
+    private fun setInCollection(id: CollectionId, holdsDesign: Boolean) {
         viewModelScope.launch {
             if (holdsDesign) {
                 collectionRepository.addDesign(id, key.designId)
@@ -48,15 +61,7 @@ internal class AddToCollectionViewModel(
         }
     }
 
-    fun onNewCollection() {
-        _state.update { it.copy(isNamingCollection = true, lastCreateResult = null) }
-    }
-
-    fun onNamingDismiss() {
-        _state.update { it.copy(isNamingCollection = false) }
-    }
-
-    fun onCreate(typedName: String) {
+    private fun create(typedName: String) {
         if (creation?.isActive == true) return
         creation = viewModelScope.launch {
             val result = createCollection(typedName)

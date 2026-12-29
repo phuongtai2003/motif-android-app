@@ -145,13 +145,16 @@ class AddToCollectionSheetTest {
 
     private fun show(state: AddToCollectionUiState) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
-            AddToCollectionSheet(
-                state = state,
-                onCollectionChange = { id, holdsDesign -> changes += id to holdsDesign },
-                onNewCollection = { newCollectionTaps++ },
-                onCreate = {},
-                onNamingDismiss = {},
-            )
+            AddToCollectionContent(state = state, onIntent = ::record)
+        }
+    }
+
+    private fun record(intent: AddToCollectionIntent) {
+        when (intent) {
+            is AddToCollectionIntent.SetInCollection -> changes += intent.id to intent.holdsDesign
+            AddToCollectionIntent.StartNaming -> newCollectionTaps++
+            is AddToCollectionIntent.Create -> Unit
+            AddToCollectionIntent.DismissNaming -> Unit
         }
     }
 }

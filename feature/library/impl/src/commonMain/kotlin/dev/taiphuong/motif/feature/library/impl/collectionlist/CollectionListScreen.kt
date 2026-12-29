@@ -20,17 +20,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.domain.design.model.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.component.CollectionNameDialog
@@ -52,17 +56,30 @@ private val RoomForFloatingButton = 88.dp
 
 @Composable
 internal fun CollectionListScreen(
-    state: CollectionListUiState,
+    viewModel: CollectionListViewModel,
+    onNavigate: (NavKey) -> Unit,
     onShowSaved: () -> Unit,
-    onCollectionClick: (CollectionId) -> Unit,
-    onNewCollection: () -> Unit,
-    onCreate: (String) -> Unit,
-    onNamingDismiss: () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is CollectionListEffect.Navigate -> onNavigate(effect.key)
+            CollectionListEffect.ShowSaved -> onShowSaved()
+        }
+    }
+    CollectionListContent(state, onIntent = viewModel::onIntent)
+}
+
+@Composable
+internal fun CollectionListContent(
+    state: CollectionListUiState,
+    onIntent: (CollectionListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val onShowSaved = { onIntent(CollectionListIntent.ShowSaved) }
     LibraryScaffold(
         modifier = modifier,
-        floatingActionButton = { NewCollectionButton(onNewCollection) },
+        floatingActionButton = { NewCollectionButton { onIntent(CollectionListIntent.StartNaming) } },
     ) { barPadding ->
         if (state.collections.isEmpty() && !state.isLoading) {
             Column(Modifier.padding(barPadding)) {
@@ -74,7 +91,12 @@ internal fun CollectionListScreen(
                 )
             }
         } else {
-            CollectionCards(state.collections, onShowSaved, onCollectionClick, barPadding)
+            CollectionCards(
+                collections = state.collections,
+                onShowSaved = onShowSaved,
+                onCollectionClick = { onIntent(CollectionListIntent.OpenCollection(it)) },
+                barPadding = barPadding,
+            )
         }
     }
     if (state.isNamingCollection) {
@@ -82,8 +104,8 @@ internal fun CollectionListScreen(
             title = stringResource(Res.string.library_new_collection),
             confirmLabel = stringResource(Res.string.library_name_create),
             lastResult = state.lastCreateResult,
-            onConfirm = onCreate,
-            onDismiss = onNamingDismiss,
+            onConfirm = { onIntent(CollectionListIntent.Create(it)) },
+            onDismiss = { onIntent(CollectionListIntent.DismissNaming) },
         )
     }
 }

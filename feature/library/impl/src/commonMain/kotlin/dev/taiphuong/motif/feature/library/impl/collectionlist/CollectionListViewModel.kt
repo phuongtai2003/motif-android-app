@@ -5,10 +5,14 @@ import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -18,6 +22,8 @@ internal class CollectionListViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(CollectionListUiState())
     val state: StateFlow<CollectionListUiState> = _state.asStateFlow()
+    private val _effects = Channel<CollectionListEffect>(Channel.BUFFERED)
+    val effects: Flow<CollectionListEffect> = _effects.receiveAsFlow()
     private var creation: Job? = null
 
     init {
@@ -28,15 +34,27 @@ internal class CollectionListViewModel(
         }
     }
 
-    fun onNewCollection() {
-        _state.update { it.copy(isNamingCollection = true, lastCreateResult = null) }
+    fun onIntent(intent: CollectionListIntent) {
+        when (intent) {
+            is CollectionListIntent.OpenCollection ->
+                send(CollectionListEffect.Navigate(CollectionNavKey(intent.id)))
+
+            CollectionListIntent.ShowSaved -> send(CollectionListEffect.ShowSaved)
+
+            CollectionListIntent.StartNaming ->
+                _state.update { it.copy(isNamingCollection = true, lastCreateResult = null) }
+
+            is CollectionListIntent.Create -> create(intent.typedName)
+
+            CollectionListIntent.DismissNaming -> _state.update { it.copy(isNamingCollection = false) }
+        }
     }
 
-    fun onNamingDismiss() {
-        _state.update { it.copy(isNamingCollection = false) }
+    private fun send(effect: CollectionListEffect) {
+        _effects.trySend(effect)
     }
 
-    fun onCreate(typedName: String) {
+    private fun create(typedName: String) {
         if (creation?.isActive == true) return
         creation = viewModelScope.launch {
             val result = createCollection(typedName)

@@ -6,6 +6,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -14,6 +15,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -53,10 +55,10 @@ class CollectionListViewModelTest {
     @Test
     fun `a good name makes a collection and closes the dialog`() = runTest {
         val viewModel = viewModel()
-        viewModel.onNewCollection()
+        viewModel.onIntent(CollectionListIntent.StartNaming)
         assertTrue(viewModel.state.value.isNamingCollection)
 
-        viewModel.onCreate(" Buttons ")
+        viewModel.onIntent(CollectionListIntent.Create(" Buttons "))
 
         assertFalse(viewModel.state.value.isNamingCollection)
         assertEquals(listOf("Buttons"), viewModel.state.value.collections.map { it.name })
@@ -66,9 +68,9 @@ class CollectionListViewModelTest {
     fun `a refused name keeps the dialog with the problem and the next time it opens without it`() = runTest {
         repository.create("Music app")
         val viewModel = viewModel()
-        viewModel.onNewCollection()
+        viewModel.onIntent(CollectionListIntent.StartNaming)
 
-        viewModel.onCreate("music APP")
+        viewModel.onIntent(CollectionListIntent.Create("music APP"))
 
         assertTrue(viewModel.state.value.isNamingCollection)
         assertEquals(
@@ -76,11 +78,29 @@ class CollectionListViewModelTest {
             viewModel.state.value.lastCreateResult,
         )
 
-        viewModel.onNamingDismiss()
+        viewModel.onIntent(CollectionListIntent.DismissNaming)
         assertFalse(viewModel.state.value.isNamingCollection)
 
-        viewModel.onNewCollection()
+        viewModel.onIntent(CollectionListIntent.StartNaming)
         assertEquals(null, viewModel.state.value.lastCreateResult)
+    }
+
+    @Test
+    fun `a tap on a collection asks to open it`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(CollectionListIntent.OpenCollection(CollectionId(1)))
+
+        assertEquals(CollectionListEffect.Navigate(CollectionNavKey(CollectionId(1))), viewModel.effects.first())
+    }
+
+    @Test
+    fun `Saved asks for the saved designs`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(CollectionListIntent.ShowSaved)
+
+        assertEquals(CollectionListEffect.ShowSaved, viewModel.effects.first())
     }
 
     private fun viewModel() = CollectionListViewModel(repository, CreateCollection(repository))
