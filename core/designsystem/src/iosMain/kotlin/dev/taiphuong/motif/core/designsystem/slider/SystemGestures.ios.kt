@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl.component.panel
+package dev.taiphuong.motif.core.designsystem.slider
 
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect

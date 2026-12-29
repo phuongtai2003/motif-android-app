@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl.component.panel
+package dev.taiphuong.motif.core.designsystem.slider
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -32,12 +32,13 @@ import kotlin.math.roundToInt
 private val ThumbTouchWidth = 48.dp
 
 @Composable
-internal fun EdgeSafeSlider(
+fun EdgeSafeSlider(
     value: Int,
     range: IntRange,
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
     trackColors: List<Color>? = null,
+    onValueChangeFinished: (() -> Unit)? = null,
 ) {
     val sliderState = remember(range) {
         SliderState(value = value.toFloat(), trackRange = range.first.toFloat()..range.last.toFloat())
@@ -57,6 +58,7 @@ internal fun EdgeSafeSlider(
                 if (position.roundToInt() != previous) onValueChange(position.roundToInt())
             },
             modifier = modifier,
+            onValueChangeFinished = onValueChangeFinished,
             interactionSource = interactionSource,
             thumb = { EdgeSafeThumb(interactionSource, thumbColor) },
             track = { state ->

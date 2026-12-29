@@ -27,13 +27,13 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.component.IconSticker
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
-import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
 import dev.taiphuong.motif.feature.settings.impl.component.animated
 import dev.taiphuong.motif.feature.settings.impl.settings_model_in_use
 import dev.taiphuong.motif.feature.settings.impl.settings_model_recommended

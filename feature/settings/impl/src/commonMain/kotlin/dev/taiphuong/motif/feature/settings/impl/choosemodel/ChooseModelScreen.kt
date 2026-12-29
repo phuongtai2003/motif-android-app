@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.designsystem.component.IconSticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.feature.settings.impl.Res
@@ -40,7 +41,6 @@ import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
 import dev.taiphuong.motif.feature.settings.impl.aimodels.component.ModelList
 import dev.taiphuong.motif.feature.settings.impl.aimodels.component.withNotificationQuestion
 import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
-import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_hint
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_hint_answered
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_intro

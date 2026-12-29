@@ -141,7 +141,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 - [x] 10. `TastePair`, `PairAnswer`, `tastePairs`. T-12
 
 ### 4d: shared parts of the screens
-- [ ] 11. Move, without a change of looks: `EdgeSafeSlider` with `SystemGestures` to `:core:designsystem` `slider/` (new: `onValueChangeFinished`), `WholeWordsAutoSize` to `text/`, `IconSticker` to `component/`. Their tests move along
+- [x] 11. Move, without a change of looks: `EdgeSafeSlider` with `SystemGestures` to `:core:designsystem` `slider/` (new: `onValueChangeFinished`), `WholeWordsAutoSize` to `text/`, `IconSticker` to `component/`. Their tests move along
 - [ ] 12. `PickCard`, `PaletteBlock`, the 12 theme icons (`ic_music_note` and so on, Material Symbols, `#FFFFFFFF`). T-13
 - [ ] 13. `:core:render`: `LiveDesign(recipe, size)` beside `DesignPreview(recipe, size)`, both with the normal font size
 
