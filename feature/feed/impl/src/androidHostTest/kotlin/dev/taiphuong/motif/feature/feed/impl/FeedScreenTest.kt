@@ -57,6 +57,7 @@ import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -65,6 +66,7 @@ import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -547,7 +549,7 @@ class FeedScreenTest {
         val viewModel = FeedViewModel(
             designs,
             templates,
-            AddQuickMix(designs, templates, taste),
+            AddQuickMix(designs, templates, ReadTastes(taste, FakeTasteSettingsRepository())),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
         var openDesign by mutableStateOf<DesignId?>(null)

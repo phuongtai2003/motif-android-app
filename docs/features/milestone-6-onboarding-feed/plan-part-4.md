@@ -127,7 +127,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 ### 4a: tastes, sliders and step are stored
 - [x] 1. `TasteDao` and `RoomTasteRepository` with picks and answers. `TagKind.mostPicks`, `Picks`, `TasteWriteResult`, `FakeTasteRepository`. One line in `docs/motif.md`, section 9: the answers. T-1, T-2
 - [x] 2. `OnboardingStep`, `FeelChange`, `TasteSettingsRepository`, `FakeTasteSettingsRepository`, `DataStoreTasteSettingsRepository` with a store for each platform like `:data:settings` (file `tastes`, `core:datastore` on iOS). `docs/project-overview.md`: the line of `:data:taste`. T-3
-- [ ] 3. `ReadTastes`, used by `AddQuickMix`. T-4
+- [x] 3. `ReadTastes`, used by `AddQuickMix`. T-4
 
 ### 4b: Feed can start again
 - [ ] 4. `startFeedAgain` in `DesignDao`, `DesignRepository` and its fake. T-5

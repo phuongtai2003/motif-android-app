@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.taste.usecase
 
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -10,8 +11,10 @@ import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
+import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.model.Tastes
@@ -20,6 +23,7 @@ import dev.taiphuong.motif.domain.taste.rule.planPage
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
@@ -31,7 +35,9 @@ class AddQuickMixTest {
     private val designRepository = FakeDesignRepository(samples, templates)
     private val templateRepository = FakeTemplateRepository(templates, presets = variedPresets)
     private val tasteRepository = FakeTasteRepository()
-    private val addQuickMix = AddQuickMix(designRepository, templateRepository, tasteRepository)
+    private val tasteSettingsRepository = FakeTasteSettingsRepository()
+    private val readTastes = ReadTastes(tasteRepository, tasteSettingsRepository)
+    private val addQuickMix = AddQuickMix(designRepository, templateRepository, readTastes)
 
     @Test
     fun `20 designs of the type are stored in one call`() = runTest {
@@ -66,10 +72,23 @@ class AddQuickMixTest {
     fun `most designs have the style with a high weight`() = runTest {
         val likesRetro = FakeTasteRepository(learned = mapOf(Tag(TagKind.STYLE, "retro") to 100.0))
 
-        AddQuickMix(designRepository, templateRepository, likesRetro)(type = null, Random(SEED))
+        val readTastesOfRetro = ReadTastes(likesRetro, tasteSettingsRepository)
+        AddQuickMix(designRepository, templateRepository, readTastesOfRetro)(type = null, Random(SEED))
 
         val retroCount = designRepository.addedPages.single().count { "retro" in it.tags }
         assertTrue(retroCount > 10, "$retroCount of 20 designs are retro")
+    }
+
+    @Test
+    fun `calm sliders give slow and smooth presses`() = runTest {
+        tasteSettingsRepository.setFeel(Feel(energy = 0f))
+
+        addQuickMix(type = null, Random(SEED))
+
+        designRepository.addedPages.single().map { it.tokens }.forEach { tokens ->
+            assertEquals(TokenValue.Option("smooth"), tokens["pressEase"])
+            assertTrue(assertIs<TokenValue.Number>(tokens["pressDuration"]).value in 400..600)
+        }
     }
 
     @Test

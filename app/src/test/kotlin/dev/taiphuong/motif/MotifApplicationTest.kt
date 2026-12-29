@@ -21,8 +21,10 @@ import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteRepository
+import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.shared.start.MainViewModel
 import kotlin.reflect.KClass
 import kotlin.test.assertIs
@@ -46,6 +48,7 @@ private val partsWithOneInstance: List<KClass<*>> = listOf(
     ModelRepository::class,
     AppearanceRepository::class,
     TasteRepository::class,
+    TasteSettingsRepository::class,
     RateDesign::class,
     ModelSession::class,
 )
@@ -61,6 +64,7 @@ private val useCases: List<KClass<*>> = listOf(
     GenerateRecipeBatch::class,
     IsModelChoicePending::class,
     PickModel::class,
+    ReadTastes::class,
     RunModelBenchmark::class,
 )
 
