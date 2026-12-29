@@ -26,6 +26,7 @@ import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepChange
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepFrame
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepWindow
+import dev.taiphuong.motif.feature.onboarding.impl.component.withoutDoubleTaps
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_continue
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_done
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_save_failure
@@ -90,6 +91,7 @@ internal fun OnboardingContent(
     modifier: Modifier = Modifier,
 ) {
     if (state.step == null) return
+    val onButtonIntent = withoutDoubleTaps(state.step, onIntent)
     BoxWithConstraints(modifier.fillMaxSize()) {
         val window = StepWindow(maxWidth, maxHeight)
         StepChange(state.step, contentKey = { it.layout }) { step ->
@@ -99,8 +101,8 @@ internal fun OnboardingContent(
                     window = window,
                     isEnabled = !state.isFinishing,
                     snackbarHostState = snackbarHostState,
-                    onStart = { onIntent(OnboardingIntent.Start) },
-                    onSkip = { onIntent(OnboardingIntent.SkipAll) },
+                    onStart = { onButtonIntent(OnboardingIntent.Start) },
+                    onSkip = { onButtonIntent(OnboardingIntent.SkipAll) },
                 )
 
                 StepLayout.YOUR_TASTE -> YourTasteStep(
@@ -108,10 +110,17 @@ internal fun OnboardingContent(
                     isLow = window.isLow,
                     snackbarHostState = snackbarHostState,
                     onChange = { onIntent(OnboardingIntent.Change(it)) },
-                    onFinish = { onIntent(OnboardingIntent.Finish) },
+                    onFinish = { onButtonIntent(OnboardingIntent.Finish) },
                 )
 
-                StepLayout.FRAME -> StepsInFrame(step, state, window, snackbarHostState, onIntent)
+                StepLayout.FRAME -> StepsInFrame(
+                    step = step,
+                    state = state,
+                    window = window,
+                    snackbarHostState = snackbarHostState,
+                    onIntent = onIntent,
+                    onButtonIntent = onButtonIntent,
+                )
             }
         }
     }
@@ -124,6 +133,7 @@ private fun StepsInFrame(
     window: StepWindow,
     snackbarHostState: SnackbarHostState,
     onIntent: (OnboardingIntent) -> Unit,
+    onButtonIntent: (OnboardingIntent) -> Unit,
 ) {
     StepFrame(
         step = step,
@@ -131,7 +141,7 @@ private fun StepsInFrame(
         window = window,
         snackbarHostState = snackbarHostState,
         onBack = { onIntent(OnboardingIntent.Back) },
-        button = { buttonModifier -> StepButton(step, state, onIntent, buttonModifier) },
+        button = { buttonModifier -> StepButton(step, state, onButtonIntent, buttonModifier) },
     ) { shownStep ->
         StepOptions(shownStep, state, onIntent)
     }

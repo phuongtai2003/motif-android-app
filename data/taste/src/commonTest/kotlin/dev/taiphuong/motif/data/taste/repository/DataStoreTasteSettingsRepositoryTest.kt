@@ -1,10 +1,8 @@
 package dev.taiphuong.motif.data.taste.repository
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.emptyPreferences
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.FeelChange
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
@@ -113,6 +111,16 @@ class DataStoreTasteSettingsRepositoryTest {
     }
 
     @Test
+    fun `a damaged file means Done like any file that can't be read`() = runTest {
+        FileSystem.SYSTEM.write(file) { writeUtf8("this is no preferences file") }
+        val repository = openRepository()
+
+        assertEquals(OnboardingStep.DONE, repository.observeStep().first())
+        assertEquals(Feel(), repository.feel())
+        assertFalse(repository.wantsFreshFeed())
+    }
+
+    @Test
     fun `each write says whether it was stored`() = runTest {
         val writes = listOf<suspend (DataStoreTasteSettingsRepository) -> TasteWriteResult>(
             { it.setStep(OnboardingStep.DONE) },
@@ -133,7 +141,7 @@ class DataStoreTasteSettingsRepositoryTest {
 
     private fun TestScope.openDataStore(job: Job): DataStore<Preferences> =
         PreferenceDataStoreFactory.createWithPath(
-            corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+            corruptionHandler = damagedTasteFileHandler,
             scope = CoroutineScope(backgroundScope.coroutineContext + job),
             produceFile = { file },
         )
