@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.design.repository
 
 import androidx.sqlite.throwSQLiteException
-import dev.taiphuong.motif.core.database.DesignDao
-import dev.taiphuong.motif.core.database.DesignEntity
+import dev.taiphuong.motif.core.database.dao.DesignDao
+import dev.taiphuong.motif.core.database.entity.DesignEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

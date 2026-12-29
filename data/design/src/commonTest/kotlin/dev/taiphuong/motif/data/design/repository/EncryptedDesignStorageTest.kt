@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.design.repository
 
-import dev.taiphuong.motif.core.database.DatabaseGate
-import dev.taiphuong.motif.core.database.DatabaseOpenResult
+import dev.taiphuong.motif.core.database.gate.DatabaseGate
+import dev.taiphuong.motif.core.database.gate.DatabaseOpenResult
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.data.design.mapper.toDesign
 import dev.taiphuong.motif.data.design.readManifests

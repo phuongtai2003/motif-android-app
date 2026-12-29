@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.design.di
 
-import dev.taiphuong.motif.core.database.databaseModule
+import dev.taiphuong.motif.core.database.di.databaseModule
 import dev.taiphuong.motif.data.design.repository.AssetTemplateRepository
 import dev.taiphuong.motif.data.design.repository.EncryptedDesignStorage
 import dev.taiphuong.motif.data.design.repository.RoomCollectionRepository

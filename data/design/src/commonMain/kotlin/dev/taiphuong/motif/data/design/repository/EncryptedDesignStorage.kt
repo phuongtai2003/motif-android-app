@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.design.repository
 
-import dev.taiphuong.motif.core.database.DatabaseGate
-import dev.taiphuong.motif.core.database.DatabaseOpenResult
-import dev.taiphuong.motif.core.database.DesignDao
-import dev.taiphuong.motif.core.database.DesignEntity
+import dev.taiphuong.motif.core.database.dao.DesignDao
+import dev.taiphuong.motif.core.database.entity.DesignEntity
+import dev.taiphuong.motif.core.database.gate.DatabaseGate
+import dev.taiphuong.motif.core.database.gate.DatabaseOpenResult
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.repository.DesignStorage

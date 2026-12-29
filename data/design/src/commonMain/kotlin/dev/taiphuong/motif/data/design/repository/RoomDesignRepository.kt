@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.design.repository
 
-import dev.taiphuong.motif.core.database.CollectionDao
-import dev.taiphuong.motif.core.database.DesignDao
-import dev.taiphuong.motif.core.database.DesignEntity
+import dev.taiphuong.motif.core.database.dao.CollectionDao
+import dev.taiphuong.motif.core.database.dao.DesignDao
+import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.mapper.toDesigns
 import dev.taiphuong.motif.data.design.mapper.toRow

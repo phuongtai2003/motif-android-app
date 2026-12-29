@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.design.mapper
 
-import dev.taiphuong.motif.core.database.CollectionRow
-import dev.taiphuong.motif.core.database.DesignCollectionCount
-import dev.taiphuong.motif.core.database.DesignEntity
+import dev.taiphuong.motif.core.database.entity.CollectionRow
+import dev.taiphuong.motif.core.database.entity.DesignCollectionCount
+import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignCollection
