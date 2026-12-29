@@ -14,9 +14,11 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
@@ -30,6 +32,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -362,12 +365,14 @@ class FeedViewModelTest {
     fun `a check that began before the page was written starts no second page`() = runTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
-        val answers = HeldAnswers(repository)
+        val pageMayBeWritten = CompletableDeferred<Unit>()
+        val answers = HeldAnswers(repository, pageMayBeWritten)
         val viewModel = viewModelOf(answers)
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         val reportOfButtons = newestAnswer(answers)
+        pageMayBeWritten.complete(Unit)
         awaitEndOfMix(viewModel, MixState.ADDED)
         val checkAfterMix = newestAnswer(answers)
         reportOfButtons.arrive()
@@ -550,8 +555,16 @@ class FeedViewModelTest {
     private fun Design.withTemplate(id: String): Design = copy(recipe = recipe.copy(template = id))
 }
 
-private class HeldAnswers(private val repository: DesignRepository) : DesignRepository by repository {
+private class HeldAnswers(
+    private val repository: DesignRepository,
+    private val pageMayBeWritten: CompletableDeferred<Unit> = CompletableDeferred(Unit),
+) : DesignRepository by repository {
     val held = mutableListOf<HeldAnswer>()
+
+    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
+        pageMayBeWritten.await()
+        return repository.addToFeed(recipes)
+    }
 
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> = flow {
         val answer = HeldAnswer(repository.observeFirstOfFeed(type).first())
