@@ -78,7 +78,7 @@ class PagedDesignGridTest {
         prefetchDistance = 10,
         enablePlaceholders = true,
         initialLoadSize = 40,
-        maxSize = 100,
+        maxSize = 120,
         jumpThreshold = 60,
     )
     private val sources = feed.asPagingSourceFactory(scope)

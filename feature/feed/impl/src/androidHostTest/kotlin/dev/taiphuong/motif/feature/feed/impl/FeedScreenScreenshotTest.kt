@@ -38,6 +38,24 @@ class FeedScreenScreenshotTest {
     @Test
     fun scrolledDark() = captureScrolled(darkTheme = true)
 
+    @Test
+    fun mixReadyLight() = captureFooter(MixState.READY, darkTheme = false)
+
+    @Test
+    fun mixReadyDark() = captureFooter(MixState.READY, darkTheme = true)
+
+    @Test
+    fun mixFailedLight() = captureFooter(MixState.FAILED, darkTheme = false)
+
+    @Test
+    fun mixFailedDark() = captureFooter(MixState.FAILED, darkTheme = true)
+
+    private fun captureFooter(mix: MixState, darkTheme: Boolean) {
+        composeRule.showFeedWithSecondFrame(cellsOfTenDesigns, darkTheme, mix = mix)
+        composeRule.onRoot().performTouchInput { repeat(3) { swipeUp() } }
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun captureScrolled(darkTheme: Boolean) {
         composeRule.showFeedWithSecondFrame(cellsToScroll, darkTheme)
         composeRule.onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f) }

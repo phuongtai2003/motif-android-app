@@ -11,7 +11,9 @@ import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,6 +27,7 @@ import kotlinx.coroutines.launch
 internal class FeedViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
+    private val addQuickMix: AddQuickMix,
 ) : ViewModel() {
     private val _state = MutableStateFlow(FeedUiState())
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
@@ -41,7 +44,22 @@ internal class FeedViewModel(
 
     fun onTypeSelect(type: ComponentType?) {
         if (type == state.value.selectedType) return
-        _state.update { it.copy(selectedType = type, firstDesign = null, isLoading = true) }
+        _state.update {
+            it.copy(selectedType = type, firstDesign = null, isLoading = true, mix = it.mix.withoutLastResult())
+        }
+    }
+
+    fun onQuickMix() {
+        if (state.value.mix == MixState.WORKING) return
+        val type = state.value.selectedType
+        _state.update { it.copy(mix = MixState.WORKING) }
+        viewModelScope.launch {
+            val mix = when (addQuickMix(type)) {
+                FeedWriteResult.Written -> MixState.ADDED
+                FeedWriteResult.Failed -> MixState.FAILED
+            }
+            _state.update { it.copy(mix = mix) }
+        }
     }
 
     fun onSavedChange(id: DesignId, isSaved: Boolean) {
@@ -62,6 +80,8 @@ internal class FeedViewModel(
             }
         }
     }
+
+    private fun MixState.withoutLastResult(): MixState = if (this == MixState.WORKING) this else MixState.READY
 
     private suspend fun PagingData<Design>.toCells(): PagingData<DesignCell> {
         val templates = templateRepository.templates().associateBy { it.id }

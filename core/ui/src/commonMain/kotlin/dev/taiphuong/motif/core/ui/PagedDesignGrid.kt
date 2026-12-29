@@ -2,6 +2,7 @@ package dev.taiphuong.motif.core.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
@@ -22,6 +23,7 @@ fun PagedDesignGrid(
     selectedDesign: DesignId? = null,
     footer: (@Composable () -> Unit)? = null,
 ) {
+    val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     DesignGridFrame(
         itemKeys = cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
         loadedCells = cells.itemSnapshotList.items,
@@ -35,8 +37,9 @@ fun PagedDesignGrid(
             contentType = cells.itemContentType { "cell" },
         ) { index ->
             val cell = cells[index]
+            val fadeIn = Modifier.animateItem(fadeInSpec, placementSpec = null, fadeOutSpec = null)
             if (cell == null) {
-                EmptyGridCell()
+                EmptyGridCell(fadeIn)
             } else {
                 DesignGridCell(
                     cell = cell,
@@ -45,6 +48,7 @@ fun PagedDesignGrid(
                     onSavedChange = { isSaved -> askOrChangeSaved(cell, isSaved) },
                     onAddToCollection = { onAddToCollection(cell.id) },
                     onRemoveFromCollection = null,
+                    modifier = fadeIn,
                 )
             }
         }

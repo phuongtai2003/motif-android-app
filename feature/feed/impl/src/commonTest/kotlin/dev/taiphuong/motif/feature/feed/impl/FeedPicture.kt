@@ -40,17 +40,19 @@ internal fun FeedPicture(
     darkTheme: Boolean,
     modifier: Modifier = Modifier,
     selectedDesign: DesignId? = null,
+    mix: MixState = MixState.READY,
     onModelBenchmarkClick: (() -> Unit)? = null,
 ) {
     MotifTheme(darkTheme = darkTheme) {
         FeedScreen(
-            state = feedStateOf(cells),
+            state = feedStateOf(cells).copy(mix = mix),
             cells = cells.asLoadedPages(),
             selectedDesign = selectedDesign,
             onDesignClick = {},
             onSavedChange = { _, _ -> },
             onAddToCollection = {},
             onTypeSelect = {},
+            onQuickMix = {},
             onSettingsClick = {},
             onModelBenchmarkClick = onModelBenchmarkClick,
             modifier = modifier,
