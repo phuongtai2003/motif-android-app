@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.domain.design)
         }
         commonTest.dependencies {
+            implementation(projects.core.model)
             implementation(projects.core.testing)
             implementation(libs.kotlin.test)
         }

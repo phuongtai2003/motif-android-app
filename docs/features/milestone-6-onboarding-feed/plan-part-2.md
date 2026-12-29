@@ -266,7 +266,7 @@ Rules for the builder:
 
 ### 2h: the plan of a page
 
-- [ ] 13. Texts, names and `planPage` (AC-18, AC-19, AC-41). T-10. `themeTexts()` in the repository, its fake and `AssetTemplateRepository`.
+- [x] 13. Texts, names and `planPage` (AC-18, AC-19, AC-41). T-10. `themeTexts()` in the repository, its fake and `AssetTemplateRepository`.
   Files: `DesignNames`, `PagePlan` (new), `TemplateRepository`, `AssetTemplateRepository`, `FakeTemplateRepository`
 - [ ] 14. The same rules on the real files (AC-17). T-11. `:data:design` gets `:domain:taste` for its tests only.
   Files: `data/design/build.gradle.kts`, `data/design/src/commonTest/.../NewDesignsTest` (new)
