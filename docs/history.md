@@ -37,3 +37,7 @@ Features and layers got fixed folders, which `FeatureFolderRulesTest` and `Folde
 ## Milestone 6, part 1 (29 December 2026)
 
 14 new palettes, the texts of the 12 themes and the words for names.
+
+## Milestone 6, part 2 (29 December 2026)
+
+Feed reads pages, has a type bar, fills itself and grows with Quick mix. New installs get no samples. The final plan is at commit `14e71066`, and the reports are in pull request #317.

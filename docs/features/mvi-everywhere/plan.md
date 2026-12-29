@@ -4,7 +4,7 @@ Status: Approved by the developer on 29 December 2026. Not started
 
 Every screen gets the same shape, State, Intent and Effect, and a preview in Android Studio. The app looks and behaves as before.
 
-**Start** after steps 27 to 30 of `docs/features/milestone-6-onboarding-feed/plan-part-2.md` and before part 3.
+**Start** after part 2 of Milestone 6, which is built, and before part 3.
 
 ## Approach
 
