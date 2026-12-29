@@ -342,7 +342,7 @@ Rules for the builder:
 ### 2o: the end of the part
 
 - [x] 27. The `review` phase, by a reviewer who built nothing: stored data, the grid that Feed and Library share, and the timing of a fill. What it proves is fixed before the next step.
-- [ ] 28. The `testing` phase, from scratch on the last commit and on both platforms: `./gradlew check --rerun-tasks`, both picture tasks, the Python tests, all flows, T-20 and T-21.
+- [x] 28. The `testing` phase, from scratch on the last commit and on both platforms: `./gradlew check --rerun-tasks`, both picture tasks, the Python tests, all flows, T-20 and T-21.
   Files: `test-report-part-2.md` (new)
 - [ ] 29. The `security-testing` phase. It starts the release build on `Motif_No_Model` and fills Feed there, because R8 removed `parseThemeTexts` until now.
   Files: `security-report-part-2.md` (new)
