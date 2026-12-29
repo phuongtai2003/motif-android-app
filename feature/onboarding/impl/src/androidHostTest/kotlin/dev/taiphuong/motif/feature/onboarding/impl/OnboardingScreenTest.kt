@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -21,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
@@ -67,8 +70,13 @@ class OnboardingScreenTest {
 
     @Test
     fun `each step shows its title as a heading with the focus and its place among the dots`() {
-        val titles =
-            listOf("What are you into?", "Which of these do you like?", "Pick your colors", "How should it feel?")
+        val titles = listOf(
+            "What are you into?",
+            "Which of these do you like?",
+            "Pick your colors",
+            "How should it feel?",
+            "Which one do you prefer?",
+        )
         show(OnboardingStep.WELCOME)
 
         titles.forEachIndexed { index, title ->
@@ -155,6 +163,56 @@ class OnboardingScreenTest {
         composeRule.onNodeWithText("Start").assertIsNotEnabled()
         composeRule.onNodeWithText("Skip").assertIsNotEnabled()
     }
+
+    @Test
+    fun `a pair is two named buttons and the tapped one is marked`() {
+        show(OnboardingStep.THIS_OR_THAT)
+        val firstAnswer = state.round!!.currentPair.first
+        composeRule.onNodeWithText("Pair 1 of 5").assertIsDisplayed()
+        composeRule.onAllNodes(isMarked).assertCountEquals(0)
+
+        composeRule.onNodeWithText("Brutalist").assert(isButton).performClick()
+        composeRule.onNodeWithText("Skip").assert(isButton).performClick()
+        assertEquals(listOf(OnboardingIntent.Answer(firstAnswer), OnboardingIntent.SkipRound), intents)
+
+        state = state.withMarkedAnswer()
+        composeRule.onNodeWithText("Brutalist").assert(isMarked)
+        composeRule.onAllNodes(isMarked).assertCountEquals(1)
+    }
+
+    @Test
+    fun `Here's your taste names the taste in four buttons and shows five designs`() {
+        show(OnboardingStep.YOUR_TASTE)
+
+        composeRule.onNodeWithText("Here's your taste").assert(isHeading()).assertIsFocused()
+        composeRule.onNodeWithText("Energetic and soft").assert(isButton).performClick()
+        composeRule.onNodeWithText("Glassmorphism").assert(isButton).performClick()
+        composeRule.onNodeWithText("Cool, Pastel").assert(isButton).performClick()
+        composeRule.onNodeWithText("for Music, Travel").assert(isButton).performClick()
+        composeRule.onNodeWithText("Looks good").performClick()
+
+        assertEquals(5, state.tasteDesigns.size)
+        state.tasteDesigns.forEach { design ->
+            composeRule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(design.title))
+        }
+        val steps =
+            listOf(OnboardingStep.FEEL, OnboardingStep.STYLES, OnboardingStep.TONES, OnboardingStep.THEMES)
+        assertEquals(steps.map(OnboardingIntent::Change) + OnboardingIntent.Finish, intents)
+    }
+
+    @Test
+    fun `Looks good waits for the designs and for the end`() {
+        show(stateOf(OnboardingStep.YOUR_TASTE).copy(tasteDesigns = emptyList()))
+        composeRule.onNodeWithText("Looks good").assertIsNotEnabled()
+
+        state = stateOf(OnboardingStep.YOUR_TASTE)
+        composeRule.onNodeWithText("Looks good").assertIsEnabled()
+
+        state = state.copy(isFinishing = true)
+        composeRule.onNodeWithText("Looks good").assertIsNotEnabled()
+    }
+
+    private val isMarked = SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)
 
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 

@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -47,11 +48,6 @@ fun PickCard(
     enabled: Boolean = true,
     picture: @Composable () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    val outline by animateColorAsState(
-        targetValue = if (isPicked) colors.primary else colors.primary.copy(alpha = 0f),
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-    )
     Surface(
         checked = isPicked,
         onCheckedChange = onPickedChange,
@@ -61,30 +57,70 @@ fun PickCard(
             .semantics { role = Role.Checkbox },
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
-        color = colors.surfaceContainer,
-        border = BorderStroke(PickedOutline, outline),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = pickOutline(isPicked),
     ) {
-        Box {
-            Column(
-                modifier = Modifier.align(Alignment.Center).padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                picture()
-                PickName(name)
-            }
-            PickCheck(isPicked, Modifier.align(Alignment.TopEnd).padding(4.dp))
+        PickContent(name, isPicked, picture)
+    }
+}
+
+@Composable
+fun PickButton(
+    name: String,
+    isPicked: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    picture: @Composable () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier
+            .sizeIn(minWidth = 96.dp, minHeight = 48.dp)
+            .semantics {
+                role = Role.Button
+                selected = isPicked
+            },
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = pickOutline(isPicked),
+    ) {
+        PickContent(name, isPicked, picture)
+    }
+}
+
+@Composable
+private fun pickOutline(isPicked: Boolean): BorderStroke {
+    val color = MaterialTheme.colorScheme.primary
+    val outline by animateColorAsState(
+        targetValue = if (isPicked) color else color.copy(alpha = 0f),
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+    )
+    return BorderStroke(PickedOutline, outline)
+}
+
+@Composable
+private fun PickContent(name: String, isPicked: Boolean, picture: @Composable () -> Unit) {
+    Box {
+        Column(
+            modifier = Modifier.align(Alignment.Center).padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            picture()
+            PickName(name)
         }
+        PickCheck(isPicked, Modifier.align(Alignment.TopEnd).padding(4.dp))
     }
 }
 
 @Composable
 private fun PickName(name: String) {
     val style = MaterialTheme.typography.labelLarge
+    val largestSize = with(LocalDensity.current) { style.fontSize.toDp() }
     Text(
         text = name,
         modifier = Modifier
-            .heightIn(min = with(LocalDensity.current) { style.lineHeight.toDp() })
+            .heightIn(min = largestSize * (style.lineHeight.value / style.fontSize.value))
             .wrapContentHeight(),
         autoSize = WholeWordsAutoSize(minFontSize = SmallestNameSize, maxFontSize = style.fontSize),
         overflow = TextOverflow.Ellipsis,

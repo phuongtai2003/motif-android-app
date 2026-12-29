@@ -151,7 +151,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 
 ### 4f: This or that, and Here's your taste
 - [x] 16. The round and the end in the ViewModel. T-19, T-20, T-21
-- [ ] 17. `ThisOrThatStep.kt`, `YourTasteStep.kt`, `TasteLine.kt`. T-16 to T-18, T-22
+- [x] 17. `ThisOrThatStep.kt`, `YourTasteStep.kt`, `TasteLine.kt`. T-16 to T-18, T-22
 
 ### 4g: the app starts with Welcome
 - [ ] 18. `OnboardingEntry.kt`, Koin module, `SharedModules.kt`, `MotifApp.kt`, `StartScreen`, `MainViewModel`, `BackStacks.kt`. T-23, T-24, T-25
