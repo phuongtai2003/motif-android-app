@@ -211,6 +211,64 @@ class FeedViewModelTest {
     }
 
     @Test
+    fun `Not for me takes the design out of the feed with its lesson and Undo gives both back`() = runTest {
+        val warmDesign = tidalGlass.copy(recipe = tidalGlass.recipe.copy(tags = listOf("warm")))
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(warmDesign, lemonPress), bothTemplates))
+        val cellsBefore = viewModel.shownCells()
+
+        viewModel.onIntent(FeedIntent.NotForMe(warmDesign.id))
+        assertEquals(FeedEffect.OfferUndo(warmDesign.id, hasUndoFailed = false), viewModel.effects.first())
+        assertEquals(listOf(lemonPressCell), viewModel.shownCells())
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 0.75), tasteRepository.weights())
+
+        viewModel.onIntent(FeedIntent.UndoNotForMe(warmDesign.id))
+        assertEquals(cellsBefore, viewModel.shownCells())
+        assertEquals(mapOf(Tag(TagKind.TONE, "warm") to 1.0), tasteRepository.weights())
+        viewModel.onIntent(FeedIntent.OpenSettings)
+        assertEquals(FeedEffect.Navigate(SettingsNavKey), viewModel.effects.first())
+    }
+
+    @Test
+    fun `a design that can't be hidden stays and an Undo that failed is offered again`() = runTest {
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        repository.failsWrites = true
+        viewModel.onIntent(FeedIntent.NotForMe(tidalGlass.id))
+        assertEquals(FeedEffect.ShowHideFailure, viewModel.effects.first())
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
+
+        repository.failsWrites = false
+        viewModel.onIntent(FeedIntent.NotForMe(tidalGlass.id))
+        assertEquals(FeedEffect.OfferUndo(tidalGlass.id, hasUndoFailed = false), viewModel.effects.first())
+        repository.failsWrites = true
+        viewModel.onIntent(FeedIntent.UndoNotForMe(tidalGlass.id))
+
+        assertEquals(FeedEffect.OfferUndo(tidalGlass.id, hasUndoFailed = true), viewModel.effects.first())
+        assertEquals(listOf(lemonPressCell), viewModel.shownCells())
+    }
+
+    @Test
+    fun `a type whose last design is hidden is filled and Undo brings the design back before the new ones`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        runCurrent()
+
+        viewModel.onIntent(FeedIntent.NotForMe(lemonPress.id))
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        assertEquals(listOf(buttonTemplate.id), repository.templateOfEachPage())
+        assertEquals(20, viewModel.shownCells().size)
+
+        viewModel.onIntent(FeedIntent.UndoNotForMe(lemonPress.id))
+        runCurrent()
+        assertEquals(lemonPressCell, viewModel.shownCells().first())
+        assertEquals(21, viewModel.shownCells().size)
+        assertEquals(lemonPress.id, viewModel.state.value.firstDesign)
+        assertEquals(1, repository.addedPages.size)
+    }
+
+    @Test
     fun `when a write fails the cells stay as they are`() = runTest {
         val repository = FakeDesignRepository(listOf(tidalGlass.copy(isSaved = true), lemonPress))
         val viewModel = viewModelOf(repository)

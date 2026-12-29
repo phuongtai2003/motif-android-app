@@ -14,14 +14,17 @@ internal fun cellActions(
     onSavedChange: (Boolean) -> Unit,
     onAddToCollection: () -> Unit,
     onRemoveFromCollection: (() -> Unit)?,
+    onNotForMe: (() -> Unit)?,
 ): List<CellAction> {
     val saveLabel =
         stringResource(if (isSaved) Res.string.design_grid_remove_from_saved else Res.string.design_grid_save)
     val addLabel = stringResource(Res.string.design_grid_add_to_collection)
+    val notForMeLabel = stringResource(Res.string.design_grid_not_for_me)
     val removeLabel = stringResource(Res.string.design_grid_remove_from_collection)
     return listOfNotNull(
         CellAction(saveLabel) { onSavedChange(!isSaved) },
         CellAction(addLabel, onAddToCollection),
+        onNotForMe?.takeIf { !isSaved }?.let { CellAction(notForMeLabel, it) },
         onRemoveFromCollection?.let { CellAction(removeLabel, it) },
     )
 }

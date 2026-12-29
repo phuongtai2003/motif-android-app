@@ -11,6 +11,7 @@ import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.model.DesignRating
@@ -57,6 +58,8 @@ internal class FeedViewModel(
             is FeedIntent.OpenDesign -> send(FeedEffect.ShowDetail(intent.id))
             is FeedIntent.SetSaved -> setSaved(intent.id, intent.isSaved)
             is FeedIntent.AddToCollection -> send(FeedEffect.Navigate(AddToCollectionNavKey(intent.id)))
+            is FeedIntent.NotForMe -> hideDesign(intent.id)
+            is FeedIntent.UndoNotForMe -> bringBack(intent.id)
             is FeedIntent.SelectType -> selectType(intent.type)
             FeedIntent.QuickMix -> quickMix()
             FeedIntent.OpenSettings -> send(FeedEffect.Navigate(SettingsNavKey))
@@ -100,6 +103,22 @@ internal class FeedViewModel(
     private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
             rateDesign(if (isSaved) DesignRating.Save(id) else DesignRating.Unsave(id))
+        }
+    }
+
+    private fun hideDesign(id: DesignId) {
+        viewModelScope.launch {
+            when (rateDesign(DesignRating.NotForMe(id))) {
+                is DesignWriteResult.Written -> send(FeedEffect.OfferUndo(id, hasUndoFailed = false))
+                DesignWriteResult.Failed -> send(FeedEffect.ShowHideFailure)
+            }
+        }
+    }
+
+    private fun bringBack(id: DesignId) {
+        viewModelScope.launch {
+            val result = rateDesign(DesignRating.UndoNotForMe(id))
+            if (result is DesignWriteResult.Failed) send(FeedEffect.OfferUndo(id, hasUndoFailed = true))
         }
     }
 

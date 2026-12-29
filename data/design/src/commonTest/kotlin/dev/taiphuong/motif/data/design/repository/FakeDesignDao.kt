@@ -67,6 +67,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         write { rows -> rows.map { if (it.id == id) it.copy(bookmarkedAt = bookmarkedAt) else it } }
     }
 
+    override suspend fun setHiddenAt(id: Long, hiddenAt: Long?) {
+        checkWritable()
+        write { rows -> rows.map { if (it.id == id) it.copy(hiddenAt = hiddenAt) else it } }
+    }
+
     override suspend fun insert(design: DesignEntity): Long {
         checkWritable()
         val id = nextId(rows)

@@ -89,12 +89,22 @@ internal class RoomDesignRepository(
         DesignWriteResult.Written(id)
     }
 
+    override suspend fun hide(id: DesignId): DesignWriteResult = setHiddenAt(id, currentTimeMillis())
+
+    override suspend fun show(id: DesignId): DesignWriteResult = setHiddenAt(id, hiddenAt = null)
+
     override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult =
         writeOr(DesignWriteResult.Failed) {
             val parentRow = designDao.design(parent.value) ?: return DesignWriteResult.Failed
             val type = componentTypeOf(parentRow) ?: return DesignWriteResult.Failed
             val copyId = designDao.insert(copyRow(parentRow, type, recipe))
             DesignWriteResult.Written(DesignId(copyId))
+        }
+
+    private suspend fun setHiddenAt(id: DesignId, hiddenAt: Long?): DesignWriteResult =
+        writeOr(DesignWriteResult.Failed) {
+            designDao.setHiddenAt(id.value, hiddenAt)
+            DesignWriteResult.Written(id)
         }
 
     private fun FeedRow.toDesign(): Design? = design.toDesign()?.copy(collectionCount = collectionCount)

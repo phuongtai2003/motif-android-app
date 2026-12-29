@@ -50,6 +50,17 @@ class FeedScreenScreenshotTest {
     @Test
     fun mixFailedDark() = captureFooter(MixState.FAILED, darkTheme = true)
 
+    @Test
+    fun hiddenLight() = captureHidden(darkTheme = false)
+
+    @Test
+    fun hiddenDark() = captureHidden(darkTheme = true)
+
+    private fun captureHidden(darkTheme: Boolean) {
+        composeRule.showFeedWithSecondFrame(cellsOfTenDesigns, darkTheme, offersUndo = true)
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun captureFooter(mix: MixState, darkTheme: Boolean) {
         composeRule.showFeedWithSecondFrame(cellsOfTenDesigns, darkTheme, mix = mix)
         composeRule.onRoot().performTouchInput { repeat(3) { swipeUp() } }

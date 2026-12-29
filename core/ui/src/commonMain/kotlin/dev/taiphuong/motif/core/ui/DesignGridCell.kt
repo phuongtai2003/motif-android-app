@@ -59,11 +59,14 @@ internal fun DesignGridCell(
     onSavedChange: (Boolean) -> Unit,
     onAddToCollection: () -> Unit,
     onRemoveFromCollection: (() -> Unit)?,
+    onNotForMe: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
-    val actions = cellActions(cell.isSaved, onSavedChange, onAddToCollection, onRemoveFromCollection)
+    val actions = cellActions(cell.isSaved, onSavedChange, onAddToCollection, onRemoveFromCollection, onNotForMe)
     val shape = MaterialTheme.shapes.extraLarge
     Card(
+        modifier = modifier,
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = if (isSelected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,

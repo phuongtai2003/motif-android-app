@@ -1,11 +1,16 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import org.jetbrains.compose.resources.stringResource
 
 internal const val SWIPES_TO_THE_END = 6
 
@@ -45,15 +50,28 @@ internal fun FeedPicture(
     selectedDesign: DesignId? = null,
     mix: MixState = MixState.READY,
     onModelBenchmarkClick: (() -> Unit)? = null,
+    offersUndo: Boolean = false,
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    if (offersUndo) OfferUndo(snackbarHostState)
     MotifTheme(darkTheme = darkTheme) {
         FeedContent(
             state = feedStateOf(cells).copy(mix = mix),
             cells = cells.asLoadedPages(),
             selectedDesign = selectedDesign,
+            snackbarHostState = snackbarHostState,
             onIntent = {},
             onModelBenchmarkClick = onModelBenchmarkClick,
             modifier = modifier,
         )
+    }
+}
+
+@Composable
+private fun OfferUndo(snackbarHostState: SnackbarHostState) {
+    val hidden = stringResource(Res.string.feed_hidden)
+    val undo = stringResource(Res.string.feed_hidden_undo)
+    LaunchedEffect(hidden, undo) {
+        snackbarHostState.showSnackbar(hidden, undo, duration = SnackbarDuration.Indefinite)
     }
 }

@@ -12,4 +12,8 @@ sealed interface DesignRating {
     data class SaveCopy(val parent: DesignId, val recipe: Recipe) : DesignRating
 
     data class SaveInCollection(val design: DesignId, val collection: CollectionId) : DesignRating
+
+    data class NotForMe(val design: DesignId) : DesignRating
+
+    data class UndoNotForMe(val design: DesignId) : DesignRating
 }

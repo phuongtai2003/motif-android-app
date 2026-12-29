@@ -122,6 +122,53 @@ class RateDesignTest {
     }
 
     @Test
+    fun `Not for me hides the design and takes a quarter and Undo gives it back`() = runTest {
+        assertEquals(DesignWriteResult.Written(unsaved.id), rateDesign(DesignRating.NotForMe(unsaved.id)))
+        assertEquals(savedInVersion1.id, firstInFeed())
+        assertEquals(mapOf(warm to 0.75), taste.weights())
+
+        assertEquals(DesignWriteResult.Written(unsaved.id), rateDesign(DesignRating.UndoNotForMe(unsaved.id)))
+        assertEquals(unsaved.id, firstInFeed())
+        assertEquals(mapOf(warm to 1.0), taste.weights())
+    }
+
+    @Test
+    fun `Not for me on a saved or an unreadable design fails and hides nothing`() = runTest {
+        designs.setDesigns(listOf(savedInVersion1, unsaved))
+        val results = listOf(savedInVersion1.id, DesignId(99)).map { rateDesign(DesignRating.NotForMe(it)) }
+
+        assertEquals(List(2) { DesignWriteResult.Failed }, results)
+        assertEquals(savedInVersion1.id, firstInFeed())
+        assertEquals(emptyMap(), taste.weights())
+    }
+
+    @Test
+    fun `a save after Not for me makes the lesson 1 and Undo keeps it and shows the design`() = runTest {
+        rateDesign(DesignRating.NotForMe(unsaved.id))
+
+        rateDesign(DesignRating.Save(unsaved.id))
+        assertEquals(mapOf(warm to 2.0), taste.weights())
+
+        rateDesign(DesignRating.UndoNotForMe(unsaved.id))
+        assertEquals(mapOf(warm to 2.0), taste.weights())
+        assertEquals(unsaved.id, firstInFeed())
+    }
+
+    @Test
+    fun `a failed Not for me teaches nothing and a failed Undo takes nothing back`() = runTest {
+        designs.failsWrites = true
+        assertEquals(DesignWriteResult.Failed, rateDesign(DesignRating.NotForMe(unsaved.id)))
+        assertEquals(emptyMap(), taste.weights())
+        designs.failsWrites = false
+        rateDesign(DesignRating.NotForMe(unsaved.id))
+        designs.failsWrites = true
+
+        assertEquals(DesignWriteResult.Failed, rateDesign(DesignRating.UndoNotForMe(unsaved.id)))
+
+        assertEquals(mapOf(warm to 0.75), taste.weights())
+    }
+
+    @Test
     fun `a design that can't be read is saved without a lesson`() = runTest {
         val unreadable = object : DesignRepository by designs {
             override suspend fun design(id: DesignId): Design? = null
@@ -169,6 +216,8 @@ class RateDesignTest {
         assertEquals(listOf(true, true), listOf(unsaved, alsoUnsaved).map { isSaved(it.id) })
         assertEquals(mapOf(warm to 3.0), taste.weights())
     }
+
+    private suspend fun firstInFeed(): DesignId? = designs.observeFirstOfFeed(type = null).first()
 
     private fun rateDesignWith(designs: DesignRepository) =
         RateDesign(designs, collections, FakeTemplateRepository(), taste)
