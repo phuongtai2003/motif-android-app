@@ -4,6 +4,8 @@ import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.TagKind
 
+internal val stepsOfPicks = OnboardingStep.THEMES..OnboardingStep.FEEL
+
 internal val OnboardingStep.kind: TagKind?
     get() = when (this) {
         OnboardingStep.THEMES -> TagKind.THEME
