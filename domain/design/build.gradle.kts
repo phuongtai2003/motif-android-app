@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.model)
+            implementation(libs.androidx.paging.common)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.koin.core)
         }

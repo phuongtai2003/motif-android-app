@@ -224,7 +224,7 @@ Rules for the builder:
 
 ### 2b: the paged read
 
-- [ ] 3. The four libraries: `paging-common`, `paging-compose`, `paging-testing` 3.5.3 and `room3-paging` with the version of Room.
+- [x] 3. The four libraries: `paging-common`, `paging-compose`, `paging-testing` 3.5.3 and `room3-paging` with the version of Room.
   Files: `gradle/libs.versions.toml`, `build.gradle.kts` of `core/database`, `domain/design`, `data/design`, `core/testing`
 - [ ] 4. `feedPages` with `@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)`, `feed(type)` and `observeFirstOfFeed(type)` (AC-21, AC-22). T-1, T-2. The fakes answer with `PagingData.from`.
   Files: `FeedRow` (new), `DesignDao`, `DesignRepository`, `RoomDesignRepository`, `FakeDesignRepository`, `FakeDesignDao`, `DesignDaoTest`, `RoomDesignRepositoryTest`
