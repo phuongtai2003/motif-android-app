@@ -113,7 +113,7 @@ The lockout that #317 describes stays out of scope. This part doesn't depend on 
 Six stacked pull requests of about 400 lines. Each names #321, and nothing is merged by me. Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test` and `koverVerify`.
 
 ### 3a: version 2 of the database
-- [x] 1. The two entities, `TasteDao`, `MotifDatabase` with version 2, `2.json`, the DAO in both `DatabaseModule` files (AC-30). `docs/motif.md`, section 9: the two tables. T-1 to T-3. Passed in the Android host tests, still to be run on iOS
+- [x] 1. The two entities, `TasteDao`, `MotifDatabase` with version 2, `2.json`, the DAO in both `DatabaseModule` files (AC-30). `docs/motif.md`, section 9: the two tables. T-1 to T-3
 
 ### 3b: Quick mix follows what was learned
 - [ ] 2. `Lesson`, `tagWeight`, `tasteTags`, `TasteRepository` in `:domain:taste`, `FakeTasteRepository` in `:core:testing`. T-4, T-5
