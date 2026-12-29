@@ -58,6 +58,7 @@ internal fun FeedPicture(
         FeedContent(
             state = feedStateOf(cells).copy(mix = mix),
             cells = cells.asLoadedPages(),
+            freshStarts = 0,
             selectedDesign = selectedDesign,
             snackbarHostState = snackbarHostState,
             onIntent = {},

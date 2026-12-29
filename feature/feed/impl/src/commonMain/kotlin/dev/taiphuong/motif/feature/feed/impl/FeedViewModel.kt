@@ -53,7 +53,6 @@ internal class FeedViewModel(
     private var emptyCheck: Job? = null
 
     init {
-        startAgainIfWanted()
         viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
     }
@@ -67,7 +66,7 @@ internal class FeedViewModel(
             is FeedIntent.UndoNotForMe -> bringBack(intent.id)
             is FeedIntent.SelectType -> selectType(intent.type)
             FeedIntent.QuickMix -> quickMix()
-            FeedIntent.StartAgain -> startAgainIfWanted()
+            FeedIntent.Shown, FeedIntent.StartAgain -> startAgainIfWanted()
             FeedIntent.OpenSettings -> send(FeedEffect.Navigate(SettingsNavKey))
         }
     }
@@ -99,8 +98,11 @@ internal class FeedViewModel(
         }
     }
 
-    private fun startAgainIfWanted() = mixOneAtATime {
-        if (tasteSettingsRepository.wantsFreshFeed()) mixFreshFeed() else MixState.READY
+    private fun startAgainIfWanted() {
+        viewModelScope.launch {
+            state.first { it.mix != MixState.WORKING }
+            if (tasteSettingsRepository.wantsFreshFeed()) mixOneAtATime { mixFreshFeed() }
+        }
     }
 
     private fun mixOneAtATime(mix: suspend () -> MixState) {
@@ -120,8 +122,23 @@ internal class FeedViewModel(
     }
 
     private suspend fun mixFreshFeed(): MixState = when (startFeedAgain()) {
-        FeedWriteResult.Written -> MixState.ADDED
+        FeedWriteResult.Written -> showFreshFeed()
         FeedWriteResult.Failed -> if (isEmpty(type = null)) MixState.FAILED else keepOldDesigns()
+    }
+
+    private fun showFreshFeed(): MixState {
+        val cells = newCellsOf(type = null)
+        _state.update {
+            val changesType = it.selectedType != null
+            it.copy(
+                selectedType = null,
+                cells = cells,
+                firstDesign = if (changesType) null else it.firstDesign,
+                firstHasNoCell = !changesType && it.firstHasNoCell,
+            )
+        }
+        send(FeedEffect.ShowTop)
+        return MixState.ADDED
     }
 
     private fun keepOldDesigns(): MixState {

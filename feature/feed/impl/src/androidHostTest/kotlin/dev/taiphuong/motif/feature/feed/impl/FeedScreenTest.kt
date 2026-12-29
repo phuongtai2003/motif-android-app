@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,6 +37,7 @@ import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -46,11 +48,13 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.Lifecycle
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
@@ -218,6 +222,18 @@ class FeedScreenTest {
         composeRule.onNodeWithContentDescription("Design 0, card").assertDoesNotExist()
 
         state = state.copy(selectedType = ComponentType.CARD)
+
+        composeRule.onNodeWithContentDescription("Design 0, card").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a fresh start of the same type starts at the top`() {
+        var freshStarts by mutableIntStateOf(0)
+        val cells = manyDesigns.toList()
+        composeRule.setContent { Feed(feedStateOf(cells), cells, freshStarts = freshStarts) }
+        composeRule.onNode(isGrid).performScrollToIndex(manyDesigns.lastIndex)
+
+        freshStarts++
 
         composeRule.onNodeWithContentDescription("Design 0, card").assertIsDisplayed()
     }
@@ -567,14 +583,84 @@ class FeedScreenTest {
         assertEquals(1, designs.freshPages.size)
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a feed that was scrolled down on Cards shows the first new design and All after a fresh start`() = runTest {
+        designs.setDesigns(manyDesigns.map { Design(it.id, it.recipe) })
+        showScreen()
+        composeRule.onNodeWithText("Cards").performClick()
+        composeRule.onNode(isGrid).performScrollToIndex(manyDesigns.lastIndex)
+        composeRule.onNodeWithContentDescription("Design 0, card").assertDoesNotExist()
+
+        tasteSettings.setWantsFreshFeed(true)
+        pauseAndResume()
+        composeRule.waitUntil { designs.freshPages.isNotEmpty() }
+        val firstNewDesign = designs.freshPages.single().first().title
+        waitForText(firstNewDesign)
+
+        composeRule.onNodeWithText("All").assertIsSelected()
+        composeRule.onNodeWithText(firstNewDesign).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a page that can't be written has Retry in the footer also when the feed shows again`() {
+        designs.failsWrites = true
+        showScreen()
+        composeRule.onNodeWithText("Quick mix").performClick()
+        waitForText("Retry")
+
+        pauseAndResume()
+
+        composeRule.onNodeWithText(lineOf(MixState.FAILED)).assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a fresh start after the end of the process shows the first new design`() = runTest {
+        tasteSettings.setWantsFreshFeed(true)
+        val restoration = StateRestorationTester(composeRule)
+        var viewModel = newViewModel()
+        restoration.setContent {
+            MotifTheme {
+                FeedScreen(viewModel, openDesign = null, isOnTop = true, {}, {}, onModelBenchmarkClick = null)
+            }
+        }
+        composeRule.waitUntil { designs.freshPages.size == 1 }
+        waitForText(designs.freshPages.last().first().title)
+        composeRule.onNode(isGrid).performTouchInput {
+            repeat(2) { swipe(Offset(centerX, height * 0.8f), Offset(centerX, height * 0.4f), durationMillis = 600) }
+        }
+        composeRule.waitForIdle()
+
+        viewModel = newViewModel()
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(1_000)
+        tasteSettings.setWantsFreshFeed(true)
+        pauseAndResume()
+        composeRule.waitUntil { designs.freshPages.size == 2 }
+        composeRule.mainClock.advanceTimeBy(1_000)
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(designs.freshPages.last().first().title).assertIsDisplayed()
+    }
+
+    private fun pauseAndResume() {
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        composeRule.waitForIdle()
+    }
+
     private fun waitForText(text: String) =
         composeRule.waitUntil { composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
-    private fun showScreen(showsTwoPanes: Boolean = false) {
+    private fun newViewModel(): FeedViewModel {
         val templates = FakeTemplateRepository(listOf(musicCard03, ctaButton01))
         val taste = FakeTasteRepository()
         val readTastes = ReadTastes(taste, tasteSettings)
-        val viewModel = FeedViewModel(
+        return FeedViewModel(
             designs,
             templates,
             tasteSettings,
@@ -582,6 +668,10 @@ class FeedScreenTest {
             StartFeedAgain(designs, templates, tasteSettings, readTastes, OneTasteChangeAtATime()),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
+    }
+
+    private fun showScreen(showsTwoPanes: Boolean = false) {
+        val viewModel = newViewModel()
         var openDesign by mutableStateOf<DesignId?>(null)
         composeRule.setContent {
             CompositionLocalProvider(LocalShowsTwoPanes provides showsTwoPanes) {
@@ -659,10 +749,12 @@ class FeedScreenTest {
         cells: List<DesignCell>,
         selectedDesign: DesignId? = null,
         onModelBenchmarkClick: (() -> Unit)? = null,
+        freshStarts: Int = 0,
     ) = MotifTheme {
         FeedContent(
             state = state,
             cells = cells.asLoadedPages(),
+            freshStarts = freshStarts,
             selectedDesign = selectedDesign,
             snackbarHostState = remember { SnackbarHostState() },
             onIntent = ::record,
@@ -680,7 +772,7 @@ class FeedScreenTest {
 
             is FeedIntent.SelectType -> selectedTypes += intent.type
 
-            is FeedIntent.NotForMe, is FeedIntent.UndoNotForMe, FeedIntent.StartAgain -> error(
+            FeedIntent.Shown, is FeedIntent.NotForMe, is FeedIntent.UndoNotForMe, FeedIntent.StartAgain -> error(
                 "Shown by FeedScreen only",
             )
 
