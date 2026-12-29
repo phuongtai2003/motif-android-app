@@ -5,7 +5,6 @@ import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.StylePreset
 import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
-import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.design.rule.blendColors
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import kotlin.test.Test
@@ -14,6 +13,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 private const val MIN_TEXT_CONTRAST = 4.5
+private const val PALETTES_IN_A_TONE = 3
 
 class PresetsFileTest {
     private val presets by lazy { parsePresets(PRESETS_JSON) }
@@ -59,7 +59,15 @@ class PresetsFileTest {
             ),
         )
 
-        assertEquals(TonePreset("neon", listOf(palette)), presets.tones.single { it.name == "neon" })
+        assertEquals(palette, presets.tones.single { it.name == "neon" }.palettes.first())
+    }
+
+    @Test
+    fun `each tone has 3 palettes and no two of the file are the same`() {
+        presets.tones.forEach { tone -> assertEquals(PALETTES_IN_A_TONE, tone.palettes.size, tone.name) }
+
+        val palettes = presets.tones.flatMap { it.palettes }
+        assertEquals(palettes.distinct(), palettes)
     }
 
     @Test

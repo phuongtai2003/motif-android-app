@@ -150,7 +150,7 @@ About 60 changed lines, without the documents of the milestone.
 
 - [x] 1. The documents of the milestone as the first commit.
       Files: `docs/features/milestone-6-onboarding-feed/requirements.md`, `design.md`, `parts.md`, `plan-part-1.md`
-- [ ] 2. The 14 palettes of the table in `design.md`, "The palettes", in the order of the table (AC-40). A script outside the repository compares the file with that table once. In `PresetsFileTest`, "neon" compares its first palette, and T-1 is new.
+- [x] 2. The 14 palettes of the table in `design.md`, "The palettes", in the order of the table (AC-40). A script outside the repository compares the file with that table once. In `PresetsFileTest`, "neon" compares its first palette, and T-1 is new.
       Files: `data/design/assets/presets.json`, `data/design/src/commonTest/.../PresetsFileTest.kt` (change)
       Check: `./gradlew :data:design:testAndroidHostTest`
 - [ ] 3. Section 6.8 of the brief: the new list of tones, and "Each tone has 3 palettes since Milestone 6" in place of the line that asks for 3 to 5.
