@@ -1,6 +1,6 @@
 # Milestone 6, part 4: onboarding, plan
 
-Status: Built on 29 December 2026, checks on the Mac are open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
+Status: Built on 29 December 2026, the check by hand on iOS is open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
 
 Issue #322. After it, Motif asks for the user's taste before the first Feed, shows 5 matching designs and starts Feed with them.
 
@@ -215,5 +215,5 @@ Seven branches `milestone-6/4a-...` to `4g-...`, and the Mac in a worktree of it
 ## Checks
 
 - [x] Review: three problems, all fixed. Buttons ignore a second tap for 300 ms after a step changed, a damaged `tastes` file counts as `DONE`, a pick that finds no room is taken out (2026-12-29, `c7d3763`)
-- [ ] Testing: no criterion fails (2026-12-29, `89606c6`). Open: T-27 by hand, the iOS tests after the fixes of the review, and the 51 iOS pictures in git
+- [ ] Testing: no criterion fails on both platforms (2026-12-29, `c46cc11`), T-27 passes on Android. Open: T-27 on iOS with "Reduce Motion"
 - [x] Security testing: ready (2026-12-29, `89606c6`)
