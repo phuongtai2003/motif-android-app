@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.minus
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -35,11 +35,12 @@ import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.core.ui.AtLeastColumns
+import dev.taiphuong.motif.core.ui.rememberGridStateAtLastScroll
 import dev.taiphuong.motif.domain.design.model.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.component.CollectionNameDialog
 import dev.taiphuong.motif.feature.library.impl.component.EmptyState
-import dev.taiphuong.motif.feature.library.impl.component.LibraryContentMaxWidth
 import dev.taiphuong.motif.feature.library.impl.component.LibraryScaffold
 import dev.taiphuong.motif.feature.library.impl.component.LibraryView
 import dev.taiphuong.motif.feature.library.impl.component.LibraryViewSwitch
@@ -52,7 +53,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val SWITCH = "switch"
+
 private val RoomForFloatingButton = 88.dp
+private val CardMinWidth = 300.dp
+private val CardSpacing = 12.dp
 
 @Composable
 internal fun CollectionListScreen(
@@ -129,14 +134,18 @@ private fun CollectionCards(
     barPadding: PaddingValues,
 ) {
     val belowBar = PaddingValues(top = barPadding.calculateTopPadding())
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = AtLeastColumns(minCellSize = CardMinWidth, minColumns = 1),
         modifier = Modifier.fillMaxSize().padding(belowBar),
+        state = rememberGridStateAtLastScroll(listOf(SWITCH) + collections.map { it.id.value }),
         contentPadding = barPadding - belowBar +
             PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = RoomForFloatingButton),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(CardSpacing),
+        horizontalArrangement = Arrangement.spacedBy(CardSpacing),
     ) {
-        item(contentType = "switch") { LibraryViewSwitch(LibraryView.COLLECTIONS, onShowSaved) }
+        item(key = SWITCH, span = { GridItemSpan(maxLineSpan) }, contentType = SWITCH) {
+            LibraryViewSwitch(LibraryView.COLLECTIONS, onShowSaved)
+        }
         items(collections, key = { it.id.value }, contentType = { "card" }) { collection ->
             CollectionCard(collection, onClick = { onCollectionClick(collection.id) })
         }
@@ -148,7 +157,6 @@ private fun CollectionCard(collection: DesignCollection, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier
-            .widthIn(max = LibraryContentMaxWidth)
             .fillMaxWidth()
             .semantics { role = Role.Button },
         shape = MaterialTheme.shapes.extraLarge,
