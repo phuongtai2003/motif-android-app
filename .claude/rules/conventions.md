@@ -56,7 +56,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 - Domain modules are shared modules (`motif.shared.library`), and their `src/commonMain` is pure Kotlin. No `android.*` or `androidx.*` imports, except `androidx.paging`.
 - Reference feature: Feed opens Detail. `...` below stands for `src/commonMain/kotlin/dev/taiphuong/motif/<module path>`, and in `:app` for `src/main/kotlin/dev/taiphuong/motif`. Copy its shape for a new feature:
   `feature/feed/api/.../FeedNavKey.kt`, `feature/feed/impl/.../navigation/FeedEntry.kt`, `di/FeedFeatureModule.kt`, `FeedContract.kt`, `FeedViewModel.kt`, `FeedScreen.kt`, then `domain/design/.../DesignRepository.kt` and `data/design/.../RoomDesignRepository.kt`.
-- Folders of a feature `impl` module. A new feature starts with them. The features of today move by `docs/features/feature-folders/plan.md`, one pull request each. Until then a feature keeps its old places, and the examples in this file name the old places.
+- Folders of a feature `impl` module. A new feature starts with them. `FeatureFolderRulesTest` checks the places of the entries, the Koin module, the state, the actions and the messages, and that a contract and a ViewModel use nothing from `component/`.
 
   ```
   feature/<name>/impl/
@@ -103,7 +103,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 - **Screen:** `XxxScreen(state, callbacks)` holds no ViewModel, so screenshot tests can draw it. It never navigates by itself.
 - **ViewModel:** a plain `internal class XxxViewModel`, defined with `viewModelOf` in the `XxxFeatureModule.kt` of its module, with `private val _state = MutableStateFlow(XxxUiState())` and `val state = _state.asStateFlow()`. Start with MVVM, one public function per user action. Switch to MVI, one `onAction(action: XxxAction)` with a sealed interface, when a screen has more than about 5 actions (assumed).
 - **Nav key arguments:** the whole nav key is a constructor parameter of the ViewModel, and the entry passes it with `koinViewModel<XxxViewModel> { parametersOf(key) }`. Koin fills a parameter by its type, so each nav key type exists once. Example: `feature/detail/impl/.../navigation/DetailEntry.kt`.
-- **UiState:** one immutable data class with defaults, in `XxxContract.kt` (`XxxUiState.kt` in a feature that has not moved yet).
+- **UiState:** one immutable data class with defaults, in `XxxContract.kt`.
 - **Domain models** check their rules in `init {}`. Example: `domain/design/.../Design.kt`.
 - **Repository:** interface `XxxRepository` in `:domain:x`. The implementation is `internal` in `:data:x`, named after its source (`RoomDesignRepository`, `DataStoreAppearanceRepository`, not `DesignRepositoryImpl`), and bound to its interface in the Koin module of its data module, `XxxDataModule.kt`.
 - **Use case:** a class in the package `domain.x.usecase`, named as a verb phrase with no suffix (`ObserveCart`), with a plain constructor and one `operator fun invoke`, and listed in the Koin module of its domain module, `XxxDomainModule.kt`. Write one only when it holds logic. A ViewModel may call a repository interface directly (assumed).

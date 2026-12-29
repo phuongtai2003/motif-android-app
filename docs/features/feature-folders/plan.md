@@ -1,6 +1,6 @@
 # Feature folders, plan
 
-Status: Approved
+Status: Done
 
 **What gets better:** someone who opens a feature sees at once where its entry, its Koin module, its state and its screen are, and Detail is no longer 32 files in one folder.
 
@@ -158,20 +158,20 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### Pull request 4: Settings and the rule
 
-- [ ] 11. Move `navigation/`, `di/` and `component/`, make the three contracts, and move the parts of Appearance, with the three declarations from the table (AC-1, AC-2)
+- [x] 11. Move `navigation/`, `di/` and `component/`, make the three contracts, and move the parts of Appearance, with the three declarations from the table (AC-1, AC-2)
       Files: as listed, and the two files of `:shared`
       Check: the checks of `settings`
-- [ ] 12. Move `aimodels/component/`, with its tests and 12 baselines (AC-1 to AC-3)
+- [x] 12. Move `aimodels/component/`, with its tests and 12 baselines (AC-1 to AC-3)
       Check: the checks of `settings`, then `./gradlew :feature:settings:impl:verifyRoborazziDebug` in its own call
-- [ ] 13. Add `FeatureFolderRulesTest.kt` to `:architecture-tests`, with a planted fault for each rule (AC-6):
+- [x] 13. Add `FeatureFolderRulesTest.kt` to `:architecture-tests`, with a planted fault for each rule (AC-6):
       `*Entry.kt` is only in `navigation/`, and `*FeatureModule.kt` only in `di/`. A class named `XxxUiState`, `XxxAction` or `XxxMessage` is declared only in a `*Contract.kt`. A contract and a ViewModel import nothing from `component`
       Check: `./gradlew :architecture-tests:test`
-- [ ] 14. Docs: take the sentences about the move out of `conventions.md` and name the new test there. Update the row of `:feature:settings:impl` and the row of "AI models" in `project-overview.md`
+- [x] 14. Docs: take the sentences about the move out of `conventions.md` and name the new test there. Update the row of `:feature:settings:impl` and the row of "AI models" in `project-overview.md`
       Check: read the diff, then `./gradlew lint`
 
 ### End
 
-- [ ] 15. The full run by the test table, once from scratch.
+- [x] 15. The full run by the test table, once from scratch. The result is in `test-report.md`.
 
 ## Test cases
 

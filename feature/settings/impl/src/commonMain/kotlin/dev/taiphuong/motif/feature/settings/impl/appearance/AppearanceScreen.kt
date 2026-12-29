@@ -9,24 +9,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.ChoiceButtons
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.settings.impl.Res
-import dev.taiphuong.motif.feature.settings.impl.components.SaveFailureMessage
-import dev.taiphuong.motif.feature.settings.impl.components.SettingsTopBar
+import dev.taiphuong.motif.feature.settings.impl.appearance.component.GroupHeading
+import dev.taiphuong.motif.feature.settings.impl.appearance.component.PreviewTiles
+import dev.taiphuong.motif.feature.settings.impl.appearance.component.ThemeList
+import dev.taiphuong.motif.feature.settings.impl.component.SaveFailureMessage
+import dev.taiphuong.motif.feature.settings.impl.component.SettingsTopBar
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance
 import dev.taiphuong.motif.feature.settings.impl.settings_dark_theme
 import dev.taiphuong.motif.feature.settings.impl.settings_light_theme
@@ -137,15 +136,6 @@ private fun ModeGroup(pickedMode: ThemeMode, onModePick: (ThemeMode) -> Unit) {
             onSelect = { onModePick(ThemeMode.entries[it]) },
         )
     }
-}
-
-@Composable
-internal fun GroupHeading(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmallEmphasized,
-        modifier = Modifier.semantics { heading() },
-    )
 }
 
 private val ThemeMode.label: StringResource
