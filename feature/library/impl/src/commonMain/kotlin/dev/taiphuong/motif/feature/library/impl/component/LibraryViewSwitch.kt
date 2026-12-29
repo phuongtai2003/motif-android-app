@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.ChoiceButtons
+import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.library_view_collections
 import dev.taiphuong.motif.feature.library.impl.library_view_saved

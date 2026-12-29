@@ -17,7 +17,7 @@ class ExperimentalRulesTest {
             .map { it.projectPath }
 
         assertEquals(
-            listOf("$DESIGN_SYSTEM_SOURCES/ExperimentalMaterial.kt"),
+            listOf("$DESIGN_SYSTEM_SOURCES/component/ExperimentalMaterial.kt"),
             filesWithOptIn,
             "Experimental Material parts are wrapped in ExperimentalMaterial.kt in :core:designsystem, " +
                 "so a Material update that changes them breaks one file.",

@@ -3,7 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl.component.panel
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_lock_template
 import dev.taiphuong.motif.feature.detail.impl.detail_template

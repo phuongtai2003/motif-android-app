@@ -12,7 +12,7 @@ import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.feature.detail.impl.TokenPanel
 import kotlin.test.assertEquals
 import org.junit.Test

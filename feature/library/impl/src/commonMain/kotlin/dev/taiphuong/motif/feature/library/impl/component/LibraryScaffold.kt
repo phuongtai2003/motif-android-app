@@ -13,8 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import dev.taiphuong.motif.core.designsystem.ColorClouds
-import dev.taiphuong.motif.core.designsystem.TitleBadge
+import dev.taiphuong.motif.core.designsystem.component.ColorClouds
+import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.library_title
 import org.jetbrains.compose.resources.stringResource

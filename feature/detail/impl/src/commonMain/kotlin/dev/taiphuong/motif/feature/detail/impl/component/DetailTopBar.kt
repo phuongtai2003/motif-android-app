@@ -7,12 +7,12 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import dev.taiphuong.motif.core.designsystem.BackButton
-import dev.taiphuong.motif.core.designsystem.FittingTitle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.StickerShape
-import dev.taiphuong.motif.core.designsystem.StickerToggleButton
-import dev.taiphuong.motif.core.designsystem.stickerShape
+import dev.taiphuong.motif.core.designsystem.component.BackButton
+import dev.taiphuong.motif.core.designsystem.component.FittingTitle
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
+import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import dev.taiphuong.motif.feature.detail.impl.DetailAction
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded

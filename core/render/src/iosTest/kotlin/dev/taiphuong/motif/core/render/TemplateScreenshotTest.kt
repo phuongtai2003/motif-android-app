@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.core.render
 
-import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.render.templates.ctaButton01PreviewRecipe
 import dev.taiphuong.motif.core.render.templates.musicCard03PreviewRecipe
 import dev.taiphuong.motif.core.render.templates.sampler01PreviewRecipe

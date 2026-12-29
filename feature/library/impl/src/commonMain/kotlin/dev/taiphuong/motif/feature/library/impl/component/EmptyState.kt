@@ -14,8 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.Sticker
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.Sticker
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 
 @Composable
 internal fun EmptyState(title: String, hint: String, modifier: Modifier = Modifier) {

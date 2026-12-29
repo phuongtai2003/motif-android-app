@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.library.impl.saved
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.library.impl.savedCells
 

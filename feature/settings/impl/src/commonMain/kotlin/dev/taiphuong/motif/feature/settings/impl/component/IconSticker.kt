@@ -9,8 +9,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import dev.taiphuong.motif.core.designsystem.StickerShape
-import dev.taiphuong.motif.core.designsystem.stickerShape
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 

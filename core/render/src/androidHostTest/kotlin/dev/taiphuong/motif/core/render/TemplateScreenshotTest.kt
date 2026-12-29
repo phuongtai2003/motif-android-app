@@ -6,7 +6,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
