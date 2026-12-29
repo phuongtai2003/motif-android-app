@@ -23,15 +23,15 @@ class ModelRulesTest {
         RegexOption.IGNORE_CASE,
     )
     private val fileThatMayNameTheExternalFolder =
-        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/AndroidDevice.android.kt"
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/device/AndroidDevice.android.kt"
     private val modelChange =
         Regex("""\b\w*modelRepository\s*(\?\.|\.|::)\s*(pick|download|delete)\b""", RegexOption.IGNORE_CASE)
     private val libraryName = Regex("""\bcom\W+google\W+ai\W+edge\W+litertlm\b""")
     private val fileThatMayNameTheLibrary =
-        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.android.kt"
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/engine/LiteRtModelEngine.android.kt"
     private val cLibraryName = Regex("""(?<![\w.])litertlm\s*\.""")
     private val fileThatMayNameTheCLibrary =
-        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine.ios.kt"
+        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/engine/LiteRtModelEngine.ios.kt"
     private val definitionOfTheCLibrary = "data/generation/src/nativeInterop/cinterop/litertlm.def"
     private val headersThatMayBeBound =
         setOf("CLiteRTLM/engine.h", "CLiteRTLM/conversation.h", "CLiteRTLM/error_reporter.h")
@@ -46,8 +46,8 @@ class ModelRulesTest {
         "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/engine/ModelSession.kt",
         fileThatMayNameTheLibrary,
         fileThatMayNameTheCLibrary,
-        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.android.kt",
-        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.ios.kt",
+        "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/di/GenerationDataModule.android.kt",
+        "data/generation/src/iosMain/kotlin/dev/taiphuong/motif/data/generation/di/GenerationDataModule.ios.kt",
     )
 
     @Test
