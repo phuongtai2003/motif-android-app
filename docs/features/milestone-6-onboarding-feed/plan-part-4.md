@@ -132,7 +132,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 ### 4b: Feed can start again
 - [x] 4. `startFeedAgain` in `DesignDao`, `DesignRepository` and its fake. T-5
 - [x] 5. `planPage` with `firstDesigns`, `StartFeedAgain`. T-6, T-7
-- [ ] 6. Feed with a wish: contract, ViewModel, screen, text. T-8
+- [x] 6. Feed with a wish: contract, ViewModel, screen, text. T-8
 - [ ] 7. Six more words for each tone in `theme-texts.json`, `docs/theme-texts.md` made again. T-9
 
 ### 4c: what onboarding shows

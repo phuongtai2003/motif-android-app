@@ -67,9 +67,11 @@ import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
+import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -79,6 +81,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val BAR_SIZE = 100
 private const val HIDDEN = "Hidden from Feed"
+private const val START_AGAIN_FAILURE = "Couldn't fill Feed again. Your designs are still here."
 
 @RunWith(RobolectricTestRunner::class)
 class FeedScreenTest {
@@ -104,6 +107,7 @@ class FeedScreenTest {
         ),
         listOf(musicCard03, ctaButton01),
     )
+    private val tasteSettings = FakeTasteSettingsRepository()
     private var settingsClicks = 0
     private var quickMixClicks = 0
 
@@ -543,13 +547,38 @@ class FeedScreenTest {
         assertEquals(listOf(lemonPress.id), shownDetails)
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a fresh start that failed leaves the designs and says so, and Retry starts the feed again`() = runTest {
+        tasteSettings.setWantsFreshFeed(true)
+        designs.failsWrites = true
+        showScreen()
+        waitForText(START_AGAIN_FAILURE)
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertIsDisplayed()
+
+        designs.failsWrites = false
+        composeRule.onNodeWithText("Retry").performClick()
+
+        composeRule.waitUntil {
+            composeRule.onAllNodesWithContentDescription("Tidal Glass, card").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithText(START_AGAIN_FAILURE).assertDoesNotExist()
+        assertEquals(1, designs.freshPages.size)
+    }
+
+    private fun waitForText(text: String) =
+        composeRule.waitUntil { composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
+
     private fun showScreen(showsTwoPanes: Boolean = false) {
         val templates = FakeTemplateRepository(listOf(musicCard03, ctaButton01))
         val taste = FakeTasteRepository()
+        val readTastes = ReadTastes(taste, tasteSettings)
         val viewModel = FeedViewModel(
             designs,
             templates,
-            AddQuickMix(designs, templates, ReadTastes(taste, FakeTasteSettingsRepository())),
+            tasteSettings,
+            AddQuickMix(designs, templates, readTastes),
+            StartFeedAgain(designs, templates, tasteSettings, readTastes),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
         var openDesign by mutableStateOf<DesignId?>(null)
@@ -643,11 +672,19 @@ class FeedScreenTest {
     private fun record(intent: FeedIntent) {
         when (intent) {
             is FeedIntent.OpenDesign -> clickedDesigns += intent.id
+
             is FeedIntent.SetSaved -> savedChanges += intent.id to intent.isSaved
+
             is FeedIntent.AddToCollection -> designsToAdd += intent.id
+
             is FeedIntent.SelectType -> selectedTypes += intent.type
-            is FeedIntent.NotForMe, is FeedIntent.UndoNotForMe -> error("Shown by FeedScreen only")
+
+            is FeedIntent.NotForMe, is FeedIntent.UndoNotForMe, FeedIntent.StartAgain -> error(
+                "Shown by FeedScreen only",
+            )
+
             FeedIntent.QuickMix -> quickMixClicks++
+
             FeedIntent.OpenSettings -> settingsClicks++
         }
     }
