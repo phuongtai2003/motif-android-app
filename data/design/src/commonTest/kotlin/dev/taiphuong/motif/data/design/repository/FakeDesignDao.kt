@@ -23,11 +23,12 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     var failsWrites = false
     var collectionCountOf: (designId: Long) -> Int = { 0 }
     val feedReads = mutableListOf<List<Long>>()
+    private val feedSources = mutableListOf<PagingSource<Int, FeedRow>>()
 
     override fun feedPages(componentType: String?): PagingSource<Int, FeedRow> {
         val feedRows = rowsOfFeed(rows, componentType).map { FeedRow(it, collectionCountOf(it.id)) }
         val pages = feedRows.asPagingSourceFactory().invoke()
-        return RecordedPages(pages, feedReads)
+        return RecordedPages(pages, feedReads).also { feedSources.add(it) }
     }
 
     override fun observeFirstOfFeed(componentType: String?): Flow<Long?> =
@@ -43,7 +44,7 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override suspend fun insertAll(designs: List<DesignEntity>) {
         insertCalls++
-        table.update { it + designs.mapIndexed { index, design -> design.copy(id = nextId(it) + index) } }
+        write { it + designs.mapIndexed { index, design -> design.copy(id = nextId(it) + index) } }
     }
 
     override fun observeSaved(): Flow<List<DesignEntity>> = table.map { rows ->
@@ -54,18 +55,23 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override suspend fun setBookmarkedAt(id: Long, bookmarkedAt: Long?) {
         checkWritable()
-        table.update { rows -> rows.map { if (it.id == id) it.copy(bookmarkedAt = bookmarkedAt) else it } }
+        write { rows -> rows.map { if (it.id == id) it.copy(bookmarkedAt = bookmarkedAt) else it } }
     }
 
     override suspend fun insert(design: DesignEntity): Long {
         checkWritable()
         val id = nextId(rows)
-        table.update { it + design.copy(id = id) }
+        write { it + design.copy(id = id) }
         return id
     }
 
     fun checkWritable() {
         if (failsWrites) throwSQLiteException(SQLITE_FULL, "the disk is full")
+    }
+
+    private fun write(change: (List<DesignEntity>) -> List<DesignEntity>) {
+        table.update(change)
+        feedSources.forEach { it.invalidate() }
     }
 
     private fun rowsOfFeed(rows: List<DesignEntity>, componentType: String?): List<DesignEntity> =
@@ -84,6 +90,7 @@ private class RecordedPages(
     override fun getRefreshKey(state: PagingState<Int, FeedRow>): Int? = pages.getRefreshKey(state)
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, FeedRow> {
+        yield()
         val result = pages.load(params)
         if (result is LoadResult.Page) reads.add(result.data.map { it.design.id })
         return result

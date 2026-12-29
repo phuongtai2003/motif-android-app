@@ -9,7 +9,7 @@ Written against `main` at `33636846`, where part 1 is merged. Code follows the r
 ## Approach
 
 - **Room holds the designs, Paging reads them, and only a tap or an empty Feed makes new ones.**
-- **Paging with placeholders and `maxSize = 100`.** The probe showed that an index then always means the same design.
+- **Paging with placeholders and `maxSize = 120`.** The probe, which ran with 100, showed that an index then always means the same design.
 - **A new module `:domain:taste` plans a page in pure functions with a `Random`,** so a seed tests every rule.
 - **The flows stop naming samples before the samples go,** so each first passes on the old Feed.
 
@@ -145,7 +145,7 @@ enum class MixState { READY, WORKING, ADDED, FAILED }
 fun FeedViewModel.cellsOf(type: ComponentType?): Flow<PagingData<DesignCell>>
 ```
 
-- **Paging:** `pageSize = 20`, `initialLoadSize = 40`, `prefetchDistance = 10`, `maxSize = 100`, `enablePlaceholders = true`, `jumpThreshold = 60`. It is set once, in `RoomDesignRepository`.
+- **Paging:** `pageSize = 20`, `initialLoadSize = 40`, `prefetchDistance = 10`, `maxSize = 120`, `enablePlaceholders = true`, `jumpThreshold = 60`. It is set once, in `RoomDesignRepository`. `maxSize` must not be lower than the first read of 40 and the 80 designs that a hint 60 places further reads after it, or Feed can crash (see "Changes to the plan").
 - **The query:** `feedId IS NOT NULL AND hiddenAt IS NULL`, the type if given, by `feedId, position`. The number of collections is a subquery, because `PagingData` can't be combined with a second flow.
 - **The type of a stored design** comes from its template, inside `addToFeed` (AC-18).
 
@@ -399,5 +399,6 @@ Rules for the builder:
 
 - **Step 4: `feed(type)` leaves out a row that can't be read with `flatMap`, not with `filter`.** So each row is read once and not twice. In Paging 3.5.3 both keep the same places (`PageEvent.kt`), so decision 8 still holds.
 - **Step 4: `FakeDesignRepository` takes a list of templates,** as `FakeTemplateRepository` does, because a `Design` does not name its type. Without it `feed(type)` could not answer for one type.
-- **Step 6: `PagedDesignGridTest` reads from a source that suspends at each read, as Room does.** With one that answers at once, Paging 3.5.3 throws an `IndexOutOfBoundsException` after a jump (`PageFetcherSnapshotState.kt`, line 456): it has already dropped the page that the last hint names. The same can happen in the app only when Feed is read again between such a drop and the next frame.
+- **Step 6: `PagedDesignGridTest` reads from a source that suspends at each read, as Room does.** With one that answers at once, Paging 3.5.3 throws an `IndexOutOfBoundsException` after a jump (`PageFetcherSnapshotState.kt`, line 456): it has already dropped the page that the last hint names. With `maxSize = 100` the app could reach the same crash without a jump and with a source that suspends, so `maxSize` changed in step 7.
 - **Step 7: the fakes tell more.** The pages of `FakeDesignRepository` say that everything is loaded, or `asSnapshot` waits for ever on the cached flow of the ViewModel. `FakeCollectionDao` tells `FakeDesignDao` the number of collections, because Feed now reads it in its own query. One test of `RoomDesignRepositoryTest` went with `observeDesigns`: the test of `feed` for a row that can't be read checks the same titles.
+- **Step 7: `maxSize` is 120, not 100.** A cell up to 60 places after the last loaded one is no jump. Paging then reads up to 80 designs after the page that the hint names. That page can have 40, and with 100 Paging dropped it. When the grid was no longer on the screen, the next write to `designs` threw in the scope that reads the pages. In the app that is `viewModelScope`, so it would end the app. A test in `RoomDesignRepositoryTest` fails with 100 and passes with 120. A jump can still crash with 120, but only with a source that answers at once: with reads that suspend, a jump to index 150 and a sweep over all targets passed (run once, not kept). The table of the probe and `PagedDesignGridTest` keep their 100.
