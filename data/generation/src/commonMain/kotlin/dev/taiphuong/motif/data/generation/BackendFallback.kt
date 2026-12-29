@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.Backend
-import dev.taiphuong.motif.domain.generation.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import kotlin.coroutines.cancellation.CancellationException
 
 internal sealed interface FallbackResult<out T> {

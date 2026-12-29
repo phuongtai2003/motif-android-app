@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.model
 
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.design.model.SlotSpec

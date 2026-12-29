@@ -1,13 +1,13 @@
 package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.core.testing.smallModelFile
-import dev.taiphuong.motif.domain.generation.Backend
-import dev.taiphuong.motif.domain.generation.BenchmarkReport
-import dev.taiphuong.motif.domain.generation.BenchmarkRow
-import dev.taiphuong.motif.domain.generation.EngineSettings
-import dev.taiphuong.motif.domain.generation.ReplyFormat
-import dev.taiphuong.motif.domain.generation.ReplyStats
-import dev.taiphuong.motif.domain.generation.summarize
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.engine.EngineSettings
+import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
+import dev.taiphuong.motif.domain.generation.engine.ReplyStats
+import dev.taiphuong.motif.domain.generation.model.BenchmarkReport
+import dev.taiphuong.motif.domain.generation.model.BenchmarkRow
+import dev.taiphuong.motif.domain.generation.model.summarize
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json

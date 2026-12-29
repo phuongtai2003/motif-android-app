@@ -2,7 +2,7 @@ package dev.taiphuong.motif.data.generation
 
 import androidx.work.Data
 import androidx.work.workDataOf
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
 
 private const val MODEL_ID = "modelId"
 private const val SAVED_BYTES = "savedBytes"

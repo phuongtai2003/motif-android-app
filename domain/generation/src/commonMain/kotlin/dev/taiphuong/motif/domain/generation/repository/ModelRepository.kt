@@ -1,5 +1,8 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.repository
 
+import dev.taiphuong.motif.domain.generation.model.ModelFile
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import kotlinx.coroutines.flow.Flow
 
 interface ModelRepository {

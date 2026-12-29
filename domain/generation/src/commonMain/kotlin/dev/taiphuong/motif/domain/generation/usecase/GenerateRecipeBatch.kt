@@ -1,16 +1,16 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
-import dev.taiphuong.motif.domain.generation.EngineReply
-import dev.taiphuong.motif.domain.generation.EngineSettings
-import dev.taiphuong.motif.domain.generation.GenerationRequest
-import dev.taiphuong.motif.domain.generation.GenerationResult
-import dev.taiphuong.motif.domain.generation.ModelSession
-import dev.taiphuong.motif.domain.generation.ParseResult
-import dev.taiphuong.motif.domain.generation.ReplyFormat
-import dev.taiphuong.motif.domain.generation.buildShortBatchPrompt
-import dev.taiphuong.motif.domain.generation.checkReply
-import dev.taiphuong.motif.domain.generation.parseShortRecipes
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.EngineSettings
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
+import dev.taiphuong.motif.domain.generation.model.GenerationRequest
+import dev.taiphuong.motif.domain.generation.model.GenerationResult
+import dev.taiphuong.motif.domain.generation.rule.ParseResult
+import dev.taiphuong.motif.domain.generation.rule.buildShortBatchPrompt
+import dev.taiphuong.motif.domain.generation.rule.checkReply
+import dev.taiphuong.motif.domain.generation.rule.parseShortRecipes
 
 class GenerateRecipeBatch(
     private val session: ModelSession,

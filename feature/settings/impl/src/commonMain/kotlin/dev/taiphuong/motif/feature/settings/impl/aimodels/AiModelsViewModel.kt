@@ -2,10 +2,10 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelPickResult
-import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelPickResult
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel

@@ -1,4 +1,10 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.model
+
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.engine.EngineSettings
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ReplyStats
+import dev.taiphuong.motif.domain.generation.repository.SaveResult
 
 const val GATE_MIN_VALID = 8
 const val GATE_MAX_MILLIS = 15_000L

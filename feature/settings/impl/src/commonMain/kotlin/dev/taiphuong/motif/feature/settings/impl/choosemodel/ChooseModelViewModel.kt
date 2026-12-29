@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

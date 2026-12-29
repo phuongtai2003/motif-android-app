@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.domain.generation.ModelFile
-import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.ModelFile
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
 
 val smallModel = ModelInfo(
     name = "Small model",

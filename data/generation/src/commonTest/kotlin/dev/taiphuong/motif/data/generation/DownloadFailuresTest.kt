@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

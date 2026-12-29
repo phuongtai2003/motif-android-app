@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.DurationUnit

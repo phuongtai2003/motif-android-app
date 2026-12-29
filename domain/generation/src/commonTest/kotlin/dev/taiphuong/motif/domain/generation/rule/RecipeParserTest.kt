@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.domain.design.model.RawRecipe
 import kotlin.test.Test

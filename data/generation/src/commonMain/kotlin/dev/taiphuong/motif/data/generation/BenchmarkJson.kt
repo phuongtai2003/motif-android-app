@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.BenchmarkReport
+import dev.taiphuong.motif.domain.generation.model.BenchmarkReport
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject

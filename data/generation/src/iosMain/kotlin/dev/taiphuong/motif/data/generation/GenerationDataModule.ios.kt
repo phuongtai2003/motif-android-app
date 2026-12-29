@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.BenchmarkRepository
-import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel

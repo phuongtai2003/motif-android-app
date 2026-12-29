@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import okio.IOException

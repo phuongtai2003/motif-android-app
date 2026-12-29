@@ -13,7 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 
 @SuppressLint("InlinedApi")

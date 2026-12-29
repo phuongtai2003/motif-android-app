@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.model
 
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel

@@ -4,8 +4,8 @@ import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 
 internal val noModelInstalled = AiModelsUiState(

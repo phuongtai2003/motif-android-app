@@ -1,10 +1,12 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.engine
 
 import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.core.testing.smallModelFile
+import dev.taiphuong.motif.domain.generation.model.ModelFile
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

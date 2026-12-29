@@ -15,10 +15,10 @@ import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.miniModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.core.testing.tinyModel
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.component.ModelCard
 
 internal const val MILLIS_UNTIL_BAR_MOVED = 1_000L

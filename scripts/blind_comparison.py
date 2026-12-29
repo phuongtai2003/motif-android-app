@@ -12,7 +12,7 @@ from typing import Dict
 from benchmark_results import REPOSITORY, CannotRun, Run, is_color, read_run, read_template
 
 REQUESTS_FILE = (
-    REPOSITORY / "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/BenchmarkCases.kt"
+    REPOSITORY / "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/model/BenchmarkCases.kt"
 )
 REQUEST_PATTERN = r'"([^"]+)" to \("([^"]+)" to "([^"]+)"\)'
 PAGE_FILE = Path(__file__).with_name("blind_comparison.html")

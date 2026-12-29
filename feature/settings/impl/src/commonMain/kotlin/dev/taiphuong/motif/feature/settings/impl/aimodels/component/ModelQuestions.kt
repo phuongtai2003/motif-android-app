@@ -5,7 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
-import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState

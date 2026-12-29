@@ -1,8 +1,11 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.rule.ValidationResult
 import dev.taiphuong.motif.domain.design.rule.validateRecipe
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ReplyStats
+import dev.taiphuong.motif.domain.generation.model.GenerationResult
 
 internal fun checkReply(
     parsed: ParseResult,

@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

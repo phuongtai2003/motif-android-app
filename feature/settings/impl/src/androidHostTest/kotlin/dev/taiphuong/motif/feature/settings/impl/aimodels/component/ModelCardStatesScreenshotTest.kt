@@ -3,7 +3,7 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.aimodels.MILLIS_UNTIL_BAR_MOVED
 import dev.taiphuong.motif.feature.settings.impl.aimodels.downloadCards
 import dev.taiphuong.motif.feature.settings.impl.aimodels.errorCards

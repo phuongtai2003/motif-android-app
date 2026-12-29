@@ -2,10 +2,10 @@ package dev.taiphuong.motif.data.generation
 
 import androidx.work.WorkManager
 import androidx.work.testing.WorkManagerTestInitHelper
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelRepository
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

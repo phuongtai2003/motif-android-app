@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl.aimodels
 
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 
 internal fun ModelState.canBeDeleted(): Boolean = this == ModelState.Ready || canBeResumed()
 

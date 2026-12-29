@@ -1,9 +1,10 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.domain.design.rule.ValidationResult
 import dev.taiphuong.motif.domain.design.rule.validateRecipe
+import dev.taiphuong.motif.domain.generation.model.benchmarkCases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

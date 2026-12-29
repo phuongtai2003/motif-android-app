@@ -2,8 +2,8 @@ package dev.taiphuong.motif.data.generation
 
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
-import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import org.junit.After

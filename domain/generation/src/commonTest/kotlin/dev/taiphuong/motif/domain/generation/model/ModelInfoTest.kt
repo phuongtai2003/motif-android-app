@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.model
 
 import kotlin.test.Test
 import kotlin.test.assertContains

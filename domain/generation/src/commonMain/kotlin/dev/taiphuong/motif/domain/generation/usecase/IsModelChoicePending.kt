@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
-import dev.taiphuong.motif.domain.generation.ModelRepository
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlinx.coroutines.flow.first
 
 class IsModelChoicePending(private val modelRepository: ModelRepository) {

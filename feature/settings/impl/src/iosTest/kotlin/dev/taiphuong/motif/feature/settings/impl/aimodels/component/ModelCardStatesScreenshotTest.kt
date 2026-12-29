@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
-import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.feature.settings.impl.aimodels.MILLIS_UNTIL_BAR_MOVED
 import dev.taiphuong.motif.feature.settings.impl.aimodels.ModelCardsPicture
 import dev.taiphuong.motif.feature.settings.impl.aimodels.downloadCards

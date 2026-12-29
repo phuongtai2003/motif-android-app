@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.generation
 
 import androidx.work.WorkManager
-import dev.taiphuong.motif.domain.generation.BenchmarkRepository
-import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.Module
