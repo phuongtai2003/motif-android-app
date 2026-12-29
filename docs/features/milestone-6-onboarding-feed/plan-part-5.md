@@ -1,6 +1,6 @@
 # Milestone 6, part 5: Tastes in Settings, plan
 
-Status: Being built. The developer asked on 29 December 2026 to take the recommended options and reviews them later
+Status: Built, checks on the Mac are open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
 
 Issue #323. After it, the user can change their taste in Settings, get a fresh Feed on request, start over, and reset what Motif learned.
 
@@ -132,7 +132,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 ### 5f: the Tastes page
 - [x] 9. `TastesNavKey` and the same files, with `tastes/component/TasteQuestions.kt`. T-11, T-12
 - [x] 10. The row in Settings. T-14, T-15
-- [ ] 11. The line of `:feature:onboarding` in `docs/project-overview.md`, the ticks here and in `parts.md`. Says "Closes #323"
+- [x] 11. The line of `:feature:onboarding` in `docs/project-overview.md`, the ticks here and in `parts.md`. Says "Closes #323"
 
 ## Test cases
 
