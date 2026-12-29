@@ -138,7 +138,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 ### 4c: what onboarding shows
 - [x] 8. `sampleDesign`, `welcomeDesign`. T-10
 - [x] 9. `planTaste`, `MakeTasteDesigns`. T-11
-- [ ] 10. `TastePair`, `PairAnswer`, `tastePairs`. T-12
+- [x] 10. `TastePair`, `PairAnswer`, `tastePairs`. T-12
 
 ### 4d: shared parts of the screens
 - [ ] 11. Move, without a change of looks: `EdgeSafeSlider` with `SystemGestures` to `:core:designsystem` `slider/` (new: `onValueChangeFinished`), `WholeWordsAutoSize` to `text/`, `IconSticker` to `component/`. Their tests move along
