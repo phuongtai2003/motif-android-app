@@ -167,7 +167,7 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 - [x] 5. The rules for each set (AC-39). Test T-2.
       Files: `data/design/src/commonTest/.../ThemeTextsFileTest.kt` (new)
       Check: `./gradlew :data:design:testAndroidHostTest --rerun`
-- [ ] 6. The test that draws the sheets (AC-43), from the setup that the probe tried: Robolectric with a window of 1080 x 1960 dp at xhdpi, one `setContent`, one sheet after the other, a second frame for the blur, `captureToImage`, and a PNG written by the test. It draws one sheet so far, the music player card. Test T-5.
+- [x] 6. The test that draws the sheets (AC-43), from the setup that the probe tried: Robolectric with a window of 1080 x 1960 dp at xhdpi, one `setContent`, one sheet after the other, a second frame for the blur, `captureToImage`, and a PNG written by the test. It draws one sheet so far, the music player card. Test T-5.
       Files: `core/render/src/androidHostTest/.../ThemeTextSheetsTest.kt` (new)
       Check: the command under "Behavior", then `./gradlew :core:render:verifyRoborazziDebug` without the variable.
 - [ ] 7. The command of the sheets in the table of commands, and the place of the new file.

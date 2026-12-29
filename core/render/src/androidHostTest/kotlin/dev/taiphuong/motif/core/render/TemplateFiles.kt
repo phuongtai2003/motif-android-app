@@ -11,7 +11,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-private val projectRoot = generateSequence(File("").absoluteFile) { it.parentFile }
+internal val projectRoot = generateSequence(File("").absoluteFile) { it.parentFile }
     .first { File(it, "gradlew").exists() }
 
 private val templatesFolder =
