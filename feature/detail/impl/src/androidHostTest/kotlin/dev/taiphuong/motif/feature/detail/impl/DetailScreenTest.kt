@@ -6,11 +6,13 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -87,18 +89,17 @@ import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.detail.impl.component.prompt.phraseBoxes
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
@@ -127,7 +128,7 @@ class DetailScreenTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private var state by mutableStateOf(DetailUiState())
-    private val actions = mutableListOf<DetailAction>()
+    private val intents = mutableListOf<DetailIntent>()
     private var backTaps = 0
     private var backsOutsideDetail = 0
     private lateinit var colors: ColorScheme
@@ -209,7 +210,7 @@ class DetailScreenTest {
         state = state.copy(design = state.design?.copy(isSaved = true))
         composeRule.onNode(save).assertIsOn().assert(hasStateDescription("Saved")).performClick()
 
-        assertEquals(listOf<DetailAction>(ToggleSave, ToggleSave), actions)
+        assertEquals(listOf<DetailIntent>(ToggleSave, ToggleSave), intents)
     }
 
     @Test
@@ -218,7 +219,7 @@ class DetailScreenTest {
 
         composeRule.onNode(addToCollection).performClick()
 
-        assertEquals(listOf<DetailAction>(AddToCollection), actions)
+        assertEquals(listOf<DetailIntent>(AddToCollection), intents)
     }
 
     @Test
@@ -228,14 +229,14 @@ class DetailScreenTest {
         composeRule.onNode(save).performClick()
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.onNode(isDialog()).assertDoesNotExist()
-        assertEquals(emptyList(), actions)
+        assertEquals(emptyList(), intents)
 
         composeRule.onNode(save).performClick()
         composeRule.onNodeWithText("It also leaves its collection.").assertIsDisplayed()
         composeRule.onNodeWithText("Remove").performClick()
 
         composeRule.onNode(isDialog()).assertDoesNotExist()
-        assertEquals(listOf<DetailAction>(ToggleSave), actions)
+        assertEquals(listOf<DetailIntent>(ToggleSave), intents)
     }
 
     @Test
@@ -245,7 +246,7 @@ class DetailScreenTest {
         composeRule.onNode(save).assertIsOff().performClick()
 
         composeRule.onNode(isDialog()).assertDoesNotExist()
-        assertEquals(listOf<DetailAction>(ToggleSave), actions)
+        assertEquals(listOf<DetailIntent>(ToggleSave), intents)
     }
 
     @Test
@@ -253,7 +254,7 @@ class DetailScreenTest {
         state = musicCardInOneCollection()
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent {
-            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+            MotifTheme { Content(state) }
         }
         composeRule.onNode(save).performClick()
 
@@ -263,8 +264,9 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `each message shows in a snackbar in place of the one before, and is dismissed once`() {
-        show(musicCard())
+    fun `each message shows in a snackbar in place of the one before`() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        val viewModel = showWithViewModel(designs)
         val texts = mapOf(
             DetailMessage.SAVED to "Saved",
             DetailMessage.SAVED_AS_NEW to "Saved as a new design",
@@ -272,14 +274,29 @@ class DetailScreenTest {
             DetailMessage.COULD_NOT_SAVE to "Couldn't save",
             DetailMessage.EVERYTHING_LOCKED to "Everything is locked",
         )
+        val causes = mapOf<DetailMessage, () -> Unit>(
+            DetailMessage.SAVED to { viewModel.onIntent(ToggleSave) },
+            DetailMessage.SAVED_AS_NEW to {
+                viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+                viewModel.onIntent(ToggleSave)
+            },
+            DetailMessage.REMOVED_FROM_SAVED to { viewModel.onIntent(ToggleSave) },
+            DetailMessage.COULD_NOT_SAVE to {
+                designs.failsWrites = true
+                viewModel.onIntent(ToggleSave)
+            },
+            DetailMessage.EVERYTHING_LOCKED to {
+                TokenPanel.entries.forEach { viewModel.onIntent(SetPanelLocked(it, isLocked = true)) }
+                viewModel.onIntent(Shuffle)
+            },
+        )
 
         DetailMessage.entries.forEach { message ->
-            state = state.copy(message = message)
+            composeRule.runOnUiThread(causes.getValue(message))
+
             composeRule.onNodeWithText(texts.getValue(message)).assertIsDisplayed()
             (texts - message).values.forEach { composeRule.onNodeWithText(it).assertDoesNotExist() }
         }
-
-        assertEquals(List(DetailMessage.entries.size) { DismissMessage }, actions.toList())
     }
 
     @Test
@@ -307,16 +324,17 @@ class DetailScreenTest {
 
     @Test
     fun `a tap on Back goes back`() {
-        show(musicCard())
+        showWithViewModel()
 
         composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(1, backTaps)
     }
 
     @Test
     fun `as a pane there is no Back button, and the other three have 48 dp each`() {
-        show(musicCard(), onBack = null)
+        show(musicCard(), showsBack = false)
 
         composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
         composeRule.onNode(save).assertIsDisplayed()
@@ -426,7 +444,7 @@ class DetailScreenTest {
         var fold by mutableStateOf<Rect?>(null)
         state = musicCard().copy(isExpanded = true)
         composeRule.setContent {
-            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}, tabletopFold = fold) }
+            MotifTheme { Content(state, tabletopFold = fold) }
         }
         val withoutFold = listOf(play, hasText("Phone")).map { bounds(it) }
 
@@ -462,12 +480,11 @@ class DetailScreenTest {
         val fold = foldInTheMiddle()
         composeRule.setContent {
             MotifTheme {
-                DetailScreen(
+                Content(
                     state = musicCard(),
-                    onAction = {},
-                    onBack = null,
-                    modifier = Modifier.padding(start = 80.dp, top = 80.dp),
+                    showsBack = false,
                     tabletopFold = fold,
+                    modifier = Modifier.padding(start = 80.dp, top = 80.dp),
                 )
             }
         }
@@ -490,7 +507,7 @@ class DetailScreenTest {
 
         composeRule.onNodeWithText("Tablet").performClick()
 
-        assertEquals(listOf<DetailAction>(SelectSize(DesignSize.TABLET)), actions)
+        assertEquals(listOf<DetailIntent>(SelectSize(DesignSize.TABLET)), intents)
     }
 
     @Test
@@ -509,7 +526,7 @@ class DetailScreenTest {
         state = state.copy(isExpanded = true)
         composeRule.onNodeWithContentDescription("Collapse").performClick()
 
-        assertEquals(listOf<DetailAction>(SetExpanded(true), SetExpanded(false)), actions)
+        assertEquals(listOf<DetailIntent>(SetExpanded(true), SetExpanded(false)), intents)
     }
 
     @Test
@@ -580,38 +597,44 @@ class DetailScreenTest {
 
     @Test
     fun `Back collapses an expanded design and does not leave`() {
-        show(musicCard().copy(isExpanded = true))
+        val viewModel = viewModel()
+        viewModel.onIntent(SetExpanded(true))
+        show(viewModel)
 
         pressBack()
 
-        assertEquals(listOf<DetailAction>(SetExpanded(false)), actions)
+        assertFalse(viewModel.state.value.isExpanded)
         assertEquals(0, backsOutsideDetail)
     }
 
     @Test
     fun `Back is left to the app when the design is not expanded`() {
-        show(musicCard())
+        val viewModel = viewModel()
+        show(viewModel)
+        val shown = viewModel.state.value
 
         pressBack()
 
-        assertEquals(emptyList(), actions)
+        assertEquals(shown, viewModel.state.value)
         assertEquals(1, backsOutsideDetail)
     }
 
     @Test
     fun `Back is left to the app while an expanded design leaves the screen`() {
-        state = musicCard().copy(isExpanded = true)
+        val viewModel = viewModel()
+        viewModel.onIntent(SetExpanded(true))
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
             val leavingOwner = rememberLifecycleOwner(maxLifecycle = Lifecycle.State.CREATED)
             CompositionLocalProvider(LocalLifecycleOwner provides leavingOwner) {
-                MotifTheme { DetailScreen(state = state, onAction = actions::add, onBack = {}) }
+                MotifTheme { DetailScreen(viewModel, onNavigate = {}, onGoBack = {}) }
             }
         }
+        composeRule.onNodeWithContentDescription("Collapse").assertIsDisplayed()
 
         pressBack()
 
-        assertEquals(emptyList(), actions)
+        assertTrue(viewModel.state.value.isExpanded)
         assertEquals(1, backsOutsideDetail)
     }
 
@@ -637,7 +660,7 @@ class DetailScreenTest {
         state = musicCard()
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent {
-            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+            MotifTheme { Content(state) }
         }
         composeRule.onNode(firstColorRow).performScrollTo()
         val scrolledTop = bounds(firstColorRow).top
@@ -672,7 +695,7 @@ class DetailScreenTest {
         state = state.copy(prompt = CompiledPrompt(listOf(segments.first(), phrases().last())))
         touchPrompt("a springy press animation")
 
-        assertEquals(listOf<DetailAction>(TogglePhrase("pressEase")), actions)
+        assertEquals(listOf<DetailIntent>(TogglePhrase("pressEase")), intents)
     }
 
     @Test
@@ -686,7 +709,7 @@ class DetailScreenTest {
 
         touchPrompt(before.text.length) { center + belowPhrase }
 
-        assertEquals(listOf<DetailAction>(TogglePhrase("radius")), actions)
+        assertEquals(listOf<DetailIntent>(TogglePhrase("radius")), intents)
     }
 
     @Test
@@ -697,7 +720,7 @@ class DetailScreenTest {
         touchPrompt(start) { centerLeft + Offset(1f, 0f) }
         touchPrompt(start + "very rounded corners (32px)".lastIndex) { centerRight - Offset(1f, 0f) }
 
-        assertEquals(listOf<DetailAction>(TogglePhrase("radius"), TogglePhrase("radius")), actions)
+        assertEquals(listOf<DetailIntent>(TogglePhrase("radius"), TogglePhrase("radius")), intents)
     }
 
     @Test
@@ -709,7 +732,7 @@ class DetailScreenTest {
         touchPrompt("Put it on")
         composeRule.onNode(promptText).performTouchInput { click(endOfLastLine.centerRight + Offset(20f, 0f)) }
 
-        assertEquals(emptyList(), actions)
+        assertEquals(emptyList(), intents)
     }
 
     @Test
@@ -721,7 +744,7 @@ class DetailScreenTest {
         composeRule.onNode(promptText).performTouchInput { swipe(phrase, phrase - Offset(0f, 200f)) }
 
         assertTrue(bounds(promptHeading).top < top)
-        assertEquals(emptyList(), actions)
+        assertEquals(emptyList(), intents)
     }
 
     @Test
@@ -733,7 +756,7 @@ class DetailScreenTest {
         assertEquals(phrases.map { it.text }, phraseActions.map { it.label })
 
         composeRule.runOnUiThread { phraseActions.forEach { assertTrue(it.action()) } }
-        assertEquals<List<DetailAction>>(phrases.map { TogglePhrase(it.token) }, actions)
+        assertEquals<List<DetailIntent>>(phrases.map { TogglePhrase(it.token) }, intents)
     }
 
     @Test
@@ -777,7 +800,7 @@ class DetailScreenTest {
         state = musicCard(includeScreenSizes = false)
         composeRule.onNode(includeScreenSizes).assertIsNotSelected().performClick()
 
-        assertEquals(listOf<DetailAction>(SetIncludeScreenSizes(false), SetIncludeScreenSizes(true)), actions)
+        assertEquals(listOf<DetailIntent>(SetIncludeScreenSizes(false), SetIncludeScreenSizes(true)), intents)
     }
 
     @Test
@@ -850,12 +873,12 @@ class DetailScreenTest {
             repeat(40) { moveBy(Offset(-3f, 0f)) }
         }
 
-        val sent = actions.map { (it as SetToken).value as TokenValue.Number }.map { it.value }
+        val sent = intents.map { (it as SetToken).value as TokenValue.Number }.map { it.value }
         assertTrue(sent.size > 3)
-        assertTrue(actions.all { (it as SetToken).name == "radius" })
+        assertTrue(intents.all { (it as SetToken).name == "radius" })
         assertEquals(sent.distinct(), sent)
         composeRule.onNode(slider("Corner radius")).performTouchInput { up() }
-        assertEquals(sent.size, actions.size)
+        assertEquals(sent.size, intents.size)
     }
 
     @Test
@@ -871,7 +894,7 @@ class DetailScreenTest {
             }
         }
 
-        assertEquals(listOf<DetailAction>(SetToken("borderWidth", TokenValue.Number(3))), actions)
+        assertEquals(listOf<DetailIntent>(SetToken("borderWidth", TokenValue.Number(3))), intents)
     }
 
     @Test
@@ -881,7 +904,7 @@ class DetailScreenTest {
 
         scrollPanelsToEnd()
         composeRule.onNodeWithText("Linear").performClick()
-        assertEquals(listOf<DetailAction>(SetToken("pressEase", TokenValue.Option("linear"))), actions)
+        assertEquals(listOf<DetailIntent>(SetToken("pressEase", TokenValue.Option("linear"))), intents)
 
         state = musicCard().withToken("pressEase", TokenValue.Option("linear"))
         composeRule.onNode(slider("Press duration")).assertExists()
@@ -896,7 +919,7 @@ class DetailScreenTest {
         composeRule.onNodeWithText("Sans").performScrollTo().assertIsSelected()
 
         composeRule.onNodeWithText("Serif").performClick()
-        assertEquals(listOf<DetailAction>(SetToken("font", TokenValue.Option("serif"))), actions)
+        assertEquals(listOf<DetailIntent>(SetToken("font", TokenValue.Option("serif"))), intents)
 
         state = musicCard().withToken("font", TokenValue.Option("serif"))
         composeRule.onNodeWithText("Serif").assertIsSelected()
@@ -1029,7 +1052,7 @@ class DetailScreenTest {
         state = musicCard()
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent {
-            MotifTheme { DetailScreen(state = state, onAction = {}, onBack = {}) }
+            MotifTheme { Content(state) }
         }
         composeRule.onNodeWithText("Primary").performScrollTo().performClick()
 
@@ -1141,12 +1164,12 @@ class DetailScreenTest {
         show(musicCardWithEveryRow())
 
         rowLocks().forEach { composeRule.onNode(it).assertIsLock("Not locked").assertIsOff().performClick() }
-        assertEquals(tokenLabels.keys.map<String, DetailAction> { SetTokenLocked(it, isLocked = true) }, actions)
+        assertEquals(tokenLabels.keys.map<String, DetailIntent> { SetTokenLocked(it, isLocked = true) }, intents)
 
-        actions.clear()
+        intents.clear()
         state = state.copy(lockedTokens = tokenLabels.keys)
         rowLocks().forEach { composeRule.onNode(it).assertIsLock("Locked").assertIsOn().performClick() }
-        assertEquals(tokenLabels.keys.map<String, DetailAction> { SetTokenLocked(it, isLocked = false) }, actions)
+        assertEquals(tokenLabels.keys.map<String, DetailIntent> { SetTokenLocked(it, isLocked = false) }, intents)
     }
 
     @Test
@@ -1155,7 +1178,7 @@ class DetailScreenTest {
 
         composeRule.onNode(slider("Corner radius")).performSemanticsAction(SemanticsActions.SetProgress) { it(20f) }
 
-        assertEquals(listOf<DetailAction>(SetToken("radius", TokenValue.Number(20))), actions)
+        assertEquals(listOf<DetailIntent>(SetToken("radius", TokenValue.Number(20))), intents)
     }
 
     @Test
@@ -1167,7 +1190,7 @@ class DetailScreenTest {
             composeRule.onNodeWithContentDescription(it).assertIsLock("Not locked").assertIsOff().performClick()
         }
 
-        assertEquals(TokenPanel.entries.map<TokenPanel, DetailAction> { SetPanelLocked(it, isLocked = true) }, actions)
+        assertEquals(TokenPanel.entries.map<TokenPanel, DetailIntent> { SetPanelLocked(it, isLocked = true) }, intents)
     }
 
     @Test
@@ -1178,7 +1201,7 @@ class DetailScreenTest {
         composeRule.onNodeWithContentDescription("Lock Shape").assertIsLock("Not locked").assertIsOff()
         composeRule.onNodeWithContentDescription("Lock Colors").assertIsLock("Locked").assertIsOn().performClick()
 
-        assertEquals(listOf<DetailAction>(SetPanelLocked(TokenPanel.COLORS, isLocked = false)), actions)
+        assertEquals(listOf<DetailIntent>(SetPanelLocked(TokenPanel.COLORS, isLocked = false)), intents)
     }
 
     @Test
@@ -1201,7 +1224,7 @@ class DetailScreenTest {
         assertTrue(name.bottom <= bounds(promptHeading).top)
         composeRule.onNode(templateLock).assertIsLock("Locked").assertIsOn().performClick()
 
-        assertEquals(listOf<DetailAction>(SetTemplateLocked(false)), actions)
+        assertEquals(listOf<DetailIntent>(SetTemplateLocked(false)), intents)
     }
 
     @Test
@@ -1243,7 +1266,7 @@ class DetailScreenTest {
 
         composeRule.onNode(shuffle).performClick()
 
-        assertEquals(listOf<DetailAction>(Shuffle), actions)
+        assertEquals(listOf<DetailIntent>(Shuffle), intents)
     }
 
     @Test
@@ -1423,24 +1446,45 @@ class DetailScreenTest {
         }
     }
 
-    private fun showWithViewModel() {
-        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+    private fun viewModel(
+        designs: FakeDesignRepository = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass"))),
+    ): DetailViewModel {
         val templates = FakeTemplateRepository()
-        val viewModel = DetailViewModel(designs, templates, ShuffleDesign(templates), DetailNavKey(DesignId(1)))
-        composeRule.setContent {
-            val viewModelState by viewModel.state.collectAsState()
-            MotifTheme { DetailScreen(state = viewModelState, onAction = viewModel::onAction, onBack = {}) }
-        }
+        return DetailViewModel(designs, templates, ShuffleDesign(templates), DetailNavKey(DesignId(1)))
     }
 
-    private fun show(shown: DetailUiState, onBack: (() -> Unit)? = { backTaps++ }, tabletopFold: Rect? = null) {
+    private fun showWithViewModel(
+        designs: FakeDesignRepository = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass"))),
+    ): DetailViewModel = viewModel(designs).also { show(it) }
+
+    private fun show(viewModel: DetailViewModel) = composeRule.setContent {
+        BackHandler { backsOutsideDetail++ }
+        MotifTheme { DetailScreen(viewModel, onNavigate = {}, onGoBack = { backTaps++ }) }
+    }
+
+    private fun show(shown: DetailUiState, showsBack: Boolean = true, tabletopFold: Rect? = null) {
         state = shown
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
             MotifTheme {
                 colors = MaterialTheme.colorScheme
-                DetailScreen(state = state, onAction = actions::add, onBack = onBack, tabletopFold = tabletopFold)
+                Content(state, showsBack, tabletopFold)
             }
         }
     }
+
+    @Composable
+    private fun Content(
+        state: DetailUiState,
+        showsBack: Boolean = true,
+        tabletopFold: Rect? = null,
+        modifier: Modifier = Modifier,
+    ) = DetailContent(
+        state = state,
+        snackbarHostState = remember { SnackbarHostState() },
+        showsBack = showsBack,
+        tabletopFold = tabletopFold,
+        onIntent = intents::add,
+        modifier = modifier,
+    )
 }

@@ -32,6 +32,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,23 +47,27 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
+import androidx.navigation3.runtime.NavKey
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.showMessage
+import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
 import dev.taiphuong.motif.domain.design.model.Recipe
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
-import dev.taiphuong.motif.feature.detail.impl.component.DetailMessageSnackbar
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.detail.impl.component.DetailTopBar
 import dev.taiphuong.motif.feature.detail.impl.component.LowWindowHeight
 import dev.taiphuong.motif.feature.detail.impl.component.RoomForShuffleButton
@@ -83,28 +88,80 @@ import dev.taiphuong.motif.feature.detail.impl.component.stage.belowFold
 import dev.taiphuong.motif.feature.detail.impl.component.stage.panelsEnter
 import dev.taiphuong.motif.feature.detail.impl.component.stage.panelsExit
 import dev.taiphuong.motif.feature.detail.impl.component.stage.placeInWindow
+import dev.taiphuong.motif.feature.detail.impl.component.stage.tabletopFold
+import dev.taiphuong.motif.feature.detail.impl.detail_could_not_save
+import dev.taiphuong.motif.feature.detail.impl.detail_everything_locked
+import dev.taiphuong.motif.feature.detail.impl.detail_removed_from_saved
+import dev.taiphuong.motif.feature.detail.impl.detail_saved
+import dev.taiphuong.motif.feature.detail.impl.detail_saved_as_new
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ScreenPadding = 16.dp
 private val VerticalPaddingAboveKeyboard = 8.dp
 
 @Composable
-internal fun DetailScreen(
-    state: DetailUiState,
-    onAction: (DetailAction) -> Unit,
-    onBack: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    tabletopFold: Rect? = null,
-) {
+internal fun DetailScreen(viewModel: DetailViewModel, onNavigate: (NavKey) -> Unit, onGoBack: () -> Unit) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val showsTwoPanes = LocalShowsTwoPanes.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = state.isExpanded && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
-        onBackCompleted = { onAction(SetExpanded(false)) },
+        onBackCompleted = { viewModel.onIntent(SetExpanded(false)) },
     )
-    var asksToUnsave by rememberSaveable { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
-    DetailMessageSnackbar(state.message, snackbarHostState, onMessageDismiss = { onAction(DismissMessage) })
+    DetailEffects(viewModel.effects, snackbarHostState, onNavigate, onGoBack)
+    DetailContent(
+        state = state,
+        snackbarHostState = snackbarHostState,
+        showsBack = !showsTwoPanes,
+        tabletopFold = tabletopFold(),
+        onIntent = viewModel::onIntent,
+    )
+}
+
+@Composable
+private fun DetailEffects(
+    effects: Flow<DetailEffect>,
+    snackbarHostState: SnackbarHostState,
+    onNavigate: (NavKey) -> Unit,
+    onGoBack: () -> Unit,
+) {
+    val messageTexts = DetailMessage.entries.associateWith { stringResource(it.text) }
+    val snackbarScope = rememberCoroutineScope()
+    CollectEffects(effects) { effect ->
+        when (effect) {
+            is DetailEffect.ShowMessage ->
+                snackbarScope.showMessage(snackbarHostState, messageTexts.getValue(effect.message))
+
+            is DetailEffect.Navigate -> onNavigate(effect.key)
+
+            DetailEffect.GoBack -> onGoBack()
+        }
+    }
+}
+
+private val DetailMessage.text: StringResource
+    get() = when (this) {
+        DetailMessage.SAVED -> Res.string.detail_saved
+        DetailMessage.SAVED_AS_NEW -> Res.string.detail_saved_as_new
+        DetailMessage.REMOVED_FROM_SAVED -> Res.string.detail_removed_from_saved
+        DetailMessage.COULD_NOT_SAVE -> Res.string.detail_could_not_save
+        DetailMessage.EVERYTHING_LOCKED -> Res.string.detail_everything_locked
+    }
+
+@Composable
+internal fun DetailContent(
+    state: DetailUiState,
+    snackbarHostState: SnackbarHostState,
+    showsBack: Boolean,
+    tabletopFold: Rect?,
+    onIntent: (DetailIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var asksToUnsave by rememberSaveable { mutableStateOf(false) }
     val hasLittleHeight = isKeyboardOpenInLowWindow()
     val verticalPadding = if (hasLittleHeight) VerticalPaddingAboveKeyboard else ScreenPadding
     Scaffold(
@@ -113,29 +170,33 @@ internal fun DetailScreen(
             if (!hasLittleHeight) {
                 DetailTopBar(
                     state = state,
-                    onAction = onAction,
-                    onSaveClick = { if (state.collectionsToLeave > 0) asksToUnsave = true else onAction(ToggleSave) },
-                    onBack = onBack,
+                    onIntent = onIntent,
+                    onSaveClick = { if (state.collectionsToLeave > 0) asksToUnsave = true else onIntent(ToggleSave) },
+                    onBack = if (showsBack) {
+                        { onIntent(GoBack) }
+                    } else {
+                        null
+                    },
                 )
             }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.recipe != null && !isKeyboardOpen()) {
-                ShuffleButton(onClick = { onAction(Shuffle) })
+                ShuffleButton(onClick = { onIntent(Shuffle) })
             }
         },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { barPadding ->
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
-        DetailContent(state, onAction, contentPadding = barPadding + screenPadding, tabletopFold)
+        DesignAndPanels(state, onIntent, contentPadding = barPadding + screenPadding, tabletopFold)
     }
     if (asksToUnsave && state.collectionsToLeave > 0) {
         RemoveFromSavedDialog(
             collectionCount = state.collectionsToLeave,
             onConfirm = {
                 asksToUnsave = false
-                onAction(ToggleSave)
+                onIntent(ToggleSave)
             },
             onDismiss = { asksToUnsave = false },
         )
@@ -143,9 +204,9 @@ internal fun DetailScreen(
 }
 
 @Composable
-private fun DetailContent(
+private fun DesignAndPanels(
     state: DetailUiState,
-    onAction: (DetailAction) -> Unit,
+    onIntent: (DetailIntent) -> Unit,
     contentPadding: PaddingValues,
     tabletopFold: Rect?,
 ) {
@@ -160,7 +221,7 @@ private fun DetailContent(
         val panelScroll = rememberScrollState()
         var openColor by rememberSaveable { mutableStateOf<String?>(null) }
         val panels: @Composable (Modifier) -> Unit = { panelModifier ->
-            Panels(state, openColor, { openColor = it }, onAction, panelModifier.verticalScroll(panelScroll))
+            Panels(state, openColor, { openColor = it }, onIntent, panelModifier.verticalScroll(panelScroll))
         }
         val contentModifier = Modifier
             .padding(contentPadding)
@@ -173,7 +234,7 @@ private fun DetailContent(
             isSideBySide -> SideBySide(
                 state,
                 state.recipe,
-                onAction,
+                onIntent,
                 panels,
                 panelWidth,
                 sizesWidth,
@@ -181,7 +242,7 @@ private fun DetailContent(
                 contentModifier,
             )
 
-            else -> Stacked(state, state.recipe, onAction, panels, stageHeight, fold, contentModifier)
+            else -> Stacked(state, state.recipe, onIntent, panels, stageHeight, fold, contentModifier)
         }
     }
 }
@@ -190,7 +251,7 @@ private fun DetailContent(
 private fun SideBySide(
     state: DetailUiState,
     recipe: Recipe,
-    onAction: (DetailAction) -> Unit,
+    onIntent: (DetailIntent) -> Unit,
     panels: @Composable (Modifier) -> Unit,
     panelWidth: Dp,
     sizesWidth: Dp,
@@ -205,7 +266,7 @@ private fun SideBySide(
                 if (!isKeyboardOpenInLowWindow()) {
                     SizeButtons(
                         selectedSize = state.size,
-                        onSizeSelect = { onAction(SelectSize(it)) },
+                        onSizeSelect = { onIntent(SelectSize(it)) },
                         modifier = if (state.isExpanded) Modifier.width(sizesWidth) else Modifier,
                     )
                 }
@@ -225,7 +286,7 @@ private fun SideBySide(
 private fun Stacked(
     state: DetailUiState,
     recipe: Recipe,
-    onAction: (DetailAction) -> Unit,
+    onIntent: (DetailIntent) -> Unit,
     panels: @Composable (Modifier) -> Unit,
     stageHeight: Dp,
     fold: ContentFold?,
@@ -239,7 +300,7 @@ private fun Stacked(
     }
     Column(modifier = modifier) {
         Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-        SizeButtons(state.size, onSizeSelect = { onAction(SelectSize(it)) })
+        SizeButtons(state.size, onSizeSelect = { onIntent(SelectSize(it)) })
         AnimatedVisibility(
             visible = !state.isExpanded,
             enter = expandVertically(motion, expandFrom = Alignment.Top),
@@ -274,7 +335,7 @@ private fun Panels(
     state: DetailUiState,
     openColor: String?,
     onOpenColorChange: (String?) -> Unit,
-    onAction: (DetailAction) -> Unit,
+    onIntent: (DetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -285,7 +346,7 @@ private fun Panels(
             TemplatePanel(
                 component = state.manifest.component,
                 isLocked = state.isTemplateLocked,
-                onLockedChange = { onAction(SetTemplateLocked(it)) },
+                onLockedChange = { onIntent(SetTemplateLocked(it)) },
             )
         }
         if (state.prompt != null) {
@@ -293,11 +354,11 @@ private fun Panels(
                 prompt = state.prompt,
                 highlightedToken = state.highlightedToken,
                 includeScreenSizes = state.includeScreenSizes,
-                onPhraseClick = { onAction(TogglePhrase(it)) },
-                onIncludeScreenSizesChange = { onAction(SetIncludeScreenSizes(it)) },
+                onPhraseClick = { onIntent(TogglePhrase(it)) },
+                onIncludeScreenSizesChange = { onIntent(SetIncludeScreenSizes(it)) },
             )
         }
-        ControlPanels(state, openColor, onOpenColorChange, onAction)
+        ControlPanels(state, openColor, onOpenColorChange, onIntent)
     }
 }
 

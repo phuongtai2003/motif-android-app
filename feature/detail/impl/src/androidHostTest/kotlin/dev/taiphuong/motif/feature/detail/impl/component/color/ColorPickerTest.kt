@@ -34,8 +34,8 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
-import dev.taiphuong.motif.feature.detail.impl.DetailAction
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailUiState
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
 import dev.taiphuong.motif.feature.detail.impl.distinctColors
@@ -75,7 +75,7 @@ class ColorPickerTest {
                         state = DetailUiState(recipe = recipe, manifest = musicCard03, swatches = swatches),
                         openColor = openColor,
                         onOpenColorChange = { openColor = it },
-                        onAction = ::apply,
+                        onIntent = ::apply,
                     )
                 }
             }
@@ -274,7 +274,7 @@ class ColorPickerTest {
 
     private val hexField = hasSetTextAction() and hasText("Hex")
 
-    private fun apply(action: DetailAction) {
+    private fun apply(action: DetailIntent) {
         val (name, value) = action as SetToken
         sentColors += name to (value as TokenValue.Color).hex
         recipe = recipe.copy(tokens = recipe.tokens + (name to value))

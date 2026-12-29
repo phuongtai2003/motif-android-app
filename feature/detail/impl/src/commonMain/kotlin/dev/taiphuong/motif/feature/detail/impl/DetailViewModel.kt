@@ -17,23 +17,26 @@ import dev.taiphuong.motif.domain.design.rule.ShuffleResult
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.CollectionsOpened
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -45,6 +48,8 @@ internal class DetailViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
     val state: StateFlow<DetailUiState> = _state.asStateFlow()
+    private val _effects = Channel<DetailEffect>(Channel.BUFFERED)
+    val effects: Flow<DetailEffect> = _effects.receiveAsFlow()
 
     private var tokenWording: Map<String, TokenWording> = emptyMap()
     private var observation: Job? = null
@@ -58,27 +63,27 @@ internal class DetailViewModel(
         }
     }
 
-    fun onAction(action: DetailAction) {
-        when (action) {
-            is SelectSize -> _state.update { it.copy(size = action.size) }
+    fun onIntent(intent: DetailIntent) {
+        when (intent) {
+            is SelectSize -> _state.update { it.copy(size = intent.size) }
 
-            is SetExpanded -> _state.update { it.copy(isExpanded = action.expanded) }
+            is SetExpanded -> _state.update { it.copy(isExpanded = intent.expanded) }
 
             is TogglePhrase -> _state.update {
-                it.copy(highlightedToken = action.token.takeIf { token -> token != it.highlightedToken })
+                it.copy(highlightedToken = intent.token.takeIf { token -> token != it.highlightedToken })
             }
 
             is SetIncludeScreenSizes -> _state.update {
-                it.copy(includeScreenSizes = action.include).withCompiledPrompt()
+                it.copy(includeScreenSizes = intent.include).withCompiledPrompt()
             }
 
-            is SetToken -> _state.update { it.withToken(action.name, action.value) }
+            is SetToken -> _state.update { it.withToken(intent.name, intent.value) }
 
-            is SetTokenLocked -> _state.update { it.withTokensLocked(setOf(action.name), action.isLocked) }
+            is SetTokenLocked -> _state.update { it.withTokensLocked(setOf(intent.name), intent.isLocked) }
 
-            is SetPanelLocked -> _state.update { it.withPanelLocked(action.panel, action.isLocked) }
+            is SetPanelLocked -> _state.update { it.withPanelLocked(intent.panel, intent.isLocked) }
 
-            is SetTemplateLocked -> _state.update { it.copy(isTemplateLocked = action.isLocked) }
+            is SetTemplateLocked -> _state.update { it.copy(isTemplateLocked = intent.isLocked) }
 
             Shuffle -> shuffle()
 
@@ -86,9 +91,7 @@ internal class DetailViewModel(
 
             AddToCollection -> addToCollection()
 
-            CollectionsOpened -> _state.update { it.copy(designForCollections = null) }
-
-            DismissMessage -> _state.update { it.copy(message = null) }
+            GoBack -> send(DetailEffect.GoBack)
         }
     }
 
@@ -110,8 +113,10 @@ internal class DetailViewModel(
         val recipe = shown.recipe ?: return
         if (shuffle?.isActive == true) return
         shuffle = viewModelScope.launch {
-            val result = shuffleDesign(recipe, ShuffleLocks(shown.lockedTokens, shown.isTemplateLocked))
-            _state.update { it.withShuffleResult(result) }
+            when (val result = shuffleDesign(recipe, ShuffleLocks(shown.lockedTokens, shown.isTemplateLocked))) {
+                is ShuffleResult.Shuffled -> _state.update { it.withShuffled(result) }
+                ShuffleResult.EverythingLocked -> showMessage(DetailMessage.EVERYTHING_LOCKED)
+            }
         }
     }
 
@@ -135,7 +140,7 @@ internal class DetailViewModel(
 
     private fun addToCollection() = launchWrite { design, recipe ->
         val shownDesign = if (state.value.isChanged) saveAsNew(design.id, recipe) else design.id
-        _state.update { it.copy(designForCollections = shownDesign) }
+        if (shownDesign != null) send(DetailEffect.Navigate(AddToCollectionNavKey(shownDesign)))
     }
 
     private fun launchWrite(block: suspend (Design, Recipe) -> Unit) {
@@ -145,9 +150,15 @@ internal class DetailViewModel(
         write = viewModelScope.launch { block(design, recipe) }
     }
 
-    private fun showMark(result: DesignWriteResult, isSaved: Boolean, message: DetailMessage) = when (result) {
-        is DesignWriteResult.Written -> _state.update { it.withSavedMark(isSaved).copy(message = message) }
-        DesignWriteResult.Failed -> showCouldNotSave()
+    private fun showMark(result: DesignWriteResult, isSaved: Boolean, message: DetailMessage) {
+        when (result) {
+            is DesignWriteResult.Written -> {
+                _state.update { it.withSavedMark(isSaved) }
+                showMessage(message)
+            }
+
+            DesignWriteResult.Failed -> showMessage(DetailMessage.COULD_NOT_SAVE)
+        }
     }
 
     private suspend fun saveAsNew(parent: DesignId, recipe: Recipe): DesignId? =
@@ -158,17 +169,20 @@ internal class DetailViewModel(
             }
 
             DesignWriteResult.Failed -> {
-                showCouldNotSave()
+                showMessage(DetailMessage.COULD_NOT_SAVE)
                 null
             }
         }
 
-    private fun showCouldNotSave() = _state.update { it.copy(message = DetailMessage.COULD_NOT_SAVE) }
+    private fun showMessage(message: DetailMessage) = send(DetailEffect.ShowMessage(message))
+
+    private fun send(effect: DetailEffect) {
+        _effects.trySend(effect)
+    }
 
     private fun openCopy(copy: Design) {
-        _state.update {
-            it.copy(design = copy, swatches = copy.recipe.distinctColors(), message = DetailMessage.SAVED_AS_NEW)
-        }
+        _state.update { it.copy(design = copy, swatches = copy.recipe.distinctColors()) }
+        showMessage(DetailMessage.SAVED_AS_NEW)
         observe(copy.id)
     }
 
@@ -194,11 +208,6 @@ internal class DetailViewModel(
         if (recipe == null || manifest == null) return this
         if (name !in manifest.tokens || !sharedTokens.getValue(name).accepts(value)) return this
         return copy(recipe = recipe.copy(tokens = recipe.tokens + (name to value))).withCompiledPrompt()
-    }
-
-    private fun DetailUiState.withShuffleResult(result: ShuffleResult): DetailUiState = when (result) {
-        is ShuffleResult.Shuffled -> withShuffled(result)
-        ShuffleResult.EverythingLocked -> copy(message = DetailMessage.EVERYTHING_LOCKED)
     }
 
     private fun DetailUiState.withShuffled(result: ShuffleResult.Shuffled): DetailUiState {

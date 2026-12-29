@@ -118,7 +118,7 @@ class DetailSizesScreenshotTest {
         }
     }
 
-    private fun capturePane(darkTheme: Boolean) = capture(darkTheme, onBack = null)
+    private fun capturePane(darkTheme: Boolean) = capture(darkTheme, showsBack = false)
 
     private fun captureHalfOpen(darkTheme: Boolean) {
         val window = composeRule.activity.window.decorView
@@ -129,12 +129,12 @@ class DetailSizesScreenshotTest {
     private fun capture(
         darkTheme: Boolean,
         fontScale: Float = 1f,
-        onBack: (() -> Unit)? = {},
+        showsBack: Boolean = true,
         tabletopFold: Rect? = null,
         beforePicture: () -> Unit = {},
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.setContent { DetailPicture(musicCardState, darkTheme, onBack, tabletopFold) }
+        composeRule.setContent { DetailPicture(musicCardState, darkTheme, showsBack, tabletopFold) }
         beforePicture()
         composeRule.onAllNodes(isRoot()).onFirst().captureRoboImage()
     }
