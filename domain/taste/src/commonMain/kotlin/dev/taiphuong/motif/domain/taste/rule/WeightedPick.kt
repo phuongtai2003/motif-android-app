@@ -6,7 +6,7 @@ import dev.taiphuong.motif.domain.taste.model.Tastes
 import kotlin.random.Random
 
 private const val SHARE_THAT_FOLLOWS_WEIGHTS = 0.8
-private const val WEIGHT_WITHOUT_TASTE = 1.0
+internal const val WEIGHT_WITHOUT_TASTE = 1.0
 
 internal fun drawWeightsOfOneDesign(tastes: Tastes, random: Random): Map<Tag, Double> =
     if (random.nextDouble() < SHARE_THAT_FOLLOWS_WEIGHTS) tastes.weights else emptyMap()
