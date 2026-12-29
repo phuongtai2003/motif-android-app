@@ -19,8 +19,9 @@ class AddQuickMix(
 ) {
     suspend operator fun invoke(type: ComponentType?, random: Random = Random.Default): FeedWriteResult =
         withContext(Dispatchers.Default) {
-            val material = with(templateRepository) { DesignMaterial(templates(), presets(), themeTexts()) }
             val newestFirst = designRepository.newestOfFeed(NEWEST_DESIGNS_TO_COMPARE)
+                ?: return@withContext FeedWriteResult.Failed
+            val material = with(templateRepository) { DesignMaterial(templates(), presets(), themeTexts()) }
             designRepository.addToFeed(planPage(material, PageWish(type, Tastes(), newestFirst), random))
         }
 }

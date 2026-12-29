@@ -18,12 +18,12 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.feature.feed.impl.Res
-import dev.taiphuong.motif.feature.feed.impl.feed_mix_failed
 import dev.taiphuong.motif.feature.feed.impl.feed_mix_retry
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun FeedProblem(onRetry: () -> Unit, modifier: Modifier = Modifier) {
+internal fun FeedProblem(text: StringResource, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -31,7 +31,7 @@ internal fun FeedProblem(onRetry: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
         Text(
-            text = stringResource(Res.string.feed_mix_failed),
+            text = stringResource(text),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,

@@ -101,10 +101,14 @@ private fun FeedContent(
     onQuickMix: () -> Unit,
     barPadding: PaddingValues,
 ) {
-    if (state.firstDesign == null && !state.isLoading) {
-        FeedProblem(onRetry = onQuickMix, modifier = Modifier.padding(barPadding))
-    } else {
-        Box {
+    when {
+        state.firstDesign == null && !state.isLoading ->
+            FeedProblem(Res.string.feed_mix_failed, onRetry = onQuickMix, modifier = Modifier.padding(barPadding))
+
+        cells.loadState.hasError ->
+            FeedProblem(Res.string.feed_load_failed, onRetry = cells::retry, modifier = Modifier.padding(barPadding))
+
+        else -> Box {
             key(state.selectedType) {
                 PagedDesignGrid(
                     cells = cells,

@@ -12,7 +12,7 @@ interface DesignRepository {
 
     fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?>
 
-    suspend fun newestOfFeed(count: Int): List<Design>
+    suspend fun newestOfFeed(count: Int): List<Design>?
 
     suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult
 

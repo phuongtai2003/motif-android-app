@@ -198,7 +198,7 @@ No taste is stored yet: `Tastes()` has weight 1 for all tags and sliders in the 
 
 - Loading without a design: bar, chips and clouds, and after 300 ms `MotifLoadingIndicator` in the middle.
 - The button is a `Button`, the line `bodyMedium` in `onSurfaceVariant`. The 20 goes through `withPhoneDigits()`.
-- New cells fade in (`animateItem` with the default effects spec, no placement). Feed does not scroll by itself.
+- New cells come in without a fade. Feed does not scroll by itself.
 - A screen reader reads "20 designs added", from a live region of the screen, because the footer moves out of view. On iOS this is not tried yet.
 
 ## Steps
@@ -341,7 +341,7 @@ Rules for the builder:
 
 ### 2o: the end of the part
 
-- [ ] 27. The `review` phase, by a reviewer who built nothing: stored data, the grid that Feed and Library share, and the timing of a fill. What it proves is fixed before the next step.
+- [x] 27. The `review` phase, by a reviewer who built nothing: stored data, the grid that Feed and Library share, and the timing of a fill. What it proves is fixed before the next step.
 - [ ] 28. The `testing` phase, from scratch on the last commit and on both platforms: `./gradlew check --rerun-tasks`, both picture tasks, the Python tests, all flows, T-20 and T-21.
   Files: `test-report-part-2.md` (new)
 - [ ] 29. The `security-testing` phase. It starts the release build on `Motif_No_Model` and fills Feed there, because R8 removed `parseThemeTexts` until now.
@@ -441,3 +441,7 @@ Rules for the builder:
 - **After step 26: one more pull request between 2n and 2o, for faster flows.** The developer asked for shorter testing times and approved it on 29 December 2026. A `visible` or `notVisible` in `while` or `when` waited up to 7 seconds at the end of each loop. Now a script compares the upper or the lower of two names. No check was taken out. Ten of the flows took 499 seconds on Android, and 850 before.
 - **After step 26: Android and iOS run at the same time.** All changed flows, eleven on each platform, passed like that in 17.5 minutes. One after the other they add up to 28. Step 28 does the same, with `quick-mix.yaml` last.
 - **After step 26: the testing budget changed.** While building, a changed flow runs once on Android only, and an iOS-only flow once on iOS. All flows run on both platforms at the end of a part. The faster flows still ran on both, because they were the trial for it.
+- **Step 27, problem 1: a picked type begins with new pages.** Until then the ViewModel kept the pages of each type. After a long scroll they no longer held the start, and Paging lost the first wishes of the new grid, so "All" showed only empty cards. Now `FeedUiState` holds the pages of the selected type, so the type and its pages change in one step, and `cellsOf` is gone. The next type cancels the job of the old pages. A turn, a return and a save keep them. `quick-mix.yaml` ends with "All" and looks for the first design.
+- **Step 27, problem 2: no fade in the grid.** A design has another key than the empty card before it, so `animateItem` took each design that was read again for a new one. After a save in Detail and after a fast scroll the cards vanished and faded in. "Risks" already named the fade as the first thing to go.
+- **Step 27, problem 3: a Feed that can't be read says so.** `FeedProblem` shows "Couldn't load your designs." and "Retry" when any page fails (`loadState.hasError`), also a later one. It takes the place of the grid, so after "Retry" Feed starts at its top. No new picture, because the line is shorter than the one in the pictures.
+- **Step 27, problem 4: a quick mix that can't read the newest designs fails.** Until then the read error ended the app. `newestOfFeed` gives `null` when the database can't be read, and `AddQuickMix` then ends as `Failed` without a write.

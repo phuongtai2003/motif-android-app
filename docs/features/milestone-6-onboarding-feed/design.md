@@ -421,7 +421,7 @@ The footer. It keeps one height, ~112 dp, in all its states, so nothing jumps:
 | Move a slider | The sample card follows | None. It follows the finger |
 | Let go of Calm to Energetic | The sticker hops once | It shrinks to 80% and comes back, with the press animation of the sample card |
 | Tap a design of a pair | It is marked, then the next pair comes | The mark as a pick, 300 ms, then the change of a step |
-| Tap "Quick mix" | New designs at the end | They fade in, default effects. Nothing above them moves |
+| Tap "Quick mix" | New designs at the end | They are there at once, without a fade. Nothing above them moves |
 | Tap a type | The grid shows that type | None |
 | "Not for me" | The cell goes, the others close the gap | The cell fades out with fast effects, the others move with default spatial. "Undo" is the same in reverse |
 | Confirm "Fill again" | Feed shows with 20 new designs | The fade between screens of today. The new page fades in, default effects |
@@ -449,6 +449,7 @@ The footer. It keeps one height, ~112 dp, in all its states, so nothing jumps:
 | Failures | Couldn't save your choice. Try again. Couldn't reset. Try again. Couldn't fill Feed again. Try again. In Feed: Couldn't fill Feed again. Your designs are still here. |
 | Type bar | All, Cards, Buttons |
 | Footer | Quick mix. Adds 20 new designs. Mixing 20 designs. Couldn't add designs. Check the free space on this phone. Retry |
+| Feed that can't be read | Couldn't load your designs. Retry |
 | Not for me | Not for me. Hidden from Feed. Undo. Couldn't hide this design |
 | Only for a screen reader | Step %s of %s. Sample card. 20 designs added. Calm to Energetic, Soft to Sharp, Airy to Compact. Hidden designs have no text |
 

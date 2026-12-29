@@ -1,4 +1,5 @@
-# Feed has designs from the start, "Quick mix" adds more at its end, Feed keeps its place, and "Buttons" shows no card.
+# Feed has designs from the start, "Quick mix" adds more at its end, Feed keeps its place, "Buttons" shows no card, and
+# "All" starts at its top again.
 # Run with: maestro --device <serial or simulator id> test .maestro/quick-mix.yaml (a phone, an emulator or a simulator)
 # To see that a new install fills its Feed by itself, clear the app before: adb -s <serial> shell pm clear
 # dev.taiphuong.motif, or a new simulator on iOS. The flow does not clear anything itself, because that would delete the
@@ -14,6 +15,8 @@
 # The last turn stays in landscape and looks for that name. On the iPhone the names are below the screen then, so a
 # short swipe comes first.
 # One of two designs in a row is always a card, so the check for a card before "Buttons" shows that its name is found.
+# At the end "All" shows the design that was the first one at the start. An empty card has no name, so a Feed that shows
+# only empty cards fails here.
 appId: dev.taiphuong.motif
 onFlowComplete:
   - setOrientation: PORTRAIT
@@ -21,6 +24,7 @@ onFlowComplete:
 - setOrientation: PORTRAIT
 - launchApp
 - runFlow: shared/start-in-feed.yaml
+- runFlow: shared/read-first-names.yaml
 - repeat:
     times: 5
     commands:
@@ -69,3 +73,8 @@ onFlowComplete:
 - runFlow: shared/assert-only-buttons.yaml
 - runFlow: shared/add-quick-mix.yaml
 - runFlow: shared/assert-only-buttons.yaml
+
+- tapOn: "All"
+- extendedWaitUntil:
+    visible: "${output.first}, .*"
+    timeout: 20000

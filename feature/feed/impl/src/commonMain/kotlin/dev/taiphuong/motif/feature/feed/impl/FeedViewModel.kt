@@ -24,16 +24,18 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.plus
 
 internal class FeedViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val addQuickMix: AddQuickMix,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(FeedUiState())
+    private var cellsJob: Job? = null
+    private val _state = MutableStateFlow(FeedUiState(cells = newCellsOf(type = null)))
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
-    private val cellsByType = mutableMapOf<ComponentType?, Flow<PagingData<DesignCell>>>()
     private var emptyCheck: Job? = null
 
     init {
@@ -41,15 +43,13 @@ internal class FeedViewModel(
         viewModelScope.launch { followFirstDesignOfSelectedType() }
     }
 
-    fun cellsOf(type: ComponentType?): Flow<PagingData<DesignCell>> = cellsByType.getOrPut(type) {
-        designRepository.feed(type).map { designs -> designs.toCells() }.cachedIn(viewModelScope)
-    }
-
     fun onTypeSelect(type: ComponentType?) {
         if (type == state.value.selectedType) return
+        val cells = newCellsOf(type)
         _state.update {
             it.copy(
                 selectedType = type,
+                cells = cells,
                 firstDesign = null,
                 firstHasNoCell = false,
                 mix = it.mix.withoutLastResult(),
@@ -77,6 +77,15 @@ internal class FeedViewModel(
         viewModelScope.launch {
             if (isSaved) designRepository.save(id) else designRepository.unsave(id)
         }
+    }
+
+    private fun newCellsOf(type: ComponentType?): Flow<PagingData<DesignCell>> {
+        cellsJob?.cancel()
+        val newJob = Job(viewModelScope.coroutineContext.job)
+        cellsJob = newJob
+        return designRepository.feed(type)
+            .map { designs -> designs.toCells() }
+            .cachedIn(viewModelScope + newJob)
     }
 
     private suspend fun showTypesWithTemplate() {

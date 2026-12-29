@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -29,6 +30,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -68,7 +71,7 @@ class FeedViewModelTest {
     fun `each design becomes a cell with the type of its template`() = runTest {
         val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass, lemonPress)))
 
-        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.allCells())
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
     }
 
     @Test
@@ -98,13 +101,13 @@ class FeedViewModelTest {
 
         viewModel.onTypeSelect(ComponentType.BUTTON)
         val buttons = viewModel.state.value
-        assertEquals(listOf(lemonPressCell), viewModel.cellsOf(buttons.selectedType).asSnapshot())
+        assertEquals(listOf(lemonPressCell), viewModel.shownCells())
         assertEquals(lemonPress.id, buttons.firstDesign)
         assertFalse(buttons.isLoading)
 
         viewModel.onTypeSelect(null)
         val all = viewModel.state.value
-        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.cellsOf(all.selectedType).asSnapshot())
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
         assertEquals(tidalGlass.id, all.firstDesign)
     }
 
@@ -120,11 +123,29 @@ class FeedViewModelTest {
     }
 
     @Test
+    fun `the pages of a type stop when another type is picked`() = runTest {
+        val repository = repositoryWithBothTypes()
+        val openFeeds = mutableListOf<ComponentType?>()
+        val repositoryWithOpenFeeds = object : DesignRepository by repository {
+            override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
+                repository.feed(type).onStart { openFeeds.add(type) }.onCompletion { openFeeds.remove(type) }
+        }
+        val viewModel = viewModelOf(repositoryWithOpenFeeds)
+
+        listOf(ComponentType.BUTTON, null, ComponentType.BUTTON).forEach { type ->
+            viewModel.onTypeSelect(type)
+            viewModel.shownCells()
+
+            assertEquals(listOf(type), openFeeds)
+        }
+    }
+
+    @Test
     fun `a token that a design leaves out has the value of its template`() = runTest {
         val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass)))
 
         assertFalse("surfaceAlpha" in tidalGlass.recipe.tokens)
-        assertEquals(TokenValue.Number(14), viewModel.allCells().single().recipe.tokens["surfaceAlpha"])
+        assertEquals(TokenValue.Number(14), viewModel.shownCells().single().recipe.tokens["surfaceAlpha"])
     }
 
     @Test
@@ -132,7 +153,7 @@ class FeedViewModelTest {
         val lostDesign = sampleDesign(3, "Lost Design").withTemplate("deleted_01")
         val viewModel = viewModelOf(FakeDesignRepository(listOf(lostDesign, tidalGlass)))
 
-        assertEquals(listOf(tidalGlassCell), viewModel.allCells())
+        assertEquals(listOf(tidalGlassCell), viewModel.shownCells())
     }
 
     @Test
@@ -140,10 +161,10 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(tidalGlass))
         val viewModel = viewModelOf(repository)
 
-        assertEquals(listOf(tidalGlassCell), viewModel.allCells())
+        assertEquals(listOf(tidalGlassCell), viewModel.shownCells())
         repository.setDesigns(listOf(lemonPress, tidalGlass))
 
-        assertEquals(listOf(lemonPressCell, tidalGlassCell), viewModel.allCells())
+        assertEquals(listOf(lemonPressCell, tidalGlassCell), viewModel.shownCells())
         assertEquals(lemonPress.id, viewModel.state.value.firstDesign)
     }
 
@@ -170,13 +191,13 @@ class FeedViewModelTest {
     fun `when a write fails the cells stay as they are`() = runTest {
         val repository = FakeDesignRepository(listOf(tidalGlass.copy(isSaved = true), lemonPress))
         val viewModel = viewModelOf(repository)
-        val cellsBefore = viewModel.allCells()
+        val cellsBefore = viewModel.shownCells()
         repository.failsWrites = true
 
         viewModel.onSavedChange(tidalGlass.id, isSaved = false)
         viewModel.onSavedChange(lemonPress.id, isSaved = true)
 
-        assertEquals(cellsBefore, viewModel.allCells())
+        assertEquals(cellsBefore, viewModel.shownCells())
     }
 
     @Test
@@ -189,7 +210,7 @@ class FeedViewModelTest {
         viewModel.onQuickMix()
         viewModel.awaitMix(MixState.ADDED)
 
-        val buttons = viewModel.cellsOf(ComponentType.BUTTON).asSnapshot()
+        val buttons = viewModel.shownCells()
         assertEquals(List(20) { ctaButton01.id }, repository.addedPages.single().map { it.template })
         assertEquals(listOf("Lemon Press") + repository.addedPages.single().map { it.title }, buttons.map { it.title })
     }
@@ -219,12 +240,12 @@ class FeedViewModelTest {
 
         viewModel.onQuickMix()
         viewModel.awaitMix(MixState.FAILED)
-        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.allCells())
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
 
         repository.failsWrites = false
         viewModel.onQuickMix()
         viewModel.awaitMix(MixState.ADDED)
-        assertEquals(22, viewModel.allCells().size)
+        assertEquals(22, viewModel.shownCells().size)
     }
 
     @Test
@@ -232,7 +253,7 @@ class FeedViewModelTest {
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
 
-        viewModel.cellsOf(type = null).asSnapshot { scrollTo(1) }
+        viewModel.state.value.cells.asSnapshot { scrollTo(1) }
 
         assertEquals(MixState.READY, viewModel.state.value.mix)
         assertEquals(emptyList(), repository.addedPages)
@@ -428,7 +449,7 @@ class FeedViewModelTest {
         assertEquals(lostDesign.id, viewModel.state.value.firstDesign)
         assertTrue(viewModel.state.value.firstHasNoCell)
         assertEquals(MixState.READY, viewModel.state.value.mix)
-        assertEquals(emptyList(), viewModel.cellsOf(ComponentType.CARD).asSnapshot())
+        assertEquals(emptyList(), viewModel.shownCells())
         assertEquals(emptyList(), repository.addedPages)
 
         viewModel.onTypeSelect(ComponentType.BUTTON)
@@ -470,9 +491,9 @@ class FeedViewModelTest {
     private fun repositoryWithBothTypes() =
         FakeDesignRepository(listOf(tidalGlass, lemonPress), bothTemplates)
 
-    private suspend fun FeedViewModel.savedMarks(): List<Boolean> = allCells().map { it.isSaved }
+    private suspend fun FeedViewModel.savedMarks(): List<Boolean> = shownCells().map { it.isSaved }
 
-    private suspend fun FeedViewModel.allCells(): List<DesignCell> = cellsOf(type = null).asSnapshot()
+    private suspend fun FeedViewModel.shownCells(): List<DesignCell> = state.value.cells.asSnapshot()
 
     private fun Design.withTemplate(id: String): Design = copy(recipe = recipe.copy(template = id))
 }

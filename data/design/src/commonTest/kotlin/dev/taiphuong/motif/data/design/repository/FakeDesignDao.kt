@@ -13,11 +13,13 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.yield
 
+private const val SQLITE_IOERR = 10
 private const val SQLITE_FULL = 13
 
 internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao {
     private val table = MutableStateFlow(rows)
     val rows: List<DesignEntity> get() = table.value
+    var failsReads = false
     var failsWrites = false
     var collectionCountOf: (designId: Long) -> Int = { 0 }
     val feedReads = mutableListOf<List<Long>>()
@@ -32,9 +34,12 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     override fun observeFirstOfFeed(componentType: String?): Flow<Long?> =
         table.map { rows -> rowsOfFeed(rows, componentType).firstOrNull()?.id }
 
-    override suspend fun newestOfFeed(count: Int): List<DesignEntity> = rows.filter { it.feedId != null }
-        .sortedWith(compareByDescending(DesignEntity::feedId).thenByDescending { it.position })
-        .take(count)
+    override suspend fun newestOfFeed(count: Int): List<DesignEntity> {
+        if (failsReads) throwSQLiteException(SQLITE_IOERR, "disk I/O error")
+        return rows.filter { it.feedId != null }
+            .sortedWith(compareByDescending(DesignEntity::feedId).thenByDescending { it.position })
+            .take(count)
+    }
 
     override suspend fun highestFeedId(): Long? = rows.mapNotNull { it.feedId }.maxOrNull()
 
