@@ -287,7 +287,7 @@ Rules for the builder:
 
 ### 2k: the flows that open and save read the names
 
-- [ ] 18. `shared/answer-choose-model.yaml` becomes `shared/start-in-feed.yaml` and also waits for a cell (`".*, (card|button)"`). Eleven flows get the new line.
+- [x] 18. `shared/answer-choose-model.yaml` becomes `shared/start-in-feed.yaml` and also waits for a cell (`".*, (card|button)"`). Eleven flows get the new line.
 - [ ] 19. `shared/read-first-names.yaml` reads the names of the first two cells into `output.first` and `output.second`, without the type that iOS adds.
 
   | Flow | What changes |

@@ -14,7 +14,7 @@ onFlowComplete:
 ---
 - setOrientation: PORTRAIT
 - launchApp
-- runFlow: shared/answer-choose-model.yaml
+- runFlow: shared/start-in-feed.yaml
 - repeat:
     times: 3
     commands:

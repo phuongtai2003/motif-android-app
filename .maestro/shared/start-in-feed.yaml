@@ -1,6 +1,7 @@
-# Leaves "Choose a model" when it is the first screen, and does nothing when Feed is.
+# Leaves "Choose a model" when it is the first screen, and waits until Feed shows a design.
 # Not run on its own: the flows that start in Feed run it after their first launchApp.
 # The button reads "Not now", or "Open Motif" when the question was answered before.
+# A cell is read as the name of its design and its type, on both platforms.
 appId: dev.taiphuong.motif
 ---
 - extendedWaitUntil:
@@ -11,3 +12,6 @@ appId: dev.taiphuong.motif
       visible: "Not now|Open Motif"
     commands:
       - tapOn: "Not now|Open Motif"
+- extendedWaitUntil:
+    visible: ".*, (card|button)"
+    timeout: 20000

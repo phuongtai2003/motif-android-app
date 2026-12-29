@@ -21,7 +21,7 @@ onFlowComplete:
 ---
 - setOrientation: PORTRAIT
 - launchApp
-- runFlow: shared/answer-choose-model.yaml
+- runFlow: shared/start-in-feed.yaml
 - tapOn: "Tidal Glass.*"
 - repeat:
     times: 8
