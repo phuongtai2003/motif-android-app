@@ -468,18 +468,24 @@ class FeedScreenTest {
         selectedDesign: DesignId? = null,
         onModelBenchmarkClick: (() -> Unit)? = null,
     ) = MotifTheme {
-        FeedScreen(
+        FeedContent(
             state = state,
             cells = cells.asLoadedPages(),
             selectedDesign = selectedDesign,
-            onDesignClick = { clickedDesigns += it },
-            onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
-            onAddToCollection = { designsToAdd += it },
-            onTypeSelect = { selectedTypes += it },
-            onQuickMix = { quickMixClicks++ },
-            onSettingsClick = { settingsClicks++ },
+            onIntent = ::record,
             onModelBenchmarkClick = onModelBenchmarkClick,
         )
+    }
+
+    private fun record(intent: FeedIntent) {
+        when (intent) {
+            is FeedIntent.OpenDesign -> clickedDesigns += intent.id
+            is FeedIntent.SetSaved -> savedChanges += intent.id to intent.isSaved
+            is FeedIntent.AddToCollection -> designsToAdd += intent.id
+            is FeedIntent.SelectType -> selectedTypes += intent.type
+            FeedIntent.QuickMix -> quickMixClicks++
+            FeedIntent.OpenSettings -> settingsClicks++
+        }
     }
 
     private fun hasIcon(chip: String): Boolean {

@@ -16,6 +16,8 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -99,13 +101,13 @@ class FeedViewModelTest {
     fun `a selected type has only its own cells and its own first design until All is selected again`() = runTest {
         val viewModel = viewModelOf(repositoryWithBothTypes())
 
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         val buttons = viewModel.state.value
         assertEquals(listOf(lemonPressCell), viewModel.shownCells())
         assertEquals(lemonPress.id, buttons.firstDesign)
         assertFalse(buttons.isLoading)
 
-        viewModel.onTypeSelect(null)
+        viewModel.onIntent(FeedIntent.SelectType(null))
         val all = viewModel.state.value
         assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
         assertEquals(tidalGlass.id, all.firstDesign)
@@ -114,10 +116,10 @@ class FeedViewModelTest {
     @Test
     fun `a tap on the selected type changes nothing`() = runTest {
         val viewModel = viewModelOf(repositoryWithBothTypes())
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         val stateBefore = viewModel.state.value
 
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
 
         assertEquals(stateBefore, viewModel.state.value)
     }
@@ -133,7 +135,7 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(repositoryWithOpenFeeds)
 
         listOf(ComponentType.BUTTON, null, ComponentType.BUTTON).forEach { type ->
-            viewModel.onTypeSelect(type)
+            viewModel.onIntent(FeedIntent.SelectType(type))
             viewModel.shownCells()
 
             assertEquals(listOf(type), openFeeds)
@@ -180,10 +182,10 @@ class FeedViewModelTest {
     fun `a design is saved and its save mark is removed again`() = runTest {
         val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass, lemonPress)))
 
-        viewModel.onSavedChange(lemonPress.id, isSaved = true)
+        viewModel.onIntent(FeedIntent.SetSaved(lemonPress.id, isSaved = true))
         assertEquals(listOf(false, true), viewModel.savedMarks())
 
-        viewModel.onSavedChange(lemonPress.id, isSaved = false)
+        viewModel.onIntent(FeedIntent.SetSaved(lemonPress.id, isSaved = false))
         assertEquals(listOf(false, false), viewModel.savedMarks())
     }
 
@@ -194,8 +196,8 @@ class FeedViewModelTest {
         val cellsBefore = viewModel.shownCells()
         repository.failsWrites = true
 
-        viewModel.onSavedChange(tidalGlass.id, isSaved = false)
-        viewModel.onSavedChange(lemonPress.id, isSaved = true)
+        viewModel.onIntent(FeedIntent.SetSaved(tidalGlass.id, isSaved = false))
+        viewModel.onIntent(FeedIntent.SetSaved(lemonPress.id, isSaved = true))
 
         assertEquals(cellsBefore, viewModel.shownCells())
     }
@@ -205,9 +207,9 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
 
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.awaitMix(MixState.ADDED)
 
         val buttons = viewModel.shownCells()
@@ -220,10 +222,10 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         val jobsOfFirstTap = viewModel.runningJobs()
 
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
 
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
         assertEquals(jobsOfFirstTap, viewModel.runningJobs())
@@ -238,12 +240,12 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(repository)
         repository.failsWrites = true
 
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.awaitMix(MixState.FAILED)
         assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
 
         repository.failsWrites = false
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.awaitMix(MixState.ADDED)
         assertEquals(22, viewModel.shownCells().size)
     }
@@ -265,15 +267,15 @@ class FeedViewModelTest {
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
 
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.awaitMix(MixState.ADDED)
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         assertEquals(MixState.READY, viewModel.state.value.mix)
 
         repository.failsWrites = true
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.awaitMix(MixState.FAILED)
-        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         assertEquals(MixState.READY, viewModel.state.value.mix)
     }
 
@@ -282,10 +284,10 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
-        viewModel.onTypeSelect(ComponentType.BUTTON)
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        viewModel.onIntent(FeedIntent.QuickMix)
 
-        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
 
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
         viewModel.awaitMix(MixState.ADDED)
@@ -311,7 +313,7 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
         val viewModel = viewModelOf(repository)
 
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         awaitEndOfMix(viewModel, MixState.ADDED)
 
         assertEquals(List(20) { buttonTemplate.id }, repository.addedPages.single().map { it.template })
@@ -344,9 +346,9 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
         val answers = HeldAnswers(repository)
         val viewModel = viewModelOf(answers)
-        viewModel.onTypeSelect(ComponentType.CARD)
-        viewModel.onQuickMix()
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
+        viewModel.onIntent(FeedIntent.QuickMix)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         val reportOfButtons = newestAnswer(answers)
         awaitEndOfMix(viewModel, MixState.ADDED)
         val checkAfterMix = newestAnswer(answers)
@@ -370,10 +372,10 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
         val viewModel = viewModelOf(repository)
-        viewModel.onTypeSelect(ComponentType.CARD)
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
+        viewModel.onIntent(FeedIntent.QuickMix)
 
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
         viewModel.state.first { it.firstDesign != null && it.mix == MixState.ADDED }
         runCurrent()
@@ -388,7 +390,7 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(lemonPress), bothTemplates)
         val viewModel = viewModelOf(repository)
         repository.failsWrites = true
-        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         awaitEndOfMix(viewModel, MixState.FAILED)
         assertFalse(viewModel.state.value.isLoading)
 
@@ -397,7 +399,7 @@ class FeedViewModelTest {
         runCurrent()
         assertEquals(MixState.FAILED, viewModel.state.value.mix)
 
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         awaitEndOfMix(viewModel, MixState.ADDED)
         assertEquals(listOf(musicCard03.id), repository.templateOfEachPage())
     }
@@ -409,9 +411,9 @@ class FeedViewModelTest {
         val answers = HeldAnswers(repository)
         val viewModel = viewModelOf(answers)
         repository.failsWrites = true
-        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         runCurrent()
-        viewModel.onQuickMix()
+        viewModel.onIntent(FeedIntent.QuickMix)
         awaitEndOfMix(viewModel, MixState.FAILED)
 
         answers.held.forEach { it.arrive() }
@@ -429,7 +431,7 @@ class FeedViewModelTest {
         awaitEndOfMix(viewModel, MixState.FAILED)
 
         repository.failsWrites = false
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         awaitEndOfMix(viewModel, MixState.ADDED)
 
         assertEquals(listOf(buttonTemplate.id), repository.templateOfEachPage())
@@ -443,7 +445,7 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(lostDesign), bothTemplates + deletedTemplate)
         val viewModel = viewModelOf(repository)
 
-        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         runCurrent()
 
         assertEquals(lostDesign.id, viewModel.state.value.firstDesign)
@@ -452,7 +454,7 @@ class FeedViewModelTest {
         assertEquals(emptyList(), viewModel.shownCells())
         assertEquals(emptyList(), repository.addedPages)
 
-        viewModel.onTypeSelect(ComponentType.BUTTON)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         assertFalse(viewModel.state.value.firstHasNoCell)
     }
 
@@ -464,6 +466,33 @@ class FeedViewModelTest {
         }
 
         assertTrue(viewModelOf(repositoryWithDamagedRow).state.value.firstHasNoCell)
+    }
+
+    @Test
+    fun `a tap on a design asks for its detail`() = runTest {
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass)))
+
+        viewModel.onIntent(FeedIntent.OpenDesign(tidalGlass.id))
+
+        assertEquals(FeedEffect.ShowDetail(tidalGlass.id), viewModel.effects.first())
+    }
+
+    @Test
+    fun `Add to collection asks for the sheet of that design`() = runTest {
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass)))
+
+        viewModel.onIntent(FeedIntent.AddToCollection(tidalGlass.id))
+
+        assertEquals(FeedEffect.Navigate(AddToCollectionNavKey(tidalGlass.id)), viewModel.effects.first())
+    }
+
+    @Test
+    fun `the settings button asks for Settings`() = runTest {
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass)))
+
+        viewModel.onIntent(FeedIntent.OpenSettings)
+
+        assertEquals(FeedEffect.Navigate(SettingsNavKey), viewModel.effects.first())
     }
 
     private fun TestScope.useQueuedMain() = Dispatchers.setMain(StandardTestDispatcher(testScheduler))

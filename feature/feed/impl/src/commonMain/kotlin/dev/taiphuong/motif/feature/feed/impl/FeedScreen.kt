@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +28,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
@@ -36,9 +40,11 @@ import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.PagedDesignGrid
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.feature.feed.impl.component.AfterLoadingWait
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
@@ -49,15 +55,39 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun FeedScreen(
+    viewModel: FeedViewModel,
+    openDesign: DesignId?,
+    isOnTop: Boolean,
+    onShowDetail: (DesignId) -> Unit,
+    onNavigate: (NavKey) -> Unit,
+    onModelBenchmarkClick: (() -> Unit)?,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val showsTwoPanes = LocalShowsTwoPanes.current
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is FeedEffect.ShowDetail -> onShowDetail(effect.id)
+            is FeedEffect.Navigate -> onNavigate(effect.key)
+        }
+    }
+    if (showsTwoPanes && isOnTop) {
+        SelectFirstDesign(firstDesign = state.firstDesign, onSelect = onShowDetail)
+    }
+    FeedContent(
+        state = state,
+        cells = state.cells.collectAsLazyPagingItems(),
+        selectedDesign = openDesign.takeIf { showsTwoPanes },
+        onIntent = viewModel::onIntent,
+        onModelBenchmarkClick = onModelBenchmarkClick,
+    )
+}
+
+@Composable
+internal fun FeedContent(
     state: FeedUiState,
     cells: LazyPagingItems<DesignCell>,
     selectedDesign: DesignId?,
-    onDesignClick: (DesignId) -> Unit,
-    onSavedChange: (DesignId, Boolean) -> Unit,
-    onAddToCollection: (DesignId) -> Unit,
-    onTypeSelect: (ComponentType?) -> Unit,
-    onQuickMix: () -> Unit,
-    onSettingsClick: () -> Unit,
+    onIntent: (FeedIntent) -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -68,39 +98,28 @@ internal fun FeedScreen(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
             topBar = {
                 Column {
-                    FeedTitleBar(scrollBehavior, onSettingsClick, onModelBenchmarkClick)
-                    TypeBar(state.types, state.selectedType, onTypeSelect)
+                    FeedTitleBar(scrollBehavior, { onIntent(FeedIntent.OpenSettings) }, onModelBenchmarkClick)
+                    TypeBar(state.types, state.selectedType, { onIntent(FeedIntent.SelectType(it)) })
                 }
             },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
-            FeedContent(
-                state = state,
-                cells = cells,
-                selectedDesign = selectedDesign,
-                onDesignClick = onDesignClick,
-                onSavedChange = onSavedChange,
-                onAddToCollection = onAddToCollection,
-                onQuickMix = onQuickMix,
-                barPadding = barPadding,
-            )
+            FeedDesigns(state, cells, selectedDesign, onIntent, barPadding)
         }
         if (state.mix == MixState.ADDED) DesignsAddedForScreenReader()
     }
 }
 
 @Composable
-private fun FeedContent(
+private fun FeedDesigns(
     state: FeedUiState,
     cells: LazyPagingItems<DesignCell>,
     selectedDesign: DesignId?,
-    onDesignClick: (DesignId) -> Unit,
-    onSavedChange: (DesignId, Boolean) -> Unit,
-    onAddToCollection: (DesignId) -> Unit,
-    onQuickMix: () -> Unit,
+    onIntent: (FeedIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
+    val onQuickMix = { onIntent(FeedIntent.QuickMix) }
     when {
         state.firstDesign == null && !state.isLoading ->
             FeedProblem(Res.string.feed_mix_failed, onRetry = onQuickMix, modifier = Modifier.padding(barPadding))
@@ -112,9 +131,9 @@ private fun FeedContent(
             key(state.selectedType) {
                 PagedDesignGrid(
                     cells = cells,
-                    onDesignClick = onDesignClick,
-                    onSavedChange = onSavedChange,
-                    onAddToCollection = onAddToCollection,
+                    onDesignClick = { onIntent(FeedIntent.OpenDesign(it)) },
+                    onSavedChange = { id, isSaved -> onIntent(FeedIntent.SetSaved(id, isSaved)) },
+                    onAddToCollection = { onIntent(FeedIntent.AddToCollection(it)) },
                     contentPadding = barPadding,
                     selectedDesign = selectedDesign,
                     footer = { FeedFooter(state.mix, onQuickMix) },
