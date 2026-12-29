@@ -1,12 +1,18 @@
 package dev.taiphuong.motif.domain.design.repository
 
+import androidx.paging.PagingData
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlinx.coroutines.flow.Flow
 
 interface DesignRepository {
     fun observeDesigns(): Flow<List<Design>>
+
+    fun feed(type: ComponentType?): Flow<PagingData<Design>>
+
+    fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?>
 
     fun observeDesign(id: DesignId): Flow<Design?>
 

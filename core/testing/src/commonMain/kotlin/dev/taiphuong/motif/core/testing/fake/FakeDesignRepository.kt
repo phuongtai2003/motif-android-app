@@ -1,8 +1,12 @@
 package dev.taiphuong.motif.core.testing.fake
 
+import androidx.paging.PagingData
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import kotlinx.coroutines.delay
@@ -11,7 +15,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
-class FakeDesignRepository(designs: List<Design> = emptyList()) : DesignRepository {
+class FakeDesignRepository(
+    designs: List<Design> = emptyList(),
+    private val templates: List<TemplateManifest> = listOf(musicCard03),
+) : DesignRepository {
     private val storedDesigns = MutableStateFlow(designs.map { StoredDesign(it) })
     private var saveCount = 0
     var failsWrites = false
@@ -23,8 +30,13 @@ class FakeDesignRepository(designs: List<Design> = emptyList()) : DesignReposito
 
     fun parentOf(id: DesignId): DesignId? = find(id)?.parent
 
-    override fun observeDesigns(): Flow<List<Design>> =
-        storedDesigns.map { stored -> stored.filter { it.parent == null }.map { it.design } }
+    override fun observeDesigns(): Flow<List<Design>> = designsOfFeed(type = null)
+
+    override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
+        designsOfFeed(type).map { PagingData.from(it) }
+
+    override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
+        designsOfFeed(type).map { it.firstOrNull()?.id }
 
     override fun observeDesign(id: DesignId): Flow<Design?> =
         storedDesigns.map { stored -> stored.find { it.design.id == id }?.design }
@@ -44,6 +56,14 @@ class FakeDesignRepository(designs: List<Design> = emptyList()) : DesignReposito
         storedDesigns.update { it + copy }
         return DesignWriteResult.Written(copy.design.id)
     }
+
+    private fun designsOfFeed(type: ComponentType?): Flow<List<Design>> = storedDesigns.map { stored ->
+        stored.filter { it.parent == null }
+            .map { it.design }
+            .filter { type == null || typeOf(it) == type }
+    }
+
+    private fun typeOf(design: Design): ComponentType? = templates.find { it.id == design.recipe.template }?.type
 
     private suspend fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult {
         delay(writeMillis)

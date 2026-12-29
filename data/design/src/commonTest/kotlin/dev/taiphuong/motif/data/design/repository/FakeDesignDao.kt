@@ -1,8 +1,12 @@
 package dev.taiphuong.motif.data.design.repository
 
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
+import androidx.paging.testing.asPagingSourceFactory
 import androidx.sqlite.throwSQLiteException
 import dev.taiphuong.motif.core.database.dao.DesignDao
 import dev.taiphuong.motif.core.database.entity.DesignEntity
+import dev.taiphuong.motif.core.database.entity.FeedRow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -17,9 +21,20 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     var insertCalls = 0
         private set
     var failsWrites = false
+    var collectionCounts = emptyMap<Long, Int>()
+    val feedReads = mutableListOf<List<Long>>()
 
     override fun observeFeed(): Flow<List<DesignEntity>> =
         table.map { rows -> rows.filter { it.feedId != null } }
+
+    override fun feedPages(componentType: String?): PagingSource<Int, FeedRow> {
+        val feedRows = rowsOfFeed(rows, componentType).map { FeedRow(it, collectionCounts[it.id] ?: 0) }
+        val pages = feedRows.asPagingSourceFactory().invoke()
+        return RecordedPages(pages, feedReads)
+    }
+
+    override fun observeFirstOfFeed(componentType: String?): Flow<Long?> =
+        table.map { rows -> rowsOfFeed(rows, componentType).firstOrNull()?.id }
 
     override fun observeDesign(id: Long): Flow<DesignEntity?> = table.map { rows -> rows.find { it.id == id } }
 
@@ -56,5 +71,24 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         if (failsWrites) throwSQLiteException(SQLITE_FULL, "the disk is full")
     }
 
+    private fun rowsOfFeed(rows: List<DesignEntity>, componentType: String?): List<DesignEntity> =
+        rows.filter { it.feedId != null && it.hiddenAt == null }
+            .filter { componentType == null || it.componentType == componentType }
+
     private fun nextId(rows: List<DesignEntity>): Long = (rows.maxOfOrNull { it.id } ?: 0) + 1
+}
+
+private class RecordedPages(
+    private val pages: PagingSource<Int, FeedRow>,
+    private val reads: MutableList<List<Long>>,
+) : PagingSource<Int, FeedRow>() {
+    override val jumpingSupported: Boolean get() = pages.jumpingSupported
+
+    override fun getRefreshKey(state: PagingState<Int, FeedRow>): Int? = pages.getRefreshKey(state)
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, FeedRow> {
+        val result = pages.load(params)
+        if (result is LoadResult.Page) reads.add(result.data.map { it.design.id })
+        return result
+    }
 }
