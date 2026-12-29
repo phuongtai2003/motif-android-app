@@ -153,7 +153,7 @@ About 60 changed lines, without the documents of the milestone.
 - [x] 2. The 14 palettes of the table in `design.md`, "The palettes", in the order of the table (AC-40). A script outside the repository compares the file with that table once. In `PresetsFileTest`, "neon" compares its first palette, and T-1 is new.
       Files: `data/design/assets/presets.json`, `data/design/src/commonTest/.../PresetsFileTest.kt` (change)
       Check: `./gradlew :data:design:testAndroidHostTest`
-- [ ] 3. Section 6.8 of the brief: the new list of tones, and "Each tone has 3 palettes since Milestone 6" in place of the line that asks for 3 to 5.
+- [x] 3. Section 6.8 of the brief: the new list of tones, and "Each tone has 3 palettes since Milestone 6" in place of the line that asks for 3 to 5.
       Files: `docs/motif.md`
       Check: `./gradlew :data:design:check`
 
@@ -244,4 +244,4 @@ T-1 to T-4 also run on the iOS simulator. No new picture, no new flow and no mea
 
 ## Changes to the plan
 
-None yet.
+- **1a is a little longer than planned:** 81 lines added and 17 removed without the documents of the milestone, not about 60 in all. Each palette has its own line, in `presets.json` and again in section 6.8 of the brief.

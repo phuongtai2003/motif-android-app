@@ -847,18 +847,46 @@ The recipe of a screen (F17) has one more field, `sections`. Gemma doesn't retur
     "futuristic": { "surfaceAlpha": [20, 60], "blur": [8, 24], "radius": [8, 20], "borderWidth": [1, 1], "space": [12, 24], "font": ["sans", "mono"] }
   },
   "tones": {
-    "warm": [{ "bg": "#FFF4EC", "surface": "#FFFFFF", "primary": "#C8452B", "accent": "#F2A541", "text": "#2B1712" }],
-    "cool": [{ "bg": "#EAF2F8", "surface": "#FFFFFF", "primary": "#1F6FB2", "accent": "#3BB7B0", "text": "#10222F" }],
-    "earthy": [{ "bg": "#EFE8DC", "surface": "#FBF7EF", "primary": "#6B7A3A", "accent": "#B5653A", "text": "#2A2418" }],
-    "pastel": [{ "bg": "#FBEFF5", "surface": "#FFFFFF", "primary": "#8E7CC3", "accent": "#F7B7C8", "text": "#33293F" }],
-    "neon": [{ "bg": "#0B0B14", "surface": "#16162A", "primary": "#39FF88", "accent": "#FF3DCB", "text": "#F5F7FF" }],
-    "mono": [{ "bg": "#F4F4F4", "surface": "#FFFFFF", "primary": "#1A1A1A", "accent": "#8A8A8A", "text": "#111111" }],
-    "midnight": [{ "bg": "#14161F", "surface": "#1F2330", "primary": "#8FA3FF", "accent": "#D98BA0", "text": "#EDEFF7" }]
+    "warm": [
+      { "bg": "#FFF4EC", "surface": "#FFFFFF", "primary": "#C8452B", "accent": "#F2A541", "text": "#2B1712" },
+      { "bg": "#FFD8C2", "surface": "#FFF7F0", "primary": "#C2410C", "accent": "#E8587A", "text": "#3A150A" },
+      { "bg": "#3B1613", "surface": "#5A2620", "primary": "#FF8A4C", "accent": "#D93A3A", "text": "#FFEFE2" }
+    ],
+    "cool": [
+      { "bg": "#EAF2F8", "surface": "#FFFFFF", "primary": "#1F6FB2", "accent": "#3BB7B0", "text": "#10222F" },
+      { "bg": "#D6F1EC", "surface": "#FFFFFF", "primary": "#0B7A75", "accent": "#5B7FF0", "text": "#0C2B2A" },
+      { "bg": "#0E4467", "surface": "#195A83", "primary": "#6FD0F5", "accent": "#6C63E0", "text": "#EFF9FF" }
+    ],
+    "earthy": [
+      { "bg": "#EFE8DC", "surface": "#FBF7EF", "primary": "#6B7A3A", "accent": "#B5653A", "text": "#2A2418" },
+      { "bg": "#E3CDB6", "surface": "#F7EBDD", "primary": "#96472B", "accent": "#C98A2B", "text": "#33201A" },
+      { "bg": "#2B3526", "surface": "#3E4A37", "primary": "#CDAA62", "accent": "#7F8F48", "text": "#F3EEDF" }
+    ],
+    "pastel": [
+      { "bg": "#FBEFF5", "surface": "#FFFFFF", "primary": "#8E7CC3", "accent": "#F7B7C8", "text": "#33293F" },
+      { "bg": "#DDF5E8", "surface": "#FFFFFF", "primary": "#6DBB9A", "accent": "#FFC9A3", "text": "#21382E" },
+      { "bg": "#FFF6CC", "surface": "#FFFFFF", "primary": "#F29BB2", "accent": "#9CD3F0", "text": "#43332C" }
+    ],
+    "neon": [
+      { "bg": "#0B0B14", "surface": "#16162A", "primary": "#39FF88", "accent": "#FF3DCB", "text": "#F5F7FF" },
+      { "bg": "#14061F", "surface": "#280F3D", "primary": "#FF3D9A", "accent": "#2E6BFF", "text": "#FDF2FF" },
+      { "bg": "#07151A", "surface": "#0F2A33", "primary": "#F2FF3D", "accent": "#FF6B1A", "text": "#F2FEFF" }
+    ],
+    "mono": [
+      { "bg": "#F4F4F4", "surface": "#FFFFFF", "primary": "#1A1A1A", "accent": "#8A8A8A", "text": "#111111" },
+      { "bg": "#141414", "surface": "#282828", "primary": "#F2F2F2", "accent": "#8C8C8C", "text": "#F5F5F5" },
+      { "bg": "#BDBDBD", "surface": "#DCDCDC", "primary": "#333333", "accent": "#6B6B6B", "text": "#141414" }
+    ],
+    "midnight": [
+      { "bg": "#14161F", "surface": "#1F2330", "primary": "#8FA3FF", "accent": "#D98BA0", "text": "#EDEFF7" },
+      { "bg": "#1B1333", "surface": "#2C214D", "primary": "#C7A0FF", "accent": "#C2683A", "text": "#F3EDFF" },
+      { "bg": "#0A1C24", "surface": "#15303B", "primary": "#5CC9BE", "accent": "#A9762F", "text": "#E8F6F6" }
+    ]
   }
 }
 ```
 
-Add 3 to 5 palettes per tone before the end of Phase 1, so designs don't all look the same.
+Each tone has 3 palettes since Milestone 6, so designs don't all look the same.
 
 | Feel slider | Effect |
 |---|---|
