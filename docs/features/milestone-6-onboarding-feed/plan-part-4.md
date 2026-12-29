@@ -154,7 +154,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 - [x] 17. `ThisOrThatStep.kt`, `YourTasteStep.kt`, `TasteLine.kt`. T-16 to T-18, T-22
 
 ### 4g: the app starts with Welcome
-- [ ] 18. `OnboardingEntry.kt`, Koin module, `SharedModules.kt`, `MotifApp.kt`, `StartScreen`, `MainViewModel`, `BackStacks.kt`. T-23, T-24, T-25
+- [x] 18. `OnboardingEntry.kt`, Koin module, `SharedModules.kt`, `MotifApp.kt`, `StartScreen`, `MainViewModel`, `BackStacks.kt`. T-23, T-24, T-25
 - [ ] 19. `frame_times.py` taps "Skip" on Welcome. T-26
 - [ ] 20. The ticks here and in `parts.md`. Says "Closes #322"
 
