@@ -327,7 +327,7 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 
 Later: `sectionsJson` (9), `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
 
-- **Weights:** `max(0.1, 1 + (10 if picked) + learned)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5. `ComboPicker` follows them 80% of the time.
+- **Weights:** `max(0.1, 1 + (10 if picked) + learned)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 in a row of its own (`STYLE_ANSWER`, `TONE_ANSWER`), so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
 - **Clean-up:** from Milestone 6, unsaved designs go after 30 days, unless a saved design has them as its parent.
 - **Collection name:** 1 to 30 characters, unique without case, no invisible characters. `checkCollectionName` holds the rule.
 - **Network:** only for model downloads, and from Milestone 12 for the backup.

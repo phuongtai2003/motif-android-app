@@ -56,7 +56,53 @@ class TasteDaoTest {
         assertEquals(mapOf("music" to 1.0, "neon" to 1.0), learnedByTag())
     }
 
+    @Test
+    fun `a pick is stored with its time and taking it away keeps what was learned`() = runTest {
+        dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
+
+        dao.setPickedAt("THEME", "music", pickedAt = 5)
+        dao.setPickedAt("TONE", "warm", pickedAt = 6)
+        assertEquals(mapOf("music" to 5L, "neon" to null, "warm" to 6L), pickedAtByTag())
+
+        dao.setPickedAt("THEME", "music", pickedAt = null)
+        assertEquals(mapOf("music" to null, "neon" to null, "warm" to 6L), pickedAtByTag())
+        assertEquals(mapOf("music" to 1.0, "neon" to 1.0, "warm" to 0.0), learnedByTag())
+    }
+
+    @Test
+    fun `new answers replace the ones of the round before and nothing else`() = runTest {
+        dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
+        val kinds = listOf("STYLE_ANSWER", "TONE_ANSWER")
+        dao.replaceAnswers(kinds, listOf(TagWeightEntity("STYLE_ANSWER", "neon", learned = 1.0)))
+        val secondRound = TagWeightEntity("TONE_ANSWER", "warm", learned = 0.5)
+
+        dao.replaceAnswers(kinds, listOf(secondRound))
+
+        assertEquals(
+            setOf(
+                TagWeightEntity("THEME", "music", learned = 1.0),
+                TagWeightEntity("STYLE", "neon", learned = 1.0),
+                secondRound,
+            ),
+            dao.tagWeights().toSet(),
+        )
+    }
+
+    @Test
+    fun `picks and answers are removed and what was learned stays`() = runTest {
+        dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
+        dao.setPickedAt("THEME", "music", pickedAt = 5)
+        dao.replaceAnswers(listOf("TONE_ANSWER"), listOf(TagWeightEntity("TONE_ANSWER", "warm", learned = 0.5)))
+
+        dao.removePicksAndAnswers(listOf("STYLE_ANSWER", "TONE_ANSWER"))
+
+        assertEquals(mapOf("music" to null, "neon" to null), pickedAtByTag())
+        assertEquals(mapOf("music" to 1.0, "neon" to 1.0), learnedByTag())
+    }
+
     private suspend fun insertDesign(): Long = database.designDao().insert(designRow(title = "Design"))
 
     private suspend fun learnedByTag(): Map<String, Double> = dao.tagWeights().associate { it.tag to it.learned }
+
+    private suspend fun pickedAtByTag(): Map<String, Long?> = dao.tagWeights().associate { it.tag to it.pickedAt }
 }

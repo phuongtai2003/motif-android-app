@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.taste.model
 
-enum class TagKind { THEME, STYLE, TONE }
+enum class TagKind(val mostPicks: Int) { THEME(5), STYLE(3), TONE(3) }
 
 data class Tag(val kind: TagKind, val name: String)
 

@@ -21,15 +21,33 @@ internal class FakeTasteDao(var rows: List<TagWeightEntity> = emptyList()) : Tas
     override suspend fun lessonAmount(designId: Long): Double? = lessons.find { it.designId == designId }?.amount
 
     override suspend fun replaceLesson(lesson: DesignLessonEntity) {
-        if (failsWrites) throwSQLiteException(SQLITE_FULL, "the disk is full")
+        checkWritable()
         lessons = lessons.filter { it.designId != lesson.designId } + lesson
     }
 
     override suspend fun insertWhenNew(tags: List<TagWeightEntity>) {
+        checkWritable()
         rows = rows + tags.filter { new -> rows.none { it.kind == new.kind && it.tag == new.tag } }
     }
 
     override suspend fun addToLearned(kind: String, tag: String, change: Double) {
         rows = rows.map { if (it.kind == kind && it.tag == tag) it.copy(learned = it.learned + change) else it }
+    }
+
+    override suspend fun updatePickedAt(kind: String, tag: String, pickedAt: Long?) {
+        rows = rows.map { if (it.kind == kind && it.tag == tag) it.copy(pickedAt = pickedAt) else it }
+    }
+
+    override suspend fun clearPicks() {
+        rows = rows.map { it.copy(pickedAt = null) }
+    }
+
+    override suspend fun deleteKinds(kinds: List<String>) {
+        checkWritable()
+        rows = rows.filter { it.kind !in kinds }
+    }
+
+    private fun checkWritable() {
+        if (failsWrites) throwSQLiteException(SQLITE_FULL, "the disk is full")
     }
 }
