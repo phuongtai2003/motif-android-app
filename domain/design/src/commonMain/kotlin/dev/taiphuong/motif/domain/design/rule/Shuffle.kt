@@ -1,15 +1,12 @@
 package dev.taiphuong.motif.domain.design.rule
 
-import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.StylePreset
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
-import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.design.model.colorTokens
-import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.model.usesToken
 import kotlin.random.Random
 
@@ -98,17 +95,10 @@ private class Shuffle(
     private fun candidateOf(style: StylePreset, tone: TonePreset): Candidate {
         val palette = tone.palettes.random(random)
         val tokens = manifest.tokens.keys.associateWith { token ->
-            if (token in openTokens) newValue(token, style, palette) else recipe.tokens.getValue(token)
+            if (token in openTokens) newValue(token, style, palette, random) else recipe.tokens.getValue(token)
         }
         return Candidate(style, tone, tokens)
     }
-
-    private fun newValue(token: String, style: StylePreset, palette: Palette): TokenValue =
-        when (val range = style.ranges[token] ?: sharedTokens.getValue(token)) {
-            TokenSpec.Color -> palette.colors.getValue(token)
-            is TokenSpec.Number -> TokenValue.Number((range.min..range.max).random(random))
-            is TokenSpec.Option -> TokenValue.Option(range.options.random(random))
-        }
 
     private fun tagsOf(candidate: Candidate, presets: Presets): List<String> {
         val hasStyleValue = openTokens.any { it in candidate.style.ranges }

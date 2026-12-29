@@ -253,8 +253,8 @@ Rules for the builder:
 
 ### 2f: `:domain:taste` and the tokens of a new design
 
-- [ ] 10. `newValue` of `Shuffle.kt` goes to `StyleValues.kt` with the same order of random calls, so `ShuffleTest` passes unchanged.
-- [ ] 11. The module with `Feel`, `Tastes` and `newTokens` (AC-17). T-7.
+- [x] 10. `newValue` of `Shuffle.kt` goes to `StyleValues.kt` with the same order of random calls, so `ShuffleTest` passes unchanged.
+- [x] 11. The module with `Feel`, `Tastes` and `newTokens` (AC-17). T-7.
   Files: `settings.gradle.kts`, `domain/taste/build.gradle.kts`, `Feel`, `Tastes`, `NewTokens` (new), `Shuffle`, `docs/project-overview.md` ("Modules")
   Check: unit `:domain:taste`, `:domain:design`
 
@@ -404,3 +404,4 @@ Rules for the builder:
 - **Step 7: `maxSize` is 120, not 100.** A cell up to 60 places after the last loaded one is no jump. Paging then reads up to 80 designs after the page that the hint names. That page can have 40, and with 100 Paging dropped it. When the grid was no longer on the screen, the next write to `designs` threw in the scope that reads the pages. In the app that is `viewModelScope`, so it would end the app. A test in `RoomDesignRepositoryTest` fails with 100 and passes with 120. A jump can still crash with 120, but only with a source that answers at once: with reads that suspend, a jump to index 150 and a sweep over all targets passed (run once, not kept). The table of the probe and `PagedDesignGridTest` keep their 100.
 - **Step 8: `ChoiceChips` takes any kind of choice,** with a function for its text, and an optional padding at its ends. So Library passes its tags and Feed its types, both with `null` for "All".
 - **Step 9: the half of T-6 for `AddQuickMix` comes with the footer in step 17,** because nothing makes designs before that.
+- **Step 10: `StyleValues.kt` also has `StylePreset.rangeOf(token)`,** which `newValue` and `newTokens` share.
