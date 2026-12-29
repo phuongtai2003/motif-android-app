@@ -1,0 +1,48 @@
+package dev.taiphuong.motif.shared.navigation
+
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.serialization.NavBackStackSerializer
+import androidx.savedstate.serialization.decodeFromSavedState
+import androidx.savedstate.serialization.encodeToSavedState
+import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.feed.api.FeedNavKey
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
+import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
+import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
+import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.serialization.PolymorphicSerializer
+
+class NavKeysTest {
+    @Test
+    fun `every screen of a back stack comes back equal through the saved state`() {
+        val keys = listOf(
+            FeedNavKey,
+            DetailNavKey(DesignId(7)),
+            AddToCollectionNavKey(DesignId(8)),
+            LibraryNavKey,
+            CollectionListNavKey,
+            CollectionNavKey(CollectionId(9)),
+            SettingsNavKey,
+            AppearanceNavKey,
+            AiModelsNavKey,
+            ChooseModelNavKey,
+            BenchmarkNavKey,
+        )
+        val serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class))
+
+        val saved = encodeToSavedState(serializer, NavBackStack(*keys.toTypedArray()), savedNavKeys)
+        val restored = decodeFromSavedState(serializer, saved, savedNavKeys)
+
+        assertEquals(keys, restored.toList())
+    }
+}

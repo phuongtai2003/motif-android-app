@@ -9,7 +9,7 @@ private const val SHARED_MODULE = "shared/"
 private const val NAVIGATION_SUITE = "androidx.compose.material3.adaptive.navigationsuite"
 private const val COLLECTION_NAV_KEY =
     "feature/library/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
-private const val SHEET_SCENES = "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/SheetScenes.kt"
+private const val SHEET_SCENES = "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/navigation/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
 private const val BEFORE_NEXT_DECLARATION = """(?!\bfun\b|\n[@a-z])"""
 private val navKeyDeclaration = Regex(
@@ -17,7 +17,7 @@ private val navKeyDeclaration = Regex(
         """\s*:(?:$BEFORE_NEXT_DECLARATION[^{=])*(?<!<)\bNavKey\b""",
 )
 private val featureApiSource = Regex("""feature/\w+/api/src/commonMain/.+""")
-private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/NavKeys.ios.kt"
+private const val IOS_NAV_KEYS = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/navigation/NavKeys.ios.kt"
 private val sharedScreenSource = Regex("""(feature/\w+/impl|shared)/src/commonMain/.+""")
 private val navKeyWithPackage = Regex("""\bdev\.taiphuong\.motif\.feature\.\w+\.api\.(?:\w+\.)*(\w+NavKey)\b""")
 private val wildcardImportOfAnApi =

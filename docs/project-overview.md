@@ -358,7 +358,7 @@ Run the last line only when the size of the new file is the one of the list.
 
 ## Tests
 
-After the features moved into their folders, every test ran again from scratch on 29 December 2026, on commit `e5122219`: 1593 tests on the computer and 896 on the iOS simulator. The final test of Milestone 5 had 1584 and 896, and the 9 new ones are `FeatureFolderRulesTest`. None failed and none was skipped. All 253 Android pictures and all 253 iOS pictures match their baselines. The 36 tests of the Python scripts passed too.
+After the folders of domain, data and core, every test ran again from scratch on 29 December 2026, on commit `ae97b09d`: 1598 tests on the computer and 896 on the iOS simulator. After the features moved into their folders there were 1593 and 896, and the 5 new ones are `FolderRulesTest`. None failed and none was skipped. All 253 Android pictures and all 253 iOS pictures match their baselines. The 36 tests of the Python scripts passed too.
 
 | Module | Tests on the computer | Of these, screenshots | Tests on the iOS simulator | Of these, pictures |
 |---|---|---|---|---|
@@ -381,8 +381,8 @@ After the features moved into their folders, every test ran again from scratch o
 | `:feature:detail:impl` | 214 | 49 | 89 | 49 |
 | `:feature:benchmark:impl` | 35 | 6 | 19 | 6 |
 | `:feature:settings:impl` | 185 | 58 | 89 | 58 |
-| `:architecture-tests` | 176 | | | |
-| All | 1593 | 253 | 896 | 253 |
+| `:architecture-tests` | 181 | | | |
+| All | 1598 | 253 | 896 | 253 |
 
 - Milestone 4 added these tests. The table above counts them:
   - `:core:database`: `DesignDaoTest` and `CollectionDaoTest` on an in-memory database, `SchemaFileTest`, `DatabasePassphraseTest` and `EncryptedDatabaseGateTest`.

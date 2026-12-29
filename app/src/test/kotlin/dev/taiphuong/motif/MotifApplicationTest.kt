@@ -20,7 +20,7 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
-import dev.taiphuong.motif.shared.MainViewModel
+import dev.taiphuong.motif.shared.start.MainViewModel
 import kotlin.reflect.KClass
 import kotlin.test.assertIs
 import kotlin.test.assertNull

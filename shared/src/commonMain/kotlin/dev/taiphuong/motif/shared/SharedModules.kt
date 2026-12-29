@@ -10,6 +10,7 @@ import dev.taiphuong.motif.feature.detail.impl.di.detailFeatureModule
 import dev.taiphuong.motif.feature.feed.impl.di.feedFeatureModule
 import dev.taiphuong.motif.feature.library.impl.di.libraryFeatureModule
 import dev.taiphuong.motif.feature.settings.impl.di.settingsFeatureModule
+import dev.taiphuong.motif.shared.start.MainViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module

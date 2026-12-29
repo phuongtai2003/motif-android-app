@@ -23,6 +23,8 @@ import dev.taiphuong.motif.feature.settings.impl.navigation.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.appearanceEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.settingsEntry
+import dev.taiphuong.motif.shared.start.DatabaseErrorScreen
+import dev.taiphuong.motif.shared.start.StartScreen
 
 @Composable
 fun MotifApp(
