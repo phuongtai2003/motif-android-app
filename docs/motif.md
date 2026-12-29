@@ -378,7 +378,7 @@ fun feed(type: ComponentType?): Flow<PagingData<Design>> = Pager(
         jumpThreshold = 60,
     ),
     pagingSourceFactory = { designDao.feedPages(type?.name) },
-).flow.map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } } // cachedIn(viewModelScope) is in the ViewModel
+).flow.map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } } // cachedIn is in the ViewModel, new for each picked type
 ```
 
 - **`maxSize` is 120,** because Paging can read 80 designs after a page of 40, and with 100 it dropped that page and the app could crash at the next write.

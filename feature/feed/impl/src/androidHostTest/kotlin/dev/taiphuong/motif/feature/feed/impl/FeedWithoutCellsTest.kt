@@ -2,14 +2,25 @@ package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.testing.asPagingSourceFactory
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -19,14 +30,17 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.yield
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +48,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val MIX_TIMEOUT_MILLIS = 10_000L
+private const val FRAMES_AFTER_A_TAP = 30
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp")
@@ -50,6 +65,9 @@ class FeedWithoutCellsTest {
     private val lostButton = sampleDesign(2, "Lost Button").let { design ->
         design.copy(recipe = design.recipe.copy(template = deletedTemplate.id))
     }
+
+    private val longFeed = List(200) { sampleDesign(it + 1L, "Design ${it + 1}") } +
+        sampleDesign(1000, "Lemon Press").let { it.copy(recipe = it.recipe.copy(template = ctaButton01.id)) }
 
     @Test
     fun `a type whose only design has no template shows the footer, and Quick mix and Retry work there`() {
@@ -90,6 +108,40 @@ class FeedWithoutCellsTest {
         composeRule.onNodeWithText(firstDesign).assertIsDisplayed()
     }
 
+    @Test
+    fun `a type that was read far down starts with its first designs when it is picked again`() {
+        show(PagedFeed(longFeed, templates))
+        grid().performScrollToIndex(150)
+        cell("Design 151, card").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Buttons").performClick()
+        cell("Lemon Press, button").assertIsDisplayed()
+        composeRule.onNodeWithText("All").performClick()
+
+        cell("Design 1, card").assertIsDisplayed()
+    }
+
+    @Test
+    fun `no card shows under the buttons in any frame after a change of type`() {
+        val viewModel = show(PagedFeed(longFeed, templates))
+        cell("Design 1, card").assertIsDisplayed()
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.runOnIdle { viewModel.onTypeSelect(ComponentType.BUTTON) }
+        val cellsInEachFrame = List(FRAMES_AFTER_A_TAP) {
+            composeRule.mainClock.advanceTimeByFrame()
+            val isButtonsPicked = composeRule.onAllNodes(
+                hasText("Buttons") and isSelected(),
+            ).fetchSemanticsNodes().any()
+            val cards = composeRule.onAllNodes(hasContentDescription(", card", substring = true)).fetchSemanticsNodes()
+            isButtonsPicked to cards.size
+        }
+
+        assertEquals(emptyList(), cellsInEachFrame.filter { (isButtonsPicked, cards) -> isButtonsPicked && cards > 0 })
+        assertTrue(cellsInEachFrame.last().first)
+        cell("Lemon Press, button").assertIsDisplayed()
+    }
+
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val viewModel = FeedViewModel(repository, templateRepository, AddQuickMix(repository, templateRepository))
@@ -98,7 +150,7 @@ class FeedWithoutCellsTest {
             MotifTheme {
                 FeedScreen(
                     state = state,
-                    cells = viewModel.cellsOf(state.selectedType).collectAsLazyPagingItems(),
+                    cells = state.cells.collectAsLazyPagingItems(),
                     selectedDesign = null,
                     onDesignClick = {},
                     onSavedChange = viewModel::onSavedChange,
@@ -112,6 +164,12 @@ class FeedWithoutCellsTest {
         }
         return viewModel
     }
+
+    private fun grid() = composeRule.onNode(
+        hasScrollToIndexAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange),
+    )
+
+    private fun cell(description: String) = composeRule.onNodeWithContentDescription(description)
 
     private fun assertNoFooter() = assertEquals(emptyList(), listOf("Quick mix", "Retry").filter(::isShown))
 
@@ -140,5 +198,35 @@ private class HeldSteps(private val repository: DesignRepository) : DesignReposi
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> = repository.feed(type).onEach {
         if (pagesRead > 0) newPages.await()
         pagesRead++
+    }
+}
+
+private class PagedFeed(private val designs: List<Design>, private val templates: List<TemplateManifest>) :
+    DesignRepository by FakeDesignRepository(designs, templates) {
+    private val paging = PagingConfig(
+        pageSize = 20,
+        prefetchDistance = 10,
+        enablePlaceholders = true,
+        initialLoadSize = 40,
+        maxSize = 120,
+        jumpThreshold = 60,
+    )
+
+    override fun feed(type: ComponentType?): Flow<PagingData<Design>> {
+        val sources = designs.filter { type == null || typeOf(it) == type }.asPagingSourceFactory()
+        return Pager(paging) { SuspendingPages(sources()) }.flow
+    }
+
+    private fun typeOf(design: Design): ComponentType = templates.first { it.id == design.recipe.template }.type
+}
+
+private class SuspendingPages(private val pages: PagingSource<Int, Design>) : PagingSource<Int, Design>() {
+    override val jumpingSupported: Boolean get() = pages.jumpingSupported
+
+    override fun getRefreshKey(state: PagingState<Int, Design>): Int? = pages.getRefreshKey(state)
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Design> {
+        yield()
+        return pages.load(params)
     }
 }
