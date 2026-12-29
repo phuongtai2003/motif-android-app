@@ -70,6 +70,7 @@ What differs from Android when you write a flow:
 
 What holds on both platforms:
 
+- Run `quick-mix.yaml` last. It leaves 120 more designs, and `save.yaml` and `turn-ios.yaml` scroll to the end of Feed, which takes the iPhone more than a minute longer then.
 - Android and iOS can run at the same time: one `maestro` on the emulator and one on the simulator, each with its `--device`. Start only when both are up, so when `adb -s <serial> shell getprop sys.boot_completed` says `1` and `xcrun simctl bootstatus <id>` has ended.
 - **No `visible` or `notVisible` in `while` or `when`.** One that is not true waits 7 seconds, so every such loop ends with a wait. Read the upper or the lower of two names with `copyTextFrom` and compare it in a script, as in `shared/scroll-to-control.yaml`. To the end of Feed, `scrollUntilVisible` is enough.
 - The designs of Feed are random. So no flow names a design: `shared/read-first-names.yaml` reads the first two names, and `shared/open-music-card.yaml` makes a card with "Play".
