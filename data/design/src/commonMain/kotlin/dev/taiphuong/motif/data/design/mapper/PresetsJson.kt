@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.data.design
+package dev.taiphuong.motif.data.design.mapper
 
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Presets

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.data.design
+package dev.taiphuong.motif.data.design.mapper
 
 import dev.taiphuong.motif.core.database.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId

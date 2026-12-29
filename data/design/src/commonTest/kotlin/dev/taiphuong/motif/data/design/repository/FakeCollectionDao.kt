@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.data.design
+package dev.taiphuong.motif.data.design.repository
 
 import dev.taiphuong.motif.core.database.CollectionDao
 import dev.taiphuong.motif.core.database.CollectionDesignEntity
@@ -6,6 +6,7 @@ import dev.taiphuong.motif.core.database.CollectionEntity
 import dev.taiphuong.motif.core.database.CollectionRow
 import dev.taiphuong.motif.core.database.DesignCollectionCount
 import dev.taiphuong.motif.core.database.DesignEntity
+import dev.taiphuong.motif.data.design.mapper.toRow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

@@ -1,10 +1,12 @@
-package dev.taiphuong.motif.data.design
+package dev.taiphuong.motif.data.design.repository
 
 import dev.taiphuong.motif.core.database.CollectionDao
 import dev.taiphuong.motif.core.database.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.CollectionEntity
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.data.design.mapper.toCollection
+import dev.taiphuong.motif.data.design.mapper.toDesigns
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignCollection
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository

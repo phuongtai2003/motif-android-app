@@ -1,8 +1,10 @@
-package dev.taiphuong.motif.data.design
+package dev.taiphuong.motif.data.design.repository
 
 import dev.taiphuong.motif.core.database.DatabaseGate
 import dev.taiphuong.motif.core.database.DatabaseOpenResult
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
+import dev.taiphuong.motif.data.design.mapper.toDesign
+import dev.taiphuong.motif.data.design.readManifests
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import kotlin.test.Test
 import kotlin.test.assertEquals

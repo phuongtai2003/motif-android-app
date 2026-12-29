@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.data.design
+package dev.taiphuong.motif.data.design.repository
 
 import androidx.sqlite.SQLiteException
 
