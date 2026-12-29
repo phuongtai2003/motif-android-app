@@ -45,22 +45,33 @@ private val ColorRowGap = 8.dp
 
 @Composable
 internal fun ColorRow(
+    token: String,
     label: String,
     hex: String,
     swatches: List<String>,
-    isOpen: Boolean,
-    onOpenChange: (Boolean) -> Unit,
+    openColor: OpenColor?,
+    onOpenColorChange: ((OpenColor?) -> OpenColor?) -> Unit,
     onHexChange: (String) -> Unit,
     lock: @Composable () -> Unit,
 ) {
     val heading = remember { BringIntoViewRequester() }
+    val isOpen = openColor != null
+    val onOpenChange = { opens: Boolean -> onOpenColorChange { if (opens) OpenColor(token, hex) else null } }
     Column {
         LineWithLock(lock) {
             ColorSummary(label, hex, isOpen, onOpenChange, Modifier.bringIntoViewRequester(heading))
         }
         ExpandingRow(isVisible = isOpen) {
             KeepInViewWhileOpening(heading)
-            ColorPicker(hex = hex, swatches = swatches, onHexChange = onHexChange)
+            ColorPicker(
+                hex = hex,
+                openColor = openColor ?: OpenColor(token, hex),
+                swatches = swatches,
+                onOpenColorChange = { change ->
+                    onOpenColorChange { current -> if (current?.token == token) change(current) else current }
+                },
+                onHexChange = onHexChange,
+            )
         }
     }
 }

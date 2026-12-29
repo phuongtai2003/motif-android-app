@@ -36,6 +36,7 @@ import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.TokenLabel
 import dev.taiphuong.motif.feature.detail.impl.TokenPanel
 import dev.taiphuong.motif.feature.detail.impl.component.color.ColorRow
+import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColor
 import dev.taiphuong.motif.feature.detail.impl.detail_lock
 import dev.taiphuong.motif.feature.detail.impl.optionLabels
 import dev.taiphuong.motif.feature.detail.impl.tokenLabels
@@ -48,8 +49,8 @@ private val RoomForSliderTouch = 2.dp
 @Composable
 internal fun ControlPanels(
     state: DetailUiState,
-    openColor: String?,
-    onOpenColorChange: (String?) -> Unit,
+    openColor: OpenColor?,
+    onOpenColorChange: ((OpenColor?) -> OpenColor?) -> Unit,
     onIntent: (DetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -79,8 +80,8 @@ internal fun ControlPanels(
                             label = label,
                             value = value,
                             swatches = state.swatches,
-                            isOpen = name == openColor,
-                            onOpenChange = { isOpen -> onOpenColorChange(name.takeIf { isOpen }) },
+                            openColor = openColor?.takeIf { it.token == name },
+                            onOpenColorChange = onOpenColorChange,
                             onValueChange = { onIntent(SetToken(name, it)) },
                             lock = {
                                 TokenLock(
@@ -144,8 +145,8 @@ private fun TokenRow(
     label: TokenLabel,
     value: TokenValue?,
     swatches: List<String>,
-    isOpen: Boolean,
-    onOpenChange: (Boolean) -> Unit,
+    openColor: OpenColor?,
+    onOpenColorChange: ((OpenColor?) -> OpenColor?) -> Unit,
     onValueChange: (TokenValue) -> Unit,
     lock: @Composable () -> Unit,
 ) {
@@ -153,11 +154,12 @@ private fun TokenRow(
     val labelText = stringResource(label.label)
     when {
         value is TokenValue.Color -> ColorRow(
+            token = name,
             label = labelText,
             hex = value.hex.uppercase(),
             swatches = swatches,
-            isOpen = isOpen,
-            onOpenChange = onOpenChange,
+            openColor = openColor,
+            onOpenColorChange = onOpenColorChange,
             onHexChange = { onValueChange(TokenValue.Color(it)) },
             lock = lock,
         )

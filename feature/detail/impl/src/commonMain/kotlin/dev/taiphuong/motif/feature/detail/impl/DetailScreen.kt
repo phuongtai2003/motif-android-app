@@ -72,6 +72,8 @@ import dev.taiphuong.motif.feature.detail.impl.component.DetailTopBar
 import dev.taiphuong.motif.feature.detail.impl.component.LowWindowHeight
 import dev.taiphuong.motif.feature.detail.impl.component.RoomForShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.ShuffleButton
+import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColor
+import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColorSaver
 import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpen
 import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
@@ -219,9 +221,11 @@ private fun DesignAndPanels(
         val panelWidth = minOf((maxWidth - ScreenPadding * 2 - PanelGap) / 2, 480.dp)
         val sizesWidth = maxWidth - contentPadding.horizontal() - PanelGap - panelWidth
         val panelScroll = rememberScrollState()
-        var openColor by rememberSaveable { mutableStateOf<String?>(null) }
+        var openColor by rememberSaveable(stateSaver = OpenColorSaver) { mutableStateOf<OpenColor?>(null) }
         val panels: @Composable (Modifier) -> Unit = { panelModifier ->
-            Panels(state, openColor, { openColor = it }, onIntent, panelModifier.verticalScroll(panelScroll))
+            Panels(state, openColor, { change ->
+                openColor = change(openColor)
+            }, onIntent, panelModifier.verticalScroll(panelScroll))
         }
         val contentModifier = Modifier
             .padding(contentPadding)
@@ -333,8 +337,8 @@ private fun Modifier.heightWithout(stageHeight: Dp): Modifier = layout { measura
 @Composable
 private fun Panels(
     state: DetailUiState,
-    openColor: String?,
-    onOpenColorChange: (String?) -> Unit,
+    openColor: OpenColor?,
+    onOpenColorChange: ((OpenColor?) -> OpenColor?) -> Unit,
     onIntent: (DetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {

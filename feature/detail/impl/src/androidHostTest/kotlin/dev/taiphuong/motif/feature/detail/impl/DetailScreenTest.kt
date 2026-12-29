@@ -4,6 +4,7 @@ import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -35,6 +36,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
@@ -1059,6 +1061,53 @@ class DetailScreenTest {
         restoration.emulateSavedInstanceStateRestore()
 
         composeRule.onNodeWithText("Hex").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `half typed hex text stays when the screen is made again in a wide window`() {
+        state = musicCard()
+        var screenWidth = 412.dp
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { Content(state, modifier = Modifier.width(screenWidth)) }
+        }
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performTextReplacement("#0E")
+
+        screenWidth = 800.dp
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNodeWithText("Hex").assertTextContains("#0E")
+    }
+
+    @Test
+    fun `half typed hex text stays after Expand and Collapse`() {
+        show(musicCard())
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNodeWithText("Hex").performScrollTo().performTextReplacement("#0E")
+
+        state = state.copy(isExpanded = true)
+        composeRule.onNodeWithText("Hex").assertDoesNotExist()
+        state = state.copy(isExpanded = false)
+
+        composeRule.onNodeWithText("Hex").assertTextContains("#0E")
+    }
+
+    @Test
+    fun `the hue of a gray stays when the screen is made again`() {
+        state = musicCard().withToken("primary", TokenValue.Color("#999999"))
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme { Content(state) }
+        }
+        composeRule.onNodeWithText("Primary").performScrollTo().performClick()
+        composeRule.onNode(slider("Hue")).performSemanticsAction(SemanticsActions.SetProgress) { it(200f) }
+        composeRule.onNode(slider("Hue")).assert(hasStateDescription("200°"))
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        composeRule.onNode(slider("Hue")).assert(hasStateDescription("200°"))
     }
 
     @Test
