@@ -18,6 +18,8 @@ kotlin {
     iosSimulatorArm64()
 }
 
+if (path.startsWith(":domain:") || path.startsWith(":data:")) apply(plugin = "motif.coverage")
+
 tasks.register("test") { dependsOn("testAndroidHostTest") }
 
 tasks.check { dependsOn("compileKotlinIosArm64") }

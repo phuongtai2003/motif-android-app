@@ -1,6 +1,6 @@
 # Milestone 6, part 2: a Feed that grows plan
 
-Status: Approved by the developer on 29 December 2026
+Status: Built on 29 December 2026
 
 Part 2 of `parts.md`, in fifteen stacked pull requests, 2a to 2o. After it Feed reads pages, shows one type or all, fills itself on a new install, and grows by 20 designs with each "Quick mix".
 
@@ -445,4 +445,5 @@ Rules for the builder:
 - **Step 27, problem 2: no fade in the grid.** A design has another key than the empty card before it, so `animateItem` took each design that was read again for a new one. After a save in Detail and after a fast scroll the cards vanished and faded in. "Risks" already named the fade as the first thing to go.
 - **Step 27, problem 3: a Feed that can't be read says so.** `FeedProblem` shows "Couldn't load your designs." and "Retry" when any page fails (`loadState.hasError`), also a later one. It takes the place of the grid, so after "Retry" Feed starts at its top. No new picture, because the line is shorter than the one in the pictures.
 - **Step 27, problem 4: a quick mix that can't read the newest designs fails.** Until then the read error ended the app. `newestOfFeed` gives `null` when the database can't be read, and `AddQuickMix` then ends as `Failed` without a write.
-- **Step 29: one more try, a damaged database.** It showed that the app can end at each start without a way to "Start fresh". The gap is older than this part and is under "Known gaps". It is to be fixed in a pull request of its own, with the message of a screen reader that comes again after a turn.
+- **Steps 28 to 30: the reports are in the pull request, not in files.** The rules changed with #316, which also removed the end-to-end flows. They ran one last time before that.
+- **Step 29: one more try, a damaged database.** The app can end at each start without a way to "Start fresh". The gap is older than this part and gets its own pull request.
