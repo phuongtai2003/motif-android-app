@@ -1,0 +1,34 @@
+# Scrolls Detail down until the control with the name in CONTROL is above the Shuffle button, and a little further.
+# Not run on its own: blur.yaml, shuffle.yaml, slider.yaml and slider-ends.yaml run it.
+# A control can come into view at the very bottom of the screen, where a finger does not reach it on the iPhone, or with
+# its end under the Shuffle button.
+# The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
+# The swipes are slow and short, so that the control does not end up behind the stage. At the start it has to be below
+# the screen or at its lower end, because the last swipe always comes.
+appId: dev.taiphuong.motif
+---
+- repeat:
+    times: 14
+    while:
+      notVisible: "${CONTROL}"
+    commands:
+      - swipe:
+          start: 50%, 90%
+          end: 50%, 75%
+          duration: 1500
+- repeat:
+    times: 3
+    while:
+      notVisible:
+        text: "${CONTROL}"
+        above: "Shuffle"
+    commands:
+      - swipe:
+          start: 50%, 88%
+          end: 50%, 78%
+          duration: 2000
+- swipe:
+    start: 50%, 88%
+    end: 50%, 78%
+    duration: 2000
+- waitForAnimationToEnd
