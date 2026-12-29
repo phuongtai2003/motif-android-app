@@ -1,6 +1,6 @@
 # Milestone 6, part 4: onboarding, plan
 
-Status: Being built. The developer asked on 29 December 2026 to take the recommended options and reviews them later
+Status: Built on 29 December 2026, checks on the Mac are open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
 
 Issue #322. After it, Motif asks for the user's taste before the first Feed, shows 5 matching designs and starts Feed with them.
 
@@ -86,7 +86,7 @@ StartScreen.ONBOARDING
 **Stored taste**
 - An answer is a row of its own in `tag_weights`, with the kind `STYLE_ANSWER` or `TONE_ANSWER` and `learned` 0.5, or 1.0 when the same tag won twice. The weight of a tag adds picked, learned and answered. A new round replaces these rows, so only the last round counts, and saves are never touched.
 - The answer about corners or space is kept beside the sliders as a `FeelChange`. `feel()` returns the sliders with it. `setFeel` stores what the user sees and removes it, so a moved slider always wins.
-- When the DataStore file can't be read, the step is `DONE`, the feel is the middle and no fresh Feed is wanted. An empty file means `WELCOME`.
+- When the DataStore file is damaged or can't be read, the step is `DONE`, the feel is the middle and no fresh Feed is wanted. An empty file means `WELCOME`.
 
 **Steps**
 - `Toggle` changes the state at once and then stores it, one after the other (`Mutex`). When the write fails, the mark goes back and `ShowSaveFailure` is sent. A pick above `mostPicks` changes nothing.
@@ -156,7 +156,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 ### 4g: the app starts with Welcome
 - [x] 18. `OnboardingEntry.kt`, Koin module, `SharedModules.kt`, `MotifApp.kt`, `StartScreen`, `MainViewModel`, `BackStacks.kt`. T-23, T-24, T-25
 - [x] 19. `frame_times.py` taps "Skip" on Welcome. T-26
-- [ ] 20. The ticks here and in `parts.md`. Says "Closes #322"
+- [x] 20. The ticks here and in `parts.md`. Says "Closes #322"
 
 ## Test cases
 
@@ -214,6 +214,6 @@ Seven branches `milestone-6/4a-...` to `4g-...`, and the Mac in a worktree of it
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: three problems, all fixed. Buttons ignore a second tap for 300 ms after a step changed, a damaged `tastes` file counts as `DONE`, a pick that finds no room is taken out (2026-12-29, `c7d3763`)
+- [ ] Testing: no criterion fails (2026-12-29, `89606c6`). Open: T-27 by hand, the iOS tests after the fixes of the review, and the 51 iOS pictures in git
+- [x] Security testing: ready (2026-12-29, `89606c6`)
