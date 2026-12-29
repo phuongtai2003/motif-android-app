@@ -233,7 +233,7 @@ Rules for the builder:
 ### 2c: the grid for pages
 
 - [x] 5. What both grids share goes to `DesignGridFrame.kt`: columns, padding, clipping, and the question "Remove from saved?". `DesignGrid` keeps its signature and its pictures.
-- [ ] 6. `PagedDesignGrid` takes `LazyPagingItems<DesignCell>` and an optional footer, and keeps its place with `rememberGridStateAtLastScroll`. A key that is not loaded is its index (AC-28). T-3.
+- [x] 6. `PagedDesignGrid` takes `LazyPagingItems<DesignCell>` and an optional footer, and keeps its place with `rememberGridStateAtLastScroll`. A key that is not loaded is its index (AC-28). T-3.
   Files: `core/ui/build.gradle.kts`, `PagedDesignGrid`, `DesignGridFrame` (new), `DesignGrid`, `DesignGridCell`, `PagedDesignGridTest` (new, `androidHostTest`)
   Check: unit `:core:ui`, pictures `:core:ui`
 
@@ -399,3 +399,4 @@ Rules for the builder:
 
 - **Step 4: `feed(type)` leaves out a row that can't be read with `flatMap`, not with `filter`.** So each row is read once and not twice. In Paging 3.5.3 both keep the same places (`PageEvent.kt`), so decision 8 still holds.
 - **Step 4: `FakeDesignRepository` takes a list of templates,** as `FakeTemplateRepository` does, because a `Design` does not name its type. Without it `feed(type)` could not answer for one type.
+- **Step 6: `PagedDesignGridTest` reads from a source that suspends at each read, as Room does.** With one that answers at once, Paging 3.5.3 throws an `IndexOutOfBoundsException` after a jump (`PageFetcherSnapshotState.kt`, line 456): it has already dropped the page that the last hint names. The same can happen in the app only when Feed is read again between such a drop and the next frame.

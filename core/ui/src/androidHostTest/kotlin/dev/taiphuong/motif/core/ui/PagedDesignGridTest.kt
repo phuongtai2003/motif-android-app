@@ -1,0 +1,258 @@
+package dev.taiphuong.motif.core.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
+import androidx.paging.cachedIn
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.testing.asPagingSourceFactory
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import kotlin.test.assertEquals
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.yield
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+private const val FOOTER = "Quick mix"
+
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w800dp-h915dp-xhdpi")
+class PagedDesignGridTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private val portrait = DpSize(412.dp, 915.dp)
+    private val landscape = DpSize(800.dp, 412.dp)
+    private val unfolded = DpSize(800.dp, 915.dp)
+    private var gridSize by mutableStateOf(portrait)
+
+    private val scope = CoroutineScope(Dispatchers.Main)
+    private val feed = MutableStateFlow(cellsOf(1..200))
+    private val feedPaging = PagingConfig(
+        pageSize = 20,
+        prefetchDistance = 10,
+        enablePlaceholders = true,
+        initialLoadSize = 40,
+        maxSize = 100,
+        jumpThreshold = 60,
+    )
+    private val sources = feed.asPagingSourceFactory(scope)
+    private val pages = Pager(feedPaging) { SuspendingPages(sources()) }.flow.cachedIn(scope)
+
+    @After
+    fun stopReading() = scope.cancel()
+
+    @Test
+    fun `design 151 of 200 is at the same place again after a turn and a turn back`() {
+        composeRule.setContent { Grid() }
+        val placeBeforeTurn = scrollToDesign151()
+
+        changeSize(landscape)
+        assertDesign151IsInTheTopRow()
+        changeSize(portrait)
+
+        assertEquals(placeBeforeTurn, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `design 151 of 200 stays in the top row when a fold gives the grid 4 columns`() {
+        composeRule.setContent { Grid() }
+        scrollToDesign151()
+
+        changeSize(unfolded)
+
+        assertDesign151IsInTheTopRow()
+    }
+
+    @Test
+    fun `design 151 of 200 is at the same place when the screen is made again`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Grid() }
+        val placeBefore = scrollToDesign151()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBefore, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `design 151 of 200 is at the same place after a turn in which the screen is made again and a turn back`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Grid() }
+        val placeBeforeTurn = scrollToDesign151()
+
+        gridSize = landscape
+        restoration.emulateSavedInstanceStateRestore()
+        assertDesign151IsInTheTopRow()
+        gridSize = portrait
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBeforeTurn, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `design 151 of 200 is at the same place after it was saved`() {
+        composeRule.setContent { Grid() }
+        val placeBeforeSave = scrollToDesign151()
+
+        feed.update { cells -> cells.map { if (it.id.value == 151L) it.copy(isSaved = true) else it } }
+        composeRule.waitForIdle()
+
+        composeRule.onAllNodes(hasStateDescription("Saved")).assertCountEquals(1)
+        assertEquals(placeBeforeSave, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `the designs at the end stay at their place when 20 more come in after them`() {
+        composeRule.setContent { Grid() }
+        grid().performScrollToIndex(200)
+        val placeBefore = boundsOf(cell(200))
+
+        feed.update { it + cellsOf(201..220) }
+        composeRule.waitForIdle()
+
+        assertEquals(placeBefore, boundsOf(cell(200)))
+        cell(201).assertIsDisplayed()
+        composeRule.onNodeWithText(FOOTER).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the footer is the last row over all columns`() {
+        composeRule.setContent { Grid() }
+
+        grid().performScrollToIndex(200)
+
+        val footer = boundsOf(composeRule.onNodeWithText(FOOTER))
+        assertEquals(boundsOf(cell(199)).left, footer.left)
+        assertEquals(boundsOf(cell(200)).right, footer.right)
+        assertEquals(boundsOf(cell(200)).bottom + 12.dp.inPixels(), footer.top)
+    }
+
+    @Test
+    fun `an empty cell has the size of a design and nothing for a finger or a screen reader`() {
+        composeRule.setContent {
+            MotifTheme(darkTheme = false) {
+                Row {
+                    Box(Modifier.width(184.dp).testTag("empty")) { EmptyGridCell() }
+                    Box(Modifier.width(184.dp).testTag("design")) {
+                        DesignGridCell(cardCell(1, "Tidal Glass"), isSelected = false, {}, {}, {}, null)
+                    }
+                }
+            }
+        }
+
+        val isReadOrTapped = hasClickAction() or hasText("", substring = true) or
+            hasContentDescription("", substring = true)
+        composeRule.onAllNodes(isReadOrTapped and hasAnyAncestor(hasTestTag("empty"))).assertCountEquals(0)
+        val sizes = listOf("empty", "design").map { boundsOf(composeRule.onNodeWithTag(it)).size }
+        assertEquals(sizes[1], sizes[0])
+    }
+
+    @Composable
+    private fun Grid() = MotifTheme(darkTheme = false) {
+        Box(Modifier.size(gridSize)) {
+            PagedDesignGrid(
+                cells = pages.collectAsLazyPagingItems(),
+                onDesignClick = {},
+                onSavedChange = { _, _ -> },
+                onAddToCollection = {},
+                footer = { Text(FOOTER, Modifier.fillMaxWidth()) },
+            )
+        }
+    }
+
+    private fun cellsOf(numbers: IntRange) = numbers.map { cardCell(it.toLong(), "Design $it") }
+
+    private fun scrollToDesign151(): Rect {
+        grid().performScrollToIndex(148)
+        val rowHeight = boundsOf(cell(151)).top - boundsOf(cell(149)).top
+        composeRule.onRoot().performTouchInput {
+            val start = Offset(200.dp.toPx(), height * 0.9f)
+            swipe(start, start.copy(y = start.y - rowHeight - viewConfiguration.touchSlop), durationMillis = 2_000)
+        }
+        assertDesign151IsInTheTopRow()
+        return boundsOf(cell(151))
+    }
+
+    private fun changeSize(size: DpSize) {
+        gridSize = size
+        composeRule.waitForIdle()
+    }
+
+    private fun assertDesign151IsInTheTopRow() {
+        cell(151).assertIsDisplayed()
+        val visibleCells = composeRule.onAllNodes(hasContentDescription(", card", substring = true))
+            .fetchSemanticsNodes()
+            .map { it.boundsInRoot }
+            .filter { it.height > 0 }
+        assertEquals(visibleCells.minOf { it.top }, boundsOf(cell(151)).top)
+    }
+
+    private fun grid() = composeRule.onNode(hasScrollToIndexAction())
+
+    private fun cell(number: Int) = composeRule.onNodeWithContentDescription("Design $number, card")
+
+    private fun boundsOf(node: SemanticsNodeInteraction): Rect = node.fetchSemanticsNode().boundsInRoot
+
+    private fun Dp.inPixels(): Float = with(composeRule.density) { toPx() }
+}
+
+private class SuspendingPages(private val pages: PagingSource<Int, DesignCell>) : PagingSource<Int, DesignCell>() {
+    override val jumpingSupported: Boolean get() = pages.jumpingSupported
+
+    init {
+        pages.registerInvalidatedCallback(::invalidate)
+    }
+
+    override fun getRefreshKey(state: PagingState<Int, DesignCell>): Int? = pages.getRefreshKey(state)
+
+    override suspend fun load(params: LoadParams<Int>): LoadResult<Int, DesignCell> {
+        yield()
+        return pages.load(params)
+    }
+}
