@@ -31,6 +31,7 @@ actual val databaseModule: Module = module {
     } onClose { it?.close() }
     factory { get<MotifDatabase>().designDao() }
     factory { get<MotifDatabase>().collectionDao() }
+    factory { get<MotifDatabase>().tasteDao() }
     factory { DatabaseFiles() }
     factory { CipherFileCheck(::EncryptedDriver) } bind DatabaseFileCheck::class
 }
