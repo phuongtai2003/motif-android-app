@@ -1,0 +1,31 @@
+# Reads the names of the first two designs of Feed into output.first and output.second.
+# Not run on its own: the flows that open or save a design run it while Feed is at its top.
+# iOS reads a cell as its name and its type, so only the part before the comma is kept.
+# Maestro counts from top to bottom, and the names of one row differ in height: one of two lines starts higher, and the
+# selected cell is a little taller. So the name that counts as the first can belong to any cell of the first row. From
+# there the flow goes to the left until no cell is left of it.
+# Where Feed has three columns, output.second can also be the third design. No flow needs to know which of them it is.
+# A flow finds a cell with "${output.first}, .*", because the name alone is also the title of Detail.
+appId: dev.taiphuong.motif
+---
+- copyTextFrom:
+    text: ".*, (card|button)"
+    index: 0
+- evalScript: ${output.first = maestro.copiedText.split(",")[0]}
+- repeat:
+    times: 5
+    while:
+      visible:
+        text: ".*, (card|button)"
+        leftOf: "${output.first}, .*"
+    commands:
+      - copyTextFrom:
+          text: ".*, (card|button)"
+          leftOf: "${output.first}, .*"
+          index: 0
+      - evalScript: ${output.first = maestro.copiedText.split(",")[0]}
+- copyTextFrom:
+    text: ".*, (card|button)"
+    rightOf: "${output.first}, .*"
+    index: 0
+- evalScript: ${output.second = maestro.copiedText.split(",")[0]}

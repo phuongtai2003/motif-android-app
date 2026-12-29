@@ -6,18 +6,19 @@
 # and no collection exists)
 # The first two checks fail when a design is saved or a collection exists, before the flow changes anything.
 # The flow deletes its collection and removes its save mark at the end. When it stops in between, delete "Music app" in
-# Library under "Collections" and remove the mark of "Tidal Glass" by hand.
+# Library under "Collections" and remove the mark of the design under "Saved" by hand.
 # Library opens with "Saved" after a start of the app, and with the view that the user left after that.
 # The title of each screen has the same text as its item in the bar. So "Library" is tapped only from Feed, and "Feed"
 # only from Library, where the item is the only match. "Settings" shows that Feed is there, because only Feed has it.
-# "Slow Harbor" is the second design of Feed. It is not visible where only "Tidal Glass" belongs.
+# The second design of Feed is not visible where only the first one belongs.
 # The collection is made in "Collections" and not in the sheet, so one Back closes the sheet.
 # iOS has no Back key, so there a swipe down closes it.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
 - launchApp
-- runFlow: shared/answer-choose-model.yaml
+- runFlow: shared/start-in-feed.yaml
+- runFlow: shared/read-first-names.yaml
 - tapOn: "Library"
 - assertVisible: "Nothing saved yet"
 - tapOn: "Collections"
@@ -36,7 +37,7 @@ appId: dev.taiphuong.motif
 
 - tapOn: "Feed"
 - assertVisible: "Settings"
-- longPressOn: "Tidal Glass.*"
+- longPressOn: "${output.first}, .*"
 - tapOn: "Add to collection"
 - tapOn: "Music app.*"
 - runFlow:
@@ -66,20 +67,20 @@ appId: dev.taiphuong.motif
 - assertVisible: "1 design"
 - tapOn: "Music app.*"
 - assertVisible: "More options"
-- assertVisible: "Tidal Glass.*"
-- assertNotVisible: "Slow Harbor.*"
+- assertVisible: "${output.first}, .*"
+- assertNotVisible: "${output.second}, .*"
 
 - stopApp
 - launchApp
 - tapOn: "Library"
-- assertVisible: "Tidal Glass.*"
-- assertNotVisible: "Slow Harbor.*"
+- assertVisible: "${output.first}, .*"
+- assertNotVisible: "${output.second}, .*"
 - tapOn: "Collections"
 - assertVisible: "1 design"
 - tapOn: "Music app.*"
 - assertVisible: "More options"
-- assertVisible: "Tidal Glass.*"
-- assertNotVisible: "Slow Harbor.*"
+- assertVisible: "${output.first}, .*"
+- assertNotVisible: "${output.second}, .*"
 
 - tapOn: "More options"
 - tapOn: "Delete"
@@ -89,7 +90,7 @@ appId: dev.taiphuong.motif
 - assertNotVisible: "Music app.*"
 
 - tapOn: "Saved"
-- assertVisible: "Tidal Glass.*"
+- assertVisible: "${output.first}, .*"
 - runFlow: shared/assert-saved.yaml
 - tapOn: "Save"
 - assertVisible: "Nothing saved yet"

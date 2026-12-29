@@ -2,17 +2,19 @@
 # Back in Library shows Feed, and Feed is where the user left it after a look at Library.
 # Run with: maestro test .maestro/save.yaml (needs a phone, an emulator or a simulator on which nothing is saved)
 # The first check fails when a design is saved already, before the flow changes anything.
-# The flow removes its save mark at the end. When it stops in between, remove the mark of "Tidal Glass" by hand.
+# The flow removes its save mark at the end. When it stops in between, remove the mark in Library by hand.
 # The title of each screen has the same text as its item in the bar. So "Library" is tapped only from Feed, and "Feed"
 # only from Library, where the item is the only match. "Settings" shows that Feed is there, because only Feed has it.
-# Every cell has a "Save" button. The first one belongs to the first design, "Tidal Glass".
-# "Lemon Press" is the last design of Feed, far enough down that "Tidal Glass" is off the screen.
+# Every cell has a "Save" button. The first one belongs to the first design.
+# The third name is the one of the last design of Feed, above "Quick mix", far enough down that the first design is off
+# the screen.
 # iOS has no Back key, so there the item "Feed" of the bar leads from Library to Feed.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
 - launchApp
-- runFlow: shared/answer-choose-model.yaml
+- runFlow: shared/start-in-feed.yaml
+- runFlow: shared/read-first-names.yaml
 - tapOn: "Library"
 - assertVisible: "Nothing saved yet"
 - assertNotVisible: "Settings"
@@ -25,8 +27,8 @@ appId: dev.taiphuong.motif
 - runFlow: shared/assert-saved.yaml
 - tapOn: "Library"
 - assertVisible: "All"
-- assertNotVisible: "Slow Harbor.*"
-- tapOn: "Tidal Glass.*"
+- assertNotVisible: "${output.second}, .*"
+- tapOn: "${output.first}, .*"
 - assertVisible: "Expand"
 - assertNotVisible: "Library"
 - tapOn: "Back"
@@ -36,8 +38,8 @@ appId: dev.taiphuong.motif
 - launchApp
 - tapOn: "Library"
 - assertVisible: "All"
-- assertNotVisible: "Slow Harbor.*"
-- assertVisible: "Tidal Glass.*"
+- assertNotVisible: "${output.second}, .*"
+- assertVisible: "${output.first}, .*"
 - runFlow:
     when:
       platform: Android
@@ -49,22 +51,27 @@ appId: dev.taiphuong.motif
     commands:
       - tapOn: "Feed"
 - assertVisible: "Settings"
-- assertVisible: "Slow Harbor.*"
+- assertVisible: "${output.second}, .*"
 
 - scrollUntilVisible:
-    element: "Lemon Press.*"
+    element: "Quick mix"
     direction: DOWN
-- assertNotVisible: "Tidal Glass.*"
+    timeout: 180000
+- copyTextFrom:
+    text: ".*, (card|button)"
+    index: -1
+- evalScript: ${output.last = maestro.copiedText.split(",")[0]}
+- assertNotVisible: "${output.first}, .*"
 - tapOn: "Library"
-- assertVisible: "Tidal Glass.*"
-- assertNotVisible: "Lemon Press.*"
+- assertVisible: "${output.first}, .*"
+- assertNotVisible: "${output.last}, .*"
 - tapOn: "Feed"
-- assertVisible: "Lemon Press.*"
-- assertNotVisible: "Tidal Glass.*"
+- assertVisible: "${output.last}, .*"
+- assertNotVisible: "${output.first}, .*"
 
 - tapOn: "Library"
-- assertVisible: "Tidal Glass.*"
-- assertNotVisible: "Lemon Press.*"
+- assertVisible: "${output.first}, .*"
+- assertNotVisible: "${output.last}, .*"
 - runFlow: shared/assert-saved.yaml
 - tapOn: "Save"
 - assertVisible: "Nothing saved yet"

@@ -11,7 +11,8 @@
 #   adb -s <serial> shell wm density reset
 # In a smaller window the first check fails. The flow saves nothing, so it leaves nothing behind.
 # On Android the selected cell is read as checked, but it has no text itself. So it is found by its child, which is read
-# as "Tidal Glass, card". "checked" alone is not enough, because the chosen size button of Detail is checked too.
+# as the name and the type of its design. "checked" alone is not enough, because the chosen size button of Detail is
+# checked too.
 # On iOS the cell itself has that text and is read as selected.
 # iOS has no Back key, so there the item "Feed" of the rail leads from Library to Feed.
 # The title of an open design has the same text as its cell. Only the title of Detail is right of "Settings", which is
@@ -20,23 +21,24 @@
 appId: dev.taiphuong.motif
 ---
 - launchApp
-- runFlow: shared/answer-choose-model.yaml
+- runFlow: shared/start-in-feed.yaml
+- runFlow: shared/read-first-names.yaml
 - runFlow:
     file: shared/assert-selected.yaml
     env:
-      CELL: Tidal Glass, card
+      CELL: "${output.first}, .*"
 - assertVisible:
-    text: "Tidal Glass"
+    text: "${output.first}"
     rightOf: "Settings"
 - assertNotVisible: "Back"
 
-- tapOn: "Slow Harbor.*"
+- tapOn: "${output.second}, .*"
 - runFlow:
     file: shared/assert-selected.yaml
     env:
-      CELL: Slow Harbor, card
+      CELL: "${output.second}, .*"
 - assertVisible:
-    text: "Slow Harbor"
+    text: "${output.second}"
     rightOf: "Settings"
 - assertNotVisible: "Back"
 
@@ -58,7 +60,7 @@ appId: dev.taiphuong.motif
 - runFlow:
     file: shared/assert-selected.yaml
     env:
-      CELL: Slow Harbor, card
+      CELL: "${output.second}, .*"
 - assertVisible:
-    text: "Slow Harbor"
+    text: "${output.second}"
     rightOf: "Settings"

@@ -287,8 +287,8 @@ Rules for the builder:
 
 ### 2k: the flows that open and save read the names
 
-- [ ] 18. `shared/answer-choose-model.yaml` becomes `shared/start-in-feed.yaml` and also waits for a cell (`".*, (card|button)"`). Eleven flows get the new line.
-- [ ] 19. `shared/read-first-names.yaml` reads the names of the first two cells into `output.first` and `output.second`, without the type that iOS adds.
+- [x] 18. `shared/answer-choose-model.yaml` becomes `shared/start-in-feed.yaml` and also waits for a cell (`".*, (card|button)"`). Eleven flows get the new line.
+- [x] 19. `shared/read-first-names.yaml` reads the names of the first two cells into `output.first` and `output.second`, without the type that iOS adds.
 
   | Flow | What changes |
   |---|---|
@@ -412,3 +412,6 @@ Rules for the builder:
 - **Step 16: `DESIGNS_IN_A_PAGE` is public,** because the texts of the footer name it. `NewDesignsTest` uses it in place of its own 20.
 - **Step 17: the footer lays out all its lines and shows one.** So it has the same height in each state, also with large text, where the line of the failure is the longest.
 - **Step 17: more pictures changed than the four new ones.** `feedLight` and `feedDark` show the end of their three designs, and on iOS the swipe of `scrolledLight` and `scrolledDark` ends at the end of the grid. All four have the footer now.
+- **Step 19: `output.first` is found by its place, not by counting.** Maestro counts the names of one row by their height, so a name of two lines or the selected cell can change their order. Where Feed has three columns, as in the window of `panes.yaml`, `output.second` can be the third design.
+- **Step 19: the flows look for a cell as `"<name>, .*"`,** also in `CELL` of `panes.yaml`. The name alone is not enough, because it is also the title of Detail, and on Android the first sample shows the name of the second one as its song. The type is not read, because Android gives only the name.
+- **Step 19: the name at the end of Feed is the one of the last cell.** iOS also names cells that are behind the top bar, and a tap there opens nothing.

@@ -11,7 +11,7 @@
 appId: dev.taiphuong.motif
 ---
 - launchApp
-- runFlow: shared/answer-choose-model.yaml
+- runFlow: shared/start-in-feed.yaml
 - tapOn: "Tidal Glass.*"
 - runFlow:
     file: shared/assert-locked.yaml
