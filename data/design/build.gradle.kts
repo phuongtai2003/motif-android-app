@@ -48,5 +48,6 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
-    inputs.files("../../docs/sample-prompts.md").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("../../docs/sample-prompts.md", "../../docs/theme-texts.md")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
 }
