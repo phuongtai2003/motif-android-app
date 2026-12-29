@@ -157,7 +157,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 - [x] 11. Move the module, with 40 baselines (AC-1 to AC-3)
       Files: as listed, `NavigationRulesTest.kt` (`SHEET_SCENES`, `IOS_NAV_KEYS`), `PaneRulesTest.kt` (`PANE_SCENES`)
 - [x] 12. Add `FolderRulesTest.kt` to `:architecture-tests`, with a planted fault for each rule (AC-6): no folder holds more than 12 production files in one source set, and `ModelDownloadWorker` and `MotifDatabase` are in the package of their module
-- [ ] 13. Docs: the examples `NavKeys.ios.kt`, `MainViewModel.kt`, `PaneScenes.kt`, `SheetScenes.kt` and `PaneScenesTest.kt` in `conventions.md`. Take the sentences about the move out, and name the new test
+- [x] 13. Docs: the examples `NavKeys.ios.kt`, `MainViewModel.kt`, `PaneScenes.kt`, `SheetScenes.kt` and `PaneScenesTest.kt` in `conventions.md`. Take the sentences about the move out, and name the new test
       Check: also `./gradlew lint`
 
 ### End
@@ -191,5 +191,5 @@ The new rule of AC-6. No library, build file or table changes.
 
 - **What makes this safe:** the compiler finds every wrong import, and the names that it can't check are known. A search for class names in stored data, in text and in build files found `ModelDownloadWorker`, `MotifDatabase` and the paths in the rules and in `blind_comparison.py`. The rules for R8 in `app/src/main/keepRules/rules.keep` name no class of the project, only what a class extends or implements, so a move does not touch them. That WorkManager keeps the class name comes from how the library works and was not tried.
 - **New code of a later milestone** gets conflicts in its imports. Merge open branches before each pull request.
-- **Old pictures come back.** The Gradle cache can put a picture with its old name into `src/screenshots/` again. Add pictures to git by name, and delete an untracked one with an old name.
+- **Old pictures come back.** The old names stay in `build/intermediates/roborazzi/androidHostTest/`, and the first test run after a move saves them in the Gradle cache too, from where they come back into `src/screenshots/`. So clear that folder before the first run after a move, and if a cache entry holds them already, remove that entry too: `--rerun` does not replace it when the run has other inputs, such as one without `verifyRoborazziDebug`. Add pictures to git by name, and delete an untracked one with an old name.
 - **The script knows only the files of today.** A file that is new since 29 December 2026 stays at the top of its module, without a message. Compare the list of files with `layout.py` before each step.
