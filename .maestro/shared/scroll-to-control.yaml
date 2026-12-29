@@ -1,34 +1,30 @@
 # Scrolls Detail down until the control with the name in CONTROL is above the Shuffle button, and a little further.
-# Not run on its own: blur.yaml, shuffle.yaml, slider.yaml and slider-ends.yaml run it.
-# A control can come into view at the very bottom of the screen, where a finger does not reach it on the iPhone, or with
-# its end under the Shuffle button.
+# Not run on its own: blur.yaml, slider.yaml, slider-ends.yaml, shuffle.yaml and lock-panel.yaml run it.
+# It reads the upper one of the two, control or button: as long as that is "Shuffle", the control is not above it. A
+# "notVisible" in "while" would say the same, but it waits 7 seconds when the control is there.
+# The last swipe is for the end of the control, which can still be under the button.
 # The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
 # The swipes are slow and short, so that the control does not end up behind the stage. At the start it has to be below
 # the screen or at its lower end, because the last swipe always comes.
 appId: dev.taiphuong.motif
 ---
+- copyTextFrom:
+    text: "Shuffle|${CONTROL}"
+    index: 0
 - repeat:
-    times: 14
+    times: 25
     while:
-      notVisible: "${CONTROL}"
+      true: ${maestro.copiedText === "Shuffle"}
     commands:
       - swipe:
           start: 50%, 90%
-          end: 50%, 75%
-          duration: 1500
-- repeat:
-    times: 3
-    while:
-      notVisible:
-        text: "${CONTROL}"
-        above: "Shuffle"
-    commands:
-      - swipe:
-          start: 50%, 88%
           end: 50%, 78%
-          duration: 2000
+          duration: 1200
+      - copyTextFrom:
+          text: "Shuffle|${CONTROL}"
+          index: 0
 - swipe:
     start: 50%, 88%
-    end: 50%, 78%
+    end: 50%, 80%
     duration: 2000
 - waitForAnimationToEnd

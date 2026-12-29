@@ -1,0 +1,22 @@
+# Scrolls Detail up until the prompt is on the screen.
+# Not run on its own: slider.yaml and shuffle.yaml run it.
+# It reads the lower one of the two, prompt or "Tablet", which is at the lower end of the stage. As long as that is
+# "Tablet", the prompt is not there, or it is behind the stage, where iOS counts it as visible too.
+# The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
+appId: dev.taiphuong.motif
+---
+- copyTextFrom:
+    text: "Tablet|Design a .*"
+    index: -1
+- repeat:
+    times: 15
+    while:
+      true: ${maestro.copiedText === "Tablet"}
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 90%
+          duration: 600
+      - copyTextFrom:
+          text: "Tablet|Design a .*"
+          index: -1

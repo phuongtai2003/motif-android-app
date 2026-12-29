@@ -2,8 +2,8 @@
 # Then it locks every other panel, and a tap on Shuffle says "Everything is locked".
 # It reads the prompt before and after the first tap on Shuffle, and fails when both are equal, or when their colors are
 # not. In the panel it compares the first and the last color, because the iPhone does not show all rows of it together.
-# On iOS a control behind the stage counts as visible too. So the way back to the first color goes on until "Colors" is
-# below "Tablet", which is at the lower end of the stage.
+# On iOS a control behind the stage counts as visible too. So the way back to the first color goes on until the lower
+# one of "Lock Colors" and "Tablet", which is at the lower end of the stage, is no longer "Tablet".
 # Run with: maestro test .maestro/shuffle.yaml (needs a phone, an emulator or a simulator)
 # The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
 # The flow saves nothing, and the locks are gone when Detail closes. So it leaves nothing behind.
@@ -44,17 +44,21 @@ appId: dev.taiphuong.motif
 - assertTrue:
     condition: ${maestro.copiedText === output.lastColor}
     label: "Shuffle kept the last color"
+- copyTextFrom:
+    text: "Tablet|Lock Colors"
+    index: -1
 - repeat:
     times: 10
     while:
-      notVisible:
-        text: "Lock Colors"
-        below: "Tablet"
+      true: ${maestro.copiedText === "Tablet"}
     commands:
       - swipe:
           start: 50%, 78%
           end: 50%, 88%
           duration: 2000
+      - copyTextFrom:
+          text: "Tablet|Lock Colors"
+          index: -1
 - copyTextFrom:
     text: "#[0-9A-F]{6}"
     below: "Lock Colors"
@@ -63,15 +67,7 @@ appId: dev.taiphuong.motif
     condition: ${maestro.copiedText === output.firstColor}
     label: "Shuffle kept the first color"
 
-- repeat:
-    times: 25
-    while:
-      notVisible: "Design a music player card.*"
-    commands:
-      - swipe:
-          start: 50%, 78%
-          end: 50%, 88%
-          duration: 2000
+- runFlow: shared/scroll-back-to-prompt.yaml
 - copyTextFrom: "Design a music player card.*"
 - assertTrue:
     condition: ${maestro.copiedText !== output.promptBefore}

@@ -1,26 +1,13 @@
 # Scrolls Detail down to the heading of one panel and turns its lock on.
 # Not run on its own: shuffle.yaml runs it with the name of the panel in PANEL.
 # The lock is at the end of the heading, where the Shuffle button lies over the panels. So the heading is scrolled above
-# the button, and a little further, before the tap.
-# The swipes are short and slow, so that the panels do not fling and the heading stays in view.
+# the button before the tap.
 appId: dev.taiphuong.motif
 ---
-- repeat:
-    times: 25
-    while:
-      notVisible:
-        text: "Lock ${PANEL}"
-        above: "Shuffle"
-    commands:
-      - swipe:
-          start: 50%, 88%
-          end: 50%, 78%
-          duration: 2000
-- swipe:
-    start: 50%, 88%
-    end: 50%, 80%
-    duration: 2000
-- waitForAnimationToEnd
+- runFlow:
+    file: scroll-to-control.yaml
+    env:
+      CONTROL: Lock ${PANEL}
 - tapOn: "Lock ${PANEL}"
 - runFlow:
     file: assert-locked.yaml

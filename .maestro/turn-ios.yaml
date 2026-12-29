@@ -7,7 +7,8 @@
 # After that Template is unlocked and Shuffle changes the design. The prompt holds all values of a design, so the same
 # prompt after a turn shows that the design is the same one, with its changed values.
 # The swipes are in the left third of the screen, because Feed is the left pane on the iPad. "Quick mix" counts as
-# visible as soon as its edge is, so one more swipe leads to the very end.
+# visible as soon as its edge is, so one more swipe leads to the very end. Until then the lower one of "Settings", at
+# the top of Feed, and "Quick mix" is "Settings".
 # The design that is opened is the last one of Feed. Its name is read there.
 # The flow saves nothing, and the lock and the values are gone when the app closes. So it leaves nothing behind.
 appId: dev.taiphuong.motif
@@ -17,14 +18,20 @@ onFlowComplete:
 - setOrientation: PORTRAIT
 - launchApp
 - runFlow: shared/start-in-feed.yaml
+- copyTextFrom:
+    text: "Settings|Quick mix"
+    index: -1
 - repeat:
     times: 60
     while:
-      notVisible: "Quick mix"
+      true: ${maestro.copiedText === "Settings"}
     commands:
       - swipe:
           start: 30%, 80%
           end: 30%, 25%
+      - copyTextFrom:
+          text: "Settings|Quick mix"
+          index: -1
 - swipe:
     start: 30%, 80%
     end: 30%, 25%

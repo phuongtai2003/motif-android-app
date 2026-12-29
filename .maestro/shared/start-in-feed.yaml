@@ -7,9 +7,10 @@ appId: dev.taiphuong.motif
 - extendedWaitUntil:
     visible: "Not now|Open Motif|Feed"
     timeout: 20000
+- copyTextFrom: "Not now|Open Motif|Feed"
 - runFlow:
     when:
-      visible: "Not now|Open Motif"
+      true: ${maestro.copiedText !== "Feed"}
     commands:
       - tapOn: "Not now|Open Motif"
 - extendedWaitUntil:
