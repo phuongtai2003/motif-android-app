@@ -1,12 +1,12 @@
 # Feature folders, plan
 
-Status: Waiting for review
+Status: Approved
 
 **What gets better:** someone who opens a feature sees at once where its entry, its Koin module, its state and its screen are, and Detail is no longer 32 files in one folder.
 
 The structure is in `.claude/rules/conventions.md`, under "Architecture". This plan moves the five features to it. The behavior of the app does not change.
 
-**Milestone 5 is ticked, so this plan can start as soon as it is approved.** It was checked again on 29 December 2026 against `main` at `a4ebb88e`: since the trial below only documents changed, and every file, test and picture that this plan names is there. Finish it before Milestone 6, which adds code to Feed.
+**Milestone 5 is ticked, so this plan can start.** It was checked again on 29 December 2026 against `main` at `a4ebb88e`: since the trial below only documents changed, and every file, test and picture that this plan names is there. Finish it before Milestone 6, which adds code to Feed.
 
 ## Approach
 
@@ -123,13 +123,13 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### Pull request 1: Feed and Benchmark
 
-- [ ] 1. Add the exemption for `*Contract.kt` to `.editorconfig`, below the one of `RecipeValidator.kt`, and move Feed (AC-1, AC-2)
+- [x] 1. Add the exemption for `*Contract.kt` to `.editorconfig`, below the one of `RecipeValidator.kt`, and move Feed (AC-1, AC-2)
       Files: `FeedEntry.kt`, `FeedFeatureModule.kt`, `FeedUiState.kt`, `.editorconfig`, `MotifApp.kt` and `SharedModules.kt` in `:shared`, `NavigationRulesTest.kt` (`FEED_ENTRY`)
       Check: `./gradlew :spotlessKotlin --rerun` once, then the checks of `feed`
-- [ ] 2. Move Benchmark (AC-1, AC-2)
+- [x] 2. Move Benchmark (AC-1, AC-2)
       Files: `BenchmarkEntry.kt`, `BenchmarkFeatureModule.kt`, `BenchmarkUiState.kt`, the three `LeaveAppEffect` files, the same two files of `:shared`, `NavigationRulesTest.kt` (`filesOfTheTestScreen`)
       Check: the checks of `benchmark`
-- [ ] 3. Docs: the reference feature and the example of "Panes" in `conventions.md`, the lines of Feed under "How one feature works" in `project-overview.md`, and the line of `feature/<name>/impl` in section 5 of `motif.md`
+- [x] 3. Docs: the reference feature and the example of "Panes" in `conventions.md`, the lines of Feed under "How one feature works" in `project-overview.md`, and the line of `feature/<name>/impl` in section 5 of `motif.md`
       Check: read the diff
 
 ### Pull request 2: Detail
