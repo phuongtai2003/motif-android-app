@@ -1,6 +1,6 @@
 # Folders of domain, data and core, plan
 
-Status: Waiting for review
+Status: Approved
 
 **What gets better:** the seven flat modules outside the features show what they are made of. `:domain:design` has 24 files in one folder today, and `:data:generation` 35 in three source sets.
 
