@@ -5,8 +5,10 @@ import kotlin.test.assertFailsWith
 import org.junit.Test
 
 private const val GENERATION_PACKAGE = "kotlin/dev/taiphuong/motif/data/generation"
-private const val ANDROID_TRANSFER = "data/generation/src/androidMain/$GENERATION_PACKAGE/HttpModelTransfer.android.kt"
-private const val IOS_TRANSFER = "data/generation/src/iosMain/$GENERATION_PACKAGE/UrlSessionModelTransfer.ios.kt"
+private const val ANDROID_TRANSFER =
+    "data/generation/src/androidMain/$GENERATION_PACKAGE/download/HttpModelTransfer.android.kt"
+private const val IOS_TRANSFER =
+    "data/generation/src/iosMain/$GENERATION_PACKAGE/download/UrlSessionModelTransfer.ios.kt"
 private const val IOS_LIBRARIES = "build-logic/convention/src/main/kotlin/IosLibraries.kt"
 
 class NetworkRulesTest {

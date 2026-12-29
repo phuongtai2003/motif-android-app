@@ -4,6 +4,14 @@ import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import dev.taiphuong.motif.data.generation.download.DownloadFailures
+import dev.taiphuong.motif.data.generation.download.DownloadNotification
+import dev.taiphuong.motif.data.generation.download.DownloadProgress
+import dev.taiphuong.motif.data.generation.download.DownloadRun
+import dev.taiphuong.motif.data.generation.download.RunEnding
+import dev.taiphuong.motif.data.generation.download.toData
+import dev.taiphuong.motif.data.generation.download.toModelId
+import dev.taiphuong.motif.data.generation.repository.ModelCatalog
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

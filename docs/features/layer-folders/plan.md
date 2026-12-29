@@ -143,7 +143,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 
 ### Pull request 4: `:data:generation`
 
-- [ ] 8. Move the module, without `ModelDownloadWorker`. `DownloadNotification` then imports `R`, and `ModelCatalog` imports `MODEL_LIST_JSON` (AC-1, AC-2, AC-4)
+- [x] 8. Move the module, without `ModelDownloadWorker`. `DownloadNotification` then imports `R`, and `ModelCatalog` imports `MODEL_LIST_JSON` (AC-1, AC-2, AC-4)
       Files: as listed, `ModelRulesTest.kt` (five paths), `NetworkRulesTest.kt` (`ANDROID_TRANSFER`, `IOS_TRANSFER`), `DatabaseRulesTest.kt` (`ENGINE_FILE`)
 
 ### Pull request 5: `:core:designsystem`
