@@ -13,6 +13,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
     selectedDesign: DesignId? = null,
     mix: MixState = MixState.READY,
     onModelBenchmarkClick: (() -> Unit)? = null,
+    offersUndo: Boolean = false,
 ) {
     val drawnFrame = mutableIntStateOf(0)
     setContent {
@@ -23,6 +24,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
             selectedDesign = selectedDesign,
             mix = mix,
             onModelBenchmarkClick = onModelBenchmarkClick,
+            offersUndo = offersUndo,
         )
     }
     waitForIdle()

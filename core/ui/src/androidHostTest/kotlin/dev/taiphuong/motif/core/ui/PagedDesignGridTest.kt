@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.core.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -18,6 +19,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -31,10 +34,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -49,7 +54,9 @@ import androidx.paging.cachedIn
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.testing.asPagingSourceFactory
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.DesignId
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -68,6 +75,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val FOOTER = "Quick mix"
 private const val FRAMES_OF_A_FADE = 20
+private const val FRAMES_OF_A_SLIDE = 60
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w800dp-h915dp-xhdpi")
@@ -94,6 +102,7 @@ class PagedDesignGridTest {
     private val mayRead = MutableStateFlow(true)
     private val pages = Pager(feedPaging) { SuspendingPages(sources(), mayRead) }.flow.cachedIn(scope)
     private var timesFooterWasShown = 0
+    private val designsNotForMe = mutableListOf<DesignId>()
 
     @After
     fun stopReading() = scope.cancel()
@@ -214,6 +223,92 @@ class PagedDesignGridTest {
     }
 
     @Test
+    fun `Not for me is the third entry of an unsaved design, also for a screen reader`() {
+        composeRule.setContent { Grid() }
+
+        assertEquals(listOf("Save", "Add to collection", "Not for me"), actionsOf(1).map { it.label })
+        cell(1).performTouchInput { longClick() }
+        val tops = listOf("Save", "Add to collection", "Not for me")
+            .map { boundsOf(composeRule.onNodeWithText(it)).top }
+        assertEquals(tops.sorted(), tops)
+        composeRule.onNodeWithText("Not for me").performClick()
+        composeRule.onNodeWithText("Not for me").assertDoesNotExist()
+        composeRule.runOnIdle { actionsOf(2).last().action() }
+
+        assertEquals(listOf(DesignId(1), DesignId(2)), designsNotForMe)
+    }
+
+    @Test
+    fun `a saved design has no entry Not for me`() {
+        feed.value = listOf(cardCell(1, "Design 1", isSaved = true))
+        composeRule.setContent { Grid() }
+
+        assertEquals(listOf("Remove from saved", "Add to collection"), actionsOf(1).map { it.label })
+        cell(1).performTouchInput { longClick() }
+
+        composeRule.onNodeWithText("Remove from saved").assertIsDisplayed()
+        composeRule.onNodeWithText("Not for me").assertDoesNotExist()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `a design that goes fades out`() {
+        feed.value = cellsOf(1..3)
+        composeRule.setContent { Box(Modifier.background(Color.Black)) { Grid() } }
+        val place = boundsOf(cell(3))
+        val insideOfCard = Offset(place.center.x, place.bottom - 6.dp.inPixels())
+        val cardColor = colorAt(insideOfCard)
+
+        composeRule.mainClock.autoAdvance = false
+        feed.value = cellsOf(1..2)
+        val redOfFrames = colorsInNextFrames(insideOfCard).map { it.red }
+
+        assertEquals(redOfFrames.sortedDescending(), redOfFrames)
+        assertTrue(redOfFrames.count { it > 0f && it < cardColor.red } >= 3, "$redOfFrames")
+        assertEquals(0f, redOfFrames.last())
+    }
+
+    @Test
+    fun `the others slide into the gap, and a design that comes back is at its place`() {
+        feed.value = cellsOf(1..6)
+        composeRule.setContent { Grid() }
+        val placesBefore = (1..6).map { boundsOf(cell(it)) }
+
+        composeRule.mainClock.autoAdvance = false
+        feed.value = cellsOf(2..6)
+        val leftOfSecond = List(FRAMES_OF_A_SLIDE) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.waitForIdle()
+            boundsOf(cell(2)).left
+        }
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        assertTrue(leftOfSecond.any { it > placesBefore[0].left && it < placesBefore[1].left }, "$leftOfSecond")
+        assertEquals(placesBefore.dropLast(1), (2..6).map { boundsOf(cell(it)) })
+
+        feed.value = cellsOf(1..6)
+        composeRule.waitForIdle()
+
+        assertEquals(placesBefore, (1..6).map { boundsOf(cell(it)) })
+    }
+
+    @Test
+    fun `design 151 of 200 is at the same place after it was hidden and came back`() {
+        composeRule.setContent { Grid() }
+        val placeBefore = scrollToDesign151()
+
+        feed.update { cells -> cells.filter { it.id.value != 151L } }
+        composeRule.waitForIdle()
+        cell(151).assertDoesNotExist()
+        assertEquals(placeBefore, boundsOf(cell(152)))
+        feed.value = cellsOf(1..200)
+        composeRule.waitForIdle()
+
+        assertEquals(placeBefore, boundsOf(cell(151)))
+    }
+
+    @Test
     fun `the footer is the last row over all columns`() {
         composeRule.setContent { Grid() }
 
@@ -289,6 +384,7 @@ class PagedDesignGridTest {
                 onDesignClick = {},
                 onSavedChange = { _, _ -> },
                 onAddToCollection = {},
+                onNotForMe = designsNotForMe::add,
                 footer = {
                     SideEffect { timesFooterWasShown++ }
                     Text(FOOTER, Modifier.fillMaxWidth())
@@ -335,6 +431,18 @@ class PagedDesignGridTest {
         composeRule.mainClock.advanceTimeByFrame()
         colorOfFirstCard()
     }.toSet()
+
+    private fun colorsInNextFrames(place: Offset): List<Color> = List(FRAMES_OF_A_SLIDE) {
+        composeRule.mainClock.advanceTimeByFrame()
+        composeRule.waitForIdle()
+        colorAt(place)
+    }
+
+    private fun colorAt(place: Offset): Color =
+        composeRule.onRoot().captureToImage().toPixelMap()[place.x.toInt(), place.y.toInt()]
+
+    private fun actionsOf(number: Int): List<CustomAccessibilityAction> =
+        cell(number).fetchSemanticsNode().config[SemanticsActions.CustomActions]
 
     private fun colorOfFirstCard(): Color {
         val insideOfCard = 22.dp.inPixels().toInt()

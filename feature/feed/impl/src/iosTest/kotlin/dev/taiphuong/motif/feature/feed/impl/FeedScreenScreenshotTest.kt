@@ -40,6 +40,12 @@ class FeedScreenScreenshotTest {
     @Test
     fun mixFailedDark() = captureFooter("mixFailedDark", MixState.FAILED, darkTheme = true)
 
+    @Test
+    fun hiddenLight() = capture("hiddenLight", cellsOfTenDesigns, darkTheme = false, offersUndo = true)
+
+    @Test
+    fun hiddenDark() = capture("hiddenDark", cellsOfTenDesigns, darkTheme = true, offersUndo = true)
+
     private fun captureFooter(name: String, mix: MixState, darkTheme: Boolean) =
         capture(name, cellsOfTenDesigns, darkTheme, mix) {
             onRoot().performTouchInput { repeat(3) { swipeUp() } }
@@ -54,6 +60,7 @@ class FeedScreenScreenshotTest {
         cells: List<DesignCell>,
         darkTheme: Boolean,
         mix: MixState = MixState.READY,
+        offersUndo: Boolean = false,
         beforePicture: SkikoComposeUiTest.() -> Unit = {},
     ) = iosPicture(
         name = "${this::class.qualifiedName}.$name",
@@ -62,6 +69,6 @@ class FeedScreenScreenshotTest {
         density = 3f,
         beforePicture = beforePicture,
     ) {
-        FeedPicture(cells, darkTheme, mix = mix)
+        FeedPicture(cells, darkTheme, mix = mix, offersUndo = offersUndo)
     }
 }

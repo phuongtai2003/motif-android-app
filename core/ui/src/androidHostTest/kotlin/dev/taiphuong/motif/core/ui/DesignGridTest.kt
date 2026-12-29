@@ -210,6 +210,7 @@ class DesignGridTest {
         composeRule.onNodeWithText(ADD).assertIsDisplayed()
         composeRule.onNodeWithText(UNSAVE).assertDoesNotExist()
         composeRule.onNodeWithText(REMOVE).assertDoesNotExist()
+        composeRule.onNodeWithText("Not for me").assertDoesNotExist()
         assertEquals(emptyList(), clickedDesigns)
     }
 

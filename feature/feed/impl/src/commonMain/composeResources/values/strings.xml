@@ -20,4 +20,8 @@
     <string name="feed_mix_working">Mixing %1$s designs</string>
     <string name="feed_mix_failed">Couldn't add designs. Check the free space on this phone.</string>
     <string name="feed_mix_added">%1$s designs added</string>
+    <string name="feed_hidden">Hidden from Feed</string>
+    <string name="feed_hidden_undo">Undo</string>
+    <string name="feed_hide_failed">Couldn't hide this design</string>
+    <string name="feed_undo_failed">Couldn't bring this design back</string>
 </resources>

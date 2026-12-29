@@ -15,7 +15,6 @@ import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -48,7 +47,7 @@ class FakeDesignRepository(
         designsOfFeed(type).map { it.firstOrNull()?.id }
 
     override suspend fun newestOfFeed(count: Int): List<Design> =
-        designsOfFeed(type = null).first().takeLast(count).reversed()
+        storedDesigns.value.filter { it.parent == null }.map { it.design }.takeLast(count).reversed()
 
     override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
         delay(writeMillis)
@@ -74,6 +73,10 @@ class FakeDesignRepository(
 
     override suspend fun unsave(id: DesignId): DesignWriteResult = setSaved(id, isSaved = false)
 
+    override suspend fun hide(id: DesignId): DesignWriteResult = change(id) { it.copy(isHidden = true) }
+
+    override suspend fun show(id: DesignId): DesignWriteResult = change(id) { it.copy(isHidden = false) }
+
     override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult {
         delay(writeMillis)
         if (failsWrites || find(parent) == null) return DesignWriteResult.Failed
@@ -83,20 +86,20 @@ class FakeDesignRepository(
     }
 
     private fun designsOfFeed(type: ComponentType?): Flow<List<Design>> = storedDesigns.map { stored ->
-        stored.filter { it.parent == null }
+        stored.filter { it.parent == null && !it.isHidden }
             .map { it.design }
             .filter { type == null || typeOf(it) == type }
     }
 
     private fun typeOf(design: Design): ComponentType? = templates.find { it.id == design.recipe.template }?.type
 
-    private suspend fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult {
+    private suspend fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult =
+        change(id) { it.withSaved(isSaved, saveNumber = ++saveCount) }
+
+    private suspend fun change(id: DesignId, change: (StoredDesign) -> StoredDesign): DesignWriteResult {
         delay(writeMillis)
         if (failsWrites) return DesignWriteResult.Failed
-        val saveNumber = ++saveCount
-        storedDesigns.update { stored ->
-            stored.map { if (it.design.id == id) it.withSaved(isSaved, saveNumber) else it }
-        }
+        storedDesigns.update { stored -> stored.map { if (it.design.id == id) change(it) else it } }
         return DesignWriteResult.Written(id)
     }
 
@@ -104,7 +107,12 @@ class FakeDesignRepository(
 
     private fun nextId() = DesignId((storedDesigns.value.maxOfOrNull { it.design.id.value } ?: 0) + 1)
 
-    private data class StoredDesign(val design: Design, val parent: DesignId? = null, val saveNumber: Int = 0) {
+    private data class StoredDesign(
+        val design: Design,
+        val parent: DesignId? = null,
+        val saveNumber: Int = 0,
+        val isHidden: Boolean = false,
+    ) {
         fun withSaved(isSaved: Boolean, saveNumber: Int) =
             copy(design = design.copy(isSaved = isSaved), saveNumber = saveNumber)
     }

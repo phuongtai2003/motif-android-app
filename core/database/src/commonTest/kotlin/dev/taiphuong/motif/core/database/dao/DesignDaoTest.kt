@@ -210,6 +210,21 @@ class DesignDaoTest {
     }
 
     @Test
+    fun `a hidden row leaves the feed and is at its place again when its time is taken away`() = runTest {
+        dao.insertAll(List(3) { designRow(title = "Design $it", position = it.toLong()) })
+        val placesBefore = placesInFeed()
+        val row = rowOf("Design 1")
+
+        dao.setHiddenAt(row.id, hiddenAt = 5)
+        assertEquals(row.copy(hiddenAt = 5), dao.design(row.id))
+        assertEquals(listOf("Design 0", "Design 2"), feedPages(componentType = null).flatten().map { it.design.title })
+
+        dao.setHiddenAt(row.id, hiddenAt = null)
+        assertEquals(placesBefore, placesInFeed())
+        assertEquals(3, feedPages(componentType = null).flatten().size)
+    }
+
+    @Test
     fun `the last saved row comes first and the newer row when two were saved at the same time`() = runTest {
         dao.insertAll(
             listOf(

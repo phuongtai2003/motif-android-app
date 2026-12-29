@@ -2,12 +2,14 @@ package dev.taiphuong.motif.core.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
@@ -23,12 +25,15 @@ fun PagedDesignGrid(
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onAddToCollection: (DesignId) -> Unit,
+    onNotForMe: (DesignId) -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selectedDesign: DesignId? = null,
     footer: (@Composable () -> Unit)? = null,
     footerWithoutCells: Boolean = false,
 ) {
+    val gapMotion = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+    val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val showsLoneFooter = footerWithoutCells && cells.wereRead()
     DesignGridFrame(
         itemKeys = cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
@@ -53,6 +58,12 @@ fun PagedDesignGrid(
                     onSavedChange = { isSaved -> askOrChangeSaved(cell, isSaved) },
                     onAddToCollection = { onAddToCollection(cell.id) },
                     onRemoveFromCollection = null,
+                    onNotForMe = { onNotForMe(cell.id) },
+                    modifier = Modifier.animateItem(
+                        fadeInSpec = null,
+                        placementSpec = gapMotion,
+                        fadeOutSpec = fadeMotion,
+                    ),
                 )
             }
         }

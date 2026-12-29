@@ -125,9 +125,9 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 - [x] 6. The ViewModels of Feed, Detail, Saved, Collection and Add to collection use it. `TasteRulesTest` (new): no other production code saves. One line in `conventions.md`. T-7, T-9
 
 ### 3d: "Not for me"
-- [ ] 7. `setHiddenAt`, `hide`, `show`, and the two ratings. T-6, T-10
-- [ ] 8. The menu entry in `DesignCellMenu.kt`, `DesignGridCell.kt` and `PagedDesignGrid.kt`, and the fade. T-12, T-14
-- [ ] 9. `showMessage` with an action, and Feed: contract, ViewModel, screen, texts. T-11, T-13, T-15, T-16
+- [x] 7. `setHiddenAt`, `hide`, `show`, and the two ratings. T-6, T-10
+- [x] 8. The menu entry in `DesignCellMenu.kt`, `DesignGridCell.kt` and `PagedDesignGrid.kt`, and the fade. T-12, T-14
+- [x] 9. `showMessage` with an action, and Feed: contract, ViewModel, screen, texts. T-11, T-13, T-15, T-16
 - [ ] 10. The scroll of Feed before and after, once, with `frame_times.py`
 
 ### 3e: old designs go

@@ -33,6 +33,8 @@ class RateDesign(
         is DesignRating.SaveInCollection -> teachSaved(rating.design) { addToCollection(rating) }
         is DesignRating.Unsave -> takeBack(rating.design)
         is DesignRating.SaveCopy -> teachCopy(rating)
+        is DesignRating.NotForMe -> teachNotForMe(rating.design)
+        is DesignRating.UndoNotForMe -> undoNotForMe(rating.design)
     }
 
     private suspend fun teachSaved(id: DesignId, write: suspend () -> DesignWriteResult): DesignWriteResult {
@@ -53,6 +55,22 @@ class RateDesign(
     private suspend fun teachCopy(rating: DesignRating.SaveCopy): DesignWriteResult {
         val result = designRepository.saveCopy(rating.parent, rating.recipe)
         if (result is DesignWriteResult.Written) learnFrom(result.id, rating.recipe, Lesson.SAVED)
+        return result
+    }
+
+    private suspend fun teachNotForMe(id: DesignId): DesignWriteResult {
+        val design = designRepository.design(id)
+        if (design == null || design.isSaved) return DesignWriteResult.Failed
+        val result = designRepository.hide(id)
+        if (result is DesignWriteResult.Written) learnFrom(id, design.recipe, Lesson.NOT_FOR_ME)
+        return result
+    }
+
+    private suspend fun undoNotForMe(id: DesignId): DesignWriteResult {
+        val design = designRepository.design(id)
+        val result = designRepository.show(id)
+        val isStillUnsaved = result is DesignWriteResult.Written && design?.isSaved == false
+        if (isStillUnsaved) learnFrom(id, design.recipe, Lesson.NOTHING)
         return result
     }
 

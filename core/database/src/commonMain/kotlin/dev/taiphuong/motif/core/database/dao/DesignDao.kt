@@ -72,6 +72,9 @@ interface DesignDao {
     @Query("UPDATE designs SET bookmarkedAt = :bookmarkedAt WHERE id = :id")
     suspend fun setBookmarkedAt(id: Long, bookmarkedAt: Long?)
 
+    @Query("UPDATE designs SET hiddenAt = :hiddenAt WHERE id = :id")
+    suspend fun setHiddenAt(id: Long, hiddenAt: Long?)
+
     @Insert
     suspend fun insert(design: DesignEntity): Long
 }

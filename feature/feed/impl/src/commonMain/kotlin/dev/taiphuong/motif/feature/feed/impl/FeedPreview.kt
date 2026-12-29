@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
@@ -22,6 +23,7 @@ internal fun FeedPreview() {
             ),
             cells = pages.collectAsLazyPagingItems(),
             selectedDesign = null,
+            snackbarHostState = remember { SnackbarHostState() },
             onIntent = {},
             onModelBenchmarkClick = null,
         )

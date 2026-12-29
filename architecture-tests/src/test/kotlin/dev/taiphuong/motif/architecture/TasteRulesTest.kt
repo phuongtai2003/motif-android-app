@@ -10,45 +10,57 @@ class TasteRulesTest {
     private val repositoryWithSaves = Regex("""[dD]esignRepository|[cC]ollectionRepository""")
     private val saves =
         Regex("""(?<!\bfun )\b(save|unsave|saveCopy|addDesign)\(|::(save|unsave|saveCopy|addDesign)\b""")
+    private val hidesOrShows = Regex("""\b([dD]esigns?|\w*[rR]epository)(\.|::)(hide|show)\b""")
     private val sources = readAll(productionCodeFiles)
 
     @Test
-    fun `the rule reads RateDesign and finds its four writes`() {
+    fun `the rule reads RateDesign and finds its six writes`() {
         assertEquals(
             setOf("save(", "unsave(", "saveCopy(", "addDesign("),
             saves.findAll(sources.getValue(RATE_DESIGN)).map { it.value }.toSet(),
         )
-        assertEquals(listOf(RATE_DESIGN), filesThatSave(sources.filterKeys { it == RATE_DESIGN }))
+        assertEquals(
+            setOf("designRepository.hide", "designRepository.show"),
+            hidesOrShows.findAll(sources.getValue(RATE_DESIGN)).map { it.value }.toSet(),
+        )
+        assertEquals(listOf(RATE_DESIGN), filesThatRate(sources.filterKeys { it == RATE_DESIGN }))
     }
 
     @Test
-    fun `only RateDesign saves a design or takes its save mark away`() {
+    fun `only RateDesign saves or hides a design or takes that back`() {
         assertEquals(
             emptyList(),
-            filesThatSave(sources) - RATE_DESIGN,
-            "A save that goes around RateDesign teaches the app nothing. Call RateDesign with a DesignRating.",
+            filesThatRate(sources) - RATE_DESIGN,
+            "A write that goes around RateDesign teaches the app nothing. Call RateDesign with a DesignRating.",
         )
     }
 
     @Test
-    fun `each planted save is found, and a declaration, a report and a rating are not`() {
-        val plantedSaves = listOf(
+    fun `each planted write is found, and a declaration, a report, a rating and another hide or show are not`() {
+        val plantedWrites = listOf(
             "class A(val designRepository: DesignRepository) { suspend fun a() = designRepository.save(id) }",
             "class B(val designs: DesignRepository) { suspend fun b() = designs.unsave(id) }",
             "suspend fun c(designs: DesignRepository) = with(designs) { saveCopy(parent, recipe) }",
             "class D(val collectionRepository: CollectionRepository) { val d = collectionRepository::addDesign }",
+            "class F(val designRepository: DesignRepository) { suspend fun f() = designRepository.hide(id) }",
+            "class G(val repository: DesignRepository) { val g = repository::show }",
         )
         val others = listOf(
             "interface DesignRepository { suspend fun save(id: DesignId): DesignWriteResult }",
             "class RoomCollectionRepository : CollectionRepository { override suspend fun addDesign(id: DesignId) {} }",
             "class RunModelBenchmark(val repository: BenchmarkRepository) { val saved = repository.save(report) }",
             "class E(val designRepository: DesignRepository) { suspend fun e() = rateDesign(DesignRating.Save(id)) }",
+            "class H(val designs: DesignRepository, val sheet: SheetState) { suspend fun h() = sheet.hide() }",
+            "class I(val designs: DesignRepository) { fun i() = show(text)\nfun show(text: String) = Unit }",
+            "class J : DesignRepository { override suspend fun hide(id: DesignId) = setHiddenAt(id, now) }",
         )
-        val files = (plantedSaves + others).associateBy { "Planted${it.hashCode()}.kt" }
+        val files = (plantedWrites + others).associateBy { "Planted${it.hashCode()}.kt" }
 
-        assertEquals(plantedSaves, filesThatSave(files).map(files::getValue))
+        assertEquals(plantedWrites, filesThatRate(files).map(files::getValue))
     }
 
-    private fun filesThatSave(files: Map<String, String>): List<String> =
-        filesThatName(saves, files.filterValues(repositoryWithSaves::containsMatchIn))
+    private fun filesThatRate(files: Map<String, String>): List<String> =
+        files.filterValues(repositoryWithSaves::containsMatchIn)
+            .filterValues { saves.containsMatchIn(it) || hidesOrShows.containsMatchIn(it) }
+            .keys.toList()
 }

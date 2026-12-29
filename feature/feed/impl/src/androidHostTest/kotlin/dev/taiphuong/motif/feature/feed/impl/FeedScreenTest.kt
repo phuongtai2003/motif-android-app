@@ -3,12 +3,14 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -51,8 +53,18 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.ctaButton01
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -64,6 +76,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val BAR_SIZE = 100
+private const val HIDDEN = "Hidden from Feed"
 
 @RunWith(RobolectricTestRunner::class)
 class FeedScreenTest {
@@ -80,6 +93,15 @@ class FeedScreenTest {
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
     private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTypes = mutableListOf<ComponentType?>()
+    private val shownDetails = mutableListOf<DesignId>()
+    private val designs = FakeDesignRepository(
+        listOf(
+            Design(tidalGlass.id, tidalGlass.recipe),
+            Design(lemonPress.id, lemonPress.recipe),
+            Design(DesignId(3), tidalGlass.recipe.copy(title = "Slow Harbor")),
+        ),
+        listOf(musicCard03, ctaButton01),
+    )
     private var settingsClicks = 0
     private var quickMixClicks = 0
 
@@ -415,6 +437,129 @@ class FeedScreenTest {
         assertTrue(heights.last() > heights.first())
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `Undo within 10 seconds brings a hidden design back to its place`() {
+        showScreen()
+        val placeBefore = boundsOf("Tidal Glass, card")
+
+        pickNotForMe("Tidal Glass, card")
+        composeRule.onNodeWithText(HIDDEN).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertDoesNotExist()
+        composeRule.mainClock.advanceTimeBy(9_000)
+        composeRule.onNodeWithText("Undo").performClick()
+
+        assertEquals(placeBefore, boundsOf("Tidal Glass, card"))
+        composeRule.onNodeWithText(HIDDEN).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `after 10 seconds Undo is gone and the design stays hidden`() {
+        showScreen()
+
+        pickNotForMe("Tidal Glass, card")
+        composeRule.mainClock.advanceTimeBy(11_000)
+
+        composeRule.onNodeWithText("Undo").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `Undo after a second Not for me brings only the second design back`() {
+        showScreen()
+
+        pickNotForMe("Tidal Glass, card")
+        pickNotForMe("Lemon Press, button")
+        composeRule.onNodeWithText("Undo").performClick()
+
+        composeRule.onNodeWithContentDescription("Lemon Press, button").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a design that can't be hidden stays, and an Undo that failed is offered again`() {
+        showScreen()
+        designs.failsWrites = true
+        pickNotForMe("Tidal Glass, card")
+        composeRule.onNodeWithText("Couldn't hide this design").assertIsDisplayed()
+        composeRule.onNodeWithText("Undo").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertIsDisplayed()
+
+        designs.failsWrites = false
+        pickNotForMe("Tidal Glass, card")
+        designs.failsWrites = true
+        composeRule.onNodeWithText("Undo").performClick()
+        composeRule.onNodeWithText("Couldn't bring this design back").assertIsDisplayed()
+        designs.failsWrites = false
+        composeRule.onNodeWithText("Undo").performClick()
+
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `the snackbar is above the navigation bar`() {
+        showScreen()
+        setSystemBars(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, BAR_SIZE))
+
+        pickNotForMe("Tidal Glass, card")
+
+        val undo = composeRule.onNodeWithText("Undo").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue(undo.bottom <= screen().bottom - BAR_SIZE)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `in two panes the open design stays open when it is hidden and when it comes back`() {
+        showScreen(showsTwoPanes = true)
+        assertEquals(listOf(tidalGlass.id), shownDetails)
+
+        pickNotForMe("Tidal Glass, card")
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertDoesNotExist()
+        assertEquals(listOf(tidalGlass.id), shownDetails)
+        composeRule.onNodeWithText("Undo").performClick()
+
+        composeRule.onNodeWithContentDescription("Tidal Glass, card").assertIsSelected()
+        assertEquals(listOf(tidalGlass.id), shownDetails)
+    }
+
+    private fun showScreen(showsTwoPanes: Boolean = false) {
+        val templates = FakeTemplateRepository(listOf(musicCard03, ctaButton01))
+        val taste = FakeTasteRepository()
+        val viewModel = FeedViewModel(
+            designs,
+            templates,
+            AddQuickMix(designs, templates, taste),
+            RateDesign(designs, FakeCollectionRepository(), templates, taste),
+        )
+        var openDesign by mutableStateOf<DesignId?>(null)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalShowsTwoPanes provides showsTwoPanes) {
+                MotifTheme {
+                    FeedScreen(
+                        viewModel = viewModel,
+                        openDesign = openDesign,
+                        isOnTop = openDesign == null,
+                        onShowDetail = {
+                            shownDetails += it
+                            openDesign = it
+                        },
+                        onNavigate = {},
+                        onModelBenchmarkClick = null,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun pickNotForMe(description: String) {
+        composeRule.onNodeWithContentDescription(description).performTouchInput { longClick() }
+        composeRule.onNodeWithText("Not for me").performClick()
+    }
+
     private fun showWithMix(
         mix: MixState,
         cells: List<DesignCell> = listOf(tidalGlass, lemonPress),
@@ -472,6 +617,7 @@ class FeedScreenTest {
             state = state,
             cells = cells.asLoadedPages(),
             selectedDesign = selectedDesign,
+            snackbarHostState = remember { SnackbarHostState() },
             onIntent = ::record,
             onModelBenchmarkClick = onModelBenchmarkClick,
         )
@@ -483,6 +629,7 @@ class FeedScreenTest {
             is FeedIntent.SetSaved -> savedChanges += intent.id to intent.isSaved
             is FeedIntent.AddToCollection -> designsToAdd += intent.id
             is FeedIntent.SelectType -> selectedTypes += intent.type
+            is FeedIntent.NotForMe, is FeedIntent.UndoNotForMe -> error("Shown by FeedScreen only")
             FeedIntent.QuickMix -> quickMixClicks++
             FeedIntent.OpenSettings -> settingsClicks++
         }

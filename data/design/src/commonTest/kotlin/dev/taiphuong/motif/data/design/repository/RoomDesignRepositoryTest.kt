@@ -225,6 +225,21 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `a hidden design leaves the feed and comes back with the same feed and position`() = runTest {
+        val hidden = repository.hide(DesignId(4))
+
+        assertEquals(DesignWriteResult.Written(DesignId(4)), hidden)
+        assertEquals(listOf(firstRow.copy(hiddenAt = NOW), unreadableRow, secondRow), designDao.rows)
+        assertEquals(listOf("Lemon Press"), repository.feed(type = null).asSnapshot().map { it.title })
+
+        val shown = repository.show(DesignId(4))
+
+        assertEquals(DesignWriteResult.Written(DesignId(4)), shown)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
+        assertEquals(listOf("Tidal Glass", "Lemon Press"), repository.feed(type = null).asSnapshot().map { it.title })
+    }
+
+    @Test
     fun `every list and the design itself answer in how many collections the design is`() = runTest {
         addToCollections(design = 4, collections = listOf(1, 2))
         assertEquals(listOf(2, 2, 2), collectionCountsOf(DesignId(4)))
@@ -302,9 +317,11 @@ class RoomDesignRepositoryTest {
             repository.save(DesignId(4)),
             repository.unsave(DesignId(4)),
             repository.saveCopy(DesignId(4), changedRecipe),
+            repository.hide(DesignId(4)),
+            repository.show(DesignId(4)),
         )
 
-        assertEquals(List(3) { DesignWriteResult.Failed }, results)
+        assertEquals(List(5) { DesignWriteResult.Failed }, results)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
     }
 

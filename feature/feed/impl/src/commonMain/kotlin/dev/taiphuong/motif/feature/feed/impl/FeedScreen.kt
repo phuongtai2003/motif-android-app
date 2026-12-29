@@ -13,12 +13,16 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +41,7 @@ import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
+import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.DesignId
@@ -64,12 +69,8 @@ internal fun FeedScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val showsTwoPanes = LocalShowsTwoPanes.current
-    CollectEffects(viewModel.effects) { effect ->
-        when (effect) {
-            is FeedEffect.ShowDetail -> onShowDetail(effect.id)
-            is FeedEffect.Navigate -> onNavigate(effect.key)
-        }
-    }
+    val snackbarHostState = remember { SnackbarHostState() }
+    FeedEffects(viewModel, snackbarHostState, onShowDetail, onNavigate)
     if (showsTwoPanes && isOnTop) {
         SelectFirstDesign(firstDesign = state.firstDesign, onSelect = onShowDetail)
     }
@@ -77,9 +78,40 @@ internal fun FeedScreen(
         state = state,
         cells = state.cells.collectAsLazyPagingItems(),
         selectedDesign = openDesign.takeIf { showsTwoPanes },
+        snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
         onModelBenchmarkClick = onModelBenchmarkClick,
     )
+}
+
+@Composable
+private fun FeedEffects(
+    viewModel: FeedViewModel,
+    snackbarHostState: SnackbarHostState,
+    onShowDetail: (DesignId) -> Unit,
+    onNavigate: (NavKey) -> Unit,
+) {
+    val hidden = stringResource(Res.string.feed_hidden)
+    val undo = stringResource(Res.string.feed_hidden_undo)
+    val hideFailure = stringResource(Res.string.feed_hide_failed)
+    val undoFailure = stringResource(Res.string.feed_undo_failed)
+    val snackbarScope = rememberCoroutineScope()
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is FeedEffect.ShowDetail -> onShowDetail(effect.id)
+
+            is FeedEffect.Navigate -> onNavigate(effect.key)
+
+            is FeedEffect.OfferUndo -> {
+                val text = if (effect.hasUndoFailed) undoFailure else hidden
+                snackbarScope.showMessage(snackbarHostState, text, undo) {
+                    viewModel.onIntent(FeedIntent.UndoNotForMe(effect.id))
+                }
+            }
+
+            FeedEffect.ShowHideFailure -> snackbarScope.showMessage(snackbarHostState, hideFailure)
+        }
+    }
 }
 
 @Composable
@@ -87,6 +119,7 @@ internal fun FeedContent(
     state: FeedUiState,
     cells: LazyPagingItems<DesignCell>,
     selectedDesign: DesignId?,
+    snackbarHostState: SnackbarHostState,
     onIntent: (FeedIntent) -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -102,6 +135,7 @@ internal fun FeedContent(
                     TypeBar(state.types, state.selectedType, { onIntent(FeedIntent.SelectType(it)) })
                 }
             },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
@@ -134,6 +168,7 @@ private fun FeedDesigns(
                     onDesignClick = { onIntent(FeedIntent.OpenDesign(it)) },
                     onSavedChange = { id, isSaved -> onIntent(FeedIntent.SetSaved(id, isSaved)) },
                     onAddToCollection = { onIntent(FeedIntent.AddToCollection(it)) },
+                    onNotForMe = { onIntent(FeedIntent.NotForMe(it)) },
                     contentPadding = barPadding,
                     selectedDesign = selectedDesign,
                     footer = { FeedFooter(state.mix, onQuickMix) },

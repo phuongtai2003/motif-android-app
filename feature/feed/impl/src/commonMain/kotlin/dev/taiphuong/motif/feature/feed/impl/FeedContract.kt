@@ -25,6 +25,8 @@ internal sealed interface FeedIntent {
     data class OpenDesign(val id: DesignId) : FeedIntent
     data class SetSaved(val id: DesignId, val isSaved: Boolean) : FeedIntent
     data class AddToCollection(val id: DesignId) : FeedIntent
+    data class NotForMe(val id: DesignId) : FeedIntent
+    data class UndoNotForMe(val id: DesignId) : FeedIntent
     data class SelectType(val type: ComponentType?) : FeedIntent
     data object QuickMix : FeedIntent
     data object OpenSettings : FeedIntent
@@ -33,4 +35,6 @@ internal sealed interface FeedIntent {
 internal sealed interface FeedEffect {
     data class ShowDetail(val id: DesignId) : FeedEffect
     data class Navigate(val key: NavKey) : FeedEffect
+    data class OfferUndo(val id: DesignId, val hasUndoFailed: Boolean) : FeedEffect
+    data object ShowHideFailure : FeedEffect
 }

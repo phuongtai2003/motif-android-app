@@ -26,5 +26,9 @@ interface DesignRepository {
 
     suspend fun unsave(id: DesignId): DesignWriteResult
 
+    suspend fun hide(id: DesignId): DesignWriteResult
+
+    suspend fun show(id: DesignId): DesignWriteResult
+
     suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult
 }
