@@ -65,4 +65,11 @@ class EngineSpaceTest {
 
         spaceWith(freeBytes = 0).requireRoomForCache(model)
     }
+
+    @Test
+    fun `the cache of the GPU is not taken for the cache of the CPU`() {
+        (cache / "${model.fileName}_1797870533_10_mldrift_weight_cache.bin").writeBytes(ByteArray(40))
+
+        assertFailsWith<NoRoomForCache> { spaceWith(freeBytes = 0).requireRoomForCache(model) }
+    }
 }

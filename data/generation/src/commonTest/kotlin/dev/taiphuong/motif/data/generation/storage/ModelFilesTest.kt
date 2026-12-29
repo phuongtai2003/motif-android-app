@@ -134,12 +134,12 @@ class ModelFilesTest {
     }
 
     @Test
-    fun `the bytes of the engine cache count only the files of the model`() {
+    fun `the bytes of the CPU cache count only the CPU cache of the model`() {
         (cache / "small.litertlm_1797870533_10.xnnpack_cache").writeBytes(ByteArray(3))
         (cache / "small.litertlm_1797870533_10_mldrift_weight_cache.bin").writeBytes(ByteArray(4))
         (cache / "large.litertlm_1797870533_20.xnnpack_cache").writeBytes(ByteArray(20))
         FileSystem.SYSTEM.createDirectory(cache / "small.litertlm_folder")
 
-        assertEquals(7, files.engineCacheBytes(model))
+        assertEquals(3, files.cpuCacheBytes(model))
     }
 }

@@ -52,7 +52,7 @@ internal class EngineSpace(private val files: ModelFiles, private val freeBytes:
 }
 internal class NoRoomForCache(missingBytes: Long) : IllegalStateException
 
-internal class ModelFiles { fun engineCacheBytes(info: ModelInfo): Long }
+internal class ModelFiles { fun cpuCacheBytes(info: ModelInfo): Long }
 ```
 
 ## Behavior
@@ -61,7 +61,7 @@ internal class ModelFiles { fun engineCacheBytes(info: ModelInfo): Long }
 - `replyInTime`: `scope.async`, `withTimeoutOrNull(60.seconds)`, and in `finally`, under `NonCancellable`, a cancel and `withTimeoutOrNull(10.seconds) { join() }`. If that join fails, the job becomes `hungReply`, and a launched coroutine joins it and then calls `close()`.
 - Until `hungReply` has ended, `loadPickedModel` fails with `ENGINE_HUNG` before it reads anything, and `closeLoadedEngine` returns without a call of the engine. Its lock is held, so a call would wait.
 - `models.json` gets `cacheSizeInBytes` for each model, in its order: 788412736, 2210334416, 1553141640, 973562840, 339215320. `ModelCatalog` requires it.
-- Rest of the cache: `cacheBytes` - bytes of its cache files. Nothing is checked when no rest is left. Else the load needs the rest + 100 MB. `toFailureReason()` turns `NoRoomForCache` into `NO_SPACE`.
+- Rest of the cache: `cacheBytes` - bytes of its `.xnnpack_cache` files. The GPU's files don't count, because the CPU can't use them. Nothing is checked when no rest is left. Else the load needs the rest + 100 MB. `toFailureReason()` turns `NoRoomForCache` into `NO_SPACE`.
 - `DownloadSpace` on iOS counts `cacheBytes` in place of a second `sizeBytes`, so that both checks use one number. A download of Gemma 4 E2B then asks for 3.8 GB, not 5.5 GB.
 - A pick or a delete during a reply still waits for it, now 70 seconds at most.
 - iOS checks inside `resultOf` of `load`, after the old model is closed. Android checks inside `startCpu`.
@@ -77,6 +77,7 @@ Check of each step: the tests of its module.
 - [x] 5. T-10, seen failing, then the rule (AC-4). `DatabaseRulesTest.kt`, `app/src/main/keepRules/rules.keep`:
   `-assumevalues class androidx.paging.PagingLogger { boolean isLoggable(int) return false; }`
 - [x] 6. The decisions (AC-5). `docs/motif.md`: the first line of "Still open" goes, 7.1 gets the limit, 7.2 the log and the real cache size, 7.4 and 7.5 one template for each prompt. `docs/project-overview.md`: the known gaps about the time limit and the storage go, and "Three R8 keep rules" becomes four. `.claude/rules/ios.md`: a new version of the engine also needs new cache sizes
+- [x] 7. Fix: the GPU's cache counted as the CPU's, so the check passed without room. Found by the review, with a test in `EngineSpaceTest`. `ModelFiles.kt`, `EngineSpace.kt`, `ModelFilesTest.kt`
 
 ## Test cases
 
@@ -105,6 +106,7 @@ By hand:
 - **Too little room refuses the load** instead of loading without a cache. Without it, Qwen3 0.6B took 2.1 GB in place of 1.1 GB.
 - **Android's CPU start gets the check too,** beyond the issue, because it shares the cache code.
 - **The R8 rule in place of a `toString` without texts:** one line for everything that Paging writes. A debug build still logs when asked.
+- **The cache of multi-token prediction is not checked.** It is 44 MB for Gemma 4 E2B, and only the test screen of a debug build can switch it on.
 - **One template in each prompt, for every model.** Code picks it, as it picks theme, style and tone. The brief wanted up to three. Gemma could choose, but that would be a second way for two of five models. The price: among templates of one type the pick is random, until the short call of 7.7 can name one.
 
 ## Left out
@@ -120,6 +122,6 @@ By hand:
 
 ## Checks
 
-- [ ] Review
+- [x] Review: Ready after step 7, 2026-12-29, d52f294
 - [ ] Testing
 - [ ] Security testing
