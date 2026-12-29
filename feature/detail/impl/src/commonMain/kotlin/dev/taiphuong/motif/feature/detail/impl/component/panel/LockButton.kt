@@ -8,7 +8,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.StickerToggleButton
+import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_locked
 import dev.taiphuong.motif.feature.detail.impl.detail_not_locked

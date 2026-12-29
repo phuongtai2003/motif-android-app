@@ -28,7 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState

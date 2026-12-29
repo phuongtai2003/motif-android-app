@@ -19,10 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.DisplayOnly
-import dev.taiphuong.motif.core.designsystem.Sticker
-import dev.taiphuong.motif.core.designsystem.StickerShape
-import dev.taiphuong.motif.core.designsystem.colorScheme
+import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
+import dev.taiphuong.motif.core.designsystem.component.Sticker
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.designsystem.theme.colorScheme
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.component.animated

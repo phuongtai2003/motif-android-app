@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
 import androidx.compose.runtime.Composable
-import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.domain.generation.repository.ModelItem

@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.Sticker
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.Sticker
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 
 internal val PanelGap = 12.dp
 

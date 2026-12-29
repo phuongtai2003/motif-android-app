@@ -3,8 +3,8 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import dev.taiphuong.motif.core.designsystem.MotifBusyProgressBar
-import dev.taiphuong.motif.core.designsystem.MotifProgressBar
+import dev.taiphuong.motif.core.designsystem.component.MotifBusyProgressBar
+import dev.taiphuong.motif.core.designsystem.component.MotifProgressBar
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.partialBytes

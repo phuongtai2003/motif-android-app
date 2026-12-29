@@ -50,8 +50,8 @@ import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import dev.taiphuong.motif.core.designsystem.Sticker
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.Sticker
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage

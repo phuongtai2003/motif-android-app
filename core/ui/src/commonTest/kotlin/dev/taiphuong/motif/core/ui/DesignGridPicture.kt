@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 
 private val cells = listOf(
     cardCell(1, "Tidal Glass", isSaved = true),

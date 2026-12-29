@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.library.impl.collectionlist
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import dev.taiphuong.motif.core.designsystem.MotifTheme
+import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.model.DesignCollection
 

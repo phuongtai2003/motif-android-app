@@ -27,8 +27,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.Sticker
-import dev.taiphuong.motif.core.designsystem.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.Sticker
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res

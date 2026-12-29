@@ -7,7 +7,7 @@ import org.junit.Test
 private const val ROOT = "dev.taiphuong.motif"
 
 class TypographyRulesTest {
-    private val modulesWithFonts = setOf("$ROOT.core.designsystem", "$ROOT.core.render")
+    private val modulesWithFonts = setOf("$ROOT.core.designsystem.theme", "$ROOT.core.render")
 
     @Test
     fun `only the design system and the renderer name a font family`() {

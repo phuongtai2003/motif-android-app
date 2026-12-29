@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.DisplayOnly
+import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.domain.design.model.Recipe
 
 private val PreviewSize = DpSize(360.dp, 450.dp)

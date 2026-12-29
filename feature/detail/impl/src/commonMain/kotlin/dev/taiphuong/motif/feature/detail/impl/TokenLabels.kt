@@ -2,10 +2,10 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
-import dev.taiphuong.motif.core.designsystem.StickerShape
-import dev.taiphuong.motif.core.designsystem.StickerShape.BURST
-import dev.taiphuong.motif.core.designsystem.StickerShape.CLOVER
-import dev.taiphuong.motif.core.designsystem.StickerShape.COOKIE
+import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.designsystem.component.StickerShape.BURST
+import dev.taiphuong.motif.core.designsystem.component.StickerShape.CLOVER
+import dev.taiphuong.motif.core.designsystem.component.StickerShape.COOKIE
 import org.jetbrains.compose.resources.StringResource
 
 internal enum class TokenPanel(

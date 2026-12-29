@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.core.designsystem.StickerToggleButton
+import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
 import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import org.jetbrains.compose.resources.StringResource
