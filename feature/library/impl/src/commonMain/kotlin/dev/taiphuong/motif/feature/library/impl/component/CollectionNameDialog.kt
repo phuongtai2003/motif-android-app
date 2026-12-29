@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.library.impl.component
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -48,10 +49,14 @@ internal fun CollectionNameDialog(
 ) {
     var typedName by rememberSaveable { mutableStateOf<String?>(null) }
     val name = typedName ?: firstName
+    val confirm = {
+        val currentName = typedName ?: firstName
+        if (currentName.isNotBlank()) onConfirm(currentName)
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
-            TextButton(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) { Text(confirmLabel) }
+            TextButton(onClick = confirm, enabled = name.isNotBlank()) { Text(confirmLabel) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(Res.string.library_name_cancel)) }
@@ -62,13 +67,14 @@ internal fun CollectionNameDialog(
                 name = name,
                 error = lastResult?.nameError()?.let { stringResource(it) },
                 onNameChange = { if (it.length <= COLLECTION_NAME_MAX_LENGTH) typedName = it },
+                onDone = confirm,
             )
         },
     )
 }
 
 @Composable
-private fun NameField(name: String, error: String?, onNameChange: (String) -> Unit) {
+private fun NameField(name: String, error: String?, onNameChange: (String) -> Unit, onDone: () -> Unit) {
     OutlinedTextField(
         value = name,
         onValueChange = onNameChange,
@@ -91,6 +97,7 @@ private fun NameField(name: String, error: String?, onNameChange: (String) -> Un
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,
         ),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
         modifier = Modifier.width(NameFieldWidth).semantics {
             maxTextLength = COLLECTION_NAME_MAX_LENGTH
             if (error != null) error(error)

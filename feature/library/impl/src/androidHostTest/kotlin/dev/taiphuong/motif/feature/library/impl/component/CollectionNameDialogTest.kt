@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.library.impl.component
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -13,8 +14,10 @@ import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
@@ -77,6 +80,41 @@ class CollectionNameDialogTest {
         createButton.performClick()
 
         assertEquals(listOf(" Music app "), confirmedNames)
+    }
+
+    @Test
+    fun `the action of the keyboard confirms the name once`() {
+        show()
+        nameField.performTextInput("Music app")
+
+        nameField.performImeAction()
+
+        assertEquals(listOf("Music app"), confirmedNames)
+    }
+
+    @Test
+    fun `the action of the keyboard confirms nothing while the name is blank`() {
+        show()
+        nameField.performTextInput("  ")
+
+        nameField.performImeAction()
+
+        assertEquals(emptyList(), confirmedNames)
+    }
+
+    @Test
+    fun `the action of the keyboard confirms the text that came in the same frame`() {
+        show()
+        nameField.performTextInput("Teh")
+        val field = nameField.fetchSemanticsNode().config
+
+        composeRule.runOnUiThread {
+            field[SemanticsActions.SetText].action?.invoke(AnnotatedString("The"))
+            field[SemanticsActions.OnImeAction].action?.invoke()
+        }
+
+        nameField.assert(hasText("The"))
+        assertEquals(listOf("The"), confirmedNames)
     }
 
     @Test
