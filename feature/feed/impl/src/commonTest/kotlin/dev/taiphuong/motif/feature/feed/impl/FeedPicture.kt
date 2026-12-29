@@ -28,6 +28,12 @@ internal val cellsOfTenDesigns = listOf(
     cardCell(10, "Amber Static"),
 )
 
+internal fun feedStateOf(cells: List<DesignCell>) = FeedUiState(
+    types = listOf(ComponentType.CARD, ComponentType.BUTTON),
+    firstDesign = cells.firstOrNull()?.id,
+    isLoading = false,
+)
+
 @Composable
 internal fun FeedPicture(
     cells: List<DesignCell>,
@@ -38,12 +44,13 @@ internal fun FeedPicture(
 ) {
     MotifTheme(darkTheme = darkTheme) {
         FeedScreen(
-            state = FeedUiState(firstDesign = cells.firstOrNull()?.id, isLoading = false),
+            state = feedStateOf(cells),
             cells = cells.asLoadedPages(),
             selectedDesign = selectedDesign,
             onDesignClick = {},
             onSavedChange = { _, _ -> },
             onAddToCollection = {},
+            onTypeSelect = {},
             onSettingsClick = {},
             onModelBenchmarkClick = onModelBenchmarkClick,
             modifier = modifier,

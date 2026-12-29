@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +34,8 @@ import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.PagedDesignGrid
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.feature.feed.impl.component.TypeBar
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,6 +47,7 @@ internal fun FeedScreen(
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onAddToCollection: (DesignId) -> Unit,
+    onTypeSelect: (ComponentType?) -> Unit,
     onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -53,7 +57,12 @@ internal fun FeedScreen(
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-            topBar = { FeedTopBar(scrollBehavior, onSettingsClick, onModelBenchmarkClick) },
+            topBar = {
+                Column {
+                    FeedTitleBar(scrollBehavior, onSettingsClick, onModelBenchmarkClick)
+                    TypeBar(state.types, state.selectedType, onTypeSelect)
+                }
+            },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
@@ -83,19 +92,21 @@ private fun FeedContent(
     if (state.firstDesign == null && !state.isLoading) {
         EmptyFeed(modifier = Modifier.padding(barPadding))
     } else {
-        PagedDesignGrid(
-            cells = cells,
-            onDesignClick = onDesignClick,
-            onSavedChange = onSavedChange,
-            onAddToCollection = onAddToCollection,
-            contentPadding = barPadding,
-            selectedDesign = selectedDesign,
-        )
+        key(state.selectedType) {
+            PagedDesignGrid(
+                cells = cells,
+                onDesignClick = onDesignClick,
+                onSavedChange = onSavedChange,
+                onAddToCollection = onAddToCollection,
+                contentPadding = barPadding,
+                selectedDesign = selectedDesign,
+            )
+        }
     }
 }
 
 @Composable
-private fun FeedTopBar(
+private fun FeedTitleBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,

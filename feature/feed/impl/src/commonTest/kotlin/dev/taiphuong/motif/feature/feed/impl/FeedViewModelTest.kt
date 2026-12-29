@@ -16,6 +16,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -59,14 +60,55 @@ class FeedViewModelTest {
     fun `the first design is known before any page is read`() = runTest {
         val viewModel = FeedViewModel(FakeDesignRepository(listOf(lemonPress, tidalGlass)), templates)
 
-        assertEquals(FeedUiState(firstDesign = lemonPress.id, isLoading = false), viewModel.state.value)
+        assertEquals(lemonPress.id, viewModel.state.value.firstDesign)
+        assertFalse(viewModel.state.value.isLoading)
     }
 
     @Test
     fun `an empty feed has no first design and is not loading`() = runTest {
         val viewModel = FeedViewModel(FakeDesignRepository(), templates)
 
-        assertEquals(FeedUiState(firstDesign = null, isLoading = false), viewModel.state.value)
+        assertNull(viewModel.state.value.firstDesign)
+        assertFalse(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `the types are the ones with a template in the order of ComponentType and none is selected`() = runTest {
+        val templates = FakeTemplateRepository(
+            listOf(musicCard03.copy(type = ComponentType.LOADER), buttonTemplate, musicCard03, musicCard03),
+        )
+
+        val state = FeedViewModel(FakeDesignRepository(), templates).state.value
+
+        assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON, ComponentType.LOADER), state.types)
+        assertNull(state.selectedType)
+    }
+
+    @Test
+    fun `a selected type has only its own cells and its own first design until All is selected again`() = runTest {
+        val viewModel = FeedViewModel(repositoryWithBothTypes(), templates)
+
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        val buttons = viewModel.state.value
+        assertEquals(listOf(lemonPressCell), viewModel.cellsOf(buttons.selectedType).asSnapshot())
+        assertEquals(lemonPress.id, buttons.firstDesign)
+        assertFalse(buttons.isLoading)
+
+        viewModel.onTypeSelect(null)
+        val all = viewModel.state.value
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.cellsOf(all.selectedType).asSnapshot())
+        assertEquals(tidalGlass.id, all.firstDesign)
+    }
+
+    @Test
+    fun `a tap on the selected type changes nothing`() = runTest {
+        val viewModel = FeedViewModel(repositoryWithBothTypes(), templates)
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        val stateBefore = viewModel.state.value
+
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+
+        assertEquals(stateBefore, viewModel.state.value)
     }
 
     @Test
@@ -128,6 +170,9 @@ class FeedViewModelTest {
 
         assertEquals(cellsBefore, viewModel.allCells())
     }
+
+    private fun repositoryWithBothTypes() =
+        FakeDesignRepository(listOf(tidalGlass, lemonPress), listOf(musicCard03, buttonTemplate))
 
     private suspend fun FeedViewModel.savedMarks(): List<Boolean> = allCells().map { it.isSaved }
 

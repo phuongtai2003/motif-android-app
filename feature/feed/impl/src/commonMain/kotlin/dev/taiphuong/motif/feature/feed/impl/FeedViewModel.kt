@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,20 +31,35 @@ internal class FeedViewModel(
     private val cellsByType = mutableMapOf<ComponentType?, Flow<PagingData<DesignCell>>>()
 
     init {
-        viewModelScope.launch {
-            designRepository.observeFirstOfFeed(type = null).collect { firstDesign ->
-                _state.update { it.copy(firstDesign = firstDesign, isLoading = false) }
-            }
-        }
+        viewModelScope.launch { showTypesWithTemplate() }
+        viewModelScope.launch { followFirstDesignOfSelectedType() }
     }
 
     fun cellsOf(type: ComponentType?): Flow<PagingData<DesignCell>> = cellsByType.getOrPut(type) {
         designRepository.feed(type).map { designs -> designs.toCells() }.cachedIn(viewModelScope)
     }
 
+    fun onTypeSelect(type: ComponentType?) {
+        if (type == state.value.selectedType) return
+        _state.update { it.copy(selectedType = type, firstDesign = null, isLoading = true) }
+    }
+
     fun onSavedChange(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
             if (isSaved) designRepository.save(id) else designRepository.unsave(id)
+        }
+    }
+
+    private suspend fun showTypesWithTemplate() {
+        val typesWithTemplate = templateRepository.templates().map { it.type }
+        _state.update { it.copy(types = ComponentType.entries.filter { type -> type in typesWithTemplate }) }
+    }
+
+    private suspend fun followFirstDesignOfSelectedType() {
+        state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
+            designRepository.observeFirstOfFeed(type).collect { firstDesign ->
+                _state.update { it.copy(firstDesign = firstDesign, isLoading = false) }
+            }
         }
     }
 
