@@ -32,6 +32,8 @@ class FakeDesignRepository(
     private var saveCount = 0
     var failsWrites = false
     var writeMillis = 0L
+    var deleteOldCount = 0
+        private set
     val addedPages = mutableListOf<List<Recipe>>()
 
     fun setDesigns(designs: List<Design>) {
@@ -83,6 +85,10 @@ class FakeDesignRepository(
         val copy = StoredDesign(Design(nextId(), recipe, isSaved = true), parent, saveNumber = ++saveCount)
         storedDesigns.update { it + copy }
         return DesignWriteResult.Written(copy.design.id)
+    }
+
+    override suspend fun deleteOldDesigns() {
+        deleteOldCount++
     }
 
     private fun designsOfFeed(type: ComponentType?): Flow<List<Design>> = storedDesigns.map { stored ->

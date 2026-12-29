@@ -38,6 +38,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -101,9 +102,9 @@ internal class DetailViewModel(
     private fun observe(id: DesignId) {
         observation?.cancel()
         observation = viewModelScope.launch {
-            designRepository.observeDesign(id).collect { design ->
+            designRepository.observeDesign(id).distinctUntilChanged().collect { design ->
                 when {
-                    design == null -> _state.update { DetailUiState(isLoading = false) }
+                    design == null -> send(DetailEffect.LeaveMissingDesign)
                     state.value.design == null -> open(design)
                     else -> _state.update { it.withMarksOf(design) }
                 }

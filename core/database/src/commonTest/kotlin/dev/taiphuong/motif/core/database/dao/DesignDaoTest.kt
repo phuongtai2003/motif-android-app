@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runTest
 
 private const val CARD = "CARD"
 private const val BUTTON = "BUTTON"
+private const val LIMIT = 1_000L
 
 class DesignDaoTest {
     private val database = Room.inMemoryDatabaseBuilder<MotifDatabase>()
@@ -94,16 +95,16 @@ class DesignDaoTest {
         )
 
         val firstTitles = listOf(null, CARD, BUTTON).map { type ->
-            dao.observeFirstOfFeed(type).first()?.let { dao.design(it) }?.title
+            dao.observeFirstOfFeed(type, oldestCreatedAt = 0).first()?.let { dao.design(it) }?.title
         }
 
         assertEquals(listOf("First button", "First card", "First button"), firstTitles)
-        assertNull(dao.observeFirstOfFeed(componentType = "LIST").first())
+        assertNull(dao.observeFirstOfFeed(componentType = "LIST", oldestCreatedAt = 0).first())
     }
 
     @Test
     fun `a new row ends the pages of the feed and is in the next ones`() = runTest {
-        val pagesBefore = dao.feedPages(componentType = null)
+        val pagesBefore = dao.feedPages(componentType = null, oldestCreatedAt = 0)
         val end = CompletableDeferred<Unit>()
         pagesBefore.registerInvalidatedCallback { end.complete(Unit) }
         assertEquals(emptyList(), allPagesOf(pagesBefore).flatten())
@@ -258,6 +259,56 @@ class DesignDaoTest {
         assertNull(dao.design(id = 99))
     }
 
+    @Test
+    fun `only old rows go that are not saved and not the parent of a saved row`() = runTest {
+        insertRowsOfEveryKind()
+        val collectionId = database.collectionDao().insert(CollectionEntity(name = "Music app", createdAt = 0))
+        listOf(6L, 7L).forEach {
+            database.collectionDao().addAndSaveDesign(CollectionDesignEntity(collectionId, it, addedAt = it))
+        }
+
+        dao.deleteOld(LIMIT)
+
+        val idsLeft = (1L..13L).filter { dao.design(it) != null }
+        assertEquals(listOf<Long>(1, 2, 6, 7, 8, 11, 12), idsLeft)
+        assertEquals(listOf<Long>(7, 6), database.collectionDao().observeDesigns(collectionId).first().map { it.id })
+    }
+
+    @Test
+    fun `the feed leaves out the rows that go before they are deleted`() = runTest {
+        insertRowsOfEveryKind()
+        val pages = feedPages(componentType = null, oldestCreatedAt = LIMIT).flatten().map { it.design.id }
+        val first = dao.observeFirstOfFeed(componentType = null, oldestCreatedAt = LIMIT).first()
+
+        dao.deleteOld(LIMIT)
+
+        assertEquals(listOf<Long>(1, 2, 6, 8), pages)
+        assertEquals(1, first)
+        assertEquals(pages, feedPages(componentType = null).flatten().map { it.design.id })
+    }
+
+    private suspend fun insertRowsOfEveryKind() = dao.insertAll(
+        listOf(
+            designRow(title = "Old, not saved", position = 0).copy(id = 3, createdAt = LIMIT - 1, source = "SHUFFLE"),
+            designRow(title = "Young", position = 1).copy(id = 1, createdAt = LIMIT + 1),
+            designRow(title = "Exactly at the limit", position = 2).copy(id = 2, createdAt = LIMIT),
+            designRow(title = "Old, hidden", position = 3, hiddenAt = 5).copy(id = 4),
+            designRow(title = "Old sample", position = 4).copy(id = 5, source = "SAMPLE"),
+            designRow(title = "Old, saved", position = 5, bookmarkedAt = 5).copy(id = 6),
+            copyRow(id = 7, parentId = 8, bookmarkedAt = 5),
+            designRow(title = "Old, parent of a saved copy", position = 6).copy(id = 8),
+            copyRow(id = 9, parentId = 10, bookmarkedAt = null),
+            designRow(title = "Old, parent of a copy that is not saved", position = 7).copy(id = 10),
+            designRow(title = "Old, hidden parent of a saved copy", position = 8, hiddenAt = 5).copy(id = 11),
+            copyRow(id = 12, parentId = 11, bookmarkedAt = 5).copy(createdAt = LIMIT + 1),
+            designRow(title = "Old, in no feed", feedId = null, position = null).copy(id = 13),
+        ),
+    )
+
+    private fun copyRow(id: Long, parentId: Long, bookmarkedAt: Long?): DesignEntity =
+        designRow(title = "Old copy", feedId = null, position = null, bookmarkedAt = bookmarkedAt)
+            .copy(id = id, parentId = parentId, source = "EDIT")
+
     private suspend fun placesInFeed(): List<Triple<String, Long?, Long?>> =
         feedPages(componentType = null).flatten().map { it.design }.map { Triple(it.title, it.feedId, it.position) }
 
@@ -266,8 +317,8 @@ class DesignDaoTest {
     private suspend fun rowOf(title: String): DesignEntity =
         feedPages(componentType = null).flatten().map { it.design }.single { it.title == title }
 
-    private suspend fun feedPages(componentType: String?): List<List<FeedRow>> =
-        allPagesOf(dao.feedPages(componentType))
+    private suspend fun feedPages(componentType: String?, oldestCreatedAt: Long = 0): List<List<FeedRow>> =
+        allPagesOf(dao.feedPages(componentType, oldestCreatedAt))
 
     private suspend fun allPagesOf(source: PagingSource<Int, FeedRow>): List<List<FeedRow>> {
         val pager = TestPager(PagingConfig(pageSize = 20, initialLoadSize = 40), source)

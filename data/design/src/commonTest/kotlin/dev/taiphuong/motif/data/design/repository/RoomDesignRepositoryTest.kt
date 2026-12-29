@@ -31,6 +31,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 private const val NOW = 1_800_000_000_000
+private const val THIRTY_DAYS = 2_592_000_000
 
 class RoomDesignRepositoryTest {
     private val firstRow = row(id = 4, title = "Tidal Glass")
@@ -356,6 +357,64 @@ class RoomDesignRepositoryTest {
         assertEquals("Tidal Glass", copy.title)
     }
 
+    @Test
+    fun `an old design is in no page and not the first design before it is deleted`() = runTest {
+        val old = row(id = 1, title = "Old")
+            .copy(createdAt = NOW - THIRTY_DAYS - 1, componentType = ComponentType.CARD.name)
+        val limit = row(id = 5, title = "Exactly 30 days old").copy(createdAt = NOW - THIRTY_DAYS)
+        val designDao = FakeDesignDao(listOf(old, limit, secondRow))
+        val repository = repositoryOf(designDao)
+
+        assertEquals(listOf(DesignId(5), DesignId(2)), repository.feed(type = null).asSnapshot().map { it.id })
+        assertEquals(DesignId(5), repository.observeFirstOfFeed(type = null).first())
+        assertNull(repository.observeFirstOfFeed(ComponentType.CARD).first())
+        assertEquals(listOf(old, limit, secondRow), designDao.rows)
+
+        repository.deleteOldDesigns()
+
+        assertEquals(listOf(limit, secondRow), designDao.rows)
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun `an old design that is no longer saved stays in the feed until the next start`() = runTest {
+        val oldAndSaved = row(id = 1, title = "Old").copy(createdAt = NOW - THIRTY_DAYS - 1, bookmarkedAt = 5)
+        val designDao = FakeDesignDao(listOf(oldAndSaved, secondRow))
+        val repository = repositoryOf(designDao)
+        val grid = Grid()
+        val firstDesigns = mutableListOf<DesignId?>()
+        launch { repository.feed(type = null).collectLatest(grid::collectFrom) }
+        launch { repository.observeFirstOfFeed(type = null).collect(firstDesigns::add) }
+        advanceUntilIdle()
+
+        repository.deleteOldDesigns()
+        repository.unsave(DesignId(1))
+        advanceUntilIdle()
+        repository.deleteOldDesigns()
+        advanceUntilIdle()
+
+        assertEquals(listOf(DesignId(1), DesignId(2)), grid.snapshot().items.map { it.id })
+        assertEquals(setOf<DesignId?>(DesignId(1)), firstDesigns.toSet())
+        val repositoryOfNextStart = repositoryOf(designDao)
+        assertEquals(listOf(DesignId(2)), repositoryOfNextStart.feed(type = null).asSnapshot().map { it.id })
+        assertEquals(DesignId(2), repositoryOfNextStart.observeFirstOfFeed(type = null).first())
+        coroutineContext.cancelChildren()
+    }
+
+    @Test
+    fun `a delete that the database refuses deletes nothing and the feed still leaves old designs out`() = runTest {
+        val old = row(id = 1, title = "Old").copy(createdAt = NOW - THIRTY_DAYS - 1)
+        val designDao = FakeDesignDao(listOf(old, secondRow))
+        val repository = repositoryOf(designDao)
+        designDao.failsWrites = true
+
+        repository.deleteOldDesigns()
+
+        assertEquals(listOf(old, secondRow), designDao.rows)
+        assertEquals(listOf(DesignId(2)), repository.feed(type = null).asSnapshot().map { it.id })
+        assertEquals(DesignId(2), repository.observeFirstOfFeed(type = null).first())
+    }
+
     private suspend fun addToCollections(design: Long, collections: List<Long>) = collections.forEach {
         collectionDao.addAndSaveDesign(CollectionDesignEntity(collectionId = it, designId = design, addedAt = NOW))
     }
@@ -370,7 +429,7 @@ class RoomDesignRepositoryTest {
         RoomDesignRepository(designDao, FakeCollectionDao(designDao), templates, currentTimeMillis = { NOW })
 
     private fun row(id: Long, title: String): DesignEntity = sampleRecipes.first().copy(title = title)
-        .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = 0)
+        .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = NOW)
         .copy(id = id, feedId = 1, position = 0)
 }
 

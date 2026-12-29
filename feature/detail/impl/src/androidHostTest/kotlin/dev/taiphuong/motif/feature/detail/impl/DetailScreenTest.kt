@@ -136,6 +136,7 @@ class DetailScreenTest {
     private val intents = mutableListOf<DetailIntent>()
     private var backTaps = 0
     private var backsOutsideDetail = 0
+    private var timesLeft = 0
     private lateinit var colors: ColorScheme
 
     @Test
@@ -183,6 +184,29 @@ class DetailScreenTest {
 
         composeRule.onNodeWithText("This design no longer exists").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Play").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Detail leaves without a not found text when its design is gone before it opens`() {
+        showWithViewModel(FakeDesignRepository(emptyList()))
+        composeRule.waitForIdle()
+
+        assertEquals(1, timesLeft)
+        composeRule.onNodeWithText("This design no longer exists").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Detail leaves without a not found text when its design goes while it is open`() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        showWithViewModel(designs)
+        composeRule.waitForIdle()
+        assertEquals(0, timesLeft)
+
+        designs.setDesigns(emptyList())
+        composeRule.waitForIdle()
+
+        assertEquals(1, timesLeft)
+        composeRule.onNodeWithText("This design no longer exists").assertDoesNotExist()
     }
 
     @Test
@@ -632,7 +656,7 @@ class DetailScreenTest {
             BackHandler { backsOutsideDetail++ }
             val leavingOwner = rememberLifecycleOwner(maxLifecycle = Lifecycle.State.CREATED)
             CompositionLocalProvider(LocalLifecycleOwner provides leavingOwner) {
-                MotifTheme { DetailScreen(viewModel, onNavigate = {}, onGoBack = {}) }
+                MotifTheme { DetailScreen(viewModel, onNavigate = {}, onGoBack = {}, onLeaveMissingDesign = {}) }
             }
         }
         composeRule.onNodeWithContentDescription("Collapse").assertIsDisplayed()
@@ -1512,7 +1536,14 @@ class DetailScreenTest {
 
     private fun show(viewModel: DetailViewModel) = composeRule.setContent {
         BackHandler { backsOutsideDetail++ }
-        MotifTheme { DetailScreen(viewModel, onNavigate = {}, onGoBack = { backTaps++ }) }
+        MotifTheme {
+            DetailScreen(
+                viewModel = viewModel,
+                onNavigate = {},
+                onGoBack = { backTaps++ },
+                onLeaveMissingDesign = { timesLeft++ },
+            )
+        }
     }
 
     private fun show(shown: DetailUiState, showsBack: Boolean = true, tabletopFold: Rect? = null) {

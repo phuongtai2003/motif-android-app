@@ -22,10 +22,17 @@ import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+
+private val keptWithoutSave = 30.days
+private const val EVERY_AGE = Long.MIN_VALUE
 
 private val feedPaging = PagingConfig(
     pageSize = 20,
@@ -45,12 +52,16 @@ internal class RoomDesignRepository(
     constructor(designDao: DesignDao, collectionDao: CollectionDao, templateRepository: TemplateRepository) :
         this(designDao, collectionDao, templateRepository, { Clock.System.now().toEpochMilliseconds() })
 
+    private val oldestCreatedAt = MutableStateFlow(currentTimeMillis() - keptWithoutSave.inWholeMilliseconds)
+
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
-        Pager(feedPaging) { designDao.feedPages(type?.name) }.flow
+        Pager(feedPaging) { designDao.feedPages(type?.name, oldestCreatedAt.value) }.flow
             .map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
-        designDao.observeFirstOfFeed(type?.name).map { id -> id?.let(::DesignId) }
+        oldestCreatedAt.flatMapLatest { designDao.observeFirstOfFeed(type?.name, it) }
+            .map { id -> id?.let(::DesignId) }
 
     override suspend fun newestOfFeed(count: Int): List<Design>? = try {
         designDao.newestOfFeed(count).mapNotNull { it.toDesign() }
@@ -100,6 +111,11 @@ internal class RoomDesignRepository(
             val copyId = designDao.insert(copyRow(parentRow, type, recipe))
             DesignWriteResult.Written(DesignId(copyId))
         }
+
+    override suspend fun deleteOldDesigns() = writeOr(Unit) {
+        designDao.deleteOld(oldestCreatedAt.value)
+        oldestCreatedAt.value = EVERY_AGE
+    }
 
     private suspend fun setHiddenAt(id: DesignId, hiddenAt: Long?): DesignWriteResult =
         writeOr(DesignWriteResult.Failed) {

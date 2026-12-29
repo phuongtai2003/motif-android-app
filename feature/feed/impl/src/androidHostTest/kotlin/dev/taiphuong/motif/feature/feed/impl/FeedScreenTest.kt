@@ -526,6 +526,21 @@ class FeedScreenTest {
         assertEquals(listOf(tidalGlass.id), shownDetails)
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `in two panes a first design without a cell is not opened, and the next one with a cell is`() {
+        val lost = Design(DesignId(9), tidalGlass.recipe.copy(template = "deleted_01"))
+        designs.setDesigns(listOf(lost, Design(lemonPress.id, lemonPress.recipe)))
+        showScreen(showsTwoPanes = true)
+        composeRule.waitForIdle()
+        assertEquals(emptyList(), shownDetails)
+
+        designs.setDesigns(listOf(Design(lemonPress.id, lemonPress.recipe)))
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(lemonPress.id), shownDetails)
+    }
+
     private fun showScreen(showsTwoPanes: Boolean = false) {
         val templates = FakeTemplateRepository(listOf(musicCard03, ctaButton01))
         val taste = FakeTasteRepository()

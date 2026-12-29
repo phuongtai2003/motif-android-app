@@ -92,8 +92,8 @@ fun CoroutineScope.showMessage(snackbarHostState: SnackbarHostState, text: Strin
 
 **30 days**
 - `RoomDesignRepository` sets the limit once for each start of the app, so Feed and the delete always agree.
-- Kept: younger, saved, or the parent of a saved design. The subquery needs `parentId IS NOT NULL`. Without it nothing is ever deleted (tried).
-- The days count from `createdAt`. So a design from 40 days ago goes at the next start after its save mark is removed.
+- Kept: younger, saved, or the parent of a saved design. The parent is found with `EXISTS`, which looks only at the copies of that design. `NOT IN` would delete nothing, because `parentId` can be NULL (tried).
+- The days count from `createdAt`. So a design from 40 days ago goes at the next start after its save mark is removed. Until then it stays in Feed, because Feed stops leaving old designs out once the delete has run.
 - `MotifApp` sends `FirstFrameShown` after its first frame, and `MainViewModel` deletes once. It gets the repository as `Lazy`. An error is caught, and the next start tries again.
 
 **A Detail without its design**
@@ -102,10 +102,11 @@ fun CoroutineScope.showMessage(snackbarHostState: SnackbarHostState, text: Strin
 
 ## The damaged database
 
-The lockout that #317 describes stays out of scope. This part doesn't depend on that fix and doesn't make it worse:
+The lockout that #317 describes stays out of scope. This part doesn't depend on that fix:
 
 - The migration reads no design, so a damaged page is not touched. An index on `designs` would read every row, one more reason to leave it out.
 - The delete reads all designs, but its errors are caught.
+- **Slightly worse in one case, found in the review:** Feed now also looks for saved copies of a design that is old and not saved. When such a copy is on a damaged page, Feed can't be read, where before only Library was hit.
 - **One new moment:** the first start after the update has to write. On a full disk I expect the app to end until there is space again. Nothing is lost, because a migration is one transaction. The later fix should catch this too.
 
 ## Steps
@@ -128,12 +129,12 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 - [x] 7. `setHiddenAt`, `hide`, `show`, and the two ratings. T-6, T-10
 - [x] 8. The menu entry in `DesignCellMenu.kt`, `DesignGridCell.kt` and `PagedDesignGrid.kt`, and the fade. T-12, T-14
 - [x] 9. `showMessage` with an action, and Feed: contract, ViewModel, screen, texts. T-11, T-13, T-15, T-16
-- [ ] 10. The scroll of Feed before and after, once, with `frame_times.py`
+- [x] 10. The scroll of Feed before and after, once, with `frame_times.py`
 
 ### 3e: old designs go
-- [ ] 11. The limit in the queries, `deleteOld`, `deleteOldDesigns`. T-17, T-18
-- [ ] 12. `FirstFrameShown` in `MotifApp.kt` and `MainViewModel`. T-19
-- [ ] 13. Detail closes itself: `DetailViewModel`, `DetailScreen`, `DetailEntry`, `FeedScreen`. T-20, T-21
+- [x] 11. The limit in the queries, `deleteOld`, `deleteOldDesigns`. T-17, T-18
+- [x] 12. `FirstFrameShown` in `MotifApp.kt` and `MainViewModel`. T-19
+- [x] 13. Detail closes itself: `DetailViewModel`, `DetailScreen`, `DetailEntry`, `FeedScreen`. T-20, T-21
 
 ### 3f: checked and done
 - [ ] 14. Fixes from the review, the ticks here and in `parts.md`. Says "Closes #321"
@@ -161,7 +162,7 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 | T-17 | AC-31, 32 | Old: unsaved, hidden, a sample, saved with and without a parent, the parent. Exactly 30 days old / `deleteOld` / only the first three go, collections stay | `DesignDaoTest` |
 | T-18 | AC-31 | An old design is first / Feed opens before the delete / it is in no page and not the first design | `RoomDesignRepositoryTest` |
 | T-19 | AC-31 | The start / before the first frame / nothing deleted. After it, and after a turn / deleted once | `MainViewModelTest`, `FirstFrameTest` (new) |
-| T-20 | AC-33 | A Detail whose design is gone, or goes while it is open / shown / it closes, with a sheet above it too | `DetailViewModelTest`, `DetailScreenTest` |
+| T-20 | AC-33 | A Detail whose design is gone, or goes while it is open / shown / it closes, with a sheet above it too | `DetailViewModelTest`, `DetailScreenTest`, `MissingDesignTest` (new) |
 | T-21 | AC-33 | A saved place at design 150, 20 designs left / Feed opens / it shows the last ones | `PagedDesignGridTest` |
 | T-22 | AC-30, 31, 33 | By hand, once on each platform: today's build with a save and a collection, updated. Then the clock 31 days ahead with a Detail open | Emulator, simulator |
 
@@ -174,8 +175,9 @@ That a new install gets no samples (AC-32) is built and tested in part 2.
 3. **No index for the type.** With 200 and 3,000 designs SQLite chose the same plan and took the same time with and without it.
 4. **A Detail in Library goes back to Library,** though AC-33 says Feed. In Feed it goes back to Feed.
 5. **A failed "Undo" says "Couldn't bring this design back" and offers "Undo" again.** `design.md` has no text for it, and without the button the design would be lost.
-6. **A turn of the phone ends the snackbar and its "Undo",** as with every message today.
+6. **A turn of the phone ends the snackbar and its "Undo",** as with every message today. So does opening another design over Feed on a phone.
 7. **A design that is hidden and then saved** in the open Detail is in Library, stays out of Feed and counts as saved.
+8. **An open "Add to collection" over Feed stays when its design is deleted,** and a tick in it does nothing. It needs an app that was closed with that sheet open and comes back when the design is 30 days old.
 
 ## Needs approval
 
