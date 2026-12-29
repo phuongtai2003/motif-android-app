@@ -1,11 +1,16 @@
 package dev.taiphuong.motif.core.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,6 +36,20 @@ import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val PREVIEW_RATIO = 4f / 5f
+
+private val PreviewPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp)
+private val TitleRowPadding = PaddingValues(start = 12.dp, top = 4.dp, end = 8.dp, bottom = 12.dp)
+private val SaveButtonHeight = 48.dp
+
+@Composable
+internal fun EmptyGridCell() {
+    Column(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.extraLarge)) {
+        Spacer(Modifier.padding(PreviewPadding).fillMaxWidth().aspectRatio(PREVIEW_RATIO))
+        Spacer(Modifier.padding(TitleRowPadding).height(SaveButtonHeight))
+    }
+}
 
 @Composable
 internal fun DesignGridCell(
@@ -81,13 +100,13 @@ private fun CellContent(cell: DesignCell, onSavedChange: (Boolean) -> Unit) {
     DesignPreview(
         recipe = cell.recipe,
         modifier = Modifier
-            .padding(start = 12.dp, top = 12.dp, end = 12.dp)
+            .padding(PreviewPadding)
             .clip(MaterialTheme.shapes.large),
     )
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 12.dp, top = 4.dp, end = 8.dp, bottom = 12.dp),
+            .padding(TitleRowPadding),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

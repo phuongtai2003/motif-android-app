@@ -9,9 +9,13 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.render)
             implementation(projects.domain.design)
+            implementation(libs.androidx.paging.compose)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.androidx.paging.testing)
         }
     }
 }
