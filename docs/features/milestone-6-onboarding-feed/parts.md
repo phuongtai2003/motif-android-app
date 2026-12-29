@@ -7,7 +7,7 @@ After each part both apps build and `./gradlew check` passes. A new screen gets 
 | Part | Goal | Completes | Status |
 |---|---|---|---|
 | 1 | Palettes, theme texts, words for names | AC-39, 40, 43 | Built |
-| 2 | Feed in pages, type bar, Quick mix | AC-16 to 25, 28, 29, 41 | Being built, see `plan-part-2.md` |
+| 2 | Feed in pages, type bar, Quick mix | AC-16 to 25, 28, 29, 41 | Built |
 | 3 | The app learns, and old designs go | AC-27, 30 to 33 | To do |
 | 4 | Onboarding | AC-1 to 11, 34 | To do |
 | 5 | Tastes in Settings, a fresh Feed on request | AC-12 to 15, 26, 35, 42 | To do |

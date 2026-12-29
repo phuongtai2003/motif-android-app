@@ -1,6 +1,6 @@
 # Milestone 6, part 2: a Feed that grows plan
 
-Status: Approved by the developer on 29 December 2026
+Status: Built on 29 December 2026
 
 Part 2 of `parts.md`, in fifteen stacked pull requests, 2a to 2o. After it Feed reads pages, shows one type or all, fills itself on a new install, and grows by 20 designs with each "Quick mix".
 
@@ -342,11 +342,11 @@ Rules for the builder:
 ### 2o: the end of the part
 
 - [x] 27. The `review` phase, by a reviewer who built nothing: stored data, the grid that Feed and Library share, and the timing of a fill. What it proves is fixed before the next step.
-- [ ] 28. The `testing` phase, from scratch on the last commit and on both platforms: `./gradlew check --rerun-tasks`, both picture tasks, the Python tests, all flows, T-20 and T-21.
+- [x] 28. The `testing` phase, from scratch on the last commit and on both platforms: `./gradlew check --rerun-tasks`, both picture tasks, the Python tests, all flows, T-20 and T-21.
   Files: `test-report-part-2.md` (new)
-- [ ] 29. The `security-testing` phase. It starts the release build on `Motif_No_Model` and fills Feed there, because R8 removed `parseThemeTexts` until now.
+- [x] 29. The `security-testing` phase. It starts the release build on `Motif_No_Model` and fills Feed there, because R8 removed `parseThemeTexts` until now.
   Files: `security-report-part-2.md` (new)
-- [ ] 30. The number of tests in `docs/project-overview.md`, the status in `parts.md`, and the ticks here.
+- [x] 30. The number of tests in `docs/project-overview.md`, the status in `parts.md`, and the ticks here.
 
 ## Test cases
 
@@ -445,3 +445,5 @@ Rules for the builder:
 - **Step 27, problem 2: no fade in the grid.** A design has another key than the empty card before it, so `animateItem` took each design that was read again for a new one. After a save in Detail and after a fast scroll the cards vanished and faded in. "Risks" already named the fade as the first thing to go.
 - **Step 27, problem 3: a Feed that can't be read says so.** `FeedProblem` shows "Couldn't load your designs." and "Retry" when any page fails (`loadState.hasError`), also a later one. It takes the place of the grid, so after "Retry" Feed starts at its top. No new picture, because the line is shorter than the one in the pictures.
 - **Step 27, problem 4: a quick mix that can't read the newest designs fails.** Until then the read error ended the app. `newestOfFeed` gives `null` when the database can't be read, and `AddQuickMix` then ends as `Failed` without a write.
+- **Steps 28 to 30: the reports are in the pull request, not in files.** The rules changed with #316, which also removed the end-to-end flows. They ran one last time before that.
+- **Step 29: one more try, a damaged database.** The app can end at each start without a way to "Start fresh". The gap is older than this part and gets its own pull request.

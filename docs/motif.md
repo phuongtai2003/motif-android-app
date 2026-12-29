@@ -41,7 +41,7 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 
 **Still open**
 
-- **Before Milestone 7:** a time limit for a reply (a hung engine blocks everything today), a check for free space before the engine loads on iOS (without room for its cache the engine ends the app), what the engine logs for typed text, and how well the Qwen models handle several templates.
+- **Before Milestone 7:** a time limit for a reply (a hung engine blocks everything today), a check for free space before the engine loads on iOS (without room for its cache the engine ends the app), what the engine and Paging log for typed text (Paging writes whole rows of Feed when its debug log is on), and how well the Qwen models handle several templates.
 - **Release key:** the release build is signed with the fake key in the repository. It needs a private key before anyone gets the app and before F18.
 - **iPhone:** no real one was tried. The app has no signing team.
 - **Small phones:** no real phone with 4 GB was tried.

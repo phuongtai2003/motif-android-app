@@ -136,7 +136,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - Architecture rules go by known names. Reflection or text built at runtime gets past them.
 
 **App**
-- TalkBack, VoiceOver and hardware keyboards were not tried.
+- TalkBack says "20 designs added" again after each turn. Beyond that, TalkBack, VoiceOver and hardware keyboards were not tried.
 - Cold start on the vivo is about 420 ms. The goal is 300 ms, and the cause is not known.
 - Edits and locks in Detail are lost when the user leaves it without saving.
 - A failed save from a cell shows no message. Detail does.
