@@ -322,7 +322,8 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 |---|---|
 | `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source, parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
 | `collections`, `collection_designs` | id, name, createdAt; collectionId, designId, addedAt |
-| `tag_weights` (Milestone 6) | tag, kind, picked, learned |
+| `tag_weights` | kind, tag, pickedAt, learned |
+| `design_lessons` | designId, amount |
 | `guess_attempts` (Milestone 10) | id, designId, guess, score, missedJson, createdAt |
 
 Later: `sectionsJson` (9), `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
