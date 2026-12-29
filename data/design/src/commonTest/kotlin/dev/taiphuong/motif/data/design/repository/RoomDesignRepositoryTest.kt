@@ -16,6 +16,7 @@ import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -154,9 +155,19 @@ class RoomDesignRepositoryTest {
         val rows = listOf(firstRow, secondRow, unreadableRow, hiddenRow)
         val designDao = FakeDesignDao(rows.mapIndexed { index, row -> row.copy(position = index.toLong()) })
 
-        val titles = repositoryOf(designDao).newestOfFeed(count = 3).map { it.title }
+        val titles = repositoryOf(designDao).newestOfFeed(count = 3)?.map { it.title }
 
         assertEquals(listOf("Slow Harbor", "Lemon Press"), titles)
+    }
+
+    @Test
+    fun `a quick mix fails and writes nothing when the newest designs can't be read`() = runTest {
+        designDao.failsReads = true
+
+        val result = AddQuickMix(repository, templates)(type = null)
+
+        assertEquals(FeedWriteResult.Failed, result)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
     }
 
     @Test

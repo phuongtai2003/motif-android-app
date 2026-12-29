@@ -4,6 +4,7 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.flatMap
+import androidx.sqlite.SQLiteException
 import dev.taiphuong.motif.core.database.dao.CollectionDao
 import dev.taiphuong.motif.core.database.dao.DesignDao
 import dev.taiphuong.motif.core.database.entity.DesignEntity
@@ -49,8 +50,11 @@ internal class RoomDesignRepository(
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         designDao.observeFirstOfFeed(type?.name).map { id -> id?.let(::DesignId) }
 
-    override suspend fun newestOfFeed(count: Int): List<Design> =
+    override suspend fun newestOfFeed(count: Int): List<Design>? = try {
         designDao.newestOfFeed(count).mapNotNull { it.toDesign() }
+    } catch (_: SQLiteException) {
+        null
+    }
 
     override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
         designDao.insertAtEndOfFeed(newRows(recipes))
