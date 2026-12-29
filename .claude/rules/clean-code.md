@@ -11,7 +11,7 @@ From "Clean Code" by Robert C. Martin, adapted to Kotlin and Compose. `preferenc
 - **Functions:** do one thing at one level of detail. Aim for under 20 lines and at most 3 parameters. Composables and constructors may go over.
 - **Flags:** split a function in two when a boolean parameter picks between two behaviors. UI state such as `enabled` is fine.
 - **Side effects:** a function changes something or returns an answer, not both. Its name must not hide a change.
-- **Nesting:** return early. Keep at most 2 levels of nesting.
+- **Nesting:** return early. Keep at most 2 levels of nesting in logic (Compose layouts may go deeper).
 - **Classes:** one reason to change. Split a class when you need "and" to describe it, not only because it is long.
 - **Duplication:** extract knowledge that is repeated. Leave code that only looks alike.
 - **Magic values:** name a number or string whose meaning is not obvious.
