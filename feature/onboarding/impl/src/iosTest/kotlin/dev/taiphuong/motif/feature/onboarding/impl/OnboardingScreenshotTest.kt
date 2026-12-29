@@ -26,7 +26,7 @@ class OnboardingScreenshotTest {
     fun yourTaste() = capture(OnboardingStep.YOUR_TASTE)
 
     private fun capture(step: OnboardingStep) = PictureLook.entries.forEach { look ->
-        iosPicture(look.pictureName(step), look.widthDp, look.heightDp, density = 2f, look.fontScale) {
+        iosPicture(look.pictureName(step), look) {
             OnboardingPicture(stateOf(step).withMarkedAnswer(), look.isDark)
         }
     }

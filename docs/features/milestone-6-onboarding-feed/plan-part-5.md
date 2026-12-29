@@ -124,7 +124,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 
 ### 5d: change themes, styles, tones and feel
 - [ ] 6. `ChangeTasteNavKey`, `TastePart`, `NavKeys.ios.kt`, `NavKeysTest`, ABI dump. Contract, ViewModel, screen, preview, entry, Koin, `MotifApp.kt`. T-8, T-9, T-12
-- [ ] 7. `PictureLook` gets a dark twin of each size, and onboarding the pictures for it. T-13
+- [x] 7. `PictureLook` gets a dark twin of each size, and onboarding the pictures for it. T-13
 
 ### 5e: "Start over"
 - [ ] 8. `StartOverNavKey` and the same files. T-10, T-12
