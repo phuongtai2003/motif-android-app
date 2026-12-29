@@ -88,16 +88,22 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `an unknown design id shows no design`() {
+    fun `an unknown design id shows no design and leaves once`() {
         val viewModel = viewModel(id = 99)
+        val effects = viewModel.recordEffects()
+
+        designs.setDesigns(emptyList())
 
         assertNull(viewModel.state.value.design)
-        assertFalse(viewModel.state.value.isLoading)
+        assertEquals(DetailUiState(), viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.LeaveMissingDesign), effects)
     }
 
     @Test
     fun `an unknown template id shows no design`() {
         val viewModel = viewModel(templates = emptyList())
+
+        assertEquals(emptyList(), viewModel.recordEffects())
 
         assertNull(viewModel.state.value.design)
         assertNull(viewModel.state.value.recipe)
@@ -168,13 +174,17 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `a design that disappears leaves no recipe and nothing expanded`() {
+    fun `a design that disappears leaves once and the screen stays as it is until then`() {
         val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
         viewModel.onIntent(SetExpanded(true))
+        val shown = viewModel.state.value
 
         designs.setDesigns(emptyList())
+        designs.setDesigns(listOf(sampleDesign(2, "Lemon Press")))
 
-        assertEquals(DetailUiState(isLoading = false), viewModel.state.value)
+        assertEquals(shown, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.LeaveMissingDesign), effects)
     }
 
     @Test
@@ -459,7 +469,7 @@ class DetailViewModelTest {
 
         viewModel.onIntent(ToggleSave)
 
-        assertEquals(DetailUiState(isLoading = false), viewModel.state.value)
+        assertEquals(DetailUiState(), viewModel.state.value)
     }
 
     @Test

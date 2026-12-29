@@ -72,7 +72,7 @@ internal fun FeedScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     FeedEffects(viewModel, snackbarHostState, onShowDetail, onNavigate)
     if (showsTwoPanes && isOnTop) {
-        SelectFirstDesign(firstDesign = state.firstDesign, onSelect = onShowDetail)
+        SelectFirstDesign(firstDesign = state.firstDesign.takeUnless { state.firstHasNoCell }, onSelect = onShowDetail)
     }
     FeedContent(
         state = state,

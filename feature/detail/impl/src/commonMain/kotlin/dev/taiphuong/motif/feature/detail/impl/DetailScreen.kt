@@ -104,7 +104,12 @@ private val ScreenPadding = 16.dp
 private val VerticalPaddingAboveKeyboard = 8.dp
 
 @Composable
-internal fun DetailScreen(viewModel: DetailViewModel, onNavigate: (NavKey) -> Unit, onGoBack: () -> Unit) {
+internal fun DetailScreen(
+    viewModel: DetailViewModel,
+    onNavigate: (NavKey) -> Unit,
+    onGoBack: () -> Unit,
+    onLeaveMissingDesign: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val showsTwoPanes = LocalShowsTwoPanes.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
@@ -114,7 +119,7 @@ internal fun DetailScreen(viewModel: DetailViewModel, onNavigate: (NavKey) -> Un
         onBackCompleted = { viewModel.onIntent(SetExpanded(false)) },
     )
     val snackbarHostState = remember { SnackbarHostState() }
-    DetailEffects(viewModel.effects, snackbarHostState, onNavigate, onGoBack)
+    DetailEffects(viewModel.effects, snackbarHostState, onNavigate, onGoBack, onLeaveMissingDesign)
     DetailContent(
         state = state,
         snackbarHostState = snackbarHostState,
@@ -130,6 +135,7 @@ private fun DetailEffects(
     snackbarHostState: SnackbarHostState,
     onNavigate: (NavKey) -> Unit,
     onGoBack: () -> Unit,
+    onLeaveMissingDesign: () -> Unit,
 ) {
     val messageTexts = DetailMessage.entries.associateWith { stringResource(it.text) }
     val snackbarScope = rememberCoroutineScope()
@@ -141,6 +147,8 @@ private fun DetailEffects(
             is DetailEffect.Navigate -> onNavigate(effect.key)
 
             DetailEffect.GoBack -> onGoBack()
+
+            DetailEffect.LeaveMissingDesign -> onLeaveMissingDesign()
         }
     }
 }

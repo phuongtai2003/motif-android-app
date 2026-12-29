@@ -12,6 +12,11 @@ import dev.taiphuong.motif.core.database.entity.FeedRow
 import kotlinx.coroutines.flow.Flow
 
 private const val FIRST_FEED = 1L
+private const val IS_KEPT = """
+    (createdAt >= :oldestCreatedAt OR bookmarkedAt IS NOT NULL OR id IN (
+        SELECT parentId FROM designs WHERE bookmarkedAt IS NOT NULL AND parentId IS NOT NULL
+    ))
+"""
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
@@ -22,20 +27,22 @@ interface DesignDao {
             (SELECT COUNT(*) FROM collection_designs WHERE collection_designs.designId = designs.id) AS collectionCount
         FROM designs
         WHERE feedId IS NOT NULL AND hiddenAt IS NULL AND (:componentType IS NULL OR componentType = :componentType)
+            AND $IS_KEPT
         ORDER BY feedId, position
         """,
     )
-    fun feedPages(componentType: String?): PagingSource<Int, FeedRow>
+    fun feedPages(componentType: String?, oldestCreatedAt: Long): PagingSource<Int, FeedRow>
 
     @Query(
         """
         SELECT id FROM designs
         WHERE feedId IS NOT NULL AND hiddenAt IS NULL AND (:componentType IS NULL OR componentType = :componentType)
+            AND $IS_KEPT
         ORDER BY feedId, position
         LIMIT 1
         """,
     )
-    fun observeFirstOfFeed(componentType: String?): Flow<Long?>
+    fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?>
 
     @Query("SELECT * FROM designs WHERE feedId IS NOT NULL ORDER BY feedId DESC, position DESC LIMIT :count")
     suspend fun newestOfFeed(count: Int): List<DesignEntity>
@@ -74,6 +81,9 @@ interface DesignDao {
 
     @Query("UPDATE designs SET hiddenAt = :hiddenAt WHERE id = :id")
     suspend fun setHiddenAt(id: Long, hiddenAt: Long?)
+
+    @Query("DELETE FROM designs WHERE NOT $IS_KEPT")
+    suspend fun deleteOld(oldestCreatedAt: Long)
 
     @Insert
     suspend fun insert(design: DesignEntity): Long

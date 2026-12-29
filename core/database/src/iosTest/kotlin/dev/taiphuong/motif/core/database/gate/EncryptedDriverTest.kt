@@ -39,7 +39,8 @@ class EncryptedDriverTest {
         writeDesign("Written before the close")
 
         val database = openDatabase()
-        val feed = TestPager(PagingConfig(pageSize = 20), database.designDao().feedPages(componentType = null))
+        val source = database.designDao().feedPages(componentType = null, oldestCreatedAt = 0)
+        val feed = TestPager(PagingConfig(pageSize = 20), source)
         val page = assertIs<PagingSource.LoadResult.Page<Int, FeedRow>>(feed.refresh())
         database.close()
 

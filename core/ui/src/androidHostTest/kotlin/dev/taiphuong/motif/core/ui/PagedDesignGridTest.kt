@@ -100,7 +100,7 @@ class PagedDesignGridTest {
     )
     private val sources = feed.asPagingSourceFactory(scope)
     private val mayRead = MutableStateFlow(true)
-    private val pages = Pager(feedPaging) { SuspendingPages(sources(), mayRead) }.flow.cachedIn(scope)
+    private var pages = newPages()
     private var timesFooterWasShown = 0
     private val designsNotForMe = mutableListOf<DesignId>()
 
@@ -309,6 +309,20 @@ class PagedDesignGridTest {
     }
 
     @Test
+    fun `a saved place at design 151 shows the last designs when only 20 are left`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Grid() }
+        scrollToDesign151()
+
+        feed.value = cellsOf(1..20)
+        pages = newPages()
+        restoration.emulateSavedInstanceStateRestore()
+
+        cell(20).assertIsDisplayed()
+        cell(1).assertDoesNotExist()
+    }
+
+    @Test
     fun `the footer is the last row over all columns`() {
         composeRule.setContent { Grid() }
 
@@ -393,6 +407,8 @@ class PagedDesignGridTest {
             )
         }
     }
+
+    private fun newPages() = Pager(feedPaging) { SuspendingPages(sources(), mayRead) }.flow.cachedIn(scope)
 
     private fun cellsOf(numbers: IntRange) = numbers.map { cardCell(it.toLong(), "Design $it") }
 

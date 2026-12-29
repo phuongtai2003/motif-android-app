@@ -25,14 +25,14 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     val feedReads = mutableListOf<List<Long>>()
     private val feedSources = mutableListOf<PagingSource<Int, FeedRow>>()
 
-    override fun feedPages(componentType: String?): PagingSource<Int, FeedRow> {
-        val feedRows = rowsOfFeed(rows, componentType).map { FeedRow(it, collectionCountOf(it.id)) }
+    override fun feedPages(componentType: String?, oldestCreatedAt: Long): PagingSource<Int, FeedRow> {
+        val feedRows = rowsOfFeed(rows, componentType, oldestCreatedAt).map { FeedRow(it, collectionCountOf(it.id)) }
         val pages = feedRows.asPagingSourceFactory().invoke()
         return RecordedPages(pages, feedReads).also { feedSources.add(it) }
     }
 
-    override fun observeFirstOfFeed(componentType: String?): Flow<Long?> =
-        table.map { rows -> rowsOfFeed(rows, componentType).firstOrNull()?.id }
+    override fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?> =
+        table.map { rows -> rowsOfFeed(rows, componentType, oldestCreatedAt).firstOrNull()?.id }
 
     override suspend fun newestOfFeed(count: Int): List<DesignEntity> {
         checkReadable()
@@ -72,6 +72,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         write { rows -> rows.map { if (it.id == id) it.copy(hiddenAt = hiddenAt) else it } }
     }
 
+    override suspend fun deleteOld(oldestCreatedAt: Long) {
+        checkWritable()
+        write { rows -> rows.filter { it.isKept(rows, oldestCreatedAt) } }
+    }
+
     override suspend fun insert(design: DesignEntity): Long {
         checkWritable()
         val id = nextId(rows)
@@ -92,9 +97,14 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         feedSources.forEach { it.invalidate() }
     }
 
-    private fun rowsOfFeed(rows: List<DesignEntity>, componentType: String?): List<DesignEntity> =
+    private fun rowsOfFeed(rows: List<DesignEntity>, componentType: String?, oldestCreatedAt: Long) =
         rows.filter { it.feedId != null && it.hiddenAt == null }
             .filter { componentType == null || it.componentType == componentType }
+            .filter { it.isKept(rows, oldestCreatedAt) }
+
+    private fun DesignEntity.isKept(rows: List<DesignEntity>, oldestCreatedAt: Long): Boolean =
+        createdAt >= oldestCreatedAt || bookmarkedAt != null ||
+            rows.any { it.bookmarkedAt != null && it.parentId == id }
 
     private fun nextId(rows: List<DesignEntity>): Long = (rows.maxOfOrNull { it.id } ?: 0) + 1
 }

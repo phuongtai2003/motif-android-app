@@ -9,6 +9,8 @@ data class MainUiState(
 )
 
 sealed interface MainIntent {
+    data object FirstFrameShown : MainIntent
+
     data object TryAgain : MainIntent
 
     data object StartFresh : MainIntent

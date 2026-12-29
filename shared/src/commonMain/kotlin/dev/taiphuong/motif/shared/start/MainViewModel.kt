@@ -2,6 +2,7 @@ package dev.taiphuong.motif.shared.start
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
@@ -21,11 +22,13 @@ class MainViewModel(
     private val isModelChoicePending: IsModelChoicePending,
     private val modelRepository: ModelRepository,
     private val modelSession: Lazy<ModelSession>,
+    private val designRepository: Lazy<DesignRepository>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
 
     private var storageRequest: Job? = null
+    private var deletion: Job? = null
 
     init {
         viewModelScope.launch {
@@ -41,10 +44,21 @@ class MainViewModel(
 
     fun onIntent(intent: MainIntent) {
         when (intent) {
+            MainIntent.FirstFrameShown -> deleteOldDesigns()
             MainIntent.TryAgain -> tryAgain()
             MainIntent.StartFresh -> startFresh()
             MainIntent.LeaveApp -> modelSession.value.closeAfterCurrentReply()
         }
+    }
+
+    private fun deleteOldDesigns() {
+        if (!isStorageOpen() || deletion != null) return
+        deletion = viewModelScope.launch { designRepository.value.deleteOldDesigns() }
+    }
+
+    private fun isStorageOpen(): Boolean = when (state.value.startScreen) {
+        null, StartScreen.DATABASE_ERROR -> false
+        StartScreen.CHOOSE_MODEL, StartScreen.FEED -> true
     }
 
     private fun tryAgain() {

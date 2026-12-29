@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -47,6 +49,10 @@ fun MotifApp(
                 DatabaseErrorContent(hasTryAgainFailed, onIntent)
             } else {
                 Screens(startKey, showDeveloperTools)
+                LaunchedEffect(Unit) {
+                    withFrameNanos { }
+                    onIntent(MainIntent.FirstFrameShown)
+                }
             }
         }
     }

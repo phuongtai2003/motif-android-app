@@ -3,6 +3,7 @@ package dev.taiphuong.motif.shared.start
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignStorage
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
@@ -48,6 +49,8 @@ class MainViewModelTest {
 
     private val engine = FakeModelEngine()
 
+    private val designs = FakeDesignRepository()
+
     private fun TestScope.readySession() =
         ModelSession(engine, FakeModelRepository(readyModels = listOf(smallModel)), backgroundScope)
 
@@ -56,12 +59,14 @@ class MainViewModelTest {
         designStorage: DesignStorage = FakeDesignStorage(),
         modelRepository: ModelRepository = this@MainViewModelTest.modelRepository,
         modelSession: Lazy<ModelSession> = lazy { readySession() },
+        designRepository: Lazy<FakeDesignRepository> = lazy { designs },
     ) = MainViewModel(
         appearanceRepository,
         designStorage,
         IsModelChoicePending(modelRepository),
         modelRepository,
         modelSession,
+        designRepository,
     )
 
     @BeforeTest
@@ -324,6 +329,45 @@ class MainViewModelTest {
 
         assertEquals(listOf("load", "reply", "close"), engine.events)
         assertEquals(0, engine.closesDuringReply)
+    }
+
+    @Test
+    fun `before the first frame no old design is deleted and the design repository is not built`() = runTest {
+        val repository = lazy { designs }
+
+        viewModel(designRepository = repository)
+
+        assertFalse(repository.isInitialized())
+    }
+
+    @Test
+    fun `the first frame deletes the old designs once and a turn does not delete again`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(MainIntent.FirstFrameShown)
+        assertEquals(1, designs.deleteOldCount)
+        viewModel.onIntent(MainIntent.FirstFrameShown)
+
+        assertEquals(1, designs.deleteOldCount)
+    }
+
+    @Test
+    fun `nothing is deleted while the storage is not open`() = runTest {
+        viewModel(designStorage = SilentDesignStorage()).onIntent(MainIntent.FirstFrameShown)
+        viewModel(designStorage = unreadableStorage()).onIntent(MainIntent.FirstFrameShown)
+
+        assertEquals(0, designs.deleteOldCount)
+    }
+
+    @Test
+    fun `the first frame after a fresh start deletes the old designs`() = runTest {
+        val viewModel = viewModel(designStorage = unreadableStorage())
+        viewModel.onIntent(MainIntent.FirstFrameShown)
+
+        viewModel.onIntent(MainIntent.StartFresh)
+        viewModel.onIntent(MainIntent.FirstFrameShown)
+
+        assertEquals(1, designs.deleteOldCount)
     }
 
     private fun unreadableStorage() = FakeDesignStorage(DesignStorageState.Unreadable)
