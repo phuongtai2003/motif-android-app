@@ -1,50 +1,56 @@
-# Drags "Corner radius" and sees the corner phrase of the prompt change.
+# Drags "Corner radius" to the right and then to the left, and sees the corner phrase of the prompt change both times.
 # Run with: maestro test .maestro/slider.yaml (needs a phone, an emulator or a simulator)
+# The drag to the right comes first, so that the flow runs from any corners.
 # The stage does not scroll, so every swipe that scrolls the panels stays in the lower third of the screen.
-# "Corner radius" can come into view at the very bottom of the screen, where a finger does not reach it on the iPhone. So it is
-# scrolled above the Shuffle button.
+# On iOS a text behind the stage counts as visible too. So the way back goes on until the prompt is below "Tablet",
+# which is at the lower end of the stage.
 # State is not cleared, because that would delete the model file and the saved benchmark results on the device.
 appId: dev.taiphuong.motif
 ---
 - launchApp
 - runFlow: shared/start-in-feed.yaml
-- tapOn: "Tidal Glass.*"
-- assertVisible: ".*very rounded corners \\(32px\\).*"
-- repeat:
-    times: 8
-    while:
-      notVisible: "Corner radius, .*"
-    commands:
-      - swipe:
-          start: 50%, 90%
-          end: 50%, 70%
-          duration: 600
-- repeat:
-    times: 3
-    while:
-      notVisible:
-        text: "Corner radius, .*"
-        above: "Shuffle"
-    commands:
-      - swipe:
-          start: 50%, 88%
-          end: 50%, 78%
-          duration: 2000
-- assertVisible: "Corner radius, 32 dp"
+- tapOn: ".*, (card|button)"
+- runFlow:
+    file: shared/scroll-to-control.yaml
+    env:
+      CONTROL: "Corner radius, .*"
 - swipe:
     from: "Corner radius, .*"
-    direction: LEFT
+    direction: RIGHT
     duration: 1500
-- assertVisible: "Corner radius, .*"
-- assertNotVisible: "Corner radius, 32 dp"
+- assertVisible: "Corner radius, (3\\d|40) dp"
 - repeat:
-    times: 8
+    times: 10
     while:
-      notVisible: "Design a music player card.*"
+      notVisible:
+        text: "Design a .*"
+        below: "Tablet"
     commands:
       - swipe:
           start: 50%, 70%
           end: 50%, 90%
           duration: 600
-- assertVisible: ".*, (sharp corners|slightly rounded corners \\(\\d+px\\)) and .*"
-- assertNotVisible: ".*very rounded corners \\(32px\\).*"
+- assertVisible: ".* very rounded corners \\((3\\d|40)px\\).*"
+
+- runFlow:
+    file: shared/scroll-to-control.yaml
+    env:
+      CONTROL: "Corner radius, .*"
+- swipe:
+    from: "Corner radius, .*"
+    direction: LEFT
+    duration: 1500
+- assertVisible: "Corner radius, \\d dp"
+- repeat:
+    times: 10
+    while:
+      notVisible:
+        text: "Design a .*"
+        below: "Tablet"
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 90%
+          duration: 600
+- assertVisible: ".* (sharp corners|slightly rounded corners \\(\\dpx\\)).*"
+- assertNotVisible: ".*very rounded corners.*"

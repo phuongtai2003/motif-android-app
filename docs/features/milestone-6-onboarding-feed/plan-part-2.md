@@ -303,7 +303,7 @@ Rules for the builder:
 
 ### 2l: the flows with fixed values
 
-- [ ] 20. `shared/open-music-card.yaml` opens the first card. When it has no "Play", it unlocks the template, taps "Shuffle" until "Play" shows, at most 15 times, and locks the template again.
+- [x] 20. `shared/open-music-card.yaml` opens the first card. When it has no "Play", it unlocks the template, taps "Shuffle" until "Play" shows, at most 15 times, and locks the template again.
 
   | Flow | What changes |
   |---|---|
@@ -415,3 +415,7 @@ Rules for the builder:
 - **Step 19: `output.first` is found by its place, not by counting.** Maestro counts the names of one row by their height, so a name of two lines or the selected cell can change their order. Where Feed has three columns, as in the window of `panes.yaml`, `output.second` can be the third design.
 - **Step 19: the flows look for a cell as `"<name>, .*"`,** also in `CELL` of `panes.yaml`. The name alone is not enough, because it is also the title of Detail, and on Android the first sample shows the name of the second one as its song. The type is not read, because Android gives only the name.
 - **Step 19: the name at the end of Feed is the one of the last cell.** iOS also names cells that are behind the top bar, and a tap there opens nothing.
+- **Step 20: `slider-ends.yaml` needs no measured height.** Maestro 2.14.0 can start a swipe at a point inside an element, so each drag starts at 1% or 99% of the slider itself, wherever the slider is. On the `Motif_No_Model` that is 78 and 1266 of 1344 pixels, inside the 90 pixels of the back gesture on each side. The same drag beside the slider leads back to Feed. The end of a drag is now 10% or 90% of the screen and no longer its middle.
+- **Step 20: `blur.yaml` drags "Surface opacity" to the left first.** Five of the seven styles have a solid surface, and behind one no blur shows, so both pictures would be the same.
+- **Step 20: `shuffle.yaml` also compares every color of the prompt.** The first and the last color of the panel are only two of the four that it checked before.
+- **Step 20: `shared/scroll-to-control.yaml` is new.** All four flows scroll a control above "Shuffle" with it.
