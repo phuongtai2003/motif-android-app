@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -48,7 +49,9 @@ import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.yield
 import org.junit.After
@@ -82,7 +85,9 @@ class PagedDesignGridTest {
         jumpThreshold = 60,
     )
     private val sources = feed.asPagingSourceFactory(scope)
-    private val pages = Pager(feedPaging) { SuspendingPages(sources()) }.flow.cachedIn(scope)
+    private val mayRead = MutableStateFlow(true)
+    private val pages = Pager(feedPaging) { SuspendingPages(sources(), mayRead) }.flow.cachedIn(scope)
+    private var timesFooterWasShown = 0
 
     @After
     fun stopReading() = scope.cancel()
@@ -174,6 +179,42 @@ class PagedDesignGridTest {
     }
 
     @Test
+    fun `there is no footer while the first pages load, also when it may stand without cells`() {
+        mayRead.value = false
+        composeRule.setContent { Grid(footerWithoutCells = true) }
+        composeRule.onNodeWithText(FOOTER).assertDoesNotExist()
+
+        mayRead.value = true
+
+        cell(1).assertIsDisplayed()
+        assertEquals(0, timesFooterWasShown)
+    }
+
+    @Test
+    fun `a footer without cells stays while the pages are read again, and the new cells start at the top`() {
+        feed.value = emptyList()
+        composeRule.setContent { Grid(footerWithoutCells = true) }
+        composeRule.onNodeWithText(FOOTER).assertIsDisplayed()
+
+        mayRead.value = false
+        feed.value = cellsOf(1..20)
+        composeRule.onNodeWithText(FOOTER).assertIsDisplayed()
+        mayRead.value = true
+
+        cell(1).assertIsDisplayed()
+        composeRule.onNodeWithText(FOOTER).assertDoesNotExist()
+    }
+
+    @Test
+    fun `without cells there is no footer unless it may stand without them`() {
+        feed.value = emptyList()
+        composeRule.setContent { Grid() }
+
+        composeRule.onNodeWithText(FOOTER).assertDoesNotExist()
+        assertEquals(0, timesFooterWasShown)
+    }
+
+    @Test
     fun `an empty cell has the size of a design and nothing for a finger or a screen reader`() {
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
@@ -194,14 +235,18 @@ class PagedDesignGridTest {
     }
 
     @Composable
-    private fun Grid() = MotifTheme(darkTheme = false) {
+    private fun Grid(footerWithoutCells: Boolean = false) = MotifTheme(darkTheme = false) {
         Box(Modifier.size(gridSize)) {
             PagedDesignGrid(
                 cells = pages.collectAsLazyPagingItems(),
                 onDesignClick = {},
                 onSavedChange = { _, _ -> },
                 onAddToCollection = {},
-                footer = { Text(FOOTER, Modifier.fillMaxWidth()) },
+                footer = {
+                    SideEffect { timesFooterWasShown++ }
+                    Text(FOOTER, Modifier.fillMaxWidth())
+                },
+                footerWithoutCells = footerWithoutCells,
             )
         }
     }
@@ -242,7 +287,10 @@ class PagedDesignGridTest {
     private fun Dp.inPixels(): Float = with(composeRule.density) { toPx() }
 }
 
-private class SuspendingPages(private val pages: PagingSource<Int, DesignCell>) : PagingSource<Int, DesignCell>() {
+private class SuspendingPages(
+    private val pages: PagingSource<Int, DesignCell>,
+    private val mayRead: Flow<Boolean>,
+) : PagingSource<Int, DesignCell>() {
     override val jumpingSupported: Boolean get() = pages.jumpingSupported
 
     init {
@@ -253,6 +301,7 @@ private class SuspendingPages(private val pages: PagingSource<Int, DesignCell>) 
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, DesignCell> {
         yield()
+        mayRead.first { it }
         return pages.load(params)
     }
 }

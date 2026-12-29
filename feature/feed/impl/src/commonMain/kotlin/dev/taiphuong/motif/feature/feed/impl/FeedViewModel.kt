@@ -47,7 +47,14 @@ internal class FeedViewModel(
 
     fun onTypeSelect(type: ComponentType?) {
         if (type == state.value.selectedType) return
-        _state.update { it.copy(selectedType = type, firstDesign = null, mix = it.mix.withoutLastResult()) }
+        _state.update {
+            it.copy(
+                selectedType = type,
+                firstDesign = null,
+                firstHasNoCell = false,
+                mix = it.mix.withoutLastResult(),
+            )
+        }
         fillIfEmpty()
     }
 
@@ -80,10 +87,16 @@ internal class FeedViewModel(
     private suspend fun followFirstDesignOfSelectedType() {
         state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
             designRepository.observeFirstOfFeed(type).collect { firstDesign ->
-                _state.update { it.copy(firstDesign = firstDesign) }
+                val firstHasNoCell = firstDesign != null && !hasCell(firstDesign)
+                _state.update { it.copy(firstDesign = firstDesign, firstHasNoCell = firstHasNoCell) }
                 if (firstDesign == null) fillIfEmpty()
             }
         }
+    }
+
+    private suspend fun hasCell(id: DesignId): Boolean {
+        val template = designRepository.observeDesign(id).first()?.recipe?.template
+        return templateRepository.templates().any { it.id == template }
     }
 
     private fun fillIfEmpty() {
