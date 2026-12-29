@@ -14,11 +14,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.component.showMessage
+import dev.taiphuong.motif.core.designsystem.settings.SettingsTopBar
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.aimodels.component.ModelList
 import dev.taiphuong.motif.feature.settings.impl.aimodels.component.withNotificationQuestion
-import dev.taiphuong.motif.feature.settings.impl.component.SettingsTopBar
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models_intro
 import dev.taiphuong.motif.feature.settings.impl.settings_save_failure
