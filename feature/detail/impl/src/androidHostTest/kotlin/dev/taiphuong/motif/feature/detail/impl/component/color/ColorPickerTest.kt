@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
@@ -62,7 +63,7 @@ class ColorPickerTest {
 
     private var recipe by mutableStateOf(sampleDesign(1, "Tidal Glass").recipe.resolved(musicCard03))
     private val swatches = recipe.distinctColors()
-    private var openColor by mutableStateOf<String?>(null)
+    private var openColor by mutableStateOf<OpenColor?>(null)
     private var panelsHeight by mutableStateOf(Dp.Unspecified)
     private val sentColors = mutableListOf<Pair<String, String>>()
 
@@ -74,7 +75,7 @@ class ColorPickerTest {
                     ControlPanels(
                         state = DetailUiState(recipe = recipe, manifest = musicCard03, swatches = swatches),
                         openColor = openColor,
-                        onOpenColorChange = { openColor = it },
+                        onOpenColorChange = { openColor = it(openColor) },
                         onIntent = ::apply,
                     )
                 }
@@ -221,6 +222,33 @@ class ColorPickerTest {
     }
 
     @Test
+    fun `an open picker shows the color that the recipe gets from outside`() {
+        open("Primary")
+
+        recipe = recipe.copy(tokens = recipe.tokens + ("primary" to TokenValue.Color("#00FF00")))
+
+        composeRule.onNode(hexField).assertTextContains("#00FF00")
+        assertEquals(120f, position("Hue"))
+        assertEquals(100f, position("Saturation"))
+        assertEquals(100f, position("Brightness"))
+        assertEquals(emptyList(), sentColors)
+    }
+
+    @Test
+    fun `two changes of the hex text in one frame keep the last text`() {
+        open("Primary")
+        val setText = composeRule.onNode(hexField).fetchSemanticsNode().config[SemanticsActions.SetText].action
+
+        composeRule.runOnUiThread {
+            setText?.invoke(AnnotatedString("#123456"))
+            setText?.invoke(AnnotatedString("#12345"))
+        }
+
+        composeRule.onNode(hexField).assertTextContains("#12345")
+        assertEquals(listOf("primary" to "#123456"), sentColors)
+    }
+
+    @Test
     fun `a color row opens with the spring of the theme, which goes a little too far and comes back`() {
         val positions = whilePrimaryOpens { top("Accent") }
 
@@ -264,7 +292,7 @@ class ColorPickerTest {
 
     private fun <T> whilePrimaryOpens(measure: () -> T): List<T> {
         composeRule.mainClock.autoAdvance = false
-        openColor = "primary"
+        openColor = OpenColor("primary", "#2FA8A0")
         return List(FRAMES_UNTIL_OPEN) {
             composeRule.mainClock.advanceTimeByFrame()
             composeRule.waitForIdle()

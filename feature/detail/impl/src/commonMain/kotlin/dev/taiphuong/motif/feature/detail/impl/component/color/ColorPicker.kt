@@ -18,10 +18,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -56,31 +53,41 @@ private val PreviewSize = 56.dp
 private val SpaceAboveFieldOutline = 8.dp
 
 @Composable
-internal fun ColorPicker(hex: String, swatches: List<String>, onHexChange: (String) -> Unit) {
-    var hsv by remember { mutableStateOf(hexToHsv(hex)) }
-    var hexText by remember { mutableStateOf(hex) }
+internal fun ColorPicker(
+    hex: String,
+    openColor: OpenColor,
+    swatches: List<String>,
+    onOpenColorChange: ((OpenColor) -> OpenColor) -> Unit,
+    onHexChange: (String) -> Unit,
+) {
+    LaunchedEffect(hex) {
+        onOpenColorChange { current ->
+            if (hsvToHex(current.hsv) == hex) current else OpenColor(current.token, hex)
+        }
+    }
     val onHsvChange = { changed: Hsv ->
-        hsv = changed
-        hexText = hsvToHex(changed)
-        onHexChange(hexText)
+        val changedHex = hsvToHex(changed)
+        onOpenColorChange { it.copy(hsv = changed, hexText = changedHex) }
+        onHexChange(changedHex)
     }
     val onHexTextChange = { changed: String ->
-        hexText = changed
         if (isHexColor(changed)) {
-            hsv = hexToHsv(changed)
+            onOpenColorChange { OpenColor(it.token, changed) }
             onHexChange(changed.uppercase())
+        } else {
+            onOpenColorChange { it.copy(hexText = changed) }
         }
     }
     Column(modifier = Modifier.padding(vertical = 4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             ColorPreview(color = hexToColor(hex), modifier = Modifier.padding(top = SpaceAboveFieldOutline))
             HexField(
-                text = hexText,
+                text = openColor.hexText,
                 onTextChange = onHexTextChange,
                 modifier = Modifier.weight(1f),
             )
         }
-        ColorSliders(hsv = hsv, onHsvChange = onHsvChange)
+        ColorSliders(hsv = openColor.hsv, onHsvChange = onHsvChange)
         Swatches(swatches = swatches, openHex = hex, onSwatchClick = onHexTextChange)
     }
 }
