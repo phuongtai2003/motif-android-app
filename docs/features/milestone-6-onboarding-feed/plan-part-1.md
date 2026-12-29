@@ -184,7 +184,7 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 - [x] 9. The document and the test that compares it (AC-39). The document becomes an input of the tests in the build file, as `docs/sample-prompts.md` is. Test T-6.
       Files: `data/design/src/androidHostTest/.../ThemeTextsDocumentTest.kt` (new), `docs/theme-texts.md` (new), `data/design/build.gradle.kts`, `.claude/rules/conventions.md` (change)
       Check: `./gradlew :data:design:testAndroidHostTest --rerun`
-- [ ] 10. The 13 sheets are drawn, and the builder looks at each once (AC-43). They are put into the evidence folder of the main checkout, where you find them.
+- [x] 10. The 13 sheets are drawn, and the builder looks at each once (AC-43). They are put into the evidence folder of the main checkout, where you find them.
       Files: `docs/features/milestone-6-onboarding-feed/evidence/theme-texts/` (not in git)
       Check: the command under "Behavior" with the path of the main checkout, then `./gradlew :data:design:check :architecture-tests:test`
 - [ ] 11. **Stop: you read the texts and the words.** Remarks are built in, the document and the sheets are made again, and your OK is noted in "Changes to the plan". Only then is 1c merged.
@@ -247,3 +247,5 @@ T-1 to T-4 also run on the iOS simulator. No new picture, no new flow and no mea
 - **1a is a little longer than planned:** 81 lines added and 17 removed without the documents of the milestone, not about 60 in all. Each palette has its own line, in `presets.json` and again in section 6.8 of the brief.
 - **1b also changes `TemplateFiles.kt` of `:core:render`:** `projectRoot` there is `internal` now, so that the test of the sheets finds the JSON file without a second copy of that code.
 - **The sheets of 1b have slightly other sizes than those of the probe:** 1168 x 3688 px for the music player card and 2144 x 3688 px for a theme, because the test was written anew.
+- **1c, after the look at the 13 sheets:** 7 rows were rewritten because a title or a body left one short word alone on its last line in mono: music 3 and 4, travel 3, fitness 4, games 1, space 2 and planning 1. The document and the sheets were made again.
+- **The sheets in the main checkout are drawn from the worktree,** because the test and the texts are not on `main` yet.

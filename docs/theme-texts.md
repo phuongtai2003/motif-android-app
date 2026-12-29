@@ -10,8 +10,8 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 | --- | --- | --- | --- | --- | --- |
 | 1 | Headphones On | The bus is late. The bass line is right on time. | Play it loud | Turn it up | Hum it instead |
 | 2 | Practice Makes Noise | Same four chords since Monday. The neighbors know them by heart. | Strum again | Pick up the guitar | Play air guitar |
-| 3 | Scratch on Track Two | Somebody danced too close to the record player. Worth it. | Drop the needle | Flip the record | Let it spin |
-| 4 | Karaoke at Nine | One song, you promised. That was three ballads and a duet ago. | Pass the mic | Sign up for a song | Clap along |
+| 3 | Scratched Record | Somebody danced too close to the turntable. Worth it. | Drop the needle | Flip the record | Let it spin |
+| 4 | Karaoke at Nine | One song, you promised. Three ballads later, here you are. | Pass the mic | Sign up for a song | Clap along |
 | 5 | Shower Concert | The audience is a rubber duck. It has heard worse. | Start the encore | Sing the high note | Mime the rest |
 | 6 | Road Trip Mixtape | Forty songs for a two-hour drive. Someone will still skip. | Add a song | Make a mixtape | Leave it on shuffle |
 
@@ -21,7 +21,7 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 | --- | --- | --- | --- | --- | --- |
 | 1 | Pack Light | One bag, a window seat and no plans after Thursday. | Find a train | Book the trip | Just dreaming |
 | 2 | The Long Way Home | Skip the highway. The coast road has better bakeries. | Show the route | Take the coast road | Stay on the couch |
-| 3 | Gate 22, Then Gate 4 | They moved the gate again. Good thing the sneakers are on. | Start walking | Run for the gate | Catch the next one |
+| 3 | New Gate, Far Away | From 22 to 4, at the far end. Good thing you wore sneakers. | Start walking | Run for the gate | Catch the next one |
 | 4 | Postcard From Nowhere | The town has one street, five cats and a very good sandwich. | Write a postcard | Mail a postcard | Send a photo |
 | 5 | Lost in the Old Town | Third time past the same fountain. At least it's a nice one. | Fold up the map | Ask for directions | Wander a bit more |
 | 6 | Sand in Every Pocket | Home for a week, and the beach still falls out of your jeans. | Shake them out | Unpack the suitcase | Live out of the bag |
@@ -44,7 +44,7 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 | 1 | Five Slow Miles | A dog passed you. Then a stroller. Lovely morning, though. | Keep jogging | Lace up | Walk it instead |
 | 2 | Stairs, Not Elevator | Fourth floor, no regrets. Ask again on the fifth. | Climb one more | Take the stairs | Press the button |
 | 3 | Can You Touch Your Toes? | They looked closer yesterday. Bend a little and wave at them. | Reach for them | Stretch for a minute | Wiggle your toes |
-| 4 | The Yoga Mat Is Out | Your cat got there first and is doing it better. | Share the mat | Roll out the mat | Lie down on it |
+| 4 | Yoga Mat, Taken | Your cat got there first and is doing it better. | Share the mat | Roll out the mat | Lie down on it |
 | 5 | Swim Before Work | Twenty laps, wet hair and a whole morning that smells of pool. | Dive in | Jump in the pool | Sit in the hot tub |
 | 6 | Rematch on Court 3 | Last week the net won. It has been practicing since. | Serve first | Book the court | Keep score instead |
 
@@ -85,7 +85,7 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 
 | # | Title | Body | Action | Label | Secondary |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Level 9, Attempt 30 | The boss has a pattern. You have snacks and all evening. | Try again | Fight the boss | Go fishing instead |
+| 1 | Attempt Thirty | The boss has a pattern. You have snacks and all evening. | Try again | Fight the boss | Go fishing instead |
 | 2 | One Hole in the Puzzle | There were 1,000 pieces this morning. The dog looks guilty. | Check the rug | Finish the puzzle | Blame the dog |
 | 3 | House Rules | Nobody has read the manual since 2009, and it shows. | Look it up | Read the rules | Make up a rule |
 | 4 | Is It Still Your Turn? | Your tea is cold and the bishop hasn't moved. | Move the bishop | Make your move | Stare at the board |
@@ -108,7 +108,7 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 | # | Title | Body | Action | Label | Secondary |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Moon Over the Garage | Bigger than last night, or the garage got smaller. | Look up | Step outside | See it from bed |
-| 2 | A Wish, Just in Case | Probably a plane. The wish is already on its way. | Wish again | Wish on a star | Wish on a plane |
+| 2 | Wish, Just in Case | Probably a plane. The wish is already on its way. | Wish again | Wish on a star | Wish on a plane |
 | 3 | Telescope Trouble | An hour of setup for one very sharp view of a streetlight. | Aim higher | Find Saturn | Look it up online |
 | 4 | Cardboard Rocket | Launch is at four. The pilot needs a snack and a nap first. | Start countdown | Build a rocket | Stay on Earth |
 | 5 | Anybody Out There? | The space station went by at 8:14. You waved. It was busy. | Wave anyway | Wave at the sky | Nod politely |
@@ -129,7 +129,7 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 
 | # | Title | Body | Action | Label | Secondary |
 | --- | --- | --- | --- | --- | --- |
-| 1 | The List Has a List | Step one is finding the first list. It's under the second. | Check off one | Write it down | Try to remember |
+| 1 | A List of Lists | Step one is finding the first list. It's under the second. | Check off one | Write it down | Try to remember |
 | 2 | Meeting About Meetings | This one ran long, so there's a follow-up next week. | Send a summary | Accept the invite | Reply with a maybe |
 | 3 | Alarm, Snooze, Repeat | The early start is now a regular start with wild hair. | Get up | Set the alarm | Nine more minutes |
 | 4 | Is It Already Friday? | Monday's plans would like a word. So would Tuesday's. | Push it a week | Plan next week | Start the weekend |

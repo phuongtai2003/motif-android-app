@@ -15,8 +15,8 @@
         "sampler_01": [
           { "title": "Headphones On", "body": "The bus is late. The bass line is right on time.", "action": "Play it loud" },
           { "title": "Practice Makes Noise", "body": "Same four chords since Monday. The neighbors know them by heart.", "action": "Strum again" },
-          { "title": "Scratch on Track Two", "body": "Somebody danced too close to the record player. Worth it.", "action": "Drop the needle" },
-          { "title": "Karaoke at Nine", "body": "One song, you promised. That was three ballads and a duet ago.", "action": "Pass the mic" },
+          { "title": "Scratched Record", "body": "Somebody danced too close to the turntable. Worth it.", "action": "Drop the needle" },
+          { "title": "Karaoke at Nine", "body": "One song, you promised. Three ballads later, here you are.", "action": "Pass the mic" },
           { "title": "Shower Concert", "body": "The audience is a rubber duck. It has heard worse.", "action": "Start the encore" },
           { "title": "Road Trip Mixtape", "body": "Forty songs for a two-hour drive. Someone will still skip.", "action": "Add a song" }
         ],
@@ -44,7 +44,7 @@
         "sampler_01": [
           { "title": "Pack Light", "body": "One bag, a window seat and no plans after Thursday.", "action": "Find a train" },
           { "title": "The Long Way Home", "body": "Skip the highway. The coast road has better bakeries.", "action": "Show the route" },
-          { "title": "Gate 22, Then Gate 4", "body": "They moved the gate again. Good thing the sneakers are on.", "action": "Start walking" },
+          { "title": "New Gate, Far Away", "body": "From 22 to 4, at the far end. Good thing you wore sneakers.", "action": "Start walking" },
           { "title": "Postcard From Nowhere", "body": "The town has one street, five cats and a very good sandwich.", "action": "Write a postcard" },
           { "title": "Lost in the Old Town", "body": "Third time past the same fountain. At least it's a nice one.", "action": "Fold up the map" },
           { "title": "Sand in Every Pocket", "body": "Home for a week, and the beach still falls out of your jeans.", "action": "Shake them out" }
@@ -87,7 +87,7 @@
           { "title": "Five Slow Miles", "body": "A dog passed you. Then a stroller. Lovely morning, though.", "action": "Keep jogging" },
           { "title": "Stairs, Not Elevator", "body": "Fourth floor, no regrets. Ask again on the fifth.", "action": "Climb one more" },
           { "title": "Can You Touch Your Toes?", "body": "They looked closer yesterday. Bend a little and wave at them.", "action": "Reach for them" },
-          { "title": "The Yoga Mat Is Out", "body": "Your cat got there first and is doing it better.", "action": "Share the mat" },
+          { "title": "Yoga Mat, Taken", "body": "Your cat got there first and is doing it better.", "action": "Share the mat" },
           { "title": "Swim Before Work", "body": "Twenty laps, wet hair and a whole morning that smells of pool.", "action": "Dive in" },
           { "title": "Rematch on Court 3", "body": "Last week the net won. It has been practicing since.", "action": "Serve first" }
         ],
@@ -168,7 +168,7 @@
       "words": ["Quest", "Arcade", "Joystick", "Puzzle", "Dragon", "Trophy"],
       "sets": {
         "sampler_01": [
-          { "title": "Level 9, Attempt 30", "body": "The boss has a pattern. You have snacks and all evening.", "action": "Try again" },
+          { "title": "Attempt Thirty", "body": "The boss has a pattern. You have snacks and all evening.", "action": "Try again" },
           { "title": "One Hole in the Puzzle", "body": "There were 1,000 pieces this morning. The dog looks guilty.", "action": "Check the rug" },
           { "title": "House Rules", "body": "Nobody has read the manual since 2009, and it shows.", "action": "Look it up" },
           { "title": "Is It Still Your Turn?", "body": "Your tea is cold and the bishop hasn't moved.", "action": "Move the bishop" },
@@ -211,7 +211,7 @@
       "sets": {
         "sampler_01": [
           { "title": "Moon Over the Garage", "body": "Bigger than last night, or the garage got smaller.", "action": "Look up" },
-          { "title": "A Wish, Just in Case", "body": "Probably a plane. The wish is already on its way.", "action": "Wish again" },
+          { "title": "Wish, Just in Case", "body": "Probably a plane. The wish is already on its way.", "action": "Wish again" },
           { "title": "Telescope Trouble", "body": "An hour of setup for one very sharp view of a streetlight.", "action": "Aim higher" },
           { "title": "Cardboard Rocket", "body": "Launch is at four. The pilot needs a snack and a nap first.", "action": "Start countdown" },
           { "title": "Anybody Out There?", "body": "The space station went by at 8:14. You waved. It was busy.", "action": "Wave anyway" },
@@ -252,7 +252,7 @@
       "words": ["Agenda", "Calendar", "Notebook", "Deadline", "Weekday", "Errand"],
       "sets": {
         "sampler_01": [
-          { "title": "The List Has a List", "body": "Step one is finding the first list. It's under the second.", "action": "Check off one" },
+          { "title": "A List of Lists", "body": "Step one is finding the first list. It's under the second.", "action": "Check off one" },
           { "title": "Meeting About Meetings", "body": "This one ran long, so there's a follow-up next week.", "action": "Send a summary" },
           { "title": "Alarm, Snooze, Repeat", "body": "The early start is now a regular start with wild hair.", "action": "Get up" },
           { "title": "Is It Already Friday?", "body": "Monday's plans would like a word. So would Tuesday's.", "action": "Push it a week" },
