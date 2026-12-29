@@ -162,7 +162,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 
 ### End
 
-- [ ] 14. The full run by the test table, once from scratch.
+- [x] 14. The full run by the test table, once from scratch.
 
 ## Test cases
 
