@@ -9,7 +9,7 @@ internal val projectRoot: File = generateSequence(File("").absoluteFile) { it.pa
 private val topFoldersWithoutProductionCode = setOf("docs", "engine", "cipher")
 
 private val foldersWithoutProductionCode =
-    setOf("build", ".claude", ".git", ".gradle", ".idea", ".kotlin")
+    setOf("build", ".claude", ".git", ".gradle", ".idea", ".kotlin", "xcuserdata")
 
 private const val LINE_START_WITH_WHOLE_STRINGS = """(?m)^([^"\n]*"(\\.|[^"\\\n])*")*[^"\n]*"""
 

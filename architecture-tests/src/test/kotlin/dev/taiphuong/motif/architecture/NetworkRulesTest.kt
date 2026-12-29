@@ -306,7 +306,8 @@ class NetworkRulesTest {
             "core/render/src/commonMain/kotlin/dev/taiphuong/motif/build",
             "core/render/src/commonMain/kotlin/dev/taiphuong/motif/docs",
         )
-        val skippedFolders = listOf("docs", "engine", "cipher", "core/model/build", ".git")
+        val skippedFolders =
+            listOf("docs", "engine", "cipher", "core/model/build", ".git", "iosApp/iosApp.xcodeproj/xcuserdata")
 
         assertEquals(
             foldersWithProductionCode,
