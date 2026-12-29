@@ -1,6 +1,6 @@
 # Open points before Milestone 7, plan
 
-Status: Waiting for review
+Status: Approved by the developer on 29 December 2026
 
 Issue 325. A reply gets a time limit, a full storage no longer ends the app, and typed text stays out of the log. One pull request.
 
