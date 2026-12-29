@@ -1,6 +1,6 @@
 # Milestone 6, part 3: the app learns and cleans up, plan
 
-Status: Waiting for review
+Status: Approved (2026-12-29)
 
 Issue #321. After it, saves and "Not for me" change what "Quick mix" makes, and designs that nobody saved go after 30 days.
 
