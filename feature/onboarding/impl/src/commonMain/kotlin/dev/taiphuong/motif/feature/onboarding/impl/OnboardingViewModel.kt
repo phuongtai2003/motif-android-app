@@ -84,8 +84,9 @@ internal class OnboardingViewModel(
         if (picks == picksBefore) return
         showPicks(picks)
         write {
-            val result = tasteRepository.setPicked(tag, isPicked = tag in picks.tags)
-            if (result is TasteWriteResult.Failed) {
+            val isPicked = tag in picks.tags
+            val hasNoRoom = isPicked && state.value.picks.namesOf(tag.kind).size > tag.kind.mostPicks
+            if (hasNoRoom || tasteRepository.setPicked(tag, isPicked) is TasteWriteResult.Failed) {
                 showPicks(state.value.picks.withPlaceOf(tag, picksBefore))
                 send(OnboardingEffect.ShowSaveFailure)
             }
