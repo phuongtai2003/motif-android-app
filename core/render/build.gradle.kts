@@ -7,7 +7,6 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
             implementation(projects.domain.design)
-            implementation(libs.compose.ui.tooling.preview)
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.kotlinx.serialization.json)
