@@ -16,7 +16,7 @@ Two rules hold for every part:
 | Part | Goal | Depends on | Size | Status |
 |---|---|---|---|---|
 | 1 | The material: 21 palettes, the theme texts and the words for names | Nothing | S, about 4 pull requests | Built on 29 December 2026 in four pull requests. The test report and the security report say ready |
-| 2 | Feed reads pages, has the type bar and grows with "Quick mix" | 1 | L, about 13 | To do |
+| 2 | Feed reads pages, has the type bar and grows with "Quick mix" | 1 | L, 15 pull requests | Planned and approved on 29 December 2026, being built |
 | 3 | The app learns from saves and "Not for me", and old designs go away | 2 | M, about 7 | To do |
 | 4 | Onboarding, from Welcome to a Feed in the user's taste | 3 | L, about 13 | To do |
 | 5 | Tastes in Settings, and a fresh Feed on request | 4 | M, about 6 | To do |
