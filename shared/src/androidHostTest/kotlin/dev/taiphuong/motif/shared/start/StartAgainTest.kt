@@ -1,8 +1,12 @@
 package dev.taiphuong.motif.shared.start
 
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasContentDescription
@@ -10,7 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
@@ -45,7 +49,7 @@ class StartAgainTest {
     val koin = KoinWithFakes(designs, realTemplates)
 
     @get:Rule(order = 1)
-    val composeRule = createComposeRule()
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val restoration = StateRestorationTester(composeRule)
     private var startScreen by mutableStateOf(StartScreen.FEED)
@@ -104,12 +108,25 @@ class StartAgainTest {
     }
 
     @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a turn on Here's your taste keeps the same five designs`() {
+        startScreen = StartScreen.ONBOARDING
+        showInActivity()
+        tapToYourTaste()
+        val designsBefore = designsOfYourTaste()
+        assertEquals(5, designsBefore.size)
+
+        composeRule.activityRule.scenario.recreate()
+        showInActivity()
+
+        assertEquals(designsBefore, designsOfYourTaste())
+    }
+
+    @Test
     fun `ten taps lead from Welcome to twenty designs that start with the picked style and tone`() {
         show(StartScreen.ONBOARDING)
-        val taps =
-            listOf("Start", "Music", "Continue", "Minimal", "Continue", "Warm", "Continue", "Continue", "Skip")
 
-        taps.forEach { tap(hasText(it) and isEnabled()) }
+        tapToYourTaste()
         tap(hasText("Looks good") and isEnabled())
         composeRule.waitUntil(WAIT_MILLIS) { designs.freshPages.isNotEmpty() }
         startScreen = StartScreen.CHOOSE_MODEL
@@ -122,6 +139,18 @@ class StartAgainTest {
 
         runBlocking { GlobalContext.get().get<AddQuickMix>()(type = null) }
         assertEquals(20, designs.addedPages.single().size)
+    }
+
+    private fun tapToYourTaste() =
+        listOf("Start", "Music", "Continue", "Minimal", "Continue", "Warm", "Continue", "Continue", "Skip")
+            .forEach { tap(hasText(it) and isEnabled()) }
+
+    private fun designsOfYourTaste(): List<String> {
+        waitFor(hasText("Looks good") and isEnabled())
+        return composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)).fetchSemanticsNodes()
+            .map { node -> node.config[SemanticsProperties.Text].joinToString() }
+            .dropWhile { it != "for Music" }
+            .minus(listOf("for Music", "Looks good"))
     }
 
     private fun waitFor(matcher: SemanticsMatcher) = composeRule.waitUntil(WAIT_MILLIS) {
@@ -145,14 +174,19 @@ class StartAgainTest {
 
     private fun show(firstStart: StartScreen) {
         startScreen = firstStart
-        restoration.setContent {
-            MotifApp(
-                appearance = Appearance(),
-                startScreen = startScreen,
-                hasTryAgainFailed = false,
-                showDeveloperTools = false,
-                onIntent = {},
-            )
-        }
+        restoration.setContent { App() }
     }
+
+    private fun showInActivity() = composeRule.runOnUiThread {
+        composeRule.activity.setContent { App() }
+    }
+
+    @Composable
+    private fun App() = MotifApp(
+        appearance = Appearance(),
+        startScreen = startScreen,
+        hasTryAgainFailed = false,
+        showDeveloperTools = false,
+        onIntent = {},
+    )
 }
