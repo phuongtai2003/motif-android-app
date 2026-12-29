@@ -22,7 +22,7 @@ import dev.taiphuong.motif.core.testing.fixture.largeModel
 import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -36,7 +36,7 @@ class ModelCardStatesTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val actions = mutableListOf<AiModelsAction>()
+    private val intents = mutableListOf<AiModelsIntent>()
     private val savedPart = ProgressBarRangeInfo(SAVED_BYTES.toFloat() / largeModel.sizeBytes, 0f..1f)
 
     @Test
@@ -48,7 +48,7 @@ class ModelCardStatesTest {
 
         tap("Stop Large model")
 
-        assertEquals(listOf<AiModelsAction>(AiModelsAction.Stop(largeModel.id)), actions)
+        assertEquals(listOf<AiModelsIntent>(AiModelsIntent.Stop(largeModel.id)), intents)
     }
 
     @Test
@@ -68,7 +68,7 @@ class ModelCardStatesTest {
 
         tap("Continue Large model")
 
-        assertEquals(listOf<AiModelsAction>(AiModelsAction.Download(largeModel.id)), actions)
+        assertEquals(listOf<AiModelsIntent>(AiModelsIntent.Download(largeModel.id)), intents)
     }
 
     @Test
@@ -87,7 +87,7 @@ class ModelCardStatesTest {
 
         tap("Retry Large model")
 
-        assertEquals(listOf<AiModelsAction>(AiModelsAction.Download(largeModel.id)), actions)
+        assertEquals(listOf<AiModelsIntent>(AiModelsIntent.Download(largeModel.id)), intents)
     }
 
     @Test
@@ -124,7 +124,7 @@ class ModelCardStatesTest {
 
         tap("Delete Large model")
 
-        assertEquals(listOf<AiModelsAction>(AiModelsAction.AskToDelete(largeModel.id)), actions)
+        assertEquals(listOf<AiModelsIntent>(AiModelsIntent.AskToDelete(largeModel.id)), intents)
     }
 
     @Test
@@ -194,7 +194,7 @@ class ModelCardStatesTest {
         MotifTheme(darkTheme = false) {
             Column {
                 items.forEach { item ->
-                    ModelCard(item = item, canStartDownload = canStartDownload, onAction = { actions += it })
+                    ModelCard(item = item, canStartDownload = canStartDownload, onIntent = { intents += it })
                 }
             }
         }

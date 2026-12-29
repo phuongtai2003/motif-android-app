@@ -14,7 +14,10 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +26,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -36,6 +40,8 @@ internal class FeedViewModel(
     private var cellsJob: Job? = null
     private val _state = MutableStateFlow(FeedUiState(cells = newCellsOf(type = null)))
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
+    private val _effects = Channel<FeedEffect>(Channel.BUFFERED)
+    val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
     private var emptyCheck: Job? = null
 
     init {
@@ -43,7 +49,22 @@ internal class FeedViewModel(
         viewModelScope.launch { followFirstDesignOfSelectedType() }
     }
 
-    fun onTypeSelect(type: ComponentType?) {
+    fun onIntent(intent: FeedIntent) {
+        when (intent) {
+            is FeedIntent.OpenDesign -> send(FeedEffect.ShowDetail(intent.id))
+            is FeedIntent.SetSaved -> setSaved(intent.id, intent.isSaved)
+            is FeedIntent.AddToCollection -> send(FeedEffect.Navigate(AddToCollectionNavKey(intent.id)))
+            is FeedIntent.SelectType -> selectType(intent.type)
+            FeedIntent.QuickMix -> quickMix()
+            FeedIntent.OpenSettings -> send(FeedEffect.Navigate(SettingsNavKey))
+        }
+    }
+
+    private fun send(effect: FeedEffect) {
+        _effects.trySend(effect)
+    }
+
+    private fun selectType(type: ComponentType?) {
         if (type == state.value.selectedType) return
         val cells = newCellsOf(type)
         _state.update {
@@ -58,7 +79,7 @@ internal class FeedViewModel(
         fillIfEmpty()
     }
 
-    fun onQuickMix() {
+    private fun quickMix() {
         if (state.value.mix == MixState.WORKING) return
         emptyCheck?.cancel()
         val type = state.value.selectedType
@@ -73,7 +94,7 @@ internal class FeedViewModel(
         }
     }
 
-    fun onSavedChange(id: DesignId, isSaved: Boolean) {
+    private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
             if (isSaved) designRepository.save(id) else designRepository.unsave(id)
         }
@@ -113,7 +134,7 @@ internal class FeedViewModel(
         emptyCheck?.cancel()
         emptyCheck = viewModelScope.launch {
             val firstDesign = designRepository.observeFirstOfFeed(state.value.selectedType).first()
-            if (firstDesign == null) onQuickMix()
+            if (firstDesign == null) quickMix()
         }
     }
 

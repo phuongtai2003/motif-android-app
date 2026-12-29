@@ -39,7 +39,15 @@ class MainViewModel(
         }
     }
 
-    fun onTryAgain() {
+    fun onIntent(intent: MainIntent) {
+        when (intent) {
+            MainIntent.TryAgain -> tryAgain()
+            MainIntent.StartFresh -> startFresh()
+            MainIntent.LeaveApp -> modelSession.value.closeAfterCurrentReply()
+        }
+    }
+
+    private fun tryAgain() {
         if (!canRequestStorage()) return
         storageRequest = viewModelScope.launch {
             val storageState = designStorage.open()
@@ -48,12 +56,10 @@ class MainViewModel(
         }
     }
 
-    fun onStartFresh() {
+    private fun startFresh() {
         if (!canRequestStorage()) return
         storageRequest = viewModelScope.launch { showStartScreen(designStorage.startFresh()) }
     }
-
-    fun onAppWentToBackground() = modelSession.value.closeAfterCurrentReply()
 
     private fun canRequestStorage(): Boolean =
         state.value.startScreen == StartScreen.DATABASE_ERROR && storageRequest?.isActive != true

@@ -40,15 +40,6 @@ internal fun LibraryPicture(
     selectedDesign: DesignId? = null,
 ) {
     MotifTheme(darkTheme = darkTheme) {
-        LibraryScreen(
-            state = state,
-            selectedDesign = selectedDesign,
-            onDesignClick = {},
-            onSavedChange = { _, _ -> },
-            onAddToCollection = {},
-            onTagSelect = {},
-            onShowCollections = {},
-            modifier = modifier,
-        )
+        LibraryContent(state = state, selectedDesign = selectedDesign, onIntent = {}, modifier = modifier)
     }
 }

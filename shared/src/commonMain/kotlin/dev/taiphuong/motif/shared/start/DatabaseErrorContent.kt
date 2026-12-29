@@ -45,22 +45,25 @@ private val ContentMaxWidth = 600.dp
 private val StickerSize = 96.dp
 
 @Composable
-fun DatabaseErrorScreen(
+internal fun DatabaseErrorContent(
     hasTryAgainFailed: Boolean,
-    onTryAgain: () -> Unit,
-    onStartFresh: () -> Unit,
+    onIntent: (MainIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var showsQuestion by rememberSaveable { mutableStateOf(false) }
 
     Box(modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
-        DatabaseError(hasTryAgainFailed, onTryAgain, onStartFreshClick = { showsQuestion = true })
+        DatabaseError(
+            hasTryAgainFailed = hasTryAgainFailed,
+            onTryAgain = { onIntent(MainIntent.TryAgain) },
+            onStartFreshClick = { showsQuestion = true },
+        )
     }
     if (showsQuestion) {
         StartFreshQuestion(
             onConfirm = {
                 showsQuestion = false
-                onStartFresh()
+                onIntent(MainIntent.StartFresh)
             },
             onDismiss = { showsQuestion = false },
         )

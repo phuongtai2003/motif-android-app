@@ -14,53 +14,109 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
+import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.DesignGrid
+import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.library.impl.Res
-import dev.taiphuong.motif.feature.library.impl.collection.component.CollectionMessageSnackbar
 import dev.taiphuong.motif.feature.library.impl.collection.component.CollectionTopBar
 import dev.taiphuong.motif.feature.library.impl.component.CollectionNameDialog
 import dev.taiphuong.motif.feature.library.impl.component.EmptyState
 import dev.taiphuong.motif.feature.library.impl.library_collection_empty
 import dev.taiphuong.motif.feature.library.impl.library_collection_empty_hint
+import dev.taiphuong.motif.feature.library.impl.library_could_not_delete
+import dev.taiphuong.motif.feature.library.impl.library_could_not_remove
 import dev.taiphuong.motif.feature.library.impl.library_delete
 import dev.taiphuong.motif.feature.library.impl.library_delete_cancel
 import dev.taiphuong.motif.feature.library.impl.library_delete_hint
 import dev.taiphuong.motif.feature.library.impl.library_delete_title
 import dev.taiphuong.motif.feature.library.impl.library_name_save
 import dev.taiphuong.motif.feature.library.impl.library_rename_collection
+import kotlinx.coroutines.flow.Flow
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun CollectionScreen(
+    viewModel: CollectionViewModel,
+    openDesign: DesignId?,
+    isOnTop: Boolean,
+    onShowDetail: (DesignId) -> Unit,
+    onNavigate: (NavKey) -> Unit,
+    onGoBack: () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val showsTwoPanes = LocalShowsTwoPanes.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    CollectionEffects(viewModel.effects, snackbarHostState, onShowDetail, onNavigate, onGoBack)
+    if (showsTwoPanes && isOnTop) {
+        SelectFirstDesign(firstDesign = state.cells.firstOrNull()?.id, onSelect = onShowDetail)
+    }
+    CollectionContent(
+        state = state,
+        snackbarHostState = snackbarHostState,
+        selectedDesign = openDesign.takeIf { showsTwoPanes },
+        onIntent = viewModel::onIntent,
+    )
+}
+
+@Composable
+private fun CollectionEffects(
+    effects: Flow<CollectionEffect>,
+    snackbarHostState: SnackbarHostState,
+    onShowDetail: (DesignId) -> Unit,
+    onNavigate: (NavKey) -> Unit,
+    onGoBack: () -> Unit,
+) {
+    val messageTexts = CollectionMessage.entries.associateWith { stringResource(it.text) }
+    val snackbarScope = rememberCoroutineScope()
+    CollectEffects(effects) { effect ->
+        when (effect) {
+            is CollectionEffect.ShowDetail -> onShowDetail(effect.id)
+
+            is CollectionEffect.Navigate -> onNavigate(effect.key)
+
+            is CollectionEffect.ShowMessage ->
+                snackbarScope.showMessage(snackbarHostState, messageTexts.getValue(effect.message))
+
+            CollectionEffect.GoBack -> onGoBack()
+        }
+    }
+}
+
+private val CollectionMessage.text: StringResource
+    get() = when (this) {
+        CollectionMessage.COULD_NOT_DELETE -> Res.string.library_could_not_delete
+        CollectionMessage.COULD_NOT_REMOVE -> Res.string.library_could_not_remove
+    }
+
+@Composable
+internal fun CollectionContent(
     state: CollectionUiState,
+    snackbarHostState: SnackbarHostState,
     selectedDesign: DesignId?,
-    onBack: () -> Unit,
-    onDesignClick: (DesignId) -> Unit,
-    onAddToCollection: (DesignId) -> Unit,
-    onAction: (CollectionAction) -> Unit,
+    onIntent: (CollectionIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var asksToDelete by rememberSaveable { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    CollectionMessageSnackbar(
-        message = state.message,
-        snackbarHostState = snackbarHostState,
-        onMessageDismiss = { onAction(CollectionAction.DismissMessage) },
-    )
     Box(modifier) {
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
             topBar = {
                 CollectionTopBar(
                     name = state.name,
-                    onBack = onBack,
-                    onRename = { onAction(CollectionAction.StartRename) },
+                    onBack = { onIntent(CollectionIntent.GoBack) },
+                    onRename = { onIntent(CollectionIntent.StartRename) },
                     onDelete = { asksToDelete = true },
                 )
             },
@@ -68,7 +124,7 @@ internal fun CollectionScreen(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
-            CollectionDesigns(state, selectedDesign, onDesignClick, onAddToCollection, onAction, barPadding)
+            CollectionDesigns(state, selectedDesign, onIntent, barPadding)
         }
     }
     if (state.isRenaming) {
@@ -76,8 +132,8 @@ internal fun CollectionScreen(
             title = stringResource(Res.string.library_rename_collection),
             confirmLabel = stringResource(Res.string.library_name_save),
             lastResult = state.lastRenameResult,
-            onConfirm = { onAction(CollectionAction.Rename(it)) },
-            onDismiss = { onAction(CollectionAction.DismissRename) },
+            onConfirm = { onIntent(CollectionIntent.Rename(it)) },
+            onDismiss = { onIntent(CollectionIntent.DismissRename) },
             firstName = state.name,
         )
     }
@@ -86,7 +142,7 @@ internal fun CollectionScreen(
             name = state.name,
             onConfirm = {
                 asksToDelete = false
-                onAction(CollectionAction.Delete)
+                onIntent(CollectionIntent.Delete)
             },
             onDismiss = { asksToDelete = false },
         )
@@ -97,9 +153,7 @@ internal fun CollectionScreen(
 private fun CollectionDesigns(
     state: CollectionUiState,
     selectedDesign: DesignId?,
-    onDesignClick: (DesignId) -> Unit,
-    onAddToCollection: (DesignId) -> Unit,
-    onAction: (CollectionAction) -> Unit,
+    onIntent: (CollectionIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
     if (state.cells.isEmpty() && !state.isLoading) {
@@ -111,12 +165,12 @@ private fun CollectionDesigns(
     } else {
         DesignGrid(
             cells = state.cells,
-            onDesignClick = onDesignClick,
-            onSavedChange = { id, isSaved -> onAction(CollectionAction.SetSaved(id, isSaved)) },
-            onAddToCollection = onAddToCollection,
+            onDesignClick = { onIntent(CollectionIntent.OpenDesign(it)) },
+            onSavedChange = { id, isSaved -> onIntent(CollectionIntent.SetSaved(id, isSaved)) },
+            onAddToCollection = { onIntent(CollectionIntent.AddToCollection(it)) },
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
-            onRemoveFromCollection = { id -> onAction(CollectionAction.RemoveDesign(id)) },
+            onRemoveFromCollection = { id -> onIntent(CollectionIntent.RemoveDesign(id)) },
         )
     }
 }

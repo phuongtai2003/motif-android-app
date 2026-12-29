@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl.appearance
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
@@ -11,8 +12,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -35,7 +40,7 @@ class AppearanceViewModelTest {
     fun `a picked dark theme changes only the dark theme`() {
         val viewModel = AppearanceViewModel(repository)
 
-        viewModel.setDarkTheme(ColorTheme.BUBBLEGUM)
+        viewModel.onIntent(AppearanceIntent.PickDarkTheme(ColorTheme.BUBBLEGUM))
 
         assertEquals(stored.copy(darkTheme = ColorTheme.BUBBLEGUM), viewModel.state.value.appearance)
     }
@@ -44,7 +49,7 @@ class AppearanceViewModelTest {
     fun `a picked light theme changes only the light theme`() {
         val viewModel = AppearanceViewModel(repository)
 
-        viewModel.setLightTheme(ColorTheme.DYNAMIC)
+        viewModel.onIntent(AppearanceIntent.PickLightTheme(ColorTheme.DYNAMIC))
 
         assertEquals(stored.copy(lightTheme = ColorTheme.DYNAMIC), viewModel.state.value.appearance)
     }
@@ -53,7 +58,7 @@ class AppearanceViewModelTest {
     fun `a picked mode changes only the mode`() {
         val viewModel = AppearanceViewModel(repository)
 
-        viewModel.setMode(ThemeMode.DARK)
+        viewModel.onIntent(AppearanceIntent.PickMode(ThemeMode.DARK))
 
         assertEquals(stored.copy(mode = ThemeMode.DARK), viewModel.state.value.appearance)
     }
@@ -61,19 +66,48 @@ class AppearanceViewModelTest {
     @Test
     fun `a theme that cannot be saved keeps the stored picks and shows the failure`() {
         val viewModel = AppearanceViewModel(failingRepository)
+        val effects = effectsOf(viewModel)
 
-        viewModel.setDarkTheme(ColorTheme.BUBBLEGUM)
+        viewModel.onIntent(AppearanceIntent.PickDarkTheme(ColorTheme.BUBBLEGUM))
 
-        assertEquals(AppearanceUiState(stored, showsSaveFailure = true), viewModel.state.value)
+        assertEquals(listOf<AppearanceEffect>(AppearanceEffect.ShowSaveFailure), effects)
+        assertEquals(AppearanceUiState(stored), viewModel.state.value)
     }
 
     @Test
-    fun `a dismissed failure no longer shows`() {
+    fun `a failure that was shown is not sent again`() = runTest {
         val viewModel = AppearanceViewModel(failingRepository)
-        viewModel.setDarkTheme(ColorTheme.BUBBLEGUM)
+        viewModel.onIntent(AppearanceIntent.PickDarkTheme(ColorTheme.BUBBLEGUM))
+        viewModel.effects.first()
 
-        viewModel.dismissSaveFailure()
+        val effects = effectsOf(viewModel)
 
-        assertEquals(AppearanceUiState(stored, showsSaveFailure = false), viewModel.state.value)
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `a saved pick sends no effect`() {
+        val viewModel = AppearanceViewModel(repository)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(AppearanceIntent.PickDarkTheme(ColorTheme.BUBBLEGUM))
+
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `Back asks to go back`() {
+        val viewModel = AppearanceViewModel(repository)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(AppearanceIntent.GoBack)
+
+        assertEquals(listOf<AppearanceEffect>(AppearanceEffect.GoBack), effects)
+    }
+
+    private fun effectsOf(viewModel: AppearanceViewModel): List<AppearanceEffect> {
+        val effects = mutableListOf<AppearanceEffect>()
+        viewModel.viewModelScope.launch { viewModel.effects.toList(effects) }
+        return effects
     }
 }

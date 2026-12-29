@@ -11,7 +11,7 @@ private const val COLLECTION_NAV_KEY =
     "feature/library/api/src/commonMain/kotlin/dev/taiphuong/motif/feature/library/api/CollectionNavKey.kt"
 private const val SHEET_SCENES = "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/navigation/SheetScenes.kt"
 private val modalBottomSheet = nameOutsideStrings("ModalBottomSheet")
-private const val BEFORE_NEXT_DECLARATION = """(?!\bfun\b|\n[@a-z])"""
+private const val BEFORE_NEXT_DECLARATION = """(?!\bfun\b|(?<!:)\b(?:class|object|interface)\b|\n[@a-z])"""
 private val navKeyDeclaration = Regex(
     """\b(?:class|object|interface)\s+(\w+)\s*(?:\((?:$BEFORE_NEXT_DECLARATION[^{])*?\))?""" +
         """\s*:(?:$BEFORE_NEXT_DECLARATION[^{=])*(?<!<)\bNavKey\b""",
@@ -100,6 +100,9 @@ class NavigationRulesTest {
             screen to "internal data object PlantedNavKey : NavKey",
             "$api/FeedNavKey.kt" to "data object FeedNavKey : NavKey",
             "shared/src/commonMain/kotlin/Scenes.kt" to "internal class SheetScenes : SceneStrategy<NavKey> {",
+            "$api/Contract.kt" to
+                "sealed interface PlantedEffect {\n    data class Show(val id: Long) : PlantedEffect\n" +
+                "    data class Open(val key: NavKey) : PlantedEffect\n}",
             "shared/src/commonMain/kotlin/TappedNotification.kt" to
                 "data class TappedNotification(val id: Long)\n\nfun startKey(id: Long?): NavKey = FeedNavKey",
             "shared/src/commonMain/kotlin/StartPlace.kt" to

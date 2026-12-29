@@ -3,20 +3,24 @@ package dev.taiphuong.motif.feature.library.impl.collection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
-import dev.taiphuong.motif.domain.design.model.DesignCollection
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -30,6 +34,8 @@ internal class CollectionViewModel(
     private val collectionId = key.collectionId
     private val _state = MutableStateFlow(CollectionUiState())
     val state: StateFlow<CollectionUiState> = _state.asStateFlow()
+    private val _effects = Channel<CollectionEffect>(Channel.BUFFERED)
+    val effects: Flow<CollectionEffect> = _effects.receiveAsFlow()
     private var renaming: Job? = null
 
     init {
@@ -38,23 +44,41 @@ internal class CollectionViewModel(
             combine(
                 collectionRepository.observeCollection(collectionId),
                 collectionRepository.observeDesigns(collectionId),
-                ::Pair,
-            ).collect { (collection, designs) ->
-                _state.update { it.showing(collection, designs.toCells(templates)) }
-            }
+            ) { collection, designs -> collection?.let { it.name to designs } }
+                .takeWhile { it != null }
+                .filterNotNull()
+                .collect { (name, designs) ->
+                    _state.update { it.copy(name = name, cells = designs.toCells(templates), isLoading = false) }
+                }
+            send(CollectionEffect.GoBack)
         }
     }
 
-    fun onAction(action: CollectionAction) {
-        when (action) {
-            is CollectionAction.SetSaved -> setSaved(action.id, action.isSaved)
-            is CollectionAction.RemoveDesign -> removeDesign(action.id)
-            CollectionAction.StartRename -> _state.update { it.copy(isRenaming = true, lastRenameResult = null) }
-            is CollectionAction.Rename -> rename(action.typedName)
-            CollectionAction.DismissRename -> _state.update { it.copy(isRenaming = false) }
-            CollectionAction.Delete -> delete()
-            CollectionAction.DismissMessage -> _state.update { it.copy(message = null) }
+    fun onIntent(intent: CollectionIntent) {
+        when (intent) {
+            is CollectionIntent.SetSaved -> setSaved(intent.id, intent.isSaved)
+
+            is CollectionIntent.RemoveDesign -> removeDesign(intent.id)
+
+            CollectionIntent.StartRename -> _state.update { it.copy(isRenaming = true, lastRenameResult = null) }
+
+            is CollectionIntent.Rename -> rename(intent.typedName)
+
+            CollectionIntent.DismissRename -> _state.update { it.copy(isRenaming = false) }
+
+            CollectionIntent.Delete -> delete()
+
+            is CollectionIntent.OpenDesign -> send(CollectionEffect.ShowDetail(intent.id))
+
+            is CollectionIntent.AddToCollection ->
+                send(CollectionEffect.Navigate(AddToCollectionNavKey(intent.id)))
+
+            CollectionIntent.GoBack -> send(CollectionEffect.GoBack)
         }
+    }
+
+    private fun send(effect: CollectionEffect) {
+        _effects.trySend(effect)
     }
 
     private fun setSaved(id: DesignId, isSaved: Boolean) {
@@ -84,14 +108,7 @@ internal class CollectionViewModel(
 
     private fun launchWrite(messageOnFailure: CollectionMessage, write: suspend () -> CollectionWriteResult) {
         viewModelScope.launch {
-            if (write() is CollectionWriteResult.Failed) _state.update { it.copy(message = messageOnFailure) }
+            if (write() is CollectionWriteResult.Failed) send(CollectionEffect.ShowMessage(messageOnFailure))
         }
     }
 }
-
-private fun CollectionUiState.showing(collection: DesignCollection?, cells: List<DesignCell>): CollectionUiState =
-    if (collection == null) {
-        copy(isGone = true)
-    } else {
-        copy(name = collection.name, cells = cells, isLoading = false)
-    }

@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.navigation3.runtime.NavKey
 import androidx.paging.PagingData
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
@@ -18,4 +19,18 @@ internal data class FeedUiState(
     val mix: MixState = MixState.READY,
 ) {
     val isLoading: Boolean get() = firstDesign == null && mix != MixState.FAILED
+}
+
+internal sealed interface FeedIntent {
+    data class OpenDesign(val id: DesignId) : FeedIntent
+    data class SetSaved(val id: DesignId, val isSaved: Boolean) : FeedIntent
+    data class AddToCollection(val id: DesignId) : FeedIntent
+    data class SelectType(val type: ComponentType?) : FeedIntent
+    data object QuickMix : FeedIntent
+    data object OpenSettings : FeedIntent
+}
+
+internal sealed interface FeedEffect {
+    data class ShowDetail(val id: DesignId) : FeedEffect
+    data class Navigate(val key: NavKey) : FeedEffect
 }

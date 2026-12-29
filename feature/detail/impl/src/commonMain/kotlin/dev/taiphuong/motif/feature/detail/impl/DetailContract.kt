@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
-import dev.taiphuong.motif.core.model.DesignId
+import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -22,8 +22,6 @@ internal data class DetailUiState(
     val isTemplateLocked: Boolean = true,
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
-    val message: DetailMessage? = null,
-    val designForCollections: DesignId? = null,
 ) {
     val isChanged: Boolean get() = recipe != manifest?.let { design?.recipe?.resolved(it) }
 
@@ -57,32 +55,38 @@ internal fun Recipe.distinctColors(): List<String> = tokenLabels.keys
     .map { it.hex.uppercase() }
     .distinct()
 
-internal sealed interface DetailAction {
-    data class SelectSize(val size: DesignSize) : DetailAction
+internal sealed interface DetailIntent {
+    data class SelectSize(val size: DesignSize) : DetailIntent
 
-    data class SetExpanded(val expanded: Boolean) : DetailAction
+    data class SetExpanded(val expanded: Boolean) : DetailIntent
 
-    data class TogglePhrase(val token: String) : DetailAction
+    data class TogglePhrase(val token: String) : DetailIntent
 
-    data class SetIncludeScreenSizes(val include: Boolean) : DetailAction
+    data class SetIncludeScreenSizes(val include: Boolean) : DetailIntent
 
-    data class SetToken(val name: String, val value: TokenValue) : DetailAction
+    data class SetToken(val name: String, val value: TokenValue) : DetailIntent
 
-    data class SetTokenLocked(val name: String, val isLocked: Boolean) : DetailAction
+    data class SetTokenLocked(val name: String, val isLocked: Boolean) : DetailIntent
 
-    data class SetPanelLocked(val panel: TokenPanel, val isLocked: Boolean) : DetailAction
+    data class SetPanelLocked(val panel: TokenPanel, val isLocked: Boolean) : DetailIntent
 
-    data class SetTemplateLocked(val isLocked: Boolean) : DetailAction
+    data class SetTemplateLocked(val isLocked: Boolean) : DetailIntent
 
-    data object Shuffle : DetailAction
+    data object Shuffle : DetailIntent
 
-    data object ToggleSave : DetailAction
+    data object ToggleSave : DetailIntent
 
-    data object AddToCollection : DetailAction
+    data object AddToCollection : DetailIntent
 
-    data object CollectionsOpened : DetailAction
+    data object GoBack : DetailIntent
+}
 
-    data object DismissMessage : DetailAction
+internal sealed interface DetailEffect {
+    data class ShowMessage(val message: DetailMessage) : DetailEffect
+
+    data class Navigate(val key: NavKey) : DetailEffect
+
+    data object GoBack : DetailEffect
 }
 
 internal enum class DetailMessage { SAVED, SAVED_AS_NEW, REMOVED_FROM_SAVED, COULD_NOT_SAVE, EVERYTHING_LOCKED }

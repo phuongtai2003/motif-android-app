@@ -58,16 +58,17 @@ feature/<name>/impl/          domain/<name>/        data/<name>/
 
 ## Code
 
-Reference feature: Feed opens Detail. Copy its shape.
+Reference feature: Feed. Copy its shape.
 
 - **Nav key:** `@Serializable XxxNavKey` in `feature/x/api`, with ids only. Also add it to `NavKeys.ios.kt` and `NavKeysTest`.
-- **Entry:** `EntryProviderScope<NavKey>.xxxEntry(navigator)` gets the ViewModel, collects state and calls the screen. Entry and Koin module are the only public parts of an `impl`.
+- **Entry:** `EntryProviderScope<NavKey>.xxxEntry(navigator)` gets the ViewModel from Koin and calls `XxxScreen` with one callback for each kind of effect. Entry and Koin module are the only public parts of an `impl`.
 - **Koin:** one module file for each module, listed in `SharedModules.kt`. Only `*Module.kt`, `*Entry.kt` and the start files name Koin. Write `single { Impl(get()) } bind Iface::class`. Nothing is built when Koin starts.
-- **Screen:** `XxxScreen(state, callbacks)` holds no ViewModel and never navigates.
-- **ViewModel:** `_state.update { }` on one immutable `XxxUiState`. More than about 5 actions: one `onAction(XxxAction)`. The nav key is a constructor parameter.
+- **Screen:** `XxxScreen(viewModel, callbacks)` collects state and effects (`CollectEffects`) and never gets the `Navigator`. `XxxContent(state, onIntent)` only draws.
+- **Preview:** `XxxPreview.kt` beside the screen draws `XxxContent` with a filled state, without Koin. 412 x 915 dp, light.
+- **ViewModel:** `_state.update { }` on one immutable `XxxUiState`, one public `onIntent(XxxIntent)`, and `effects` for one-off events: an `XxxEffect` from a buffered `Channel`, sent with `trySend`. Navigation is an effect. The nav key is a constructor parameter.
 - **Repository:** an interface in the domain, an `internal` class in data, named after its source (`RoomDesignRepository`).
 - **Use case:** a class with `operator fun invoke`, named as a verb phrase, only when it holds logic. `usecase/` holds nothing else.
-- **Errors:** sealed result types. Never catch `CancellationException`. A failed write sets the nullable `message` of the state, a snackbar shows it, and `DismissMessage` clears it.
+- **Errors:** sealed result types. Never catch `CancellationException`. A failed write sends an effect, and the screen shows it with `showMessage`.
 - **Locks and edits in Detail:** only in `DetailViewModel`, never in saved state.
 - **Back inside a screen:** `NavigationBackHandler`, enabled only from `Lifecycle.State.STARTED`.
 - **Texts:** in `composeResources/values/strings.xml` of the module. No `%d`: use `%1$s` with `withPhoneDigits()`.

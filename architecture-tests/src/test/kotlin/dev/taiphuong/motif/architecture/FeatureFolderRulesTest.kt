@@ -13,10 +13,11 @@ class FeatureFolderRulesTest {
     private val entryInItsFolder = Regex(""".+/feature/\w+/impl/navigation/[^/]+""")
     private val koinModule = Regex(""".+/\w*FeatureModule(\.(android|ios))?\.kt""")
     private val koinModuleInItsFolder = Regex(""".+/feature/\w+/impl/di/[^/]+""")
+    private val sourceOfAScreen = Regex("""(feature/[^/]+/impl|shared)/src/.+""")
     private val contract = Regex(""".+/\w+Contract\.kt""")
     private val contractOrViewModel = Regex(""".+/\w+(Contract|ViewModel)\.kt""")
-    private val stateActionOrMessage =
-        Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w*(UiState|Action|Message)\b""")
+    private val partOfAContract =
+        Regex("""(?m)^[\w @().]*\b(class|interface|object)\s+\w*(UiState|Intent|Effect|Message)\b""")
     private val nameOfComponentPackage = Regex("""\bfeature\.\w+\.impl\.(\w+\.)*component\b""")
     private val features = readAll(productionCodeFiles).filterKeys { featureSource.matches(it) }
 
@@ -46,11 +47,11 @@ class FeatureFolderRulesTest {
     }
 
     @Test
-    fun `the state, the actions and the messages of a screen are declared in its contract`() {
+    fun `the state, the intents, the effects and the messages of a screen are declared in its contract`() {
         assertEquals(
             emptyList(),
-            otherFilesThatDeclareAContract(features),
-            "Declare an XxxUiState, XxxAction or XxxMessage in the XxxContract.kt beside its screen.",
+            otherFilesThatDeclareAContract(readAll(productionCodeFiles)),
+            "Declare an XxxUiState, XxxIntent, XxxEffect or XxxMessage in the XxxContract.kt beside its screen.",
         )
     }
 
@@ -89,15 +90,20 @@ class FeatureFolderRulesTest {
     }
 
     @Test
-    fun `a state, an action and a message outside a contract are found, and a function and a use are not`() {
+    fun `a part of a contract in another file is found, and a function and a use are not`() {
         val offenders = mapOf(
             "$FEED/FeedUiState.kt" to "internal data class FeedUiState(val isLoading: Boolean = true)",
-            "$FEED/FeedScreen.kt" to "@Immutable internal sealed interface FeedAction {",
+            "$FEED/FeedScreen.kt" to "@Immutable internal sealed interface FeedIntent {",
             "$FEED/FeedViewModel.kt" to "internal class FeedViewModel {\n    enum class FeedMessage { FAILED }\n}",
+            "$FEED/FeedIntent.kt" to "internal sealed interface FeedIntent {",
+            "$FEED/FeedEffects.kt" to "internal data class ShowDetailEffect(val id: Long)",
+            "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/start/MainUiState.kt" to
+                "data class MainUiState(val hasTryAgainFailed: Boolean = false)",
         )
         val others = mapOf(
             "$FEED/FeedContract.kt" to "internal data class FeedUiState(val message: FeedMessage? = null)",
             "$FEED/component/SaveFailureMessage.kt" to "internal fun SaveFailureMessage(state: FeedUiState) {",
+            "core/designsystem/src/commonMain/kotlin/PressEffect.kt" to "class PressEffect",
         )
 
         assertEquals(offenders.keys.toList(), otherFilesThatDeclareAContract(offenders + others))
@@ -121,7 +127,10 @@ class FeatureFolderRulesTest {
         files.keys.filter { kind.matches(it) && !folder.matches(it) }
 
     private fun otherFilesThatDeclareAContract(files: Map<String, String>): List<String> =
-        filesThatName(stateActionOrMessage, files.filterKeys { !contract.matches(it) })
+        filesThatName(
+            partOfAContract,
+            files.filterKeys { sourceOfAScreen.matches(it) && !contract.matches(it) },
+        )
 
     private fun contractsAndViewModelsThatNameAComponent(files: Map<String, String>): List<String> =
         filesThatName(nameOfComponentPackage, files.filterKeys { contractOrViewModel.matches(it) })

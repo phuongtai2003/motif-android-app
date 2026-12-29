@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.testing.fake.FakeBenchmarkRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
@@ -26,6 +27,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -72,7 +76,7 @@ class BenchmarkViewModelTest {
         assertFalse(viewModel.state.value.canRun)
 
         models.readyModels = listOf(smallModel)
-        viewModel.refreshModels()
+        viewModel.onIntent(BenchmarkIntent.RefreshModels)
 
         assertEquals(smallModel, viewModel.state.value.pickedModel)
         assertTrue(viewModel.state.value.canRun)
@@ -83,7 +87,7 @@ class BenchmarkViewModelTest {
         models.readyModels = emptyList()
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         assertEquals(RunPhase.IDLE, viewModel.state.value.phase)
@@ -95,7 +99,7 @@ class BenchmarkViewModelTest {
         models.readyModels = listOf(smallModel, largeModel)
         val viewModel = viewModel()
 
-        viewModel.pick(largeModel.id)
+        viewModel.onIntent(BenchmarkIntent.PickModel(largeModel.id))
 
         assertEquals(largeModel, viewModel.state.value.pickedModel)
     }
@@ -106,9 +110,9 @@ class BenchmarkViewModelTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         runCurrent()
-        viewModel.pick(largeModel.id)
+        viewModel.onIntent(BenchmarkIntent.PickModel(largeModel.id))
         advanceUntilIdle()
 
         assertTrue(models.requestedPicks.isEmpty())
@@ -119,7 +123,7 @@ class BenchmarkViewModelTest {
     fun `a pick of the model that is picked already is ignored`() = runTest {
         val viewModel = viewModel()
 
-        viewModel.pick(smallModel.id)
+        viewModel.onIntent(BenchmarkIntent.PickModel(smallModel.id))
 
         assertTrue(models.requestedPicks.isEmpty())
         assertTrue(engine.events.isEmpty())
@@ -132,7 +136,7 @@ class BenchmarkViewModelTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         assertEquals(RunPhase.LOADING_MODEL, viewModel.state.value.phase)
         advanceTimeBy(2_500)
 
@@ -148,7 +152,7 @@ class BenchmarkViewModelTest {
     fun `a finished run shows 10 rows and the summary and the saved path`() = runTest {
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         val state = viewModel.state.value
@@ -164,10 +168,10 @@ class BenchmarkViewModelTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceTimeBy(3_500)
         runCurrent()
-        viewModel.cancel()
+        viewModel.onIntent(BenchmarkIntent.Cancel)
         advanceUntilIdle()
 
         val state = viewModel.state.value
@@ -183,7 +187,7 @@ class BenchmarkViewModelTest {
         engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         val state = viewModel.state.value
@@ -198,9 +202,9 @@ class BenchmarkViewModelTest {
     fun `multi-token prediction and the reply format reach the engine settings and the report`() = runTest {
         val viewModel = viewModel()
 
-        viewModel.setMultiTokenPrediction(true)
-        viewModel.setReplyFormat(ReplyFormat.JSON_SCHEMA)
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.SetMultiTokenPrediction(true))
+        viewModel.onIntent(BenchmarkIntent.SetReplyFormat(ReplyFormat.JSON_SCHEMA))
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         val settings = engine.loadedSettings.single()
@@ -215,13 +219,13 @@ class BenchmarkViewModelTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         runCurrent()
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
         assertEquals(10, engine.prompts.size)
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         assertEquals(20, engine.prompts.size)
@@ -235,10 +239,10 @@ class BenchmarkViewModelTest {
         engine.replyMillis = 1_000
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceTimeBy(2_000)
-        viewModel.cancel()
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Cancel)
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         assertEquals(listOf("load"), engine.events.filter { it != "reply" })
@@ -252,9 +256,28 @@ class BenchmarkViewModelTest {
         repository.result = SaveResult.Failed("disk full")
         val viewModel = viewModel()
 
-        viewModel.run()
+        viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
         assertEquals(SaveResult.Failed("disk full"), viewModel.state.value.save)
+    }
+
+    @Test
+    fun `GoBack cancels a run and then asks to go back`() = runTest {
+        engine.replyMillis = 1_000
+        val viewModel = viewModel()
+        val effects = mutableListOf<Pair<BenchmarkEffect, RunPhase>>()
+        viewModel.viewModelScope.launch {
+            viewModel.effects.map { it to viewModel.state.value.phase }.toList(effects)
+        }
+        viewModel.onIntent(BenchmarkIntent.Run)
+        advanceTimeBy(3_500)
+
+        viewModel.onIntent(BenchmarkIntent.GoBack)
+        advanceUntilIdle()
+
+        assertEquals(listOf<Pair<BenchmarkEffect, RunPhase>>(BenchmarkEffect.GoBack to RunPhase.CANCELLED), effects)
+        assertEquals(RunPhase.CANCELLED, viewModel.state.value.phase)
+        assertTrue(repository.savedReports.isEmpty())
     }
 }

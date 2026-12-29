@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.detail.impl
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -13,19 +14,18 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.CollectionsOpened
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.DismissMessage
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SelectSize
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetIncludeScreenSizes
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -36,6 +36,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -108,11 +110,11 @@ class DetailViewModelTest {
     fun `the switch takes the screen sizes out of the prompt and puts them back`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(SetIncludeScreenSizes(false))
+        viewModel.onIntent(SetIncludeScreenSizes(false))
         assertEquals(compiledPrompt(includeScreenSizes = false), viewModel.state.value.prompt)
         assertFalse(musicCard03.responsivePrompt in viewModel.state.value.prompt?.text.orEmpty())
 
-        viewModel.onAction(SetIncludeScreenSizes(true))
+        viewModel.onIntent(SetIncludeScreenSizes(true))
         assertEquals(compiledPrompt(includeScreenSizes = true), viewModel.state.value.prompt)
     }
 
@@ -120,14 +122,14 @@ class DetailViewModelTest {
     fun `a tapped phrase is highlighted and the same phrase again is not and another phrase takes over`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(TogglePhrase("radius"))
+        viewModel.onIntent(TogglePhrase("radius"))
         assertEquals("radius", viewModel.state.value.highlightedToken)
 
-        viewModel.onAction(TogglePhrase("radius"))
+        viewModel.onIntent(TogglePhrase("radius"))
         assertNull(viewModel.state.value.highlightedToken)
 
-        viewModel.onAction(TogglePhrase("radius"))
-        viewModel.onAction(TogglePhrase("blur"))
+        viewModel.onIntent(TogglePhrase("radius"))
+        viewModel.onIntent(TogglePhrase("blur"))
         assertEquals("blur", viewModel.state.value.highlightedToken)
     }
 
@@ -137,21 +139,21 @@ class DetailViewModelTest {
         val first = viewModel.state.value
         assertEquals(DesignSize.PHONE, first.size)
 
-        viewModel.onAction(SelectSize(DesignSize.TABLET))
+        viewModel.onIntent(SelectSize(DesignSize.TABLET))
         assertEquals(first.copy(size = DesignSize.TABLET), viewModel.state.value)
 
-        viewModel.onAction(SetExpanded(true))
+        viewModel.onIntent(SetExpanded(true))
         assertEquals(first.copy(size = DesignSize.TABLET, isExpanded = true), viewModel.state.value)
 
-        viewModel.onAction(SetExpanded(false))
+        viewModel.onIntent(SetExpanded(false))
         assertEquals(first.copy(size = DesignSize.TABLET), viewModel.state.value)
     }
 
     @Test
     fun `the choices are kept when the repository gives the same design again`() {
         val viewModel = viewModel()
-        viewModel.onAction(SelectSize(DesignSize.FOLDABLE))
-        viewModel.onAction(TogglePhrase("radius"))
+        viewModel.onIntent(SelectSize(DesignSize.FOLDABLE))
+        viewModel.onIntent(TogglePhrase("radius"))
         val chosen = viewModel.state.value
 
         designs.setDesigns(listOf(sampleDesign(1, "Slow Harbor")))
@@ -162,7 +164,7 @@ class DetailViewModelTest {
     @Test
     fun `a design that disappears leaves no recipe and nothing expanded`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetExpanded(true))
+        viewModel.onIntent(SetExpanded(true))
 
         designs.setDesigns(emptyList())
 
@@ -172,10 +174,10 @@ class DetailViewModelTest {
     @Test
     fun `a new number changes the recipe and its phrase in the prompt and nothing else`() {
         val viewModel = viewModel()
-        viewModel.onAction(TogglePhrase("radius"))
+        viewModel.onIntent(TogglePhrase("radius"))
         val before = viewModel.state.value
 
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
 
         val after = viewModel.state.value
         val recipe = checkNotNull(before.recipe)
@@ -190,11 +192,11 @@ class DetailViewModelTest {
         val viewModel = viewModel()
         val before = viewModel.state.value
 
-        viewModel.onAction(SetToken("borderWidth", TokenValue.Number(2)))
-        viewModel.onAction(SetToken("glow", TokenValue.Number(2)))
-        viewModel.onAction(SetToken("radius", TokenValue.Number(41)))
-        viewModel.onAction(SetToken("radius", TokenValue.Option("serif")))
-        viewModel.onAction(SetToken("font", TokenValue.Option("comic")))
+        viewModel.onIntent(SetToken("borderWidth", TokenValue.Number(2)))
+        viewModel.onIntent(SetToken("glow", TokenValue.Number(2)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(41)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Option("serif")))
+        viewModel.onIntent(SetToken("font", TokenValue.Option("comic")))
 
         assertEquals(before, viewModel.state.value)
     }
@@ -203,7 +205,7 @@ class DetailViewModelTest {
     fun `a new color is in the recipe and in the prompt with its name`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(SetToken("primary", TokenValue.Color("#00FF00")))
+        viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
 
         assertEquals(TokenValue.Color("#00FF00"), viewModel.state.value.recipe?.tokens?.get("primary"))
         assertTrue("bright green (#00FF00)" in viewModel.state.value.prompt?.text.orEmpty())
@@ -218,7 +220,7 @@ class DetailViewModelTest {
         val swatches = listOf("#0E2A33", "#FFFFFF", "#F2C38B")
         assertEquals(swatches, viewModel.state.value.swatches)
 
-        viewModel.onAction(SetToken("accent", TokenValue.Color("#00FF00")))
+        viewModel.onIntent(SetToken("accent", TokenValue.Color("#00FF00")))
 
         assertEquals(swatches, viewModel.state.value.swatches)
     }
@@ -227,17 +229,17 @@ class DetailViewModelTest {
     fun `the prompt has the press duration unless the press is a spring`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(SetToken("pressEase", TokenValue.Option("smooth")))
+        viewModel.onIntent(SetToken("pressEase", TokenValue.Option("smooth")))
         assertTrue("(220ms)" in viewModel.state.value.prompt?.text.orEmpty())
 
-        viewModel.onAction(SetToken("pressEase", TokenValue.Option("spring")))
+        viewModel.onIntent(SetToken("pressEase", TokenValue.Option("spring")))
         assertFalse("ms" in viewModel.state.value.prompt?.text.orEmpty())
     }
 
     @Test
     fun `an edit is kept when the repository gives the design again`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         val edited = viewModel.state.value
 
         designs.setDesigns(listOf(sampleDesign(1, "Slow Harbor")))
@@ -248,27 +250,35 @@ class DetailViewModelTest {
     @Test
     fun `Save keeps a design that is not changed and a second tap removes it from saved`() {
         val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
         assertFalse(viewModel.state.value.isSaved)
 
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
         assertEquals(design.copy(isSaved = true), stored(design.id))
         assertTrue(viewModel.state.value.isSaved)
-        assertEquals(DetailMessage.SAVED, viewModel.state.value.message)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.SAVED)), effects)
 
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
         assertEquals(design, stored(design.id))
         assertFalse(viewModel.state.value.isSaved)
-        assertEquals(DetailMessage.REMOVED_FROM_SAVED, viewModel.state.value.message)
+        assertEquals(
+            listOf<DetailEffect>(
+                DetailEffect.ShowMessage(DetailMessage.SAVED),
+                DetailEffect.ShowMessage(DetailMessage.REMOVED_FROM_SAVED),
+            ),
+            effects,
+        )
     }
 
     @Test
-    fun `a dismissed message no longer shows`() {
+    fun `a message that was taken is not sent again`() = runTest {
         val viewModel = viewModel()
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
+        assertEquals(DetailEffect.ShowMessage(DetailMessage.SAVED), viewModel.effects.first())
 
-        viewModel.onAction(DismissMessage)
+        val effects = viewModel.recordEffects()
 
-        assertNull(viewModel.state.value.message)
+        assertEquals(emptyList(), effects)
         assertTrue(viewModel.state.value.isSaved)
     }
 
@@ -278,20 +288,21 @@ class DetailViewModelTest {
         val viewModel = viewModel()
         assertTrue(viewModel.state.value.isSaved)
 
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         assertFalse(viewModel.state.value.isSaved)
 
-        viewModel.onAction(SetToken("radius", TokenValue.Number(32)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(32)))
         assertTrue(viewModel.state.value.isSaved)
     }
 
     @Test
     fun `Save on a changed design keeps the values on the screen as a copy and Detail shows the copy`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("primary", TokenValue.Color("#00FF00")))
+        val effects = viewModel.recordEffects()
+        viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
         val changed = viewModel.state.value
 
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
 
         val after = viewModel.state.value
         val copy = Design(DesignId(2), checkNotNull(changed.recipe), isSaved = true)
@@ -302,14 +313,14 @@ class DetailViewModelTest {
         assertEquals(changed.recipe, after.recipe)
         assertEquals(changed.recipe.distinctColors(), after.swatches)
         assertTrue(after.isSaved)
-        assertEquals(DetailMessage.SAVED_AS_NEW, after.message)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.SAVED_AS_NEW)), effects)
     }
 
     @Test
     fun `after a copy the mark follows the copy and not the design that was opened`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(ToggleSave)
         val copy = checkNotNull(viewModel.state.value.design)
 
         designs.setDesigns(listOf(design.copy(isSaved = true), copy.copy(isSaved = false)))
@@ -322,12 +333,12 @@ class DetailViewModelTest {
     @Test
     fun `a second change and Save makes a copy of the first copy`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(ToggleSave)
 
-        viewModel.onAction(SetToken("radius", TokenValue.Number(30)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(30)))
         assertFalse(viewModel.state.value.isSaved)
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
 
         assertEquals(DesignId(3), viewModel.state.value.design?.id)
         assertEquals(DesignId(2), designs.parentOf(DesignId(3)))
@@ -337,17 +348,20 @@ class DetailViewModelTest {
     @Test
     fun `a write that fails changes nothing and says so`() {
         val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
         designs.failsWrites = true
         val before = viewModel.state.value
 
-        viewModel.onAction(ToggleSave)
-        assertEquals(before.copy(message = DetailMessage.COULD_NOT_SAVE), viewModel.state.value)
+        viewModel.onIntent(ToggleSave)
+        assertEquals(before, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.COULD_NOT_SAVE)), effects)
 
-        viewModel.onAction(DismissMessage)
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        effects.clear()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         val changed = viewModel.state.value
-        viewModel.onAction(ToggleSave)
-        assertEquals(changed.copy(message = DetailMessage.COULD_NOT_SAVE), viewModel.state.value)
+        viewModel.onIntent(ToggleSave)
+        assertEquals(changed, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.COULD_NOT_SAVE)), effects)
         assertEquals(design, stored(design.id))
         assertNull(stored(DesignId(2)))
     }
@@ -357,36 +371,38 @@ class DetailViewModelTest {
         designs.setDesigns(listOf(design.copy(isSaved = true)))
         val viewModel = viewModel()
         designs.failsWrites = true
+        val effects = viewModel.recordEffects()
 
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
 
         assertTrue(viewModel.state.value.isSaved)
-        assertEquals(DetailMessage.COULD_NOT_SAVE, viewModel.state.value.message)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.COULD_NOT_SAVE)), effects)
     }
 
     @Test
     fun `a second tap while a write runs writes nothing more`() = runTest {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         designs.writeMillis = 1_000
+        val effects = viewModel.recordEffects()
 
-        viewModel.onAction(ToggleSave)
-        viewModel.onAction(ToggleSave)
-        assertNull(viewModel.state.value.message)
+        viewModel.onIntent(ToggleSave)
+        viewModel.onIntent(ToggleSave)
+        assertEquals(emptyList(), effects)
         advanceUntilIdle()
 
         assertEquals(listOf(DesignId(2)), designs.observeSavedDesigns().first().map { it.id })
-        assertEquals(DetailMessage.SAVED_AS_NEW, viewModel.state.value.message)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.SAVED_AS_NEW)), effects)
     }
 
     @Test
     fun `a value changed while the copy is written stays on the screen and is not saved`() = runTest {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         designs.writeMillis = 1_000
 
-        viewModel.onAction(ToggleSave)
-        viewModel.onAction(SetToken("radius", TokenValue.Number(30)))
+        viewModel.onIntent(ToggleSave)
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(30)))
         advanceUntilIdle()
 
         assertEquals(TokenValue.Number(31), stored(DesignId(2))?.recipe?.tokens?.get("radius"))
@@ -397,14 +413,14 @@ class DetailViewModelTest {
     @Test
     fun `a new row of the design changes the mark and keeps the changed values`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         val changed = viewModel.state.value
 
         designs.setDesigns(listOf(design.copy(isSaved = true)))
         assertEquals(changed.recipe, viewModel.state.value.recipe)
         assertFalse(viewModel.state.value.isSaved)
 
-        viewModel.onAction(SetToken("radius", TokenValue.Number(32)))
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(32)))
         assertTrue(viewModel.state.value.isSaved)
     }
 
@@ -412,48 +428,56 @@ class DetailViewModelTest {
     fun `Save does nothing without a design`() {
         val viewModel = viewModel(id = 99)
 
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
 
         assertEquals(DetailUiState(isLoading = false), viewModel.state.value)
     }
 
     @Test
-    fun `Add to collection names the design on the screen until the sheet is open`() {
+    fun `Add to collection asks for the sheet of the design on the screen`() {
         val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
         val before = viewModel.state.value
 
-        viewModel.onAction(AddToCollection)
-        assertEquals(before.copy(designForCollections = design.id), viewModel.state.value)
+        viewModel.onIntent(AddToCollection)
 
-        viewModel.onAction(CollectionsOpened)
+        assertEquals(listOf<DetailEffect>(DetailEffect.Navigate(AddToCollectionNavKey(design.id))), effects)
         assertEquals(before, viewModel.state.value)
     }
 
     @Test
-    fun `Add to collection on a changed design saves a copy first and names the copy`() {
+    fun `Add to collection on a changed design saves a copy first and then asks for the sheet of the copy`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val effects = viewModel.recordEffects()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         val changed = viewModel.state.value
 
-        viewModel.onAction(AddToCollection)
+        viewModel.onIntent(AddToCollection)
 
         val copy = Design(DesignId(2), checkNotNull(changed.recipe), isSaved = true)
         assertEquals(copy, stored(copy.id))
         assertEquals(copy, viewModel.state.value.design)
-        assertEquals(copy.id, viewModel.state.value.designForCollections)
-        assertEquals(DetailMessage.SAVED_AS_NEW, viewModel.state.value.message)
+        assertEquals(
+            listOf(
+                DetailEffect.ShowMessage(DetailMessage.SAVED_AS_NEW),
+                DetailEffect.Navigate(AddToCollectionNavKey(copy.id)),
+            ),
+            effects,
+        )
     }
 
     @Test
-    fun `Add to collection names no design when the copy can't be written`() {
+    fun `Add to collection asks for no sheet when the copy can't be written`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetToken("radius", TokenValue.Number(31)))
+        val effects = viewModel.recordEffects()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
         val changed = viewModel.state.value
         designs.failsWrites = true
 
-        viewModel.onAction(AddToCollection)
+        viewModel.onIntent(AddToCollection)
 
-        assertEquals(changed.copy(message = DetailMessage.COULD_NOT_SAVE), viewModel.state.value)
+        assertEquals(changed, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.COULD_NOT_SAVE)), effects)
     }
 
     @Test
@@ -479,10 +503,10 @@ class DetailViewModelTest {
     fun `the lock of a token closes and opens again`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(SetTokenLocked("radius", isLocked = true))
+        viewModel.onIntent(SetTokenLocked("radius", isLocked = true))
         assertEquals(setOf("radius"), viewModel.state.value.lockedTokens)
 
-        viewModel.onAction(SetTokenLocked("radius", isLocked = false))
+        viewModel.onIntent(SetTokenLocked("radius", isLocked = false))
         assertEquals(emptySet(), viewModel.state.value.lockedTokens)
     }
 
@@ -490,12 +514,12 @@ class DetailViewModelTest {
     fun `the lock of a panel closes and opens every token of the panel that the template has`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(SetPanelLocked(TokenPanel.SHAPE, isLocked = true))
+        viewModel.onIntent(SetPanelLocked(TokenPanel.SHAPE, isLocked = true))
         assertEquals(setOf("surfaceAlpha", "radius", "blur", "space"), viewModel.state.value.lockedTokens)
         assertTrue(viewModel.state.value.isLocked(TokenPanel.SHAPE))
         assertFalse(viewModel.state.value.isLocked(TokenPanel.COLORS))
 
-        viewModel.onAction(SetPanelLocked(TokenPanel.SHAPE, isLocked = false))
+        viewModel.onIntent(SetPanelLocked(TokenPanel.SHAPE, isLocked = false))
         assertEquals(emptySet(), viewModel.state.value.lockedTokens)
         assertFalse(viewModel.state.value.isLocked(TokenPanel.SHAPE))
     }
@@ -504,10 +528,10 @@ class DetailViewModelTest {
     fun `the Motion panel is locked by its Press row alone while the press is a spring`() {
         val viewModel = viewModel()
 
-        viewModel.onAction(SetTokenLocked("pressEase", isLocked = true))
+        viewModel.onIntent(SetTokenLocked("pressEase", isLocked = true))
         assertTrue(viewModel.state.value.isLocked(TokenPanel.MOTION))
 
-        viewModel.onAction(SetToken("pressEase", TokenValue.Option("smooth")))
+        viewModel.onIntent(SetToken("pressEase", TokenValue.Option("smooth")))
         assertFalse(viewModel.state.value.isLocked(TokenPanel.MOTION))
     }
 
@@ -515,10 +539,10 @@ class DetailViewModelTest {
     fun `Shuffle changes the recipe and the prompt and keeps a locked token and writes nothing`() {
         designs.setDesigns(listOf(design.copy(isSaved = true)))
         val viewModel = viewModel()
-        viewModel.onAction(SetTokenLocked("radius", isLocked = true))
+        viewModel.onIntent(SetTokenLocked("radius", isLocked = true))
         val storedBefore = savedDesigns()
 
-        viewModel.onAction(Shuffle)
+        viewModel.onIntent(Shuffle)
 
         val after = viewModel.state.value
         val recipe = checkNotNull(after.recipe)
@@ -533,25 +557,25 @@ class DetailViewModelTest {
     @Test
     fun `Shuffle with everything locked changes nothing and says so`() {
         val viewModel = viewModel()
-        TokenPanel.entries.forEach { viewModel.onAction(SetPanelLocked(it, isLocked = true)) }
+        val effects = viewModel.recordEffects()
+        TokenPanel.entries.forEach { viewModel.onIntent(SetPanelLocked(it, isLocked = true)) }
         val before = viewModel.state.value
 
-        viewModel.onAction(Shuffle)
-        assertEquals(before.copy(message = DetailMessage.EVERYTHING_LOCKED), viewModel.state.value)
+        viewModel.onIntent(Shuffle)
 
-        viewModel.onAction(DismissMessage)
         assertEquals(before, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.EVERYTHING_LOCKED)), effects)
     }
 
     @Test
     fun `Save after a shuffle keeps the shuffled recipe with its tags as a copy and the locks stay`() {
         val viewModel = viewModel()
-        viewModel.onAction(SetTokenLocked("radius", isLocked = true))
-        viewModel.onAction(SetTemplateLocked(isLocked = false))
-        viewModel.onAction(Shuffle)
+        viewModel.onIntent(SetTokenLocked("radius", isLocked = true))
+        viewModel.onIntent(SetTemplateLocked(isLocked = false))
+        viewModel.onIntent(Shuffle)
         val shuffled = checkNotNull(viewModel.state.value.recipe)
 
-        viewModel.onAction(ToggleSave)
+        viewModel.onIntent(ToggleSave)
 
         val after = viewModel.state.value
         assertEquals(listOf("brutalist", "warm", "calm"), shuffled.tags)
@@ -565,8 +589,8 @@ class DetailViewModelTest {
     @Test
     fun `a shuffle to another template takes its manifest and texts and clears a highlight that it lacks`() {
         val viewModel = viewModel(templates = listOf(musicCard03, cardWithoutBlur))
-        viewModel.onAction(TogglePhrase("blur"))
-        viewModel.onAction(SetTemplateLocked(isLocked = false))
+        viewModel.onIntent(TogglePhrase("blur"))
+        viewModel.onIntent(SetTemplateLocked(isLocked = false))
 
         viewModel.shuffleUntil(template = cardWithoutBlur.id)
 
@@ -575,6 +599,10 @@ class DetailViewModelTest {
         assertEquals(cardWithoutBlur.id, after.recipe?.template)
         assertEquals(mapOf("title" to "Trail Notes"), after.recipe?.slots)
         assertNull(after.highlightedToken)
+    }
+
+    private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {
+        viewModelScope.launch { effects.toList(it) }
     }
 
     private fun savedDesigns(): List<Design> = runBlocking { designs.observeSavedDesigns().first() }
@@ -595,7 +623,7 @@ class DetailViewModelTest {
     }
 
     private fun DetailViewModel.shuffleUntil(template: String) = repeat(MAX_SHUFFLES) {
-        if (state.value.recipe?.template != template) onAction(Shuffle)
+        if (state.value.recipe?.template != template) onIntent(Shuffle)
     }
 
     private fun compiledPrompt(includeScreenSizes: Boolean) =

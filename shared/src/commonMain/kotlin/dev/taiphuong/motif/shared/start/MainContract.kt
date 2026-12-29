@@ -7,3 +7,11 @@ data class MainUiState(
     val startScreen: StartScreen? = null,
     val hasTryAgainFailed: Boolean = false,
 )
+
+sealed interface MainIntent {
+    data object TryAgain : MainIntent
+
+    data object StartFresh : MainIntent
+
+    data object LeaveApp : MainIntent
+}

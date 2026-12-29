@@ -16,25 +16,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
 
 @Composable
 internal fun ModelList(
     state: AiModelsUiState,
-    onAction: (AiModelsAction) -> Unit,
+    onIntent: (AiModelsIntent) -> Unit,
     contentPadding: PaddingValues,
     header: @Composable () -> Unit = {},
     footer: @Composable () -> Unit = {},
 ) {
-    ModelQuestions(state, onAction)
+    ModelQuestions(state, onIntent)
     if (state.isLoading) {
         CenteredLoadingIndicator(Modifier.padding(contentPadding))
     } else {
         ScrollingColumn(contentPadding) {
             header()
-            ModelCards(state, onAction)
+            ModelCards(state, onIntent)
             footer()
         }
     }
@@ -62,8 +62,8 @@ private fun ScrollingColumn(contentPadding: PaddingValues, content: @Composable 
 }
 
 @Composable
-private fun ModelCards(state: AiModelsUiState, onAction: (AiModelsAction) -> Unit) {
+private fun ModelCards(state: AiModelsUiState, onIntent: (AiModelsIntent) -> Unit) {
     state.models.forEach { item ->
-        ModelCard(item = item, canStartDownload = state.canStartDownload(item.info.id), onAction = onAction)
+        ModelCard(item = item, canStartDownload = state.canStartDownload(item.info.id), onIntent = onIntent)
     }
 }

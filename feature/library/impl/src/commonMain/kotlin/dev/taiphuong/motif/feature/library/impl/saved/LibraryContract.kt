@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.feature.library.impl.saved
 
+import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 
 internal data class LibraryUiState(
@@ -8,3 +10,23 @@ internal data class LibraryUiState(
     val selectedTag: String? = null,
     val isLoading: Boolean = true,
 )
+
+internal sealed interface LibraryIntent {
+    data class OpenDesign(val id: DesignId) : LibraryIntent
+
+    data class SetSaved(val id: DesignId, val isSaved: Boolean) : LibraryIntent
+
+    data class AddToCollection(val id: DesignId) : LibraryIntent
+
+    data class SelectTag(val tag: String?) : LibraryIntent
+
+    data object ShowCollections : LibraryIntent
+}
+
+internal sealed interface LibraryEffect {
+    data class ShowDetail(val id: DesignId) : LibraryEffect
+
+    data class Navigate(val key: NavKey) : LibraryEffect
+
+    data object ShowCollections : LibraryEffect
+}

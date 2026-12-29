@@ -13,9 +13,9 @@ import dev.taiphuong.motif.core.designsystem.component.FittingTitle
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
-import dev.taiphuong.motif.feature.detail.impl.DetailAction
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetExpanded
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailUiState
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_add_to_collection
@@ -30,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun DetailTopBar(
     state: DetailUiState,
-    onAction: (DetailAction) -> Unit,
+    onIntent: (DetailIntent) -> Unit,
     onSaveClick: () -> Unit,
     onBack: (() -> Unit)?,
 ) {
@@ -44,8 +44,8 @@ internal fun DetailTopBar(
         actions = {
             if (state.recipe != null) {
                 SaveButton(isSaved = state.isSaved, onToggle = onSaveClick)
-                AddToCollectionButton(onClick = { onAction(AddToCollection) })
-                ExpandButton(state.isExpanded, onExpandedChange = { onAction(SetExpanded(it)) })
+                AddToCollectionButton(onClick = { onIntent(AddToCollection) })
+                ExpandButton(state.isExpanded, onExpandedChange = { onIntent(SetExpanded(it)) })
             }
         },
     )

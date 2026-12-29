@@ -52,10 +52,10 @@ graph TD
 Feed opens Detail:
 
 1. `MotifApp.kt` in `:shared` lists the entries of every feature.
-2. `FeedEntry.kt` gets `FeedViewModel` from Koin, collects its state and calls `FeedScreen`.
+2. `FeedEntry.kt` gets `FeedViewModel` from Koin and calls `FeedScreen`, which collects its state and effects. `FeedContent` draws the state.
 3. `FeedViewModel` reads pages from `DesignRepository`, an interface in `:domain:design`. `RoomDesignRepository` in `:data:design` implements it.
-4. A tap calls `navigator.showDetail(DetailNavKey(id))`. The key comes from `:feature:detail:api`, so Feed never sees Detail's `impl`.
-5. `DetailEntry.kt` passes the key to `DetailViewModel`. Every edit is one `SetToken` action: check the value, change the recipe, compile the prompt again.
+4. A tap sends the intent `OpenDesign`, the ViewModel answers with the effect `ShowDetail`, and the entry calls `navigator.showDetail(DetailNavKey(id))`. The key comes from `:feature:detail:api`, so Feed never sees Detail's `impl`.
+5. `DetailEntry.kt` passes the key to `DetailViewModel`. Every edit is one `SetToken` intent: check the value, change the recipe, compile the prompt again.
 
 ## Where to find things
 

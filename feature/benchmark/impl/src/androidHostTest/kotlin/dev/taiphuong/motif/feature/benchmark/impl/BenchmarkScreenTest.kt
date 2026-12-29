@@ -32,7 +32,6 @@ import dev.taiphuong.motif.core.testing.fixture.largeModel
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
-import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.domain.generation.repository.SaveResult
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -51,22 +50,12 @@ class BenchmarkScreenTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private var backClicks = 0
-    private var runClicks = 0
-    private val pickedIds = mutableListOf<ModelId>()
+    private val intents = mutableListOf<BenchmarkIntent>()
 
     private fun show(state: BenchmarkUiState) {
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
-                BenchmarkScreen(
-                    state = state,
-                    onBack = { backClicks++ },
-                    onModelPick = pickedIds::add,
-                    onMultiTokenPredictionChange = {},
-                    onReplyFormatChange = {},
-                    onRun = { runClicks++ },
-                    onCancel = {},
-                )
+                BenchmarkContent(state = state, onIntent = intents::add)
             }
         }
     }
@@ -91,7 +80,7 @@ class BenchmarkScreenTest {
 
         composeRule.onNodeWithContentDescription("Back").performClick()
 
-        assertEquals(1, backClicks)
+        assertEquals(listOf<BenchmarkIntent>(BenchmarkIntent.GoBack), intents)
     }
 
     @Test
@@ -132,7 +121,7 @@ class BenchmarkScreenTest {
         shown("Model: Small model (2.48 GB)").assertIsDisplayed()
         composeRule.onNodeWithText("Small model").assertDoesNotExist()
         shown("Run").assertIsEnabled().performClick()
-        assertEquals(1, runClicks)
+        assertEquals(listOf<BenchmarkIntent>(BenchmarkIntent.Run), intents)
     }
 
     @Test
@@ -142,7 +131,7 @@ class BenchmarkScreenTest {
         shown("Small model").assertIsSelected()
         shown("Large model").assertIsNotSelected().performClick()
 
-        assertEquals(listOf(largeModel.id), pickedIds)
+        assertEquals(listOf<BenchmarkIntent>(BenchmarkIntent.PickModel(largeModel.id)), intents)
     }
 
     @Test
@@ -159,17 +148,13 @@ class BenchmarkScreenTest {
         var state by mutableStateOf(BenchmarkUiState(models = oneReadyModel))
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
-                BenchmarkScreen(
+                BenchmarkContent(
                     state = state,
-                    onBack = {},
-                    onModelPick = {},
-                    onMultiTokenPredictionChange = {},
-                    onReplyFormatChange = {
-                        formats += it
-                        state = state.copy(replyFormat = it)
+                    onIntent = { intent ->
+                        val format = (intent as BenchmarkIntent.SetReplyFormat).format
+                        formats += format
+                        state = state.copy(replyFormat = format)
                     },
-                    onRun = {},
-                    onCancel = {},
                 )
             }
         }

@@ -147,15 +147,18 @@ class CollectionListScreenTest {
     private fun show(state: CollectionListUiState) {
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
-                CollectionListScreen(
-                    state = state,
-                    onShowSaved = { savedTaps++ },
-                    onCollectionClick = { clickedCollections += it },
-                    onNewCollection = { newCollectionTaps++ },
-                    onCreate = { typedNames += it },
-                    onNamingDismiss = {},
-                )
+                CollectionListContent(state = state, onIntent = ::record)
             }
+        }
+    }
+
+    private fun record(intent: CollectionListIntent) {
+        when (intent) {
+            is CollectionListIntent.OpenCollection -> clickedCollections += intent.id
+            CollectionListIntent.ShowSaved -> savedTaps++
+            CollectionListIntent.StartNaming -> newCollectionTaps++
+            is CollectionListIntent.Create -> typedNames += intent.typedName
+            CollectionListIntent.DismissNaming -> Unit
         }
     }
 }

@@ -87,7 +87,7 @@ class SettingsScreenTest {
 
     private fun showSettings() = composeRule.setContent {
         MotifTheme(darkTheme = false) {
-            SettingsScreen(
+            SettingsContent(
                 onAppearanceClick = { events += APPEARANCE_OPENED },
                 onAiModelsClick = { events += AI_MODELS_OPENED },
                 onBack = { events += WENT_BACK },

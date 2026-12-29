@@ -27,10 +27,10 @@ import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.model.usesToken
-import dev.taiphuong.motif.feature.detail.impl.DetailAction
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetPanelLocked
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetToken
-import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailUiState
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.TokenLabel
@@ -50,7 +50,7 @@ internal fun ControlPanels(
     state: DetailUiState,
     openColor: String?,
     onOpenColorChange: (String?) -> Unit,
-    onAction: (DetailAction) -> Unit,
+    onIntent: (DetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val recipe = state.recipe ?: return
@@ -67,7 +67,7 @@ internal fun ControlPanels(
                     TokenPanelHeading(
                         panel = panel,
                         isLocked = state.isLocked(panel),
-                        onLockedChange = { onAction(SetPanelLocked(panel, it)) },
+                        onLockedChange = { onIntent(SetPanelLocked(panel, it)) },
                     )
                 },
             ) {
@@ -81,13 +81,13 @@ internal fun ControlPanels(
                             swatches = state.swatches,
                             isOpen = name == openColor,
                             onOpenChange = { isOpen -> onOpenColorChange(name.takeIf { isOpen }) },
-                            onValueChange = { onAction(SetToken(name, it)) },
+                            onValueChange = { onIntent(SetToken(name, it)) },
                             lock = {
                                 TokenLock(
                                     panel = panel,
                                     lockedPart = label.label,
                                     isLocked = name in state.lockedTokens,
-                                    onLockedChange = { onAction(SetTokenLocked(name, it)) },
+                                    onLockedChange = { onIntent(SetTokenLocked(name, it)) },
                                 )
                             },
                         )

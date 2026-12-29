@@ -47,10 +47,10 @@ class AddToCollectionViewModelTest {
     fun `a change of one mark puts the design in or takes it out and the other marks stay`() = runTest {
         val viewModel = viewModelWithThreeCollections()
 
-        viewModel.onCollectionChange(travel, holdsDesign = true)
+        viewModel.onIntent(AddToCollectionIntent.SetInCollection(travel, holdsDesign = true))
         assertEquals(setOf(music, calm, travel), viewModel.state.value.collectionsOfDesign)
 
-        viewModel.onCollectionChange(music, holdsDesign = false)
+        viewModel.onIntent(AddToCollectionIntent.SetInCollection(music, holdsDesign = false))
         assertEquals(setOf(calm, travel), viewModel.state.value.collectionsOfDesign)
     }
 
@@ -60,8 +60,8 @@ class AddToCollectionViewModelTest {
         val stateBefore = viewModel.state.value
         repository.failsWrites = true
 
-        viewModel.onCollectionChange(music, holdsDesign = false)
-        viewModel.onCollectionChange(travel, holdsDesign = true)
+        viewModel.onIntent(AddToCollectionIntent.SetInCollection(music, holdsDesign = false))
+        viewModel.onIntent(AddToCollectionIntent.SetInCollection(travel, holdsDesign = true))
 
         assertEquals(stateBefore, viewModel.state.value)
     }
@@ -69,10 +69,10 @@ class AddToCollectionViewModelTest {
     @Test
     fun `a new collection closes the dialog and is the first one without a mark`() = runTest {
         val viewModel = viewModelWithThreeCollections()
-        viewModel.onNewCollection()
+        viewModel.onIntent(AddToCollectionIntent.StartNaming)
         assertTrue(viewModel.state.value.isNamingCollection)
 
-        viewModel.onCreate(" Buttons ")
+        viewModel.onIntent(AddToCollectionIntent.Create(" Buttons "))
 
         val state = viewModel.state.value
         assertFalse(state.isNamingCollection)
@@ -83,9 +83,9 @@ class AddToCollectionViewModelTest {
     @Test
     fun `the dialog stays with the problem of a refused name and opens without it the next time`() = runTest {
         val viewModel = viewModelWithThreeCollections()
-        viewModel.onNewCollection()
+        viewModel.onIntent(AddToCollectionIntent.StartNaming)
 
-        viewModel.onCreate("music APP")
+        viewModel.onIntent(AddToCollectionIntent.Create("music APP"))
 
         assertTrue(viewModel.state.value.isNamingCollection)
         assertEquals(
@@ -93,20 +93,20 @@ class AddToCollectionViewModelTest {
             viewModel.state.value.lastCreateResult,
         )
 
-        viewModel.onNamingDismiss()
+        viewModel.onIntent(AddToCollectionIntent.DismissNaming)
         assertFalse(viewModel.state.value.isNamingCollection)
 
-        viewModel.onNewCollection()
+        viewModel.onIntent(AddToCollectionIntent.StartNaming)
         assertEquals(null, viewModel.state.value.lastCreateResult)
     }
 
     @Test
     fun `the dialog stays when the collection can't be written`() = runTest {
         val viewModel = viewModelWithThreeCollections()
-        viewModel.onNewCollection()
+        viewModel.onIntent(AddToCollectionIntent.StartNaming)
         repository.failsWrites = true
 
-        viewModel.onCreate("Buttons")
+        viewModel.onIntent(AddToCollectionIntent.Create("Buttons"))
 
         assertTrue(viewModel.state.value.isNamingCollection)
         assertEquals(CollectionWriteResult.Failed, viewModel.state.value.lastCreateResult)

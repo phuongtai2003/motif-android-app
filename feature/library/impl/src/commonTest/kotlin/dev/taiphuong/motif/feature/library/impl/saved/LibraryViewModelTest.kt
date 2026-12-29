@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -15,6 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -59,7 +61,7 @@ class LibraryViewModelTest {
         repository.save(risingTide.id)
         val viewModel = LibraryViewModel(repository, templates)
 
-        viewModel.onSavedChange(risingTide.id, isSaved = false)
+        viewModel.onIntent(LibraryIntent.SetSaved(risingTide.id, isSaved = false))
 
         assertEquals(listOf(tidalGlass.id), viewModel.state.value.cells.map { it.id })
     }
@@ -71,7 +73,7 @@ class LibraryViewModelTest {
         val stateBefore = viewModel.state.value
         repository.failsWrites = true
 
-        viewModel.onSavedChange(tidalGlass.id, isSaved = false)
+        viewModel.onIntent(LibraryIntent.SetSaved(tidalGlass.id, isSaved = false))
 
         assertEquals(listOf(tidalGlass.id), stateBefore.cells.map { it.id })
         assertEquals(stateBefore, viewModel.state.value)
@@ -98,7 +100,7 @@ class LibraryViewModelTest {
     fun `a selected tag leaves only its designs and every tag stays`() = runTest {
         val viewModel = viewModelWithTwoTags()
 
-        viewModel.onTagSelect("warm")
+        viewModel.onIntent(LibraryIntent.SelectTag("warm"))
 
         assertEquals("warm", viewModel.state.value.selectedTag)
         assertEquals(listOf(1L, 2L), viewModel.savedIds())
@@ -108,9 +110,9 @@ class LibraryViewModelTest {
     @Test
     fun `without a selected tag every saved design is back`() = runTest {
         val viewModel = viewModelWithTwoTags()
-        viewModel.onTagSelect("ocean")
+        viewModel.onIntent(LibraryIntent.SelectTag("ocean"))
 
-        viewModel.onTagSelect(null)
+        viewModel.onIntent(LibraryIntent.SelectTag(null))
 
         assertNull(viewModel.state.value.selectedTag)
         assertEquals(listOf(1L, 2L, 3L), viewModel.savedIds())
@@ -119,9 +121,9 @@ class LibraryViewModelTest {
     @Test
     fun `a selected tag stays while another saved design has it`() = runTest {
         val viewModel = viewModelWithTwoTags()
-        viewModel.onTagSelect("warm")
+        viewModel.onIntent(LibraryIntent.SelectTag("warm"))
 
-        viewModel.onSavedChange(DesignId(1), isSaved = false)
+        viewModel.onIntent(LibraryIntent.SetSaved(DesignId(1), isSaved = false))
 
         assertEquals("warm", viewModel.state.value.selectedTag)
         assertEquals(listOf(2L), viewModel.savedIds())
@@ -130,17 +132,44 @@ class LibraryViewModelTest {
     @Test
     fun `when no saved design has the selected tag any more no tag is selected and also not later`() = runTest {
         val viewModel = viewModelWithTwoTags()
-        viewModel.onTagSelect("ocean")
+        viewModel.onIntent(LibraryIntent.SelectTag("ocean"))
 
-        viewModel.onSavedChange(DesignId(3), isSaved = false)
+        viewModel.onIntent(LibraryIntent.SetSaved(DesignId(3), isSaved = false))
 
         assertNull(viewModel.state.value.selectedTag)
         assertEquals(listOf(1L, 2L), viewModel.savedIds())
         assertEquals(listOf("warm"), viewModel.state.value.tags)
 
-        viewModel.onSavedChange(DesignId(3), isSaved = true)
+        viewModel.onIntent(LibraryIntent.SetSaved(DesignId(3), isSaved = true))
 
         assertNull(viewModel.state.value.selectedTag)
+    }
+
+    @Test
+    fun `a tap on a design asks for its Detail`() = runTest {
+        val viewModel = LibraryViewModel(repository, templates)
+
+        viewModel.onIntent(LibraryIntent.OpenDesign(tidalGlass.id))
+
+        assertEquals(LibraryEffect.ShowDetail(tidalGlass.id), viewModel.effects.first())
+    }
+
+    @Test
+    fun `Add to collection asks for the sheet of that design`() = runTest {
+        val viewModel = LibraryViewModel(repository, templates)
+
+        viewModel.onIntent(LibraryIntent.AddToCollection(tidalGlass.id))
+
+        assertEquals(LibraryEffect.Navigate(AddToCollectionNavKey(tidalGlass.id)), viewModel.effects.first())
+    }
+
+    @Test
+    fun `Collections asks for the list of collections`() = runTest {
+        val viewModel = LibraryViewModel(repository, templates)
+
+        viewModel.onIntent(LibraryIntent.ShowCollections)
+
+        assertEquals(LibraryEffect.ShowCollections, viewModel.effects.first())
     }
 
     private fun viewModelWithTwoTags(): LibraryViewModel {

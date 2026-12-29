@@ -1,7 +1,5 @@
 package dev.taiphuong.motif.feature.feed.impl
 
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,7 +17,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.testing.asPagingSourceFactory
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -127,7 +124,7 @@ class FeedWithoutCellsTest {
         cell("Design 1, card").assertIsDisplayed()
         composeRule.mainClock.autoAdvance = false
 
-        composeRule.runOnIdle { viewModel.onTypeSelect(ComponentType.BUTTON) }
+        composeRule.runOnIdle { viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON)) }
         val cellsInEachFrame = List(FRAMES_AFTER_A_TAP) {
             composeRule.mainClock.advanceTimeByFrame()
             val isButtonsPicked = composeRule.onAllNodes(
@@ -175,18 +172,13 @@ class FeedWithoutCellsTest {
         val templateRepository = FakeTemplateRepository(templates)
         val viewModel = FeedViewModel(repository, templateRepository, AddQuickMix(repository, templateRepository))
         composeRule.setContent {
-            val state by viewModel.state.collectAsState()
             MotifTheme {
                 FeedScreen(
-                    state = state,
-                    cells = state.cells.collectAsLazyPagingItems(),
-                    selectedDesign = null,
-                    onDesignClick = {},
-                    onSavedChange = viewModel::onSavedChange,
-                    onAddToCollection = {},
-                    onTypeSelect = viewModel::onTypeSelect,
-                    onQuickMix = viewModel::onQuickMix,
-                    onSettingsClick = {},
+                    viewModel = viewModel,
+                    openDesign = null,
+                    isOnTop = true,
+                    onShowDetail = {},
+                    onNavigate = {},
                     onModelBenchmarkClick = null,
                 )
             }

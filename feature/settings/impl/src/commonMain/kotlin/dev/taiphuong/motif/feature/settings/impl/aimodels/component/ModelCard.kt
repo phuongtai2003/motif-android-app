@@ -32,7 +32,7 @@ import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
 import dev.taiphuong.motif.feature.settings.impl.component.animated
 import dev.taiphuong.motif.feature.settings.impl.settings_model_in_use
@@ -46,7 +46,7 @@ private val ModelStickerSize = 24.dp
 internal fun ModelCard(
     item: ModelItem,
     canStartDownload: Boolean,
-    onAction: (AiModelsAction) -> Unit,
+    onIntent: (AiModelsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -68,7 +68,7 @@ internal fun ModelCard(
             NameAndMark(item)
             ModelFacts(item)
             ModelProgress(item)
-            StateAndButtons(item, canStartDownload, onAction)
+            StateAndButtons(item, canStartDownload, onIntent)
         }
     }
 }
@@ -144,7 +144,7 @@ private fun ModelFacts(item: ModelItem) {
 }
 
 @Composable
-private fun StateAndButtons(item: ModelItem, canStartDownload: Boolean, onAction: (AiModelsAction) -> Unit) {
+private fun StateAndButtons(item: ModelItem, canStartDownload: Boolean, onIntent: (AiModelsIntent) -> Unit) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -152,7 +152,7 @@ private fun StateAndButtons(item: ModelItem, canStartDownload: Boolean, onAction
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         StateText(item)
-        ModelButtons(item, canStartDownload, onAction, Modifier.weight(1f))
+        ModelButtons(item, canStartDownload, onIntent, Modifier.weight(1f))
     }
 }
 

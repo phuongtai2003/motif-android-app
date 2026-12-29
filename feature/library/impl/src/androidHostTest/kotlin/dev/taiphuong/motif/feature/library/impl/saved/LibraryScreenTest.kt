@@ -239,15 +239,17 @@ class LibraryScreenTest {
     private fun show(state: LibraryUiState, selectedDesign: DesignId? = null) = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             checkColor = MaterialTheme.colorScheme.onSecondaryContainer
-            LibraryScreen(
-                state = state,
-                selectedDesign = selectedDesign,
-                onDesignClick = { clickedDesigns += it },
-                onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
-                onAddToCollection = { designsToAdd += it },
-                onTagSelect = { selectedTags += it },
-                onShowCollections = { collectionsTaps++ },
-            )
+            LibraryContent(state = state, selectedDesign = selectedDesign, onIntent = ::record)
+        }
+    }
+
+    private fun record(intent: LibraryIntent) {
+        when (intent) {
+            is LibraryIntent.OpenDesign -> clickedDesigns += intent.id
+            is LibraryIntent.SetSaved -> savedChanges += intent.id to intent.isSaved
+            is LibraryIntent.AddToCollection -> designsToAdd += intent.id
+            is LibraryIntent.SelectTag -> selectedTags += intent.tag
+            LibraryIntent.ShowCollections -> collectionsTaps++
         }
     }
 }

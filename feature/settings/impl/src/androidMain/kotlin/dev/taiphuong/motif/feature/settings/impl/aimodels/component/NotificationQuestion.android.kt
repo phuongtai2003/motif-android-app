@@ -14,25 +14,25 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import dev.taiphuong.motif.domain.generation.model.ModelId
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 
 @SuppressLint("InlinedApi")
 private const val NOTIFICATION_PERMISSION = POST_NOTIFICATIONS
 
 @Composable
-internal actual fun withNotificationQuestion(onAction: (AiModelsAction) -> Unit): (AiModelsAction) -> Unit {
+internal actual fun withNotificationQuestion(onIntent: (AiModelsIntent) -> Unit): (AiModelsIntent) -> Unit {
     val context = LocalContext.current
     var waitingModelId by rememberSaveable { mutableStateOf<String?>(null) }
     val permissionDialog = rememberLauncherForActivityResult(RequestPermission()) {
-        waitingModelId?.let { onAction(AiModelsAction.Download(ModelId(it))) }
+        waitingModelId?.let { onIntent(AiModelsIntent.Download(ModelId(it))) }
         waitingModelId = null
     }
-    return { action ->
-        if (action is AiModelsAction.Download && context.needsNotificationQuestion()) {
-            waitingModelId = action.id.value
+    return { intent ->
+        if (intent is AiModelsIntent.Download && context.needsNotificationQuestion()) {
+            waitingModelId = intent.id.value
             permissionDialog.launch(NOTIFICATION_PERMISSION)
         } else {
-            onAction(action)
+            onIntent(intent)
         }
     }
 }

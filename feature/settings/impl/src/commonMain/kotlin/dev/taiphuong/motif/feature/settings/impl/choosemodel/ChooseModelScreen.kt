@@ -22,20 +22,25 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.feature.settings.impl.Res
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsEffects
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
 import dev.taiphuong.motif.feature.settings.impl.aimodels.component.ModelList
+import dev.taiphuong.motif.feature.settings.impl.aimodels.component.withNotificationQuestion
 import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
 import dev.taiphuong.motif.feature.settings.impl.component.IconSticker
-import dev.taiphuong.motif.feature.settings.impl.component.SaveFailureMessage
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_hint
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_hint_answered
 import dev.taiphuong.motif.feature.settings.impl.settings_choose_model_intro
@@ -48,26 +53,49 @@ private val WelcomeStickerSize = 56.dp
 
 @Composable
 internal fun ChooseModelScreen(
+    aiModelsViewModel: AiModelsViewModel,
+    chooseModelViewModel: ChooseModelViewModel,
+    onOpenFeed: () -> Unit,
+) {
+    val models by aiModelsViewModel.state.collectAsStateWithLifecycle()
+    val state by chooseModelViewModel.state.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    AiModelsEffects(aiModelsViewModel.effects, snackbarHostState, onGoBack = {})
+    CollectEffects(chooseModelViewModel.effects) { effect ->
+        when (effect) {
+            ChooseModelEffect.OpenFeed -> onOpenFeed()
+        }
+    }
+    ChooseModelContent(
+        models = models,
+        state = state,
+        snackbarHostState = snackbarHostState,
+        onModelsIntent = withNotificationQuestion(aiModelsViewModel::onIntent),
+        onIntent = chooseModelViewModel::onIntent,
+    )
+}
+
+@Composable
+internal fun ChooseModelContent(
     models: AiModelsUiState,
-    isAnswered: Boolean,
-    onAction: (AiModelsAction) -> Unit,
-    onLeave: () -> Unit,
+    state: ChooseModelUiState,
+    snackbarHostState: SnackbarHostState,
+    onModelsIntent: (AiModelsIntent) -> Unit,
+    onIntent: (ChooseModelIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val snackbarHostState = remember { SnackbarHostState() }
-    SaveFailureMessage(models.showsPickFailure, snackbarHostState) { onAction(AiModelsAction.DismissPickFailure) }
     Scaffold(
         modifier = modifier,
-        bottomBar = { LeaveBar(isAnswered, onLeave) },
+        bottomBar = { LeaveBar(state.isAnswered) { onIntent(ChooseModelIntent.Leave) } },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         ModelList(
             state = models,
-            onAction = onAction,
+            onIntent = onModelsIntent,
             contentPadding = contentPadding,
             header = { Welcome() },
-            footer = { LeaveHint(isAnswered) },
+            footer = { LeaveHint(state.isAnswered) },
         )
     }
 }

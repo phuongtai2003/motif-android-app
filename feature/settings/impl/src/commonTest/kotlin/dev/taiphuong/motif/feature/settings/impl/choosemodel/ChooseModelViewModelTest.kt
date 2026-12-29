@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl.choosemodel
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fixture.smallModel
@@ -8,7 +9,7 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsViewModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -19,6 +20,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -56,7 +59,7 @@ class ChooseModelViewModelTest {
     fun `a download that starts in the list answers the question`() = runTest {
         val viewModel = ChooseModelViewModel(repository)
 
-        aiModelsViewModel().onAction(AiModelsAction.Download(smallModel.id))
+        aiModelsViewModel().onIntent(AiModelsIntent.Download(smallModel.id))
 
         assertTrue(viewModel.state.value.isAnswered)
     }
@@ -65,9 +68,9 @@ class ChooseModelViewModelTest {
     fun `the question stays answered after Stop`() = runTest {
         val viewModel = ChooseModelViewModel(repository)
         val list = aiModelsViewModel()
-        list.onAction(AiModelsAction.Download(smallModel.id))
+        list.onIntent(AiModelsIntent.Download(smallModel.id))
 
-        list.onAction(AiModelsAction.Stop(smallModel.id))
+        list.onIntent(AiModelsIntent.Stop(smallModel.id))
 
         assertTrue(viewModel.state.value.isAnswered)
     }
@@ -75,24 +78,49 @@ class ChooseModelViewModelTest {
     @Test
     fun `leaving stores the answer`() {
         val viewModel = ChooseModelViewModel(repository)
+        val effects = effectsOf(viewModel)
 
-        viewModel.leave()
+        viewModel.onIntent(ChooseModelIntent.Leave)
 
-        assertEquals(ChooseModelUiState(isAnswered = true, hasLeft = true), viewModel.state.value)
+        assertEquals(listOf<ChooseModelEffect>(ChooseModelEffect.OpenFeed), effects)
+        assertEquals(ChooseModelUiState(isAnswered = true), viewModel.state.value)
     }
 
     @Test
     fun `the screen is left only after the answer is stored`() {
         val storing = CompletableDeferred<Unit>()
-        val slowRepository = object : ModelRepository by repository {
-            override suspend fun answerModelChoice() = storing.await()
-        }
-        val viewModel = ChooseModelViewModel(slowRepository)
+        val viewModel = ChooseModelViewModel(repositoryThatStoresWhen(storing))
+        val effects = effectsOf(viewModel)
 
-        viewModel.leave()
-        assertFalse(viewModel.state.value.hasLeft)
+        viewModel.onIntent(ChooseModelIntent.Leave)
+        assertEquals(emptyList(), effects)
 
         storing.complete(Unit)
-        assertTrue(viewModel.state.value.hasLeft)
+        assertEquals(listOf<ChooseModelEffect>(ChooseModelEffect.OpenFeed), effects)
+    }
+
+    @Test
+    fun `leaving twice opens Feed once`() {
+        val storing = CompletableDeferred<Unit>()
+        val viewModel = ChooseModelViewModel(repositoryThatStoresWhen(storing))
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(ChooseModelIntent.Leave)
+        viewModel.onIntent(ChooseModelIntent.Leave)
+        storing.complete(Unit)
+        viewModel.onIntent(ChooseModelIntent.Leave)
+
+        assertEquals(listOf<ChooseModelEffect>(ChooseModelEffect.OpenFeed), effects)
+    }
+
+    private fun repositoryThatStoresWhen(storing: CompletableDeferred<Unit>) =
+        object : ModelRepository by repository {
+            override suspend fun answerModelChoice() = storing.await()
+        }
+
+    private fun effectsOf(viewModel: ChooseModelViewModel): List<ChooseModelEffect> {
+        val effects = mutableListOf<ChooseModelEffect>()
+        viewModel.viewModelScope.launch { viewModel.effects.toList(effects) }
+        return effects
     }
 }

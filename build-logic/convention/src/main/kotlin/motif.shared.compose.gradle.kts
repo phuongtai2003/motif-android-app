@@ -20,6 +20,7 @@ kotlin {
             implementation(lib("compose-ui"))
             implementation(lib("compose-material3"))
             implementation(lib("compose-resources"))
+            implementation(lib("compose-ui-tooling-preview"))
         }
         androidMain.dependencies {
             implementation(project.dependencies.platform(lib("androidx-compose-bom")))
@@ -54,6 +55,8 @@ roborazzi {
 }
 
 dependencies {
+    "androidRuntimeClasspath"(lib("compose-ui-tooling"))
+
     constraints {
         "androidMainImplementation"(lib("androidx-graphics-shapes")) {
             because("Compose Multiplatform brings in 1.1.0, which draws the round and flower shapes differently")

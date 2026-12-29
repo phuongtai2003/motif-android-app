@@ -6,11 +6,11 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
-import dev.taiphuong.motif.feature.settings.impl.home.SettingsScreen
+import dev.taiphuong.motif.feature.settings.impl.home.SettingsContent
 
 fun EntryProviderScope<NavKey>.settingsEntry(navigator: Navigator) {
     entry<SettingsNavKey> {
-        SettingsScreen(
+        SettingsContent(
             onAppearanceClick = { navigator.navigate(AppearanceNavKey) },
             onAiModelsClick = { navigator.navigate(AiModelsNavKey) },
             onBack = navigator::goBack,

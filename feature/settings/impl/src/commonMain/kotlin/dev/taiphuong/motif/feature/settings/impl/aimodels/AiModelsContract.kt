@@ -9,7 +9,6 @@ internal data class AiModelsUiState(
     val models: List<ModelItem> = emptyList(),
     val deleteQuestion: ModelId? = null,
     val memoryQuestion: MemoryQuestion? = null,
-    val showsPickFailure: Boolean = false,
 ) {
     fun findModel(id: ModelId): ModelItem? = models.find { it.info.id == id }
 
@@ -18,22 +17,28 @@ internal data class AiModelsUiState(
 
 internal data class MemoryQuestion(val model: ModelInfo, val phoneMemoryGb: Int)
 
-internal sealed interface AiModelsAction {
-    data class Download(val id: ModelId) : AiModelsAction
+internal sealed interface AiModelsIntent {
+    data class Download(val id: ModelId) : AiModelsIntent
 
-    data class Stop(val id: ModelId) : AiModelsAction
+    data class Stop(val id: ModelId) : AiModelsIntent
 
-    data class Use(val id: ModelId) : AiModelsAction
+    data class Use(val id: ModelId) : AiModelsIntent
 
-    data class AskToDelete(val id: ModelId) : AiModelsAction
+    data class AskToDelete(val id: ModelId) : AiModelsIntent
 
-    data object ConfirmDelete : AiModelsAction
+    data object ConfirmDelete : AiModelsIntent
 
-    data object DismissDelete : AiModelsAction
+    data object DismissDelete : AiModelsIntent
 
-    data object ConfirmMemoryWarning : AiModelsAction
+    data object ConfirmMemoryWarning : AiModelsIntent
 
-    data object DismissMemoryWarning : AiModelsAction
+    data object DismissMemoryWarning : AiModelsIntent
 
-    data object DismissPickFailure : AiModelsAction
+    data object GoBack : AiModelsIntent
+}
+
+internal sealed interface AiModelsEffect {
+    data object ShowPickFailure : AiModelsEffect
+
+    data object GoBack : AiModelsEffect
 }

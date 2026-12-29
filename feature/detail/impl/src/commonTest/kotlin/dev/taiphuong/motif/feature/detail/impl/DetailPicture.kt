@@ -1,8 +1,10 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Rect
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -31,12 +33,18 @@ internal val stateWithLocks = smoothPressState.copy(
 internal fun DetailPicture(
     state: DetailUiState,
     darkTheme: Boolean,
-    onBack: (() -> Unit)? = {},
+    showsBack: Boolean = true,
     tabletopFold: Rect? = null,
 ) {
     MotifTheme(darkTheme = darkTheme) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            DetailScreen(state = state, onAction = {}, onBack = onBack, tabletopFold = tabletopFold)
+            DetailContent(
+                state = state,
+                snackbarHostState = remember { SnackbarHostState() },
+                showsBack = showsBack,
+                tabletopFold = tabletopFold,
+                onIntent = {},
+            )
         }
     }
 }

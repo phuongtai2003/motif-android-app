@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.feature.library.impl.collection
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
@@ -37,13 +39,11 @@ internal fun CollectionPicture(
     selectedDesign: DesignId? = null,
 ) {
     MotifTheme(darkTheme = darkTheme) {
-        CollectionScreen(
+        CollectionContent(
             state = state,
+            snackbarHostState = remember { SnackbarHostState() },
             selectedDesign = selectedDesign,
-            onBack = {},
-            onDesignClick = {},
-            onAddToCollection = {},
-            onAction = {},
+            onIntent = {},
             modifier = modifier,
         )
     }

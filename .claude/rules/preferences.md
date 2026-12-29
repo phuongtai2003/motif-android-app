@@ -6,7 +6,7 @@ What the developer wants. These win over `conventions.md`.
 - Simplicity before clever code. No deep abstraction and no extra classes. A newer person must be able to join.
 - No comments and no KDoc. Clear names say what the code does.
 - One code for two apps. Platform code only where the platform needs it.
-- A ViewModel uses MVVM or MVI, depending on its scale. Always `_state.update { }`, never `_state.value = `.
+- Every ViewModel uses MVI: State, Intent and Effect. Every screen has at least one preview of its happy case. Always `_state.update { }`, never `_state.value = `.
 - Libraries: start from `docs/motif.md`. Add another only when it is needed.
 
 **Architecture**

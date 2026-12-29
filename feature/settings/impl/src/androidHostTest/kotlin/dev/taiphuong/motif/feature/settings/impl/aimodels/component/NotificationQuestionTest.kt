@@ -10,7 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import dev.taiphuong.motif.domain.generation.model.ModelId
-import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
+import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -27,9 +27,9 @@ class NotificationQuestionTest {
     val composeRule = createComposeRule()
 
     private val modelId = ModelId("a-model")
-    private val download = AiModelsAction.Download(modelId)
+    private val download = AiModelsIntent.Download(modelId)
     private val permissionDialog = FakePermissionDialog()
-    private val receivedActions = mutableListOf<AiModelsAction>()
+    private val receivedIntents = mutableListOf<AiModelsIntent>()
 
     @Test
     fun `Android 13 without the permission asks`() {
@@ -51,7 +51,7 @@ class NotificationQuestionTest {
         send(download)
 
         assertEquals(listOf<Any?>(POST_NOTIFICATIONS), permissionDialog.askedPermissions)
-        assertEquals(emptyList(), receivedActions)
+        assertEquals(emptyList(), receivedIntents)
     }
 
     @Test
@@ -60,7 +60,7 @@ class NotificationQuestionTest {
 
         composeRule.runOnIdle { permissionDialog.answer(isGranted = false) }
 
-        assertEquals(listOf<AiModelsAction>(download), receivedActions)
+        assertEquals(listOf<AiModelsIntent>(download), receivedIntents)
     }
 
     @Test
@@ -70,31 +70,31 @@ class NotificationQuestionTest {
         send(download)
 
         assertEquals(emptyList(), permissionDialog.askedPermissions)
-        assertEquals(listOf<AiModelsAction>(download), receivedActions)
+        assertEquals(listOf<AiModelsIntent>(download), receivedIntents)
     }
 
     @Test
     fun `other actions never ask`() {
-        val otherActions = listOf(
-            AiModelsAction.Stop(modelId),
-            AiModelsAction.Use(modelId),
-            AiModelsAction.DismissPickFailure,
+        val otherIntents = listOf(
+            AiModelsIntent.Stop(modelId),
+            AiModelsIntent.Use(modelId),
+            AiModelsIntent.GoBack,
         )
 
-        send(*otherActions.toTypedArray())
+        send(*otherIntents.toTypedArray())
 
         assertEquals(emptyList(), permissionDialog.askedPermissions)
-        assertEquals(otherActions, receivedActions)
+        assertEquals(otherIntents, receivedIntents)
     }
 
-    private fun send(vararg actions: AiModelsAction) {
-        lateinit var onAction: (AiModelsAction) -> Unit
+    private fun send(vararg intents: AiModelsIntent) {
+        lateinit var onIntent: (AiModelsIntent) -> Unit
         composeRule.setContent {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides permissionDialog) {
-                onAction = withNotificationQuestion { receivedActions += it }
+                onIntent = withNotificationQuestion { receivedIntents += it }
             }
         }
-        composeRule.runOnIdle { actions.forEach(onAction) }
+        composeRule.runOnIdle { intents.forEach(onIntent) }
     }
 }
 
