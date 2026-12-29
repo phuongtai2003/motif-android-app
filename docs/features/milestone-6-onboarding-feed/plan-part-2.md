@@ -232,7 +232,7 @@ Rules for the builder:
 
 ### 2c: the grid for pages
 
-- [ ] 5. What both grids share goes to `DesignGridFrame.kt`: columns, padding, clipping, and the question "Remove from saved?". `DesignGrid` keeps its signature and its pictures.
+- [x] 5. What both grids share goes to `DesignGridFrame.kt`: columns, padding, clipping, and the question "Remove from saved?". `DesignGrid` keeps its signature and its pictures.
 - [ ] 6. `PagedDesignGrid` takes `LazyPagingItems<DesignCell>` and an optional footer, and keeps its place with `rememberGridStateAtLastScroll`. A key that is not loaded is its index (AC-28). T-3.
   Files: `core/ui/build.gradle.kts`, `PagedDesignGrid`, `DesignGridFrame` (new), `DesignGrid`, `DesignGridCell`, `PagedDesignGridTest` (new, `androidHostTest`)
   Check: unit `:core:ui`, pictures `:core:ui`
@@ -376,7 +376,7 @@ Rules for the builder:
 5. **Texts take turns within the newest 200 designs,** because no counter is stored. A rare theme can repeat a set early.
 6. **"Never the template before" (AC-16) wins over "no repeat of the last 30" (AC-19)** when both can't hold. In the simulation that was 1.8% of the designs without a taste, and 3.9% in "Cards" with one style and one tone picked.
 7. **New designs go into the highest feed that exists,** so into feed 1. Part 4 decides about a new one.
-8. **A type with only unreadable designs stays empty.** It counts as filled, so it shows no cell, only the footer. That needs a damaged row or a template that was removed, and "Quick mix" helps out of it. In such a database the place can also be off by one design for each unreadable one, because `filter` of Paging does not count it (`PageStore.kt`, read and not tried).
+8. **A type with only unreadable designs stays empty.** It counts as filled, so it shows no cell, only the footer. That needs a damaged row or a template that was removed, and "Quick mix" helps out of it. In such a database the place can also be off by one design for each unreadable one, because `filter` of Paging does not count it (`PageStore.kt`, read and not tried). With two panes such a design at the start of Feed opens by itself, and Detail says that it was not found.
 
 ## Needs approval
 
