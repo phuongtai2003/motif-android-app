@@ -1,13 +1,22 @@
 package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -15,10 +24,13 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelected
@@ -26,11 +38,14 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -38,6 +53,7 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -45,6 +61,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 private const val BAR_SIZE = 100
 
@@ -61,10 +78,12 @@ class FeedScreenTest {
     private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTypes = mutableListOf<ComponentType?>()
     private var settingsClicks = 0
+    private var quickMixClicks = 0
 
     private val chips = listOf("All", "Cards", "Buttons")
     private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
     private val isSelectedCell = isSelected() and !isRadioButton
+    private val isLoadingIndicator = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
     private val isGrid = hasScrollToIndexAction() and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
@@ -292,6 +311,126 @@ class FeedScreenTest {
         composeRule.assertControlsHaveRoomForAFinger()
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `the footer in the middle under all columns has a button and a line for each state of the mix`() {
+        val mix = showWithMix(MixState.READY)
+
+        MixState.entries.forEach { state ->
+            mix.changeTo(state)
+
+            val button = composeRule.onNodeWithText(if (state == MixState.FAILED) "Retry" else "Quick mix")
+            button.assertIsDisplayed()
+            assertEquals(listOf(lineOf(state)), MixState.entries.map(::lineOf).distinct().filter(::isShown))
+            assertEquals(
+                middleOfAllColumns(),
+                button.fetchSemanticsNode().boundsInRoot.center.x,
+                absoluteTolerance = 1f,
+            )
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `Quick mix is off at once while it works and shows the loading indicator after 300 ms`() {
+        val mix = showWithMix(MixState.READY)
+        composeRule.onNodeWithText("Quick mix").assertIsEnabled()
+
+        mix.changeTo(MixState.WORKING)
+        composeRule.onNodeWithText("Quick mix").assertIsNotEnabled()
+
+        composeRule.mainClock.advanceTimeBy(250)
+        composeRule.onAllNodes(isLoadingIndicator, useUnmergedTree = true).assertCountEquals(0)
+        composeRule.mainClock.advanceTimeBy(100)
+        composeRule.onAllNodes(isLoadingIndicator, useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a tap on Quick mix and a tap on Retry ask for a quick mix`() {
+        val mix = showWithMix(MixState.READY)
+        composeRule.assertControlsHaveRoomForAFinger()
+        composeRule.onNodeWithText("Quick mix").performClick()
+        assertEquals(1, quickMixClicks)
+
+        mix.changeTo(MixState.FAILED)
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(2, quickMixClicks)
+    }
+
+    @Test
+    fun `a screen reader hears that 20 designs were added only while the mix is added`() {
+        val mix = showWithMix(MixState.READY)
+
+        val statesWithMessage = MixState.entries.filter { state ->
+            mix.changeTo(state)
+            composeRule.onAllNodesWithContentDescription("20 designs added").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(listOf(MixState.ADDED), statesWithMessage)
+
+        mix.changeTo(MixState.ADDED)
+        val message = composeRule.onNodeWithContentDescription("20 designs added").fetchSemanticsNode()
+        assertEquals(LiveRegionMode.Polite, message.config[SemanticsProperties.LiveRegion])
+        assertTrue(message.boundsInRoot.width > 0 && message.boundsInRoot.height > 0)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the footer has one height of at least 112 dp in each state and grows with the font`() {
+        var mix by mutableStateOf(MixState.READY)
+        var fontScale by mutableFloatStateOf(1f)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                MotifTheme { FeedFooter(mix, onQuickMix = {}, Modifier.width(328.dp).testTag("footer")) }
+            }
+        }
+
+        val heights = listOf(1f, 2f).map { scale ->
+            fontScale = scale
+            MixState.entries.map { state ->
+                mix = state
+                showChangedState()
+                composeRule.onNodeWithTag("footer").fetchSemanticsNode().size.height
+            }.distinct().single()
+        }
+
+        assertEquals(with(composeRule.density) { 112.dp.roundToPx() }, heights.first())
+        assertTrue(heights.last() > heights.first())
+    }
+
+    private fun showWithMix(mix: MixState): MutableState<MixState> {
+        val shownMix = mutableStateOf(mix)
+        val cells = listOf(tidalGlass, lemonPress)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent { Feed(feedStateOf(cells).copy(mix = shownMix.value), cells) }
+        composeRule.mainClock.advanceTimeByFrame()
+        return shownMix
+    }
+
+    private fun showChangedState() {
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeByFrame()
+    }
+
+    private fun MutableState<MixState>.changeTo(mix: MixState) {
+        value = mix
+        showChangedState()
+    }
+
+    private fun lineOf(mix: MixState): String = when (mix) {
+        MixState.READY, MixState.ADDED -> "Adds 20 new designs"
+        MixState.WORKING -> "Mixing 20 designs"
+        MixState.FAILED -> "Couldn't add designs. Check the free space on this phone."
+    }
+
+    private fun isShown(text: String): Boolean =
+        composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
+
+    private fun middleOfAllColumns(): Float =
+        (boundsOf("Tidal Glass, card").left + boundsOf("Lemon Press, button").right) / 2
+
     private fun show(
         vararg cells: DesignCell,
         isLoading: Boolean = false,
@@ -324,6 +463,7 @@ class FeedScreenTest {
             onSavedChange = { id, isSaved -> savedChanges += id to isSaved },
             onAddToCollection = { designsToAdd += it },
             onTypeSelect = { selectedTypes += it },
+            onQuickMix = { quickMixClicks++ },
             onSettingsClick = { settingsClicks++ },
             onModelBenchmarkClick = onModelBenchmarkClick,
         )

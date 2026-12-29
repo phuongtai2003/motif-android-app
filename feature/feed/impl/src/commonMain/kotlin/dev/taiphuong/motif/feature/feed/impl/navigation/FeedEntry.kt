@@ -36,6 +36,7 @@ fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmar
             onSavedChange = viewModel::onSavedChange,
             onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
             onTypeSelect = viewModel::onTypeSelect,
+            onQuickMix = viewModel::onQuickMix,
             onSettingsClick = { navigator.navigate(SettingsNavKey) },
             onModelBenchmarkClick = if (showModelBenchmark) {
                 { navigator.navigate(BenchmarkNavKey) }

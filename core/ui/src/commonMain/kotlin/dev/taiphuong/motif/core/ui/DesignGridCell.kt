@@ -44,8 +44,8 @@ private val TitleRowPadding = PaddingValues(start = 12.dp, top = 4.dp, end = 8.d
 private val SaveButtonHeight = 48.dp
 
 @Composable
-internal fun EmptyGridCell() {
-    Column(Modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.extraLarge)) {
+internal fun EmptyGridCell(modifier: Modifier = Modifier) {
+    Column(modifier.background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.extraLarge)) {
         Spacer(Modifier.padding(PreviewPadding).fillMaxWidth().aspectRatio(PREVIEW_RATIO))
         Spacer(Modifier.padding(TitleRowPadding).height(SaveButtonHeight))
     }
@@ -59,11 +59,13 @@ internal fun DesignGridCell(
     onSavedChange: (Boolean) -> Unit,
     onAddToCollection: () -> Unit,
     onRemoveFromCollection: (() -> Unit)?,
+    modifier: Modifier = Modifier,
 ) {
     var isMenuOpen by remember { mutableStateOf(false) }
     val actions = cellActions(cell.isSaved, onSavedChange, onAddToCollection, onRemoveFromCollection)
     val shape = MaterialTheme.shapes.extraLarge
     Card(
+        modifier = modifier,
         shape = shape,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = if (isSelected) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
