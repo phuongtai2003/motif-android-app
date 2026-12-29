@@ -9,6 +9,7 @@ internal data class FeedUiState(
     val types: List<ComponentType> = emptyList(),
     val selectedType: ComponentType? = null,
     val firstDesign: DesignId? = null,
-    val isLoading: Boolean = true,
     val mix: MixState = MixState.READY,
-)
+) {
+    val isLoading: Boolean get() = firstDesign == null && mix != MixState.FAILED
+}

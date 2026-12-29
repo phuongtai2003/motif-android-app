@@ -242,23 +242,35 @@ class FeedScreenTest {
     }
 
     @Test
-    fun `without designs the feed says so`() {
-        show()
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a failure without designs shows its line and Retry under the chips`() {
+        showWithMix(MixState.FAILED, cells = emptyList())
 
-        composeRule.onNodeWithText("No designs yet").assertIsDisplayed()
+        composeRule.onNodeWithText(lineOf(MixState.FAILED)).assertIsDisplayed()
+        chips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        composeRule.assertControlsHaveRoomForAFinger()
+        composeRule.onNodeWithText("Retry").performClick()
+
+        assertEquals(1, quickMixClicks)
     }
 
     @Test
-    fun `while loading the feed does not say that there are no designs`() {
-        show(isLoading = true)
+    fun `without a design and a failure the loading indicator comes after 300 ms`() {
+        listOf(MixState.READY, MixState.WORKING, MixState.ADDED).forEach { assertTrue(FeedUiState(mix = it).isLoading) }
+        showWithMix(MixState.WORKING, cells = emptyList())
+        chips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
 
-        composeRule.onNodeWithText("Feed").assertIsDisplayed()
-        composeRule.onNodeWithText("No designs yet").assertDoesNotExist()
+        composeRule.mainClock.advanceTimeBy(250)
+        composeRule.onAllNodes(isLoadingIndicator, useUnmergedTree = true).assertCountEquals(0)
+        composeRule.mainClock.advanceTimeBy(100)
+
+        composeRule.onAllNodes(isLoadingIndicator, useUnmergedTree = true).assertCountEquals(1)
+        composeRule.onNodeWithText("Retry").assertDoesNotExist()
     }
 
     @Test
     fun `a tap on the settings button calls its click`() {
-        show()
+        show(tidalGlass)
 
         composeRule.onNodeWithContentDescription("Settings").performClick()
 
@@ -267,7 +279,7 @@ class FeedScreenTest {
 
     @Test
     fun `without a click handler the model benchmark button is hidden`() {
-        show()
+        show(tidalGlass)
 
         composeRule.onNodeWithContentDescription("Model benchmark").assertDoesNotExist()
     }
@@ -275,7 +287,7 @@ class FeedScreenTest {
     @Test
     fun `with a click handler a tap on the model benchmark button calls it`() {
         var clicks = 0
-        show(onModelBenchmarkClick = { clicks++ })
+        show(tidalGlass, onModelBenchmarkClick = { clicks++ })
 
         composeRule.onNodeWithContentDescription("Model benchmark").performClick()
 
@@ -400,9 +412,11 @@ class FeedScreenTest {
         assertTrue(heights.last() > heights.first())
     }
 
-    private fun showWithMix(mix: MixState): MutableState<MixState> {
+    private fun showWithMix(
+        mix: MixState,
+        cells: List<DesignCell> = listOf(tidalGlass, lemonPress),
+    ): MutableState<MixState> {
         val shownMix = mutableStateOf(mix)
-        val cells = listOf(tidalGlass, lemonPress)
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent { Feed(feedStateOf(cells).copy(mix = shownMix.value), cells) }
         composeRule.mainClock.advanceTimeByFrame()
@@ -433,13 +447,9 @@ class FeedScreenTest {
 
     private fun show(
         vararg cells: DesignCell,
-        isLoading: Boolean = false,
         selectedDesign: DesignId? = null,
         onModelBenchmarkClick: (() -> Unit)? = null,
-    ) {
-        val state = feedStateOf(cells.toList()).copy(isLoading = isLoading)
-        show(state, cells.toList(), selectedDesign, onModelBenchmarkClick)
-    }
+    ) = show(feedStateOf(cells.toList()), cells.toList(), selectedDesign, onModelBenchmarkClick)
 
     private fun show(
         state: FeedUiState,

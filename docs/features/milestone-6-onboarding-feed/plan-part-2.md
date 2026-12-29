@@ -316,7 +316,7 @@ Rules for the builder:
 
 ### 2m: Feed fills itself, and the samples go
 
-- [ ] 21. An empty Feed or type fills itself (AC-25). "No designs yet" goes, and `FeedProblem.kt` shows the failure with an empty grid. T-16.
+- [x] 21. An empty Feed or type fills itself (AC-25). "No designs yet" goes, and `FeedProblem.kt` shows the failure with an empty grid. T-16.
 - [ ] 22. A new database gets no samples (AC-32). `EncryptedDesignStorage` loses its templates and its clock, `DesignDao.count` goes, and `SampleDesigns.kt` moves to `src/commonTest`. `DesignSource.SAMPLE` stays for existing installs. T-17.
   Files: `FeedProblem` (new), the Feed files, `EncryptedDesignStorage`, `DesignDataModule`, `SampleDesigns` (moved), `DesignDao`, their tests, the pictures `emptyLight` and `emptyDark`
   Check: unit `:feature:feed:impl`, `:data:design`, `:core:database`
@@ -419,3 +419,6 @@ Rules for the builder:
 - **Step 20: `blur.yaml` drags "Surface opacity" to the left first.** Five of the seven styles have a solid surface, and behind one no blur shows, so both pictures would be the same.
 - **Step 20: `shuffle.yaml` also compares every color of the prompt.** The first and the last color of the panel are only two of the four that it checked before.
 - **Step 20: `shared/scroll-to-control.yaml` is new.** All four flows scroll a control above "Shuffle" with it.
+- **Step 21: only the newest check of `fillIfEmpty()` can start a page.** A newer check and the start of a mix cancel the one before. So a check that read "empty" before a page was written, or before a mix failed, ends without an effect.
+- **Step 21: `AfterLoadingWait.kt` is new.** The footer and the empty grid both wait 300 ms before they show `MotifLoadingIndicator`.
+- **Step 21: `emptyLight` and `emptyDark` change here and not in step 22,** because they now show `FeedProblem`.

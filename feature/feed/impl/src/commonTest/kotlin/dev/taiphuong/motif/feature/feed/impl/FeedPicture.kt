@@ -31,7 +31,6 @@ internal val cellsOfTenDesigns = listOf(
 internal fun feedStateOf(cells: List<DesignCell>) = FeedUiState(
     types = listOf(ComponentType.CARD, ComponentType.BUTTON),
     firstDesign = cells.firstOrNull()?.id,
-    isLoading = false,
 )
 
 @Composable

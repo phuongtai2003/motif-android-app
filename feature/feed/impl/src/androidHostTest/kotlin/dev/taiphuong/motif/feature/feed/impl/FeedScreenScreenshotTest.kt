@@ -27,10 +27,10 @@ class FeedScreenScreenshotTest {
     fun feedDark() = capture(cellsOfThreeTypes, darkTheme = true)
 
     @Test
-    fun emptyLight() = capture(emptyList(), darkTheme = false)
+    fun emptyLight() = capture(emptyList(), darkTheme = false, MixState.FAILED)
 
     @Test
-    fun emptyDark() = capture(emptyList(), darkTheme = true)
+    fun emptyDark() = capture(emptyList(), darkTheme = true, MixState.FAILED)
 
     @Test
     fun scrolledLight() = captureScrolled(darkTheme = false)
@@ -62,8 +62,8 @@ class FeedScreenScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
-    private fun capture(cells: List<DesignCell>, darkTheme: Boolean) {
-        composeRule.showFeedWithSecondFrame(cells, darkTheme)
+    private fun capture(cells: List<DesignCell>, darkTheme: Boolean, mix: MixState = MixState.READY) {
+        composeRule.showFeedWithSecondFrame(cells, darkTheme, mix = mix)
         composeRule.onRoot().captureRoboImage()
     }
 }

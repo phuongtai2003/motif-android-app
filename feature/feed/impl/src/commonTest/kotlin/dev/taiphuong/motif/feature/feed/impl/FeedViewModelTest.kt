@@ -13,6 +13,7 @@ import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -20,20 +21,27 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedViewModelTest {
     private val buttonTemplate = ctaButton01
-    private val templates = FakeTemplateRepository(listOf(musicCard03, buttonTemplate))
+    private val bothTemplates = listOf(musicCard03, buttonTemplate)
+    private val templates = FakeTemplateRepository(bothTemplates)
 
     private val tidalGlass = sampleDesign(1, "Tidal Glass")
     private val lemonPress = sampleDesign(2, "Lemon Press").withTemplate(buttonTemplate.id)
@@ -71,20 +79,12 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `an empty feed has no first design and is not loading`() = runTest {
-        val viewModel = viewModelOf(FakeDesignRepository())
-
-        assertNull(viewModel.state.value.firstDesign)
-        assertFalse(viewModel.state.value.isLoading)
-    }
-
-    @Test
     fun `the types are the ones with a template in the order of ComponentType and none is selected`() = runTest {
         val templates = FakeTemplateRepository(
             listOf(musicCard03.copy(type = ComponentType.LOADER), buttonTemplate, musicCard03, musicCard03),
         )
 
-        val state = viewModelOf(FakeDesignRepository(), templates).state.value
+        val state = viewModelOf(FakeDesignRepository(listOf(tidalGlass)), templates).state.value
 
         assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON, ComponentType.LOADER), state.types)
         assertNull(state.selectedType)
@@ -179,6 +179,7 @@ class FeedViewModelTest {
 
     @Test
     fun `a quick mix adds 20 designs of the selected type after the others`() = runTest {
+        useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
         viewModel.onTypeSelect(ComponentType.BUTTON)
@@ -193,7 +194,7 @@ class FeedViewModelTest {
 
     @Test
     fun `a second tap while a quick mix works starts nothing`() = runTest {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
         viewModel.onQuickMix()
@@ -209,6 +210,7 @@ class FeedViewModelTest {
 
     @Test
     fun `a quick mix that can't be written fails and the next tap adds the page`() = runTest {
+        useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
         repository.failsWrites = true
@@ -236,6 +238,7 @@ class FeedViewModelTest {
 
     @Test
     fun `another type clears the result of the last quick mix`() = runTest {
+        useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
 
@@ -253,7 +256,7 @@ class FeedViewModelTest {
 
     @Test
     fun `a quick mix goes on after another type is picked and adds the type of its tap`() = runTest {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
         viewModel.onTypeSelect(ComponentType.BUTTON)
@@ -266,7 +269,182 @@ class FeedViewModelTest {
         assertEquals(setOf(ctaButton01.id), repository.addedPages.single().map { it.template }.toSet())
     }
 
-    private fun viewModelOf(repository: FakeDesignRepository, templates: FakeTemplateRepository = this.templates) =
+    @Test
+    fun `an empty feed makes one page by itself`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(templates = bothTemplates)
+        val viewModel = viewModelOf(repository)
+        assertTrue(viewModel.state.value.isLoading)
+
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(20, repository.addedPages.single().size)
+        assertFalse(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `an empty type makes one page of its own designs`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
+        val viewModel = viewModelOf(repository)
+
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(List(20) { buttonTemplate.id }, repository.addedPages.single().map { it.template })
+    }
+
+    @Test
+    fun `an empty report that comes after the written page starts no second page`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(templates = bothTemplates)
+        val answers = HeldAnswers(repository)
+        val viewModel = viewModelOf(answers)
+        val report = newestAnswer(answers)
+        report.arrive()
+        newestAnswer(answers).arrive()
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        report.arrive()
+        val checkAfterReport = newestAnswer(answers)
+        assertTrue(viewModel.state.value.isLoading)
+        checkAfterReport.arrive()
+        runCurrent()
+
+        assertEquals(MixState.ADDED, viewModel.state.value.mix)
+        assertEquals(1, repository.addedPages.size)
+    }
+
+    @Test
+    fun `a check that began before the page was written starts no second page`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
+        val answers = HeldAnswers(repository)
+        val viewModel = viewModelOf(answers)
+        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onQuickMix()
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        val reportOfButtons = newestAnswer(answers)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        val checkAfterMix = newestAnswer(answers)
+        reportOfButtons.arrive()
+        val checkAfterReport = newestAnswer(answers)
+        val emptyAnswers = setOf(reportOfButtons, checkAfterMix, checkAfterReport).filter { it.firstDesign == null }
+        assertEquals(3, emptyAnswers.size)
+
+        checkAfterReport.arrive()
+        runCurrent()
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        checkAfterMix.arrive()
+        runCurrent()
+
+        assertEquals(MixState.ADDED, viewModel.state.value.mix)
+        assertEquals(listOf(musicCard03.id, buttonTemplate.id), repository.templateOfEachPage())
+    }
+
+    @Test
+    fun `an empty type that is picked while a mix works is filled after it`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
+        val viewModel = viewModelOf(repository)
+        viewModel.onTypeSelect(ComponentType.CARD)
+        viewModel.onQuickMix()
+
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        assertEquals(MixState.WORKING, viewModel.state.value.mix)
+        viewModel.state.first { it.firstDesign != null && it.mix == MixState.ADDED }
+        runCurrent()
+
+        assertEquals(MixState.ADDED, viewModel.state.value.mix)
+        assertEquals(listOf(musicCard03.id, buttonTemplate.id), repository.templateOfEachPage())
+    }
+
+    @Test
+    fun `after a failure nothing is tried again until Retry`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(listOf(lemonPress), bothTemplates)
+        val viewModel = viewModelOf(repository)
+        repository.failsWrites = true
+        viewModel.onTypeSelect(ComponentType.CARD)
+        awaitEndOfMix(viewModel, MixState.FAILED)
+        assertFalse(viewModel.state.value.isLoading)
+
+        repository.failsWrites = false
+        repository.setDesigns(listOf(lemonPress, lemonPress.copy(id = DesignId(3))))
+        runCurrent()
+        assertEquals(MixState.FAILED, viewModel.state.value.mix)
+
+        viewModel.onQuickMix()
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        assertEquals(listOf(musicCard03.id), repository.templateOfEachPage())
+    }
+
+    @Test
+    fun `a check that began before a mix failed does not try again`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(listOf(lemonPress), bothTemplates)
+        val answers = HeldAnswers(repository)
+        val viewModel = viewModelOf(answers)
+        repository.failsWrites = true
+        viewModel.onTypeSelect(ComponentType.CARD)
+        runCurrent()
+        viewModel.onQuickMix()
+        awaitEndOfMix(viewModel, MixState.FAILED)
+
+        answers.held.forEach { it.arrive() }
+        runCurrent()
+
+        assertEquals(MixState.FAILED, viewModel.state.value.mix)
+    }
+
+    @Test
+    fun `another empty type that is picked after a failure is filled`() = runTest {
+        useQueuedMain()
+        val repository = FakeDesignRepository(templates = bothTemplates)
+        repository.failsWrites = true
+        val viewModel = viewModelOf(repository)
+        awaitEndOfMix(viewModel, MixState.FAILED)
+
+        repository.failsWrites = false
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(listOf(buttonTemplate.id), repository.templateOfEachPage())
+    }
+
+    @Test
+    fun `a type whose only design has no template any more gets no page`() = runTest {
+        useQueuedMain()
+        val deletedTemplate = musicCard03.copy(id = "deleted_01")
+        val lostDesign = sampleDesign(3, "Lost Design").withTemplate(deletedTemplate.id)
+        val repository = FakeDesignRepository(listOf(lostDesign), bothTemplates + deletedTemplate)
+        val viewModel = viewModelOf(repository)
+
+        viewModel.onTypeSelect(ComponentType.CARD)
+        runCurrent()
+
+        assertEquals(lostDesign.id, viewModel.state.value.firstDesign)
+        assertEquals(MixState.READY, viewModel.state.value.mix)
+        assertEquals(emptyList(), viewModel.cellsOf(ComponentType.CARD).asSnapshot())
+        assertEquals(emptyList(), repository.addedPages)
+    }
+
+    private fun TestScope.useQueuedMain() = Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+
+    private suspend fun TestScope.awaitEndOfMix(viewModel: FeedViewModel, mix: MixState) {
+        viewModel.awaitMix(mix)
+        runCurrent()
+    }
+
+    private fun TestScope.newestAnswer(answers: HeldAnswers): HeldAnswer {
+        runCurrent()
+        return answers.held.last()
+    }
+
+    private fun FakeDesignRepository.templateOfEachPage(): List<String> =
+        addedPages.map { page -> page.map { it.template }.distinct().single() }
+
+    private fun viewModelOf(repository: DesignRepository, templates: FakeTemplateRepository = this.templates) =
         FeedViewModel(repository, templates, AddQuickMix(repository, templates))
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }
@@ -274,11 +452,29 @@ class FeedViewModelTest {
     private fun FeedViewModel.runningJobs(): Int = viewModelScope.coroutineContext.job.children.count()
 
     private fun repositoryWithBothTypes() =
-        FakeDesignRepository(listOf(tidalGlass, lemonPress), listOf(musicCard03, buttonTemplate))
+        FakeDesignRepository(listOf(tidalGlass, lemonPress), bothTemplates)
 
     private suspend fun FeedViewModel.savedMarks(): List<Boolean> = allCells().map { it.isSaved }
 
     private suspend fun FeedViewModel.allCells(): List<DesignCell> = cellsOf(type = null).asSnapshot()
 
     private fun Design.withTemplate(id: String): Design = copy(recipe = recipe.copy(template = id))
+}
+
+private class HeldAnswers(private val repository: DesignRepository) : DesignRepository by repository {
+    val held = mutableListOf<HeldAnswer>()
+
+    override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> = flow {
+        val answer = HeldAnswer(repository.observeFirstOfFeed(type).first())
+        held += answer
+        for (arrival in answer.arrivals) emit(answer.firstDesign)
+    }
+}
+
+private class HeldAnswer(val firstDesign: DesignId?) {
+    val arrivals = Channel<Unit>(Channel.UNLIMITED)
+
+    fun arrive() {
+        arrivals.trySend(Unit)
+    }
 }

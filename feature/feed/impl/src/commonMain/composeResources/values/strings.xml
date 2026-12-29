@@ -1,6 +1,5 @@
 <resources>
     <string name="feed_title">Feed</string>
-    <string name="feed_empty">No designs yet</string>
     <string name="feed_settings">Settings</string>
     <string name="feed_model_benchmark">Model benchmark</string>
     <string name="feed_type_all">All</string>

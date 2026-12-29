@@ -14,12 +14,14 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -32,6 +34,7 @@ internal class FeedViewModel(
     private val _state = MutableStateFlow(FeedUiState())
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
     private val cellsByType = mutableMapOf<ComponentType?, Flow<PagingData<DesignCell>>>()
+    private var emptyCheck: Job? = null
 
     init {
         viewModelScope.launch { showTypesWithTemplate() }
@@ -44,13 +47,13 @@ internal class FeedViewModel(
 
     fun onTypeSelect(type: ComponentType?) {
         if (type == state.value.selectedType) return
-        _state.update {
-            it.copy(selectedType = type, firstDesign = null, isLoading = true, mix = it.mix.withoutLastResult())
-        }
+        _state.update { it.copy(selectedType = type, firstDesign = null, mix = it.mix.withoutLastResult()) }
+        fillIfEmpty()
     }
 
     fun onQuickMix() {
         if (state.value.mix == MixState.WORKING) return
+        emptyCheck?.cancel()
         val type = state.value.selectedType
         _state.update { it.copy(mix = MixState.WORKING) }
         viewModelScope.launch {
@@ -59,6 +62,7 @@ internal class FeedViewModel(
                 FeedWriteResult.Failed -> MixState.FAILED
             }
             _state.update { it.copy(mix = mix) }
+            fillIfEmpty()
         }
     }
 
@@ -76,8 +80,18 @@ internal class FeedViewModel(
     private suspend fun followFirstDesignOfSelectedType() {
         state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
             designRepository.observeFirstOfFeed(type).collect { firstDesign ->
-                _state.update { it.copy(firstDesign = firstDesign, isLoading = false) }
+                _state.update { it.copy(firstDesign = firstDesign) }
+                if (firstDesign == null) fillIfEmpty()
             }
+        }
+    }
+
+    private fun fillIfEmpty() {
+        if (state.value.mix == MixState.WORKING || state.value.mix == MixState.FAILED) return
+        emptyCheck?.cancel()
+        emptyCheck = viewModelScope.launch {
+            val firstDesign = designRepository.observeFirstOfFeed(state.value.selectedType).first()
+            if (firstDesign == null) onQuickMix()
         }
     }
 
