@@ -93,17 +93,21 @@ onFlowComplete:
 - tapOn: ".*, (card|button)"
 - assertVisible: "Shuffle"
 - setOrientation: LANDSCAPE_LEFT
+- copyTextFrom:
+    text: "Shuffle|Corner radius, .*"
+    index: 0
 - repeat:
     times: 16
     while:
-      notVisible:
-        text: "Corner radius, .*"
-        above: "Shuffle"
+      true: ${maestro.copiedText === "Shuffle"}
     commands:
       - swipe:
           start: 75%, 80%
           end: 75%, 50%
           duration: 2000
+      - copyTextFrom:
+          text: "Shuffle|Corner radius, .*"
+          index: 0
 - swipe:
     start: 75%, 80%
     end: 75%, 58%

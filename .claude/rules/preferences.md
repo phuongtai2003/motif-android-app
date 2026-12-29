@@ -30,6 +30,6 @@ What the developer wants. These win when they disagree with `conventions.md`.
   - Runs: each check once. A failed run: one retry, then stop and report.
   - Fail-first: only for a bug fix.
   - Performance: one measurement, only when the change draws during a drag or scroll.
-  - Flows: a changed flow once in its pull request, all flows once at the end of a part.
+  - Flows: while building, a changed flow runs once, on Android only. A flow that is for iOS only runs once on iOS. At the end of a part, all flows run once on both platforms.
   - End of a part: run all tests of the project once from scratch, not only the new ones: every unit, screenshot and architecture test, and every flow, on both platforms. The `testing` phase does this run. The builder of the last pull request does not, and checks only the modules it changed.
   - Device time: at most 15 minutes per pull request.
