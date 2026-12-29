@@ -20,6 +20,7 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.shared.start.MainViewModel
 import kotlin.reflect.KClass
 import kotlin.test.assertIs
@@ -46,6 +47,7 @@ private val partsWithOneInstance: List<KClass<*>> = listOf(
 )
 
 private val useCases: List<KClass<*>> = listOf(
+    AddQuickMix::class,
     ShuffleDesign::class,
     CreateCollection::class,
     RenameCollection::class,

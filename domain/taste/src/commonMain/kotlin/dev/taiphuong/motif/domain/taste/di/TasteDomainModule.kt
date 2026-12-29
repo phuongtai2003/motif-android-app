@@ -1,0 +1,10 @@
+package dev.taiphuong.motif.domain.taste.di
+
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
+import org.koin.dsl.module
+
+val tasteDomainModule: Module = module {
+    factoryOf(::AddQuickMix)
+}

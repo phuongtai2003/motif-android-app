@@ -11,8 +11,8 @@ import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import kotlin.random.Random
 
-private const val DESIGNS_IN_A_PAGE = 20
-private const val DESIGNS_WITH_OTHER_TEXTS = 200
+const val DESIGNS_IN_A_PAGE = 20
+internal const val NEWEST_DESIGNS_TO_COMPARE = 200
 
 data class PageWish(val type: ComponentType?, val tastes: Tastes, val newestFirst: List<Design>)
 
@@ -39,7 +39,7 @@ private class DesignPlanner(
         val combo = comboPicker.pickCombo(weights, page.map { it.combo })
         val theme = comboPicker.pickTheme(weights, combo.template)
         val newestRecipes = page.asReversed().map { it.recipe } + storedRecipes
-        return NewDesign(combo, recipeOf(combo, theme, newestRecipes.take(DESIGNS_WITH_OTHER_TEXTS)))
+        return NewDesign(combo, recipeOf(combo, theme, newestRecipes.take(NEWEST_DESIGNS_TO_COMPARE)))
     }
 
     private fun recipeOf(combo: Combo, theme: TextTheme, newestRecipes: List<Recipe>): Recipe {
