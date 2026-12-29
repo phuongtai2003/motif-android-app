@@ -29,12 +29,12 @@ internal class EncryptedDatabaseGate(
         passphrase.delete()
     }
 
-    private fun tryToOpen(): DatabaseOpenResult {
+    private suspend fun tryToOpen(): DatabaseOpenResult {
         val file = databaseFile()
         if (files.exists(file) && !passphrase.exists()) return DatabaseOpenResult.Unreadable
-        val key = passphrase.readOrCreate() ?: return DatabaseOpenResult.Unreadable
+        if (passphrase.readOrCreate() == null) return DatabaseOpenResult.Unreadable
         file.parent?.let { folder -> goOnWhenItFails { files.createDirectories(folder) } }
-        return if (fileCheck.canRead(file, key)) DatabaseOpenResult.Ready else DatabaseOpenResult.Unreadable
+        return if (fileCheck.canRead()) DatabaseOpenResult.Ready else DatabaseOpenResult.Unreadable
     }
 
     private fun deleteDatabase() {
@@ -48,6 +48,6 @@ internal class EncryptedDatabaseGate(
     } catch (_: IOException) {
     }
 
-    private suspend fun <T> oneAtATime(block: () -> T): T =
+    private suspend fun <T> oneAtATime(block: suspend () -> T): T =
         withContext(dispatcher) { mutex.withLock { block() } }
 }

@@ -33,7 +33,7 @@ class EncryptedDatabaseGateTest {
         gate = EncryptedDatabaseGate(
             databaseFile = { databaseFile.toOkioPath() },
             passphrase = DatabasePassphrase({ folder.root }, cipher),
-            fileCheck = { _, _ -> fileIsReadable },
+            fileCheck = { fileIsReadable },
             dispatcher = Dispatchers.IO,
         )
     }

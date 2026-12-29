@@ -2,11 +2,11 @@ package dev.taiphuong.motif.core.database.di
 
 import androidx.room3.Room
 import dev.taiphuong.motif.core.database.MotifDatabase
-import dev.taiphuong.motif.core.database.gate.CipherFileCheck
 import dev.taiphuong.motif.core.database.gate.DatabaseFileCheck
 import dev.taiphuong.motif.core.database.gate.DatabaseGate
 import dev.taiphuong.motif.core.database.gate.EncryptedDatabaseGate
 import dev.taiphuong.motif.core.database.gate.EncryptedDriver
+import dev.taiphuong.motif.core.database.gate.WholeFileCheck
 import dev.taiphuong.motif.core.database.passphrase.DatabasePassphrase
 import dev.taiphuong.motif.core.database.passphrase.KeystorePassphraseCipher
 import dev.taiphuong.motif.core.database.passphrase.PassphraseCipher
@@ -16,6 +16,7 @@ import okio.Path.Companion.toOkioPath
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.scope.Scope
 import org.koin.dsl.bind
 import org.koin.dsl.module
 
@@ -35,14 +36,15 @@ actual val databaseModule: Module = module {
             Dispatchers.IO,
         )
     } bind DatabaseGate::class
-    single {
-        Room.databaseBuilder<MotifDatabase>(androidContext(), DATABASE_FILE)
-            .setDriver(EncryptedDriver(get<PassphraseStore>()::read))
-            .build()
-    }
+    single { newDatabase() }
     factory { get<MotifDatabase>().designDao() }
     factory { get<MotifDatabase>().collectionDao() }
     factory { get<MotifDatabase>().tasteDao() }
     factoryOf(::KeystorePassphraseCipher) bind PassphraseCipher::class
-    factory { CipherFileCheck(::EncryptedDriver) } bind DatabaseFileCheck::class
+    factory { WholeFileCheck { newDatabase() } } bind DatabaseFileCheck::class
 }
+
+private fun Scope.newDatabase(): MotifDatabase =
+    Room.databaseBuilder<MotifDatabase>(androidContext(), DATABASE_FILE)
+        .setDriver(EncryptedDriver(get<PassphraseStore>()::read))
+        .build()
