@@ -164,7 +164,7 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 - [x] 4. The types, the file, its constant and its reader. The helpers of `TemplateJson.kt` are used again. `list` there becomes `internal` if the reader needs it.
       Files: `domain/design/.../model/ThemeTexts.kt` (new), `data/design/.../mapper/ThemeTextsJson.kt` (new), `data/design/assets/theme-texts.json` (new), `data/design/build.gradle.kts`, `TemplateJson.kt` (change)
       Check: `./gradlew :data:design:testAndroidHostTest`
-- [ ] 5. The rules for each set (AC-39). Test T-2.
+- [x] 5. The rules for each set (AC-39). Test T-2.
       Files: `data/design/src/commonTest/.../ThemeTextsFileTest.kt` (new)
       Check: `./gradlew :data:design:testAndroidHostTest --rerun`
 - [ ] 6. The test that draws the sheets (AC-43), from the setup that the probe tried: Robolectric with a window of 1080 x 1960 dp at xhdpi, one `setContent`, one sheet after the other, a second frame for the blur, `captureToImage`, and a PNG written by the test. It draws one sheet so far, the music player card. Test T-5.
