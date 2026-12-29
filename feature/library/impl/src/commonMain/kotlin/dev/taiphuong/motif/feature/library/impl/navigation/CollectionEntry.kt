@@ -28,7 +28,7 @@ fun EntryProviderScope<NavKey>.collectionEntry(navigator: Navigator) {
             if (state.isGone) navigator.goBackFrom(key)
         }
         if (showsTwoPanes && navigator.currentKey == key) {
-            SelectFirstDesign(cells = state.cells, onSelect = showDesign)
+            SelectFirstDesign(firstDesign = state.cells.firstOrNull()?.id, onSelect = showDesign)
         }
         CollectionScreen(
             state = state,

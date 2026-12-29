@@ -24,7 +24,7 @@ fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
         val openDesign = (navigator.keyAbove(LibraryNavKey) as? DetailNavKey)?.designId
         val showDesign = { id: DesignId -> navigator.showDetail(DetailNavKey(id)) }
         if (showsTwoPanes && navigator.currentKey == LibraryNavKey) {
-            SelectFirstDesign(cells = state.cells, onSelect = showDesign)
+            SelectFirstDesign(firstDesign = state.cells.firstOrNull()?.id, onSelect = showDesign)
         }
         LibraryScreen(
             state = state,

@@ -2,35 +2,52 @@ package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import androidx.paging.flatMap
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class FeedViewModel(
     private val designRepository: DesignRepository,
-    templateRepository: TemplateRepository,
+    private val templateRepository: TemplateRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(FeedUiState())
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
+    private val cellsByType = mutableMapOf<ComponentType?, Flow<PagingData<DesignCell>>>()
 
     init {
         viewModelScope.launch {
-            val templates = templateRepository.templates().associateBy { it.id }
-            designRepository.observeDesigns().collect { designs ->
-                _state.update { it.copy(cells = designs.toCells(templates), isLoading = false) }
+            designRepository.observeFirstOfFeed(type = null).collect { firstDesign ->
+                _state.update { it.copy(firstDesign = firstDesign, isLoading = false) }
             }
         }
+    }
+
+    fun cellsOf(type: ComponentType?): Flow<PagingData<DesignCell>> = cellsByType.getOrPut(type) {
+        designRepository.feed(type).map { designs -> designs.toCells() }.cachedIn(viewModelScope)
     }
 
     fun onSavedChange(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
             if (isSaved) designRepository.save(id) else designRepository.unsave(id)
         }
+    }
+
+    private suspend fun PagingData<Design>.toCells(): PagingData<DesignCell> {
+        val templates = templateRepository.templates().associateBy { it.id }
+        return flatMap { design -> listOf(design).toCells(templates) }
     }
 }

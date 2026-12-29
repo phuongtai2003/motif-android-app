@@ -7,8 +7,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import dev.taiphuong.motif.core.model.DesignId
 
 @Composable
-fun SelectFirstDesign(cells: List<DesignCell>, onSelect: (DesignId) -> Unit) {
+fun SelectFirstDesign(firstDesign: DesignId?, onSelect: (DesignId) -> Unit) {
     val currentOnSelect by rememberUpdatedState(onSelect)
-    val firstDesign = cells.firstOrNull()?.id ?: return
+    if (firstDesign == null) return
     LaunchedEffect(firstDesign) { currentOnSelect(firstDesign) }
 }

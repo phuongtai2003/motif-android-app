@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
@@ -25,10 +26,11 @@ fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmar
         val openDesign = (navigator.keyAbove(FeedNavKey) as? DetailNavKey)?.designId
         val showDesign = { id: DesignId -> navigator.showDetail(DetailNavKey(id)) }
         if (showsTwoPanes && navigator.currentKey == FeedNavKey) {
-            SelectFirstDesign(cells = state.cells, onSelect = showDesign)
+            SelectFirstDesign(firstDesign = state.firstDesign, onSelect = showDesign)
         }
         FeedScreen(
             state = state,
+            cells = viewModel.cellsOf(type = null).collectAsLazyPagingItems(),
             selectedDesign = openDesign.takeIf { showsTwoPanes },
             onDesignClick = showDesign,
             onSavedChange = viewModel::onSavedChange,

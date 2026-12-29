@@ -27,7 +27,7 @@ private val feedPaging = PagingConfig(
     prefetchDistance = 10,
     enablePlaceholders = true,
     initialLoadSize = 40,
-    maxSize = 100,
+    maxSize = 120,
     jumpThreshold = 60,
 )
 
@@ -38,9 +38,6 @@ internal class RoomDesignRepository(
 ) : DesignRepository {
     constructor(designDao: DesignDao, collectionDao: CollectionDao) :
         this(designDao, collectionDao, { Clock.System.now().toEpochMilliseconds() })
-
-    override fun observeDesigns(): Flow<List<Design>> =
-        designDao.observeFeed().toDesigns(collectionDao.observeCollectionCounts())
 
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
         Pager(feedPaging) { designDao.feedPages(type?.name) }.flow

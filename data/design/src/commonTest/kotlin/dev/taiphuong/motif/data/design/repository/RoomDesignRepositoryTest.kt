@@ -1,18 +1,28 @@
 package dev.taiphuong.motif.data.design.repository
 
+import androidx.paging.PagingDataEvent
+import androidx.paging.PagingDataPresenter
+import androidx.paging.cachedIn
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
+import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelChildren
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
 private const val NOW = 1_800_000_000_000
@@ -32,13 +42,6 @@ class RoomDesignRepositoryTest {
     )
 
     @Test
-    fun `the readable rows come back as designs in the order of the feed`() = runTest {
-        val titles = repository.observeDesigns().first().map { it.title }
-
-        assertEquals(listOf("Tidal Glass", "Lemon Press"), titles)
-    }
-
-    @Test
     fun `the feed reads 40 designs first and no more without a scroll`() = runTest {
         val designDao = FakeDesignDao(longFeed)
 
@@ -49,19 +52,43 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
-    fun `a scroll to the end reads each design once and in order with 20 in each step and keeps 100`() = runTest {
+    fun `a scroll to the end reads each design once and in order with 20 in each step and keeps 120`() = runTest {
         val designDao = FakeDesignDao(longFeed)
 
         val designs = repositoryOf(designDao).feed(type = null).asSnapshot { scrollTo(longFeed.lastIndex) }
 
         assertEquals(listOf(40) + List(8) { 20 }, designDao.feedReads.map { it.size })
         assertEquals(longFeed.map { it.id }, designDao.feedReads.flatten())
-        assertEquals(longFeed.takeLast(100).map { it.title }, designs.map { it.title })
+        assertEquals(longFeed.takeLast(120).map { it.title }, designs.map { it.title })
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun `a save while the grid is away after a fast scroll leaves the feed at its place`() = runTest {
+        val designDao = FakeDesignDao(longFeed)
+        val repository = repositoryOf(designDao)
+        val feed = repository.feed(type = null).cachedIn(this)
+        val grid = Grid()
+        val gridOnTheScreen = launch { feed.collectLatest(grid::collectFrom) }
+        advanceUntilIdle()
+        grid[99]
+        gridOnTheScreen.cancel()
+        advanceUntilIdle()
+        assertEquals(listOf(40, 20, 20, 20, 20), designDao.feedReads.map { it.size })
+
+        repository.save(DesignId(100))
+        advanceUntilIdle()
+        val gridAfterTheSave = Grid()
+        launch { feed.collectLatest(gridAfterTheSave::collectFrom) }
+        advanceUntilIdle()
+
+        assertEquals(true, gridAfterTheSave.peek(99)?.isSaved)
+        coroutineContext.cancelChildren()
     }
 
     @Test
     fun `the feed leaves out only the row that can't be read and tells the number of collections`() = runTest {
-        designDao.collectionCounts = mapOf(4L to 2)
+        addToCollections(design = 4, collections = listOf(1, 2))
 
         val designs = repository.feed(type = null).asSnapshot()
 
@@ -186,7 +213,7 @@ class RoomDesignRepositoryTest {
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows.dropLast(1))
         assertEquals(
             listOf(DesignId(4), DesignId(2)),
-            repository.observeDesigns().first().map { it.id },
+            repository.feed(type = null).asSnapshot().map { it.id },
         )
         assertEquals(listOf(DesignId(5)), repository.observeSavedDesigns().first().map { it.id })
     }
@@ -241,7 +268,7 @@ class RoomDesignRepositoryTest {
     }
 
     private suspend fun collectionCountsOf(id: DesignId): List<Int> = listOf(
-        repository.observeDesigns().first().first { it.id == id }.collectionCount,
+        repository.feed(type = null).asSnapshot().first { it.id == id }.collectionCount,
         repository.observeSavedDesigns().first().first { it.id == id }.collectionCount,
         checkNotNull(repository.observeDesign(id).first()).collectionCount,
     )
@@ -252,4 +279,8 @@ class RoomDesignRepositoryTest {
     private fun row(id: Long, title: String): DesignEntity = sampleRecipes.first().copy(title = title)
         .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = 0)
         .copy(id = id, feedId = 1, position = 0)
+}
+
+private class Grid : PagingDataPresenter<Design>(mainContext = EmptyCoroutineContext) {
+    override suspend fun presentPagingDataEvent(event: PagingDataEvent<Design>) = Unit
 }

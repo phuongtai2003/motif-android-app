@@ -1,5 +1,10 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.paging.PagingData
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
@@ -7,6 +12,13 @@ import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
+import kotlinx.coroutines.flow.MutableStateFlow
+
+@Composable
+internal fun List<DesignCell>.asLoadedPages(): LazyPagingItems<DesignCell> {
+    val pages = remember(this) { MutableStateFlow(PagingData.from(this)) }
+    return pages.collectAsLazyPagingItems()
+}
 
 internal fun cardCell(id: Long, title: String): DesignCell {
     val slots = mapOf("title" to "After Midnight", "subtitle" to "Velvet Room Sessions")

@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.feature.feed.impl
 
-import app.cash.turbine.test
+import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -52,9 +52,21 @@ class FeedViewModelTest {
     fun `each design becomes a cell with the type of its template`() = runTest {
         val viewModel = FeedViewModel(FakeDesignRepository(listOf(tidalGlass, lemonPress)), templates)
 
-        val state = viewModel.state.value
-        assertEquals(listOf(tidalGlassCell, lemonPressCell), state.cells)
-        assertFalse(state.isLoading)
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.allCells())
+    }
+
+    @Test
+    fun `the first design is known before any page is read`() = runTest {
+        val viewModel = FeedViewModel(FakeDesignRepository(listOf(lemonPress, tidalGlass)), templates)
+
+        assertEquals(FeedUiState(firstDesign = lemonPress.id, isLoading = false), viewModel.state.value)
+    }
+
+    @Test
+    fun `an empty feed has no first design and is not loading`() = runTest {
+        val viewModel = FeedViewModel(FakeDesignRepository(), templates)
+
+        assertEquals(FeedUiState(firstDesign = null, isLoading = false), viewModel.state.value)
     }
 
     @Test
@@ -62,7 +74,7 @@ class FeedViewModelTest {
         val viewModel = FeedViewModel(FakeDesignRepository(listOf(tidalGlass)), templates)
 
         assertFalse("surfaceAlpha" in tidalGlass.recipe.tokens)
-        assertEquals(TokenValue.Number(14), viewModel.state.value.cells.single().recipe.tokens["surfaceAlpha"])
+        assertEquals(TokenValue.Number(14), viewModel.allCells().single().recipe.tokens["surfaceAlpha"])
     }
 
     @Test
@@ -70,7 +82,7 @@ class FeedViewModelTest {
         val lostDesign = sampleDesign(3, "Lost Design").withTemplate("deleted_01")
         val viewModel = FeedViewModel(FakeDesignRepository(listOf(lostDesign, tidalGlass)), templates)
 
-        assertEquals(listOf(tidalGlassCell), viewModel.state.value.cells)
+        assertEquals(listOf(tidalGlassCell), viewModel.allCells())
     }
 
     @Test
@@ -78,11 +90,11 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(tidalGlass))
         val viewModel = FeedViewModel(repository, templates)
 
-        viewModel.state.test {
-            assertEquals(listOf(tidalGlassCell), awaitItem().cells)
-            repository.setDesigns(listOf(tidalGlass, lemonPress))
-            assertEquals(listOf(tidalGlassCell, lemonPressCell), awaitItem().cells)
-        }
+        assertEquals(listOf(tidalGlassCell), viewModel.allCells())
+        repository.setDesigns(listOf(lemonPress, tidalGlass))
+
+        assertEquals(listOf(lemonPressCell, tidalGlassCell), viewModel.allCells())
+        assertEquals(lemonPress.id, viewModel.state.value.firstDesign)
     }
 
     @Test
@@ -108,16 +120,18 @@ class FeedViewModelTest {
     fun `when a write fails the cells stay as they are`() = runTest {
         val repository = FakeDesignRepository(listOf(tidalGlass.copy(isSaved = true), lemonPress))
         val viewModel = FeedViewModel(repository, templates)
-        val stateBefore = viewModel.state.value
+        val cellsBefore = viewModel.allCells()
         repository.failsWrites = true
 
         viewModel.onSavedChange(tidalGlass.id, isSaved = false)
         viewModel.onSavedChange(lemonPress.id, isSaved = true)
 
-        assertEquals(stateBefore, viewModel.state.value)
+        assertEquals(cellsBefore, viewModel.allCells())
     }
 
-    private fun FeedViewModel.savedMarks(): List<Boolean> = state.value.cells.map { it.isSaved }
+    private suspend fun FeedViewModel.savedMarks(): List<Boolean> = allCells().map { it.isSaved }
+
+    private suspend fun FeedViewModel.allCells(): List<DesignCell> = cellsOf(type = null).asSnapshot()
 
     private fun Design.withTemplate(id: String): Design = copy(recipe = recipe.copy(template = id))
 }

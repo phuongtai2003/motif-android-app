@@ -13,9 +13,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface DesignDao {
-    @Query("SELECT * FROM designs WHERE feedId IS NOT NULL AND hiddenAt IS NULL ORDER BY feedId, position")
-    fun observeFeed(): Flow<List<DesignEntity>>
-
     @Query(
         """
         SELECT designs.*,

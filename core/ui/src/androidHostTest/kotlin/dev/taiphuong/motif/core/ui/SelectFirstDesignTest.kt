@@ -16,47 +16,51 @@ class SelectFirstDesignTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val tidalGlass = cardCell(1, "Tidal Glass")
-    private val lemonPress = buttonCell(2, "Lemon Press")
+    private val tidalGlass = DesignId(1)
+    private val lemonPress = DesignId(2)
     private val selectedDesigns = mutableListOf<DesignId>()
-    private var cells by mutableStateOf(emptyList<DesignCell>())
+    private val laterSelectedDesigns = mutableListOf<DesignId>()
+    private var firstDesign by mutableStateOf<DesignId?>(null)
+    private var onSelect by mutableStateOf<(DesignId) -> Unit>({ selectedDesigns += it })
 
     @Test
-    fun `the first design is selected once, also when its cell changes`() {
-        show(tidalGlass, lemonPress)
+    fun `the first design is selected once, also when the screen is drawn again`() {
+        show(tidalGlass)
 
-        change(tidalGlass.copy(isSaved = true))
+        onSelect = { laterSelectedDesigns += it }
+        composeRule.waitForIdle()
 
-        assertEquals(listOf(tidalGlass.id), selectedDesigns)
+        assertEquals(listOf(tidalGlass), selectedDesigns)
+        assertEquals(emptyList(), laterSelectedDesigns)
     }
 
     @Test
     fun `another first design is selected too`() {
-        show(tidalGlass, lemonPress)
+        show(tidalGlass)
 
-        change(lemonPress, tidalGlass)
+        change(lemonPress)
 
-        assertEquals(listOf(tidalGlass.id, lemonPress.id), selectedDesigns)
+        assertEquals(listOf(tidalGlass, lemonPress), selectedDesigns)
     }
 
     @Test
-    fun `nothing is selected until the first cell comes`() {
-        show()
+    fun `nothing is selected until the first design is known`() {
+        show(null)
         assertEquals(emptyList(), selectedDesigns)
 
         change(lemonPress)
 
-        assertEquals(listOf(lemonPress.id), selectedDesigns)
+        assertEquals(listOf(lemonPress), selectedDesigns)
     }
 
-    private fun show(vararg firstCells: DesignCell) {
-        cells = firstCells.toList()
-        composeRule.setContent { SelectFirstDesign(cells = cells, onSelect = { selectedDesigns += it }) }
+    private fun show(design: DesignId?) {
+        firstDesign = design
+        composeRule.setContent { SelectFirstDesign(firstDesign, onSelect) }
         composeRule.waitForIdle()
     }
 
-    private fun change(vararg newCells: DesignCell) {
-        cells = newCells.toList()
+    private fun change(design: DesignId) {
+        firstDesign = design
         composeRule.waitForIdle()
     }
 }

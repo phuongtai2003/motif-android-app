@@ -19,6 +19,10 @@ internal class FakeCollectionDao(private val designDao: FakeDesignDao) : Collect
     val collections: List<CollectionEntity> get() = collectionTable.value
     val pairs: List<CollectionDesignEntity> get() = pairTable.value
 
+    init {
+        designDao.collectionCountOf = { designId -> pairs.count { it.designId == designId } }
+    }
+
     override fun observeCollections(): Flow<List<CollectionRow>> =
         collectionTable.combine(pairTable) { collections, pairs ->
             collections.sortedWith(compareByDescending(CollectionEntity::createdAt).thenByDescending { it.id })
