@@ -15,7 +15,6 @@ import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import dev.taiphuong.motif.domain.taste.repository.designMaterial
-import dev.taiphuong.motif.domain.taste.rule.sampleDesign
 import dev.taiphuong.motif.domain.taste.rule.tastePairs
 import dev.taiphuong.motif.domain.taste.rule.welcomeDesign
 import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
@@ -87,8 +86,7 @@ internal class OnboardingViewModel(
         val picks = tasteRepository.picks() ?: Picks()
         val feel = tasteSettingsRepository.feel()
         _state.update {
-            it.copy(options = material.tasteOptions(), welcomeDesign = welcomeDesign(material))
-                .withTaste(picks, feel)
+            it.copy(taste = material.shownTaste(picks, feel), welcomeDesign = welcomeDesign(material))
         }
         show(storedStep.orStepOfMissingPick(picks))
     }
@@ -253,12 +251,8 @@ internal class OnboardingViewModel(
         viewModelScope.launch { writesInOrder.withLock { change() } }
     }
 
-    private fun OnboardingUiState.withTaste(picks: Picks, feel: Feel) = copy(
-        picks = picks,
-        feel = feel,
-        sample = sampleDesign(material, picks, feel),
-        styleSamples = material.styleSamples(picks, feel),
-    )
+    private fun OnboardingUiState.withTaste(picks: Picks, feel: Feel) =
+        copy(taste = material.shownTaste(picks, feel))
 }
 
 private fun Picks.withPlaceOf(tag: Tag, picksBefore: Picks): Picks {

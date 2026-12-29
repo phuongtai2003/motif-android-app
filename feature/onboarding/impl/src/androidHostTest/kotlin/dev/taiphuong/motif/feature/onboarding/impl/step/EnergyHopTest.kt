@@ -74,7 +74,7 @@ class EnergyHopTest {
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
                 stickerColor = MaterialTheme.colorScheme.tertiary
-                FeelStep(feel, firstState.sample, onFeelChange = { feel = it }, onFeelKept = {})
+                FeelStep(feel, firstState.taste.sample, onFeelChange = { feel = it }, onFeelKept = {})
             }
         }
         composeRule.waitForIdle()

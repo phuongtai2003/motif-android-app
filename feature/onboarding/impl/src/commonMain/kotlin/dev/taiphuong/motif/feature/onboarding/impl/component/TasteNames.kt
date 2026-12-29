@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.feature.onboarding.impl.component
 
+import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.onboarding.impl.Res
@@ -32,6 +34,7 @@ import dev.taiphuong.motif.feature.onboarding.impl.onboarding_tone_pastel
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_tone_warm
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val themeNames: Map<String, StringResource> = mapOf(
     "music" to Res.string.onboarding_theme_music,
@@ -91,3 +94,7 @@ internal val TagKind.displayNames: Map<String, StringResource>
     }
 
 internal val Tag.displayName: StringResource get() = kind.displayNames.getValue(name)
+
+@Composable
+internal fun namesOf(kind: TagKind, picks: Picks): String =
+    picks.namesOf(kind).map { stringResource(kind.displayNames.getValue(it)) }.joinToString()

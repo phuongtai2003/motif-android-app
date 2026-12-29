@@ -11,7 +11,6 @@ import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.rule.planTaste
-import dev.taiphuong.motif.domain.taste.rule.sampleDesign
 import dev.taiphuong.motif.domain.taste.rule.tastePairs
 import dev.taiphuong.motif.domain.taste.rule.welcomeDesign
 import kotlin.random.Random
@@ -32,12 +31,8 @@ internal fun stateOf(step: OnboardingStep): OnboardingUiState {
     val feel = Feel(energy = 0.75f, sharpness = 0.2f)
     return OnboardingUiState(
         step = step,
-        options = pictureMaterial.tasteOptions(),
-        picks = picks,
-        feel = feel,
+        taste = pictureMaterial.shownTaste(picks, feel),
         welcomeDesign = welcomeDesign(pictureMaterial),
-        sample = sampleDesign(pictureMaterial, picks, feel),
-        styleSamples = pictureMaterial.styleSamples(picks, feel),
         round = if (step == OnboardingStep.THIS_OR_THAT) roundFor(picks, feel) else null,
         tasteDesigns = if (step == OnboardingStep.YOUR_TASTE) designsFor(picks, feel) else emptyList(),
     )

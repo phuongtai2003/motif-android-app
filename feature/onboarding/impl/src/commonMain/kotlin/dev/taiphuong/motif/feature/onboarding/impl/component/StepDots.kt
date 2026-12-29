@@ -22,13 +22,11 @@ import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_step
 import org.jetbrains.compose.resources.stringResource
 
-private val stepsWithDot = OnboardingStep.THEMES..OnboardingStep.THIS_OR_THAT
 private val DotPlace = 16.dp
 private val SmallDot = 8.dp
 
 @Composable
-internal fun StepDots(step: OnboardingStep, modifier: Modifier = Modifier) {
-    val steps = OnboardingStep.entries.filter { it in stepsWithDot }
+internal fun StepDots(steps: List<OnboardingStep>, step: OnboardingStep, modifier: Modifier = Modifier) {
     val description = stringResource(
         Res.string.onboarding_step,
         (steps.indexOf(step) + 1).withPhoneDigits(),

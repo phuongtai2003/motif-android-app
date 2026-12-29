@@ -20,8 +20,10 @@ internal fun OnboardingPreview() {
         OnboardingContent(
             state = OnboardingUiState(
                 step = OnboardingStep.THEMES,
-                options = TasteOptions(themes = TagKind.THEME.displayNames.keys.toList()),
-                picks = previewPicks,
+                taste = ShownTaste(
+                    options = TasteOptions(themes = TagKind.THEME.displayNames.keys.toList()),
+                    picks = previewPicks,
+                ),
             ),
             snackbarHostState = remember { SnackbarHostState() },
             onIntent = {},

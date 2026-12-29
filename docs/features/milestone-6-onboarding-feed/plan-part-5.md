@@ -120,7 +120,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 
 ### 5c: shared parts
 - [x] 4. Move without a change of looks: `SettingsTopBar` and `SettingsRow` to `:core:designsystem`. Icons `ic_interests`, `ic_tune`, `ic_style` (Material Symbols, `#FFFFFFFF`)
-- [ ] 5. `ShownTaste`. `StepFrame` gives its body to `component/SampleAndOptions.kt`, and `StepDots` gets its steps from the caller. `step/StepOptions.kt` draws the four steps of picks for all three screens. `namesOf` moves to `TasteNames.kt`
+- [x] 5. `ShownTaste`. `StepFrame` gives its body to `component/SampleAndOptions.kt`, and `StepDots` gets its steps from the caller. `step/StepOptions.kt` draws the four steps of picks for all three screens. `namesOf` moves to `TasteNames.kt`
 
 ### 5d: change themes, styles, tones and feel
 - [ ] 6. `ChangeTasteNavKey`, `TastePart`, `NavKeys.ios.kt`, `NavKeysTest`, ABI dump. Contract, ViewModel, screen, preview, entry, Koin, `MotifApp.kt`. T-8, T-9, T-12
