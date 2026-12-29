@@ -170,7 +170,7 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 - [x] 6. The test that draws the sheets (AC-43), from the setup that the probe tried: Robolectric with a window of 1080 x 1960 dp at xhdpi, one `setContent`, one sheet after the other, a second frame for the blur, `captureToImage`, and a PNG written by the test. It draws one sheet so far, the music player card. Test T-5.
       Files: `core/render/src/androidHostTest/.../ThemeTextSheetsTest.kt` (new)
       Check: the command under "Behavior", then `./gradlew :core:render:verifyRoborazziDebug` without the variable.
-- [ ] 7. The command of the sheets in the table of commands, and the place of the new file.
+- [x] 7. The command of the sheets in the table of commands, and the place of the new file.
       Files: `.claude/rules/conventions.md`, `docs/motif.md` (6.1), `docs/project-overview.md` ("Modules", "Where to find things")
       Check: `./gradlew :domain:design:check :data:design:check :core:render:check :architecture-tests:test`
 
@@ -245,3 +245,5 @@ T-1 to T-4 also run on the iOS simulator. No new picture, no new flow and no mea
 ## Changes to the plan
 
 - **1a is a little longer than planned:** 81 lines added and 17 removed without the documents of the milestone, not about 60 in all. Each palette has its own line, in `presets.json` and again in section 6.8 of the brief.
+- **1b also changes `TemplateFiles.kt` of `:core:render`:** `projectRoot` there is `internal` now, so that the test of the sheets finds the JSON file without a second copy of that code.
+- **The sheets of 1b have slightly other sizes than those of the probe:** 1168 x 3688 px for the music player card and 2144 x 3688 px for a theme, because the test was written anew.
