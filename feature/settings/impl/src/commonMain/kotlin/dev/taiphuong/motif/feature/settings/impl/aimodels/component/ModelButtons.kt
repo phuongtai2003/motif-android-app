@@ -11,9 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsAction
 import dev.taiphuong.motif.feature.settings.impl.aimodels.canBeDeleted

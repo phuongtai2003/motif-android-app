@@ -2,12 +2,12 @@ package dev.taiphuong.motif.feature.benchmark.impl
 
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.Backend
-import dev.taiphuong.motif.domain.generation.BenchmarkRow
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
-import dev.taiphuong.motif.domain.generation.SaveResult
-import dev.taiphuong.motif.domain.generation.summarize
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.model.BenchmarkRow
+import dev.taiphuong.motif.domain.generation.model.summarize
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.repository.SaveResult
 
 internal val noReadyModel = listOf(
     ModelItem(smallModel, ModelState.NotInstalled(), isPicked = false),

@@ -3,10 +3,10 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.withDecimals
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.settings_model_check_failed
 import dev.taiphuong.motif.feature.settings.impl.settings_model_checking

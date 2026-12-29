@@ -2,11 +2,11 @@ package dev.taiphuong.motif.feature.benchmark.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.taiphuong.motif.domain.generation.BenchmarkProgress
-import dev.taiphuong.motif.domain.generation.EngineSettings
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ModelRepository
-import dev.taiphuong.motif.domain.generation.ReplyFormat
+import dev.taiphuong.motif.domain.generation.engine.EngineSettings
+import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
+import dev.taiphuong.motif.domain.generation.model.BenchmarkProgress
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import kotlinx.coroutines.Job

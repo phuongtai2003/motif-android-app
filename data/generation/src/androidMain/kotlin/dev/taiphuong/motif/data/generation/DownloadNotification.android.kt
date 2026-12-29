@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import androidx.work.ForegroundInfo
-import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
 
 private const val CHANNEL_ID = "model_downloads"
 private const val NOTIFICATION_ID = 1

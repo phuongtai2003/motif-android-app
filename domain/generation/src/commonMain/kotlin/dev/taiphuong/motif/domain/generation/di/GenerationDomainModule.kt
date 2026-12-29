@@ -1,5 +1,6 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.di
 
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe

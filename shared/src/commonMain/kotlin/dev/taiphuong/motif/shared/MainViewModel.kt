@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
-import dev.taiphuong.motif.domain.generation.ModelRepository
-import dev.taiphuong.motif.domain.generation.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import kotlinx.coroutines.Job

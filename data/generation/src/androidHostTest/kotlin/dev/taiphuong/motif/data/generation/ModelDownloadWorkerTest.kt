@@ -10,8 +10,8 @@ import androidx.work.testing.TestForegroundUpdater
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.common.util.concurrent.ListenableFuture
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.Executor

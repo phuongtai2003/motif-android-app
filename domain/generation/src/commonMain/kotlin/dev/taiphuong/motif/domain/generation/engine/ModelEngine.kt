@@ -1,4 +1,6 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.engine
+
+import dev.taiphuong.motif.domain.generation.model.ModelFile
 
 interface ModelEngine {
     suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult

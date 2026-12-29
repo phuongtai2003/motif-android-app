@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds

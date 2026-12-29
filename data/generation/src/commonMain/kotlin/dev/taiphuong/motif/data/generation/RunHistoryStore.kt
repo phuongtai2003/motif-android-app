@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
 import kotlinx.coroutines.flow.first
 import okio.IOException
 

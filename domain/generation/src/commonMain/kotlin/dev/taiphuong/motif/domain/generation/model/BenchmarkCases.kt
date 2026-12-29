@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.model
 
 const val BENCHMARK_CASE_COUNT = 10
 const val BENCHMARK_BATCH_SIZE = 5

@@ -1,15 +1,15 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.DownloadFailure
-import dev.taiphuong.motif.domain.generation.ModelDownloadResult
-import dev.taiphuong.motif.domain.generation.ModelFile
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelPickResult
-import dev.taiphuong.motif.domain.generation.ModelRepository
-import dev.taiphuong.motif.domain.generation.ModelState
-import dev.taiphuong.motif.domain.generation.recommendedFor
+import dev.taiphuong.motif.domain.generation.model.ModelFile
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.recommendedFor
+import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
+import dev.taiphuong.motif.domain.generation.repository.ModelDownloadResult
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelPickResult
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine

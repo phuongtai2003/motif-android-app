@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.generation
 
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ModelRepository
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

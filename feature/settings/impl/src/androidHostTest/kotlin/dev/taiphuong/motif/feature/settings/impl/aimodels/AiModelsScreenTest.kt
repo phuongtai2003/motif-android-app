@@ -14,8 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.testing.largeModel
 import dev.taiphuong.motif.core.testing.smallModel
 import dev.taiphuong.motif.core.testing.tinyModel
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule

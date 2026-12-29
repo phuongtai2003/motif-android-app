@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.domain.generation.Backend
-import dev.taiphuong.motif.domain.generation.EngineLoadResult
-import dev.taiphuong.motif.domain.generation.EngineReply
-import dev.taiphuong.motif.domain.generation.EngineSettings
-import dev.taiphuong.motif.domain.generation.ModelEngine
-import dev.taiphuong.motif.domain.generation.ModelFile
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.EngineSettings
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.model.ModelFile
 import kotlinx.coroutines.delay
 
 const val VALID_RECIPE_JSON =

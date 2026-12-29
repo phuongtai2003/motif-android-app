@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
 import com.google.ai.edge.litertlm.LiteRtLmJniException
-import dev.taiphuong.motif.domain.generation.Backend
+import dev.taiphuong.motif.domain.generation.engine.Backend
 import kotlin.test.assertEquals
 import org.junit.Test
 

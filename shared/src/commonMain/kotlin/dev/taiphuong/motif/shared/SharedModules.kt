@@ -4,7 +4,7 @@ import dev.taiphuong.motif.data.design.designDataModule
 import dev.taiphuong.motif.data.generation.generationDataModule
 import dev.taiphuong.motif.data.settings.settingsDataModule
 import dev.taiphuong.motif.domain.design.di.designDomainModule
-import dev.taiphuong.motif.domain.generation.generationDomainModule
+import dev.taiphuong.motif.domain.generation.di.generationDomainModule
 import dev.taiphuong.motif.feature.benchmark.impl.di.benchmarkFeatureModule
 import dev.taiphuong.motif.feature.detail.impl.di.detailFeatureModule
 import dev.taiphuong.motif.feature.feed.impl.di.feedFeatureModule

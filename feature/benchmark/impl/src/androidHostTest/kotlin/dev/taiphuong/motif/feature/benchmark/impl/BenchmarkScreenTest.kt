@@ -29,11 +29,11 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.domain.generation.Backend
-import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ReplyFormat
-import dev.taiphuong.motif.domain.generation.SaveResult
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.repository.SaveResult
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule

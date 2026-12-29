@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.feature.settings.impl.aimodels
 
-import dev.taiphuong.motif.domain.generation.ModelId
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelItem
+import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
 
 internal data class AiModelsUiState(
     val isLoading: Boolean = true,

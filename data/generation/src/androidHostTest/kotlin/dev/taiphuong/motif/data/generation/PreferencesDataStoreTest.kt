@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.generation
 
 import android.content.Context
-import dev.taiphuong.motif.domain.generation.ModelId
+import dev.taiphuong.motif.domain.generation.model.ModelId
 import java.io.File
 import kotlin.test.assertEquals
 import kotlinx.coroutines.test.runTest

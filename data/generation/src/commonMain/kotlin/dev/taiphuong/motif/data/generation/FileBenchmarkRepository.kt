@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.generation
 
-import dev.taiphuong.motif.domain.generation.BenchmarkReport
-import dev.taiphuong.motif.domain.generation.BenchmarkRepository
-import dev.taiphuong.motif.domain.generation.SaveResult
+import dev.taiphuong.motif.domain.generation.model.BenchmarkReport
+import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
+import dev.taiphuong.motif.domain.generation.repository.SaveResult
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.IOException

@@ -1,8 +1,9 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.domain.design.model.RawRecipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.generation.model.GenerationRequest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject

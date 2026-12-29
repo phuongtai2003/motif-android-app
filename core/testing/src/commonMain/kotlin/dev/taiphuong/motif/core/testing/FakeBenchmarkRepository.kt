@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.domain.generation.BenchmarkReport
-import dev.taiphuong.motif.domain.generation.BenchmarkRepository
-import dev.taiphuong.motif.domain.generation.SaveResult
+import dev.taiphuong.motif.domain.generation.model.BenchmarkReport
+import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
+import dev.taiphuong.motif.domain.generation.repository.SaveResult
 
 class FakeBenchmarkRepository(
     var result: SaveResult = SaveResult.Saved("/sdcard/Android/data/dev.taiphuong.motif/files/benchmarks/run.json"),

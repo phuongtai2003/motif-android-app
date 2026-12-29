@@ -1,4 +1,6 @@
-package dev.taiphuong.motif.domain.generation
+package dev.taiphuong.motif.domain.generation.repository
+
+import dev.taiphuong.motif.domain.generation.model.BenchmarkReport
 
 interface BenchmarkRepository {
     suspend fun save(report: BenchmarkReport): SaveResult

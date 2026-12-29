@@ -1,14 +1,14 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
-import dev.taiphuong.motif.domain.generation.Backend
-import dev.taiphuong.motif.domain.generation.BenchmarkRow
-import dev.taiphuong.motif.domain.generation.BenchmarkSummary
-import dev.taiphuong.motif.domain.generation.FailureReason
-import dev.taiphuong.motif.domain.generation.ModelInfo
-import dev.taiphuong.motif.domain.generation.ModelItem
-import dev.taiphuong.motif.domain.generation.ModelState
-import dev.taiphuong.motif.domain.generation.ReplyFormat
-import dev.taiphuong.motif.domain.generation.SaveResult
+import dev.taiphuong.motif.domain.generation.engine.Backend
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
+import dev.taiphuong.motif.domain.generation.model.BenchmarkRow
+import dev.taiphuong.motif.domain.generation.model.BenchmarkSummary
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.repository.SaveResult
 
 internal enum class RunPhase { IDLE, LOADING_MODEL, RUNNING, FINISHED, CANCELLED, FAILED }
 

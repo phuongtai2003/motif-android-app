@@ -42,8 +42,8 @@ class ModelRulesTest {
     private val frameworkName = Regex("LiteRT-?LM", RegexOption.IGNORE_CASE)
     private val engineName = Regex("""\b(LiteRt|Fake)?ModelEngine\b""")
     private val filesThatMayNameTheEngine = setOf(
-        "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelEngine.kt",
-        "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/ModelSession.kt",
+        "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/engine/ModelEngine.kt",
+        "domain/generation/src/commonMain/kotlin/dev/taiphuong/motif/domain/generation/engine/ModelSession.kt",
         fileThatMayNameTheLibrary,
         fileThatMayNameTheCLibrary,
         "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation/GenerationDataModule.android.kt",

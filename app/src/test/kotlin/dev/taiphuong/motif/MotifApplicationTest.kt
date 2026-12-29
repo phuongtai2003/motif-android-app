@@ -9,9 +9,9 @@ import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
-import dev.taiphuong.motif.domain.generation.BenchmarkRepository
-import dev.taiphuong.motif.domain.generation.ModelRepository
-import dev.taiphuong.motif.domain.generation.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe

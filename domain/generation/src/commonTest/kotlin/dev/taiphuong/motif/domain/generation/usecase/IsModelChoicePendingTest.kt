@@ -2,7 +2,7 @@ package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.generation.ModelState
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
