@@ -138,8 +138,6 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 ### 3f: checked and done
 - [ ] 14. Fixes from the review, the ticks here and in `parts.md`. Says "Closes #321"
 
-Text for the two places that `design.md` leaves open: the entry is "Not for me", and a failed "Undo" says "Couldn't bring this design back".
-
 ## Test cases
 
 | ID | Covers | Given / when / then | Test file |
@@ -175,7 +173,7 @@ That a new install gets no samples (AC-32) is built and tested in part 2.
 2. **`pickedAt` in place of `picked`.** Part 4 needs the first theme and the last style after a restart, and would need version 3 without it.
 3. **No index for the type.** With 200 and 3,000 designs SQLite chose the same plan and took the same time with and without it.
 4. **A Detail in Library goes back to Library,** though AC-33 says Feed. In Feed it goes back to Feed.
-5. **A failed "Undo" offers "Undo" again.** Without that the design would be lost.
+5. **A failed "Undo" says "Couldn't bring this design back" and offers "Undo" again.** `design.md` has no text for it, and without the button the design would be lost.
 6. **A turn of the phone ends the snackbar and its "Undo",** as with every message today.
 7. **A design that is hidden and then saved** in the open Detail is in Library, stays out of Feed and counts as saved.
 
