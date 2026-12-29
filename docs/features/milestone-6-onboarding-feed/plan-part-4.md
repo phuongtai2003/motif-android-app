@@ -136,7 +136,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 - [x] 7. Six more words for each tone in `theme-texts.json`, `docs/theme-texts.md` made again. T-9
 
 ### 4c: what onboarding shows
-- [ ] 8. `sampleDesign`, `welcomeDesign`. T-10
+- [x] 8. `sampleDesign`, `welcomeDesign`. T-10
 - [ ] 9. `planTaste`, `MakeTasteDesigns`. T-11
 - [ ] 10. `TastePair`, `PairAnswer`, `tastePairs`. T-12
 
