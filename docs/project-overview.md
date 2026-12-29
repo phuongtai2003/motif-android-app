@@ -359,7 +359,7 @@ Run the last line only when the size of the new file is the one of the list.
 
 ## Tests
 
-After the folders of domain, data and core, every test ran again from scratch on 29 December 2026, on commit `ae97b09d`: 1598 tests on the computer and 896 on the iOS simulator. After the features moved into their folders there were 1593 and 896, and the 5 new ones are `FolderRulesTest`. None failed and none was skipped. All 253 Android pictures and all 253 iOS pictures match their baselines. The 36 tests of the Python scripts passed too.
+After part 1 of Milestone 6, every test ran again from scratch on 29 December 2026, on commit `acccf5e2`: 1605 tests on the computer and 901 on the iOS simulator. After the folders of domain, data and core there were 1598 and 896. The new ones are `ThemeTextsFileTest`, `ThemeTextsDocumentTest`, one test in `PresetsFileTest`, and `ThemeTextSheetsTest`, which draws the theme texts only on request and is shown as skipped otherwise. None failed, and no other test was skipped. All 253 Android pictures and all 253 iOS pictures match their baselines. The 36 tests of the Python scripts passed too.
 
 | Module | Tests on the computer | Of these, screenshots | Tests on the iOS simulator | Of these, pictures |
 |---|---|---|---|---|
@@ -368,13 +368,13 @@ After the folders of domain, data and core, every test ran again from scratch on
 | `:domain:design` | 105 | | 105 | |
 | `:domain:generation` | 113 | | 113 | |
 | `:domain:settings` | 2 | | 2 | |
-| `:data:design` | 81 | | 80 | |
+| `:data:design` | 87 | | 85 | |
 | `:data:generation` | 163 | | 149 | |
 | `:data:settings` | 8 | | 8 | |
 | `:core:database` | 47 | | 33 | |
 | `:core:datastore` | | | 1 | |
 | `:core:designsystem` | 43 | 12 | 14 | 12 |
-| `:core:render` | 51 | 18 | 18 | 18 |
+| `:core:render` | 52 | 18 | 18 | 18 |
 | `:core:ui` | 47 | 4 | 4 | 4 |
 | `:core:navigation` | 21 | | | |
 | `:feature:feed:impl` | 47 | 22 | 29 | 22 |
@@ -383,7 +383,7 @@ After the folders of domain, data and core, every test ran again from scratch on
 | `:feature:benchmark:impl` | 35 | 6 | 19 | 6 |
 | `:feature:settings:impl` | 185 | 58 | 89 | 58 |
 | `:architecture-tests` | 181 | | | |
-| All | 1598 | 253 | 896 | 253 |
+| All | 1605 | 253 | 901 | 253 |
 
 - Milestone 4 added these tests. The table above counts them:
   - `:core:database`: `DesignDaoTest` and `CollectionDaoTest` on an in-memory database, `SchemaFileTest`, `DatabasePassphraseTest` and `EncryptedDatabaseGateTest`.
