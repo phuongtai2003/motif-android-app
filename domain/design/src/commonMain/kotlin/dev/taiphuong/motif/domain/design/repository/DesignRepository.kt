@@ -8,8 +8,6 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlinx.coroutines.flow.Flow
 
 interface DesignRepository {
-    fun observeDesigns(): Flow<List<Design>>
-
     fun feed(type: ComponentType?): Flow<PagingData<Design>>
 
     fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?>

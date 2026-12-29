@@ -38,7 +38,8 @@ internal fun FeedPicture(
 ) {
     MotifTheme(darkTheme = darkTheme) {
         FeedScreen(
-            state = FeedUiState(cells = cells, isLoading = false),
+            state = FeedUiState(firstDesign = cells.firstOrNull()?.id, isLoading = false),
+            cells = cells.asLoadedPages(),
             selectedDesign = selectedDesign,
             onDesignClick = {},
             onSavedChange = { _, _ -> },

@@ -32,13 +32,6 @@ class RoomDesignRepositoryTest {
     )
 
     @Test
-    fun `the readable rows come back as designs in the order of the feed`() = runTest {
-        val titles = repository.observeDesigns().first().map { it.title }
-
-        assertEquals(listOf("Tidal Glass", "Lemon Press"), titles)
-    }
-
-    @Test
     fun `the feed reads 40 designs first and no more without a scroll`() = runTest {
         val designDao = FakeDesignDao(longFeed)
 
@@ -61,7 +54,7 @@ class RoomDesignRepositoryTest {
 
     @Test
     fun `the feed leaves out only the row that can't be read and tells the number of collections`() = runTest {
-        designDao.collectionCounts = mapOf(4L to 2)
+        addToCollections(design = 4, collections = listOf(1, 2))
 
         val designs = repository.feed(type = null).asSnapshot()
 
@@ -186,7 +179,7 @@ class RoomDesignRepositoryTest {
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows.dropLast(1))
         assertEquals(
             listOf(DesignId(4), DesignId(2)),
-            repository.observeDesigns().first().map { it.id },
+            repository.feed(type = null).asSnapshot().map { it.id },
         )
         assertEquals(listOf(DesignId(5)), repository.observeSavedDesigns().first().map { it.id })
     }
@@ -241,7 +234,7 @@ class RoomDesignRepositoryTest {
     }
 
     private suspend fun collectionCountsOf(id: DesignId): List<Int> = listOf(
-        repository.observeDesigns().first().first { it.id == id }.collectionCount,
+        repository.feed(type = null).asSnapshot().first { it.id == id }.collectionCount,
         repository.observeSavedDesigns().first().first { it.id == id }.collectionCount,
         checkNotNull(repository.observeDesign(id).first()).collectionCount,
     )

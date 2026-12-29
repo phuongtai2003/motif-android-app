@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.feature.feed.impl
 
-import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.core.model.DesignId
 
 internal data class FeedUiState(
-    val cells: List<DesignCell> = emptyList(),
+    val firstDesign: DesignId? = null,
     val isLoading: Boolean = true,
 )

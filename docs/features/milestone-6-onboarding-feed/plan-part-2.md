@@ -239,7 +239,7 @@ Rules for the builder:
 
 ### 2d: Feed on pages
 
-- [ ] 7. Feed shows `PagedDesignGrid`, still with the samples. `SelectFirstDesign` takes a `DesignId?` (AC-28, AC-29). `observeDesigns` and `observeFeed` are deleted, and the tests that used them read `feedPages`. T-4.
+- [x] 7. Feed shows `PagedDesignGrid`, still with the samples. `SelectFirstDesign` takes a `DesignId?` (AC-28, AC-29). `observeDesigns` and `observeFeed` are deleted, and the tests that used them read `feedPages`. T-4.
   Files: `feature/feed/impl/build.gradle.kts`, the Feed files, `SelectFirstDesign`, `LibraryEntry` and `CollectionEntry` of Library, `DesignRepository`, `DesignDao` and their tests
   Check: unit `:feature:feed:impl`, `:feature:library:impl`, `:core:ui`, `:core:database`, `:data:design`, then `:core:database:iosSimulatorArm64Test`, because `EncryptedDriverTest` reads `observeFeed` today. No picture changes. Then `turn-ios.yaml` once on the iPhone
 
@@ -400,3 +400,4 @@ Rules for the builder:
 - **Step 4: `feed(type)` leaves out a row that can't be read with `flatMap`, not with `filter`.** So each row is read once and not twice. In Paging 3.5.3 both keep the same places (`PageEvent.kt`), so decision 8 still holds.
 - **Step 4: `FakeDesignRepository` takes a list of templates,** as `FakeTemplateRepository` does, because a `Design` does not name its type. Without it `feed(type)` could not answer for one type.
 - **Step 6: `PagedDesignGridTest` reads from a source that suspends at each read, as Room does.** With one that answers at once, Paging 3.5.3 throws an `IndexOutOfBoundsException` after a jump (`PageFetcherSnapshotState.kt`, line 456): it has already dropped the page that the last hint names. The same can happen in the app only when Feed is read again between such a drop and the next frame.
+- **Step 7: the fakes tell more.** The pages of `FakeDesignRepository` say that everything is loaded, or `asSnapshot` waits for ever on the cached flow of the ViewModel. `FakeCollectionDao` tells `FakeDesignDao` the number of collections, because Feed now reads it in its own query. One test of `RoomDesignRepositoryTest` went with `observeDesigns`: the test of `feed` for a row that can't be read checks the same titles.

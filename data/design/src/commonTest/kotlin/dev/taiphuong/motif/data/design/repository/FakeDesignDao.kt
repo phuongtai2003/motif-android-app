@@ -21,14 +21,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     var insertCalls = 0
         private set
     var failsWrites = false
-    var collectionCounts = emptyMap<Long, Int>()
+    var collectionCountOf: (designId: Long) -> Int = { 0 }
     val feedReads = mutableListOf<List<Long>>()
 
-    override fun observeFeed(): Flow<List<DesignEntity>> =
-        table.map { rows -> rows.filter { it.feedId != null } }
-
     override fun feedPages(componentType: String?): PagingSource<Int, FeedRow> {
-        val feedRows = rowsOfFeed(rows, componentType).map { FeedRow(it, collectionCounts[it.id] ?: 0) }
+        val feedRows = rowsOfFeed(rows, componentType).map { FeedRow(it, collectionCountOf(it.id)) }
         val pages = feedRows.asPagingSourceFactory().invoke()
         return RecordedPages(pages, feedReads)
     }

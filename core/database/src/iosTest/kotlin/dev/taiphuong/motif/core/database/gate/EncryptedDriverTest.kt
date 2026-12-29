@@ -1,9 +1,13 @@
 package dev.taiphuong.motif.core.database.gate
 
+import androidx.paging.PagingConfig
+import androidx.paging.PagingSource
+import androidx.paging.testing.TestPager
 import androidx.room3.Room
 import androidx.sqlite.SQLiteException
 import dev.taiphuong.motif.core.database.MotifDatabase
 import dev.taiphuong.motif.core.database.dao.designRow
+import dev.taiphuong.motif.core.database.entity.FeedRow
 import dev.taiphuong.motif.core.database.newTestFolder
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -11,9 +15,9 @@ import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
@@ -35,10 +39,11 @@ class EncryptedDriverTest {
         writeDesign("Written before the close")
 
         val database = openDatabase()
-        val titles = database.designDao().observeFeed().first().map { it.title }
+        val feed = TestPager(PagingConfig(pageSize = 20), database.designDao().feedPages(componentType = null))
+        val page = assertIs<PagingSource.LoadResult.Page<Int, FeedRow>>(feed.refresh())
         database.close()
 
-        assertEquals(listOf("Written before the close"), titles)
+        assertEquals(listOf("Written before the close"), page.data.map { it.design.title })
         assertNotEquals(START_OF_A_PLAIN_FILE.encodeUtf8(), startOfFile())
     }
 

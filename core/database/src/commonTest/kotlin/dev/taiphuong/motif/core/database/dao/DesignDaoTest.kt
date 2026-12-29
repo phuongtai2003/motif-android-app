@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.core.database.dao
 
 import androidx.paging.PagingConfig
+import androidx.paging.PagingSource
 import androidx.paging.testing.TestPager
 import androidx.room3.Room
 import app.cash.turbine.test
@@ -14,6 +15,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
@@ -41,7 +43,7 @@ class DesignDaoTest {
             ),
         )
 
-        val titles = dao.observeFeed().first().map { it.title }
+        val titles = feedPages(componentType = null).flatten().map { it.design.title }
 
         assertEquals(listOf("Feed 1, position 0", "Feed 1, position 1", "Feed 2, position 0"), titles)
     }
@@ -98,20 +100,22 @@ class DesignDaoTest {
     }
 
     @Test
-    fun `a new row reaches the observer of the feed`() = runTest {
-        dao.observeFeed().test {
-            assertEquals(emptyList(), awaitItem())
+    fun `a new row ends the pages of the feed and is in the next ones`() = runTest {
+        val pagesBefore = dao.feedPages(componentType = null)
+        val end = CompletableDeferred<Unit>()
+        pagesBefore.registerInvalidatedCallback { end.complete(Unit) }
+        assertEquals(emptyList(), allPagesOf(pagesBefore).flatten())
 
-            dao.insertAll(listOf(designRow(title = "New")))
+        dao.insertAll(listOf(designRow(title = "New")))
+        end.await()
 
-            assertEquals(listOf("New"), awaitItem().map { it.title })
-        }
+        assertEquals(listOf("New"), feedPages(componentType = null).flatten().map { it.design.title })
     }
 
     @Test
     fun `a design is found by its id`() = runTest {
         dao.insertAll(listOf(designRow(title = "First"), designRow(title = "Second")))
-        val second = dao.observeFeed().first().single { it.title == "Second" }
+        val second = rowOf("Second")
 
         assertEquals(second, dao.observeDesign(second.id).first())
     }
@@ -133,7 +137,7 @@ class DesignDaoTest {
     @Test
     fun `a row is saved from the time it gets until the time is taken away`() = runTest {
         dao.insertAll(listOf(designRow(title = "Saved"), designRow(title = "Not saved")))
-        val id = dao.observeFeed().first().single { it.title == "Saved" }.id
+        val id = rowOf("Saved").id
 
         dao.observeSaved().test {
             assertEquals(emptyList(), awaitItem())
@@ -174,14 +178,20 @@ class DesignDaoTest {
     @Test
     fun `a row is read once by its id and an unknown id gives nothing`() = runTest {
         dao.insertAll(listOf(designRow(title = "First")))
-        val first = dao.observeFeed().first().single()
+        val first = rowOf("First")
 
         assertEquals(first, dao.design(first.id))
         assertNull(dao.design(id = 99))
     }
 
-    private suspend fun feedPages(componentType: String?): List<List<FeedRow>> {
-        val pager = TestPager(PagingConfig(pageSize = 20, initialLoadSize = 40), dao.feedPages(componentType))
+    private suspend fun rowOf(title: String): DesignEntity =
+        feedPages(componentType = null).flatten().map { it.design }.single { it.title == title }
+
+    private suspend fun feedPages(componentType: String?): List<List<FeedRow>> =
+        allPagesOf(dao.feedPages(componentType))
+
+    private suspend fun allPagesOf(source: PagingSource<Int, FeedRow>): List<List<FeedRow>> {
+        val pager = TestPager(PagingConfig(pageSize = 20, initialLoadSize = 40), source)
         pager.refresh()
         do {
             val nextPage = pager.append()
@@ -190,7 +200,7 @@ class DesignDaoTest {
     }
 
     private suspend fun addToNewCollections(title: String, collectionNames: List<String>) {
-        val designId = dao.observeFeed().first().single { it.title == title }.id
+        val designId = rowOf(title).id
         collectionNames.forEach { name ->
             val collectionId = database.collectionDao().insert(CollectionEntity(name = name, createdAt = 0))
             database.collectionDao().addAndSaveDesign(CollectionDesignEntity(collectionId, designId, addedAt = 0))

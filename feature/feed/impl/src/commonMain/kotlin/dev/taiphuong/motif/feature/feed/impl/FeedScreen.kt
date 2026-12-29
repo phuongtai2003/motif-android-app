@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import androidx.paging.compose.LazyPagingItems
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.designsystem.component.Sticker
@@ -30,13 +31,15 @@ import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.ui.DesignGrid
+import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.core.ui.PagedDesignGrid
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun FeedScreen(
     state: FeedUiState,
+    cells: LazyPagingItems<DesignCell>,
     selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
@@ -56,6 +59,7 @@ internal fun FeedScreen(
         ) { barPadding ->
             FeedContent(
                 state = state,
+                cells = cells,
                 selectedDesign = selectedDesign,
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
@@ -69,17 +73,18 @@ internal fun FeedScreen(
 @Composable
 private fun FeedContent(
     state: FeedUiState,
+    cells: LazyPagingItems<DesignCell>,
     selectedDesign: DesignId?,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onAddToCollection: (DesignId) -> Unit,
     barPadding: PaddingValues,
 ) {
-    if (state.cells.isEmpty() && !state.isLoading) {
+    if (state.firstDesign == null && !state.isLoading) {
         EmptyFeed(modifier = Modifier.padding(barPadding))
     } else {
-        DesignGrid(
-            cells = state.cells,
+        PagedDesignGrid(
+            cells = cells,
             onDesignClick = onDesignClick,
             onSavedChange = onSavedChange,
             onAddToCollection = onAddToCollection,

@@ -39,9 +39,6 @@ internal class RoomDesignRepository(
     constructor(designDao: DesignDao, collectionDao: CollectionDao) :
         this(designDao, collectionDao, { Clock.System.now().toEpochMilliseconds() })
 
-    override fun observeDesigns(): Flow<List<Design>> =
-        designDao.observeFeed().toDesigns(collectionDao.observeCollectionCounts())
-
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
         Pager(feedPaging) { designDao.feedPages(type?.name) }.flow
             .map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } }

@@ -96,7 +96,7 @@ class FeedScreenTest {
 
     @Test
     fun `only the cell of the selected design is read as selected`() {
-        show(FeedUiState(cells = listOf(tidalGlass, lemonPress), isLoading = false), selectedDesign = lemonPress.id)
+        show(tidalGlass, lemonPress, selectedDesign = lemonPress.id)
 
         composeRule.onAllNodes(isSelected()).assertCountEquals(1)
         composeRule.onNodeWithContentDescription("Lemon Press, button").assertIsSelected()
@@ -155,7 +155,7 @@ class FeedScreenTest {
 
     @Test
     fun `while loading the feed does not say that there are no designs`() {
-        show(FeedUiState(isLoading = true))
+        show(isLoading = true)
 
         composeRule.onNodeWithText("Feed").assertIsDisplayed()
         composeRule.onNodeWithText("No designs yet").assertDoesNotExist()
@@ -180,7 +180,7 @@ class FeedScreenTest {
     @Test
     fun `with a click handler a tap on the model benchmark button calls it`() {
         var clicks = 0
-        show(FeedUiState(isLoading = false), onModelBenchmarkClick = { clicks++ })
+        show(onModelBenchmarkClick = { clicks++ })
 
         composeRule.onNodeWithContentDescription("Model benchmark").performClick()
 
@@ -209,22 +209,23 @@ class FeedScreenTest {
 
     @Test
     fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
-        show(FeedUiState(cells = listOf(tidalGlass, lemonPress), isLoading = false), onModelBenchmarkClick = {})
+        show(tidalGlass, lemonPress, onModelBenchmarkClick = {})
 
         composeRule.assertControlsHaveRoomForAFinger()
     }
 
-    private fun show(vararg cells: DesignCell) = show(FeedUiState(cells = cells.toList(), isLoading = false))
-
     private fun show(
-        state: FeedUiState,
+        vararg cells: DesignCell,
+        isLoading: Boolean = false,
         selectedDesign: DesignId? = null,
         onModelBenchmarkClick: (() -> Unit)? = null,
     ) {
+        val shownCells = cells.toList()
         composeRule.setContent {
             MotifTheme {
                 FeedScreen(
-                    state = state,
+                    state = FeedUiState(firstDesign = cells.firstOrNull()?.id, isLoading = isLoading),
+                    cells = shownCells.asLoadedPages(),
                     selectedDesign = selectedDesign,
                     onDesignClick = { clickedDesigns += it },
                     onSavedChange = { id, isSaved -> savedChanges += id to isSaved },

@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.core.testing.fake
 
+import androidx.paging.LoadState
+import androidx.paging.LoadStates
 import androidx.paging.PagingData
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -14,6 +16,12 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+
+private val everythingLoaded = LoadStates(
+    refresh = LoadState.NotLoading(endOfPaginationReached = false),
+    prepend = LoadState.NotLoading(endOfPaginationReached = true),
+    append = LoadState.NotLoading(endOfPaginationReached = true),
+)
 
 class FakeDesignRepository(
     designs: List<Design> = emptyList(),
@@ -30,10 +38,8 @@ class FakeDesignRepository(
 
     fun parentOf(id: DesignId): DesignId? = find(id)?.parent
 
-    override fun observeDesigns(): Flow<List<Design>> = designsOfFeed(type = null)
-
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
-        designsOfFeed(type).map { PagingData.from(it) }
+        designsOfFeed(type).map { PagingData.from(it, sourceLoadStates = everythingLoaded) }
 
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         designsOfFeed(type).map { it.firstOrNull()?.id }
