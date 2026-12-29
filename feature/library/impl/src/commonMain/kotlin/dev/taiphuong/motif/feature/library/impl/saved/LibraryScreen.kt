@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
 import dev.taiphuong.motif.feature.library.impl.Res
@@ -16,7 +17,7 @@ import dev.taiphuong.motif.feature.library.impl.component.LibraryView
 import dev.taiphuong.motif.feature.library.impl.component.LibraryViewSwitch
 import dev.taiphuong.motif.feature.library.impl.library_saved_empty
 import dev.taiphuong.motif.feature.library.impl.library_saved_empty_hint
-import dev.taiphuong.motif.feature.library.impl.saved.component.TagChips
+import dev.taiphuong.motif.feature.library.impl.library_tag_all
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -84,6 +85,11 @@ private fun SavedDesigns(
 private fun SavedHeader(state: LibraryUiState, onTagSelect: (String?) -> Unit, onShowCollections: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         LibraryViewSwitch(LibraryView.SAVED, onShowCollections)
-        TagChips(state.tags, state.selectedTag, onTagSelect)
+        ChoiceChips(
+            choices = listOf(null) + state.tags,
+            selectedChoice = state.selectedTag,
+            onSelect = onTagSelect,
+            label = { tag -> tag ?: stringResource(Res.string.library_tag_all) },
+        )
     }
 }

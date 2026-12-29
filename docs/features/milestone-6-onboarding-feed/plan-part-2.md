@@ -245,7 +245,7 @@ Rules for the builder:
 
 ### 2e: the type bar
 
-- [ ] 8. `TagChips` becomes `ChoiceChips` in `:core:designsystem`. Library uses it, with its own "All". Its pictures stay as they are.
+- [x] 8. `TagChips` becomes `ChoiceChips` in `:core:designsystem`. Library uses it, with its own "All". Its pictures stay as they are.
   Files: `ChoiceChips` (new), `TagChips` (deleted), `LibraryScreen`
 - [ ] 9. The type bar in Feed (AC-20, AC-21). T-5, T-6. All 22 pictures of Feed change on each platform.
   Files: `TypeBar` (new), the Feed files, pictures

@@ -1,6 +1,7 @@
-package dev.taiphuong.motif.feature.library.impl.saved.component
+package dev.taiphuong.motif.core.designsystem.component
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -16,33 +17,30 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
-import dev.taiphuong.motif.feature.library.impl.Res
-import dev.taiphuong.motif.feature.library.impl.library_tag_all
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun TagChips(
-    tags: List<String>,
-    selectedTag: String?,
-    onTagSelect: (String?) -> Unit,
+fun <T> ChoiceChips(
+    choices: List<T>,
+    selectedChoice: T,
+    onSelect: (T) -> Unit,
+    label: @Composable (T) -> String,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
 ) {
     LazyRow(
         modifier = modifier.selectableGroup(),
+        contentPadding = contentPadding,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item {
-            TagChip(stringResource(Res.string.library_tag_all), selectedTag == null, onClick = { onTagSelect(null) })
-        }
-        items(tags) { tag ->
-            TagChip(tag, tag == selectedTag, onClick = { onTagSelect(tag) })
+        items(choices) { choice ->
+            ChoiceChip(label(choice), isSelected = choice == selectedChoice, onClick = { onSelect(choice) })
         }
     }
 }
 
 @Composable
-private fun TagChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
+private fun ChoiceChip(label: String, isSelected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = isSelected,
         onClick = onClick,
