@@ -253,7 +253,7 @@ Rules for the builder:
 
 ### 2f: `:domain:taste` and the tokens of a new design
 
-- [ ] 10. `newValue` of `Shuffle.kt` goes to `StyleValues.kt` with the same order of random calls, so `ShuffleTest` passes unchanged.
+- [x] 10. `newValue` of `Shuffle.kt` goes to `StyleValues.kt` with the same order of random calls, so `ShuffleTest` passes unchanged.
 - [ ] 11. The module with `Feel`, `Tastes` and `newTokens` (AC-17). T-7.
   Files: `settings.gradle.kts`, `domain/taste/build.gradle.kts`, `Feel`, `Tastes`, `NewTokens` (new), `Shuffle`, `docs/project-overview.md` ("Modules")
   Check: unit `:domain:taste`, `:domain:design`
