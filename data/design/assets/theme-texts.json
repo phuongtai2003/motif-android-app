@@ -1,0 +1,26 @@
+{
+  "toneWords": {
+    "warm": ["Amber", "Ember", "Copper", "Saffron", "Sunlit", "Toasted"],
+    "cool": ["Arctic", "Breezy", "Glacial", "Misty", "Cobalt", "Frosted"],
+    "earthy": ["Mossy", "Clay", "Cedar", "Rustic", "Umber", "Autumn"],
+    "pastel": ["Powder", "Petal", "Sherbet", "Blush", "Lilac", "Dreamy"],
+    "neon": ["Electric", "Laser", "Vivid", "Glowing", "Blazing", "Turbo"],
+    "mono": ["Inky", "Ashen", "Slate", "Chalk", "Graphite", "Silver"],
+    "midnight": ["Velvet", "Moonlit", "Dusky", "Twilight", "Shadow", "Indigo"]
+  },
+  "themes": {
+    "music": {
+      "words": ["Chorus", "Rhythm", "Encore", "Ballad", "Tempo", "Melody"],
+      "sets": {
+        "music_card_03": [
+          { "title": "Midnight Player", "subtitle": "Low Tide Radio" },
+          { "title": "Slow Harbor", "subtitle": "Evening Mix" },
+          { "title": "Last Ferry", "subtitle": "North Pier Radio" },
+          { "title": "Festival Lights", "subtitle": "Night Market Tapes" },
+          { "title": "After Midnight", "subtitle": "Velvet Room Sessions" },
+          { "title": "One More Song", "subtitle": "Kitchen Disco, Side B" }
+        ]
+      }
+    }
+  }
+}

@@ -548,6 +548,7 @@ iosApp/                 The Xcode project of the iOS app, not a Gradle module (M
 core/render    templates/MusicCard03.kt               the template, a normal composable
 data/design    assets/tokens.json                     shared token ranges and prompt wording
 data/design    assets/presets.json                    what each style, color tone and feel means (6.8)
+data/design    assets/theme-texts.json                the texts of each theme for each template, and the words of the names
 data/design    assets/templates/music_card_03.json    the template's manifest
 ```
 

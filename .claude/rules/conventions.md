@@ -25,6 +25,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
 | Compare screenshots with the baselines (in its own call: together with `recordRoborazziDebug` it compares with the old baselines and fails) | `./gradlew verifyRoborazziDebug` |
 | Record the iOS baselines of the shared modules, on the iOS simulator (needs Xcode, and no booted simulator) | `./gradlew recordRoborazziIosSimulatorArm64` |
 | Compare the iOS pictures with their baselines (in its own call too, about 6 minutes after a `check`. `./gradlew check` does not do it) | `./gradlew verifyRoborazziIosSimulatorArm64` |
+| Draw the sheets of the theme texts, one picture for each theme and one for a template that only one theme has | `MOTIF_THEME_SHEETS="$PWD/docs/features/milestone-6-onboarding-feed/evidence/theme-texts" ./gradlew :core:render:testAndroidHostTest --tests "*ThemeTextSheetsTest*" --rerun` (the path is absolute. Without `--rerun` Gradle may say `UP-TO-DATE` and draw nothing, because it does not see the variable. Without the variable the test is skipped, so `./gradlew test` and `check` report one skipped test) |
 | Check the ABI of feature `api` modules | `./gradlew checkKotlinAbi` |
 | Update ABI dumps after an intended `api` change | `./gradlew updateKotlinAbi` |
 | Architecture rules only | `./gradlew :architecture-tests:test` |

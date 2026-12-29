@@ -16,6 +16,7 @@ val generateAssetConstants = tasks.register("generateAssetConstants") {
             "package dev.taiphuong.motif.data.design\n\n" +
                 "internal const val TOKENS_JSON = ${textOf(assets.file("tokens.json").asFile)}\n\n" +
                 "internal const val PRESETS_JSON = ${textOf(assets.file("presets.json").asFile)}\n\n" +
+                "internal const val THEME_TEXTS_JSON = ${textOf(assets.file("theme-texts.json").asFile)}\n\n" +
                 "internal val TEMPLATE_JSON_BY_FILE: Map<String, String> = mapOf(\n$templates)\n",
         )
     }

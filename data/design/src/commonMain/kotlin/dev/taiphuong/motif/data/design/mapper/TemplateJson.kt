@@ -76,7 +76,7 @@ private fun JsonObject.text(name: String): String = member(name).asText(name)
 
 internal fun JsonObject.obj(name: String): JsonObject = member(name).asObject(name)
 
-private fun JsonObject.list(name: String): JsonArray = member(name).asList(name)
+internal fun JsonObject.list(name: String): JsonArray = member(name).asList(name)
 
 internal fun JsonElement.asObject(name: String): JsonObject =
     requireNotNull(this as? JsonObject) { "\"$name\" is not an object" }
