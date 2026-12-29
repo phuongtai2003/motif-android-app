@@ -62,3 +62,11 @@ final object dev.taiphuong.motif.feature.onboarding.api/StartOverNavKey : androi
     final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.onboarding.api/StartOverNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
     final fun toString(): kotlin/String // dev.taiphuong.motif.feature.onboarding.api/StartOverNavKey.toString|toString(){}[0]
 }
+
+final object dev.taiphuong.motif.feature.onboarding.api/TastesNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.onboarding.api/TastesNavKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.onboarding.api/TastesNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.onboarding.api/TastesNavKey.hashCode|hashCode(){}[0]
+    final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.onboarding.api/TastesNavKey> // dev.taiphuong.motif.feature.onboarding.api/TastesNavKey.serializer|serializer(){}[0]
+    final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.onboarding.api/TastesNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.onboarding.api/TastesNavKey.toString|toString(){}[0]
+}

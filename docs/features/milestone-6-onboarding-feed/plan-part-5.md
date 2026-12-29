@@ -130,7 +130,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 - [x] 8. `StartOverNavKey` and the same files. T-10, T-12
 
 ### 5f: the Tastes page
-- [ ] 9. `TastesNavKey` and the same files, with `tastes/component/TasteQuestions.kt`. T-11, T-12
+- [x] 9. `TastesNavKey` and the same files, with `tastes/component/TasteQuestions.kt`. T-11, T-12
 - [ ] 10. The row in Settings. T-14, T-15
 - [ ] 11. The line of `:feature:onboarding` in `docs/project-overview.md`, the ticks here and in `parts.md`. Says "Closes #323"
 

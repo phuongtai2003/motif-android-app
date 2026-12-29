@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dev.taiphuong.motif.feature.onboarding.impl.changetaste.ChangeTastePreview
 import dev.taiphuong.motif.feature.onboarding.impl.startover.StartOverPreview
+import dev.taiphuong.motif.feature.onboarding.impl.tastes.TastesPreview
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -36,5 +37,12 @@ class PreviewsTest {
         composeRule.setContent { StartOverPreview() }
 
         composeRule.onNodeWithText("Planning").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of Tastes shows its rows without Koin`() {
+        composeRule.setContent { TastesPreview() }
+
+        composeRule.onNodeWithText("Music, Travel").assertIsDisplayed()
     }
 }
