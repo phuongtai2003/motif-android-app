@@ -9,6 +9,7 @@ import dev.taiphuong.motif.domain.generation.model.ModelFile
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,6 +37,13 @@ class ModelSessionTest {
 
     private suspend fun ModelSession.replyTo(prompt: String, settings: EngineSettings = EngineSettings()) =
         reply(settings, prompt, SEED)
+
+    private fun hangEngine(replyMillis: Long = 600_000) {
+        engine.ignoresCancel = true
+        engine.replyMillis = replyMillis
+    }
+
+    private fun EngineReply.failureReason() = assertIs<EngineReply.Failed>(this).reason
 
     @Test
     fun `the first request loads the picked model with its settings and returns the reply of the engine`() = runTest {
@@ -241,10 +249,11 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `a reply of 90 seconds does not close its own engine`() = runTest {
+    fun `a reply of 50 seconds does not close its own engine`() = runTest {
         val session = modelSession()
         session.replyTo("first")
-        engine.replyMillis = 90_000
+        advanceTimeBy(30.seconds)
+        engine.replyMillis = 50_000
 
         session.replyTo("second")
         runCurrent()
@@ -348,5 +357,85 @@ class ModelSessionTest {
         session.replyTo("second")
 
         assertEquals(listOf("load", "reply", "action", "reply"), engine.events)
+    }
+
+    @Test
+    fun `a reply of 61 seconds fails after 60 and the next request gets a reply from the same engine`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 61_000
+
+        val slowReply = session.replyTo("slow")
+        val timeOfReturn = currentTime
+        engine.replyMillis = 0
+        val nextReply = session.replyTo("next")
+
+        assertEquals(FailureReason.TIMED_OUT, slowReply.failureReason())
+        assertEquals(60_000, timeOfReturn)
+        assertEquals(engine.defaultReply, nextReply)
+        assertEquals(listOf("load", "reply", "reply"), engine.events)
+    }
+
+    @Test
+    fun `a reply of 59 seconds returns its text`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 59_000
+
+        val reply = session.replyTo("a prompt")
+
+        assertEquals(engine.defaultReply, reply)
+    }
+
+    @Test
+    fun `an engine that ignores the cancel fails the request after 70 seconds and later ones at once`() = runTest {
+        val session = modelSession()
+        hangEngine()
+
+        val first = session.replyTo("first")
+        val timeOfFirstReturn = currentTime
+        val second = session.replyTo("second")
+
+        assertEquals(FailureReason.ENGINE_HUNG, first.failureReason())
+        assertEquals(70_000, timeOfFirstReturn)
+        assertEquals(FailureReason.ENGINE_HUNG, second.failureReason())
+        assertEquals(70_000, currentTime)
+        assertEquals(listOf("load", "reply"), engine.events)
+    }
+
+    @Test
+    fun `close and withModelClosed return at once while the engine hangs`() = runTest {
+        val session = modelSession()
+        hangEngine()
+        session.replyTo("a prompt")
+        val timeBefore = currentTime
+
+        session.close()
+        session.withModelClosed(smallModel.id) { engine.events += "action" }
+
+        assertEquals(timeBefore, currentTime)
+        assertEquals(listOf("load", "reply", "action"), engine.events)
+    }
+
+    @Test
+    fun `a cancelled caller is free after 10 seconds and the engine closes when the reply ends`() = runTest {
+        val session = modelSession()
+        hangEngine(replyMillis = 100_000)
+        val request = launch { session.replyTo("cancelled") }
+        runCurrent()
+
+        request.cancelAndJoin()
+        val timeOfReturn = currentTime
+        val eventsBefore = engine.events.toList()
+        advanceTimeBy(90.seconds)
+        runCurrent()
+        val eventsAfter = engine.events.toList()
+        engine.replyMillis = 0
+        val nextReply = session.replyTo("next")
+
+        assertEquals(10_000, timeOfReturn)
+        assertEquals(listOf("load", "reply"), eventsBefore)
+        assertEquals(listOf("load", "reply", "close"), eventsAfter)
+        assertEquals(engine.defaultReply, nextReply)
+        assertEquals(listOf("load", "reply", "close", "load", "reply"), engine.events)
+        assertEquals(0, engine.closesDuringReply)
     }
 }

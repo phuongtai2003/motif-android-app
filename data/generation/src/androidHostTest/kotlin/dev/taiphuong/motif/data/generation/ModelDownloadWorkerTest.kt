@@ -414,6 +414,7 @@ class ModelDownloadWorkerTest {
               "commitHash": "cccccccccccccccccccccccccccccccccccccccc",
               "modelFile": "small.model",
               "sizeInBytes": $MODEL_BYTES,
+              "cacheSizeInBytes": $MODEL_BYTES,
               "sha256": "$sha256",
               "minDeviceMemoryInGb": 8
             }

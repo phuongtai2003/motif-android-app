@@ -18,6 +18,7 @@ private const val COPIED_ENTRY = """
           "commitHash": "cccccccccccccccccccccccccccccccccccccccc",
           "modelFile": "small.litertlm",
           "sizeInBytes": 10,
+          "cacheSizeInBytes": 10,
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "minDeviceMemoryInGb": 8,
           "llmSupportImage": true,
@@ -37,6 +38,7 @@ private val gemmaE2b = ModelInfo(
     sha256 = "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
     memoryGb = 8,
     canBeRecommended = true,
+    cacheBytes = 788_412_736,
 )
 
 private val gemmaE4b = ModelInfo(
@@ -48,6 +50,7 @@ private val gemmaE4b = ModelInfo(
     sizeBytes = 3_486_040_064,
     sha256 = "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
     memoryGb = 12,
+    cacheBytes = 2_210_334_416,
 )
 
 private val qwen25Of1500M = ModelInfo(
@@ -60,6 +63,7 @@ private val qwen25Of1500M = ModelInfo(
     sha256 = "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
     memoryGb = 4,
     canBeRecommended = true,
+    cacheBytes = 1_553_141_640,
 )
 
 private val qwen3Of1700M = ModelInfo(
@@ -72,6 +76,7 @@ private val qwen3Of1700M = ModelInfo(
     sha256 = "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8",
     memoryGb = 4,
     canBeRecommended = true,
+    cacheBytes = 973_562_840,
 )
 
 private val qwen3Of600M = ModelInfo(
@@ -84,6 +89,7 @@ private val qwen3Of600M = ModelInfo(
     sha256 = "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0",
     memoryGb = 4,
     canBeRecommended = true,
+    cacheBytes = 339_215_320,
 )
 
 class ModelCatalogTest {
@@ -130,5 +136,12 @@ class ModelCatalogTest {
         val failure = assertFailsWith<IllegalArgumentException> { parseModelCatalog(json) }
 
         assertContains(failure.message.orEmpty(), "\"sha256\" is missing")
+    }
+
+    @Test
+    fun `every model has the size of its engine cache`() {
+        val cacheSizes = listOf(788_412_736L, 2_210_334_416, 1_553_141_640, 973_562_840, 339_215_320)
+
+        assertEquals(cacheSizes, models.map { it.cacheBytes })
     }
 }

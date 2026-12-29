@@ -59,7 +59,7 @@ internal class ModelFiles { fun engineCacheBytes(info: ModelInfo): Long }
 
 - The limit covers `engine.reply` only, not the load. `GenerateRecipe` doesn't retry after it.
 - `replyInTime`: `scope.async`, `withTimeoutOrNull(60.seconds)`, and in `finally`, under `NonCancellable`, a cancel and `withTimeoutOrNull(10.seconds) { join() }`. If that join fails, the job becomes `hungReply`, and a launched coroutine joins it and then calls `close()`.
-- While `hungReply` is active, `loadPickedModel` fails with `ENGINE_HUNG` before it reads anything, and `closeLoadedEngine` returns without a call of the engine. Its lock is held, so a call would wait.
+- Until `hungReply` has ended, `loadPickedModel` fails with `ENGINE_HUNG` before it reads anything, and `closeLoadedEngine` returns without a call of the engine. Its lock is held, so a call would wait.
 - `models.json` gets `cacheSizeInBytes` for each model, in its order: 788412736, 2210334416, 1553141640, 973562840, 339215320. `ModelCatalog` requires it.
 - Rest of the cache: `cacheBytes` - bytes of its cache files. Nothing is checked when no rest is left. Else the load needs the rest + 100 MB. `toFailureReason()` turns `NoRoomForCache` into `NO_SPACE`.
 - `DownloadSpace` on iOS counts `cacheBytes` in place of a second `sizeBytes`, so that both checks use one number. A download of Gemma 4 E2B then asks for 3.8 GB, not 5.5 GB.
@@ -70,13 +70,13 @@ internal class ModelFiles { fun engineCacheBytes(info: ModelInfo): Long }
 
 Check of each step: the tests of its module.
 
-- [ ] 1. T-1 to T-5, seen failing, with `ignoresCancel` in `FakeModelEngine`. `ModelSessionTest.kt`, `FakeModelEngine.kt`. The reply of 90 seconds in the old test becomes 50 seconds, 30 seconds after the first one
-- [ ] 2. The limit (AC-1, AC-2). `ModelEngine.kt`, `ModelSession.kt`
-- [ ] 3. T-6 to T-9, seen failing. `EngineSpaceTest.kt` (new), `ModelFilesTest.kt`, `ModelCatalogTest.kt`, `BackendFallbackTest.kt`, `LiteRtModelEngineTest.kt` in `iosTest`
-- [ ] 4. The space check (AC-3). `Model.kt`, `models.json`, `ModelCatalog.kt`, `engine/EngineSpace.kt` (new), `ModelFiles.kt`, `BackendFallback.kt`, both `LiteRtModelEngine`, both `GenerationDataModule`
-- [ ] 5. T-10, seen failing, then the rule (AC-4). `DatabaseRulesTest.kt`, `app/src/main/keepRules/rules.keep`:
+- [x] 1. T-1 to T-5, seen failing, with `ignoresCancel` in `FakeModelEngine`. `ModelSessionTest.kt`, `FakeModelEngine.kt`. The reply of 90 seconds in the old test becomes 50 seconds, 30 seconds after the first one
+- [x] 2. The limit (AC-1, AC-2). `ModelEngine.kt`, `ModelSession.kt`
+- [x] 3. T-6 to T-9, seen failing. `EngineSpaceTest.kt` (new), `ModelFilesTest.kt`, `ModelCatalogTest.kt`, `BackendFallbackTest.kt`, `LiteRtModelEngineTest.kt` in `iosTest`
+- [x] 4. The space check (AC-3). `Model.kt`, `models.json`, `ModelCatalog.kt`, `engine/EngineSpace.kt` (new), `ModelFiles.kt`, `BackendFallback.kt`, both `LiteRtModelEngine`, both `GenerationDataModule`
+- [x] 5. T-10, seen failing, then the rule (AC-4). `DatabaseRulesTest.kt`, `app/src/main/keepRules/rules.keep`:
   `-assumevalues class androidx.paging.PagingLogger { boolean isLoggable(int) return false; }`
-- [ ] 6. The decisions (AC-5). `docs/motif.md`: the first line of "Still open" goes, 7.1 gets the limit, 7.2 the log and the real cache size, 7.4 and 7.5 one template for each prompt. `docs/project-overview.md`: the known gaps about the time limit and the storage go, and "Three R8 keep rules" becomes four. `.claude/rules/ios.md`: a new version of the engine also needs new cache sizes
+- [x] 6. The decisions (AC-5). `docs/motif.md`: the first line of "Still open" goes, 7.1 gets the limit, 7.2 the log and the real cache size, 7.4 and 7.5 one template for each prompt. `docs/project-overview.md`: the known gaps about the time limit and the storage go, and "Three R8 keep rules" becomes four. `.claude/rules/ios.md`: a new version of the engine also needs new cache sizes
 
 ## Test cases
 

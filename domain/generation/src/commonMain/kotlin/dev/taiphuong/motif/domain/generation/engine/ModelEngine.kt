@@ -25,7 +25,7 @@ data class ReplyStats(val outputTokens: Int, val tokensPerSecond: Double, val fi
 
 enum class Backend { GPU, CPU }
 
-enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, INVALID_OUTPUT, UNKNOWN }
+enum class FailureReason { MODEL_MISSING, OUT_OF_MEMORY, NO_SPACE, TIMED_OUT, ENGINE_HUNG, INVALID_OUTPUT, UNKNOWN }
 
 sealed interface EngineLoadResult {
     data class Loaded(val backend: Backend, val gpuError: String?) : EngineLoadResult

@@ -6,7 +6,9 @@ import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.model.ModelFile
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 const val VALID_RECIPE_JSON =
     """{"template":"music_card_03","title":"Tidal Glass","slots":{"title":"Slow Harbor"},""" +
@@ -25,6 +27,8 @@ class FakeModelEngine(
     private val queuedReplies = ArrayDeque<EngineReply>()
     private var repliesRunning = 0
     private var isOpen = false
+
+    var ignoresCancel = false
 
     val prompts = mutableListOf<String>()
     val schemas = mutableListOf<String?>()
@@ -62,7 +66,7 @@ class FakeModelEngine(
         repliesRunning++
         mostRepliesAtOnce = maxOf(mostRepliesAtOnce, repliesRunning)
         try {
-            delay(replyMillis)
+            if (ignoresCancel) withContext(NonCancellable) { delay(replyMillis) } else delay(replyMillis)
         } finally {
             repliesRunning--
         }

@@ -115,13 +115,17 @@ private val CANCEL_INTERVAL = 100.milliseconds
 
 private val replyJson = Json { ignoreUnknownKeys = true }
 
-internal class LiteRtModelEngine(private val cacheFolder: () -> Path) : ModelEngine {
+internal class LiteRtModelEngine(
+    private val cacheFolder: () -> Path,
+    private val space: EngineSpace,
+) : ModelEngine {
     private val mutex = Mutex()
     private var loadedModel: LoadedModel? = null
 
     override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult = withEngineLock {
         closeModel()
         resultOf(onFailure = EngineLoadResult::Failed) {
+            space.requireRoomForCache(modelFile.info)
             loadedModel = LoadedModel(createEngine(modelFile, cacheFolder(), settings), modelFile.info.name, settings)
             NSLog("Model loaded: %s", modelFile.info.name)
             EngineLoadResult.Loaded(Backend.CPU, gpuError = null)

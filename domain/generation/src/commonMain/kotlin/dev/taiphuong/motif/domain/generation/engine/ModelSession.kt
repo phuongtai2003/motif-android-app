@@ -9,13 +9,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 private val IDLE_TIME_BEFORE_CLOSE = 60.seconds
+private val REPLY_TIME_LIMIT = 60.seconds
+private val STOP_TIME_LIMIT = 10.seconds
+private const val TIMED_OUT_DETAIL = "The reply took too long."
+private const val ENGINE_HUNG_DETAIL = "The engine does not stop. Close the app and open it again."
 
 class ModelSession(
     private val engine: ModelEngine,
@@ -31,6 +37,8 @@ class ModelSession(
     private val mutex = Mutex()
     private var loadedEngine: LoadedEngine? = null
     private var idleClose: Job? = null
+    private var hungReply: Job? = null
+    private val isHung get() = hungReply?.isCompleted == false
 
     suspend fun load(settings: EngineSettings): SessionLoadResult = runRequest { loadPickedModel(settings) }
 
@@ -38,7 +46,7 @@ class ModelSession(
         runRequest {
             when (val load = loadPickedModel(settings)) {
                 is SessionLoadResult.Failed -> EngineReply.Failed(load.reason, load.detail)
-                is SessionLoadResult.Loaded -> engine.reply(prompt, seed, jsonSchema)
+                is SessionLoadResult.Loaded -> replyInTime { engine.reply(prompt, seed, jsonSchema) }
             }
         }
 
@@ -62,6 +70,33 @@ class ModelSession(
         }
     }
 
+    private suspend fun replyInTime(request: suspend () -> EngineReply): EngineReply {
+        val reply = scope.async { request() }
+        val replyInLimit = try {
+            withTimeoutOrNull(REPLY_TIME_LIMIT) { reply.await() }
+        } finally {
+            stop(reply)
+        }
+        return replyInLimit ?: if (isHung) {
+            EngineReply.Failed(FailureReason.ENGINE_HUNG, ENGINE_HUNG_DETAIL)
+        } else {
+            EngineReply.Failed(FailureReason.TIMED_OUT, TIMED_OUT_DETAIL)
+        }
+    }
+
+    private suspend fun stop(reply: Job) = withContext(NonCancellable) {
+        reply.cancel()
+        if (withTimeoutOrNull(STOP_TIME_LIMIT) { reply.join() } == null) closeWhenEnded(reply)
+    }
+
+    private fun closeWhenEnded(reply: Job) {
+        hungReply = reply
+        scope.launch {
+            reply.join()
+            close()
+        }
+    }
+
     private fun scheduleIdleClose() {
         if (loadedEngine == null) return
         idleClose = scope.launch {
@@ -71,6 +106,7 @@ class ModelSession(
     }
 
     private suspend fun loadPickedModel(settings: EngineSettings): SessionLoadResult {
+        if (isHung) return SessionLoadResult.Failed(FailureReason.ENGINE_HUNG, ENGINE_HUNG_DETAIL)
         val modelFile = modelRepository.pickedFile()
         val loaded = loadedEngine
         if (loaded != null && loaded.modelFile == modelFile && loaded.settings == settings) {
@@ -100,7 +136,7 @@ class ModelSession(
     }
 
     private suspend fun closeLoadedEngine() {
-        if (loadedEngine == null) return
+        if (loadedEngine == null || isHung) return
         withContext(NonCancellable) {
             engine.close()
             loadedEngine = null

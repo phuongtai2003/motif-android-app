@@ -25,6 +25,7 @@ private fun modelInfo(model: JsonObject) = ModelInfo(
     sizeBytes = model.wholeNumber("sizeInBytes"),
     sha256 = model.text("sha256"),
     memoryGb = model.wholeNumber("minDeviceMemoryInGb").toInt(),
+    cacheBytes = model.wholeNumber("cacheSizeInBytes"),
     canBeRecommended = model.flag("recommended"),
     isSlow = model.flag("slow"),
 )

@@ -6,6 +6,7 @@ import dev.taiphuong.motif.data.generation.device.IosDevice
 import dev.taiphuong.motif.data.generation.ioDispatcher
 import dev.taiphuong.motif.data.generation.repository.FileBenchmarkRepository
 import dev.taiphuong.motif.data.generation.repository.ModelCatalog
+import dev.taiphuong.motif.data.generation.storage.ModelFiles
 import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
@@ -54,7 +55,7 @@ class EngineBenchmarkTest {
 
     @Test
     fun `at least 8 of 10 recipes are valid and the result is saved`() = runWithModel { modelFile, device ->
-        val session = ModelSession(LiteRtModelEngine(device::engineCacheFolder), RepositoryOf(modelFile))
+        val session = ModelSession(engineOn(device), RepositoryOf(modelFile))
         val benchmark = RunModelBenchmark(
             session,
             GenerateRecipe(session),
@@ -74,7 +75,7 @@ class EngineBenchmarkTest {
 
     @Test
     fun `a cancelled reply ends early and the next reply works`() = runWithModel { modelFile, device ->
-        val engine = LiteRtModelEngine(device::engineCacheFolder)
+        val engine = engineOn(device)
         assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings()))
         val wholeTime = measureTime { assertIs<EngineReply.Text>(engine.reply(LONG_REQUEST, seed = 1)) }
 
@@ -89,7 +90,7 @@ class EngineBenchmarkTest {
 
     @Test
     fun `a reply with a JSON schema follows the schema`() = runWithModel { modelFile, device ->
-        val engine = LiteRtModelEngine(device::engineCacheFolder)
+        val engine = engineOn(device)
         assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings(replyFormat = ReplyFormat.JSON_SCHEMA)))
 
         val reply = engine.reply("What color is grass?", seed = 1, jsonSchema = COLOR_SCHEMA)
@@ -112,6 +113,11 @@ class EngineBenchmarkTest {
             val info = ModelCatalog().models.first { it.fileName == modelPath.name }
             test(ModelFile(info, modelPath.toString()), IosDevice(workFolder, cachesFolder = workFolder))
         }
+    }
+
+    private fun engineOn(device: IosDevice): LiteRtModelEngine {
+        val files = ModelFiles(device::engineCacheFolder, device::filesFolder)
+        return LiteRtModelEngine(device::engineCacheFolder, EngineSpace(files, device::freeBytes))
     }
 
     private fun printRow(progress: BenchmarkProgress) {

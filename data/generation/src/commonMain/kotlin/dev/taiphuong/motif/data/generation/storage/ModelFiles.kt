@@ -36,6 +36,8 @@ internal class ModelFiles(
         engineCacheFiles(info).forEach(::deleteIfPossible)
     }
 
+    fun engineCacheBytes(info: ModelInfo): Long = engineCacheFiles(info).sumOf { it.sizeInBytes() }
+
     private fun engineCacheFiles(info: ModelInfo): List<Path> =
         cacheFolder()?.let(FileSystem.SYSTEM::listOrNull).orEmpty()
             .filter { it.isRegularFile() && it.name.startsWith("${info.fileName}_") }
