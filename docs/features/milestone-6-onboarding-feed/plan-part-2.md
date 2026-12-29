@@ -266,9 +266,9 @@ Rules for the builder:
 
 ### 2h: the plan of a page
 
-- [ ] 13. Texts, names and `planPage` (AC-18, AC-19, AC-41). T-10. `themeTexts()` in the repository, its fake and `AssetTemplateRepository`.
+- [x] 13. Texts, names and `planPage` (AC-18, AC-19, AC-41). T-10. `themeTexts()` in the repository, its fake and `AssetTemplateRepository`.
   Files: `DesignNames`, `PagePlan` (new), `TemplateRepository`, `AssetTemplateRepository`, `FakeTemplateRepository`
-- [ ] 14. The same rules on the real files (AC-17). T-11. `:data:design` gets `:domain:taste` for its tests only.
+- [x] 14. The same rules on the real files (AC-17). T-11. `:data:design` gets `:domain:taste` for its tests only.
   Files: `data/design/build.gradle.kts`, `data/design/src/commonTest/.../NewDesignsTest` (new)
   Check: unit `:domain:taste`, `:data:design`
 
@@ -407,3 +407,4 @@ Rules for the builder:
 - **Step 10: `StyleValues.kt` also has `StylePreset.rangeOf(token)`,** which `newValue` and `newTokens` share.
 - **Step 12: `rule/` of `:domain:taste` has 6 files, not 5.** `LastUse.kt` says how long ago something was used. Pairs, sets of texts and names all follow it.
 - **Step 12: `DesignMaterial` refuses a template without texts and a tone without words,** so the picker needs no fallback.
+- **Step 14: T-11 plans its 50 pages four times:** "All" without a taste, and "All", "Cards" and "Buttons" with one style and one tone picked. Without a taste no page has the same template, palette and style twice, so the rule about it would not be tried.
