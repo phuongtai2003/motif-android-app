@@ -449,6 +449,7 @@ The footer. It keeps one height, ~112 dp, in all its states, so nothing jumps:
 | Failures | Couldn't save your choice. Try again. Couldn't reset. Try again. Couldn't fill Feed again. Try again. In Feed: Couldn't fill Feed again. Your designs are still here. |
 | Type bar | All, Cards, Buttons |
 | Footer | Quick mix. Adds 20 new designs. Mixing 20 designs. Couldn't add designs. Check the free space on this phone. Retry |
+| Feed that can't be read | Couldn't load your designs. Retry |
 | Not for me | Not for me. Hidden from Feed. Undo. Couldn't hide this design |
 | Only for a screen reader | Step %s of %s. Sample card. 20 designs added. Calm to Energetic, Soft to Sharp, Airy to Compact. Hidden designs have no text |
 

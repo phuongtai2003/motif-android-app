@@ -142,6 +142,35 @@ class FeedWithoutCellsTest {
         cell("Lemon Press, button").assertIsDisplayed()
     }
 
+    @Test
+    fun `a feed whose pages can't be read says so, and Retry reads them`() {
+        val feed = PagedFeed(longFeed, templates)
+        feed.isReadable = false
+        show(feed)
+        composeRule.onNodeWithText("Couldn't load your designs.").assertIsDisplayed()
+
+        feed.isReadable = true
+        composeRule.onNodeWithText("Retry").performClick()
+
+        cell("Design 1, card").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a feed whose next page can't be read says so, and Retry shows its first designs`() {
+        val feed = PagedFeed(longFeed, templates)
+        show(feed)
+        grid().performScrollToIndex(150)
+        cell("Design 151, card").assertIsDisplayed()
+        feed.isReadable = false
+        grid().performScrollToIndex(172)
+        composeRule.onNodeWithText("Couldn't load your designs.").assertIsDisplayed()
+
+        feed.isReadable = true
+        composeRule.onNodeWithText("Retry").performClick()
+
+        cell("Design 1, card").assertIsDisplayed()
+    }
+
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val viewModel = FeedViewModel(repository, templateRepository, AddQuickMix(repository, templateRepository))
@@ -203,6 +232,7 @@ private class HeldSteps(private val repository: DesignRepository) : DesignReposi
 
 private class PagedFeed(private val designs: List<Design>, private val templates: List<TemplateManifest>) :
     DesignRepository by FakeDesignRepository(designs, templates) {
+    var isReadable = true
     private val paging = PagingConfig(
         pageSize = 20,
         prefetchDistance = 10,
@@ -214,19 +244,20 @@ private class PagedFeed(private val designs: List<Design>, private val templates
 
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> {
         val sources = designs.filter { type == null || typeOf(it) == type }.asPagingSourceFactory()
-        return Pager(paging) { SuspendingPages(sources()) }.flow
+        return Pager(paging) { SuspendingPages(sources()) { isReadable } }.flow
     }
 
     private fun typeOf(design: Design): ComponentType = templates.first { it.id == design.recipe.template }.type
 }
 
-private class SuspendingPages(private val pages: PagingSource<Int, Design>) : PagingSource<Int, Design>() {
+private class SuspendingPages(private val pages: PagingSource<Int, Design>, private val isReadable: () -> Boolean) :
+    PagingSource<Int, Design>() {
     override val jumpingSupported: Boolean get() = pages.jumpingSupported
 
     override fun getRefreshKey(state: PagingState<Int, Design>): Int? = pages.getRefreshKey(state)
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Design> {
         yield()
-        return pages.load(params)
+        return if (isReadable()) pages.load(params) else LoadResult.Error(IllegalStateException())
     }
 }
