@@ -33,6 +33,7 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -180,7 +181,8 @@ class FeedWithoutCellsTest {
         val tasteSettings = FakeTasteSettingsRepository()
         val readTastes = ReadTastes(tasteRepository, tasteSettings)
         val addQuickMix = AddQuickMix(repository, templateRepository, readTastes)
-        val startFeedAgain = StartFeedAgain(repository, templateRepository, tasteSettings, readTastes)
+        val startFeedAgain =
+            StartFeedAgain(repository, templateRepository, tasteSettings, readTastes, OneTasteChangeAtATime())
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
         val viewModel =
             FeedViewModel(repository, templateRepository, tasteSettings, addQuickMix, startFeedAgain, rateDesign)

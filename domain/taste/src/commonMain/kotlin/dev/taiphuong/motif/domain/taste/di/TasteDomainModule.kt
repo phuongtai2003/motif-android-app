@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.domain.taste.di
 
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.ChangeTaste
 import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -15,5 +17,7 @@ val tasteDomainModule: Module = module {
     factoryOf(::MakeTasteDesigns)
     factoryOf(::ReadTastes)
     factoryOf(::StartFeedAgain)
+    singleOf(::ChangeTaste)
+    singleOf(::OneTasteChangeAtATime)
     singleOf(::RateDesign)
 }

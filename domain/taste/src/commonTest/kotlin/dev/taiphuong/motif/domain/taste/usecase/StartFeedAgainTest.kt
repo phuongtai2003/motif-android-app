@@ -13,6 +13,7 @@ import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tastes
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.rule.PageWish
 import dev.taiphuong.motif.domain.taste.rule.planPage
 import kotlin.random.Random
@@ -35,6 +36,7 @@ class StartFeedAgainTest {
         FakeTemplateRepository(templates, presets = variedPresets),
         tasteSettingsRepository,
         ReadTastes(tasteRepository, tasteSettingsRepository),
+        OneTasteChangeAtATime(),
     )
 
     @Test
@@ -53,11 +55,26 @@ class StartFeedAgainTest {
     }
 
     @Test
-    fun `a page that can't be written leaves the old feed and the wish`() = runTest {
+    fun `a page that can't be written leaves the old feed and the wish as it was before`() = runTest {
         designRepository.failsWrites = true
+
+        listOf(true, false).forEach { wasWanted ->
+            tasteSettingsRepository.setWantsFreshFeed(wasWanted)
+
+            assertEquals(FeedWriteResult.Failed, startFeedAgain())
+
+            assertEquals(oldDesigns.reversed(), designRepository.newestOfFeed(count = 100))
+            assertEquals(wasWanted, tasteSettingsRepository.wantsFreshFeed())
+        }
+    }
+
+    @Test
+    fun `a wish that can't be taken away leaves the old feed and writes no page`() = runTest {
+        tasteSettingsRepository.failsWrites = true
 
         assertEquals(FeedWriteResult.Failed, startFeedAgain())
 
+        assertEquals(emptyList(), designRepository.freshPages)
         assertEquals(oldDesigns.reversed(), designRepository.newestOfFeed(count = 100))
         assertTrue(tasteSettingsRepository.wantsFreshFeed())
     }

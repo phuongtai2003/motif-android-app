@@ -113,7 +113,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 
 ### 5a: a change of taste is stored
 - [x] 1. `TasteDao`, `TasteRepository`, `TasteSettingsRepository`, their classes in `:data:taste` and fakes. T-1, T-2
-- [ ] 2. `TasteChange`, `ChangeTaste`, `TasteDomainModule`. T-3 to T-5
+- [x] 2. `TasteChange`, `ChangeTaste`, `TasteDomainModule`. T-3 to T-5
 
 ### 5b: Feed starts again when it shows
 - [ ] 3. `FeedContract`, `FeedViewModel`, `FeedScreen`. T-6, T-7

@@ -9,6 +9,7 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.repository.TasteRepository
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -43,7 +44,7 @@ internal class OnboardingFakes(step: OnboardingStep = OnboardingStep.WELCOME, pi
             tasteSettingsRepository = settings,
             templateRepository = templates,
             makeTasteDesigns = MakeTasteDesigns(templates, readTastes),
-            startFeedAgain = StartFeedAgain(designs, templates, settings, readTastes),
+            startFeedAgain = StartFeedAgain(designs, templates, settings, readTastes, OneTasteChangeAtATime()),
             isModelChoicePending = IsModelChoicePending(models),
         ).also(viewModels::add)
     }
