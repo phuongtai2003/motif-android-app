@@ -25,7 +25,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.domain.design.model.DesignCollection
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule

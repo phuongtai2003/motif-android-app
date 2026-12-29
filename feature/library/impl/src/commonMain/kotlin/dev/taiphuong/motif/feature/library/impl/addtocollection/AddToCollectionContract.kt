@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.feature.library.impl.addtocollection
 
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
-import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.domain.design.model.DesignCollection
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 
 internal data class AddToCollectionUiState(
     val collections: List<DesignCollection> = emptyList(),

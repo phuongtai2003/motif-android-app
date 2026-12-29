@@ -3,8 +3,8 @@ package dev.taiphuong.motif.core.render.templates
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import dev.taiphuong.motif.core.render.DesignView
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenValue
 
 internal val musicCard03PreviewRecipe = Recipe(
     template = "music_card_03",

@@ -8,8 +8,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenValue
 import kotlin.test.assertEquals
 import org.junit.Test
 

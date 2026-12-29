@@ -3,8 +3,8 @@ package dev.taiphuong.motif.feature.library.impl.collectionlist
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.FakeCollectionRepository
-import dev.taiphuong.motif.domain.design.CollectionNameProblem
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest

@@ -1,16 +1,16 @@
 package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.Palette
-import dev.taiphuong.motif.domain.design.Presets
-import dev.taiphuong.motif.domain.design.SlotSpec
-import dev.taiphuong.motif.domain.design.StylePreset
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.TokenPhrase
-import dev.taiphuong.motif.domain.design.TokenSpec
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.TokenWording
-import dev.taiphuong.motif.domain.design.TonePreset
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.Palette
+import dev.taiphuong.motif.domain.design.model.Presets
+import dev.taiphuong.motif.domain.design.model.SlotSpec
+import dev.taiphuong.motif.domain.design.model.StylePreset
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TokenPhrase
+import dev.taiphuong.motif.domain.design.model.TokenSpec
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TokenWording
+import dev.taiphuong.motif.domain.design.model.TonePreset
 
 val musicCard03 = TemplateManifest(
     id = "music_card_03",

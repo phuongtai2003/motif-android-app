@@ -1,12 +1,12 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.Palette
-import dev.taiphuong.motif.domain.design.StylePreset
-import dev.taiphuong.motif.domain.design.TokenSpec
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.TonePreset
-import dev.taiphuong.motif.domain.design.blendColors
-import dev.taiphuong.motif.domain.design.contrastRatio
+import dev.taiphuong.motif.domain.design.model.Palette
+import dev.taiphuong.motif.domain.design.model.StylePreset
+import dev.taiphuong.motif.domain.design.model.TokenSpec
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TonePreset
+import dev.taiphuong.motif.domain.design.rule.blendColors
+import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

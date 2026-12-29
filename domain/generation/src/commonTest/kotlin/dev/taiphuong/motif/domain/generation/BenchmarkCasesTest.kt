@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.domain.generation
 
 import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.domain.design.SlotSpec
-import dev.taiphuong.motif.domain.design.TokenSpec
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.model.SlotSpec
+import dev.taiphuong.motif.domain.design.model.TokenSpec
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.sharedTokens
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

@@ -4,8 +4,8 @@ import dev.taiphuong.motif.core.database.CollectionRow
 import dev.taiphuong.motif.core.database.DesignCollectionCount
 import dev.taiphuong.motif.core.database.DesignEntity
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.Design
-import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignCollection
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map

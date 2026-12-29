@@ -4,10 +4,10 @@ import dev.taiphuong.motif.core.database.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.CollectionEntity
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.DesignCollection
-import dev.taiphuong.motif.domain.design.DesignSource
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.DesignCollection
+import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

@@ -4,9 +4,9 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.ui.DesignCell
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.resolved
 
 internal fun cardCell(id: Long, title: String): DesignCell {
     val slots = mapOf("title" to "After Midnight", "subtitle" to "Velvet Room Sessions")

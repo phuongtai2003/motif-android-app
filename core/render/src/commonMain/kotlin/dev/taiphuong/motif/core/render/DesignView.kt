@@ -10,7 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.taiphuong.motif.core.designsystem.GlassBackdrop
-import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.model.Recipe
 
 private val designTextStyle = Typography().bodyLarge
 

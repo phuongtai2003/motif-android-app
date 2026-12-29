@@ -2,8 +2,8 @@ package dev.taiphuong.motif.feature.library.impl.collectionlist
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.taiphuong.motif.domain.design.CollectionRepository
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionRepository
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

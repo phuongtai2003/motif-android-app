@@ -3,8 +3,8 @@ package dev.taiphuong.motif.feature.library.impl.addtocollection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.CollectionRepository
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionRepository
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlinx.coroutines.Job

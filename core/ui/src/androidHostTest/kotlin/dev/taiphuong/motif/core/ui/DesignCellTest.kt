@@ -9,8 +9,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.resolved
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

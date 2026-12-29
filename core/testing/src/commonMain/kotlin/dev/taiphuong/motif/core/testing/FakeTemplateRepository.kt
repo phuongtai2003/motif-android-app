@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.domain.design.Presets
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.TemplateRepository
-import dev.taiphuong.motif.domain.design.TokenWording
+import dev.taiphuong.motif.domain.design.model.Presets
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TokenWording
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 
 class FakeTemplateRepository(
     private val templates: List<TemplateManifest> = listOf(musicCard03),

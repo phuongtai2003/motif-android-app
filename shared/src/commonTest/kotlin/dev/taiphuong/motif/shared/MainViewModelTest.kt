@@ -8,8 +8,8 @@ import dev.taiphuong.motif.core.testing.FakeModelEngine
 import dev.taiphuong.motif.core.testing.FakeModelRepository
 import dev.taiphuong.motif.core.testing.SilentDesignStorage
 import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.domain.design.DesignStorage
-import dev.taiphuong.motif.domain.design.DesignStorageState
+import dev.taiphuong.motif.domain.design.repository.DesignStorage
+import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelSession

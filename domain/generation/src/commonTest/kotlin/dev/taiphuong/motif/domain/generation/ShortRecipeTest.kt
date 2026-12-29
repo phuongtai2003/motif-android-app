@@ -2,8 +2,8 @@ package dev.taiphuong.motif.domain.generation
 
 import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.domain.design.ValidationResult
-import dev.taiphuong.motif.domain.design.validateRecipe
+import dev.taiphuong.motif.domain.design.rule.ValidationResult
+import dev.taiphuong.motif.domain.design.rule.validateRecipe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

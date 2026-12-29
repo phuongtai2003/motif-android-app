@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.RawRecipe
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.model.RawRecipe
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenValue
 
 internal fun Recipe.toRaw() = RawRecipe(
     template = template,

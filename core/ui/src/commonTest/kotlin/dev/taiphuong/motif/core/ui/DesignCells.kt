@@ -2,9 +2,9 @@ package dev.taiphuong.motif.core.ui
 
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.resolved
 
 internal fun cardCell(id: Long, title: String, isSaved: Boolean = false): DesignCell {
     val design = sampleDesign(id, title)

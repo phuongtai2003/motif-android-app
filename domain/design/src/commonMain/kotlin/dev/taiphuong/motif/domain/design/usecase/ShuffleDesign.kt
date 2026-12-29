@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.domain.design.usecase
 
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.ShuffleLocks
-import dev.taiphuong.motif.domain.design.ShuffleResult
-import dev.taiphuong.motif.domain.design.TemplateRepository
-import dev.taiphuong.motif.domain.design.shuffleRecipe
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.rule.ShuffleLocks
+import dev.taiphuong.motif.domain.design.rule.ShuffleResult
+import dev.taiphuong.motif.domain.design.rule.shuffleRecipe
 import kotlin.random.Random
 
 class ShuffleDesign(private val templateRepository: TemplateRepository) {

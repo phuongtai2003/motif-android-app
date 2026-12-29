@@ -5,7 +5,7 @@ import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
-import dev.taiphuong.motif.domain.design.ComponentType
+import dev.taiphuong.motif.domain.design.model.ComponentType
 
 internal val cellsOfThreeTypes = listOf(
     cardCell(1, "Tidal Glass").copy(isSaved = true),

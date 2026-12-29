@@ -1,6 +1,6 @@
 # Folders of domain, data and core, plan
 
-Status: Waiting for review
+Status: Approved
 
 **What gets better:** the seven flat modules outside the features show what they are made of. `:domain:design` has 24 files in one folder today, and `:data:generation` 35 in three source sets.
 
@@ -122,9 +122,9 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 
 ### Pull request 1: `:domain:design`
 
-- [ ] 1. Move the module (AC-1, AC-2)
+- [x] 1. Move the module (AC-1, AC-2)
       Files: as listed, `CollectionRulesTest.kt` (`COLLECTION_NAME`)
-- [ ] 2. Docs: the examples `DesignRepository.kt`, `Design.kt`, `Shuffle.kt`, `CharacterCategory.android.kt` and `CollectionNameTest.kt` in `conventions.md`, and `DesignRepository.kt` in `project-overview.md`
+- [x] 2. Docs: the examples `DesignRepository.kt`, `Design.kt`, `Shuffle.kt`, `CharacterCategory.android.kt` and `CollectionNameTest.kt` in `conventions.md`, and `DesignRepository.kt` in `project-overview.md`
 
 ### Pull request 2: `:domain:generation`
 

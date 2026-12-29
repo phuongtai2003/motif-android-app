@@ -2,8 +2,8 @@ package dev.taiphuong.motif.feature.library.impl.component
 
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.MotifTheme
-import dev.taiphuong.motif.domain.design.CollectionNameProblem
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 
 @Composable
 internal fun TakenNamePicture(darkTheme: Boolean) {

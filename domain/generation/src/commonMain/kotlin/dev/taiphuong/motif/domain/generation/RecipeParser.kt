@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation
 
-import dev.taiphuong.motif.domain.design.RawRecipe
+import dev.taiphuong.motif.domain.design.model.RawRecipe
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray

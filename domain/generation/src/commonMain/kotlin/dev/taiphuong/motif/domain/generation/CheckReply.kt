@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.domain.generation
 
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.ValidationResult
-import dev.taiphuong.motif.domain.design.validateRecipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.rule.ValidationResult
+import dev.taiphuong.motif.domain.design.rule.validateRecipe
 
 internal fun checkReply(
     parsed: ParseResult,
