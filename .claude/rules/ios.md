@@ -30,7 +30,7 @@ All need Xcode.
 - **Platform imports:** `SharedCodeRulesTest` lists what each module may import. Presentation modules import none.
 - **Database:** only `KeychainPassphrase` names the Keychain, and only `EncryptedDriver` names SQLCipher. No other SQLite is linked.
 - **C headers:** only `litertlm.def` and `sqlcipher.def`, with the headers they name today.
-- **New version of the engine or SQLCipher:** set the version in `libs.versions.toml` and two new SHA-256 sums in `IosLibraries.kt`: of the archive, and of all files. The second is printed inside the `.xcframework` (SQLCipher with only its two iOS slices) by `find * -type f ! -name .DS_Store | xargs shasum -a 256 | LC_ALL=C sort | shasum -a 256`. Then run the engine benchmark.
+- **New version of the engine or SQLCipher:** set the version in `libs.versions.toml` and two new SHA-256 sums in `IosLibraries.kt`: of the archive, and of all files. The second is printed inside the `.xcframework` (SQLCipher with only its two iOS slices) by `find * -type f ! -name .DS_Store | xargs shasum -a 256 | LC_ALL=C sort | shasum -a 256`. A new engine also needs new `cacheSizeInBytes` in `models.json`. Then run the engine benchmark.
 - **Xcode project:** no team, signing, network exceptions or URL types, and no logging or network in Swift (`IosProjectRulesTest`).
 
 ## Pictures

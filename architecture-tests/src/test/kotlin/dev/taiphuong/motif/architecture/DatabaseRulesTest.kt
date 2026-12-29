@@ -13,6 +13,9 @@ private const val ENGINE_FILE = "kotlin/dev/taiphuong/motif/data/generation/engi
 private const val ANDROID_ENGINE = "data/generation/src/androidMain/$ENGINE_FILE.android.kt"
 private const val IOS_ENGINE = "data/generation/src/iosMain/$ENGINE_FILE.ios.kt"
 private const val IOS_DRIVER = "$IOS_DATABASE_CODE/gate/EncryptedDriver.ios.kt"
+private const val KEEP_RULES = "app/src/main/keepRules/rules.keep"
+private const val PAGING_LOG_OFF =
+    "-assumevalues class androidx.paging.PagingLogger { boolean isLoggable(int) return false; }"
 
 class DatabaseRulesTest {
     private val databaseTools =
@@ -95,6 +98,28 @@ class DatabaseRulesTest {
         val others = mapOf("feature/feed/impl/src/commonMain/kotlin/Planted.kt" to "Text(prompt)")
 
         assertEquals(offenders.keys.toList(), filesThatName(logCall, offenders + others))
+    }
+
+    @Test
+    fun `the release build drops the log of Paging`() {
+        assertEquals(
+            emptyList(),
+            keepRulesThatLetPagingLog(readAll(listOf(File(projectRoot, KEEP_RULES)))),
+            "The debug log of Paging writes whole rows of Feed, with the texts of the user. Put this rule back: " +
+                PAGING_LOG_OFF,
+        )
+    }
+
+    @Test
+    fun `keep rules without the rule for Paging are found, and the ones with it are not`() {
+        val keepRule = "-keep class com.example.** { *; }"
+        val files = mapOf(
+            "with" to "$keepRule\n$PAGING_LOG_OFF\n",
+            "without" to "$keepRule\n",
+            "commented out" to "# $PAGING_LOG_OFF\n",
+        )
+
+        assertEquals(listOf("without", "commented out"), keepRulesThatLetPagingLog(files))
     }
 
     @Test
@@ -407,6 +432,9 @@ class DatabaseRulesTest {
         .filter { databaseModule.containsMatchIn(it.text) }
         .map { it.path }
         .filterNot { it.startsWith(DATABASE_MODULE) || it.startsWith(DATA_MODULES) }
+
+    private fun keepRulesThatLetPagingLog(files: Map<String, String>): List<String> =
+        files.filterValues { PAGING_LOG_OFF !in it.lines() }.keys.toList()
 
     private fun settingsOfTheKeychainItem(code: String): List<String> = keychainSetting
         .findAll(code.lines().filterNot { it.startsWith("import ") }.joinToString("\n"))

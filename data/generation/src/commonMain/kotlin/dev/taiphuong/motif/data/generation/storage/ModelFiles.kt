@@ -7,6 +7,7 @@ import okio.Path
 
 internal const val MODELS_FOLDER = "models"
 private const val PARTIAL_FILE_ENDING = ".part"
+private const val CPU_CACHE_FILE_ENDING = ".xnnpack_cache"
 
 internal class ModelFiles(
     private val cacheFolder: () -> Path? = { null },
@@ -35,6 +36,9 @@ internal class ModelFiles(
         deleteIfPossible(modelsFolder().resolve(info.fileName))
         engineCacheFiles(info).forEach(::deleteIfPossible)
     }
+
+    fun cpuCacheBytes(info: ModelInfo): Long =
+        engineCacheFiles(info).filter { it.name.endsWith(CPU_CACHE_FILE_ENDING) }.sumOf { it.sizeInBytes() }
 
     private fun engineCacheFiles(info: ModelInfo): List<Path> =
         cacheFolder()?.let(FileSystem.SYSTEM::listOrNull).orEmpty()

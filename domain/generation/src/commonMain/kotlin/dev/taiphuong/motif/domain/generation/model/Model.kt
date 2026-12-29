@@ -22,6 +22,7 @@ data class ModelInfo(
     val memoryGb: Int,
     val canBeRecommended: Boolean = false,
     val isSlow: Boolean = false,
+    val cacheBytes: Long = sizeBytes,
 ) {
     val id: ModelId get() = ModelId(name)
 
@@ -34,6 +35,7 @@ data class ModelInfo(
         require(fileName.none { it in FOLDER_SEPARATORS }) { "A file name has no folder, but \"$fileName\" does." }
         require(fileName !in FOLDER_NAMES) { "A file name can't be the folder \"$fileName\"." }
         require(sizeBytes > 0) { "A model needs a size above 0." }
+        require(cacheBytes > 0) { "A model needs a cache size above 0." }
         require(SHA_256.matches(sha256)) { "A SHA-256 is 64 lowercase hex characters, not \"$sha256\"." }
         require(memoryGb > 0) { "A model needs a memory above 0." }
         require(!(canBeRecommended && isSlow)) { "A model can't be recommended and slow at once." }

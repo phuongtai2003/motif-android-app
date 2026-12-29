@@ -25,8 +25,11 @@ internal fun <T> startWithFallback(startGpu: () -> T, startCpu: () -> T): Fallba
     }
 }
 
-internal fun Throwable.toFailureReason(): FailureReason =
-    if (this is OutOfMemoryError) FailureReason.OUT_OF_MEMORY else FailureReason.UNKNOWN
+internal fun Throwable.toFailureReason(): FailureReason = when (this) {
+    is OutOfMemoryError -> FailureReason.OUT_OF_MEMORY
+    is NoRoomForCache -> FailureReason.NO_SPACE
+    else -> FailureReason.UNKNOWN
+}
 
 internal fun Throwable.describe(): String = "${this::class.simpleName}: ${message ?: "no message"}"
 

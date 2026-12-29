@@ -42,6 +42,7 @@ internal const val TWO_MODELS = """
           "commitHash": "cccccccccccccccccccccccccccccccccccccccc",
           "modelFile": "first.model",
           "sizeInBytes": 10,
+          "cacheSizeInBytes": 10,
           "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "minDeviceMemoryInGb": 8,
           "recommended": true
@@ -53,6 +54,7 @@ internal const val TWO_MODELS = """
           "commitHash": "cccccccccccccccccccccccccccccccccccccccc",
           "modelFile": "second.model",
           "sizeInBytes": 20,
+          "cacheSizeInBytes": 20,
           "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
           "minDeviceMemoryInGb": 12
         }

@@ -132,7 +132,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0) and `graphics-shapes` 1.0.1 (1.1.0 changes 105 pictures).
 - `./gradlew assemble` fails in `:data:generation`. `check`, `assembleDebug` and `assembleRelease` work.
 - The release build uses the public fake key. Never publish it.
-- Three R8 keep rules are in `rules.keep`. A library with reflection can fail only in a release build, so start one after adding it.
+- Four R8 keep rules are in `rules.keep`. A library with reflection can fail only in a release build, so start one after adding it.
 - Vulnerabilities of libraries are checked by hand (osv.dev, last on 27 December 2026).
 - Architecture rules go by known names. Reflection or text built at runtime gets past them.
 
@@ -146,12 +146,10 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - A read error in `observeFirstOfFeed` ends the app.
 
 **Models**
-- A reply has no time limit, so a hung engine blocks later requests, a new pick and a delete.
 - Leaving the app while a model loads can freeze it half loaded until the app is opened again.
 - A right SHA-256 says which file it is, not that it is harmless.
 
 **iOS**
 - Only simulators were tried: no real speed, GPU, memory, locked Keychain or store review.
-- When storage runs out while the engine writes its cache, the library ends the app.
 - The Keychain item stays after the app is deleted, and a new install uses it again.
 - A new iOS version can shift text and so change the pictures.

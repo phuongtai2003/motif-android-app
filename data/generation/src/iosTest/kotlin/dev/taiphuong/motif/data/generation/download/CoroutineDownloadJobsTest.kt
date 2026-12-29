@@ -355,6 +355,7 @@ private fun modelList(sha256: String) = """
           "commitHash": "${"c".repeat(40)}",
           "modelFile": "small.model",
           "sizeInBytes": $MODEL_BYTES,
+          "cacheSizeInBytes": $MODEL_BYTES,
           "sha256": "$sha256",
           "minDeviceMemoryInGb": 8
         }

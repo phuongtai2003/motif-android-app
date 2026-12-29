@@ -41,7 +41,6 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 
 **Still open**
 
-- **Before Milestone 7:** a time limit for a reply (a hung engine blocks everything today), a check for free space before the engine loads on iOS (without room for its cache the engine ends the app), what the engine and Paging log for typed text (Paging writes whole rows of Feed when its debug log is on), and how well the Qwen models handle several templates.
 - **Release key:** the release build is signed with the fake key in the repository. It needs a private key before anyone gets the app and before F18.
 - **iPhone:** no real one was tried. The app has no signing team.
 - **Small phones:** no real phone with 4 GB was tried.
@@ -260,15 +259,15 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.1 Interface
 
-`ModelEngine` (`load`, `reply`, `close`) is the only interface. `ModelSession` is the only class that calls it: one request at a time, the picked model, and a close after 60 seconds, in the background, after a new pick and before a delete. Prompt, parser, validator and retry are plain domain code.
+`ModelEngine` (`load`, `reply`, `close`) is the only interface. `ModelSession` is the only class that calls it: one request at a time, the picked model, and a close after 60 seconds, in the background, after a new pick and before a delete. A reply gets 60 seconds. If the engine has not stopped 10 seconds after that or after a cancel, requests fail until the reply ends or the app restarts. Prompt, parser, validator and retry are plain domain code.
 
 ### 7.2 LiteRT-LM
 
 - Android tries the GPU, then the CPU. iOS uses the CPU only, because the GPU ends the process in the simulator.
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
-- Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply.
+- Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
 - From Milestone 7, requests of the user go before the feed and the nightly job.
-- On iOS the engine writes a cache about as large as the model, so the free-space check counts the file twice. A cancel is repeated until the reply ends, because the library can miss an early one.
+- On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A load without room for it fails, and on iOS the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
 - Picture input (F13) needs `visionBackend` and so a new load.
 
 ### 7.3 Models
@@ -290,13 +289,13 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 ### 7.4 Generating one recipe
 
 1. `ComboPicker` picks theme, style, tone and component. Create fills in only what the request leaves open.
-2. Up to 3 matching templates go into the prompt, with ranges narrowed by the presets.
+2. Code picks one matching template. It goes into the prompt, with ranges narrowed by the presets.
 3. One recipe for each call. Parse the first complete JSON object and validate it.
 4. If invalid, retry once with the error. If still invalid, use a shuffled design.
 
 ### 7.5 Prompt
 
-Writing costs about 45 ms a token, so the reply is one line of flat JSON with names, texts, colors and tags. Every key is required. With several templates it also needs a `template` key. The user's request is data and never executed.
+Writing costs about 45 ms a token, so the reply is one line of flat JSON with names, texts, colors and tags. Every key is required. The user's request is data and never executed.
 
 ### 7.6 Validation
 

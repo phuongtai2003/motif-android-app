@@ -56,4 +56,16 @@ class BackendFallbackTest {
 
         assertEquals(FailureReason.OUT_OF_MEMORY, assertIs<FallbackResult.Failed>(result).reason)
     }
+
+    @Test
+    fun `a CPU start without room for the cache is reported as no space with the missing size`() {
+        val result = startWithFallback<String>(
+            startGpu = { throw IllegalArgumentException("OpenCL not found") },
+            startCpu = { throw NoRoomForCache(missingBytes = 250_000_000) },
+        )
+
+        val failed = assertIs<FallbackResult.Failed>(result)
+        assertEquals(FailureReason.NO_SPACE, failed.reason)
+        assertTrue("250 MB" in failed.detail)
+    }
 }

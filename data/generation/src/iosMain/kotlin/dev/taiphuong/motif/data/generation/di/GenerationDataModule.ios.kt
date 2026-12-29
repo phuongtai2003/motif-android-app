@@ -10,6 +10,7 @@ import dev.taiphuong.motif.data.generation.download.DownloadRun
 import dev.taiphuong.motif.data.generation.download.DownloadSpace
 import dev.taiphuong.motif.data.generation.download.ModelTransfer
 import dev.taiphuong.motif.data.generation.download.UrlSessionModelTransfer
+import dev.taiphuong.motif.data.generation.engine.EngineSpace
 import dev.taiphuong.motif.data.generation.engine.LiteRtModelEngine
 import dev.taiphuong.motif.data.generation.ioDispatcher
 import dev.taiphuong.motif.data.generation.repository.FileBenchmarkRepository
@@ -39,7 +40,7 @@ private val generationScope = named("generation scope")
 private val runHistoryFile = named("run history file")
 
 val generationDataModule: Module = module {
-    single { LiteRtModelEngine(get<IosDevice>()::engineCacheFolder) } bind ModelEngine::class
+    single { LiteRtModelEngine(get<IosDevice>()::engineCacheFolder, get()) } bind ModelEngine::class
     singleOf(::HuggingFaceModelRepository) bind ModelRepository::class
     single(generationScope) { CoroutineScope(ioDispatcher + SupervisorJob()) } onClose { it?.cancel() }
     single(runHistoryFile) { createRunHistoryDataStore(get(), get(generationScope)) }
@@ -58,7 +59,8 @@ val generationDataModule: Module = module {
         ModelFiles(cacheFolder = device::engineCacheFolder, filesFolder = device::filesFolder)
     }
     factory { ModelCatalog() }
-    factory { DownloadSpace(cacheBytes = ModelInfo::sizeBytes, freeBytes = get<IosDevice>()::freeBytes) }
+    factory { EngineSpace(get(), get<IosDevice>()::freeBytes) }
+    factory { DownloadSpace(cacheBytes = ModelInfo::cacheBytes, freeBytes = get<IosDevice>()::freeBytes) }
     factory { UrlSessionModelTransfer() } bind ModelTransfer::class
     factoryOf(::DownloadRun)
     single { CoroutineDownloadJobs(get(), get(), get(), get(), get(generationScope)) } bind DownloadJobs::class

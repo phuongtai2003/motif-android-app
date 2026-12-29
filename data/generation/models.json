@@ -7,6 +7,7 @@
       "commitHash": "c6a1202a829ddd234650c1adaebfa7215c935c8b",
       "modelFile": "gemma-4-E2B-it.litertlm",
       "sizeInBytes": 2481831936,
+      "cacheSizeInBytes": 788412736,
       "sha256": "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
       "minDeviceMemoryInGb": 8,
       "recommended": true
@@ -18,6 +19,7 @@
       "commitHash": "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
       "modelFile": "gemma-4-E4B-it.litertlm",
       "sizeInBytes": 3486040064,
+      "cacheSizeInBytes": 2210334416,
       "sha256": "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
       "minDeviceMemoryInGb": 12
     },
@@ -28,6 +30,7 @@
       "commitHash": "60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b",
       "modelFile": "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
       "sizeInBytes": 1597922856,
+      "cacheSizeInBytes": 1553141640,
       "sha256": "c4a9b7289365ab80fe599b844b77ad253eb3c53fb0e5d963d699146a6f01255e",
       "minDeviceMemoryInGb": 4,
       "recommended": true
@@ -39,6 +42,7 @@
       "commitHash": "3e71fdc616e563401dead2e0992fbf39c79390f6",
       "modelFile": "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
       "sizeInBytes": 977184032,
+      "cacheSizeInBytes": 973562840,
       "sha256": "2a72330b504a6596d53a2c00923c57173b10f1b83e6a541213ffec08d1fc5de8",
       "minDeviceMemoryInGb": 4,
       "recommended": true
@@ -50,6 +54,7 @@
       "commitHash": "8d42ab5f1db14cad987fac57aeb17d070f9e180d",
       "modelFile": "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
       "sizeInBytes": 343490560,
+      "cacheSizeInBytes": 339215320,
       "sha256": "bf1aba9ce8d963124407353c6aa4cbf72eba78db21ae133de983eac672ce83e0",
       "minDeviceMemoryInGb": 4,
       "recommended": true

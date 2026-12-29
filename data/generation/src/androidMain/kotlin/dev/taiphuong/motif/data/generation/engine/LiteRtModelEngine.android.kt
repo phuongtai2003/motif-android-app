@@ -43,6 +43,7 @@ private const val MODEL_CLOSE_FAILED = "Model close failed"
 @OptIn(ExperimentalApi::class)
 internal class LiteRtModelEngine(
     private val context: Context,
+    private val space: EngineSpace,
 ) : ModelEngine {
     private val mutex = Mutex()
     private var engine: Engine? = null
@@ -124,7 +125,10 @@ internal class LiteRtModelEngine(
         return when (
             val result = startWithFallback(
                 startGpu = { start(Backend.GPU()) },
-                startCpu = { start(Backend.CPU()) },
+                startCpu = {
+                    space.requireRoomForCache(modelFile.info)
+                    start(Backend.CPU())
+                },
             )
         ) {
             is FallbackResult.Started -> {

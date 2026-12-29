@@ -12,6 +12,7 @@ import dev.taiphuong.motif.data.generation.download.DownloadSpace
 import dev.taiphuong.motif.data.generation.download.HttpModelTransfer
 import dev.taiphuong.motif.data.generation.download.ModelTransfer
 import dev.taiphuong.motif.data.generation.download.WorkManagerDownloadJobs
+import dev.taiphuong.motif.data.generation.engine.EngineSpace
 import dev.taiphuong.motif.data.generation.engine.LiteRtModelEngine
 import dev.taiphuong.motif.data.generation.repository.FileBenchmarkRepository
 import dev.taiphuong.motif.data.generation.repository.HuggingFaceModelRepository
@@ -49,6 +50,7 @@ val generationDataModule: Module = module {
         ModelFiles(cacheFolder = device::cacheFolder, filesFolder = device::filesFolder)
     }
     factory { ModelCatalog() }
+    factory { EngineSpace(get(), get<AndroidDevice>()::freeBytes) }
     factory { DownloadSpace(freeBytes = get<AndroidDevice>()::freeBytes) }
     factory { HttpModelTransfer() } bind ModelTransfer::class
     factoryOf(::DownloadRun)
