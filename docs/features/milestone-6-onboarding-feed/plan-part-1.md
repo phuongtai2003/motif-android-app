@@ -178,7 +178,7 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 
 **The one to read.** About 480 changed lines: 200 of texts and words, 180 of the document that comes from them, 100 of tests. No production code.
 
-- [ ] 8. The other 11 themes with their words, and all 144 sets for the sample card and the buttons (AC-39). Tests T-3 and T-4.
+- [x] 8. The other 11 themes with their words, and all 144 sets for the sample card and the buttons (AC-39). Tests T-3 and T-4.
       Files: `data/design/assets/theme-texts.json`, `ThemeTextsFileTest.kt` (change)
       Check: `./gradlew :data:design:testAndroidHostTest`
 - [ ] 9. The document and the test that compares it (AC-39). The document becomes an input of the tests in the build file, as `docs/sample-prompts.md` is. Test T-6.

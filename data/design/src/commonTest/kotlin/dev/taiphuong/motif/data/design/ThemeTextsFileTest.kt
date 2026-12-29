@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.data.design
 
+import dev.taiphuong.motif.data.design.mapper.parsePresets
 import dev.taiphuong.motif.data.design.mapper.parseThemeTexts
 import dev.taiphuong.motif.domain.design.model.RawRecipe
 import dev.taiphuong.motif.domain.design.rule.ValidationResult
@@ -7,9 +8,15 @@ import dev.taiphuong.motif.domain.design.rule.validateRecipe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+private const val SETS_FOR_A_TEMPLATE = 6
+private const val WORDS_IN_A_LIST = 6
+private const val MAX_WORD_LENGTH = 8
 
 class ThemeTextsFileTest {
-    private val themes by lazy { parseThemeTexts(THEME_TEXTS_JSON).themes }
+    private val themeTexts by lazy { parseThemeTexts(THEME_TEXTS_JSON) }
+    private val themes by lazy { themeTexts.themes }
 
     private val setsWithTemplate by lazy {
         themes.flatMap { it.sets.entries }.flatMap { (template, sets) -> sets.map { template to it } }
@@ -31,5 +38,45 @@ class ThemeTextsFileTest {
     @Test
     fun `no template has the same set twice`() {
         assertEquals(setsWithTemplate.distinct(), setsWithTemplate)
+    }
+
+    @Test
+    fun `the 12 themes of the brief have 6 sets for each of their templates`() {
+        assertEquals(
+            listOf(
+                "music",
+                "travel",
+                "food",
+                "fitness",
+                "money",
+                "weather",
+                "nature",
+                "games",
+                "books",
+                "space",
+                "fashion",
+                "planning",
+            ),
+            themes.map { it.name },
+        )
+        themes.forEach { theme ->
+            val templates = setOf("sampler_01", "cta_button_01") +
+                if (theme.name == "music") setOf("music_card_03") else emptySet()
+            val setCounts = theme.sets.mapValues { it.value.size }
+
+            assertEquals(templates.associateWith { SETS_FOR_A_TEMPLATE }, setCounts, theme.name)
+        }
+    }
+
+    @Test
+    fun `each tone and each theme has 6 short words and no word is there twice`() {
+        assertEquals(parsePresets(PRESETS_JSON).tones.map { it.name }, themeTexts.toneWords.keys.toList())
+
+        val wordLists = themeTexts.toneWords.values + themes.map { it.words }
+        wordLists.forEach { words -> assertEquals(WORDS_IN_A_LIST, words.size, "$words") }
+
+        val words = wordLists.flatten()
+        words.forEach { word -> assertTrue(word.length <= MAX_WORD_LENGTH, word) }
+        assertEquals(words.distinct(), words)
     }
 }
