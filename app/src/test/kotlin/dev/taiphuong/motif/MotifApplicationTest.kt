@@ -20,6 +20,7 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.shared.start.MainViewModel
 import kotlin.reflect.KClass
@@ -43,6 +44,7 @@ private val partsWithOneInstance: List<KClass<*>> = listOf(
     TemplateRepository::class,
     ModelRepository::class,
     AppearanceRepository::class,
+    TasteRepository::class,
     ModelSession::class,
 )
 

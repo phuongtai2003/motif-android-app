@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.domain.design)
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
+            implementation(projects.domain.taste)
             implementation(projects.core.model)
             implementation(libs.androidx.paging.common)
             implementation(libs.kotlinx.coroutines.test)

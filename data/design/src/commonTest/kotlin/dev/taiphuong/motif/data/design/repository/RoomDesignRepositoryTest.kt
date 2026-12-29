@@ -7,6 +7,7 @@ import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.data.design.readManifests
@@ -164,7 +165,7 @@ class RoomDesignRepositoryTest {
     fun `a quick mix fails and writes nothing when the newest designs can't be read`() = runTest {
         designDao.failsReads = true
 
-        val result = AddQuickMix(repository, templates)(type = null)
+        val result = AddQuickMix(repository, templates, FakeTasteRepository())(type = null)
 
         assertEquals(FeedWriteResult.Failed, result)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)

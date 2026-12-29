@@ -36,6 +36,7 @@ graph TD
 | `:data:design` | Designs and collections in Room, the JSON assets |
 | `:data:generation` | `models.json`, downloads, the engine of each platform |
 | `:data:settings` | Appearance in DataStore |
+| `:data:taste` | What the app learned about themes, styles and tones, in Room |
 | `:core:model` | Small types that several domains share |
 | `:core:database` | Encrypted Room database, DAOs, passphrase |
 | `:core:datastore` | Folder of the DataStore files on iOS |

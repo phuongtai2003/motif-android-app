@@ -116,9 +116,9 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 - [x] 1. The two entities, `TasteDao`, `MotifDatabase` with version 2, `2.json`, the DAO in both `DatabaseModule` files (AC-30). `docs/motif.md`, section 9: the two tables. T-1 to T-3
 
 ### 3b: Quick mix follows what was learned
-- [ ] 2. `Lesson`, `tagWeight`, `tasteTags`, `TasteRepository` in `:domain:taste`, `FakeTasteRepository` in `:core:testing`. T-4, T-5
-- [ ] 3. `:data:taste` (new): `build.gradle.kts`, `di/TasteDataModule.kt`, `repository/RoomTasteRepository.kt`. `settings.gradle.kts`, `SharedModules.kt`, `docs/project-overview.md`. T-4
-- [ ] 4. `AddQuickMix` with the weights. T-8
+- [x] 2. `Lesson`, `tagWeight`, `tasteTags`, `TasteRepository` in `:domain:taste`, `FakeTasteRepository` in `:core:testing`. T-4, T-5
+- [x] 3. `:data:taste` (new): `build.gradle.kts`, `di/TasteDataModule.kt`, `repository/RoomTasteRepository.kt`. `settings.gradle.kts`, `SharedModules.kt`, `docs/project-overview.md`. T-4
+- [x] 4. `AddQuickMix` with the weights. T-8
 
 ### 3c: saves teach
 - [ ] 5. `DesignRepository.design`, `DesignRating`, `RateDesign` with the four saves. T-6

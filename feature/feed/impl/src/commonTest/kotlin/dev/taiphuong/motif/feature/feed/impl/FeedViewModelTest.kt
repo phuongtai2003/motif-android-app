@@ -5,6 +5,7 @@ import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -511,7 +512,7 @@ class FeedViewModelTest {
         addedPages.map { page -> page.map { it.template }.distinct().single() }
 
     private fun viewModelOf(repository: DesignRepository, templates: FakeTemplateRepository = this.templates) =
-        FeedViewModel(repository, templates, AddQuickMix(repository, templates))
+        FeedViewModel(repository, templates, AddQuickMix(repository, templates, FakeTasteRepository()))
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }
 

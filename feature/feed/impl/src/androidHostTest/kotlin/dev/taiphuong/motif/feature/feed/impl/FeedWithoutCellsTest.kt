@@ -20,6 +20,7 @@ import androidx.paging.PagingState
 import androidx.paging.testing.asPagingSourceFactory
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -170,7 +171,8 @@ class FeedWithoutCellsTest {
 
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
-        val viewModel = FeedViewModel(repository, templateRepository, AddQuickMix(repository, templateRepository))
+        val addQuickMix = AddQuickMix(repository, templateRepository, FakeTasteRepository())
+        val viewModel = FeedViewModel(repository, templateRepository, addQuickMix)
         composeRule.setContent {
             MotifTheme {
                 FeedScreen(

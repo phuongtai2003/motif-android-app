@@ -33,6 +33,7 @@ kotlin {
             implementation(projects.data.design)
             implementation(projects.data.generation)
             implementation(projects.data.settings)
+            implementation(projects.data.taste)
             implementation(projects.domain.design)
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
