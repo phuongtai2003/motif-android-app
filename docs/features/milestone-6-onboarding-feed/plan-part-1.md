@@ -161,7 +161,7 @@ About 60 changed lines, without the documents of the milestone.
 
 About 350 changed lines. After it the file holds the words of the tones, and the theme "music" with its words and the 6 sets of the music player card.
 
-- [ ] 4. The types, the file, its constant and its reader. The helpers of `TemplateJson.kt` are used again. `list` there becomes `internal` if the reader needs it.
+- [x] 4. The types, the file, its constant and its reader. The helpers of `TemplateJson.kt` are used again. `list` there becomes `internal` if the reader needs it.
       Files: `domain/design/.../model/ThemeTexts.kt` (new), `data/design/.../mapper/ThemeTextsJson.kt` (new), `data/design/assets/theme-texts.json` (new), `data/design/build.gradle.kts`, `TemplateJson.kt` (change)
       Check: `./gradlew :data:design:testAndroidHostTest`
 - [ ] 5. The rules for each set (AC-39). Test T-2.
