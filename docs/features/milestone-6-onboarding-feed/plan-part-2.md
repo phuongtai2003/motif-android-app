@@ -260,7 +260,7 @@ Rules for the builder:
 
 ### 2g: the combo picker
 
-- [ ] 12. Steps 1 to 4 of "Making one design" (AC-16, AC-19). T-8, T-9.
+- [x] 12. Steps 1 to 4 of "Making one design" (AC-16, AC-19). T-8, T-9.
   Files: `WeightedPick`, `ComboPicker`, `DesignMaterial` (new), their tests, `TemplateFixtures`
   Check: unit `:domain:taste`
 
@@ -405,3 +405,5 @@ Rules for the builder:
 - **Step 8: `ChoiceChips` takes any kind of choice,** with a function for its text, and an optional padding at its ends. So Library passes its tags and Feed its types, both with `null` for "All".
 - **Step 9: the half of T-6 for `AddQuickMix` comes with the footer in step 17,** because nothing makes designs before that.
 - **Step 10: `StyleValues.kt` also has `StylePreset.rangeOf(token)`,** which `newValue` and `newTokens` share.
+- **Step 12: `rule/` of `:domain:taste` has 6 files, not 5.** `LastUse.kt` says how long ago something was used. Pairs, sets of texts and names all follow it.
+- **Step 12: `DesignMaterial` refuses a template without texts and a tone without words,** so the picker needs no fallback.
