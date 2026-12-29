@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
             implementation(projects.core.model)
+            implementation(libs.androidx.paging.common)
             implementation(libs.kotlinx.coroutines.test)
         }
         androidMain.dependencies {

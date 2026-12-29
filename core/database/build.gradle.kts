@@ -35,6 +35,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.androidx.paging.common)
+            implementation(libs.androidx.room3.paging)
             implementation(libs.androidx.room3.runtime)
             implementation(libs.androidx.sqlite)
             implementation(libs.koin.core)
@@ -46,6 +48,7 @@ kotlin {
             implementation(libs.sqlcipher.android)
         }
         commonTest.dependencies {
+            implementation(libs.androidx.paging.testing)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)

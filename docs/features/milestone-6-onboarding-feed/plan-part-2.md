@@ -224,9 +224,9 @@ Rules for the builder:
 
 ### 2b: the paged read
 
-- [ ] 3. The four libraries: `paging-common`, `paging-compose`, `paging-testing` 3.5.3 and `room3-paging` with the version of Room.
+- [x] 3. The four libraries: `paging-common`, `paging-compose`, `paging-testing` 3.5.3 and `room3-paging` with the version of Room.
   Files: `gradle/libs.versions.toml`, `build.gradle.kts` of `core/database`, `domain/design`, `data/design`, `core/testing`
-- [ ] 4. `feedPages` with `@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)`, `feed(type)` and `observeFirstOfFeed(type)` (AC-21, AC-22). T-1, T-2. The fakes answer with `PagingData.from`.
+- [x] 4. `feedPages` with `@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)`, `feed(type)` and `observeFirstOfFeed(type)` (AC-21, AC-22). T-1, T-2. The fakes answer with `PagingData.from`.
   Files: `FeedRow` (new), `DesignDao`, `DesignRepository`, `RoomDesignRepository`, `FakeDesignRepository`, `FakeDesignDao`, `DesignDaoTest`, `RoomDesignRepositoryTest`
   Check: unit `:core:database`, `:data:design`, then `:core:database:iosSimulatorArm64Test`
 
@@ -394,3 +394,8 @@ Rules for the builder:
 | R8 removes something that Paging or the texts need | Step 25 starts a release build before the end of the part, and step 29 fills Feed in one |
 | `slider-ends.yaml` can't be made stable with random designs | 2l stops and reports. The other three flows don't depend on it |
 | Feed scrolls slower with paging, placeholders and the fade | Step 25 gives an early number. If it is bad, the fade goes first |
+
+## Changes to the plan
+
+- **Step 4: `feed(type)` leaves out a row that can't be read with `flatMap`, not with `filter`.** So each row is read once and not twice. In Paging 3.5.3 both keep the same places (`PageEvent.kt`), so decision 8 still holds.
+- **Step 4: `FakeDesignRepository` takes a list of templates,** as `FakeTemplateRepository` does, because a `Design` does not name its type. Without it `feed(type)` could not answer for one type.

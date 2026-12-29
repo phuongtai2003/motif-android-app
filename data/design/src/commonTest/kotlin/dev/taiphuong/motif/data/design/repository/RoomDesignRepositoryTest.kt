@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.data.design.repository
 
+import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
@@ -20,6 +21,7 @@ class RoomDesignRepositoryTest {
     private val firstRow = row(id = 4, title = "Tidal Glass")
     private val secondRow = row(id = 2, title = "Lemon Press")
     private val unreadableRow = row(id = 3, title = "Broken").copy(tokensJson = "{")
+    private val longFeed = List(200) { row(id = it + 1L, title = "Design $it") }
     private val designDao = FakeDesignDao(listOf(firstRow, unreadableRow, secondRow))
     private val collectionDao = FakeCollectionDao(designDao)
     private var now = NOW
@@ -34,6 +36,54 @@ class RoomDesignRepositoryTest {
         val titles = repository.observeDesigns().first().map { it.title }
 
         assertEquals(listOf("Tidal Glass", "Lemon Press"), titles)
+    }
+
+    @Test
+    fun `the feed reads 40 designs first and no more without a scroll`() = runTest {
+        val designDao = FakeDesignDao(longFeed)
+
+        val designs = repositoryOf(designDao).feed(type = null).asSnapshot()
+
+        assertEquals(longFeed.take(40).map { it.title }, designs.map { it.title })
+        assertEquals(listOf(40), designDao.feedReads.map { it.size })
+    }
+
+    @Test
+    fun `a scroll to the end reads each design once and in order with 20 in each step and keeps 100`() = runTest {
+        val designDao = FakeDesignDao(longFeed)
+
+        val designs = repositoryOf(designDao).feed(type = null).asSnapshot { scrollTo(longFeed.lastIndex) }
+
+        assertEquals(listOf(40) + List(8) { 20 }, designDao.feedReads.map { it.size })
+        assertEquals(longFeed.map { it.id }, designDao.feedReads.flatten())
+        assertEquals(longFeed.takeLast(100).map { it.title }, designs.map { it.title })
+    }
+
+    @Test
+    fun `the feed leaves out only the row that can't be read and tells the number of collections`() = runTest {
+        designDao.collectionCounts = mapOf(4L to 2)
+
+        val designs = repository.feed(type = null).asSnapshot()
+
+        assertEquals(listOf("Tidal Glass" to 2, "Lemon Press" to 0), designs.map { it.title to it.collectionCount })
+    }
+
+    @Test
+    fun `the feed of a type and its first design are only of that type`() = runTest {
+        val card = row(id = 5, title = "Slow Harbor").copy(componentType = ComponentType.CARD.name)
+        val repository = repositoryOf(FakeDesignDao(listOf(firstRow, card, secondRow)))
+
+        assertEquals(listOf("Slow Harbor"), repository.feed(ComponentType.CARD).asSnapshot().map { it.title })
+        assertEquals(DesignId(5), repository.observeFirstOfFeed(ComponentType.CARD).first())
+        assertEquals(DesignId(4), repository.observeFirstOfFeed(type = null).first())
+        assertNull(repository.observeFirstOfFeed(ComponentType.BUTTON).first())
+    }
+
+    @Test
+    fun `the first design of the feed is known also when its row can't be read`() = runTest {
+        val repository = repositoryOf(FakeDesignDao(listOf(unreadableRow, secondRow)))
+
+        assertEquals(DesignId(3), repository.observeFirstOfFeed(type = null).first())
     }
 
     @Test
@@ -195,6 +245,9 @@ class RoomDesignRepositoryTest {
         repository.observeSavedDesigns().first().first { it.id == id }.collectionCount,
         checkNotNull(repository.observeDesign(id).first()).collectionCount,
     )
+
+    private fun repositoryOf(designDao: FakeDesignDao) =
+        RoomDesignRepository(designDao, FakeCollectionDao(designDao), currentTimeMillis = { NOW })
 
     private fun row(id: Long, title: String): DesignEntity = sampleRecipes.first().copy(title = title)
         .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = 0)

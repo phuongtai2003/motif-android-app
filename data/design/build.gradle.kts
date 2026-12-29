@@ -30,6 +30,7 @@ kotlin {
                 implementation(projects.core.database)
                 implementation(projects.domain.design)
                 implementation(projects.core.model)
+                implementation(libs.androidx.paging.common)
                 implementation(libs.androidx.sqlite)
                 implementation(libs.koin.core)
                 implementation(libs.kotlinx.coroutines.core)
@@ -38,6 +39,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
+            implementation(libs.androidx.paging.testing)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }

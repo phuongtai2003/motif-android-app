@@ -1,8 +1,14 @@
 package dev.taiphuong.motif.core.database.dao
 
+import androidx.paging.PagingConfig
+import androidx.paging.testing.TestPager
 import androidx.room3.Room
 import app.cash.turbine.test
 import dev.taiphuong.motif.core.database.MotifDatabase
+import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
+import dev.taiphuong.motif.core.database.entity.CollectionEntity
+import dev.taiphuong.motif.core.database.entity.DesignEntity
+import dev.taiphuong.motif.core.database.entity.FeedRow
 import dev.taiphuong.motif.core.database.testDriver
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -10,6 +16,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+
+private const val CARD = "CARD"
+private const val BUTTON = "BUTTON"
 
 class DesignDaoTest {
     private val database = Room.inMemoryDatabaseBuilder<MotifDatabase>()
@@ -35,6 +44,57 @@ class DesignDaoTest {
         val titles = dao.observeFeed().first().map { it.title }
 
         assertEquals(listOf("Feed 1, position 0", "Feed 1, position 1", "Feed 2, position 0"), titles)
+    }
+
+    @Test
+    fun `the pages of the feed hold all rows in order with 40 in the first and 20 in each other one`() = runTest {
+        val titles = List(200) { "Design $it" }
+        dao.insertAll(titles.mapIndexed { index, title -> designRow(title, position = index.toLong()) }.reversed())
+
+        val pages = feedPages(componentType = null)
+
+        assertEquals(listOf(40) + List(8) { 20 }, pages.map { it.size })
+        assertEquals(titles, pages.flatten().map { it.design.title })
+    }
+
+    @Test
+    fun `the feed of a type holds its rows that are not hidden each with its number of collections`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "In one collection", position = 0).ofType(CARD),
+                designRow(title = "Another type", position = 1).ofType(BUTTON),
+                designRow(title = "In no collection", position = 2).ofType(CARD),
+                designRow(title = "Hidden", position = 3, hiddenAt = 5).ofType(CARD),
+                designRow(title = "Not in a feed", feedId = null, position = null).ofType(CARD),
+                designRow(title = "In two collections", position = 4).ofType(CARD),
+            ),
+        )
+        addToNewCollections("In one collection", collectionNames = listOf("Music app"))
+        addToNewCollections("In two collections", collectionNames = listOf("Travel app", "Shop"))
+
+        val cards = feedPages(CARD).flatten().map { it.design.title to it.collectionCount }
+
+        assertEquals(listOf("In one collection" to 1, "In no collection" to 0, "In two collections" to 2), cards)
+    }
+
+    @Test
+    fun `the first of the feed is the id of its first row that is not hidden or nothing`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Second card", position = 3).ofType(CARD),
+                designRow(title = "Not in a feed", feedId = null, position = null).ofType(CARD),
+                designRow(title = "Hidden", position = 0, hiddenAt = 5).ofType(CARD),
+                designRow(title = "First button", position = 1).ofType(BUTTON),
+                designRow(title = "First card", position = 2).ofType(CARD),
+            ),
+        )
+
+        val firstTitles = listOf(null, CARD, BUTTON).map { type ->
+            dao.observeFirstOfFeed(type).first()?.let { dao.design(it) }?.title
+        }
+
+        assertEquals(listOf("First button", "First card", "First button"), firstTitles)
+        assertNull(dao.observeFirstOfFeed(componentType = "LIST").first())
     }
 
     @Test
@@ -119,4 +179,23 @@ class DesignDaoTest {
         assertEquals(first, dao.design(first.id))
         assertNull(dao.design(id = 99))
     }
+
+    private suspend fun feedPages(componentType: String?): List<List<FeedRow>> {
+        val pager = TestPager(PagingConfig(pageSize = 20, initialLoadSize = 40), dao.feedPages(componentType))
+        pager.refresh()
+        do {
+            val nextPage = pager.append()
+        } while (nextPage != null)
+        return pager.getPages().map { it.data }
+    }
+
+    private suspend fun addToNewCollections(title: String, collectionNames: List<String>) {
+        val designId = dao.observeFeed().first().single { it.title == title }.id
+        collectionNames.forEach { name ->
+            val collectionId = database.collectionDao().insert(CollectionEntity(name = name, createdAt = 0))
+            database.collectionDao().addAndSaveDesign(CollectionDesignEntity(collectionId, designId, addedAt = 0))
+        }
+    }
+
+    private fun DesignEntity.ofType(componentType: String) = copy(componentType = componentType)
 }

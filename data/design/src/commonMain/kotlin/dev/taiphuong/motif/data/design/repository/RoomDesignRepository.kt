@@ -1,9 +1,15 @@
 package dev.taiphuong.motif.data.design.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.flatMap
 import dev.taiphuong.motif.core.database.dao.CollectionDao
 import dev.taiphuong.motif.core.database.dao.DesignDao
 import dev.taiphuong.motif.core.database.entity.DesignEntity
+import dev.taiphuong.motif.core.database.entity.FeedRow
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.data.design.mapper.toDesign
 import dev.taiphuong.motif.data.design.mapper.toDesigns
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.domain.design.model.ComponentType
@@ -16,6 +22,15 @@ import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+private val feedPaging = PagingConfig(
+    pageSize = 20,
+    prefetchDistance = 10,
+    enablePlaceholders = true,
+    initialLoadSize = 40,
+    maxSize = 100,
+    jumpThreshold = 60,
+)
+
 internal class RoomDesignRepository(
     private val designDao: DesignDao,
     private val collectionDao: CollectionDao,
@@ -26,6 +41,13 @@ internal class RoomDesignRepository(
 
     override fun observeDesigns(): Flow<List<Design>> =
         designDao.observeFeed().toDesigns(collectionDao.observeCollectionCounts())
+
+    override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
+        Pager(feedPaging) { designDao.feedPages(type?.name) }.flow
+            .map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } }
+
+    override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
+        designDao.observeFirstOfFeed(type?.name).map { id -> id?.let(::DesignId) }
 
     override fun observeDesign(id: DesignId): Flow<Design?> =
         designDao.observeDesign(id.value).map { listOfNotNull(it) }
@@ -52,6 +74,8 @@ internal class RoomDesignRepository(
             val copyId = designDao.insert(copyRow(parentRow, type, recipe))
             DesignWriteResult.Written(DesignId(copyId))
         }
+
+    private fun FeedRow.toDesign(): Design? = design.toDesign()?.copy(collectionCount = collectionCount)
 
     private fun componentTypeOf(row: DesignEntity): ComponentType? =
         ComponentType.entries.find { it.name == row.componentType }
