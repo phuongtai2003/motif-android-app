@@ -187,7 +187,7 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 - [x] 10. The 13 sheets are drawn, and the builder looks at each once (AC-43). They are put into the evidence folder of the main checkout, where you find them.
       Files: `docs/features/milestone-6-onboarding-feed/evidence/theme-texts/` (not in git)
       Check: the command under "Behavior" with the path of the main checkout, then `./gradlew :data:design:check :architecture-tests:test`
-- [ ] 11. **Stop: you read the texts and the words.** Remarks are built in, the document and the sheets are made again, and your OK is noted in "Changes to the plan". Only then is 1c merged.
+- [x] 11. **Stop: you read the texts and the words.** Remarks are built in, the document and the sheets are made again, and your OK is noted in "Changes to the plan". Only then is 1c merged.
 
 ### Pull request 1d: `milestone-6/1d-part-1-reports`
 
@@ -249,3 +249,4 @@ T-1 to T-4 also run on the iOS simulator. No new picture, no new flow and no mea
 - **The sheets of 1b have slightly other sizes than those of the probe:** 1168 x 3688 px for the music player card and 2144 x 3688 px for a theme, because the test was written anew.
 - **1c, after the look at the 13 sheets:** 7 rows were rewritten because a title or a body left one short word alone on its last line in mono: music 3 and 4, travel 3, fitness 4, games 1, space 2 and planning 1. The document and the sheets were made again.
 - **The sheets in the main checkout are drawn from the worktree,** because the test and the texts are not on `main` yet.
+- **The developer's OK of step 11:** given on 29 December 2026 for all texts and words as they are in 1c, without a remark.
