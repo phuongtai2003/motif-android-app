@@ -12,6 +12,22 @@
     "music": {
       "words": ["Chorus", "Rhythm", "Encore", "Ballad", "Tempo", "Melody"],
       "sets": {
+        "sampler_01": [
+          { "title": "Headphones On", "body": "The bus is late. The bass line is right on time.", "action": "Play it loud" },
+          { "title": "Practice Makes Noise", "body": "Same four chords since Monday. The neighbors know them by heart.", "action": "Strum again" },
+          { "title": "Scratched Record", "body": "Somebody danced too close to the turntable. Worth it.", "action": "Drop the needle" },
+          { "title": "Karaoke at Nine", "body": "One song, you promised. Three ballads later, here you are.", "action": "Pass the mic" },
+          { "title": "Shower Concert", "body": "The audience is a rubber duck. It has heard worse.", "action": "Start the encore" },
+          { "title": "Road Trip Mixtape", "body": "Forty songs for a two-hour drive. Someone will still skip.", "action": "Add a song" }
+        ],
+        "cta_button_01": [
+          { "label": "Turn it up", "secondary": "Hum it instead" },
+          { "label": "Pick up the guitar", "secondary": "Play air guitar" },
+          { "label": "Flip the record", "secondary": "Let it spin" },
+          { "label": "Sign up for a song", "secondary": "Clap along" },
+          { "label": "Sing the high note", "secondary": "Mime the rest" },
+          { "label": "Make a mixtape", "secondary": "Leave it on shuffle" }
+        ],
         "music_card_03": [
           { "title": "Midnight Player", "subtitle": "Low Tide Radio" },
           { "title": "Slow Harbor", "subtitle": "Evening Mix" },
@@ -19,6 +35,237 @@
           { "title": "Festival Lights", "subtitle": "Night Market Tapes" },
           { "title": "After Midnight", "subtitle": "Velvet Room Sessions" },
           { "title": "One More Song", "subtitle": "Kitchen Disco, Side B" }
+        ]
+      }
+    },
+    "travel": {
+      "words": ["Harbor", "Passport", "Compass", "Voyage", "Station", "Lagoon"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Pack Light", "body": "One bag, a window seat and no plans after Thursday.", "action": "Find a train" },
+          { "title": "The Long Way Home", "body": "Skip the highway. The coast road has better bakeries.", "action": "Show the route" },
+          { "title": "New Gate, Far Away", "body": "From 22 to 4, at the far end. Good thing you wore sneakers.", "action": "Start walking" },
+          { "title": "Postcard From Nowhere", "body": "The town has one street, five cats and a very good sandwich.", "action": "Write a postcard" },
+          { "title": "Lost in the Old Town", "body": "Third time past the same fountain. At least it's a nice one.", "action": "Fold up the map" },
+          { "title": "Sand in Every Pocket", "body": "Home for a week, and the beach still falls out of your jeans.", "action": "Shake them out" }
+        ],
+        "cta_button_01": [
+          { "label": "Book the trip", "secondary": "Just dreaming" },
+          { "label": "Take the coast road", "secondary": "Stay on the couch" },
+          { "label": "Run for the gate", "secondary": "Catch the next one" },
+          { "label": "Mail a postcard", "secondary": "Send a photo" },
+          { "label": "Ask for directions", "secondary": "Wander a bit more" },
+          { "label": "Unpack the suitcase", "secondary": "Live out of the bag" }
+        ]
+      }
+    },
+    "food": {
+      "words": ["Pepper", "Basil", "Bakery", "Supper", "Noodle", "Picnic"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Burnt on One Side", "body": "Serve it good side up and nobody has to know.", "action": "Plate it quietly" },
+          { "title": "Soup for Six", "body": "Dinner is for two. The pot has never once listened.", "action": "Fill the freezer" },
+          { "title": "The Last Dumpling", "body": "Everyone is being polite. It has been four minutes.", "action": "Take it" },
+          { "title": "How Much Is a Pinch?", "body": "Grandma's recipe has no numbers, only a look.", "action": "Add a bit more" },
+          { "title": "Avocado Timing", "body": "Hard on Tuesday, brown by Thursday. Wednesday was the day.", "action": "Check the bowl" },
+          { "title": "Midnight Leftovers", "body": "Cold noodles taste better by the light of the fridge.", "action": "Grab a fork" }
+        ],
+        "cta_button_01": [
+          { "label": "Flip the pancake", "secondary": "Call it brunch" },
+          { "label": "Stir the pot", "secondary": "Order takeout" },
+          { "label": "Claim the dumpling", "secondary": "Split it in half" },
+          { "label": "Taste and adjust", "secondary": "Trust the box mix" },
+          { "label": "Mash the avocado", "secondary": "Butter will do" },
+          { "label": "Raid the fridge", "secondary": "Go back to bed" }
+        ]
+      }
+    },
+    "fitness": {
+      "words": ["Sprint", "Stride", "Marathon", "Relay", "Warmup", "Stamina"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Five Slow Miles", "body": "A dog passed you. Then a stroller. Lovely morning, though.", "action": "Keep jogging" },
+          { "title": "Stairs, Not Elevator", "body": "Fourth floor, no regrets. Ask again on the fifth.", "action": "Climb one more" },
+          { "title": "Can You Touch Your Toes?", "body": "They looked closer yesterday. Bend a little and wave at them.", "action": "Reach for them" },
+          { "title": "Yoga Mat, Taken", "body": "Your cat got there first and is doing it better.", "action": "Share the mat" },
+          { "title": "Swim Before Work", "body": "Twenty laps, wet hair and a whole morning that smells of pool.", "action": "Dive in" },
+          { "title": "Rematch on Court 3", "body": "Last week the net won. It has been practicing since.", "action": "Serve first" }
+        ],
+        "cta_button_01": [
+          { "label": "Lace up", "secondary": "Walk it instead" },
+          { "label": "Take the stairs", "secondary": "Press the button" },
+          { "label": "Stretch for a minute", "secondary": "Wiggle your toes" },
+          { "label": "Roll out the mat", "secondary": "Lie down on it" },
+          { "label": "Jump in the pool", "secondary": "Sit in the hot tub" },
+          { "label": "Book the court", "secondary": "Keep score instead" }
+        ]
+      }
+    },
+    "money": {
+      "words": ["Ledger", "Wallet", "Budget", "Penny", "Savings", "Vault"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Rainy Day Jar", "body": "You put away 40 this week. The umbrella can wait.", "action": "Add a little" },
+          { "title": "Where Did It Go?", "body": "Mostly coffee. Eleven cups, two of them for a friend.", "action": "See the list" },
+          { "title": "Coins Under the Cushion", "body": "Two quarters, a button and a popcorn kernel. Not a bad haul.", "action": "Check the chair" },
+          { "title": "The Free Trial Ended", "body": "Nine months ago, it turns out. You watched one movie.", "action": "Cancel it" },
+          { "title": "Lunch From Home", "body": "Day four of the same pasta. The bike fund is thrilled.", "action": "Pack tomorrow's" },
+          { "title": "Garage Sale Math", "body": "Sold a lamp for five, bought a lamp for six. So close.", "action": "Price the rest" }
+        ],
+        "cta_button_01": [
+          { "label": "Feed the jar", "secondary": "Not this week" },
+          { "label": "Split the bill", "secondary": "My treat" },
+          { "label": "Lift the cushions", "secondary": "Sit back down" },
+          { "label": "Cancel the trial", "secondary": "Watch one more movie" },
+          { "label": "Pack a lunch", "secondary": "Find the taco truck" },
+          { "label": "Sell the old lamp", "secondary": "Put it in the attic" }
+        ]
+      }
+    },
+    "weather": {
+      "words": ["Drizzle", "Thunder", "Rainbow", "Forecast", "Monsoon", "Sunrise"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Umbrella Left at Work", "body": "It is dry there. It is not dry here.", "action": "Wait it out" },
+          { "title": "Four Seasons by Lunch", "body": "Coat on, coat off, coat forgotten in a taxi.", "action": "Add a layer" },
+          { "title": "Snow Day, Wet Gloves", "body": "School is closed and the hill is open. Dinner may run late.", "action": "Grab the sled" },
+          { "title": "Fog on the Bridge", "body": "Half the city went missing before breakfast. It'll be back.", "action": "Give it an hour" },
+          { "title": "Is That Thunder?", "body": "No, that's a couch moving upstairs. Now it's thunder.", "action": "Count to ten" },
+          { "title": "Kite Weather", "body": "The wind is free today, and it already took one hat.", "action": "Hold on tight" }
+        ],
+        "cta_button_01": [
+          { "label": "Make a run for it", "secondary": "Stand in the doorway" },
+          { "label": "Dress in layers", "secondary": "Look out the window" },
+          { "label": "Build a snowman", "secondary": "Watch from inside" },
+          { "label": "Walk into the fog", "secondary": "Wait for the sun" },
+          { "label": "Close the windows", "secondary": "Hide under a blanket" },
+          { "label": "Fly the kite", "secondary": "Sit in the grass" }
+        ]
+      }
+    },
+    "nature": {
+      "words": ["Meadow", "Orchard", "Canyon", "Fern", "Pebble", "Willow"],
+      "sets": {
+        "sampler_01": [
+          { "title": "The Fern Is Fine", "body": "A few leaves fell off, just to get attention. It worked.", "action": "Water it" },
+          { "title": "A Bench With a View", "body": "Nine ducks, one heron and nobody asking what's for dinner.", "action": "Sit a while" },
+          { "title": "Tomatoes, Finally", "body": "Three months of watering for one small, perfect tomato.", "action": "Pick it" },
+          { "title": "Mud Up to the Ankles", "body": "The trail map said easy. The trail map was drawn in summer.", "action": "Keep hiking" },
+          { "title": "The 2 a.m. Owl", "body": "It asks who. You don't know either. Both of you stay up.", "action": "Listen closer" },
+          { "title": "A Rock for the Shelf", "body": "All rocks look better wet. This one came home anyway.", "action": "Keep the rock" }
+        ],
+        "cta_button_01": [
+          { "label": "Water the plants", "secondary": "Wait for rain" },
+          { "label": "Walk to the lake", "secondary": "Stay on the porch" },
+          { "label": "Plant tomatoes", "secondary": "Visit the market" },
+          { "label": "Take the muddy trail", "secondary": "Turn back for lunch" },
+          { "label": "Follow the hooting", "secondary": "Zip up the tent" },
+          { "label": "Pick up a pebble", "secondary": "Skip stones instead" }
+        ]
+      }
+    },
+    "games": {
+      "words": ["Quest", "Arcade", "Joystick", "Puzzle", "Dragon", "Trophy"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Attempt Thirty", "body": "The boss has a pattern. You have snacks and all evening.", "action": "Try again" },
+          { "title": "One Hole in the Puzzle", "body": "There were 1,000 pieces this morning. The dog looks guilty.", "action": "Check the rug" },
+          { "title": "House Rules", "body": "Nobody has read the manual since 2009, and it shows.", "action": "Look it up" },
+          { "title": "Is It Still Your Turn?", "body": "Your tea is cold and the bishop hasn't moved.", "action": "Move the bishop" },
+          { "title": "The Good Controller", "body": "There are two. One has a sticky button. Guests get that one.", "action": "Call dibs" },
+          { "title": "Crane Game, Round Seven", "body": "The claw touched the plush frog. That counts as progress.", "action": "Try for the frog" }
+        ],
+        "cta_button_01": [
+          { "label": "Fight the boss", "secondary": "Go fishing instead" },
+          { "label": "Finish the puzzle", "secondary": "Blame the dog" },
+          { "label": "Read the rules", "secondary": "Make up a rule" },
+          { "label": "Make your move", "secondary": "Stare at the board" },
+          { "label": "Grab a controller", "secondary": "Watch and comment" },
+          { "label": "Win the plush frog", "secondary": "Keep the last coin" }
+        ]
+      }
+    },
+    "books": {
+      "words": ["Chapter", "Novel", "Preface", "Poem", "Fable", "Margin"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Just One Chapter", "body": "That was at ten. It is now a quarter past two.", "action": "Keep reading" },
+          { "title": "The Pile by the Bed", "body": "Seven books tall and load-bearing. The lamp sits on it now.", "action": "Start at the top" },
+          { "title": "Due Back in March", "body": "It's June. The librarian will smile, and that will be worse.", "action": "Return it" },
+          { "title": "Bathtub Edition", "body": "Chapter three got wet. Now the book is twice as thick.", "action": "Dry the pages" },
+          { "title": "Who Did It?", "body": "You suspect the gardener. You suspected the gardener last time.", "action": "Check the alibi" },
+          { "title": "Receipt as a Bookmark", "body": "Page 112, a grocery list and a reminder to buy bookmarks.", "action": "Find your place" }
+        ],
+        "cta_button_01": [
+          { "label": "Read one more page", "secondary": "Sleep on it" },
+          { "label": "Read the top one", "secondary": "Buy another book" },
+          { "label": "Return the book", "secondary": "Renew it again" },
+          { "label": "Read in the tub", "secondary": "Just take the bath" },
+          { "label": "Name the culprit", "secondary": "Skip to the end" },
+          { "label": "Mark your page", "secondary": "Fold the corner" }
+        ]
+      }
+    },
+    "space": {
+      "words": ["Comet", "Orbit", "Nebula", "Rocket", "Saturn", "Eclipse"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Moon Over the Garage", "body": "Bigger than last night, or the garage got smaller.", "action": "Look up" },
+          { "title": "Wish, Just in Case", "body": "Probably a plane. The wish is already on its way.", "action": "Wish again" },
+          { "title": "Telescope Trouble", "body": "An hour of setup for one very sharp view of a streetlight.", "action": "Aim higher" },
+          { "title": "Cardboard Rocket", "body": "Launch is at four. The pilot needs a snack and a nap first.", "action": "Start countdown" },
+          { "title": "Anybody Out There?", "body": "The space station went by at 8:14. You waved. It was busy.", "action": "Wave anyway" },
+          { "title": "Lying on the Car Hood", "body": "Someone knows three constellations and makes up the rest.", "action": "Name a new one" }
+        ],
+        "cta_button_01": [
+          { "label": "Step outside", "secondary": "See it from bed" },
+          { "label": "Wish on a star", "secondary": "Wish on a plane" },
+          { "label": "Find Saturn", "secondary": "Look it up online" },
+          { "label": "Build a rocket", "secondary": "Stay on Earth" },
+          { "label": "Wave at the sky", "secondary": "Nod politely" },
+          { "label": "Count the stars", "secondary": "Guess a big number" }
+        ]
+      }
+    },
+    "fashion": {
+      "words": ["Ribbon", "Denim", "Runway", "Tailor", "Collar", "Fabric"],
+      "sets": {
+        "sampler_01": [
+          { "title": "Thrift Store Jacket", "body": "There was a train ticket from 1994 in the pocket.", "action": "Try it on" },
+          { "title": "Nothing to Wear", "body": "Says the closet that no longer shuts.", "action": "Dig deeper" },
+          { "title": "Socks That Don't Match", "body": "One has tacos, one has stripes. They've grown close.", "action": "Wear them both" },
+          { "title": "Hemmed by Hand", "body": "The left leg is perfect. The right was done during a thriller.", "action": "Thread a needle" },
+          { "title": "New Shoes, Long Walk", "body": "Perfect in the store. The store was ten steps of carpet.", "action": "Take small steps" },
+          { "title": "Borrowed Sweater", "body": "You said you'd give it back in the fall. You didn't say which.", "action": "Give it back" }
+        ],
+        "cta_button_01": [
+          { "label": "Check the pockets", "secondary": "Toss it in the wash" },
+          { "label": "Open the closet", "secondary": "Wear yesterday's" },
+          { "label": "Find the other sock", "secondary": "Go barefoot" },
+          { "label": "Sew on the button", "secondary": "Use a safety pin" },
+          { "label": "Break in the shoes", "secondary": "Wear the old pair" },
+          { "label": "Fold the sweater", "secondary": "Pile it on the chair" }
+        ]
+      }
+    },
+    "planning": {
+      "words": ["Agenda", "Calendar", "Notebook", "Deadline", "Weekday", "Errand"],
+      "sets": {
+        "sampler_01": [
+          { "title": "A List of Lists", "body": "Step one is finding the first list. It's under the second.", "action": "Check off one" },
+          { "title": "Meeting About Meetings", "body": "This one ran long, so there's a follow-up next week.", "action": "Send a summary" },
+          { "title": "Alarm, Snooze, Repeat", "body": "The early start is now a regular start with wild hair.", "action": "Get up" },
+          { "title": "Is It Already Friday?", "body": "Monday's plans would like a word. So would Tuesday's.", "action": "Push it a week" },
+          { "title": "Eight People, One Date", "body": "The group chat has voted. The winner is a Tuesday in October.", "action": "Save the date" },
+          { "title": "Errands in a Loop", "body": "Post office, bakery, hardware store, bakery.", "action": "Map the loop" }
+        ],
+        "cta_button_01": [
+          { "label": "Write it down", "secondary": "Try to remember" },
+          { "label": "Accept the invite", "secondary": "Reply with a maybe" },
+          { "label": "Set the alarm", "secondary": "Nine more minutes" },
+          { "label": "Plan next week", "secondary": "Start the weekend" },
+          { "label": "Pick a date", "secondary": "Ask the group chat" },
+          { "label": "Run one errand", "secondary": "Stop at the bakery" }
         ]
       }
     }
