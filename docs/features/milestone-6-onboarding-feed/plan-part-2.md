@@ -325,7 +325,7 @@ Rules for the builder:
 
 ### 2n: the pictures in all sizes, and the measurement
 
-- [ ] 24. The footer and the failure with an empty grid at the sizes of `FeedSizesScreenshotTest` (AC-35). T-19. A last cell with the longest name, "Electric Passport", is in them.
+- [x] 24. The footer and the failure with an empty grid at the sizes of `FeedSizesScreenshotTest` (AC-35). T-19. A last cell with the longest name, "Electric Passport", is in them.
   Files: `FeedSizesScreenshotTest` on both platforms, `FeedPicture`, pictures
   Check: pictures `:feature:feed:impl`, then `:feature:feed:impl:verifyRoborazziIosSimulatorArm64`
 - [ ] 25. An early sign for AC-36: the release build on `Motif_No_Model` with `-gpu host`, 100 designs, `python3 scripts/frame_times.py feed`. The number goes into this plan and has no limit yet. Uninstall the debug build first, on this emulator only.
@@ -426,3 +426,4 @@ Rules for the builder:
 - **Step 23: three new files in `shared/`.** `scroll-to-quick-mix.yaml` leads to the end of Feed, `add-quick-mix.yaml` taps there and sees the grid grow, and `assert-only-buttons.yaml` looks for a card on each screen down to the end.
 - **Step 23: `quick-mix.yaml` reads the name of the top design in Detail.** The first cell that Maestro finds can be one behind the top bar, on both platforms. The place itself is compared as a picture, as in `turn-ios.yaml`.
 - **Step 23: `smoke.yaml` on a cleared app on iOS is the run inside `ios_error_screen.sh`,** which starts it on a new simulator.
+- **Step 24: 32 new pictures on each platform,** the footer and the failure at eight sizes, light and dark. The footer is pictured in its state "ready". `FeedProblem` shows the longest line, the one of the failure.
