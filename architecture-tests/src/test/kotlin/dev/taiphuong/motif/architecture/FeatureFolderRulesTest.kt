@@ -106,13 +106,11 @@ class FeatureFolderRulesTest {
     @Test
     fun `a contract and a ViewModel that name a component are found, and a screen is not`() {
         val offenders = mapOf(
-            "$LIBRARY/saved/LibraryContract.kt" to
-                "import dev.taiphuong.motif.feature.library.impl.saved.component.TagChips",
+            "$FEED/FeedContract.kt" to "import dev.taiphuong.motif.feature.feed.impl.component.TypeBar",
             "$LIBRARY/saved/LibraryViewModel.kt" to "import dev.taiphuong.motif.feature.library.impl.component.*",
         )
         val others = mapOf(
-            "$LIBRARY/saved/LibraryScreen.kt" to
-                "import dev.taiphuong.motif.feature.library.impl.saved.component.TagChips",
+            "$FEED/FeedScreen.kt" to "import dev.taiphuong.motif.feature.feed.impl.component.TypeBar",
             "$FEED/FeedViewModel.kt" to "import org.koin.core.component.KoinComponent",
         )
 

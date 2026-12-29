@@ -325,11 +325,18 @@ Rules for the builder:
 
 ### 2n: the pictures in all sizes, and the measurement
 
-- [ ] 24. The footer and the failure with an empty grid at the sizes of `FeedSizesScreenshotTest` (AC-35). T-19. A last cell with the longest name, "Electric Passport", is in them.
+- [x] 24. The footer and the failure with an empty grid at the sizes of `FeedSizesScreenshotTest` (AC-35). T-19. A last cell with the longest name, "Electric Passport", is in them.
   Files: `FeedSizesScreenshotTest` on both platforms, `FeedPicture`, pictures
   Check: pictures `:feature:feed:impl`, then `:feature:feed:impl:verifyRoborazziIosSimulatorArm64`
-- [ ] 25. An early sign for AC-36: the release build on `Motif_No_Model` with `-gpu host`, 100 designs, `python3 scripts/frame_times.py feed`. The number goes into this plan and has no limit yet. Uninstall the debug build first, on this emulator only.
-- [ ] 26. The rules that changed.
+- [x] 25. An early sign for AC-36: the release build on `Motif_No_Model` with `-gpu host`, 100 designs, `python3 scripts/frame_times.py feed`. The number goes into this plan and has no limit yet. Uninstall the debug build first, on this emulator only.
+
+  | Device | Build | Commit | Frames | Within 32 ms | p90 |
+  |---|---|---|---|---|---|
+  | `Motif_No_Model`, Android 17 (API 37), 1344 x 2992, `-gpu host` | Release with R8, a new install with 100 designs: 20 from its own fill and 4 times "Quick mix" | `a447ce7d` | 86 | 94.2% | 30 ms |
+
+  This is one run on an emulator on 29 December 2026, so it is an early sign and no proof. The script scrolled 5 times near the start of Feed. It did not go through all 100 designs, and nothing was measured before this part to compare with.
+
+- [x] 26. The rules that changed.
   Files: `.claude/rules/conventions.md` ("Lists of designs", "Shared components", the design of the slider measurement), `.claude/rules/flows.md` (each changed flow, the new one, and the number of flows), `docs/project-overview.md` ("Where to find things", "Known gaps"), `docs/motif.md` (the paging numbers of 4.2)
 
 ### 2o: the end of the part
@@ -426,3 +433,8 @@ Rules for the builder:
 - **Step 23: three new files in `shared/`.** `scroll-to-quick-mix.yaml` leads to the end of Feed, `add-quick-mix.yaml` taps there and sees the grid grow, and `assert-only-buttons.yaml` looks for a card on each screen down to the end.
 - **Step 23: `quick-mix.yaml` reads the name of the top design in Detail.** The first cell that Maestro finds can be one behind the top bar, on both platforms. The place itself is compared as a picture, as in `turn-ios.yaml`.
 - **Step 23: `smoke.yaml` on a cleared app on iOS is the run inside `ios_error_screen.sh`,** which starts it on a new simulator.
+- **Step 24: 32 new pictures on each platform,** the footer and the failure at eight sizes, light and dark. The footer is pictured in its state "ready". `FeedProblem` shows the longest line, the one of the failure.
+- **Step 26: `frame_times.py` takes a name on the first screen of Feed,** because it does not scroll. Its example drags "Corner radius" now: a button has no "Blur".
+- **After step 26: the footer also shows without a cell, as decision 8 says.** Until then `PagedDesignGrid` drew it only when there was a cell, so a type with only designs that can't be read or have no template had no "Quick mix". The ViewModel now reads the first design and says in `firstHasNoCell` when it can have no cell. Only then does the grid show a footer without cells, and only after its pages were read. "Not loading and no cells" is not enough: when an empty Feed fills itself, the first design is known before the new pages are, and the footer would show for a moment.
+- **After step 26: a footer without cells has its own key.** With the same key the grid follows the footer when the first cells come in, and Feed would start at its end.
+- **After step 26: the tests of the Feed screen have the rule `EmptyMainThread`.** When a test closes its screen, work can stay on the main thread, and Robolectric drops it with the next test. The dispatcher of Compose is one for all tests and then waits for that work for ever, so Paging shows no new pages. The rule runs that work first.

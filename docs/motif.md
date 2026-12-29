@@ -80,7 +80,7 @@ Tick a line when its milestone has been checked (section 11).
 - `minSdk` is 31, because background blur needs Android 12. Check that the LiteRT-LM version you use also supports it.
 - Background blur uses Haze 2.3.0 (section 8), decided by the developer on 22 December 2026. The project stays on stable Compose (BOM 2026.12.00, UI 1.13.1), and `Modifier.backdropBlur` from the Compose UI 1.14 alpha is not used. Blur with rounded corners was seen on the vivo V2352A.
 - Only the Room database is encrypted (section 9). Thumbnail files and DataStore, which holds the feel sliders and settings, are not. Ask before encrypting them too.
-- Maestro 2.14.0 is installed on the development machine. There are thirteen flows (section 12), and all of them run on Android and on iOS. In the final test of Milestone 5 (29 December 2026) all thirteen passed on both platforms. On Android, eleven ran with the release build with R8, and `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build. On iOS, `panes.yaml` ran on an iPad simulator, and `turn-ios.yaml`, which is for iOS only, passed too. In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
+- Maestro 2.14.0 is installed on the development machine. There are fourteen flows (section 12), and all of them run on Android and on iOS. `quick-mix.yaml` came with part 2 of Milestone 6. In the final test of Milestone 5 (29 December 2026) the thirteen of that time passed on both platforms. On Android, eleven ran with the release build with R8, and `engine-reuse.yaml` and `model-benchmark.yaml` with the debug build. On iOS, `panes.yaml` ran on an iPad simulator, and `turn-ios.yaml`, which is for iOS only, passed too. In the final test of Milestone 4, all thirteen passed on the emulators: two with the debug build on `emulator-5554` and eleven with the release build on `emulator-5556`. `panes.yaml` passed at its second run, because the wide window was not set before the first. No flow has passed on the vivo yet.
 - On iOS the engine ends the whole app when its cache has no room. The library calls `abort`, so no code of the app can catch it. It was seen on 29 December 2026 in the simulator, with Qwen3 0.6B on the processor. With room again the next run repaired the half written cache and worked. The check before a download keeps room for the cache, but the phone can fill up later. Only the test screen loads the engine today, so no user can reach this. The first step of Milestone 7 decides about a check before the engine loads. Android uses the same library and was not tried.
 - No real iPhone was tried. The speed, the memory and the GPU of the engine, the frame times and the locked Keychain are not known there. The list is under "Known gaps" in `docs/project-overview.md`.
 - The iOS app has no signature and no signing team. It needs both before it runs on an iPhone. What else waits for that is under "After Milestone 5" in `docs/features/milestone-5-ios-app/parts.md`.
@@ -357,7 +357,7 @@ enum class OnboardingStep { WELCOME, THEMES, STYLE, TONE, FEEL, THIS_OR_THAT, RE
 
 The Feed is a grid that grows when the user asks. Room holds the designs, Paging 3 reads them 20 at a time, and Gemma makes more when the user taps Load more.
 
-**Built so far (Milestone 4):** the grid with its cells, for Feed and Library, and its designs from the database. Feed shows the ten sample designs. The component type bar, paging, Load more, Quick mix and the thumbnails come in Milestones 6 and 8.
+**Built so far (Milestone 6, part 2):** the grid with its cells, for Feed and Library, its designs from the database, the component type bar, paging and Quick mix. An empty Feed or type fills itself. Load more and the thumbnails come later.
 
 **Component type bar.** A row of chips sits above the grid: All, then one chip for each component type that has at least one template (cards, buttons, inputs, toggles, navigation bars, lists, charts, loaders, date pickers, empty states and, from Milestone 9, screens). One chip is selected at a time, and All is the default. The type comes from the template's manifest (`type`, see 6.4) and is saved with each design, so the filter is a database query. The selected type is also passed to Load more and Quick mix.
 
@@ -368,19 +368,24 @@ The Feed is a grid that grows when the user asks. Room holds the designs, Paging
 **Paging setup** (Paging 3.5.3 was the stable version on 21 December 2026)
 
 ```kotlin
-fun feed(feedId: Long, type: ComponentType?): Flow<PagingData<Design>> = Pager(
+fun feed(type: ComponentType?): Flow<PagingData<Design>> = Pager(
     config = PagingConfig(
         pageSize = 20,
-        initialLoadSize = 20,
         prefetchDistance = 10,
-        maxSize = 100,
-        enablePlaceholders = false,
+        enablePlaceholders = true,
+        initialLoadSize = 40,
+        maxSize = 120,
+        jumpThreshold = 60,
     ),
-    pagingSourceFactory = { designDao.feed(feedId, type?.name) },
-).flow.map { page -> page.map { it.toDesign() } } // use cachedIn(viewModelScope) in the ViewModel
+    pagingSourceFactory = { designDao.feedPages(type?.name) },
+).flow.map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } } // cachedIn(viewModelScope) is in the ViewModel
 ```
 
-`designDao.feed` returns a `PagingSource` from the `room3-paging` library: designs with this `feedId` that aren't hidden, filtered by type when one is chosen, ordered by `position`.
+- **`maxSize` is 120,** because Paging can read 80 designs after a page of 40, and with 100 it dropped that page and the app could crash at the next write.
+- **Placeholders are on,** so that an index always means the same design. Without them a save moved the list.
+- **The first read is 40,** because with 20 a wide pane showed a blank cell for a moment after Quick mix.
+
+`designDao.feedPages` returns a `PagingSource` from the `room3-paging` library: designs of any feed that aren't hidden, filtered by type when one is chosen, ordered by `feedId` and `position`.
 
 There is no `RemoteMediator`. Paging only reads what is saved. Room refreshes the `PagingSource` when a design is inserted, so new designs appear in the grid by themselves.
 
@@ -1249,7 +1254,7 @@ An element can't blur a source it sits inside. The source and the glass panel mu
 | `tag_weights` | tag, kind (`THEME`, `STYLE`, `TONE`), picked, learned |
 | `guess_attempts` | id, designId, guess, score, missedJson, createdAt |
 
-Version 1 of the database has the first three tables, since part 1 of Milestone 4. `tag_weights` and `guess_attempts` come with their milestones, each as a tested schema change. `SAMPLE` is the source of the ten sample designs, which go into an empty database. `EDIT` is the source of the copy that Save makes of a design that was changed in Detail. `KIT` is the source of the designs of a saved style kit (F21) and comes with Milestone 13.
+Version 1 of the database has the first three tables, since part 1 of Milestone 4. `tag_weights` and `guess_attempts` come with their milestones, each as a tested schema change. `SAMPLE` is the source of the ten sample designs, which went into an empty database until part 2 of Milestone 6. Older installs still have them. `EDIT` is the source of the copy that Save makes of a design that was changed in Detail. `KIT` is the source of the designs of a saved style kit (F21) and comes with Milestone 13.
 
 **The name of a collection** has 1 to 30 characters after the spaces around it are taken away. It is not the name of another collection, without regard to case. It has no invisible character: no control or format character, no line or paragraph separator and no half of a surrogate pair. The only exception is the joiner U+200D, which glues emoji such as 👩‍💻 and 🙂‍↔️. Before it must stand a character of the Unicode kind "other symbol" or "modifier symbol" (the kind of the skin tones, and also of signs such as ^) or the emoji selector U+FE0F, and after it a character of the kind "other symbol" or the arrow U+2194. The rule reads the Unicode kind of a character and not whether it is an emoji, so the joiner also passes between two stars (a known gap in `docs/project-overview.md`). `checkCollectionName` in `:domain:design` holds the rule for a new name and for a rename. A stored name is not checked again.
 
@@ -1617,7 +1622,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - Where the private key is kept, and how Gradle reads it without a path or a password in the repository.
 - How the policies are tested: with `supabase test db`, which needs the Supabase CLI and Docker on the development machine, or with one scripted run with two test users. Ask before installing a tool.
 - The keep rules of R8 for Ktor, supabase-kt and Credential Manager. Supabase names one for `androidx.credentials.playservices`. One sign-in and one backup must run in the release build.
-- A saved sample design: a new install has the ten samples again, so the plan decides how a restore matches them.
+- A saved sample design: a new install has no samples any more, so the plan decides how a restore brings one back.
 - Supabase is "deprecating" the old `anon` and `service_role` keys in early 2027, with no exact date. Use only the new key format.
 - A Maestro flow can't tap the account sheet of Google (assumed), so the sign-in is checked by hand.
 
@@ -1650,7 +1655,7 @@ This section was written on 27 December 2026 from the documents in section 14. N
 - **Backup (F18):** with `FakeBackupRepository`, the Backup screen in each of its states. Against a small local server or a fake, never against the real project: a backup, a restore that skips a row with an unknown template, a text that is too long or a name with invisible characters, a restore that doubles nothing, a session that Supabase ended and a paused project. The schema change with `backupId` keeps the saved designs. The policies at Supabase with two users: the second reads, changes and deletes no row of the first, and a request without a sign-in gets no row. On device: no request to Supabase before the sign-in, and no token in the log or in a file outside the database. The account sheet of Google belongs to Android, so one sign-in by hand on the vivo proves it (assumed).
 - **Feed:** with `FakeModelEngine` and the `paging-testing` library, check that Load more adds 20 designs, that they appear one at a time, that nothing is duplicated, that cancelling halfway keeps what was saved, that a chosen type only gets designs of that type, and that scrolling alone never starts generation.
 - **Screen sizes (Roborazzi):** screenshots of Feed, Library, a collection, Detail, Appearance and Onboarding at 360, 412, 600, 840, 1280 and 1600 dp wide, plus 915 x 412 landscape and 200% font size. From 840 dp on, a screen that is a pane is drawn at the width of its pane. Every template at 280, 600 and 1200 dp. Every screen kind (F17), with all its optional sections, also at the three sizes of Detail and in a Feed cell. App screens in light and dark mode.
-- **End to end (Maestro), today:** thirteen flows. `smoke.yaml` (Feed to Detail and back), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation and the size of the `Pixel_10_Pro_XL`. `engine-reuse.yaml` and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. All thirteen also run on the iOS simulators, and `turn-ios.yaml`, which is not one of the thirteen, only there. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/flows.md`.
+- **End to end (Maestro), today:** fourteen flows. `smoke.yaml` (Feed to Detail and back), `quick-mix.yaml` (Feed fills itself, Quick mix adds designs at its end, and a type shows only its own), `slider.yaml`, `slider-ends.yaml`, `blur.yaml`, `appearance.yaml`, `ai-models.yaml` (the list in Settings), `choose-model.yaml` (the first screen of a new install), `save.yaml` (a saved design is in Library, also after a restart), `collections.yaml` (a design in a collection, also after a restart, and after the collection is deleted), `shuffle.yaml` (Shuffle changes the prompt, keeps the colors of a locked panel, and says so when everything is locked), `panes.yaml` (Feed beside Detail in a wide window), `model-benchmark.yaml` (one run of the test screen) and `engine-reuse.yaml` (a second run finds the model loaded). What they need: `choose-model.yaml` an emulator with no model file, after the data of the app was cleared. `save.yaml` a device with nothing saved, and `collections.yaml` one with no collection either. `panes.yaml` an emulator with nothing saved and a window of at least 840 x 480 dp. `slider-ends.yaml` gesture navigation. `engine-reuse.yaml` and `model-benchmark.yaml` a debug build and Gemma 4 E2B. The others need nothing special. All fourteen also run on the iOS simulators, and `turn-ios.yaml`, which is not one of the fourteen, only there. `appearance.yaml` runs from any picks and leaves the default ones. The commands are in `.claude/rules/flows.md`.
 - **End to end (Maestro), later:** onboarding to the first 5 designs, opening a design and moving a slider, Load more with Quick mix, and Create once the model is installed.
 - **On device:** the 20 typed requests of F4 with the values that are expected for each, saved like the benchmark, and Milestone 0 timings, saved to a file for comparison when the model or prompt changes.
 

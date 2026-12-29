@@ -7,6 +7,8 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 
+internal const val SWIPES_TO_THE_END = 6
+
 internal val cellsOfThreeTypes = listOf(
     cardCell(1, "Tidal Glass").copy(isSaved = true),
     buttonCell(2, "Lemon Press"),
@@ -27,6 +29,8 @@ internal val cellsOfTenDesigns = listOf(
     buttonCell(9, "Night Shift"),
     cardCell(10, "Amber Static"),
 )
+
+internal val cellsEndingWithLongestName = cellsOfTenDesigns.dropLast(1) + cardCell(10, "Electric Passport")
 
 internal fun feedStateOf(cells: List<DesignCell>) = FeedUiState(
     types = listOf(ComponentType.CARD, ComponentType.BUTTON),

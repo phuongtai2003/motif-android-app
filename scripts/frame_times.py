@@ -212,7 +212,7 @@ def parse_options():
     )
     commands = parser.add_subparsers(required=True, metavar="{slider,feed}")
     slider = commands.add_parser("slider", parents=[shared], help="drags a slider of a design")
-    slider.add_argument("--design", required=True, help='title in the feed, for example "Tidal Glass"')
+    slider.add_argument("--design", required=True, help="any name on the first screen of Feed")
     slider.add_argument("--slider", required=True, help='label of the slider, for example "Blur"')
     slider.set_defaults(measure=measure_slider)
     feed = commands.add_parser("feed", parents=[shared], help="scrolls Feed down and up again")

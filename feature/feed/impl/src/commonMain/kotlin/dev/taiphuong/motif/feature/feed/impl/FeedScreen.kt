@@ -114,6 +114,7 @@ private fun FeedContent(
                     contentPadding = barPadding,
                     selectedDesign = selectedDesign,
                     footer = { FeedFooter(state.mix, onQuickMix) },
+                    footerWithoutCells = state.firstHasNoCell,
                 )
             }
             if (state.isLoading) FeedLoading(Modifier.padding(barPadding))
