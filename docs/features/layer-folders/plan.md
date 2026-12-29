@@ -154,7 +154,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 
 ### Pull request 6: `:shared` and the rule
 
-- [ ] 11. Move the module, with 40 baselines (AC-1 to AC-3)
+- [x] 11. Move the module, with 40 baselines (AC-1 to AC-3)
       Files: as listed, `NavigationRulesTest.kt` (`SHEET_SCENES`, `IOS_NAV_KEYS`), `PaneRulesTest.kt` (`PANE_SCENES`)
 - [ ] 12. Add `FolderRulesTest.kt` to `:architecture-tests`, with a planted fault for each rule (AC-6): no folder holds more than 12 production files in one source set, and `ModelDownloadWorker` and `MotifDatabase` are in the package of their module
 - [ ] 13. Docs: the examples `NavKeys.ios.kt`, `MainViewModel.kt`, `PaneScenes.kt`, `SheetScenes.kt` and `PaneScenesTest.kt` in `conventions.md`. Take the sentences about the move out, and name the new test

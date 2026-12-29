@@ -9,6 +9,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.model.ThemeMode
+import dev.taiphuong.motif.shared.start.MainViewModel
 import kotlin.experimental.ExperimentalNativeApi
 import org.koin.compose.viewmodel.koinViewModel
 import platform.UIKit.UIUserInterfaceStyle

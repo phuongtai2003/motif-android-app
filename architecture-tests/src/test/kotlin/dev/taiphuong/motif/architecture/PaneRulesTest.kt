@@ -6,7 +6,7 @@ import org.junit.Test
 
 private const val SHARED_MODULE = "shared/"
 private const val PANE_SCENES =
-    "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/PaneScenes.kt"
+    "shared/src/commonMain/kotlin/dev/taiphuong/motif/shared/pane/PaneScenes.kt"
 private const val ADAPTIVE_OPT_IN = "ExperimentalMaterial3AdaptiveApi"
 private const val PANE_LAYOUT = "androidx.compose.material3.adaptive.layout"
 private const val TABLETOP_FOLD =

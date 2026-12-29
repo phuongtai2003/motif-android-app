@@ -16,6 +16,15 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
+import dev.taiphuong.motif.shared.navigation.AppDestination
+import dev.taiphuong.motif.shared.navigation.MotifNavigation
+import dev.taiphuong.motif.shared.navigation.SheetSceneStrategy
+import dev.taiphuong.motif.shared.navigation.rememberEntriesInUse
+import dev.taiphuong.motif.shared.navigation.screenBelowSheets
+import dev.taiphuong.motif.shared.navigation.showsNavigation
+import dev.taiphuong.motif.shared.pane.PaneLayout
+import dev.taiphuong.motif.shared.pane.paneLayout
+import dev.taiphuong.motif.shared.pane.rememberPaneSceneStrategy
 
 @Composable
 internal fun MotifShell(
