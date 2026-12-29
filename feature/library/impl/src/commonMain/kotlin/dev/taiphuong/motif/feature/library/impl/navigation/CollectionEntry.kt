@@ -1,5 +1,6 @@
-package dev.taiphuong.motif.feature.library.impl.saved
+package dev.taiphuong.motif.feature.library.impl.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.EntryProviderScope
@@ -10,28 +11,32 @@ import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.core.ui.SelectFirstDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
-import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
-import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.impl.collection.CollectionScreen
+import dev.taiphuong.motif.feature.library.impl.collection.CollectionViewModel
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
-fun EntryProviderScope<NavKey>.libraryEntry(navigator: Navigator) {
-    entry<LibraryNavKey> {
-        val viewModel = koinViewModel<LibraryViewModel>()
+fun EntryProviderScope<NavKey>.collectionEntry(navigator: Navigator) {
+    entry<CollectionNavKey> { key ->
+        val viewModel = koinViewModel<CollectionViewModel> { parametersOf(key) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         val showsTwoPanes = LocalShowsTwoPanes.current
-        val openDesign = (navigator.keyAbove(LibraryNavKey) as? DetailNavKey)?.designId
+        val openDesign = (navigator.keyAbove(key) as? DetailNavKey)?.designId
         val showDesign = { id: DesignId -> navigator.showDetail(DetailNavKey(id)) }
-        if (showsTwoPanes && navigator.currentKey == LibraryNavKey) {
+        LaunchedEffect(state.isGone) {
+            if (state.isGone) navigator.goBackFrom(key)
+        }
+        if (showsTwoPanes && navigator.currentKey == key) {
             SelectFirstDesign(cells = state.cells, onSelect = showDesign)
         }
-        LibraryScreen(
+        CollectionScreen(
             state = state,
             selectedDesign = openDesign.takeIf { showsTwoPanes },
+            onBack = { navigator.goBackFrom(key) },
             onDesignClick = showDesign,
-            onSavedChange = viewModel::onSavedChange,
             onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
-            onTagSelect = viewModel::onTagSelect,
-            onShowCollections = { navigator.showAsFirstScreen(CollectionListNavKey) },
+            onAction = viewModel::onAction,
         )
     }
 }

@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl.components
+package dev.taiphuong.motif.feature.library.impl.component
 
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createComposeRule

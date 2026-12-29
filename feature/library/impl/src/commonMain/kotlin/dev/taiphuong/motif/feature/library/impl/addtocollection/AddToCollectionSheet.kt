@@ -32,7 +32,7 @@ import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
-import dev.taiphuong.motif.feature.library.impl.components.CollectionNameDialog
+import dev.taiphuong.motif.feature.library.impl.component.CollectionNameDialog
 import dev.taiphuong.motif.feature.library.impl.library_add_to_collection
 import dev.taiphuong.motif.feature.library.impl.library_collections_empty
 import dev.taiphuong.motif.feature.library.impl.library_design_count

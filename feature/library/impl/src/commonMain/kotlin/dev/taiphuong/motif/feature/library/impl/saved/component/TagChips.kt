@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.library.impl.saved
+package dev.taiphuong.motif.feature.library.impl.saved.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.size

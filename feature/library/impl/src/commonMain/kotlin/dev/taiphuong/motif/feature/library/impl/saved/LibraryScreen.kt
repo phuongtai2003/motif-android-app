@@ -10,12 +10,13 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignGrid
 import dev.taiphuong.motif.feature.library.impl.Res
-import dev.taiphuong.motif.feature.library.impl.components.EmptyState
-import dev.taiphuong.motif.feature.library.impl.components.LibraryScaffold
-import dev.taiphuong.motif.feature.library.impl.components.LibraryView
-import dev.taiphuong.motif.feature.library.impl.components.LibraryViewSwitch
+import dev.taiphuong.motif.feature.library.impl.component.EmptyState
+import dev.taiphuong.motif.feature.library.impl.component.LibraryScaffold
+import dev.taiphuong.motif.feature.library.impl.component.LibraryView
+import dev.taiphuong.motif.feature.library.impl.component.LibraryViewSwitch
 import dev.taiphuong.motif.feature.library.impl.library_saved_empty
 import dev.taiphuong.motif.feature.library.impl.library_saved_empty_hint
+import dev.taiphuong.motif.feature.library.impl.saved.component.TagChips
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

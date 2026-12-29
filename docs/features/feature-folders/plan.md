@@ -148,12 +148,12 @@ Each step leaves the project building. "The checks of `x`" are:
 
 ### Pull request 3: Library
 
-- [ ] 8. Move `navigation/` and `di/`, make the four contracts, and move the parts of each screen into its `component/` (AC-1, AC-2)
+- [x] 8. Move `navigation/` and `di/`, make the four contracts, and move the parts of each screen into its `component/` (AC-1, AC-2)
       Files: as listed, and the two files of `:shared`
       Check: the checks of `library`
-- [ ] 9. Rename `components/` to `component/`, with its tests and 4 baselines (AC-1 to AC-3)
+- [x] 9. Rename `components/` to `component/`, with its tests and 4 baselines (AC-1 to AC-3)
       Check: the checks of `library`, then `./gradlew :feature:library:impl:verifyRoborazziDebug` in its own call
-- [ ] 10. Docs: the examples of "Message of a failed write", "Sheets" and "Views of one destination" in `conventions.md`, and the row of `:feature:library:impl` in `project-overview.md`
+- [x] 10. Docs: the examples of "Message of a failed write", "Sheets" and "Views of one destination" in `conventions.md`, and the row of `:feature:library:impl` in `project-overview.md`
       Check: read the diff
 
 ### Pull request 4: Settings and the rule
