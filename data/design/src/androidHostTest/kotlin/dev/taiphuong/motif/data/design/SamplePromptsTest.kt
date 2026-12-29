@@ -14,7 +14,7 @@ class SamplePromptsTest {
     private val intro = """
         # Sample prompts
 
-        The prompt that Motif writes for each sample design, with the screen sizes sentence. Paste one into an AI tool and compare the result with the design in the app.
+        The prompt that Motif writes for each sample design, with the screen sizes sentence. These are the ten designs that older installs still have in Feed, and that the tests use.
 
         A test in `:data:design` keeps this file equal to what the app makes. Don't edit it by hand: change the wording in `data/design/assets/` and copy the new file that the test writes.
     """.trimIndent()

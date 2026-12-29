@@ -4,13 +4,19 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.taiphuong.motif.core.model.DesignId
 
 private const val FOOTER = "footer"
+private const val FOOTER_WITHOUT_CELLS = "footer without cells"
 
 @Composable
 fun PagedDesignGrid(
@@ -22,7 +28,9 @@ fun PagedDesignGrid(
     contentPadding: PaddingValues = PaddingValues(),
     selectedDesign: DesignId? = null,
     footer: (@Composable () -> Unit)? = null,
+    footerWithoutCells: Boolean = false,
 ) {
+    val showsLoneFooter = footerWithoutCells && cells.wereRead()
     val fadeInSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     DesignGridFrame(
         itemKeys = cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
@@ -52,8 +60,17 @@ fun PagedDesignGrid(
                 )
             }
         }
-        if (footer != null && cells.itemCount > 0) {
-            item(key = FOOTER, span = { GridItemSpan(maxLineSpan) }, contentType = FOOTER) { footer() }
+        val hasCells = cells.itemCount > 0
+        if (footer != null && (hasCells || showsLoneFooter)) {
+            val key = if (hasCells) FOOTER else FOOTER_WITHOUT_CELLS
+            item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = FOOTER) { footer() }
         }
     }
+}
+
+@Composable
+private fun LazyPagingItems<DesignCell>.wereRead(): Boolean {
+    var wereRead by remember(this) { mutableStateOf(false) }
+    if (loadState.refresh is LoadState.NotLoading) wereRead = true
+    return wereRead
 }

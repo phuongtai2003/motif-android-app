@@ -28,6 +28,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -75,6 +76,7 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(FakeDesignRepository(listOf(lemonPress, tidalGlass)))
 
         assertEquals(lemonPress.id, viewModel.state.value.firstDesign)
+        assertFalse(viewModel.state.value.firstHasNoCell)
         assertFalse(viewModel.state.value.isLoading)
     }
 
@@ -424,9 +426,23 @@ class FeedViewModelTest {
         runCurrent()
 
         assertEquals(lostDesign.id, viewModel.state.value.firstDesign)
+        assertTrue(viewModel.state.value.firstHasNoCell)
         assertEquals(MixState.READY, viewModel.state.value.mix)
         assertEquals(emptyList(), viewModel.cellsOf(ComponentType.CARD).asSnapshot())
         assertEquals(emptyList(), repository.addedPages)
+
+        viewModel.onTypeSelect(ComponentType.BUTTON)
+        assertFalse(viewModel.state.value.firstHasNoCell)
+    }
+
+    @Test
+    fun `a first design that can't be read has no cell`() = runTest {
+        val repository = FakeDesignRepository(listOf(tidalGlass))
+        val repositoryWithDamagedRow = object : DesignRepository by repository {
+            override fun observeDesign(id: DesignId): Flow<Design?> = flowOf(null)
+        }
+
+        assertTrue(viewModelOf(repositoryWithDamagedRow).state.value.firstHasNoCell)
     }
 
     private fun TestScope.useQueuedMain() = Dispatchers.setMain(StandardTestDispatcher(testScheduler))

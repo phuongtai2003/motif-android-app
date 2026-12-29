@@ -67,6 +67,9 @@ private const val BAR_SIZE = 100
 
 @RunWith(RobolectricTestRunner::class)
 class FeedScreenTest {
+    @get:Rule(order = AROUND_COMPOSE_RULE)
+    val emptyMainThread = EmptyMainThread()
+
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
