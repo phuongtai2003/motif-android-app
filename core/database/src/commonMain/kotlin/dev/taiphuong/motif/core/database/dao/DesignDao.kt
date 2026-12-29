@@ -13,8 +13,8 @@ import kotlinx.coroutines.flow.Flow
 
 private const val FIRST_FEED = 1L
 private const val IS_KEPT = """
-    (createdAt >= :oldestCreatedAt OR bookmarkedAt IS NOT NULL OR id IN (
-        SELECT parentId FROM designs WHERE bookmarkedAt IS NOT NULL AND parentId IS NOT NULL
+    (createdAt >= :oldestCreatedAt OR bookmarkedAt IS NOT NULL OR EXISTS (
+        SELECT 1 FROM designs AS copies WHERE copies.parentId = designs.id AND copies.bookmarkedAt IS NOT NULL
     ))
 """
 
