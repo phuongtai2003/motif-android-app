@@ -2,8 +2,8 @@ package dev.taiphuong.motif.shared
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dev.taiphuong.motif.domain.design.DesignStorage
-import dev.taiphuong.motif.domain.design.DesignStorageState
+import dev.taiphuong.motif.domain.design.repository.DesignStorage
+import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.generation.ModelRepository
 import dev.taiphuong.motif.domain.generation.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending

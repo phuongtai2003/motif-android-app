@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
-import dev.taiphuong.motif.domain.design.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.generation.EngineReply
 import dev.taiphuong.motif.domain.generation.EngineSettings
 import dev.taiphuong.motif.domain.generation.GenerationRequest

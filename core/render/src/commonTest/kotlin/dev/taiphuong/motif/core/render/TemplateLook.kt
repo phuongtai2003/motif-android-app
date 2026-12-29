@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.core.render
 
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TokenSpec
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.readableTextColor
-import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenSpec
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.sharedTokens
+import dev.taiphuong.motif.domain.design.rule.readableTextColor
 
 internal enum class TemplateLook(val widthDp: Int, val heightDp: Int, val fontScale: Float = 1f) {
     WIDTH_280(widthDp = 280, heightDp = 653),

@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.library.impl.collection
 
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 
 internal data class CollectionUiState(
     val name: String = "",

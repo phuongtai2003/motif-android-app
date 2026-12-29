@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.ValidationResult
-import dev.taiphuong.motif.domain.design.validateRecipe
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.ValidationResult
+import dev.taiphuong.motif.domain.design.rule.validateRecipe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

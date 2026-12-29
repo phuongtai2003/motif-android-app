@@ -31,7 +31,7 @@ import dev.taiphuong.motif.core.designsystem.Sticker
 import dev.taiphuong.motif.core.designsystem.StickerShape
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.domain.design.model.DesignCollection
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.component.CollectionNameDialog
 import dev.taiphuong.motif.feature.library.impl.component.EmptyState

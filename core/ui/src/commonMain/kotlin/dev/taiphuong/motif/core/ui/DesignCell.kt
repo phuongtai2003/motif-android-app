@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.core.ui
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.Design
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.resolved
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.resolved
 
 data class DesignCell(
     val id: DesignId,

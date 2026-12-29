@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.compilePrompt
+import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import java.io.File
 import kotlin.test.assertEquals
 import org.junit.Test

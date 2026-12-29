@@ -122,7 +122,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 
 ### Pull request 1: `:domain:design`
 
-- [ ] 1. Move the module (AC-1, AC-2)
+- [x] 1. Move the module (AC-1, AC-2)
       Files: as listed, `CollectionRulesTest.kt` (`COLLECTION_NAME`)
 - [ ] 2. Docs: the examples `DesignRepository.kt`, `Design.kt`, `Shuffle.kt`, `CharacterCategory.android.kt` and `CollectionNameTest.kt` in `conventions.md`, and `DesignRepository.kt` in `project-overview.md`
 

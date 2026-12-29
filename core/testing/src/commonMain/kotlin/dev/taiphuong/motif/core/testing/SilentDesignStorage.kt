@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.core.testing
 
-import dev.taiphuong.motif.domain.design.DesignStorage
-import dev.taiphuong.motif.domain.design.DesignStorageState
+import dev.taiphuong.motif.domain.design.repository.DesignStorage
+import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import kotlinx.coroutines.awaitCancellation
 
 class SilentDesignStorage : DesignStorage by FakeDesignStorage() {

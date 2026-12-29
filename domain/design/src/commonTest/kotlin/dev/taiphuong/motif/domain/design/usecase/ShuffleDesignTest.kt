@@ -3,11 +3,11 @@ package dev.taiphuong.motif.domain.design.usecase
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.samplePresets
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.ShuffleLocks
-import dev.taiphuong.motif.domain.design.ShuffleResult
-import dev.taiphuong.motif.domain.design.resolved
-import dev.taiphuong.motif.domain.design.shuffleRecipe
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.rule.ShuffleLocks
+import dev.taiphuong.motif.domain.design.rule.ShuffleResult
+import dev.taiphuong.motif.domain.design.rule.shuffleRecipe
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.domain.design.usecase
 
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.CollectionNameCheck
-import dev.taiphuong.motif.domain.design.CollectionRepository
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
-import dev.taiphuong.motif.domain.design.checkCollectionName
+import dev.taiphuong.motif.domain.design.repository.CollectionRepository
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.rule.CollectionNameCheck
+import dev.taiphuong.motif.domain.design.rule.checkCollectionName
 import kotlinx.coroutines.flow.first
 
 class RenameCollection(private val collectionRepository: CollectionRepository) {

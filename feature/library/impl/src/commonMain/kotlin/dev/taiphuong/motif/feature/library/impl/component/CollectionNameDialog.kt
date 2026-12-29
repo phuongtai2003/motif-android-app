@@ -21,9 +21,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
-import dev.taiphuong.motif.domain.design.COLLECTION_NAME_MAX_LENGTH
-import dev.taiphuong.motif.domain.design.CollectionNameProblem
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.rule.COLLECTION_NAME_MAX_LENGTH
+import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.feature.library.impl.Res
 import dev.taiphuong.motif.feature.library.impl.library_name
 import dev.taiphuong.motif.feature.library.impl.library_name_cancel

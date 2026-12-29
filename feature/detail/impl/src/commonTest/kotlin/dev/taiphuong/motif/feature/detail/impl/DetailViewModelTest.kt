@@ -6,11 +6,11 @@ import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.testing.sampleTokenWording
-import dev.taiphuong.motif.domain.design.Design
-import dev.taiphuong.motif.domain.design.SlotSpec
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.compilePrompt
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.SlotSpec
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.AddToCollection

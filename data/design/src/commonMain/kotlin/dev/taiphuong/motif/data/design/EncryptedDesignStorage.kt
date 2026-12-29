@@ -4,10 +4,10 @@ import dev.taiphuong.motif.core.database.DatabaseGate
 import dev.taiphuong.motif.core.database.DatabaseOpenResult
 import dev.taiphuong.motif.core.database.DesignDao
 import dev.taiphuong.motif.core.database.DesignEntity
-import dev.taiphuong.motif.domain.design.DesignSource
-import dev.taiphuong.motif.domain.design.DesignStorage
-import dev.taiphuong.motif.domain.design.DesignStorageState
-import dev.taiphuong.motif.domain.design.TemplateRepository
+import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.repository.DesignStorage
+import dev.taiphuong.motif.domain.design.repository.DesignStorageState
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import kotlin.time.Clock
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

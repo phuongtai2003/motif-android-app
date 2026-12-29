@@ -15,7 +15,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.FontScaling
-import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.model.Recipe
 
 internal val LocalDesignScale = compositionLocalOf { 1f }
 

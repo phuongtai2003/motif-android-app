@@ -31,8 +31,8 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
-import dev.taiphuong.motif.domain.design.CompiledPrompt
-import dev.taiphuong.motif.domain.design.PromptSegment.Phrase
+import dev.taiphuong.motif.domain.design.model.CompiledPrompt
+import dev.taiphuong.motif.domain.design.model.PromptSegment.Phrase
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_selected_phrase
 import dev.taiphuong.motif.feature.detail.impl.tokenLabels

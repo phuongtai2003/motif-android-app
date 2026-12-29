@@ -6,8 +6,8 @@ import dev.taiphuong.motif.core.testing.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.domain.design.CollectionNameProblem
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
+import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import kotlin.test.AfterTest

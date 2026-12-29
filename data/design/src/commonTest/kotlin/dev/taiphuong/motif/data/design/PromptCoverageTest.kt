@@ -1,13 +1,13 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.CompiledPrompt
-import dev.taiphuong.motif.domain.design.PromptSegment
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.TokenSpec
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.compilePrompt
-import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.model.CompiledPrompt
+import dev.taiphuong.motif.domain.design.model.PromptSegment
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TokenSpec
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.sharedTokens
+import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

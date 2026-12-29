@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.domain.generation
 
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.SlotSpec
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.ValidationResult
-import dev.taiphuong.motif.domain.design.validateRecipe
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.SlotSpec
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.ValidationResult
+import dev.taiphuong.motif.domain.design.rule.validateRecipe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

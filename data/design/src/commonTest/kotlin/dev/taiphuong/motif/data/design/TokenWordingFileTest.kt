@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.TokenPhrase
-import dev.taiphuong.motif.domain.design.TokenSpec
-import dev.taiphuong.motif.domain.design.TokenWording
-import dev.taiphuong.motif.domain.design.sharedTokens
+import dev.taiphuong.motif.domain.design.model.TokenPhrase
+import dev.taiphuong.motif.domain.design.model.TokenSpec
+import dev.taiphuong.motif.domain.design.model.TokenWording
+import dev.taiphuong.motif.domain.design.model.sharedTokens
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

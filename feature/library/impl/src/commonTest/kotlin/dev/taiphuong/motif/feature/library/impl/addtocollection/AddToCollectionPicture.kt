@@ -5,7 +5,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.domain.design.model.DesignCollection
 
 @Composable
 internal fun TwoCollectionsPicture(darkTheme: Boolean) {

@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.database.databaseModule
-import dev.taiphuong.motif.domain.design.CollectionRepository
-import dev.taiphuong.motif.domain.design.DesignRepository
-import dev.taiphuong.motif.domain.design.DesignStorage
-import dev.taiphuong.motif.domain.design.TemplateRepository
+import dev.taiphuong.motif.domain.design.repository.CollectionRepository
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignStorage
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind

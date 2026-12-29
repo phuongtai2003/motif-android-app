@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.ComponentType
-import dev.taiphuong.motif.domain.design.DesignSource
-import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.model.TokenValue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

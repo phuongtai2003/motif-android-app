@@ -6,7 +6,7 @@ import dev.taiphuong.motif.core.testing.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.musicCard03
 import dev.taiphuong.motif.core.testing.sampleDesign
 import dev.taiphuong.motif.core.ui.toCells
-import dev.taiphuong.motif.domain.design.Design
+import dev.taiphuong.motif.domain.design.model.Design
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test

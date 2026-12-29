@@ -1,13 +1,13 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.CompiledPrompt
-import dev.taiphuong.motif.domain.design.Design
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TemplateManifest
-import dev.taiphuong.motif.domain.design.TokenValue
-import dev.taiphuong.motif.domain.design.resolved
-import dev.taiphuong.motif.domain.design.usesToken
+import dev.taiphuong.motif.domain.design.model.CompiledPrompt
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.model.usesToken
 
 internal data class DetailUiState(
     val design: Design? = null,

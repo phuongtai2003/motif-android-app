@@ -8,7 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.StickerShape
-import dev.taiphuong.motif.domain.design.CompiledPrompt
+import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.component.panel.Panel
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelHeading

@@ -5,10 +5,10 @@ import dev.taiphuong.motif.core.database.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.CollectionEntity
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.CollectionRepository
-import dev.taiphuong.motif.domain.design.CollectionWriteResult
-import dev.taiphuong.motif.domain.design.Design
-import dev.taiphuong.motif.domain.design.DesignCollection
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignCollection
+import dev.taiphuong.motif.domain.design.repository.CollectionRepository
+import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map

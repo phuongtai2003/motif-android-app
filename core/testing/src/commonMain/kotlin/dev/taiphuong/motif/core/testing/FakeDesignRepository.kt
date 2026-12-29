@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.core.testing
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.Design
-import dev.taiphuong.motif.domain.design.DesignRepository
-import dev.taiphuong.motif.domain.design.DesignWriteResult
-import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow

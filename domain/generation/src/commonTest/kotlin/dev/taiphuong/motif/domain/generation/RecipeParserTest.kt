@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation
 
-import dev.taiphuong.motif.domain.design.RawRecipe
+import dev.taiphuong.motif.domain.design.model.RawRecipe
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

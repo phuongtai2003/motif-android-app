@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.domain.design.Recipe
-import dev.taiphuong.motif.domain.design.TokenValue
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenValue
 
 internal val sampleRecipes = listOf(
     Recipe(

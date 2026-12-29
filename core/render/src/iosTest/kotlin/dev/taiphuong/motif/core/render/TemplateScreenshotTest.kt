@@ -4,7 +4,7 @@ import dev.taiphuong.motif.core.designsystem.MotifTheme
 import dev.taiphuong.motif.core.render.templates.ctaButton01PreviewRecipe
 import dev.taiphuong.motif.core.render.templates.musicCard03PreviewRecipe
 import dev.taiphuong.motif.core.render.templates.sampler01PreviewRecipe
-import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlin.test.Test
 
 class TemplateScreenshotTest {

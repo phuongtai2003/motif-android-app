@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation
 
-import dev.taiphuong.motif.domain.design.Recipe
+import dev.taiphuong.motif.domain.design.model.Recipe
 
 sealed interface GenerationResult {
     val usedRetry: Boolean

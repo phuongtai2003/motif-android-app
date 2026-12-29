@@ -3,7 +3,7 @@ package dev.taiphuong.motif.data.design
 import dev.taiphuong.motif.core.database.DatabaseGate
 import dev.taiphuong.motif.core.database.DatabaseOpenResult
 import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.domain.design.DesignStorageState
+import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.async
