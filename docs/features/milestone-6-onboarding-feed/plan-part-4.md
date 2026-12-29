@@ -137,7 +137,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 
 ### 4c: what onboarding shows
 - [x] 8. `sampleDesign`, `welcomeDesign`. T-10
-- [ ] 9. `planTaste`, `MakeTasteDesigns`. T-11
+- [x] 9. `planTaste`, `MakeTasteDesigns`. T-11
 - [ ] 10. `TastePair`, `PairAnswer`, `tastePairs`. T-12
 
 ### 4d: shared parts of the screens
