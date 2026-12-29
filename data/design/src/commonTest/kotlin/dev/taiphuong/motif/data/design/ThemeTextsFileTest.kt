@@ -11,7 +11,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 private const val SETS_FOR_A_TEMPLATE = 6
-private const val WORDS_IN_A_LIST = 6
+private const val WORDS_OF_A_TONE = 12
+private const val WORDS_OF_A_THEME = 6
 private const val MAX_WORD_LENGTH = 8
 
 class ThemeTextsFileTest {
@@ -69,13 +70,12 @@ class ThemeTextsFileTest {
     }
 
     @Test
-    fun `each tone and each theme has 6 short words and no word is there twice`() {
+    fun `each tone has 12 and each theme 6 short words and no word is there twice`() {
         assertEquals(parsePresets(PRESETS_JSON).tones.map { it.name }, themeTexts.toneWords.keys.toList())
 
-        val wordLists = themeTexts.toneWords.values + themes.map { it.words }
-        wordLists.forEach { words -> assertEquals(WORDS_IN_A_LIST, words.size, "$words") }
-
-        val words = wordLists.flatten()
+        themeTexts.toneWords.values.forEach { words -> assertEquals(WORDS_OF_A_TONE, words.size, "$words") }
+        themes.forEach { theme -> assertEquals(WORDS_OF_A_THEME, theme.words.size, theme.name) }
+        val words = themeTexts.toneWords.values.flatten() + themes.flatMap { it.words }
         words.forEach { word -> assertTrue(word.length <= MAX_WORD_LENGTH, word) }
         assertEquals(words.distinct(), words)
     }
