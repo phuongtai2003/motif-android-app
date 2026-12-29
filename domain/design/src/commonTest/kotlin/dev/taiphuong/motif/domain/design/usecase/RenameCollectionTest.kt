@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.design.usecase
 
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.core.testing.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import kotlin.test.Test

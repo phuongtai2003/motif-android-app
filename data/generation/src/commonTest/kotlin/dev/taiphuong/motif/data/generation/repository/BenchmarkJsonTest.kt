@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation.repository
 
-import dev.taiphuong.motif.core.testing.smallModelFile
+import dev.taiphuong.motif.core.testing.fixture.smallModelFile
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat

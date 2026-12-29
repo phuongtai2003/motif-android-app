@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.model.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.model.summarize

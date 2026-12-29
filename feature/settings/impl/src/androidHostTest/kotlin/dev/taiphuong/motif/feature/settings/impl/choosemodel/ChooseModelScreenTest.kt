@@ -14,7 +14,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsUiState
 import dev.taiphuong.motif.feature.settings.impl.aimodels.fiveModels
 import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger

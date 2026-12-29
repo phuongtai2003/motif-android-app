@@ -28,7 +28,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
-import dev.taiphuong.motif.core.testing.largeModel
+import dev.taiphuong.motif.core.testing.fixture.largeModel
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat

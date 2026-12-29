@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.core.testing
+package dev.taiphuong.motif.core.testing.fake
 
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId

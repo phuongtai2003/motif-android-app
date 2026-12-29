@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.generation.model
 
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

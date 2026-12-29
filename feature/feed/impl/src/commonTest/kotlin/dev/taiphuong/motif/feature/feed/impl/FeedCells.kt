@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.feature.feed.impl
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.TokenValue

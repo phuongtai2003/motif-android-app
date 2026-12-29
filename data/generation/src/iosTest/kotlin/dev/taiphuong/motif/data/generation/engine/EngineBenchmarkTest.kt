@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.data.generation.engine
 
-import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.data.generation.device.IosDevice
 import dev.taiphuong.motif.data.generation.ioDispatcher
 import dev.taiphuong.motif.data.generation.repository.FileBenchmarkRepository

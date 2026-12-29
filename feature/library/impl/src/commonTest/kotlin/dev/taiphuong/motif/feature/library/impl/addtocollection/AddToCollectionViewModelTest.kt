@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.library.impl.addtocollection
 
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.testing.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection

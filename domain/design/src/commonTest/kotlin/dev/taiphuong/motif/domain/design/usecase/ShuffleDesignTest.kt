@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.domain.design.usecase
 
-import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.samplePresets
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.rule.ShuffleLocks

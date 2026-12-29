@@ -1,7 +1,7 @@
 package dev.taiphuong.motif
 
 import androidx.work.WorkManager
-import dev.taiphuong.motif.core.testing.SilentDesignStorage
+import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignStorage

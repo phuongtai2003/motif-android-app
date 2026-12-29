@@ -2,12 +2,12 @@ package dev.taiphuong.motif.shared.start
 
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
-import dev.taiphuong.motif.core.testing.FakeAppearanceRepository
-import dev.taiphuong.motif.core.testing.FakeDesignStorage
-import dev.taiphuong.motif.core.testing.FakeModelEngine
-import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.SilentDesignStorage
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignStorage
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings

@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.feature.library.impl.collection
 
 import dev.taiphuong.motif.core.model.CollectionId
-import dev.taiphuong.motif.core.testing.FakeCollectionRepository
-import dev.taiphuong.motif.core.testing.FakeDesignRepository
-import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
