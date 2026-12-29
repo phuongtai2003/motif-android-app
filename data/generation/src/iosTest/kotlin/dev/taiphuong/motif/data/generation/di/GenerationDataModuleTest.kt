@@ -57,7 +57,7 @@ class GenerationDataModuleTest {
 
     @Test
     fun `the space check counts the cache of the engine`() {
-        val model = smallModel.copy(sizeBytes = 1_000_000_000_000_000)
+        val model = smallModel.copy(sizeBytes = 1_000_000_000_000_000, cacheBytes = 1_000_000_000_000_000)
 
         assertTrue(koin.get<DownloadSpace>().missingBytes(model, savedBytes = 0) > model.sizeBytes)
     }
