@@ -30,11 +30,12 @@ fun EntryProviderScope<NavKey>.feedEntry(navigator: Navigator, showModelBenchmar
         }
         FeedScreen(
             state = state,
-            cells = viewModel.cellsOf(type = null).collectAsLazyPagingItems(),
+            cells = viewModel.cellsOf(state.selectedType).collectAsLazyPagingItems(),
             selectedDesign = openDesign.takeIf { showsTwoPanes },
             onDesignClick = showDesign,
             onSavedChange = viewModel::onSavedChange,
             onAddToCollection = { id -> navigator.navigate(AddToCollectionNavKey(id)) },
+            onTypeSelect = viewModel::onTypeSelect,
             onSettingsClick = { navigator.navigate(SettingsNavKey) },
             onModelBenchmarkClick = if (showModelBenchmark) {
                 { navigator.navigate(BenchmarkNavKey) }

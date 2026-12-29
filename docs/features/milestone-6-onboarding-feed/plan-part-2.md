@@ -245,9 +245,9 @@ Rules for the builder:
 
 ### 2e: the type bar
 
-- [ ] 8. `TagChips` becomes `ChoiceChips` in `:core:designsystem`. Library uses it, with its own "All". Its pictures stay as they are.
+- [x] 8. `TagChips` becomes `ChoiceChips` in `:core:designsystem`. Library uses it, with its own "All". Its pictures stay as they are.
   Files: `ChoiceChips` (new), `TagChips` (deleted), `LibraryScreen`
-- [ ] 9. The type bar in Feed (AC-20, AC-21). T-5, T-6. All 22 pictures of Feed change on each platform.
+- [x] 9. The type bar in Feed (AC-20, AC-21). T-5, T-6. All 22 pictures of Feed change on each platform.
   Files: `TypeBar` (new), the Feed files, pictures
   Check: unit `:feature:feed:impl`, pictures `:feature:library:impl`
 
@@ -402,3 +402,5 @@ Rules for the builder:
 - **Step 6: `PagedDesignGridTest` reads from a source that suspends at each read, as Room does.** With one that answers at once, Paging 3.5.3 throws an `IndexOutOfBoundsException` after a jump (`PageFetcherSnapshotState.kt`, line 456): it has already dropped the page that the last hint names. With `maxSize = 100` the app could reach the same crash without a jump and with a source that suspends, so `maxSize` changed in step 7.
 - **Step 7: the fakes tell more.** The pages of `FakeDesignRepository` say that everything is loaded, or `asSnapshot` waits for ever on the cached flow of the ViewModel. `FakeCollectionDao` tells `FakeDesignDao` the number of collections, because Feed now reads it in its own query. One test of `RoomDesignRepositoryTest` went with `observeDesigns`: the test of `feed` for a row that can't be read checks the same titles.
 - **Step 7: `maxSize` is 120, not 100.** A cell up to 60 places after the last loaded one is no jump. Paging then reads up to 80 designs after the page that the hint names. That page can have 40, and with 100 Paging dropped it. When the grid was no longer on the screen, the next write to `designs` threw in the scope that reads the pages. In the app that is `viewModelScope`, so it would end the app. A test in `RoomDesignRepositoryTest` fails with 100 and passes with 120. A jump can still crash with 120, but only with a source that answers at once: with reads that suspend, a jump to index 150 and a sweep over all targets passed (run once, not kept). The table of the probe and `PagedDesignGridTest` keep their 100.
+- **Step 8: `ChoiceChips` takes any kind of choice,** with a function for its text, and an optional padding at its ends. So Library passes its tags and Feed its types, both with `null` for "All".
+- **Step 9: the half of T-6 for `AddQuickMix` comes with the footer in step 17,** because nothing makes designs before that.
