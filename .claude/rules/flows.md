@@ -9,14 +9,16 @@ Each flow, the device it needs and what it leaves behind.
 
 ## On Android
 
+Two emulators are used: `Pixel_10_Pro_XL` (`emulator-5554`, holds Gemma 4 E2B) and `Motif_No_Model` (`emulator-5556`, no model file). **Never run `pm clear` or uninstall the app on `Pixel_10_Pro_XL`**, because that deletes the model file and saved benchmark results. Add `--device <serial>` whenever more than one device is connected.
+
 | What | Command |
 |---|---|
-| End-to-end flows | `maestro test .maestro/smoke.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Add `--device <serial>` when more than one is connected) |
+| Smoke flow: Feed opens Detail and Back returns to Feed | `maestro test .maestro/smoke.yaml` (needs a device; passes on `Pixel_10_Pro_XL` and `Motif_No_Model`) |
 | Slider flow: a dragged slider changes the prompt | `maestro test .maestro/slider.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
 | Slider ends flow: a drag from the end of a slider does not leave Detail | `maestro test .maestro/slider-ends.yaml` (needs an emulator with gesture navigation. Its positions fit the `Pixel_10_Pro_XL` and the `Motif_No_Model`, and it passes on both) |
 | Blur flow: one picture with blur and one without, to look at | `maestro test --test-output-dir <folder> .maestro/blur.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator) |
 | Appearance flow: the picks are still selected after a restart | `maestro test .maestro/appearance.yaml` (needs a device; passes on the `Motif_No_Model` emulator. Runs from any picks and leaves the default picks. So on a device with own picks, write them down before a run and put them back after it) |
-| AI models flow: Settings opens the list with every model | `maestro test .maestro/ai-models.yaml` (needs a device; passes on an emulator with the `pixel_10_pro_xl` profile and no model file. Scrolls to each model, whichever card is first. Taps no button of a model card, so nothing is downloaded) |
+| AI models flow: Settings opens the list with every model | `maestro test .maestro/ai-models.yaml` (needs a device; passes on `Motif_No_Model`, which has no model file. Scrolls to each model, whichever card is first. Taps no button of a model card, so nothing is downloaded) |
 | Save flow: a saved design is in Library, also after a restart, and Feed stays where the user left it | `maestro test .maestro/save.yaml` (needs a device on which nothing is saved; passes on the `Pixel_10_Pro_XL` emulator. Its first check fails when something is. Removes its save mark at the end) |
 | Collections flow: a design that is put into a collection is saved and is still there after a restart, and it stays saved when the collection is deleted | `maestro test .maestro/collections.yaml` (needs a device on which nothing is saved and no collection exists; passes on the `Pixel_10_Pro_XL` emulator. It also types a name that is too long, and says "Cancel" to "Remove from saved?". Its first two checks fail when something is. Deletes its collection and removes its save mark at the end) |
 | Shuffle flow: Shuffle keeps the colors of a locked panel, and says "Everything is locked" when every panel is locked | `maestro test .maestro/shuffle.yaml` (needs a device; passes on the `Pixel_10_Pro_XL` emulator. Also fails when Shuffle leaves the prompt as it was. Saves nothing) |
@@ -63,3 +65,5 @@ What differs from Android when you write a flow:
 - Whether a list is at the same place is checked with `takeScreenshot` and `assertScreenshot`, as in `turn-ios.yaml`. A name only says that the cell is somewhere on the screen.
 - A swipe takes no variable in `start` and `end`, so different positions need `when: platform`.
 - Maestro can't make the swipe from the left edge that leads back. It is tried by hand.
+
+Shared subflows in `.maestro/shared/` (used by other flows, not run alone): `answer-choose-model.yaml`, `assert-dark-theme.yaml`, `assert-locked.yaml`, `assert-same-detail.yaml`, `assert-saved.yaml`, `assert-selected.yaml`, `lock-panel.yaml`.
