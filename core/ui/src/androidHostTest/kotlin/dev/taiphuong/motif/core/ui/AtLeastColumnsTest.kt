@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.core.ui
 
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import kotlin.test.assertEquals
 import org.junit.Test
 
@@ -36,7 +37,16 @@ class AtLeastColumnsTest {
         assertEquals(listOf(2, 3, 4), columns)
     }
 
-    private fun cellSizes(width: Int): List<Int> = with(AtLeastColumns()) {
+    @Test
+    fun `cards of 300 dp have as many columns as fit, and never fewer than one`() {
+        val cards = AtLeastColumns(minCellSize = 300.dp, minColumns = 1)
+
+        val columns = listOf(360, 712, 1152, 1472).map { cellSizes(it, cards).size }
+
+        assertEquals(listOf(1, 2, 3, 4), columns)
+    }
+
+    private fun cellSizes(width: Int, cells: AtLeastColumns = AtLeastColumns()): List<Int> = with(cells) {
         Density(density = 1f).calculateCrossAxisCellSizes(availableSize = width, spacing = SPACING)
     }
 }

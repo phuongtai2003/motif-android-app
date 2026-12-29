@@ -1,21 +1,31 @@
 package dev.taiphuong.motif.feature.library.impl.collectionlist
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
@@ -32,6 +42,7 @@ import org.robolectric.annotation.Config
 private const val EMPTY_TITLE = "No collections yet"
 private const val EMPTY_HINT = "Group saved designs by project or mood."
 private const val NEW_COLLECTION = "New collection"
+private const val SCROLLS_TO_COLLAPSE_THE_BAR_AND_ARRIVE = 2
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp-xhdpi")
@@ -123,6 +134,46 @@ class CollectionListScreenTest {
 
         assertEquals(listOf("Buttons"), typedNames)
     }
+
+    @Test
+    @Config(qualifiers = "w800dp-h915dp-xhdpi")
+    fun `the collection that was scrolled to is on top again after a turn to 2 columns and back`() {
+        val collections = List(20) { DesignCollection(CollectionId(it + 1L), "Collection ${it + 1}", designCount = 0) }
+        var screenWidth = 412.dp
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            MotifTheme(darkTheme = false) {
+                CollectionListContent(
+                    state = noCollections.copy(collections = collections),
+                    onIntent = ::record,
+                    modifier = Modifier.width(screenWidth),
+                )
+            }
+        }
+        scrollToTopOfGrid("Collection 2")
+        val placeBeforeTurn = placeOf("Collection 2")
+
+        screenWidth = 800.dp
+        restoration.emulateSavedInstanceStateRestore()
+        assertEquals(placeOf("Collection 1").y, placeOf("Collection 2").y)
+        screenWidth = 412.dp
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBeforeTurn, placeOf("Collection 2"))
+        composeRule.onNodeWithText("Collection 1").assertIsNotDisplayed()
+    }
+
+    private fun scrollToTopOfGrid(name: String) {
+        val list = composeRule.onNode(hasScrollToIndexAction())
+        repeat(SCROLLS_TO_COLLAPSE_THE_BAR_AND_ARRIVE) {
+            val distance = placeOf(name).y - list.fetchSemanticsNode().positionInRoot.y
+            list.performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, distance) }
+            composeRule.waitForIdle()
+        }
+    }
+
+    private fun placeOf(name: String): Offset =
+        composeRule.onNodeWithText(name).fetchSemanticsNode().positionInRoot
 
     private fun assertSwitchShowsCollections() {
         composeRule.onNodeWithText("Collections").assertIsSelected().performClick()

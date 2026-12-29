@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNot
 
 @Composable
-internal fun rememberGridStateAtLastScroll(itemKeys: List<Any>): LazyGridState {
+fun rememberGridStateAtLastScroll(itemKeys: List<Any>): LazyGridState {
     val place = rememberSaveable(saver = DesignGridPlaceSaver) { DesignGridPlace(StartOfList) }
     SideEffect { place.followItem(itemKeys) }
     LaunchedEffect(place) { place.keepEndOfEachScroll() }
