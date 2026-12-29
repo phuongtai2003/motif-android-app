@@ -1,0 +1,39 @@
+# History
+
+One entry for each finished piece of work. The full plans and reports are in git at commit `c338b2a5`, under `docs/features/`:
+
+```
+git show c338b2a5:docs/features/milestone-4-library/requirements.md
+```
+
+## Milestone 0: Gemma test (22 December 2026)
+
+A test screen that asks Gemma 4 E2B for 10 recipes. The gate passed in 5 of 5 runs on the vivo: 10 of 10 valid, the slowest in 12.9 s. The short prompt came out of it and brought a recipe down to about 4 s.
+
+## Milestone 1: renderer and Detail (23 December 2026)
+
+Tokens, three templates, the prompt compiler and Detail with its controls. Blur works on the vivo, and a slider drag stays within 32 ms.
+
+## Milestone 2: the app's look (24 December 2026)
+
+Material 3 Expressive in place of glass panels, four color themes and Dynamic, the color picker, and Appearance.
+
+## Milestone 3: models on the phone (26 December 2026)
+
+A list of five models, download with resume and file check, "Choose a model", "AI models", and an engine that closes after 60 seconds. Gemma 4 E4B stays in the list without a recommendation, because it was slower and wrote wrong colors. SmolLM2 360M left the list, because it copied the example. Model files moved into the app's private folder.
+
+## Milestone 4: Library (27 December 2026)
+
+The encrypted database, the grid, two panes, the fold, Saved and Collections, locks and Shuffle.
+
+## Milestone 5: iOS (29 December 2026)
+
+Every screen on iOS from shared code, with Koin in place of Hilt, the passphrase in the Keychain and the engine as a C library. Accepted with one open point: the cold start of 420 ms on the vivo.
+
+## Folders (29 December 2026)
+
+Features and layers got fixed folders, which `FeatureFolderRulesTest` and `FolderRulesTest` check.
+
+## Milestone 6, part 1 (29 December 2026)
+
+14 new palettes, the texts of the 12 themes and the words for names.

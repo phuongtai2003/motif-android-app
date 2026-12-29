@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.room.gradle.plugin)
     implementation(libs.roborazzi.gradle.plugin)
     implementation(libs.spotless.gradle.plugin)
+    implementation(libs.kover.gradle.plugin)
 }

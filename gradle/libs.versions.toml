@@ -20,6 +20,7 @@ turbine = "1.2.1"
 robolectric = "4.18.1"
 roborazzi = "1.84.0"
 konsist = "0.18.1"
+kover = "0.9.11"
 spotless = "8.12.0"
 ktlint = "1.8.0"
 litertlm = "0.21.0"
@@ -113,4 +114,5 @@ serialization-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-serializat
 ksp-gradle-plugin = { module = "com.google.devtools.ksp:symbol-processing-gradle-plugin", version.ref = "ksp" }
 room-gradle-plugin = { module = "androidx.room3:room3-gradle-plugin", version.ref = "room" }
 roborazzi-gradle-plugin = { module = "io.github.takahirom.roborazzi:roborazzi-gradle-plugin", version.ref = "roborazzi" }
+kover-gradle-plugin = { module = "org.jetbrains.kotlinx:kover-gradle-plugin", version.ref = "kover" }
 spotless-gradle-plugin = { module = "com.diffplug.spotless:spotless-plugin-gradle", version.ref = "spotless" }
