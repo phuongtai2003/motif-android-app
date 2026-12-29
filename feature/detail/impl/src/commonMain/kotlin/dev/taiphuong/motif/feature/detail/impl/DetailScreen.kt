@@ -62,11 +62,31 @@ import dev.taiphuong.motif.feature.detail.impl.DetailAction.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailAction.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.component.DetailMessageSnackbar
+import dev.taiphuong.motif.feature.detail.impl.component.DetailTopBar
+import dev.taiphuong.motif.feature.detail.impl.component.LowWindowHeight
+import dev.taiphuong.motif.feature.detail.impl.component.RoomForShuffleButton
+import dev.taiphuong.motif.feature.detail.impl.component.ShuffleButton
+import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpen
+import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
+import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
+import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelCard
+import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelGap
+import dev.taiphuong.motif.feature.detail.impl.component.panel.TemplatePanel
+import dev.taiphuong.motif.feature.detail.impl.component.prompt.PromptPanel
+import dev.taiphuong.motif.feature.detail.impl.component.stage.ContentFold
+import dev.taiphuong.motif.feature.detail.impl.component.stage.SizeButtons
+import dev.taiphuong.motif.feature.detail.impl.component.stage.Stage
+import dev.taiphuong.motif.feature.detail.impl.component.stage.StageAndPanels
+import dev.taiphuong.motif.feature.detail.impl.component.stage.asFoldOf
+import dev.taiphuong.motif.feature.detail.impl.component.stage.belowFold
+import dev.taiphuong.motif.feature.detail.impl.component.stage.panelsEnter
+import dev.taiphuong.motif.feature.detail.impl.component.stage.panelsExit
+import dev.taiphuong.motif.feature.detail.impl.component.stage.placeInWindow
 import org.jetbrains.compose.resources.stringResource
 
 private val ScreenPadding = 16.dp
 private val VerticalPaddingAboveKeyboard = 8.dp
-internal val PanelGap = 12.dp
 
 @Composable
 internal fun DetailScreen(

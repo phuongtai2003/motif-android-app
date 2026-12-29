@@ -10,7 +10,7 @@ private const val PANE_SCENES =
 private const val ADAPTIVE_OPT_IN = "ExperimentalMaterial3AdaptiveApi"
 private const val PANE_LAYOUT = "androidx.compose.material3.adaptive.layout"
 private const val TABLETOP_FOLD =
-    "feature/detail/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/detail/impl/TabletopFold.kt"
+    "feature/detail/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/detail/impl/component/stage/TabletopFold.kt"
 private const val ADAPTIVE = "androidx.compose.material3.adaptive"
 private const val PANE_NAVIGATION = "androidx.compose.material3.adaptive.navigation3"
 
