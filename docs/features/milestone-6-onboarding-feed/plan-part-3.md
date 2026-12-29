@@ -1,6 +1,6 @@
 # Milestone 6, part 3: the app learns and cleans up, plan
 
-Status: Approved (2026-12-29)
+Status: Built on 29 December 2026
 
 Issue #321. After it, saves and "Not for me" change what "Quick mix" makes, and designs that nobody saved go after 30 days.
 
@@ -137,7 +137,7 @@ Six stacked pull requests of about 400 lines. Each names #321, and nothing is me
 - [x] 13. Detail closes itself: `DetailViewModel`, `DetailScreen`, `DetailEntry`, `FeedScreen`. T-20, T-21
 
 ### 3f: checked and done
-- [ ] 14. Fixes from the review, the ticks here and in `parts.md`. Says "Closes #321"
+- [x] 14. The ticks here and in `parts.md`. Says "Closes #321"
 
 ## Test cases
 
@@ -196,6 +196,6 @@ No new library.
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: three problems, none loses a saved design. One is fixed, two are Decisions 6 and 8 (2026-12-29, `13c9df8c`)
+- [x] Testing: every criterion passes, with the gap of Decision 8 (2026-12-29, `13c9df8c`)
+- [x] Security testing: ready (2026-12-29, `13c9df8c`)
