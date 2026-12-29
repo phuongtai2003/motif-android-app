@@ -369,7 +369,7 @@ Run the last line only when the size of the new file is the one of the list.
 
 ## Tests
 
-After part 1 of Milestone 6, every test ran again from scratch on 29 December 2026, on commit `acccf5e2`: 1605 tests on the computer and 901 on the iOS simulator. The newest ones are `ThemeTextsFileTest`, `ThemeTextsDocumentTest`, one test in `PresetsFileTest`, and `ThemeTextSheetsTest` (which draws the theme texts only on request and is skipped otherwise). None failed, and no other test was skipped. All 253 Android pictures and all 253 iOS pictures match their baselines. The 36 tests of the Python scripts passed too.
+After part 2 of Milestone 6, every test ran again from scratch on 29 December 2026, on commit `2546e7d9`: 1729 tests on the computer and 996 on the iOS simulator. The newest ones are those of the new module `:domain:taste`, `NewDesignsTest`, `PagedDesignGridTest` and `FeedWithoutCellsTest`. None failed. Only `ThemeTextSheetsTest` was skipped, which draws the theme texts on request. All 289 Android pictures and all 289 iOS pictures match their baselines. The 36 tests of the Python scripts passed too.
 
 | Module | Tests on the computer | Of these, screenshots | Tests on the iOS simulator | Of these, pictures |
 |---|---|---|---|---|
@@ -378,29 +378,30 @@ After part 1 of Milestone 6, every test ran again from scratch on 29 December 20
 | `:domain:design` | 105 | | 105 | |
 | `:domain:generation` | 113 | | 113 | |
 | `:domain:settings` | 2 | | 2 | |
-| `:data:design` | 87 | | 85 | |
+| `:domain:taste` | 25 | | 25 | |
+| `:data:design` | 94 | | 92 | |
 | `:data:generation` | 163 | | 149 | |
 | `:data:settings` | 8 | | 8 | |
-| `:core:database` | 47 | | 33 | |
+| `:core:database` | 53 | | 39 | |
 | `:core:datastore` | | | 1 | |
 | `:core:designsystem` | 43 | 12 | 14 | 12 |
 | `:core:render` | 52 | 18 | 18 | 18 |
-| `:core:ui` | 47 | 4 | 4 | 4 |
+| `:core:ui` | 60 | 4 | 4 | 4 |
 | `:core:navigation` | 21 | | | |
-| `:feature:feed:impl` | 47 | 22 | 29 | 22 |
+| `:feature:feed:impl` | 120 | 58 | 86 | 58 |
 | `:feature:library:impl` | 149 | 64 | 93 | 64 |
 | `:feature:detail:impl` | 214 | 49 | 89 | 49 |
 | `:feature:benchmark:impl` | 35 | 6 | 19 | 6 |
 | `:feature:settings:impl` | 185 | 58 | 89 | 58 |
 | `:architecture-tests` | 181 | | | |
-| All | 1605 | 253 | 901 | 253 |
+| All | 1729 | 289 | 996 | 289 |
 
 - **Shared unit tests:** tests in `src/commonTest` of a shared module run on both the computer (`testAndroidHostTest`) and the iOS simulator (`iosSimulatorArm64Test`). `./gradlew check` runs both; `./gradlew test` runs only the computer tests. No simulator needs to be booted beforehand.
-- **Screenshot baselines (Android and iOS):** all 253 shared-module pictures are drawn and verified on both platforms (`src/screenshots/androidHostTest/` and `src/screenshots/iosSimulatorArm64/`), enforced by `PictureRulesTest`. Both tests render a shared composable in `src/commonTest`; the iOS test calls `iosPicture` (`IosPicture.ios.kt`) with the same size, density and font scale. `./gradlew check` runs the iOS tests to catch crashes, but does not compare pictures — run `verifyRoborazziDebug` and `verifyRoborazziIosSimulatorArm64` separately (see `.claude/rules/conventions.md` and `.claude/rules/ios.md`).
+- **Screenshot baselines (Android and iOS):** all 289 shared-module pictures are drawn and verified on both platforms (`src/screenshots/androidHostTest/` and `src/screenshots/iosSimulatorArm64/`), enforced by `PictureRulesTest`. Both tests render a shared composable in `src/commonTest`; the iOS test calls `iosPicture` (`IosPicture.ios.kt`) with the same size, density and font scale. `./gradlew check` runs the iOS tests to catch crashes, but does not compare pictures — run `verifyRoborazziDebug` and `verifyRoborazziIosSimulatorArm64` separately (see `.claude/rules/conventions.md` and `.claude/rules/ios.md`).
 - **Screen sizes:** `FeedSizesScreenshotTest`, `LibrarySizesScreenshotTest`, `DetailSizesScreenshotTest` and `AppearanceSizesScreenshotTest` draw screens at 360, 412 and 600 dp wide, 915 x 412 landscape and 200% font size, in light and dark mode. Appearance and "Collections" are also drawn at 840, 1280 and 1600 dp; Feed, Library and a collection as panes of 400, 600 and 800 dp; and Detail as panes of 344, 584 and 704 dp plus half open at 701 x 841 dp.
-- **End-to-end flows (Maestro):** fourteen cross-platform flows in `.maestro/` (`smoke`, `quick-mix`, `save`, `collections`, `shuffle`, `panes`, `slider`, `slider-ends`, `blur`, `appearance`, `ai-models`, `choose-model`, `model-benchmark`, `engine-reuse`), three iOS-only flows (`turn-ios`, `database-error-ios`, `start-fresh-ios`), and thirteen shared subflows in `.maestro/shared/`. See `.claude/rules/flows.md` for devices, preconditions and commands. On Android, `emulator-5554` (`Pixel_10_Pro_XL`) holds Gemma 4 E2B — **never clear it or uninstall the app there**. `emulator-5556` (`Motif_No_Model`) has no model file and is used for `choose-model.yaml` and release runs.
+- **End-to-end flows (Maestro):** fourteen cross-platform flows in `.maestro/` (`smoke`, `quick-mix`, `save`, `collections`, `shuffle`, `panes`, `slider`, `slider-ends`, `blur`, `appearance`, `ai-models`, `choose-model`, `model-benchmark`, `engine-reuse`), three iOS-only flows (`turn-ios`, `database-error-ios`, `start-fresh-ios`), and fourteen shared subflows in `.maestro/shared/`. See `.claude/rules/flows.md` for devices, preconditions and commands. On Android, `emulator-5554` (`Pixel_10_Pro_XL`) holds Gemma 4 E2B — **never clear it or uninstall the app there**. `emulator-5556` (`Motif_No_Model`) has no model file and is used for `choose-model.yaml` and release runs.
 - **Milestone test history:** full per-milestone and per-part test runs, timings and APK/iOS build sizes live in `docs/features/milestone-*/test-report*.md`. At the end of Milestone 5 (commit `a9837208`), `./gradlew check --rerun-tasks` took 2m 56s, Android picture comparison 1m 14s, iOS picture comparison 6m 12s, the release APK was 77,308,106 bytes, and the iOS Release app was 107,836,951 bytes (32,704,685 zipped); all 13 flows passed on Android and iOS, plus `turn-ios.yaml` on iPhone and iPad simulators.
-- **Latest frame times** (`scripts/frame_times.py`, 2-second runs on the vivo V2352A, Android 16, 120 Hz, release build with R8, commit `a0c31ea6`, 29 December 2026; goal is 90% within 32 ms):
+- **Latest frame times** (`scripts/frame_times.py`, 2-second runs on the vivo V2352A, Android 16, 120 Hz, release build with R8, commit `a0c31ea6`, 29 December 2026, before Feed read pages; goal is 90% within 32 ms):
 
   | Measured | Frames | Within 32 ms | 90th percentile |
   |---|---|---|---|
@@ -445,7 +446,8 @@ After part 1 of Milestone 6, every test ran again from scratch on 29 December 20
 - **Theme and system bars:** "Dynamic" contrast is not checked (`ColorSchemesTest` and `ColorCloudsTest` cover the four built-in themes). On Appearance mode changes, status bar icons lag by one frame on the emulator. `UiModeManager.setApplicationNightMode` keeps `isSystemInDarkTheme()` aligned with the app mode (`MainActivity` handles `uiMode` config changes); the first start after upgrading from an older build still uses the phone's mode for the splash screen.
 - **Back gesture and layout edge cases:** Android limits back-gesture exclusion to 200 dp per edge, so if more than four sliders sit along one edge on a tall tablet, dragging the upper ones can still trigger Back (accepted). Cell titles shrink down to 9 sp before breaking a word, and ellipsize after two lines (the longest name of a new design, "Electric Passport", fits whole at 360 dp, and at 200% font scale at 412 dp; very long custom titles in Detail's top bar at 360 dp / 200% have not been tried). Library's tag chips clip at the 16 dp grid padding. In a one-pane window with a rail, returning to Feed/Library could previously shift by one row when the rail vanished; untested since the grid started saving its scroll index in Milestone 4 part 5.
 - **Two panes:** cold start leaves the right pane blank briefly before "Pick a design" appears after 500 ms. Switching designs in the right pane has no fade. Auto-focus to the right pane is disabled (`shouldAutoFocusCurrentDestination = false`) so Detail doesn't scroll to a slider, leaving keyboard/screen-reader focus on the list cell. Opening Detail while already half-open can flash the unfolded layout for one frame. Left-pane width uses `paneExpansionState` rather than `preferredPaneSize`.
-- **Feed, rare or not proven:** the failure of an empty Feed can show for a moment in a type that has designs, when a quick mix fails right after that type was picked. A screen reader may say "20 designs added" again after a turn or a return from Detail (not tried with TalkBack). Two type changes in one go left Feed loading in a test that queues the work of the main thread, and never with the immediate one that the app has (not tried on iOS). A read error in `observeFirstOfFeed` still ends the app, as a read error of Feed did before part 2 of Milestone 6.
+- **Feed, rare or not proven:** the failure of an empty Feed can show for a moment in a type that has designs, when a quick mix fails right after that type was picked. TalkBack says "20 designs added" twice more after each turn, because the mix still counts as added when the screen is made again (tried on the emulator; a return from Detail and VoiceOver were not). Two type changes in one go left Feed loading in a test that queues the work of the main thread, and never with the immediate one that the app has (not tried on iOS).
+- **A damaged database can lock the user out:** a read error in `observeFirstOfFeed` ends the app, and the check at the start reads only the list of tables, so it does not notice the damage. With 16 changed bytes in one page the app ended at each start on the emulator, and "Start fresh" was never offered. Only clearing the app's data helps, which removes all designs. Feed before part 2 of Milestone 6 read without a catch too. Fix it before the app is given to anybody (`security-report-part-2.md` of Milestone 6).
 - **Entry builders:** wiring code in `*Entry.kt` has no unit tests (requires the started Koin graph); covered by Maestro flows.
 
 ### Models and downloads
