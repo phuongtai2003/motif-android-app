@@ -13,6 +13,9 @@ import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import dev.taiphuong.motif.domain.taste.rule.tagWeight
 import kotlin.time.Clock
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
 
 private const val LEARNED_FROM_AN_ANSWER = 0.5
 private val TagKind.nameOfAnswers: String get() = "${name}_ANSWER"
@@ -31,10 +34,11 @@ internal class RoomTasteRepository(
             .mapValues { (_, rowsOfTag) -> weightOf(rowsOfTag) }
     }
 
-    override suspend fun picks(): Picks? = readOrNull {
-        val pickedRows = tasteDao.tagWeights().filter { it.pickedAt != null }.sortedBy { it.pickedAt }
-        Picks(pickedRows.mapNotNull { it.toTag() })
-    }
+    override suspend fun picks(): Picks? = readOrNull { picksOf(tasteDao.tagWeights()) }
+
+    override fun observePicks(): Flow<Picks> = tasteDao.observeTagWeights()
+        .map(::picksOf)
+        .catch { error -> if (error is SQLiteException) emit(Picks()) else throw error }
 
     override suspend fun setPicked(tag: Tag, isPicked: Boolean): TasteWriteResult = write {
         tasteDao.setPickedAt(tag.kind.name, tag.name, if (isPicked) timeAfterLastPick() else null)
@@ -49,6 +53,16 @@ internal class RoomTasteRepository(
 
     override suspend fun removePicks(): TasteWriteResult = write { tasteDao.removePicksAndAnswers(kindsOfAnswers) }
 
+    override suspend fun replacePicks(picks: Picks): TasteWriteResult = write {
+        val firstPickedAt = currentTimeMillis()
+        val rows = picks.tags.mapIndexed { index, tag ->
+            TagWeightEntity(tag.kind.name, tag.name, pickedAt = firstPickedAt + index)
+        }
+        tasteDao.replacePicks(kindsOfAnswers, rows)
+    }
+
+    override suspend fun forgetEverything(): TasteWriteResult = write { tasteDao.forgetEverything() }
+
     override suspend fun learnFrom(design: DesignId, tags: Set<Tag>, lesson: Lesson) {
         val rows = tags.map { TagWeightEntity(kind = it.kind.name, tag = it.name) }
         write { tasteDao.learnFrom(DesignLessonEntity(design.value, lesson.amount), rows) }
@@ -58,6 +72,9 @@ internal class RoomTasteRepository(
         val lastPick = tasteDao.tagWeights().mapNotNull { it.pickedAt }.maxOrNull() ?: return currentTimeMillis()
         return maxOf(currentTimeMillis(), lastPick + 1)
     }
+
+    private fun picksOf(rows: List<TagWeightEntity>): Picks =
+        Picks(rows.filter { it.pickedAt != null }.sortedBy { it.pickedAt }.mapNotNull { it.toTag() })
 
     private fun weightOf(rows: List<TagWeightEntity>): Double =
         tagWeight(isPicked = rows.any { it.pickedAt != null }, learned = rows.sumOf { it.learned })

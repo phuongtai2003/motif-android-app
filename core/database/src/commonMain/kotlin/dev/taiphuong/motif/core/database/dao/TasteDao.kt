@@ -7,11 +7,15 @@ import androidx.room3.Query
 import androidx.room3.Transaction
 import dev.taiphuong.motif.core.database.entity.DesignLessonEntity
 import dev.taiphuong.motif.core.database.entity.TagWeightEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TasteDao {
     @Query("SELECT * FROM tag_weights")
     suspend fun tagWeights(): List<TagWeightEntity>
+
+    @Query("SELECT * FROM tag_weights")
+    fun observeTagWeights(): Flow<List<TagWeightEntity>>
 
     @Transaction
     suspend fun learnFrom(lesson: DesignLessonEntity, tags: List<TagWeightEntity>) {
@@ -40,6 +44,19 @@ interface TasteDao {
         clearPicks()
     }
 
+    @Transaction
+    suspend fun replacePicks(kindsOfAnswers: List<String>, picks: List<TagWeightEntity>) {
+        removePicksAndAnswers(kindsOfAnswers)
+        insertWhenNew(picks)
+        picks.forEach { updatePickedAt(it.kind, it.tag, it.pickedAt) }
+    }
+
+    @Transaction
+    suspend fun forgetEverything() {
+        deleteTagWeights()
+        deleteLessons()
+    }
+
     @Query("SELECT amount FROM design_lessons WHERE designId = :designId")
     suspend fun lessonAmount(designId: Long): Double?
 
@@ -60,4 +77,10 @@ interface TasteDao {
 
     @Query("DELETE FROM tag_weights WHERE kind IN (:kinds)")
     suspend fun deleteKinds(kinds: List<String>)
+
+    @Query("DELETE FROM tag_weights")
+    suspend fun deleteTagWeights()
+
+    @Query("DELETE FROM design_lessons")
+    suspend fun deleteLessons()
 }

@@ -12,6 +12,8 @@ interface TasteSettingsRepository {
 
     suspend fun feel(): Feel
 
+    fun observeFeel(): Flow<Feel>
+
     suspend fun setFeel(feel: Feel): TasteWriteResult
 
     suspend fun setFeelChange(change: FeelChange?): TasteWriteResult

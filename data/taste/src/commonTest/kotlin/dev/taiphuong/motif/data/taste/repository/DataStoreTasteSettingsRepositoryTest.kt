@@ -121,6 +121,20 @@ class DataStoreTasteSettingsRepositoryTest {
     }
 
     @Test
+    fun `the watched feel follows the slider and is the middle when the file can't be read`() = runTest {
+        val feel = Feel(energy = 0.2f, sharpness = 0.3f, density = 0.9f)
+        val firstOpening = Job()
+        val repository = openRepository(firstOpening)
+        repository.setFeel(feel)
+        assertEquals(feel, repository.observeFeel().first())
+        firstOpening.cancelAndJoin()
+        FileSystem.SYSTEM.delete(file)
+        FileSystem.SYSTEM.createDirectory(file)
+
+        assertEquals(Feel(), openRepository().observeFeel().first())
+    }
+
+    @Test
     fun `each write says whether it was stored`() = runTest {
         val writes = listOf<suspend (DataStoreTasteSettingsRepository) -> TasteWriteResult>(
             { it.setStep(OnboardingStep.DONE) },

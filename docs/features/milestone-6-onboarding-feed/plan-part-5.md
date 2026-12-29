@@ -112,7 +112,7 @@ MotifIcons.Interests, MotifIcons.Tune, MotifIcons.Style
 Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #323. Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test`, and `koverVerify` of a changed domain or data module.
 
 ### 5a: a change of taste is stored
-- [ ] 1. `TasteDao`, `TasteRepository`, `TasteSettingsRepository`, their classes in `:data:taste` and fakes. T-1, T-2
+- [x] 1. `TasteDao`, `TasteRepository`, `TasteSettingsRepository`, their classes in `:data:taste` and fakes. T-1, T-2
 - [ ] 2. `TasteChange`, `ChangeTaste`, `TasteDomainModule`. T-3 to T-5
 
 ### 5b: Feed starts again when it shows
