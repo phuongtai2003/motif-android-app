@@ -26,11 +26,14 @@ import dev.taiphuong.motif.feature.settings.impl.settings_ai_models
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models_description
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance_description
+import dev.taiphuong.motif.feature.settings.impl.settings_tastes
+import dev.taiphuong.motif.feature.settings.impl.settings_tastes_description
 import dev.taiphuong.motif.feature.settings.impl.settings_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SettingsContent(
+    onTastesClick: () -> Unit,
     onAppearanceClick: () -> Unit,
     onAiModelsClick: () -> Unit,
     onBack: () -> Unit,
@@ -42,6 +45,7 @@ internal fun SettingsContent(
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         SettingsRows(
+            onTastesClick = onTastesClick,
             onAppearanceClick = onAppearanceClick,
             onAiModelsClick = onAiModelsClick,
             modifier = Modifier
@@ -56,8 +60,24 @@ internal fun SettingsContent(
 }
 
 @Composable
-private fun SettingsRows(onAppearanceClick: () -> Unit, onAiModelsClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun SettingsRows(
+    onTastesClick: () -> Unit,
+    onAppearanceClick: () -> Unit,
+    onAiModelsClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SettingsRow(
+            title = stringResource(Res.string.settings_tastes),
+            description = stringResource(Res.string.settings_tastes_description),
+            onClick = onTastesClick,
+        ) {
+            IconSticker(
+                icon = MotifIcons.Interests,
+                shape = StickerShape.COOKIE,
+                color = MaterialTheme.colorScheme.primaryContainer,
+            )
+        }
         SettingsRow(
             title = stringResource(Res.string.settings_appearance),
             description = stringResource(Res.string.settings_appearance_description),

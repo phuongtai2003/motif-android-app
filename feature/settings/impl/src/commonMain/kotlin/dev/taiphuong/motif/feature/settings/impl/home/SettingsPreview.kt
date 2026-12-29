@@ -8,6 +8,6 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 @Composable
 internal fun SettingsPreview() {
     MotifTheme(darkTheme = false) {
-        SettingsContent(onAppearanceClick = {}, onAiModelsClick = {}, onBack = {})
+        SettingsContent(onTastesClick = {}, onAppearanceClick = {}, onAiModelsClick = {}, onBack = {})
     }
 }

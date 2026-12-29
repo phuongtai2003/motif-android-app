@@ -2,8 +2,10 @@ package dev.taiphuong.motif.feature.settings.impl.home
 
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,6 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+private const val TASTES_OPENED = "tastes opened"
 private const val APPEARANCE_OPENED = "appearance opened"
 private const val AI_MODELS_OPENED = "AI models opened"
 private const val WENT_BACK = "went back"
@@ -26,6 +29,17 @@ class SettingsScreenTest {
     val composeRule = createComposeRule()
 
     private val events = mutableListOf<String>()
+
+    @Test
+    fun `the first row is Tastes and a tap opens it once`() {
+        showSettings()
+
+        composeRule.onAllNodes(isButton and !hasContentDescription("Back")).onFirst()
+            .assertTextEquals("Tastes", "Themes, styles, colors and feel")
+            .performClick()
+
+        assertEquals(listOf(TASTES_OPENED), events)
+    }
 
     @Test
     fun `a tap on Appearance opens it once`() {
@@ -88,6 +102,7 @@ class SettingsScreenTest {
     private fun showSettings() = composeRule.setContent {
         MotifTheme(darkTheme = false) {
             SettingsContent(
+                onTastesClick = { events += TASTES_OPENED },
                 onAppearanceClick = { events += APPEARANCE_OPENED },
                 onAiModelsClick = { events += AI_MODELS_OPENED },
                 onBack = { events += WENT_BACK },

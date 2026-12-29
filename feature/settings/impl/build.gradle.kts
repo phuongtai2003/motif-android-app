@@ -8,6 +8,7 @@ kotlin {
             implementation(projects.domain.generation)
             implementation(projects.domain.settings)
             implementation(projects.feature.feed.api)
+            implementation(projects.feature.onboarding.api)
             implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {

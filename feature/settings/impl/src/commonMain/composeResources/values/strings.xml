@@ -1,5 +1,7 @@
 <resources>
     <string name="settings_title">Settings</string>
+    <string name="settings_tastes">Tastes</string>
+    <string name="settings_tastes_description">Themes, styles, colors and feel</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_appearance_description">Mode and color themes</string>
     <string name="settings_ai_models">AI models</string>

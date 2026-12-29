@@ -6,6 +6,6 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 @Composable
 internal fun SettingsPicture(darkTheme: Boolean) {
     MotifTheme(darkTheme = darkTheme) {
-        SettingsContent(onAppearanceClick = {}, onAiModelsClick = {}, onBack = {})
+        SettingsContent(onTastesClick = {}, onAppearanceClick = {}, onAiModelsClick = {}, onBack = {})
     }
 }
