@@ -150,7 +150,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 
 - [x] 9. Move the module, with 24 baselines (AC-1 to AC-3)
       Files: as listed, `ExperimentalRulesTest.kt`, `TypographyRulesTest.kt`
-- [ ] 10. Docs: the example `ColorThemeScreenshotTest.kt` in `conventions.md`
+- [x] 10. Docs: the example `ColorThemeScreenshotTest.kt` in `conventions.md`
 
 ### Pull request 6: `:shared` and the rule
 
