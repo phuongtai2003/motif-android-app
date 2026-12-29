@@ -30,7 +30,8 @@ What the developer wants. These win over `conventions.md`.
 - Short and clean. Say each thing once, and only what the code can't say.
 - A feature has one folder in `docs/features/` with short requirements and a plan, about 2,500 words at most for each file.
 - Test, review and security reports go into the pull request, not into a file.
-- When a feature is finished, add a few lines to `docs/history.md` and delete its folder.
+- A finished feature or pull request changes only the docs in its own feature folder, such as the ticks and the status of its plan.
+- Change any other doc or rule file only when it would be wrong otherwise: a new or removed module, a changed command, rule or decision, a finished milestone. Then change only that line. No test numbers, measurements or summaries.
 
 **Tests**
 - Unit tests and Roborazzi, on Android and iOS. No end-to-end tests, they take too long.

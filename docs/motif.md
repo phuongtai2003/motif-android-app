@@ -383,7 +383,7 @@ See "Testing strategy" in `docs/project-overview.md`. The plan of each feature l
 - No feature, library or network call that isn't in this file without asking.
 - Library docs win over this file. Say what changed.
 - Don't copy real apps' layouts, logos or names in templates.
-- Keep "Still open" and "Progress" current.
+- Change this file only when a milestone is finished, a decision changes or an open point is settled.
 
 ## 14. References
 

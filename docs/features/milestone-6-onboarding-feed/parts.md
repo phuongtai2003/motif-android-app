@@ -11,7 +11,7 @@ After each part both apps build and `./gradlew check` passes. A new screen gets 
 | 3 | The app learns, and old designs go | AC-27, 30 to 33 | To do |
 | 4 | Onboarding | AC-1 to 11, 34 | To do |
 | 5 | Tastes in Settings, a fresh Feed on request | AC-12 to 15, 26, 35, 42 | To do |
-| 6 | Measurements on the vivo, final test, docs | AC-36 to 38 | To do |
+| 6 | Measurements on the vivo, final test | AC-36 to 38 | To do |
 
 The MVI work (`docs/features/mvi-everywhere/plan.md`) comes between parts 2 and 3.
 
@@ -47,5 +47,5 @@ The MVI work (`docs/features/mvi-everywhere/plan.md`) comes between parts 2 and 
 
 - On the vivo, with the developer's OK: the scroll of Feed (AC-36), and the cold start before and after the milestone in one session (AC-37).
 - An update over the build from before part 1, with saved designs, on both platforms.
-- The docs, and every check from scratch.
+- Every check from scratch.
 - Saved pictures of the cells, only if AC-36 stays below 90%.

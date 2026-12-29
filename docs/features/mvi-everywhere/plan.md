@@ -100,7 +100,7 @@ One pull request for each heading. After 1 and 2, different modules can be built
 
 **8. Start of the app**
 - [ ] 11. `MainIntent`, `DatabaseErrorContent`, `MotifApp` with one `onIntent`
-- [ ] 12. `notYetMvi` is deleted, and the docs are in line
+- [ ] 12. `notYetMvi` is deleted
 
 Check for each: the tests and `verifyRoborazziDebug` of the changed module, and `:architecture-tests:test`. At the end, every test and picture on both platforms once.
 

@@ -78,7 +78,7 @@ Project:
 - **AC-35** Pictures of each new screen at 360, 600 and 1280 dp, 915 x 412 and 200% font size, light and dark. Nothing is cut. The sample card is beside the options from 600 dp wide or under 480 dp high, and the content is at most 1000 dp wide.
 - **AC-36** On the vivo with the release build, 100 designs in glassmorphism and futuristic scroll with 90% of the frames within 32 ms. With less, after one retry, saved pictures of the cells are built.
 - **AC-37** The cold start is measured before and after the milestone in one session.
-- **AC-38** `./gradlew check` passes and the docs say what was built.
+- **AC-38** `./gradlew check` passes.
 
 Built in part 1:
 
