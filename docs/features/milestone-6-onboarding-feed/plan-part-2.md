@@ -328,7 +328,14 @@ Rules for the builder:
 - [x] 24. The footer and the failure with an empty grid at the sizes of `FeedSizesScreenshotTest` (AC-35). T-19. A last cell with the longest name, "Electric Passport", is in them.
   Files: `FeedSizesScreenshotTest` on both platforms, `FeedPicture`, pictures
   Check: pictures `:feature:feed:impl`, then `:feature:feed:impl:verifyRoborazziIosSimulatorArm64`
-- [ ] 25. An early sign for AC-36: the release build on `Motif_No_Model` with `-gpu host`, 100 designs, `python3 scripts/frame_times.py feed`. The number goes into this plan and has no limit yet. Uninstall the debug build first, on this emulator only.
+- [x] 25. An early sign for AC-36: the release build on `Motif_No_Model` with `-gpu host`, 100 designs, `python3 scripts/frame_times.py feed`. The number goes into this plan and has no limit yet. Uninstall the debug build first, on this emulator only.
+
+  | Device | Build | Commit | Frames | Within 32 ms | p90 |
+  |---|---|---|---|---|---|
+  | `Motif_No_Model`, Android 17 (API 37), 1344 x 2992, `-gpu host` | Release with R8, a new install with 100 designs: 20 from its own fill and 4 times "Quick mix" | `a447ce7d` | 86 | 94.2% | 30 ms |
+
+  This is one run on an emulator on 29 December 2026, so it is an early sign and no proof. The script scrolled 5 times near the start of Feed. It did not go through all 100 designs, and nothing was measured before this part to compare with.
+
 - [ ] 26. The rules that changed.
   Files: `.claude/rules/conventions.md` ("Lists of designs", "Shared components", the design of the slider measurement), `.claude/rules/flows.md` (each changed flow, the new one, and the number of flows), `docs/project-overview.md` ("Where to find things", "Known gaps"), `docs/motif.md` (the paging numbers of 4.2)
 
