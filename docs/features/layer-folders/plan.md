@@ -139,7 +139,7 @@ The script runs from the root of the project: `python3 -I docs/features/layer-fo
 - [x] 6. Move `:core:database`, without `MotifDatabase` (AC-1, AC-2, AC-4)
       Files: as listed, `DatabaseRulesTest.kt` (`IOS_PASSPHRASE`, `IOS_DRIVER`)
       Check: also no change below `core/database/schemas/`
-- [ ] 7. Docs: the examples `RoomDesignRepository.kt`, `DesignDataModule.kt` and `RoomCollectionRepository.kt` in `conventions.md`, and `RoomDesignRepository.kt` in `project-overview.md`
+- [x] 7. Docs: the examples `RoomDesignRepository.kt`, `DesignDataModule.kt` and `RoomCollectionRepository.kt` in `conventions.md`, and `RoomDesignRepository.kt` in `project-overview.md`
 
 ### Pull request 4: `:data:generation`
 
