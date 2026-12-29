@@ -15,6 +15,7 @@ import dev.taiphuong.motif.domain.taste.model.Tastes
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 private const val SEED = 7
@@ -115,6 +116,21 @@ class PagePlanTest {
             planPage(material, wish(type = null, stored = emptyList()), Random(SEED)),
             planPage(material, wish(type = null, stored = listOf(gone)), Random(SEED)),
         )
+    }
+
+    @Test
+    fun `5 first designs start the page and none of the 15 others has the look of another one`() {
+        repeat(200) { seed ->
+            val firstDesigns = planPage(material, wish(type = null, stored = emptyList()), Random(seed)).take(5)
+
+            val page = planPage(material, wish(type = null, stored = emptyList()), Random(-seed), firstDesigns)
+
+            assertEquals(20, page.size)
+            assertEquals(firstDesigns, page.take(5))
+            val looks = page.map { Triple(it.template, colorsOf(it), it.tags[1]) }
+            assertEquals(looks.distinct(), looks)
+            page.zipWithNext { before, after -> assertNotEquals(before.template, after.template) }
+        }
     }
 
     private fun planPages(

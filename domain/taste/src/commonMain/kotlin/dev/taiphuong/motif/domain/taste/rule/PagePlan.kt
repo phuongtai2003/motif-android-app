@@ -16,10 +16,15 @@ internal const val NEWEST_DESIGNS_TO_COMPARE = 200
 
 data class PageWish(val type: ComponentType?, val tastes: Tastes, val newestFirst: List<Design>)
 
-fun planPage(material: DesignMaterial, wish: PageWish, random: Random): List<Recipe> {
+fun planPage(
+    material: DesignMaterial,
+    wish: PageWish,
+    random: Random,
+    firstDesigns: List<Recipe> = emptyList(),
+): List<Recipe> {
     val planner = DesignPlanner(material, wish, random)
-    val page = mutableListOf<NewDesign>()
-    repeat(DESIGNS_IN_A_PAGE) { page += planner.planDesign(page) }
+    val page = firstDesigns.map(planner::alreadyPlanned).toMutableList()
+    while (page.size < DESIGNS_IN_A_PAGE) page += planner.planDesign(page)
     return page.map { it.recipe }
 }
 
@@ -33,6 +38,14 @@ private class DesignPlanner(
     private val templatesById = material.templates.associateBy { it.id }
     private val storedRecipes = wish.newestFirst.map { it.recipe }.filter { it.template in templatesById }
     private val comboPicker = ComboPicker(material, wish.type, storedRecipes.map(::usedPairOf), random)
+
+    fun alreadyPlanned(recipe: Recipe): NewDesign {
+        val template = templatesById.getValue(recipe.template)
+        val style = material.presets.styles.first { it.name in recipe.tags }
+        val tone = material.presets.tones.first { it.name in recipe.tags }
+        val palette = checkNotNull(paletteOf(recipe, template)) { "No tone has the colors of $recipe." }
+        return NewDesign(Combo(template, style, tone, palette), recipe)
+    }
 
     fun planDesign(page: List<NewDesign>): NewDesign {
         val weights = drawWeightsOfOneDesign(wish.tastes, random)
