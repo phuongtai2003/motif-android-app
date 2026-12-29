@@ -35,7 +35,7 @@ The MVI work (`docs/features/mvi-everywhere/plan.md`) comes between parts 2 and 
 
 **Try early:** after an update Android may bring back a saved back stack that starts with Feed, so Welcome might not show.
 
-**Decide in the plan:** which designs are in Feed after a fresh start. The highest `feedId` is not safe, because older saved designs would come back once the newer ones are deleted.
+**Decide in the plan:** which designs are in Feed after a fresh start. The highest `feedId` is not safe, because older saved designs would come back once the newer ones are deleted. Also names: with one tone and one style picked, 19% of 200 designs in "All" and 27% in "Cards" share a name. More words for each tone would help.
 
 ## Part 5: Tastes in Settings
 
