@@ -48,6 +48,7 @@ dependencies {
     testImplementation(projects.feature.benchmark.api)
     testImplementation(projects.feature.detail.api)
     testImplementation(projects.feature.library.api)
+    testImplementation(projects.feature.onboarding.api)
     testImplementation(libs.koin.android.test)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)

@@ -30,11 +30,12 @@ internal fun StylesStep(
     styles: List<String>,
     samples: Map<String, Recipe>,
     picks: Picks,
+    keepsLastPick: Boolean,
     onToggle: (Tag) -> Unit,
 ) {
     OptionGrid(
         title = stringResource(Res.string.onboarding_styles_title),
-        help = pickCounter(TagKind.STYLE, picks),
+        help = pickCounter(TagKind.STYLE, picks, keepsLastPick),
         columns = AtLeastColumns(if (hasLargeFont()) SmallestCardWithLargeFont else SmallestCard),
     ) {
         items(styles) { style ->

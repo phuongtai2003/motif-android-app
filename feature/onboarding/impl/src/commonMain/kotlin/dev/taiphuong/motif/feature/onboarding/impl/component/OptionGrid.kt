@@ -22,6 +22,7 @@ import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.kind
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_pick_range
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_picked_count
+import dev.taiphuong.motif.feature.onboarding.impl.onboarding_picked_last
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_picked_most
 import org.jetbrains.compose.resources.stringResource
 
@@ -51,13 +52,14 @@ internal fun OptionGrid(
 }
 
 @Composable
-internal fun pickCounter(kind: TagKind, picks: Picks): String {
+internal fun pickCounter(kind: TagKind, picks: Picks, keepsLastPick: Boolean): String {
     val count = picks.namesOf(kind).size
     val countText = count.withPhoneDigits()
     val mostText = kind.mostPicks.withPhoneDigits()
-    return when (count) {
-        0 -> stringResource(Res.string.onboarding_pick_range, mostText)
-        kind.mostPicks -> stringResource(Res.string.onboarding_picked_most, countText, mostText)
+    return when {
+        count == 0 -> stringResource(Res.string.onboarding_pick_range, mostText)
+        count == 1 && keepsLastPick -> stringResource(Res.string.onboarding_picked_last, countText, mostText)
+        count == kind.mostPicks -> stringResource(Res.string.onboarding_picked_most, countText, mostText)
         else -> stringResource(Res.string.onboarding_picked_count, countText, mostText)
     }
 }

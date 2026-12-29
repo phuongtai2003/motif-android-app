@@ -26,15 +26,21 @@ private val picksByStep = mapOf(
     OnboardingStep.TONES to Picks(listOf(music, travel, glassmorphism, warm, cool, pastel)),
 )
 
-internal fun stateOf(step: OnboardingStep): OnboardingUiState {
+private val pictureFeel = Feel(energy = 0.75f, sharpness = 0.2f)
+
+internal fun pictureTasteOf(step: OnboardingStep): ShownTaste {
     val picks = picksByStep[step] ?: Picks(listOf(music, travel, glassmorphism, cool, pastel))
-    val feel = Feel(energy = 0.75f, sharpness = 0.2f)
+    return pictureMaterial.shownTaste(picks, pictureFeel)
+}
+
+internal fun stateOf(step: OnboardingStep): OnboardingUiState {
+    val taste = pictureTasteOf(step)
     return OnboardingUiState(
         step = step,
-        taste = pictureMaterial.shownTaste(picks, feel),
+        taste = taste,
         welcomeDesign = welcomeDesign(pictureMaterial),
-        round = if (step == OnboardingStep.THIS_OR_THAT) roundFor(picks, feel) else null,
-        tasteDesigns = if (step == OnboardingStep.YOUR_TASTE) designsFor(picks, feel) else emptyList(),
+        round = if (step == OnboardingStep.THIS_OR_THAT) roundFor(taste.picks, taste.feel) else null,
+        tasteDesigns = if (step == OnboardingStep.YOUR_TASTE) designsFor(taste.picks, taste.feel) else emptyList(),
     )
 }
 

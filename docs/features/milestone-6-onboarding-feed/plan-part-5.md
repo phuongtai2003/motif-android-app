@@ -52,7 +52,7 @@ enum class TastePart { THEMES, STYLES, TONES, FEEL }
 internal data class ShownTaste(options, picks, feel, sample?, styleSamples)   // at the root, made by DesignMaterial.shownTaste(picks, feel)
 OnboardingUiState: `taste: ShownTaste` in place of its five fields, `picks` and `feel` stay as getters
 
-changetaste/  ChangeTasteUiState(step, taste: ShownTaste?)
+changetaste/  ChangeTasteUiState(part, taste: ShownTaste?)
               Intent: Toggle(tag), ShowFeel(feel), KeepFeel, GoBack.  Effect: ShowSaveFailure, GoBack
 startover/    StartOverUiState(step, taste: ShownTaste?, isFinishing), canContinue
               Intent: Toggle(tag), ShowFeel(feel), Continue, Back.  Effect: ShowSaveFailure, GoBack
@@ -123,7 +123,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 - [x] 5. `ShownTaste`. `StepFrame` gives its body to `component/SampleAndOptions.kt`, and `StepDots` gets its steps from the caller. `step/StepOptions.kt` draws the four steps of picks for all three screens. `namesOf` moves to `TasteNames.kt`
 
 ### 5d: change themes, styles, tones and feel
-- [ ] 6. `ChangeTasteNavKey`, `TastePart`, `NavKeys.ios.kt`, `NavKeysTest`, ABI dump. Contract, ViewModel, screen, preview, entry, Koin, `MotifApp.kt`. T-8, T-9, T-12
+- [x] 6. `ChangeTasteNavKey`, `TastePart`, `NavKeys.ios.kt`, `NavKeysTest`, ABI dump. Contract, ViewModel, screen, preview, entry, Koin, `MotifApp.kt`. T-8, T-9, T-12
 - [x] 7. `PictureLook` gets a dark twin of each size, and onboarding the pictures for it. T-13
 
 ### 5e: "Start over"
