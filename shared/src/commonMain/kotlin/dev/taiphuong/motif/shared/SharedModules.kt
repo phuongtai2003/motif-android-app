@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.shared
 
-import dev.taiphuong.motif.data.design.designDataModule
+import dev.taiphuong.motif.data.design.di.designDataModule
 import dev.taiphuong.motif.data.generation.generationDataModule
 import dev.taiphuong.motif.data.settings.settingsDataModule
 import dev.taiphuong.motif.domain.design.di.designDomainModule

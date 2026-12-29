@@ -8,11 +8,11 @@ import org.junit.Test
 private const val DATABASE_MODULE = "core/database/"
 private const val DATA_MODULES = "data/"
 private const val IOS_DATABASE_CODE = "core/database/src/iosMain/kotlin/dev/taiphuong/motif/core/database"
-private const val IOS_PASSPHRASE = "$IOS_DATABASE_CODE/KeychainPassphrase.ios.kt"
+private const val IOS_PASSPHRASE = "$IOS_DATABASE_CODE/passphrase/KeychainPassphrase.ios.kt"
 private const val ENGINE_FILE = "kotlin/dev/taiphuong/motif/data/generation/LiteRtModelEngine"
 private const val ANDROID_ENGINE = "data/generation/src/androidMain/$ENGINE_FILE.android.kt"
 private const val IOS_ENGINE = "data/generation/src/iosMain/$ENGINE_FILE.ios.kt"
-private const val IOS_DRIVER = "$IOS_DATABASE_CODE/EncryptedDriver.ios.kt"
+private const val IOS_DRIVER = "$IOS_DATABASE_CODE/gate/EncryptedDriver.ios.kt"
 
 class DatabaseRulesTest {
     private val databaseTools =
