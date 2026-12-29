@@ -6,9 +6,11 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -80,6 +83,9 @@ private fun PickName(name: String) {
     val style = MaterialTheme.typography.labelLarge
     Text(
         text = name,
+        modifier = Modifier
+            .heightIn(min = with(LocalDensity.current) { style.lineHeight.toDp() })
+            .wrapContentHeight(),
         autoSize = WholeWordsAutoSize(minFontSize = SmallestNameSize, maxFontSize = style.fontSize),
         overflow = TextOverflow.Ellipsis,
         maxLines = 1,

@@ -147,7 +147,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 
 ### 4e: Welcome and the steps up to Feel
 - [x] 14. `:feature:onboarding:api` and `impl`: build files, `settings.gradle.kts`, `docs/project-overview.md`, nav key in `NavKeys.ios.kt` and `NavKeysTest`, ABI dump. Contract and ViewModel for the steps up to `FEEL`. T-14, T-15
-- [ ] 15. `OnboardingScreen.kt`, `OnboardingPreview.kt`, `step/` (one file a step), `component/` (`StepFrame`, `StepDots`, `SampleCard`, `TasteNames` with the texts and icons of the tags). T-16, T-17, T-18
+- [x] 15. `OnboardingScreen.kt`, `OnboardingPreview.kt`, `step/` (one file a step), `component/` (`StepFrame`, `StepDots`, `SampleCard`, `TasteNames` with the texts and icons of the tags). T-16, T-17, T-18
 
 ### 4f: This or that, and Here's your taste
 - [ ] 16. The round and the end in the ViewModel. T-19, T-20, T-21

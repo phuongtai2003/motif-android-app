@@ -31,6 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.SwatchButton
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
+import dev.taiphuong.motif.core.render.hexToColor
 import dev.taiphuong.motif.domain.design.model.isHexColor
 import dev.taiphuong.motif.domain.design.rule.colorName
 import dev.taiphuong.motif.feature.detail.impl.Res
