@@ -96,7 +96,7 @@ adb exec-in run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>' < 
 | Model download | A small local server, never Hugging Face | `commonTest` |
 | Code for one platform | Android: JUnit 4 with Robolectric. iOS: `kotlin.test` | `androidHostTest`, `iosTest` |
 | Compose behavior | Compose UI test with Robolectric | `androidHostTest` |
-| Look of a screen | Roborazzi, light and dark, compared with baselines | `androidHostTest`, `iosTest` |
+| Screenshot tests | Roborazzi, compared with baselines in `src/screenshots/`. Android with Robolectric, iOS on the simulator | `androidHostTest`, `iosTest` |
 | Koin definitions | `MotifGraphTest`, `IosGraphTest` | `:app` `test`, `iosTest` |
 | Architecture | Konsist | `:architecture-tests` |
 | Public API of `api` modules | Kotlin ABI validation | `checkKotlinAbi` |
@@ -112,7 +112,12 @@ Rules:
 - **The database is never mocked,** and no test uses the real network, Keystore or Keychain.
 - **The engine is a `FakeModelEngine`,** with virtual time. A real model runs only on the test screen or in `EngineBenchmarkTest`.
 - **Coverage is a lower limit, not a goal.** Kover counts only the tests on the computer, so code for iOS is not in it. Koin modules are left out.
-- **A picture has a twin** on the other platform. `check` draws pictures but does not compare them.
+- **Screenshot tests** are named `XxxScreenshotTest`:
+  - Screens: their main states in light and dark, and their sizes: phone, landscape, 200% font size and wide windows.
+  - Templates: 280, 600 and 1200 dp wide, 200% font size, and the smallest and largest token values.
+  - Each Android picture has an iOS twin of the same name, or a reason in `PictureRulesTest`.
+  - Compare them when UI changed: `verifyRoborazziDebug`, and at the end of a part also `verifyRoborazziIosSimulatorArm64`. `check` draws them but compares nothing.
+  - Record a new baseline only for an intended change.
 - **A bug fix starts with a failing test.** Other tests come from the plan of the feature.
 - **No end-to-end tests.** They took too long.
 
