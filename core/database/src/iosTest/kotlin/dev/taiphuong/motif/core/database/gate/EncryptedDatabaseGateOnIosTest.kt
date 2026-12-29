@@ -19,7 +19,7 @@ class EncryptedDatabaseGateOnIosTest {
     private val folder = newTestFolder()
     private val file = folder / "motif.db"
     private val passphrase = FakePassphraseStore()
-    private val gate = EncryptedDatabaseGate({ file }, passphrase, CipherFileCheck(::EncryptedDriver), Dispatchers.IO)
+    private val gate = EncryptedDatabaseGate({ file }, passphrase, WholeFileCheck(::openDatabase), Dispatchers.IO)
 
     @AfterTest
     fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
@@ -59,12 +59,14 @@ class EncryptedDatabaseGateOnIosTest {
 
     private suspend fun writeDesign() {
         assertEquals(DatabaseOpenResult.Ready, gate.open())
-        val database = Room.databaseBuilder<MotifDatabase>(name = file.toString())
-            .setDriver(EncryptedDriver(passphrase::read))
-            .build()
+        val database = openDatabase()
         database.designDao().insert(designRow(title = "Kept"))
         database.close()
     }
+
+    private fun openDatabase(): MotifDatabase = Room.databaseBuilder<MotifDatabase>(name = file.toString())
+        .setDriver(EncryptedDriver(passphrase::read))
+        .build()
 
     private fun bytesOfFile(): ByteString = FileSystem.SYSTEM.read(file) { readByteString() }
 }

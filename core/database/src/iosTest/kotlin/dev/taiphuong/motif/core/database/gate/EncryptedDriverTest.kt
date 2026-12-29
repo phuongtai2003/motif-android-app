@@ -21,6 +21,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.encodeUtf8
 import okio.FileSystem
+import okio.Path
 
 private const val START_OF_A_PLAIN_FILE = "SQLite format 3"
 
@@ -29,7 +30,6 @@ class EncryptedDriverTest {
     private val file = folder / "motif.db"
     private val key = ByteArray(32) { it.toByte() }
     private val wrongKey = ByteArray(32) { (it + 1).toByte() }
-    private val fileCheck = CipherFileCheck(::EncryptedDriver)
 
     @AfterTest
     fun deleteFolder() = FileSystem.SYSTEM.deleteRecursively(folder)
@@ -74,12 +74,12 @@ class EncryptedDriverTest {
     @Test
     fun `the file check refuses a wrong key and a plain file`() = runTest {
         writeDesign("Secret")
-        assertTrue(fileCheck.canRead(file, key))
-        assertFalse(fileCheck.canRead(file, wrongKey))
+        assertTrue(canRead(file, key))
+        assertFalse(canRead(file, wrongKey))
 
         val plainFile = folder / "plain.db"
         FileSystem.SYSTEM.write(plainFile) { writeUtf8(START_OF_A_PLAIN_FILE.padEnd(4096, '\u0000')) }
-        assertFalse(fileCheck.canRead(plainFile, key))
+        assertFalse(canRead(plainFile, key))
     }
 
     private suspend fun writeDesign(title: String) {
@@ -88,9 +88,13 @@ class EncryptedDriverTest {
         database.close()
     }
 
-    private fun openDatabase(): MotifDatabase = Room.databaseBuilder<MotifDatabase>(name = file.toString())
-        .setDriver(EncryptedDriver { key })
-        .build()
+    private suspend fun canRead(file: Path, key: ByteArray): Boolean =
+        WholeFileCheck { openDatabase(file, key) }.canRead()
+
+    private fun openDatabase(file: Path = this.file, key: ByteArray = this.key): MotifDatabase =
+        Room.databaseBuilder<MotifDatabase>(name = file.toString())
+            .setDriver(EncryptedDriver { key })
+            .build()
 
     private fun startOfFile() =
         FileSystem.SYSTEM.read(file) { readByteString(START_OF_A_PLAIN_FILE.length.toLong()) }

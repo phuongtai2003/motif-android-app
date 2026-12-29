@@ -142,8 +142,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - Edits and locks in Detail are lost when the user leaves it without saving.
 - A failed save from a cell shows no message. Detail does.
 - A slider moved during a Shuffle is overwritten.
-- A damaged page deep inside the database crashes a query. Only the start of the file is checked.
-- A read error in `observeFirstOfFeed` ends the app.
+- The whole database is checked at each start. One damaged page brings the error screen, also when most designs could still be read. Damage that appears while the app runs ends it at the next read, and the next start shows that screen.
 
 **Models**
 - Leaving the app while a model loads can freeze it half loaded until the app is opened again.
