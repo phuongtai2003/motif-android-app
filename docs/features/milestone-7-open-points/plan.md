@@ -118,10 +118,11 @@ By hand:
 
 - The cache sizes come from Linux. The 788 MB in `ios.md` match Gemma 4 E2B, the others were not seen on iOS. A larger cache than expected has 100 MB to grow before the app ends.
 - The template numbers come from one wording of the prompt, on a computer. They show which model gets confused, not how fast a phone is.
+- A new version of Paging can rename `PagingLogger`, and then the rule does nothing. Search the release build for `Presenting data (` after an update.
 - T-9 and the code for iOS need the Mac. They can't be built in the cloud.
 
 ## Checks
 
-- [x] Review: Ready after step 7, 2026-12-29, d52f294
+- [x] Review: Ready after step 7, 2026-12-29, 5936936
 - [ ] Testing
-- [ ] Security testing
+- [x] Security testing: Ready, 2026-12-29, 73ef58f
