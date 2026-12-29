@@ -1,6 +1,6 @@
 # Milestone 6, part 1: palettes, texts and words plan
 
-Status: Approved by the developer on 29 December 2026. The build started on 29 December 2026
+Status: Approved by the developer and built on 29 December 2026
 
 Part 1 of `parts.md`, in four stacked pull requests, 1a to 1d. It completes AC-39, AC-40 and AC-43 of `requirements.md`.
 
@@ -191,9 +191,9 @@ About 350 changed lines. After it the file holds the words of the tones, and the
 
 ### Pull request 1d: `milestone-6/1d-part-1-reports`
 
-- [ ] 12. Every check from scratch, on the last commit: `./gradlew check --rerun-tasks`, `verifyRoborazziDebug`, `verifyRoborazziIosSimulatorArm64`, the Python tests, and every flow once on both platforms. This is the `testing` phase.
+- [x] 12. Every check from scratch, on the last commit: `./gradlew check --rerun-tasks`, `verifyRoborazziDebug`, `verifyRoborazziIosSimulatorArm64`, the Python tests, and every flow once on both platforms. This is the `testing` phase.
       Files: `evidence/part-1/`, `test-report-part-1.md`, `security-report-part-1.md`
-- [ ] 13. The number of tests in `docs/project-overview.md`, the status of part 1 in `parts.md`, and the ticks of this plan.
+- [x] 13. The number of tests in `docs/project-overview.md`, the status of part 1 in `parts.md`, and the ticks of this plan.
 
 1d can wait for your OK while part 2 is built on 1c. A changed text changes no code.
 
@@ -250,3 +250,5 @@ T-1 to T-4 also run on the iOS simulator. No new picture, no new flow and no mea
 - **1c, after the look at the 13 sheets:** 7 rows were rewritten because a title or a body left one short word alone on its last line in mono: music 3 and 4, travel 3, fitness 4, games 1, space 2 and planning 1. The document and the sheets were made again.
 - **The sheets in the main checkout are drawn from the worktree,** because the test and the texts are not on `main` yet.
 - **The developer's OK of step 11:** given on 29 December 2026 for all texts and words as they are in 1c, without a remark.
+- **1d targets `main`,** because 1a to 1c were merged before it was opened.
+- **`save.yaml` and `collections.yaml` ran on `Motif_No_Model`,** not on `Pixel_10_Pro_XL` as `flows.md` says. The second one held two saved designs from before, and both flows need a device with none.
