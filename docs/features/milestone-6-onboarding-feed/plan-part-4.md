@@ -143,7 +143,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 ### 4d: shared parts of the screens
 - [x] 11. Move, without a change of looks: `EdgeSafeSlider` with `SystemGestures` to `:core:designsystem` `slider/` (new: `onValueChangeFinished`), `WholeWordsAutoSize` to `text/`, `IconSticker` to `component/`. Their tests move along
 - [x] 12. `PickCard`, `PaletteBlock`, the 12 theme icons (`ic_music_note` and so on, Material Symbols, `#FFFFFFFF`). T-13
-- [ ] 13. `:core:render`: `LiveDesign(recipe, size)` beside `DesignPreview(recipe, size)`, both with the normal font size
+- [x] 13. `:core:render`: `LiveDesign(recipe, size)` beside `DesignPreview(recipe, size)`, both with the normal font size
 
 ### 4e: Welcome and the steps up to Feel
 - [ ] 14. `:feature:onboarding:api` and `impl`: build files, `settings.gradle.kts`, `docs/project-overview.md`, nav key in `NavKeys.ios.kt` and `NavKeysTest`, ABI dump. Contract and ViewModel for the steps up to `FEEL`. T-14, T-15

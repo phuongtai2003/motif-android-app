@@ -1,10 +1,12 @@
 package dev.taiphuong.motif.core.render
 
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -21,9 +23,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.render.templates.ctaButton01PreviewRecipe
 import kotlin.test.assertContentEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +43,7 @@ class DesignPreviewTest {
     val composeRule = createComposeRule()
 
     private var showsExpectedFrame by mutableStateOf(false)
+    private var fontScale by mutableFloatStateOf(1f)
 
     @Test
     fun `a preview 180 dp wide is 4 to 5 and shows the design laid out at 360 x 450 dp`() {
@@ -70,6 +75,38 @@ class DesignPreviewTest {
         composeRule.onAllNodes(hasClickAction()).assertCountEquals(0)
         composeRule.onAllNodes(hasText).assertCountEquals(0)
         composeRule.onAllNodes(hasContentDescription).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a preview of another size keeps the ratio of that size`() {
+        composeRule.setContent {
+            DesignPreview(
+                ctaButton01PreviewRecipe,
+                Modifier.width(180.dp).testTag("preview"),
+                size = DpSize(360.dp, 380.dp),
+            )
+        }
+
+        assertPreviewSize(width = 180.dp, height = 190.dp)
+    }
+
+    @Test
+    fun `a live design fills its place, takes touches and ignores the font size of the phone`() {
+        composeRule.setContent {
+            WithFontScale(fontScale) {
+                LiveDesign(
+                    ctaButton01PreviewRecipe,
+                    size = DpSize(360.dp, 450.dp),
+                    modifier = Modifier.size(300.dp, 200.dp).testTag("preview"),
+                )
+            }
+        }
+
+        assertPreviewSize(width = 300.dp, height = 200.dp)
+        assertTrue(composeRule.onAllNodes(hasClickAction()).fetchSemanticsNodes().isNotEmpty())
+        val pixels = pixelsOf("preview")
+        fontScale = 2f
+        assertContentEquals(pixels, pixelsOf("preview"))
     }
 
     private val hasText = SemanticsMatcher.keyIsDefined(SemanticsProperties.Text)
