@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
-import dev.taiphuong.motif.core.testing.FakeModelEngine
-import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.SHORT_RECIPE_JSON
-import dev.taiphuong.motif.core.testing.VALID_RECIPE_JSON
-import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.SHORT_RECIPE_JSON
+import dev.taiphuong.motif.core.testing.fake.VALID_RECIPE_JSON
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.FailureReason

@@ -3,7 +3,7 @@ package dev.taiphuong.motif
 import android.content.Context
 import android.content.Intent
 import android.os.Parcel
-import dev.taiphuong.motif.core.testing.SilentDesignStorage
+import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.shared.start.MainViewModel
 import java.io.ObjectInputStream

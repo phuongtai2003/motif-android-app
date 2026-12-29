@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation.download
 
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals

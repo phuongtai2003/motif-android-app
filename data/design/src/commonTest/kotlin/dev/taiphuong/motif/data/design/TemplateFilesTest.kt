@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.design
 
-import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.data.design.mapper.parseTemplateManifest
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import kotlin.test.Test

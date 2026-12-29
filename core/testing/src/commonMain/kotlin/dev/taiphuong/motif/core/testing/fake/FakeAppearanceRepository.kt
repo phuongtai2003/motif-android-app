@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.core.testing
+package dev.taiphuong.motif.core.testing.fake
 
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode

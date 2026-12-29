@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.core.ui
 
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved

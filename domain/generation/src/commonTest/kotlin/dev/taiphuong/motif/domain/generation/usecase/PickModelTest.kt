@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
-import dev.taiphuong.motif.core.testing.FakeModelEngine
-import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.repository.ModelPickResult

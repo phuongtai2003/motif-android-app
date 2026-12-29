@@ -11,9 +11,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.core.testing.tinyModel
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.core.testing.fixture.tinyModel
 import dev.taiphuong.motif.domain.generation.repository.ModelItem
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlin.test.assertEquals

@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation.download
 
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import java.io.File
 import java.net.URL
 import java.net.URLStreamHandler

@@ -218,7 +218,7 @@ Rules for the builder:
 ### 2a: the documents, and `:core:testing` in folders
 
 - [x] 1. `plan-part-2.md` and `parts.md` as the first commit.
-- [ ] 2. The 9 fakes, with `SilentDesignStorage`, go to `fake/`, the other 3 files to `fixture/`. Only packages and the imports of 61 files change.
+- [x] 2. The 9 fakes, with `SilentDesignStorage`, go to `fake/`, the other 3 files to `fixture/`. Only packages and the imports of 61 files change.
   Files: `core/testing/...`, and every test that imports it
   Check: `./gradlew test`, this once for all modules, because all are touched
 

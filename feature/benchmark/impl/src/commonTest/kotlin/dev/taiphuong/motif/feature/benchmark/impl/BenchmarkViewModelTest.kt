@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
-import dev.taiphuong.motif.core.testing.FakeBenchmarkRepository
-import dev.taiphuong.motif.core.testing.FakeModelEngine
-import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fake.FakeBenchmarkRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.engine.FailureReason

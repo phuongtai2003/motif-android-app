@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.core.testing
+package dev.taiphuong.motif.core.testing.fixture
 
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Palette

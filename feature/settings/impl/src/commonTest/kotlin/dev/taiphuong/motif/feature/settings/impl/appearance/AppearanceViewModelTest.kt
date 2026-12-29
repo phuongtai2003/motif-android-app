@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
-import dev.taiphuong.motif.core.testing.FakeAppearanceRepository
+import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceSaveResult
 import kotlin.test.AfterTest

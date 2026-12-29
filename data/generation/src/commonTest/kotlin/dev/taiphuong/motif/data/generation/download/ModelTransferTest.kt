@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation.download
 
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.data.generation.exists
 import dev.taiphuong.motif.data.generation.newTestFolder
 import dev.taiphuong.motif.data.generation.readBytes

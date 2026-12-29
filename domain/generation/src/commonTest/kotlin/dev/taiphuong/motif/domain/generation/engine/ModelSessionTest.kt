@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.domain.generation.engine
 
-import dev.taiphuong.motif.core.testing.FakeModelEngine
-import dev.taiphuong.motif.core.testing.FakeModelRepository
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.core.testing.smallModelFile
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModelFile
 import dev.taiphuong.motif.domain.generation.model.ModelFile
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import kotlin.test.Test

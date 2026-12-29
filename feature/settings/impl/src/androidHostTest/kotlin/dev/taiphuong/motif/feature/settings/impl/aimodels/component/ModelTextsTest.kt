@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test

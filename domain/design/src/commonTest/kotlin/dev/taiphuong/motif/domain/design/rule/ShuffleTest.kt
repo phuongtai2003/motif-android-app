@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.design.rule
 
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.samplePresets
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Presets

@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
-import dev.taiphuong.motif.core.testing.compactModel
-import dev.taiphuong.motif.core.testing.largeModel
-import dev.taiphuong.motif.core.testing.miniModel
-import dev.taiphuong.motif.core.testing.smallModel
-import dev.taiphuong.motif.core.testing.tinyModel
+import dev.taiphuong.motif.core.testing.fixture.compactModel
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.miniModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.core.testing.fixture.tinyModel
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import dev.taiphuong.motif.domain.generation.repository.ModelItem

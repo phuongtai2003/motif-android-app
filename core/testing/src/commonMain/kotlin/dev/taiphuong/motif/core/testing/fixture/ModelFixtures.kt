@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.core.testing
+package dev.taiphuong.motif.core.testing.fixture
 
 import dev.taiphuong.motif.domain.generation.model.ModelFile
 import dev.taiphuong.motif.domain.generation.model.ModelInfo

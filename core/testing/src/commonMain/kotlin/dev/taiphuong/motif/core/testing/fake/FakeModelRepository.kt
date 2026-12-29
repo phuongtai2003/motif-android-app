@@ -1,5 +1,7 @@
-package dev.taiphuong.motif.core.testing
+package dev.taiphuong.motif.core.testing.fake
 
+import dev.taiphuong.motif.core.testing.fixture.largeModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.generation.model.ModelFile
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.domain.generation.model.ModelInfo

@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.testing.FakeDesignRepository
-import dev.taiphuong.motif.core.testing.FakeTemplateRepository
-import dev.taiphuong.motif.core.testing.musicCard03
-import dev.taiphuong.motif.core.testing.sampleDesign
-import dev.taiphuong.motif.core.testing.sampleTokenWording
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TemplateManifest

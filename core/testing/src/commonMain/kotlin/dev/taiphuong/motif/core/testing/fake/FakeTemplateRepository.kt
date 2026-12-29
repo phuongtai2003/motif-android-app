@@ -1,5 +1,8 @@
-package dev.taiphuong.motif.core.testing
+package dev.taiphuong.motif.core.testing.fake
 
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.samplePresets
+import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
 import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenWording

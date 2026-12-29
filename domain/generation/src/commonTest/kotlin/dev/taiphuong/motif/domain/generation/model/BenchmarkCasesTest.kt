@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation.model
 
-import dev.taiphuong.motif.core.testing.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue

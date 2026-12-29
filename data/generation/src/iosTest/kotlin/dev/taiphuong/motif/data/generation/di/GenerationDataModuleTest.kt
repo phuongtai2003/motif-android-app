@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.data.generation.di
 
-import dev.taiphuong.motif.core.testing.smallModel
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.data.generation.device.IosDevice
 import dev.taiphuong.motif.data.generation.download.ActiveDownloadStore
 import dev.taiphuong.motif.data.generation.download.DownloadFailures
