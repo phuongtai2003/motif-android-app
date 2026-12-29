@@ -139,7 +139,7 @@ class MainViewModelTest {
         val storage = unreadableStorage()
         val viewModel = viewModel(designStorage = storage)
 
-        viewModel.onTryAgain()
+        viewModel.onIntent(MainIntent.TryAgain)
 
         assertEquals(2, storage.openCount)
         assertEquals(0, storage.startFreshCount)
@@ -151,7 +151,7 @@ class MainViewModelTest {
         val viewModel = viewModel(designStorage = storage)
         storage.state = DesignStorageState.Ready
 
-        viewModel.onTryAgain()
+        viewModel.onIntent(MainIntent.TryAgain)
 
         assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
     }
@@ -165,7 +165,7 @@ class MainViewModelTest {
         )
         storage.state = DesignStorageState.Ready
 
-        viewModel.onTryAgain()
+        viewModel.onIntent(MainIntent.TryAgain)
 
         assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
     }
@@ -174,7 +174,7 @@ class MainViewModelTest {
     fun `after a try that fails the database error stays and says so`() = runTest {
         val viewModel = viewModel(designStorage = unreadableStorage())
 
-        viewModel.onTryAgain()
+        viewModel.onIntent(MainIntent.TryAgain)
 
         assertEquals(StartScreen.DATABASE_ERROR, viewModel.state.value.startScreen)
         assertTrue(viewModel.state.value.hasTryAgainFailed)
@@ -186,9 +186,9 @@ class MainViewModelTest {
         val viewModel = viewModel(designStorage = storage)
         storage.openMillis = 1_000
 
-        viewModel.onTryAgain()
-        viewModel.onTryAgain()
-        viewModel.onStartFresh()
+        viewModel.onIntent(MainIntent.TryAgain)
+        viewModel.onIntent(MainIntent.TryAgain)
+        viewModel.onIntent(MainIntent.StartFresh)
         advanceUntilIdle()
 
         assertEquals(2, storage.openCount)
@@ -200,8 +200,8 @@ class MainViewModelTest {
         val storage = unreadableStorage().apply { startFreshMillis = 1_000 }
         val viewModel = viewModel(designStorage = storage)
 
-        viewModel.onStartFresh()
-        viewModel.onTryAgain()
+        viewModel.onIntent(MainIntent.StartFresh)
+        viewModel.onIntent(MainIntent.TryAgain)
         advanceUntilIdle()
 
         assertEquals(1, storage.openCount)
@@ -211,7 +211,7 @@ class MainViewModelTest {
     fun `a readable storage is not opened again`() = runTest {
         val storage = FakeDesignStorage()
 
-        viewModel(designStorage = storage).onTryAgain()
+        viewModel(designStorage = storage).onIntent(MainIntent.TryAgain)
 
         assertEquals(1, storage.openCount)
     }
@@ -220,7 +220,7 @@ class MainViewModelTest {
     fun `after a fresh start the app goes on to Choose a model`() = runTest {
         val viewModel = viewModel(designStorage = unreadableStorage())
 
-        viewModel.onStartFresh()
+        viewModel.onIntent(MainIntent.StartFresh)
 
         assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
     }
@@ -232,7 +232,7 @@ class MainViewModelTest {
             modelRepository = FakeModelRepository(readyModels = listOf(smallModel)),
         )
 
-        viewModel.onStartFresh()
+        viewModel.onIntent(MainIntent.StartFresh)
 
         assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
     }
@@ -242,8 +242,8 @@ class MainViewModelTest {
         val storage = unreadableStorage().apply { startFreshMillis = 1_000 }
         val viewModel = viewModel(designStorage = storage)
 
-        viewModel.onStartFresh()
-        viewModel.onStartFresh()
+        viewModel.onIntent(MainIntent.StartFresh)
+        viewModel.onIntent(MainIntent.StartFresh)
         advanceUntilIdle()
 
         assertEquals(1, storage.startFreshCount)
@@ -253,7 +253,7 @@ class MainViewModelTest {
     fun `a readable storage is never started fresh`() = runTest {
         val storage = FakeDesignStorage()
 
-        viewModel(designStorage = storage).onStartFresh()
+        viewModel(designStorage = storage).onIntent(MainIntent.StartFresh)
 
         assertEquals(0, storage.startFreshCount)
     }
@@ -283,8 +283,8 @@ class MainViewModelTest {
     fun `Try again and a fresh start do not resume the downloads again`() = runTest {
         val viewModel = viewModel(designStorage = unreadableStorage())
 
-        viewModel.onTryAgain()
-        viewModel.onStartFresh()
+        viewModel.onIntent(MainIntent.TryAgain)
+        viewModel.onIntent(MainIntent.StartFresh)
 
         assertEquals(1, modelRepository.resumeDownloadsCount)
     }
@@ -304,7 +304,7 @@ class MainViewModelTest {
         val viewModel = viewModel(modelSession = lazy { session })
         session.load(EngineSettings())
 
-        viewModel.onAppWentToBackground()
+        viewModel.onIntent(MainIntent.LeaveApp)
         runCurrent()
 
         assertEquals(listOf("load", "close"), engine.events)
@@ -318,7 +318,7 @@ class MainViewModelTest {
         val request = launch { session.reply(EngineSettings(), "a prompt", seed = 1) }
         runCurrent()
 
-        viewModel.onAppWentToBackground()
+        viewModel.onIntent(MainIntent.LeaveApp)
         request.join()
         runCurrent()
 

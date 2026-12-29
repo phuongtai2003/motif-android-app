@@ -9,7 +9,7 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 internal fun DatabaseErrorPicture(darkTheme: Boolean, hasTryAgainFailed: Boolean) {
     MotifTheme(darkTheme = darkTheme) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            DatabaseErrorScreen(hasTryAgainFailed, onTryAgain = {}, onStartFresh = {})
+            DatabaseErrorContent(hasTryAgainFailed, onIntent = {})
         }
     }
 }

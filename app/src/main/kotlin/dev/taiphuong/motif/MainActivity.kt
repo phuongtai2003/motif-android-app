@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.shared.MotifApp
+import dev.taiphuong.motif.shared.start.MainIntent
 import dev.taiphuong.motif.shared.start.MainViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
@@ -47,8 +48,7 @@ class MainActivity : ComponentActivity() {
                     startScreen = startScreen,
                     hasTryAgainFailed = state.hasTryAgainFailed,
                     showDeveloperTools = showsDeveloperTools,
-                    onTryAgain = viewModel::onTryAgain,
-                    onStartFresh = viewModel::onStartFresh,
+                    onIntent = viewModel::onIntent,
                 )
             }
         }
@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) viewModel.onAppWentToBackground()
+        if (!isChangingConfigurations) viewModel.onIntent(MainIntent.LeaveApp)
     }
 
     private fun drawBehindSystemBars(usesDarkMode: Boolean) {

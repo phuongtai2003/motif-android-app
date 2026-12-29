@@ -32,8 +32,7 @@ class DatabaseErrorScreenTest {
     val composeRule = createComposeRule()
 
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
-    private var tries = 0
-    private var freshStarts = 0
+    private val intents = mutableListOf<MainIntent>()
 
     @Test
     fun `Try again tries once without a question`() {
@@ -41,7 +40,7 @@ class DatabaseErrorScreenTest {
 
         composeRule.onNodeWithText("Try again").performClick()
 
-        assertEquals(1, tries)
+        assertEquals(listOf<MainIntent>(MainIntent.TryAgain), intents)
         composeRule.onNode(isDialog()).assertDoesNotExist()
     }
 
@@ -66,7 +65,7 @@ class DatabaseErrorScreenTest {
         tapStartFresh()
 
         composeRule.onNodeWithText(QUESTION).assertIsDisplayed()
-        assertEquals(0, freshStarts)
+        assertEquals(emptyList(), intents)
     }
 
     @Test
@@ -77,7 +76,7 @@ class DatabaseErrorScreenTest {
         composeRule.onNodeWithText("Cancel").performClick()
 
         composeRule.onNodeWithText(QUESTION).assertDoesNotExist()
-        assertEquals(0, freshStarts)
+        assertEquals(emptyList(), intents)
     }
 
     @Test
@@ -88,7 +87,7 @@ class DatabaseErrorScreenTest {
         composeRule.onNode(confirmingButton()).performClick()
 
         composeRule.onNodeWithText(QUESTION).assertDoesNotExist()
-        assertEquals(1, freshStarts)
+        assertEquals(listOf<MainIntent>(MainIntent.StartFresh), intents)
     }
 
     @Test
@@ -142,6 +141,6 @@ class DatabaseErrorScreenTest {
 
     @Composable
     private fun Screen(hasTryAgainFailed: Boolean = false) = MotifTheme(darkTheme = false) {
-        DatabaseErrorScreen(hasTryAgainFailed, onTryAgain = { tries++ }, onStartFresh = { freshStarts++ })
+        DatabaseErrorContent(hasTryAgainFailed, onIntent = { intents += it })
     }
 }

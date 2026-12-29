@@ -23,7 +23,8 @@ import dev.taiphuong.motif.feature.settings.impl.navigation.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.appearanceEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.chooseModelEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.settingsEntry
-import dev.taiphuong.motif.shared.start.DatabaseErrorScreen
+import dev.taiphuong.motif.shared.start.DatabaseErrorContent
+import dev.taiphuong.motif.shared.start.MainIntent
 import dev.taiphuong.motif.shared.start.StartScreen
 
 @Composable
@@ -32,8 +33,7 @@ fun MotifApp(
     startScreen: StartScreen,
     hasTryAgainFailed: Boolean,
     showDeveloperTools: Boolean,
-    onTryAgain: () -> Unit,
-    onStartFresh: () -> Unit,
+    onIntent: (MainIntent) -> Unit,
 ) {
     val systemUsesDarkMode = isSystemInDarkTheme()
 
@@ -44,7 +44,7 @@ fun MotifApp(
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val startKey = startScreen.navKey()
             if (startKey == null) {
-                DatabaseErrorScreen(hasTryAgainFailed, onTryAgain, onStartFresh)
+                DatabaseErrorContent(hasTryAgainFailed, onIntent)
             } else {
                 Screens(startKey, showDeveloperTools)
             }
