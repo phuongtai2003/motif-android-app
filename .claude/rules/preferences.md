@@ -34,6 +34,7 @@ What the developer wants. These win over `conventions.md`.
 
 **Tests**
 - Unit tests and Roborazzi, on Android and iOS. No end-to-end tests, they take too long.
+- Kover: at least 80% of the lines in each domain and data module.
 - Test only the plan's test cases and the acceptance criteria. Name other risks, don't test them. A review may write a small test for a risk, and keeps it only when it found a problem.
 - One proof for each criterion, and each check runs once. A failed run gets one retry, then stop and report.
 - Look at each new or changed picture once.

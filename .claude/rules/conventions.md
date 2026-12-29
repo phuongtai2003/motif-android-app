@@ -10,6 +10,7 @@ Brief: `docs/motif.md`. Modules, testing strategy and known gaps: `docs/project-
 | Tests on the computer | `./gradlew test` |
 | Tests of one module | `./gradlew :domain:design:testAndroidHostTest`, `./gradlew :app:testDebugUnitTest` (`--rerun` to run again) |
 | Architecture rules | `./gradlew :architecture-tests:test` |
+| Coverage of `domain` and `data`, report of one module | `./gradlew koverVerify`, `./gradlew :domain:design:koverHtmlReport` |
 | Format | `./gradlew spotlessApply` |
 | Full check, needs Xcode. Compares no pictures | `./gradlew check` |
 | Compare or record Android pictures, in separate calls | `./gradlew verifyRoborazziDebug`, `./gradlew recordRoborazziDebug` |
@@ -18,7 +19,7 @@ Brief: `docs/motif.md`. Modules, testing strategy and known gaps: `docs/project-
 | Frame times on a device | `python3 scripts/frame_times.py feed --serial <serial> --out <folder>` (`--help` for more) |
 | Sheets of the theme texts | `MOTIF_THEME_SHEETS=<absolute folder> ./gradlew :core:render:testAndroidHostTest --tests "*ThemeTextSheetsTest*" --rerun` |
 
-Before a change is done: the tests of each changed module, `spotlessApply`, and `:architecture-tests:test`. Before a pull request: `./gradlew check`, and `verifyRoborazziDebug` when UI changed. For changes in `*.md` only, run nothing.
+Before a change is done: the tests of each changed module, `spotlessApply`, `:architecture-tests:test`, and `koverVerify` when `domain` or `data` changed. Before a pull request: `./gradlew check`, and `verifyRoborazziDebug` when UI changed. For changes in `*.md` only, run nothing.
 
 ## Architecture
 

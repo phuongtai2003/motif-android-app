@@ -100,6 +100,7 @@ adb exec-in run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>' < 
 | Koin definitions | `MotifGraphTest`, `IosGraphTest` | `:app` `test`, `iosTest` |
 | Architecture | Konsist | `:architecture-tests` |
 | Public API of `api` modules | Kotlin ABI validation | `checkKotlinAbi` |
+| Coverage | Kover, at least 80% of the lines in each `:domain:x` and `:data:x` module | `koverVerify`, part of `check` |
 | Python scripts | `unittest` | `scripts/` |
 | Whole journeys on a device | By hand, at the end of a milestone | None |
 
@@ -110,6 +111,7 @@ Rules:
 - **Check state, not calls.** A test reads the state or what the fake holds.
 - **The database is never mocked,** and no test uses the real network, Keystore or Keychain.
 - **The engine is a `FakeModelEngine`,** with virtual time. A real model runs only on the test screen or in `EngineBenchmarkTest`.
+- **Coverage is a lower limit, not a goal.** Kover counts only the tests on the computer, so code for iOS is not in it. Koin modules are left out.
 - **A picture has a twin** on the other platform. `check` draws pictures but does not compare them.
 - **A bug fix starts with a failing test.** Other tests come from the plan of the feature.
 - **No end-to-end tests.** They took too long.
