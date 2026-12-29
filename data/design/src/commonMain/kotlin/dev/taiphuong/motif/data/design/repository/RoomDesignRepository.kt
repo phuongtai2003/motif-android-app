@@ -18,6 +18,8 @@ import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
+import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import kotlin.time.Clock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -34,10 +36,11 @@ private val feedPaging = PagingConfig(
 internal class RoomDesignRepository(
     private val designDao: DesignDao,
     private val collectionDao: CollectionDao,
+    private val templateRepository: TemplateRepository,
     private val currentTimeMillis: () -> Long,
 ) : DesignRepository {
-    constructor(designDao: DesignDao, collectionDao: CollectionDao) :
-        this(designDao, collectionDao, { Clock.System.now().toEpochMilliseconds() })
+    constructor(designDao: DesignDao, collectionDao: CollectionDao, templateRepository: TemplateRepository) :
+        this(designDao, collectionDao, templateRepository, { Clock.System.now().toEpochMilliseconds() })
 
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
         Pager(feedPaging) { designDao.feedPages(type?.name) }.flow
@@ -45,6 +48,14 @@ internal class RoomDesignRepository(
 
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         designDao.observeFirstOfFeed(type?.name).map { id -> id?.let(::DesignId) }
+
+    override suspend fun newestOfFeed(count: Int): List<Design> =
+        designDao.newestOfFeed(count).mapNotNull { it.toDesign() }
+
+    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
+        designDao.insertAtEndOfFeed(newRows(recipes))
+        FeedWriteResult.Written
+    }
 
     override fun observeDesign(id: DesignId): Flow<Design?> =
         designDao.observeDesign(id.value).map { listOfNotNull(it) }
@@ -73,6 +84,12 @@ internal class RoomDesignRepository(
         }
 
     private fun FeedRow.toDesign(): Design? = design.toDesign()?.copy(collectionCount = collectionCount)
+
+    private suspend fun newRows(recipes: List<Recipe>): List<DesignEntity> {
+        val types = templateRepository.templates().associate { it.id to it.type }
+        val now = currentTimeMillis()
+        return recipes.map { it.toRow(types.getValue(it.template), DesignSource.SHUFFLE, createdAt = now) }
+    }
 
     private fun componentTypeOf(row: DesignEntity): ComponentType? =
         ComponentType.entries.find { it.name == row.componentType }

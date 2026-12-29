@@ -5,10 +5,13 @@ import androidx.room3.Dao
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Insert
 import androidx.room3.Query
+import androidx.room3.Transaction
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.database.entity.FeedRow
 import kotlinx.coroutines.flow.Flow
+
+private const val FIRST_FEED = 1L
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
@@ -33,6 +36,26 @@ interface DesignDao {
         """,
     )
     fun observeFirstOfFeed(componentType: String?): Flow<Long?>
+
+    @Query("SELECT * FROM designs WHERE feedId IS NOT NULL ORDER BY feedId DESC, position DESC LIMIT :count")
+    suspend fun newestOfFeed(count: Int): List<DesignEntity>
+
+    @Transaction
+    suspend fun insertAtEndOfFeed(designs: List<DesignEntity>) {
+        val feedId = highestFeedId() ?: FIRST_FEED
+        val firstPosition = highestPosition(feedId)?.plus(1) ?: 0
+        insertAll(
+            designs.mapIndexed { index, design ->
+                design.copy(feedId = feedId, position = firstPosition + index)
+            },
+        )
+    }
+
+    @Query("SELECT MAX(feedId) FROM designs")
+    suspend fun highestFeedId(): Long?
+
+    @Query("SELECT MAX(position) FROM designs WHERE feedId = :feedId")
+    suspend fun highestPosition(feedId: Long): Long?
 
     @Query("SELECT * FROM designs WHERE id = :id")
     fun observeDesign(id: Long): Flow<DesignEntity?>

@@ -34,6 +34,15 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     override fun observeFirstOfFeed(componentType: String?): Flow<Long?> =
         table.map { rows -> rowsOfFeed(rows, componentType).firstOrNull()?.id }
 
+    override suspend fun newestOfFeed(count: Int): List<DesignEntity> = rows.filter { it.feedId != null }
+        .sortedWith(compareByDescending(DesignEntity::feedId).thenByDescending { it.position })
+        .take(count)
+
+    override suspend fun highestFeedId(): Long? = rows.mapNotNull { it.feedId }.maxOrNull()
+
+    override suspend fun highestPosition(feedId: Long): Long? =
+        rows.filter { it.feedId == feedId }.mapNotNull { it.position }.maxOrNull()
+
     override fun observeDesign(id: Long): Flow<DesignEntity?> = table.map { rows -> rows.find { it.id == id } }
 
     override suspend fun count(): Int {
@@ -43,6 +52,7 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     }
 
     override suspend fun insertAll(designs: List<DesignEntity>) {
+        checkWritable()
         insertCalls++
         write { it + designs.mapIndexed { index, design -> design.copy(id = nextId(it) + index) } }
     }

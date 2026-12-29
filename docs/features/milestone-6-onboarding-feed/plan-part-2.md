@@ -274,7 +274,7 @@ Rules for the builder:
 
 ### 2i: a page is stored in one go
 
-- [ ] 15. `insertAtEndOfFeed` reads the highest `feedId` (1 when there is none) and the highest `position` in it, and inserts all rows, in one transaction. `addToFeed` gives them the source `SHUFFLE` and maps `SQLiteException` to `Failed` with `writeOr`. `newestOfFeed` also counts hidden designs (AC-18, AC-26). T-12.
+- [x] 15. `insertAtEndOfFeed` reads the highest `feedId` (1 when there is none) and the highest `position` in it, and inserts all rows, in one transaction. `addToFeed` gives them the source `SHUFFLE` and maps `SQLiteException` to `Failed` with `writeOr`. `newestOfFeed` also counts hidden designs (AC-18, AC-26). T-12.
 - [ ] 16. `AddQuickMix` and its Koin module, listed in `SharedModules.kt` and in `MotifApplicationTest`. T-13.
   Files: `FeedWriteResult`, `AddQuickMix`, `TasteDomainModule` (new), `DesignDao`, `DesignRepository`, `RoomDesignRepository`, the two fakes, `SharedModules`, `shared/build.gradle.kts`, `MotifApplicationTest`, `app/build.gradle.kts`
   Check: unit `:core:database`, `:data:design`, `:domain:taste`, `:app:testDebugUnitTest`, then `:shared:iosSimulatorArm64Test`

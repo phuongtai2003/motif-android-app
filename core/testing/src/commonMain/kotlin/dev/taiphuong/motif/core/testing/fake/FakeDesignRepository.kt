@@ -11,9 +11,11 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
+import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
@@ -31,6 +33,7 @@ class FakeDesignRepository(
     private var saveCount = 0
     var failsWrites = false
     var writeMillis = 0L
+    val addedPages = mutableListOf<List<Recipe>>()
 
     fun setDesigns(designs: List<Design>) {
         storedDesigns.value = designs.map { StoredDesign(it) }
@@ -43,6 +46,20 @@ class FakeDesignRepository(
 
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         designsOfFeed(type).map { it.firstOrNull()?.id }
+
+    override suspend fun newestOfFeed(count: Int): List<Design> =
+        designsOfFeed(type = null).first().takeLast(count).reversed()
+
+    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
+        delay(writeMillis)
+        if (failsWrites) return FeedWriteResult.Failed
+        addedPages += recipes
+        val firstId = nextId().value
+        storedDesigns.update { stored ->
+            stored + recipes.mapIndexed { index, recipe -> StoredDesign(Design(DesignId(firstId + index), recipe)) }
+        }
+        return FeedWriteResult.Written
+    }
 
     override fun observeDesign(id: DesignId): Flow<Design?> =
         storedDesigns.map { stored -> stored.find { it.design.id == id }?.design }
@@ -83,7 +100,7 @@ class FakeDesignRepository(
 
     private fun find(id: DesignId): StoredDesign? = storedDesigns.value.find { it.design.id == id }
 
-    private fun nextId() = DesignId(storedDesigns.value.maxOf { it.design.id.value } + 1)
+    private fun nextId() = DesignId((storedDesigns.value.maxOfOrNull { it.design.id.value } ?: 0) + 1)
 
     private data class StoredDesign(val design: Design, val parent: DesignId? = null, val saveNumber: Int = 0) {
         fun withSaved(isSaved: Boolean, saveNumber: Int) =

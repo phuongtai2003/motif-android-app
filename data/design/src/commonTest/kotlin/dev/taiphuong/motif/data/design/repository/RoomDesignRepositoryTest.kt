@@ -7,12 +7,15 @@ import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.data.design.mapper.toRow
+import dev.taiphuong.motif.data.design.readManifests
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
+import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,7 +38,8 @@ class RoomDesignRepositoryTest {
     private val designDao = FakeDesignDao(listOf(firstRow, unreadableRow, secondRow))
     private val collectionDao = FakeCollectionDao(designDao)
     private var now = NOW
-    private val repository = RoomDesignRepository(designDao, collectionDao, currentTimeMillis = { now })
+    private val templates = FakeTemplateRepository(readManifests())
+    private val repository = RoomDesignRepository(designDao, collectionDao, templates, currentTimeMillis = { now })
     private val changedRecipe = sampleRecipes.first().copy(
         title = "Another title",
         tokens = mapOf("radius" to TokenValue.Number(8)),
@@ -111,6 +115,48 @@ class RoomDesignRepositoryTest {
         val repository = repositoryOf(FakeDesignDao(listOf(unreadableRow, secondRow)))
 
         assertEquals(DesignId(3), repository.observeFirstOfFeed(type = null).first())
+    }
+
+    @Test
+    fun `a new page comes after the ten samples with its source and the types of its templates`() = runTest {
+        val samples = sampleRecipes.mapIndexed { index, recipe ->
+            row(id = index + 1L, title = recipe.title).copy(position = index.toLong())
+        }
+        val designDao = FakeDesignDao(samples)
+        val card = changedRecipe.copy(template = "music_card_03")
+        val button = changedRecipe.copy(template = "cta_button_01")
+
+        val result = repositoryOf(designDao).addToFeed(listOf(card, button))
+
+        assertEquals(FeedWriteResult.Written, result)
+        assertEquals(
+            samples + listOf(
+                card.toRow(ComponentType.CARD, DesignSource.SHUFFLE, NOW).copy(id = 11, feedId = 1, position = 10),
+                button.toRow(ComponentType.BUTTON, DesignSource.SHUFFLE, NOW).copy(id = 12, feedId = 1, position = 11),
+            ),
+            designDao.rows,
+        )
+    }
+
+    @Test
+    fun `a new page fails and adds no row when the disk is full`() = runTest {
+        designDao.failsWrites = true
+
+        val result = repository.addToFeed(List(20) { changedRecipe })
+
+        assertEquals(FeedWriteResult.Failed, result)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
+    }
+
+    @Test
+    fun `the newest designs of the feed come last first with the hidden ones and without unreadable ones`() = runTest {
+        val hiddenRow = row(id = 5, title = "Slow Harbor").copy(hiddenAt = NOW)
+        val rows = listOf(firstRow, secondRow, unreadableRow, hiddenRow)
+        val designDao = FakeDesignDao(rows.mapIndexed { index, row -> row.copy(position = index.toLong()) })
+
+        val titles = repositoryOf(designDao).newestOfFeed(count = 3).map { it.title }
+
+        assertEquals(listOf("Slow Harbor", "Lemon Press"), titles)
     }
 
     @Test
@@ -242,7 +288,7 @@ class RoomDesignRepositoryTest {
     fun `a copy of a design with an unknown component type fails and writes nothing`() = runTest {
         val unknownTypeRow = firstRow.copy(componentType = "HOLOGRAM")
         val designDao = FakeDesignDao(listOf(unknownTypeRow))
-        val repository = RoomDesignRepository(designDao, FakeCollectionDao(designDao), currentTimeMillis = { NOW })
+        val repository = repositoryOf(designDao)
 
         val result = repository.saveCopy(DesignId(4), changedRecipe)
 
@@ -274,7 +320,7 @@ class RoomDesignRepositoryTest {
     )
 
     private fun repositoryOf(designDao: FakeDesignDao) =
-        RoomDesignRepository(designDao, FakeCollectionDao(designDao), currentTimeMillis = { NOW })
+        RoomDesignRepository(designDao, FakeCollectionDao(designDao), templates, currentTimeMillis = { NOW })
 
     private fun row(id: Long, title: String): DesignEntity = sampleRecipes.first().copy(title = title)
         .toRow(ComponentType.LIST, DesignSource.SAMPLE, createdAt = 0)
