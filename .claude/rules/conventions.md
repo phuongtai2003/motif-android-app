@@ -158,7 +158,7 @@ Brief and progress: `docs/motif.md`. Module map: `docs/project-overview.md`. Bot
   - Their samples put the engine into an `AndroidViewModel`, use Hilt and write `_state.value = `. Here only the two `LiteRtModelEngine` files name the engine, Koin builds the classes, and state changes with `_state.update { }`.
   - They know Android only. Check on iOS too when the code is shared.
   - The performance skill is for a named file or a measured problem, not for a scan of the whole app.
-  - Their files stay as they came. To update one, replace its folder with the one of a newer commit, read what changed, and write the new commit here.
+  - Their files stay as they came, and they are committed. To update them, run `android skills update --all --agent=claude-code --project=.` at the top of the project, read what changed with `git diff`, and write the newest commit of `github.com/android/skills` here. To add one, run `android skills add <name> --agent=claude-code --project=.` and copy `LICENSE.txt` into its folder, because the command leaves it out. Always name the agent, or the command also makes a folder `skills/` at the top of the project. An update does not delete files that Google removed.
 - **Format:** when a feature is complete, run `./gradlew spotlessApply`, read what it changed, then run the final `./gradlew check`, which includes `spotlessCheck`. The style is ktlint's `android_studio` with lines up to 120 characters, set in `.editorconfig`. When ktlint can't fix a line, change it by hand instead of switching a rule off.
 
 ## Tests
