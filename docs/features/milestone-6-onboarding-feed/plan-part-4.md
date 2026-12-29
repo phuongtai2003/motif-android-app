@@ -142,7 +142,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 
 ### 4d: shared parts of the screens
 - [x] 11. Move, without a change of looks: `EdgeSafeSlider` with `SystemGestures` to `:core:designsystem` `slider/` (new: `onValueChangeFinished`), `WholeWordsAutoSize` to `text/`, `IconSticker` to `component/`. Their tests move along
-- [ ] 12. `PickCard`, `PaletteBlock`, the 12 theme icons (`ic_music_note` and so on, Material Symbols, `#FFFFFFFF`). T-13
+- [x] 12. `PickCard`, `PaletteBlock`, the 12 theme icons (`ic_music_note` and so on, Material Symbols, `#FFFFFFFF`). T-13
 - [ ] 13. `:core:render`: `LiveDesign(recipe, size)` beside `DesignPreview(recipe, size)`, both with the normal font size
 
 ### 4e: Welcome and the steps up to Feel
