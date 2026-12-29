@@ -1,0 +1,19 @@
+# Scrolls Feed from where it is to its end and sees buttons and no card on each screen.
+# Not run on its own: quick-mix.yaml runs it after a tap on "Buttons".
+# The swipes are slow and shorter than the grid, so that no row is skipped.
+appId: dev.taiphuong.motif
+---
+- repeat:
+    times: 200
+    while:
+      notVisible: "Quick mix"
+    commands:
+      - assertVisible: ".*, button"
+      - assertNotVisible: ".*, card"
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 35%
+          duration: 1000
+- assertVisible: "Quick mix"
+- assertVisible: ".*, button"
+- assertNotVisible: ".*, card"

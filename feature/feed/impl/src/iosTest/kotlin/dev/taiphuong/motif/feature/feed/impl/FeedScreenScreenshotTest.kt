@@ -17,10 +17,10 @@ class FeedScreenScreenshotTest {
     fun feedDark() = capture("feedDark", cellsOfThreeTypes, darkTheme = true)
 
     @Test
-    fun emptyLight() = capture("emptyLight", emptyList(), darkTheme = false)
+    fun emptyLight() = capture("emptyLight", emptyList(), darkTheme = false, MixState.FAILED)
 
     @Test
-    fun emptyDark() = capture("emptyDark", emptyList(), darkTheme = true)
+    fun emptyDark() = capture("emptyDark", emptyList(), darkTheme = true, MixState.FAILED)
 
     @Test
     fun scrolledLight() = capture("scrolledLight", cellsToScroll, darkTheme = false) { scrollUp() }

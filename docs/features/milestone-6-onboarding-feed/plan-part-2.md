@@ -316,11 +316,11 @@ Rules for the builder:
 
 ### 2m: Feed fills itself, and the samples go
 
-- [ ] 21. An empty Feed or type fills itself (AC-25). "No designs yet" goes, and `FeedProblem.kt` shows the failure with an empty grid. T-16.
-- [ ] 22. A new database gets no samples (AC-32). `EncryptedDesignStorage` loses its templates and its clock, `DesignDao.count` goes, and `SampleDesigns.kt` moves to `src/commonTest`. `DesignSource.SAMPLE` stays for existing installs. T-17.
+- [x] 21. An empty Feed or type fills itself (AC-25). "No designs yet" goes, and `FeedProblem.kt` shows the failure with an empty grid. T-16.
+- [x] 22. A new database gets no samples (AC-32). `EncryptedDesignStorage` loses its templates and its clock, `DesignDao.count` goes, and `SampleDesigns.kt` moves to `src/commonTest`. `DesignSource.SAMPLE` stays for existing installs. T-17.
   Files: `FeedProblem` (new), the Feed files, `EncryptedDesignStorage`, `DesignDataModule`, `SampleDesigns` (moved), `DesignDao`, their tests, the pictures `emptyLight` and `emptyDark`
   Check: unit `:feature:feed:impl`, `:data:design`, `:core:database`
-- [ ] 23. `start-fresh-ios.yaml`: Feed has a cell and "Quick mix" at its end, and the same first name after the restart. New is `quick-mix.yaml`, for both platforms, T-18.
+- [x] 23. `start-fresh-ios.yaml`: Feed has a cell and "Quick mix" at its end, and the same first name after the restart. New is `quick-mix.yaml`, for both platforms, T-18.
   Check: `scripts/ios_error_screen.sh`. Then `quick-mix.yaml` and `smoke.yaml` on each platform, on a cleared app
 
 ### 2n: the pictures in all sizes, and the measurement
@@ -419,3 +419,10 @@ Rules for the builder:
 - **Step 20: `blur.yaml` drags "Surface opacity" to the left first.** Five of the seven styles have a solid surface, and behind one no blur shows, so both pictures would be the same.
 - **Step 20: `shuffle.yaml` also compares every color of the prompt.** The first and the last color of the panel are only two of the four that it checked before.
 - **Step 20: `shared/scroll-to-control.yaml` is new.** All four flows scroll a control above "Shuffle" with it.
+- **Step 21: only the newest check of `fillIfEmpty()` can start a page.** A newer check and the start of a mix cancel the one before. So a check that read "empty" before a page was written, or before a mix failed, ends without an effect.
+- **Step 21: `AfterLoadingWait.kt` is new.** The footer and the empty grid both wait 300 ms before they show `MotifLoadingIndicator`.
+- **Step 21: `emptyLight` and `emptyDark` change here and not in step 22,** because they now show `FeedProblem`.
+- **Step 22: T-17 checks that the storage only opens the database.** It has no way to write a row any more, because it gets the `DatabaseGate` and nothing else.
+- **Step 23: three new files in `shared/`.** `scroll-to-quick-mix.yaml` leads to the end of Feed, `add-quick-mix.yaml` taps there and sees the grid grow, and `assert-only-buttons.yaml` looks for a card on each screen down to the end.
+- **Step 23: `quick-mix.yaml` reads the name of the top design in Detail.** The first cell that Maestro finds can be one behind the top bar, on both platforms. The place itself is compared as a picture, as in `turn-ios.yaml`.
+- **Step 23: `smoke.yaml` on a cleared app on iOS is the run inside `ios_error_screen.sh`,** which starts it on a new simulator.

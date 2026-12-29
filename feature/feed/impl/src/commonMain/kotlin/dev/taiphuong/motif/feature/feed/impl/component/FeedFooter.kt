@@ -13,8 +13,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -32,14 +30,11 @@ import dev.taiphuong.motif.feature.feed.impl.feed_mix_failed
 import dev.taiphuong.motif.feature.feed.impl.feed_mix_ready
 import dev.taiphuong.motif.feature.feed.impl.feed_mix_retry
 import dev.taiphuong.motif.feature.feed.impl.feed_mix_working
-import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val MinimumFooterHeight = 112.dp
-private val LoadingIndicatorWait = 300.milliseconds
 
 @Composable
 internal fun FeedFooter(mix: MixState, onQuickMix: () -> Unit, modifier: Modifier = Modifier) {
@@ -68,11 +63,7 @@ private fun MixButton(mix: MixState, onQuickMix: () -> Unit) {
 
 @Composable
 private fun WorkingIcon() {
-    val isWaitOver by produceState(initialValue = false) {
-        delay(LoadingIndicatorWait)
-        value = true
-    }
-    if (isWaitOver) MotifLoadingIndicator(Modifier.size(ButtonDefaults.IconSize)) else ShuffleIcon()
+    AfterLoadingWait(before = { ShuffleIcon() }) { MotifLoadingIndicator(Modifier.size(ButtonDefaults.IconSize)) }
 }
 
 @Composable

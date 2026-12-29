@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.feature.feed.impl
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
-import dev.taiphuong.motif.core.designsystem.component.Sticker
+import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
@@ -41,7 +40,9 @@ import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.PagedDesignGrid
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
+import dev.taiphuong.motif.feature.feed.impl.component.AfterLoadingWait
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
+import dev.taiphuong.motif.feature.feed.impl.component.FeedProblem
 import dev.taiphuong.motif.feature.feed.impl.component.TypeBar
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -101,19 +102,29 @@ private fun FeedContent(
     barPadding: PaddingValues,
 ) {
     if (state.firstDesign == null && !state.isLoading) {
-        EmptyFeed(modifier = Modifier.padding(barPadding))
+        FeedProblem(onRetry = onQuickMix, modifier = Modifier.padding(barPadding))
     } else {
-        key(state.selectedType) {
-            PagedDesignGrid(
-                cells = cells,
-                onDesignClick = onDesignClick,
-                onSavedChange = onSavedChange,
-                onAddToCollection = onAddToCollection,
-                contentPadding = barPadding,
-                selectedDesign = selectedDesign,
-                footer = { FeedFooter(state.mix, onQuickMix) },
-            )
+        Box {
+            key(state.selectedType) {
+                PagedDesignGrid(
+                    cells = cells,
+                    onDesignClick = onDesignClick,
+                    onSavedChange = onSavedChange,
+                    onAddToCollection = onAddToCollection,
+                    contentPadding = barPadding,
+                    selectedDesign = selectedDesign,
+                    footer = { FeedFooter(state.mix, onQuickMix) },
+                )
+            }
+            if (state.isLoading) FeedLoading(Modifier.padding(barPadding))
         }
+    }
+}
+
+@Composable
+private fun FeedLoading(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        AfterLoadingWait { MotifLoadingIndicator() }
     }
 }
 
@@ -167,22 +178,6 @@ private fun SettingsButton(onClick: () -> Unit) {
         Icon(
             painter = painterResource(MotifIcons.Settings),
             contentDescription = stringResource(Res.string.feed_settings),
-        )
-    }
-}
-
-@Composable
-private fun EmptyFeed(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
-        Text(
-            text = stringResource(Res.string.feed_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

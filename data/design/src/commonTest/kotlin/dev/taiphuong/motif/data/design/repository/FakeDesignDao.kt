@@ -18,8 +18,6 @@ private const val SQLITE_FULL = 13
 internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao {
     private val table = MutableStateFlow(rows)
     val rows: List<DesignEntity> get() = table.value
-    var insertCalls = 0
-        private set
     var failsWrites = false
     var collectionCountOf: (designId: Long) -> Int = { 0 }
     val feedReads = mutableListOf<List<Long>>()
@@ -45,15 +43,8 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override fun observeDesign(id: Long): Flow<DesignEntity?> = table.map { rows -> rows.find { it.id == id } }
 
-    override suspend fun count(): Int {
-        val size = rows.size
-        yield()
-        return size
-    }
-
     override suspend fun insertAll(designs: List<DesignEntity>) {
         checkWritable()
-        insertCalls++
         write { it + designs.mapIndexed { index, design -> design.copy(id = nextId(it) + index) } }
     }
 

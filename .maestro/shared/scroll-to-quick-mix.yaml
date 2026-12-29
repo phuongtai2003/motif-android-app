@@ -1,0 +1,19 @@
+# Scrolls Feed down to "Quick mix" at its very end.
+# Not run on its own: add-quick-mix.yaml and start-fresh-ios.yaml run it.
+# "Quick mix" counts as visible as soon as its edge is, so one more swipe leads to the very end. 200 swipes are enough
+# for more than 1,000 designs.
+appId: dev.taiphuong.motif
+---
+- repeat:
+    times: 200
+    while:
+      notVisible: "Quick mix"
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 25%
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd
+- assertVisible: "Quick mix"
