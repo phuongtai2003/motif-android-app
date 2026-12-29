@@ -1,11 +1,13 @@
 package dev.taiphuong.motif.data.taste.repository
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.FeelChange
@@ -25,6 +27,9 @@ private val sharpnessKey = floatPreferencesKey("sharpness")
 private val densityKey = floatPreferencesKey("density")
 private val feelChangeKey = stringPreferencesKey("feel_change")
 private val wantsFreshFeedKey = booleanPreferencesKey("wants_fresh_feed")
+
+internal val damagedTasteFileHandler =
+    ReplaceFileCorruptionHandler { preferencesOf(stepKey to OnboardingStep.DONE.name) }
 
 internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore<Preferences>) :
     TasteSettingsRepository {

@@ -29,8 +29,10 @@ fun createPreferencesDataStore(
     supportFolder: Path,
     fileName: String,
     scope: CoroutineScope,
+    corruptionHandler: ReplaceFileCorruptionHandler<Preferences> =
+        ReplaceFileCorruptionHandler { emptyPreferences() },
 ): DataStore<Preferences> = PreferenceDataStoreFactory.createWithPath(
-    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+    corruptionHandler = corruptionHandler,
     scope = scope,
     produceFile = { (supportFolder / DATA_STORE_FOLDER).also(::makeFolderWithoutBackup) / fileName },
 )

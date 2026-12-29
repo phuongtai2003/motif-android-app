@@ -3,6 +3,7 @@ package dev.taiphuong.motif.data.taste.di
 import dev.taiphuong.motif.core.datastore.applicationSupportFolder
 import dev.taiphuong.motif.core.datastore.createPreferencesDataStore
 import dev.taiphuong.motif.data.taste.repository.DataStoreTasteSettingsRepository
+import dev.taiphuong.motif.data.taste.repository.damagedTasteFileHandler
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,7 +22,12 @@ internal actual val tasteSettingsModule: Module = module {
     single(tasteScope) { CoroutineScope(Dispatchers.IO + SupervisorJob()) } onClose { it?.cancel() }
     single {
         DataStoreTasteSettingsRepository(
-            createPreferencesDataStore(applicationSupportFolder(), "tastes.preferences_pb", get(tasteScope)),
+            createPreferencesDataStore(
+                supportFolder = applicationSupportFolder(),
+                fileName = "tastes.preferences_pb",
+                scope = get(tasteScope),
+                corruptionHandler = damagedTasteFileHandler,
+            ),
         )
     } bind TasteSettingsRepository::class
 }
