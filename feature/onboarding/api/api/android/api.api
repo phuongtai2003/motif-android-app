@@ -33,6 +33,14 @@ public final class dev/taiphuong/motif/feature/onboarding/api/OnboardingNavKey :
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class dev/taiphuong/motif/feature/onboarding/api/StartOverNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/onboarding/api/StartOverNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+	public fun toString ()Ljava/lang/String;
+}
+
 public final class dev/taiphuong/motif/feature/onboarding/api/TastePart : java/lang/Enum {
 	public static final field FEEL Ldev/taiphuong/motif/feature/onboarding/api/TastePart;
 	public static final field STYLES Ldev/taiphuong/motif/feature/onboarding/api/TastePart;
