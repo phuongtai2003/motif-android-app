@@ -23,6 +23,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import dev.taiphuong.motif.core.designsystem.MotifIcons
@@ -31,10 +35,13 @@ import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.PagedDesignGrid
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
+import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import dev.taiphuong.motif.feature.feed.impl.component.TypeBar
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -48,6 +55,7 @@ internal fun FeedScreen(
     onSavedChange: (DesignId, Boolean) -> Unit,
     onAddToCollection: (DesignId) -> Unit,
     onTypeSelect: (ComponentType?) -> Unit,
+    onQuickMix: () -> Unit,
     onSettingsClick: () -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -73,9 +81,11 @@ internal fun FeedScreen(
                 onDesignClick = onDesignClick,
                 onSavedChange = onSavedChange,
                 onAddToCollection = onAddToCollection,
+                onQuickMix = onQuickMix,
                 barPadding = barPadding,
             )
         }
+        if (state.mix == MixState.ADDED) DesignsAddedForScreenReader()
     }
 }
 
@@ -87,6 +97,7 @@ private fun FeedContent(
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onAddToCollection: (DesignId) -> Unit,
+    onQuickMix: () -> Unit,
     barPadding: PaddingValues,
 ) {
     if (state.firstDesign == null && !state.isLoading) {
@@ -100,9 +111,21 @@ private fun FeedContent(
                 onAddToCollection = onAddToCollection,
                 contentPadding = barPadding,
                 selectedDesign = selectedDesign,
+                footer = { FeedFooter(state.mix, onQuickMix) },
             )
         }
     }
+}
+
+@Composable
+private fun DesignsAddedForScreenReader() {
+    val message = stringResource(Res.string.feed_mix_added, DESIGNS_IN_A_PAGE.withPhoneDigits())
+    Box(
+        Modifier.size(1.dp).semantics {
+            liveRegion = LiveRegionMode.Polite
+            contentDescription = message
+        },
+    )
 }
 
 @Composable

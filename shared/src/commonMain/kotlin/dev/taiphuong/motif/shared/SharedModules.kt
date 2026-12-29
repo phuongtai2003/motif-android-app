@@ -5,6 +5,7 @@ import dev.taiphuong.motif.data.generation.di.generationDataModule
 import dev.taiphuong.motif.data.settings.settingsDataModule
 import dev.taiphuong.motif.domain.design.di.designDomainModule
 import dev.taiphuong.motif.domain.generation.di.generationDomainModule
+import dev.taiphuong.motif.domain.taste.di.tasteDomainModule
 import dev.taiphuong.motif.feature.benchmark.impl.di.benchmarkFeatureModule
 import dev.taiphuong.motif.feature.detail.impl.di.detailFeatureModule
 import dev.taiphuong.motif.feature.feed.impl.di.feedFeatureModule
@@ -26,6 +27,7 @@ val sharedModules: List<Module> = listOf(
     settingsDataModule,
     designDomainModule,
     generationDomainModule,
+    tasteDomainModule,
     benchmarkFeatureModule,
     detailFeatureModule,
     feedFeatureModule,

@@ -4,6 +4,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingSource
 import androidx.paging.testing.TestPager
 import androidx.room3.Room
+import androidx.sqlite.SQLiteException
 import app.cash.turbine.test
 import dev.taiphuong.motif.core.database.MotifDatabase
 import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
@@ -14,6 +15,7 @@ import dev.taiphuong.motif.core.database.testDriver
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
@@ -113,6 +115,70 @@ class DesignDaoTest {
     }
 
     @Test
+    fun `a page gets the next positions of the highest feed after its hidden rows too`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Feed 1", feedId = 1, position = 9),
+                designRow(title = "Feed 2", feedId = 2, position = 3),
+                designRow(title = "Feed 2, hidden", feedId = 2, position = 4, hiddenAt = 5),
+                designRow(title = "Not in a feed", feedId = null, position = null),
+            ),
+        )
+
+        dao.insertAtEndOfFeed(pageOf("New 1", "New 2"))
+
+        assertEquals(
+            listOf(
+                Triple("Feed 1", 1L, 9L),
+                Triple("Feed 2", 2L, 3L),
+                Triple("New 1", 2L, 5L),
+                Triple("New 2", 2L, 6L),
+            ),
+            placesInFeed(),
+        )
+    }
+
+    @Test
+    fun `a page in an empty feed is in feed 1 from position 0`() = runTest {
+        dao.insertAll(listOf(designRow(title = "Not in a feed", feedId = null, position = null)))
+
+        dao.insertAtEndOfFeed(pageOf("New 1", "New 2"))
+
+        assertEquals(
+            listOf(Triple("New 1", 1L, 0L), Triple("New 2", 1L, 1L)),
+            placesInFeed(),
+        )
+    }
+
+    @Test
+    fun `a page with one row that can't be stored throws and stores none of its rows`() = runTest {
+        dao.insertAll(listOf(designRow(title = "Stored")))
+        val rowWithUsedId = designRow(title = "New 3").copy(id = rowOf("Stored").id)
+
+        assertFailsWith<SQLiteException> { dao.insertAtEndOfFeed(pageOf("New 1", "New 2") + rowWithUsedId) }
+
+        assertEquals(1, dao.count())
+        assertEquals("Stored", dao.design(rowWithUsedId.id)?.title)
+    }
+
+    @Test
+    fun `the newest rows of the feed come by feed and position with the hidden ones`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Feed 2, position 0", feedId = 2, position = 0),
+                designRow(title = "Feed 1, position 1", feedId = 1, position = 1),
+                designRow(title = "Feed 1, position 0", feedId = 1, position = 0),
+                designRow(title = "Not in a feed", feedId = null, position = null),
+                designRow(title = "Feed 2, position 1, hidden", feedId = 2, position = 1, hiddenAt = 5),
+            ),
+        )
+
+        val titles = dao.newestOfFeed(count = 3).map { it.title }
+
+        assertEquals(listOf("Feed 2, position 1, hidden", "Feed 2, position 0", "Feed 1, position 1"), titles)
+    }
+
+    @Test
     fun `a design is found by its id`() = runTest {
         dao.insertAll(listOf(designRow(title = "First"), designRow(title = "Second")))
         val second = rowOf("Second")
@@ -183,6 +249,11 @@ class DesignDaoTest {
         assertEquals(first, dao.design(first.id))
         assertNull(dao.design(id = 99))
     }
+
+    private suspend fun placesInFeed(): List<Triple<String, Long?, Long?>> =
+        feedPages(componentType = null).flatten().map { it.design }.map { Triple(it.title, it.feedId, it.position) }
+
+    private fun pageOf(vararg titles: String) = titles.map { designRow(it, feedId = null, position = null) }
 
     private suspend fun rowOf(title: String): DesignEntity =
         feedPages(componentType = null).flatten().map { it.design }.single { it.title == title }

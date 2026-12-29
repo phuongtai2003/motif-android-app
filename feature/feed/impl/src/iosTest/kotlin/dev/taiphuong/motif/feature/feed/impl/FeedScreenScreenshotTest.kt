@@ -28,6 +28,23 @@ class FeedScreenScreenshotTest {
     @Test
     fun scrolledDark() = capture("scrolledDark", cellsToScroll, darkTheme = true) { scrollUp() }
 
+    @Test
+    fun mixReadyLight() = captureFooter("mixReadyLight", MixState.READY, darkTheme = false)
+
+    @Test
+    fun mixReadyDark() = captureFooter("mixReadyDark", MixState.READY, darkTheme = true)
+
+    @Test
+    fun mixFailedLight() = captureFooter("mixFailedLight", MixState.FAILED, darkTheme = false)
+
+    @Test
+    fun mixFailedDark() = captureFooter("mixFailedDark", MixState.FAILED, darkTheme = true)
+
+    private fun captureFooter(name: String, mix: MixState, darkTheme: Boolean) =
+        capture(name, cellsOfTenDesigns, darkTheme, mix) {
+            onRoot().performTouchInput { repeat(3) { swipeUp() } }
+        }
+
     private fun SkikoComposeUiTest.scrollUp() {
         onRoot().performTouchInput { swipeUp(startY = height * 0.8f, endY = height * 0.5f) }
     }
@@ -36,6 +53,7 @@ class FeedScreenScreenshotTest {
         name: String,
         cells: List<DesignCell>,
         darkTheme: Boolean,
+        mix: MixState = MixState.READY,
         beforePicture: SkikoComposeUiTest.() -> Unit = {},
     ) = iosPicture(
         name = "${this::class.qualifiedName}.$name",
@@ -44,6 +62,6 @@ class FeedScreenScreenshotTest {
         density = 3f,
         beforePicture = beforePicture,
     ) {
-        FeedPicture(cells, darkTheme)
+        FeedPicture(cells, darkTheme, mix = mix)
     }
 }

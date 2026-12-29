@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.model.Tastes
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.domain.taste.rule.PageWish
 import dev.taiphuong.motif.domain.taste.rule.planPage
 import kotlin.random.Random
@@ -22,7 +23,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 
 private const val PAGES = 50
-private const val DESIGNS_IN_A_PAGE = 20
 private const val SEED = 7
 private const val NEWEST_DESIGNS = 200
 private const val WEIGHT_OF_A_PICK = 11.0

@@ -274,14 +274,14 @@ Rules for the builder:
 
 ### 2i: a page is stored in one go
 
-- [ ] 15. `insertAtEndOfFeed` reads the highest `feedId` (1 when there is none) and the highest `position` in it, and inserts all rows, in one transaction. `addToFeed` gives them the source `SHUFFLE` and maps `SQLiteException` to `Failed` with `writeOr`. `newestOfFeed` also counts hidden designs (AC-18, AC-26). T-12.
-- [ ] 16. `AddQuickMix` and its Koin module, listed in `SharedModules.kt` and in `MotifApplicationTest`. T-13.
+- [x] 15. `insertAtEndOfFeed` reads the highest `feedId` (1 when there is none) and the highest `position` in it, and inserts all rows, in one transaction. `addToFeed` gives them the source `SHUFFLE` and maps `SQLiteException` to `Failed` with `writeOr`. `newestOfFeed` also counts hidden designs (AC-18, AC-26). T-12.
+- [x] 16. `AddQuickMix` and its Koin module, listed in `SharedModules.kt` and in `MotifApplicationTest`. T-13.
   Files: `FeedWriteResult`, `AddQuickMix`, `TasteDomainModule` (new), `DesignDao`, `DesignRepository`, `RoomDesignRepository`, the two fakes, `SharedModules`, `shared/build.gradle.kts`, `MotifApplicationTest`, `app/build.gradle.kts`
   Check: unit `:core:database`, `:data:design`, `:domain:taste`, `:app:testDebugUnitTest`, then `:shared:iosSimulatorArm64Test`
 
 ### 2j: the footer
 
-- [ ] 17. The footer with its four states, the fade and the text for a screen reader (AC-23, AC-24, AC-26). T-14, T-15.
+- [x] 17. The footer with its four states, the fade and the text for a screen reader (AC-23, AC-24, AC-26). T-14, T-15.
   Files: `FeedFooter` (new), the Feed files, pictures of the footer ready and failed, light and dark, on both platforms
   Check: unit `:feature:feed:impl`, pictures `:feature:feed:impl`
 
@@ -408,3 +408,7 @@ Rules for the builder:
 - **Step 12: `rule/` of `:domain:taste` has 6 files, not 5.** `LastUse.kt` says how long ago something was used. Pairs, sets of texts and names all follow it.
 - **Step 12: `DesignMaterial` refuses a template without texts and a tone without words,** so the picker needs no fallback.
 - **Step 14: T-11 plans its 50 pages four times:** "All" without a taste, and "All", "Cards" and "Buttons" with one style and one tone picked. Without a taste no page has the same template, palette and style twice, so the rule about it would not be tried.
+- **Step 16: all of `AddQuickMix` runs on `Dispatchers.Default`, not only `planPage`.** The newest 200 designs come out of the database as JSON, and reading them would hold up the main thread too.
+- **Step 16: `DESIGNS_IN_A_PAGE` is public,** because the texts of the footer name it. `NewDesignsTest` uses it in place of its own 20.
+- **Step 17: the footer lays out all its lines and shows one.** So it has the same height in each state, also with large text, where the line of the failure is the longest.
+- **Step 17: more pictures changed than the four new ones.** `feedLight` and `feedDark` show the end of their three designs, and on iOS the swipe of `scrolledLight` and `scrolledDark` ends at the end of the grid. All four have the footer now.

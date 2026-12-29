@@ -16,7 +16,7 @@ import org.koin.dsl.module
 
 val designDataModule: Module = module {
     includes(databaseModule)
-    single { RoomDesignRepository(get(), get()) } bind DesignRepository::class
+    single { RoomDesignRepository(get(), get(), get()) } bind DesignRepository::class
     single { RoomCollectionRepository(get()) } bind CollectionRepository::class
     single { EncryptedDesignStorage(get(), get(), get()) } bind DesignStorage::class
     singleOf(::AssetTemplateRepository) bind TemplateRepository::class

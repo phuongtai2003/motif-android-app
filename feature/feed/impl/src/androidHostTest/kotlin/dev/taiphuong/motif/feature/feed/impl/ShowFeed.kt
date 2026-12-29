@@ -11,6 +11,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
     cells: List<DesignCell>,
     darkTheme: Boolean,
     selectedDesign: DesignId? = null,
+    mix: MixState = MixState.READY,
     onModelBenchmarkClick: (() -> Unit)? = null,
 ) {
     val drawnFrame = mutableIntStateOf(0)
@@ -20,6 +21,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
             darkTheme = darkTheme,
             modifier = Modifier.drawBehind { drawnFrame.intValue },
             selectedDesign = selectedDesign,
+            mix = mix,
             onModelBenchmarkClick = onModelBenchmarkClick,
         )
     }

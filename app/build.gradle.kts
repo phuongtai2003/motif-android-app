@@ -44,6 +44,7 @@ dependencies {
     testImplementation(projects.core.testing)
     testImplementation(projects.domain.design)
     testImplementation(projects.domain.generation)
+    testImplementation(projects.domain.taste)
     testImplementation(projects.feature.benchmark.api)
     testImplementation(projects.feature.detail.api)
     testImplementation(projects.feature.library.api)

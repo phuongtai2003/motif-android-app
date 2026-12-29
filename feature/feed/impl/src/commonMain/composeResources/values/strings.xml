@@ -14,4 +14,10 @@
     <string name="feed_type_loader">Loaders</string>
     <string name="feed_type_date_picker">Date pickers</string>
     <string name="feed_type_empty_state">Empty states</string>
+    <string name="feed_mix">Quick mix</string>
+    <string name="feed_mix_retry">Retry</string>
+    <string name="feed_mix_ready">Adds %1$s new designs</string>
+    <string name="feed_mix_working">Mixing %1$s designs</string>
+    <string name="feed_mix_failed">Couldn't add designs. Check the free space on this phone.</string>
+    <string name="feed_mix_added">%1$s designs added</string>
 </resources>
