@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
@@ -60,6 +61,7 @@ private val useCases: List<KClass<*>> = listOf(
     ShuffleDesign::class,
     CreateCollection::class,
     RenameCollection::class,
+    CreateDesign::class,
     DeleteModel::class,
     DownloadModel::class,
     GenerateRecipe::class,

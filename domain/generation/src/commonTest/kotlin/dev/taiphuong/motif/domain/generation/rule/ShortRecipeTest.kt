@@ -38,6 +38,73 @@ class ShortRecipeTest {
     }
 
     @Test
+    fun `a typed text is one line in quotes with its goal and its topic`() {
+        val typed = request.copy(
+            component = "card",
+            styles = listOf("playful"),
+            theme = "travel",
+            tone = "mono",
+            userPrompt = " a card about\nmy \"cat\" ",
+        )
+
+        val lines = buildShortPrompt(typed, musicCard03).lines()
+
+        assertEquals(
+            listOf(
+                "Choose names and colors for a UI design.",
+                "User request: \"a card about my 'cat'\"",
+                "Goal: a card for this request, style playful, colors mono (black and white).",
+                "The name and the texts are about the topic of the request. If it names none, they are about travel.",
+                "The name and the texts never describe the style, the colors or the design itself.",
+            ),
+            lines.take(5),
+        )
+        assertEquals(buildShortPrompt(request, musicCard03).lines().drop(2), lines.drop(5))
+    }
+
+    @Test
+    fun `without a typed text the prompt is the one of the benchmark`() {
+        val prompt = """
+            Choose names and colors for a UI design.
+            Goal: music player card, theme "ocean at dusk", style glassmorphism, colors cool.
+            Reply with one line of minified JSON. No code block, no line breaks, no extra spaces.
+            "name" is the name of the design. "title" at most 24 characters, "subtitle" at most 32 characters.
+            Colors are #RRGGBB. Text must be easy to read on its background.
+            Every design has all of these keys: name, title, subtitle, bg, surface, primary, accent, text, tags.
+            Example:
+        """.trimIndent()
+
+        listOf(null, " ").forEach { text ->
+            val built = buildShortPrompt(request.copy(userPrompt = text), musicCard03)
+
+            assertEquals(prompt, built.substringBeforeLast("\n"))
+        }
+    }
+
+    @Test
+    fun `a name or a text that is blank or null counts as missing`() {
+        val replies = mapOf(
+            recipe(" ") to "name",
+            SHORT_RECIPE_JSON.replace("Slow Harbor", "") to "title",
+            SHORT_RECIPE_JSON.replace("\"Evening Mix\"", "null") to "subtitle",
+        )
+
+        replies.forEach { (reply, key) ->
+            val result = assertIs<ParseResult.Failed>(parseShortRecipe(reply, musicCard03))
+            assertEquals("These keys are missing: $key.", result.error)
+        }
+    }
+
+    @Test
+    fun `a size in the reply is dropped`() {
+        val reply = SHORT_RECIPE_JSON.replace("\"tags\"", "\"radius\":40,\"tags\"")
+
+        val raw = assertIs<ParseResult.Parsed>(parseShortRecipe(reply, musicCard03)).raw
+
+        assertEquals(setOf("bg", "surface", "primary", "accent", "text"), raw.tokens.keys)
+    }
+
+    @Test
     fun `the batch prompt lists every request in order`() {
         val prompt = buildShortBatchPrompt(benchmarkCases.take(5), musicCard03)
 

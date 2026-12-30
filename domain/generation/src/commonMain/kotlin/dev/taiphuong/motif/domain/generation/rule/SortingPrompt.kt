@@ -7,7 +7,7 @@ internal const val MOST_STYLES = 2
 
 private val whitespace = Regex("\\s+")
 
-private val toneHints = mapOf(
+internal val toneHints = mapOf(
     "warm" to "red, orange, yellow",
     "cool" to "blue, ice",
     "earthy" to "brown, green",
@@ -47,10 +47,10 @@ internal fun buildSortingPrompt(text: String, choices: WishChoices): String = bu
     append("Request: \"${asOneLineWithoutQuotes(text)}\"")
 }
 
-private fun asOneLineWithoutQuotes(text: String): String =
+internal fun asOneLineWithoutQuotes(text: String): String =
     text.trim().replace(whitespace, " ").replace('"', '\'')
 
-private fun withHint(name: String, hint: String?): String = if (hint == null) name else "$name ($hint)"
+internal fun withHint(name: String, hint: String?): String = if (hint == null) name else "$name ($hint)"
 
 private fun hintOf(component: ComponentType): String? = when (component) {
     ComponentType.CARD -> "one thing with its details, such as a song, a flight or the weather"

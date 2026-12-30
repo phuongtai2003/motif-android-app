@@ -142,10 +142,27 @@ class RecipeValidatorTest {
     }
 
     @Test
+    fun `text on a see-through surface is easy to read on the blended color`() {
+        val seeThrough = mapOf("bg" to "#000000", "surface" to "#FFFFFF", "surfaceAlpha" to "46", "text" to "#777777")
+
+        val tokens = valid(raw(tokens = seeThrough)).recipe.tokens
+
+        val text = assertIs<TokenValue.Color>(tokens["text"])
+        assertTrue(contrastRatio(text.hex, "#757575") >= 4.5, text.hex)
+    }
+
+    @Test
     fun `readable text is not changed`() {
         val result = valid(raw(tokens = mapOf("bg" to "#14161F", "text" to "#EDEFF7")))
 
         assertEquals(TokenValue.Color("#EDEFF7"), result.recipe.tokens["text"])
         assertEquals(emptyList(), result.repairs)
+    }
+
+    @Test
+    fun `a text that is too long is never cut inside an emoji`() {
+        val result = valid(raw(slots = mapOf("title" to "Happy birthday, Granny \uD83C\uDF89")))
+
+        assertEquals("Happy birthday, Granny", result.recipe.slots["title"])
     }
 }

@@ -3,6 +3,7 @@ package dev.taiphuong.motif.core.render
 import dev.taiphuong.motif.core.render.templates.ctaButton01PreviewRecipe
 import dev.taiphuong.motif.core.render.templates.musicCard03PreviewRecipe
 import dev.taiphuong.motif.core.render.templates.sampler01PreviewRecipe
+import dev.taiphuong.motif.domain.design.rule.STRONGEST_ACCENT_SHAPE_OPACITY
 import java.lang.reflect.Modifier
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -50,6 +51,16 @@ class TemplateRulesTest {
     @Test
     fun `templates never name the app theme`() {
         assertNoOffenders { template -> template.source.lines().filter { "MaterialTheme" in it } }
+    }
+
+    @Test
+    fun `a see-through accent is never stronger than the check of the text expects`() {
+        val opacity = Regex("""t\.accent\.copy\(alpha = ([\d.]+)f""")
+        assertNoOffenders { template ->
+            opacity.findAll(template.source).map { it.groupValues[1] }
+                .filter { it.toDouble() > STRONGEST_ACCENT_SHAPE_OPACITY }
+                .toList()
+        }
     }
 
     @Test

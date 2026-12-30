@@ -49,7 +49,7 @@ private fun repairSlots(
             repairs += "dropped unknown slot \"$name\""
             return@forEach
         }
-        val cleaned = value.replace(Regex("\\s*[\\r\\n]+\\s*"), " ").trim().take(spec.maxLength).trimEnd()
+        val cleaned = value.replace(Regex("\\s*[\\r\\n]+\\s*"), " ").trim().cutTo(spec.maxLength)
         when {
             cleaned.isEmpty() -> repairs += "slot \"$name\" was empty, used the default"
 
@@ -62,6 +62,9 @@ private fun repairSlots(
         }
     }
 }
+
+private fun String.cutTo(maxLength: Int): String =
+    take(maxLength).dropLastWhile { it.isHighSurrogate() }.trimEnd()
 
 private fun repairTokens(
     raw: Map<String, String>,
@@ -114,7 +117,7 @@ private fun fixTextContrast(
     val text = allTokens["text"] as? TokenValue.Color ?: return
     val behind = colorBehindText(allTokens) ?: return
     if (contrastRatio(text.hex, behind) >= MIN_TEXT_CONTRAST) return
-    val readable = readableTextColor(behind)
+    val readable = strongestTextColor(behind)
     tokens["text"] = TokenValue.Color(readable)
     repairs += "text color ${text.hex} was hard to read on $behind, used $readable"
 }
