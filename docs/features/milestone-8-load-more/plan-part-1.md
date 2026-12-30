@@ -147,7 +147,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 1. **New designs push the footer down.** Nothing on screen may move, so after two or three designs the progress and "Cancel" are below the screen, and the user meets them again at the end of Feed. The developer chose this over a bar that stays at the bottom, as in Create.
 2. **The test screen for models uses the new wording too.** It has the same prompt, and it should measure the one that is really used. Old results stay, but can't be compared exactly.
-3. **"Too hot" starts at Android's level "moderate".** Android says that apps should ["reduce power immediately"](https://source.android.com/docs/core/power/thermal-mitigation) there. If one page alone brings the vivo to it, the limit moves up to "severe".
+3. **"Too hot" starts at Android's level "moderate".** Android says that apps should ["reduce power immediately"](https://source.android.com/docs/core/power/thermal-mitigation) there. One page alone brought the vivo only to "light".
 
 ## Needs approval
 
@@ -159,7 +159,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 - **The model's own colors stay close to what it saw.** In T-8 it wrote 38 of 40 designs. The other two places got their planned design, because both tries looked almost like an earlier one. No name came twice in a page, and all 40 had a contrast of at least 7.4:1. A design took 4.9 seconds on the cloud computer.
 - **The change is safe as long as every request of the user keeps its place in `ModelSession`.** `USER` is the default, and the tests of sorting, creating and the benchmark stay as they are.
-- **Scrolling while the model writes was never measured.** If T-21 fails, the next design waits until the grid stands still.
+- **Scrolling is close to the limit while the model writes.** On the vivo 91.7% of the frames came within 32 ms (T-21), and 100% without a page. If it gets worse, the next design can wait until the grid stands still.
 - **The page holds the model in memory** for one to two minutes, about 0.9 GB. If the system ends the app, the stored designs stay.
 - **A second `MainActivity` that opens over the first one** starts before the first one stops. The page would then wait until the app is left and opened again. Nothing in Motif does this, so it is not handled. The notification of part 3 must not open a second one.
 - **No real iPhone was tried.** On the simulator the model runs on the CPU.
