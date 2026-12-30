@@ -52,7 +52,7 @@ internal class RoomDesignRepository(
     constructor(designDao: DesignDao, collectionDao: CollectionDao, templateRepository: TemplateRepository) :
         this(designDao, collectionDao, templateRepository, { Clock.System.now().toEpochMilliseconds() })
 
-    private val oldestCreatedAt = MutableStateFlow(currentTimeMillis() - keptWithoutSave.inWholeMilliseconds)
+    private val oldestCreatedAt = MutableStateFlow(thirtyDaysAgo())
 
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
         Pager(feedPaging) { designDao.feedPages(type?.name, oldestCreatedAt.value) }.flow
@@ -62,6 +62,18 @@ internal class RoomDesignRepository(
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         oldestCreatedAt.flatMapLatest { designDao.observeFirstOfFeed(type?.name, it) }
             .map { id -> id?.let(::DesignId) }
+
+    override fun observeFeedNumber(): Flow<Long?> = designDao.observeFeedNumber()
+
+    override suspend fun unseenInFeed(): Int? = try {
+        designDao.unseenInFeed(oldestCreatedAt.value)
+    } catch (_: SQLiteException) {
+        null
+    }
+
+    override fun history(): Flow<PagingData<Design>> =
+        Pager(feedPaging) { designDao.historyPages(thirtyDaysAgo()) }.flow
+            .map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } }
 
     override suspend fun newestOfFeed(count: Int): List<Design>? = try {
         designDao.newestOfFeed(count).mapNotNull { it.toDesign() }
@@ -78,6 +90,15 @@ internal class RoomDesignRepository(
     override suspend fun startFeedAgain(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
         designDao.startFeedAgain(newRows(recipes, DesignSource.SHUFFLE))
         FeedWriteResult.Written
+    }
+
+    override suspend fun startNewDay(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
+        designDao.startNewDay(newRows(recipes, DesignSource.SHUFFLE))
+        FeedWriteResult.Written
+    }
+
+    override suspend fun markSeen(ids: Set<DesignId>) = writeOr(Unit) {
+        designDao.setSeenAt(ids.map { it.value }.toSet(), currentTimeMillis())
     }
 
     override suspend fun design(id: DesignId): Design? = withContext(Dispatchers.Default) {
@@ -129,6 +150,8 @@ internal class RoomDesignRepository(
         designDao.deleteOld(oldestCreatedAt.value)
         oldestCreatedAt.value = EVERY_AGE
     }
+
+    private fun thirtyDaysAgo(): Long = currentTimeMillis() - keptWithoutSave.inWholeMilliseconds
 
     private suspend fun setHiddenAt(id: DesignId, hiddenAt: Long?): DesignWriteResult =
         writeOr(DesignWriteResult.Failed) {

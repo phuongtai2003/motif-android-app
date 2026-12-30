@@ -13,11 +13,21 @@ interface DesignRepository {
 
     fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?>
 
+    fun observeFeedNumber(): Flow<Long?>
+
+    suspend fun unseenInFeed(): Int?
+
+    fun history(): Flow<PagingData<Design>>
+
     suspend fun newestOfFeed(count: Int): List<Design>?
 
     suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult
 
     suspend fun startFeedAgain(recipes: List<Recipe>): FeedWriteResult
+
+    suspend fun startNewDay(recipes: List<Recipe>): FeedWriteResult
+
+    suspend fun markSeen(ids: Set<DesignId>)
 
     suspend fun design(id: DesignId): Design?
 

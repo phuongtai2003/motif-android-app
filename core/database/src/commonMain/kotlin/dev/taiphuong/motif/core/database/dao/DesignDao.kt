@@ -44,12 +44,36 @@ interface DesignDao {
     )
     fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?>
 
-    @Query("SELECT * FROM designs WHERE feedId IS NOT NULL ORDER BY feedId DESC, position DESC LIMIT :count")
+    @Query("SELECT MAX(feedId) FROM designs")
+    fun observeFeedNumber(): Flow<Long?>
+
+    @Query(
+        """
+        SELECT COUNT(*) FROM designs
+        WHERE feedId IS NOT NULL AND hiddenAt IS NULL AND seenAt IS NULL AND $IS_KEPT
+        """,
+    )
+    suspend fun unseenInFeed(oldestCreatedAt: Long): Int
+
+    @Query(
+        """
+        SELECT designs.*,
+            (SELECT COUNT(*) FROM collection_designs WHERE collection_designs.designId = designs.id) AS collectionCount
+        FROM designs
+        WHERE seenAt IS NOT NULL AND feedId IS NULL AND hiddenAt IS NULL AND createdAt >= :oldestCreatedAt
+        ORDER BY seenAt DESC, id DESC
+        """,
+    )
+    fun historyPages(oldestCreatedAt: Long): PagingSource<Int, FeedRow>
+
+    @Query("SELECT * FROM designs WHERE feedId IS NOT NULL OR seenAt IS NOT NULL ORDER BY id DESC LIMIT :count")
     suspend fun newestOfFeed(count: Int): List<DesignEntity>
 
     @Transaction
-    suspend fun insertAtEndOfFeed(designs: List<DesignEntity>) {
-        val feedId = highestFeedId() ?: FIRST_FEED
+    suspend fun insertAtEndOfFeed(designs: List<DesignEntity>) =
+        insertAtEndOfFeed(designs, feedId = highestFeedId() ?: FIRST_FEED)
+
+    suspend fun insertAtEndOfFeed(designs: List<DesignEntity>, feedId: Long) {
         val firstPosition = highestPosition(feedId)?.plus(1) ?: 0
         insertAll(
             designs.mapIndexed { index, design ->
@@ -60,12 +84,33 @@ interface DesignDao {
 
     @Transaction
     suspend fun startFeedAgain(designs: List<DesignEntity>) {
+        val feedId = nextFeedId()
         emptyFeed()
-        insertAtEndOfFeed(designs)
+        insertAtEndOfFeed(designs, feedId)
     }
+
+    @Transaction
+    suspend fun startNewDay(designs: List<DesignEntity>) {
+        val feedId = nextFeedId()
+        takeSeenOutOfFeed()
+        setFeedId(feedId)
+        moveDailyFirst(feedId, places = highestPosition(feedId)?.plus(1) ?: 0)
+        insertAtEndOfFeed(designs, feedId)
+    }
+
+    suspend fun nextFeedId(): Long = highestFeedId()?.plus(1) ?: FIRST_FEED
 
     @Query("UPDATE designs SET feedId = NULL, position = NULL WHERE feedId IS NOT NULL")
     suspend fun emptyFeed()
+
+    @Query("UPDATE designs SET feedId = NULL, position = NULL WHERE feedId IS NOT NULL AND seenAt IS NOT NULL")
+    suspend fun takeSeenOutOfFeed()
+
+    @Query("UPDATE designs SET feedId = :feedId WHERE feedId IS NOT NULL")
+    suspend fun setFeedId(feedId: Long)
+
+    @Query("UPDATE designs SET position = position - :places WHERE feedId = :feedId AND source = 'DAILY'")
+    suspend fun moveDailyFirst(feedId: Long, places: Long)
 
     @Query("SELECT MAX(feedId) FROM designs")
     suspend fun highestFeedId(): Long?
@@ -90,6 +135,9 @@ interface DesignDao {
 
     @Query("UPDATE designs SET hiddenAt = :hiddenAt WHERE id = :id")
     suspend fun setHiddenAt(id: Long, hiddenAt: Long?)
+
+    @Query("UPDATE designs SET seenAt = :seenAt WHERE id IN (:ids)")
+    suspend fun setSeenAt(ids: Set<Long>, seenAt: Long)
 
     @Query("DELETE FROM designs WHERE NOT $IS_KEPT")
     suspend fun deleteOld(oldestCreatedAt: Long)

@@ -7,6 +7,7 @@ import androidx.sqlite.throwSQLiteException
 import dev.taiphuong.motif.core.database.dao.DesignDao
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.database.entity.FeedRow
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -26,9 +27,21 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     private val feedSources = mutableListOf<PagingSource<Int, FeedRow>>()
 
     override fun feedPages(componentType: String?, oldestCreatedAt: Long): PagingSource<Int, FeedRow> {
-        val feedRows = rowsOfFeed(rows, componentType, oldestCreatedAt).map { FeedRow(it, collectionCountOf(it.id)) }
-        val pages = feedRows.asPagingSourceFactory().invoke()
+        val pages = pagesOf(rowsOfFeed(rows, componentType, oldestCreatedAt))
         return RecordedPages(pages, feedReads).also { feedSources.add(it) }
+    }
+
+    override fun historyPages(oldestCreatedAt: Long): PagingSource<Int, FeedRow> = pagesOf(
+        rows.filter { it.seenAt != null && it.feedId == null && it.hiddenAt == null }
+            .filter { it.createdAt >= oldestCreatedAt }
+            .sortedWith(compareByDescending(DesignEntity::seenAt).thenByDescending { it.id }),
+    )
+
+    override fun observeFeedNumber(): Flow<Long?> = table.map { rows -> rows.mapNotNull { it.feedId }.maxOrNull() }
+
+    override suspend fun unseenInFeed(oldestCreatedAt: Long): Int {
+        checkReadable()
+        return rowsOfFeed(rows, componentType = null, oldestCreatedAt).count { it.seenAt == null }
     }
 
     override fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?> =
@@ -36,14 +49,32 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override suspend fun newestOfFeed(count: Int): List<DesignEntity> {
         checkReadable()
-        return rows.filter { it.feedId != null }
-            .sortedWith(compareByDescending(DesignEntity::feedId).thenByDescending { it.position })
-            .take(count)
+        return rows.filter { it.feedId != null || it.seenAt != null }.sortedByDescending { it.id }.take(count)
     }
 
     override suspend fun emptyFeed() {
         checkWritable()
         write { rows -> rows.map { it.copy(feedId = null, position = null) } }
+    }
+
+    override suspend fun takeSeenOutOfFeed() {
+        checkWritable()
+        write { rows -> rows.map { if (it.seenAt == null) it else it.copy(feedId = null, position = null) } }
+    }
+
+    override suspend fun setFeedId(feedId: Long) {
+        checkWritable()
+        write { rows -> rows.map { if (it.feedId == null) it else it.copy(feedId = feedId) } }
+    }
+
+    override suspend fun moveDailyFirst(feedId: Long, places: Long) {
+        checkWritable()
+        write { rows ->
+            rows.map { row ->
+                val isMoved = row.feedId == feedId && row.source == DesignSource.DAILY.name
+                if (isMoved) row.copy(position = row.position?.minus(places)) else row
+            }
+        }
     }
 
     override suspend fun highestFeedId(): Long? = rows.mapNotNull { it.feedId }.maxOrNull()
@@ -77,6 +108,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         write { rows -> rows.map { if (it.id == id) it.copy(hiddenAt = hiddenAt) else it } }
     }
 
+    override suspend fun setSeenAt(ids: Set<Long>, seenAt: Long) {
+        checkWritable()
+        write { rows -> rows.map { if (it.id in ids) it.copy(seenAt = seenAt) else it } }
+    }
+
     override suspend fun deleteOld(oldestCreatedAt: Long) {
         checkWritable()
         write { rows -> rows.filter { it.isKept(rows, oldestCreatedAt) } }
@@ -101,6 +137,9 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         table.update(change)
         feedSources.forEach { it.invalidate() }
     }
+
+    private fun pagesOf(rows: List<DesignEntity>): PagingSource<Int, FeedRow> =
+        rows.map { FeedRow(it, collectionCountOf(it.id)) }.asPagingSourceFactory().invoke()
 
     private fun rowsOfFeed(rows: List<DesignEntity>, componentType: String?, oldestCreatedAt: Long) =
         rows.filter { it.feedId != null && it.hiddenAt == null }
