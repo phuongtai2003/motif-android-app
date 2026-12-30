@@ -74,7 +74,7 @@ Done when: Load more adds designs one by one, a type filters grid and Load more,
 **F3. Interactive design and live prompt.** Built. Controls edit tokens, the prompt follows, a tap on a phrase outlines its part, a size switch shows phone, foldable and tablet.
 
 **F4. Create (AI).** A text box, progress and cancel. Gemma first sorts the request into the app's lists (7.7), and the chips "Card, Weather, Minimal, Earthy" show it and can be changed. The user's words win over the tastes.
-Done when: one valid design or a clear error with retry. Of 20 test requests, the component is right in 18 and sorting takes under 3 seconds.
+Done when: one valid design or a clear error with retry. Of 20 test requests, Gemma 4 E2B finds the right component in 18, and sorting takes under 3 seconds.
 
 **F5. Bookmarks and collections.** Built. A design in a collection is saved, and one that loses its save mark leaves its collections after a question. Saving a changed design stores a copy.
 
@@ -266,7 +266,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 - Android tries the GPU, then the CPU. iOS uses the CPU only, because the GPU ends the process in the simulator.
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
-- From Milestone 7, requests of the user go before the feed and the nightly job.
+- From Milestone 8, requests of the user go before the feed and the nightly job.
 - On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A load without room for it fails, and on iOS the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
 - Picture input (F13) needs `visionBackend` and so a new load.
 
@@ -291,7 +291,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 1. `ComboPicker` picks theme, style, tone and component. Create fills in only what the request leaves open.
 2. Code picks one matching template. It goes into the prompt, with ranges narrowed by the presets.
 3. One recipe for each call. Parse the first complete JSON object and validate it.
-4. If invalid, retry once with the error. If still invalid, use a shuffled design.
+4. If invalid, retry once with the error. If still invalid, use a shuffled design. Create shows an error instead.
 
 ### 7.5 Prompt
 
@@ -302,7 +302,7 @@ Writing costs about 45 ms a token, so the reply is one line of flat JSON with na
 - Unknown template: reject. Unknown tokens, slots or sections: drop.
 - Numbers are clamped, wrong colors and options get the default, texts are trimmed and cut.
 - `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white.
-- Same template and nearly the same colors as one of the last 30: invalid.
+- From Milestone 8, same template and nearly the same colors as one of the last 30: invalid.
 
 ### 7.7 Reading a request or a picture
 

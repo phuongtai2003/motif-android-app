@@ -70,8 +70,8 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 2. `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `DesignRating.kt`, `RateDesign.kt`, `TasteRulesTest.kt`, and `saveCreated` in the rule about saves of `conventions.md`. T-4, T-5
 
 ### Pull request 2: `milestone-7/3b-create-a-design`, on top of the first, "Closes #343"
-- [ ] 3. `Contrast.kt`, `Shuffle.kt`, `RecipeValidator.kt`, `ShortRecipe.kt`, `SortingPrompt.kt`. T-6, T-7
-- [ ] 4. `model/CreateDesignResult.kt`, `usecase/CreateDesign.kt` (both new), `GenerationDomainModule.kt`, `build.gradle.kts`, `MotifApplicationTest.kt`. T-8, T-9
+- [x] 3. `Contrast.kt`, `Shuffle.kt`, `RecipeValidator.kt`, `ShortRecipe.kt`, `SortingPrompt.kt`. T-6, T-7
+- [x] 4. `model/CreateDesignResult.kt`, `usecase/CreateDesign.kt` (both new), `GenerationDomainModule.kt`, `build.gradle.kts`, `MotifApplicationTest.kt`. T-8, T-9
 - [ ] 5. T-10. `docs/motif.md`: 18 of 20 is for Gemma 4 E2B (F4), Create shows an error after two bad replies (7.4), "requests go first" (7.2) and "one of the last 30" (7.6) come with Milestone 8. The ticks here and in `parts.md`
 
 ## Test cases
