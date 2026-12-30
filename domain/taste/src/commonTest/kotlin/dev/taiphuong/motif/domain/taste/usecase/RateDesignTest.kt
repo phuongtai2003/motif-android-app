@@ -76,6 +76,19 @@ class RateDesignTest {
     }
 
     @Test
+    fun `a created design is saved once with its text and teaches the tags of its recipe`() = runTest {
+        val recipe = unsaved.recipe.copy(tags = listOf("brutalist", "warm"))
+
+        val result = rateDesign(DesignRating.SaveCreated(recipe, "a card about my cat"))
+
+        val created = Design(DesignId(3), recipe, isSaved = true)
+        assertEquals(DesignWriteResult.Written(created.id), result)
+        assertEquals(listOf(created, savedInVersion1), designs.observeSavedDesigns().first())
+        assertEquals("a card about my cat", designs.userPromptOf(created.id))
+        assertEquals(mapOf(brutalist to 2.0, warm to 2.0), taste.weights())
+    }
+
+    @Test
     fun `a design that goes into a collection teaches 1`() = runTest {
         collections.create("Music app")
 
@@ -105,9 +118,10 @@ class RateDesignTest {
             DesignRating.Save(unsaved.id),
             DesignRating.SaveInCollection(unsaved.id, music),
             DesignRating.SaveCopy(unsaved.id, unsaved.recipe),
+            DesignRating.SaveCreated(unsaved.recipe, "a card about my cat"),
         ).map { rateDesign(it) }
 
-        assertEquals(List(3) { DesignWriteResult.Failed }, results)
+        assertEquals(List(4) { DesignWriteResult.Failed }, results)
         assertEquals(emptyMap(), taste.weights())
     }
 

@@ -34,5 +34,7 @@ interface DesignRepository {
 
     suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult
 
+    suspend fun saveCreated(recipe: Recipe, userPrompt: String): DesignWriteResult
+
     suspend fun deleteOldDesigns()
 }

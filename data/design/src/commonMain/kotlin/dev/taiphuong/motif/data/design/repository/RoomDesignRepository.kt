@@ -117,6 +117,13 @@ internal class RoomDesignRepository(
             DesignWriteResult.Written(DesignId(copyId))
         }
 
+    override suspend fun saveCreated(recipe: Recipe, userPrompt: String): DesignWriteResult =
+        writeOr(DesignWriteResult.Failed) {
+            val type = templateRepository.template(recipe.template)?.type ?: return DesignWriteResult.Failed
+            val createdId = designDao.insert(createdRow(type, recipe, userPrompt))
+            DesignWriteResult.Written(DesignId(createdId))
+        }
+
     override suspend fun deleteOldDesigns() = writeOr(Unit) {
         designDao.deleteOld(oldestCreatedAt.value)
         oldestCreatedAt.value = EVERY_AGE
@@ -143,5 +150,11 @@ internal class RoomDesignRepository(
         val now = currentTimeMillis()
         return recipe.toRow(type, DesignSource.EDIT, createdAt = now)
             .copy(title = parentRow.title, parentId = parentRow.id, bookmarkedAt = now)
+    }
+
+    private fun createdRow(type: ComponentType, recipe: Recipe, userPrompt: String): DesignEntity {
+        val now = currentTimeMillis()
+        return recipe.toRow(type, DesignSource.PROMPT, createdAt = now)
+            .copy(userPrompt = userPrompt, bookmarkedAt = now)
     }
 }

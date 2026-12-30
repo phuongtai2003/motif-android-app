@@ -49,6 +49,7 @@ class RoomDesignRepositoryTest {
         title = "Another title",
         tokens = mapOf("radius" to TokenValue.Number(8)),
     )
+    private val createdRecipe = changedRecipe.copy(template = "sampler_01")
 
     @Test
     fun `the feed reads 40 designs first and no more without a scroll`() = runTest {
@@ -341,6 +342,20 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `a created design is a new saved row with its recipe and its text and is not in the feed`() = runTest {
+        val userPrompt = " A card about my \"cat\"\nand her toys "
+
+        val result = repository.saveCreated(createdRecipe, userPrompt)
+
+        val created = createdRecipe.toRow(ComponentType.CARD, DesignSource.PROMPT, createdAt = NOW)
+            .copy(id = 5, userPrompt = userPrompt, bookmarkedAt = NOW)
+        assertEquals(DesignWriteResult.Written(DesignId(5)), result)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow, created), designDao.rows)
+        assertEquals(listOf(DesignId(5)), repository.observeSavedDesigns().first().map { it.id })
+        assertEquals(listOf(DesignId(4), DesignId(2)), repository.feed(type = null).asSnapshot().map { it.id })
+    }
+
+    @Test
     fun `a write that the database refuses fails and changes nothing`() = runTest {
         designDao.failsWrites = true
 
@@ -348,11 +363,12 @@ class RoomDesignRepositoryTest {
             repository.save(DesignId(4)),
             repository.unsave(DesignId(4)),
             repository.saveCopy(DesignId(4), changedRecipe),
+            repository.saveCreated(createdRecipe, "a card about my cat"),
             repository.hide(DesignId(4)),
             repository.show(DesignId(4)),
         )
 
-        assertEquals(List(5) { DesignWriteResult.Failed }, results)
+        assertEquals(List(6) { DesignWriteResult.Failed }, results)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
     }
 

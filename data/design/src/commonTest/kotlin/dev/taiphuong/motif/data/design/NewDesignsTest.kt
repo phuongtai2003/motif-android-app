@@ -4,9 +4,11 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.repository.AssetTemplateRepository
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.rule.ValidationResult
+import dev.taiphuong.motif.domain.design.rule.rangeOf
 import dev.taiphuong.motif.domain.design.rule.validateRecipe
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tag
@@ -15,6 +17,7 @@ import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.repository.designMaterial
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.domain.taste.rule.PageWish
+import dev.taiphuong.motif.domain.taste.rule.planDesign
 import dev.taiphuong.motif.domain.taste.rule.planPage
 import kotlin.random.Random
 import kotlin.test.Test
@@ -79,6 +82,25 @@ class NewDesignsTest {
             val sharedCount = names.count { designsOfName.getValue(it) > 1 }
 
             assertTrue(sharedCount <= mostShared * NEWEST_DESIGNS, "$sharedCount of $NEWEST_DESIGNS in $type")
+        }
+    }
+
+    @Test
+    fun `each wished theme and type gives that theme with every value in the range of its style`() = runTest {
+        val material = readMaterial()
+        val typeOfTemplate = material.templates.associate { it.id to it.type }
+
+        material.texts.themes.map { it.name }.forEach { theme ->
+            typeOfTemplate.values.distinct().forEach { type ->
+                val plan = planDesign(material, DesignWishes(type, theme), Tastes(), Random(SEED))
+
+                assertEquals(theme, plan.theme)
+                assertEquals(type, typeOfTemplate[plan.recipe.template])
+                val style = material.presets.styles.single { it.name == plan.style }
+                plan.recipe.tokens.forEach { (token, value) ->
+                    assertTrue(style.rangeOf(token).accepts(value), "$token is $value in $plan")
+                }
+            }
         }
     }
 

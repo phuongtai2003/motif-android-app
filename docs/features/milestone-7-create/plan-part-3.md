@@ -1,0 +1,112 @@
+# Milestone 7, part 3: from request to design, plan
+
+Status: Approved by the developer on 30 December 2026
+
+Issue #343. A typed request and its wishes become one saved design. Users see nothing yet: no screen calls it before part 4.
+
+## Criteria
+
+AC-3 to AC-6 of `plan.md`.
+
+## Approach
+
+- `CreateDesign` plans a whole design in code, asks the model for name, texts and colors, and saves the result through `RateDesign`.
+- **The plan comes from Quick mix.** `planDesign` cuts the lists of templates, styles, tones and themes down to the wishes, as `planTaste` does for picks, and lets the same planner make one design. So a wish can't lose against a taste.
+- **The planned design becomes the template of the model call:** its sizes, colors and texts are the defaults of a copy of the template. The check then sees the real opacity, a wrong color falls back to the planned one, and the example in the prompt has colors of the right tone. The shape that lost is `fixedTokens` in `GenerationRequest`, as in `plan.md`: it does only the first of the three and needs a second path through prompt and check.
+
+## Signatures
+
+```kotlin
+// :domain:taste
+data class PlannedDesign(val recipe: Recipe, val theme: String, val style: String, val tone: String)
+fun planDesign(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes, random: Random): PlannedDesign
+DesignRating.SaveCreated(recipe: Recipe, userPrompt: String)
+
+// :domain:design
+DesignRepository.saveCreated(recipe: Recipe, userPrompt: String): DesignWriteResult
+fun strongestTextColor(background: String): String      // out of Shuffle.kt, always 4.5:1
+
+// :domain:generation, which now depends on :domain:taste
+class CreateDesign(templateRepository, readTastes, generateRecipe, rateDesign) {
+    suspend operator fun invoke(text: String, wishes: DesignWishes, random: Random = Random.Default): CreateDesignResult
+}
+sealed interface CreateDesignResult { /* as in plan.md */ }
+```
+
+`planDesign` takes no older designs, unlike `plan.md`: the model writes the texts and colors anew, so there is nothing to compare.
+
+## The wording
+
+Only for a request with a typed text. The benchmark keeps today's prompt. From "Reply with one line" on, everything stays.
+
+```
+Choose names and colors for a UI design.
+User request: "{text}"
+Goal: a {card or button} for this request, style {style}, colors {tone} ({hint of the tone, as in sorting}).
+The name and the texts are about the topic of the request. If it names none, they are about {theme}.
+The name and the texts never describe the style, the colors or the design itself.
+Reply with one line of minified JSON. ...
+```
+
+## Behavior
+
+- **Template, with a wished theme:** the one made for the fewest themes, of the wished type if there is one. So "a music player" gets the player although sorting finds no type for it.
+- **Template, without a wished theme:** the one made for the most themes. Otherwise "a card about my cat" would be a music player half of the time.
+- **Several wished styles:** each design takes one of them.
+- **Tags:** style and tone of the plan, and the theme only if it was wished. A cat card must not teach "travel" or stand under it in Library.
+- **From the model:** name, texts and the five colors, nothing else. An empty name or text counts as a bad reply. A text that is too long is cut, as today.
+- **Contrast:** today's fallback can miss 4.5:1 on a middle gray. It uses the one of Shuffle, which can't.
+- **No template for the wished type:** `NoTemplate`, before the model is asked.
+- **Tastes that can't be read** count as none. The request still works.
+- **Stored:** source `PROMPT`, the text as typed, saved, not in Feed.
+- **Cancel:** stops the model, and nothing is stored. A write that has begun ends.
+
+## Steps
+
+Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test` and `koverVerify`.
+
+### Pull request 1: `milestone-7/3a-plan-from-wishes`
+- [x] 1. `PagePlan.kt`, because `rule/` holds 12 files already. T-1, T-2, T-3
+- [x] 2. `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `DesignRating.kt`, `RateDesign.kt`, `TasteRulesTest.kt`, and `saveCreated` in the rule about saves of `conventions.md`. T-4, T-5
+
+### Pull request 2: `milestone-7/3b-create-a-design`, on top of the first, "Closes #343"
+- [ ] 3. `Contrast.kt`, `Shuffle.kt`, `RecipeValidator.kt`, `ShortRecipe.kt`, `SortingPrompt.kt`. T-6, T-7
+- [ ] 4. `model/CreateDesignResult.kt`, `usecase/CreateDesign.kt` (both new), `GenerationDomainModule.kt`, `build.gradle.kts`, `MotifApplicationTest.kt`. T-8, T-9
+- [ ] 5. T-10. `docs/motif.md`: 18 of 20 is for Gemma 4 E2B (F4), Create shows an error after two bad replies (7.4), "requests go first" (7.2) and "one of the last 30" (7.6) come with Milestone 8. The ticks here and in `parts.md`
+
+## Test cases
+
+| ID | Covers | Given / when / then | Test file |
+|---|---|---|---|
+| T-1 | AC-3 | Tastes far from the wishes / 200 plans each for all wishes, each single one and two styles / every wish holds. No wishes / the tastes show | `WishPlanTest` |
+| T-2 | AC-3 | Music wished, with and without a type / planned / the player. No theme / never the player. Tags with and without a wished theme | `WishPlanTest` |
+| T-3 | AC-3, 4 | The real JSON files / a plan for each theme with each type that has a template / it has that theme, and sizes in the range of its style | `NewDesignsTest` |
+| T-4 | AC-5 | `SaveCreated` / rated / saved once, and its tags get the weight of a save. A failed write / nothing learned | `RateDesignTest`, `TasteRulesTest` |
+| T-5 | AC-5 | A recipe and a text / stored / the row has both, is in saved and not in the feed. A refused write / `Failed`, no row. The row in a real in-memory database / read back the same | `RoomDesignRepositoryTest`, `DesignDaoTest` |
+| T-6 | AC-4 | Every gray as background / text color chosen / 4.5:1. A see-through surface / checked / 4.5:1 on the blended color | `ContrastTest`, `RecipeValidatorTest` |
+| T-7 | AC-4 | A text with quotes and line breaks / prompt built / one line in quotes. No text / the prompt of today. A blank name, a blank text, a size in the reply / the first two are bad replies, the size is dropped | `ShortRecipeTest` |
+| T-8 | AC-3 to 6 | A good reply / created / stored with its name, texts and colors, the planned sizes, the text and 4.5:1. A bad reply, then a good one / created. Sorting, then creating / one load | `CreateDesignTest` |
+| T-9 | AC-6 | Two bad replies, a chart, a failed write, no model, a cancel during the reply / created / its own reason each, nothing stored, and for the chart no model call | `CreateDesignTest` |
+| T-10 | AC-4 | 20 typed requests for cards and buttons / sorted and created with the code and the real Gemma 4 E2B in the cloud / 20 designs, looked at once as pictures | By hand, result in the pull request |
+
+## Decisions
+
+1. **An open type stays open:** "something about hiking" can become a card or a button.
+2. **The tastes' tone shows even if the topic suggests another:** a black and white taco button for someone who picked "mono".
+
+## Needs approval
+
+- Two pull requests on the branches above. No new library or module, and no change of the database.
+- The Mac for the iOS tests of the changed modules. The vivo is not used.
+
+## Risks
+
+- **The wording was tried on 30 December 2026** with the real Gemma 4 E2B on a Linux computer: 122 designs for 23 requests in eight wordings, no broken reply. With today's wording and the example of the template, a delete button came out as "Forest Clear" because the taste was nature. This wording was the last one and has only 8 designs behind it, so T-10 has to confirm it.
+- **The model sometimes writes about the design,** such as "A refreshing blue card design". Less often than before, not never.
+- **Shared code changes:** the contrast fallback and the check for empty texts also reach the benchmark of the test screen.
+
+## Checks
+
+- [ ] Review: yes, it stores data and changes shared code
+- [ ] Testing
+- [ ] Security testing

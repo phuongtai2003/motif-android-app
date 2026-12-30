@@ -30,10 +30,21 @@ class RateDesign(
 
     private suspend fun rate(rating: DesignRating): DesignWriteResult = when (rating) {
         is DesignRating.Save -> teachSaved(rating.design) { designRepository.save(rating.design) }
+
         is DesignRating.SaveInCollection -> teachSaved(rating.design) { addToCollection(rating) }
+
         is DesignRating.Unsave -> takeBack(rating.design)
-        is DesignRating.SaveCopy -> teachCopy(rating)
+
+        is DesignRating.SaveCopy -> teachNew(rating.recipe) {
+            designRepository.saveCopy(rating.parent, rating.recipe)
+        }
+
+        is DesignRating.SaveCreated -> teachNew(rating.recipe) {
+            designRepository.saveCreated(rating.recipe, rating.userPrompt)
+        }
+
         is DesignRating.NotForMe -> teachNotForMe(rating.design)
+
         is DesignRating.UndoNotForMe -> undoNotForMe(rating.design)
     }
 
@@ -52,9 +63,9 @@ class RateDesign(
         return result
     }
 
-    private suspend fun teachCopy(rating: DesignRating.SaveCopy): DesignWriteResult {
-        val result = designRepository.saveCopy(rating.parent, rating.recipe)
-        if (result is DesignWriteResult.Written) learnFrom(result.id, rating.recipe, Lesson.SAVED)
+    private suspend fun teachNew(recipe: Recipe, write: suspend () -> DesignWriteResult): DesignWriteResult {
+        val result = write()
+        if (result is DesignWriteResult.Written) learnFrom(result.id, recipe, Lesson.SAVED)
         return result
     }
 

@@ -293,6 +293,18 @@ class DesignDaoTest {
     }
 
     @Test
+    fun `a created row keeps its text and is saved and not in the feed`() = runTest {
+        val created = designRow(title = "Cat Nap", feedId = null, position = null, bookmarkedAt = 5)
+            .copy(source = "PROMPT", userPrompt = " A card about my \"cat\"\nand her toys ")
+
+        val id = dao.insert(created)
+
+        assertEquals(created.copy(id = id), dao.design(id))
+        assertEquals(listOf(created.copy(id = id)), dao.observeSaved().first())
+        assertEquals(emptyList(), feedPages(componentType = null).flatten())
+    }
+
+    @Test
     fun `a row is read once by its id and an unknown id gives nothing`() = runTest {
         dao.insertAll(listOf(designRow(title = "First")))
         val first = rowOf("First")
