@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignStorage
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
@@ -17,6 +18,8 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.domain.taste.model.OnboardingStep
+import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -57,12 +60,14 @@ class MainViewModelTest {
     private fun TestScope.viewModel(
         appearanceRepository: AppearanceRepository = FakeAppearanceRepository(picked),
         designStorage: DesignStorage = FakeDesignStorage(),
+        tasteSettings: TasteSettingsRepository = FakeTasteSettingsRepository(OnboardingStep.DONE),
         modelRepository: ModelRepository = this@MainViewModelTest.modelRepository,
         modelSession: Lazy<ModelSession> = lazy { readySession() },
         designRepository: Lazy<FakeDesignRepository> = lazy { designs },
     ) = MainViewModel(
         appearanceRepository,
         designStorage,
+        tasteSettings,
         IsModelChoicePending(modelRepository),
         modelRepository,
         modelSession,
@@ -116,6 +121,63 @@ class MainViewModelTest {
         modelRepository.answerModelChoice()
 
         assertEquals(StartScreen.FEED, viewModel().state.value.startScreen)
+    }
+
+    @Test
+    fun `an unfinished onboarding comes before the question for a model`() = runTest {
+        val viewModel = viewModel(
+            tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME),
+            modelRepository = SilentModelRepository(),
+        )
+
+        assertEquals(StartScreen.ONBOARDING, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `the database error comes before onboarding`() = runTest {
+        val storage = unreadableStorage()
+        val viewModel =
+            viewModel(designStorage = storage, tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME))
+        assertEquals(StartScreen.DATABASE_ERROR, viewModel.state.value.startScreen)
+
+        storage.state = DesignStorageState.Ready
+        viewModel.onIntent(MainIntent.TryAgain)
+
+        assertEquals(StartScreen.ONBOARDING, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `after onboarding the start moves on to Choose a model`() = runTest {
+        val tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME)
+        val viewModel = viewModel(tasteSettings = tasteSettings)
+        tasteSettings.setStep(OnboardingStep.YOUR_TASTE)
+        assertEquals(StartScreen.ONBOARDING, viewModel.state.value.startScreen)
+
+        tasteSettings.setStep(OnboardingStep.DONE)
+
+        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `after onboarding with a ready model the start moves on to Feed`() = runTest {
+        val tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME)
+        val viewModel = viewModel(
+            tasteSettings = tasteSettings,
+            modelRepository = FakeModelRepository(readyModels = listOf(smallModel)),
+        )
+
+        tasteSettings.setStep(OnboardingStep.DONE)
+
+        assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `the first frame of onboarding deletes the old designs`() = runTest {
+        val viewModel = viewModel(tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME))
+
+        viewModel.onIntent(MainIntent.FirstFrameShown)
+
+        assertEquals(1, designs.deleteOldCount)
     }
 
     @Test

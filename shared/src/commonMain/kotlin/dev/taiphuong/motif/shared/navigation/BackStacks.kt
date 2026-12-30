@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.shared.pane.paneMetadata
 
 @Composable
@@ -21,10 +22,21 @@ internal fun rememberBackStacks(startKey: NavKey): Map<NavKey, NavBackStack<NavK
 )
 
 @Composable
-internal fun rememberNavigator(backStacks: Map<NavKey, NavBackStack<NavKey>>): Navigator {
+internal fun rememberNavigator(backStacks: Map<NavKey, NavBackStack<NavKey>>, startKey: NavKey): Navigator {
     val selected = rememberSavedDestination(FeedNavKey)
-    return remember(backStacks, selected) { Navigator(backStacks, selected) }
+    return remember(backStacks, selected) {
+        val firstStack = backStacks.getValue(FeedNavKey)
+        if (!firstStack.fits(startKey)) {
+            firstStack.clear()
+            firstStack.add(startKey)
+            selected.value = FeedNavKey
+        }
+        Navigator(backStacks, selected)
+    }
 }
+
+private fun List<NavKey>.fits(startKey: NavKey): Boolean =
+    (OnboardingNavKey in this) == (startKey == OnboardingNavKey)
 
 @Composable
 internal fun rememberEntriesInUse(

@@ -9,16 +9,20 @@ import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
+import dev.taiphuong.motif.domain.taste.model.OnboardingStep
+import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class MainViewModel(
     appearanceRepository: AppearanceRepository,
     private val designStorage: DesignStorage,
+    private val tasteSettingsRepository: TasteSettingsRepository,
     private val isModelChoicePending: IsModelChoicePending,
     private val modelRepository: ModelRepository,
     private val modelSession: Lazy<ModelSession>,
@@ -58,7 +62,7 @@ class MainViewModel(
 
     private fun isStorageOpen(): Boolean = when (state.value.startScreen) {
         null, StartScreen.DATABASE_ERROR -> false
-        StartScreen.CHOOSE_MODEL, StartScreen.FEED -> true
+        StartScreen.ONBOARDING, StartScreen.CHOOSE_MODEL, StartScreen.FEED -> true
     }
 
     private fun tryAgain() {
@@ -81,10 +85,17 @@ class MainViewModel(
     private suspend fun showStartScreen(storageState: DesignStorageState) {
         val startScreen = startScreenFor(storageState)
         _state.update { it.copy(startScreen = startScreen) }
+        if (startScreen == StartScreen.ONBOARDING) moveOnAfterOnboarding(storageState)
+    }
+
+    private fun moveOnAfterOnboarding(storageState: DesignStorageState) = viewModelScope.launch {
+        tasteSettingsRepository.observeStep().first { it == OnboardingStep.DONE }
+        showStartScreen(storageState)
     }
 
     private suspend fun startScreenFor(storageState: DesignStorageState): StartScreen = when {
         storageState == DesignStorageState.Unreadable -> StartScreen.DATABASE_ERROR
+        tasteSettingsRepository.observeStep().first() != OnboardingStep.DONE -> StartScreen.ONBOARDING
         isModelChoicePending() -> StartScreen.CHOOSE_MODEL
         else -> StartScreen.FEED
     }

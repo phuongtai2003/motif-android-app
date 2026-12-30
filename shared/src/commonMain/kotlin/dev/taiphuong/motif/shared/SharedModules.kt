@@ -19,7 +19,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 private val startModule: Module = module {
-    viewModel { MainViewModel(get(), get(), get(), get(), inject(), inject()) }
+    viewModel { MainViewModel(get(), get(), get(), get(), get(), inject(), inject()) }
 }
 
 val sharedModules: List<Module> = listOf(

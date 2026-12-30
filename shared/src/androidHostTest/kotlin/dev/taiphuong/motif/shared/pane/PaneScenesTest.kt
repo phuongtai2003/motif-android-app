@@ -413,7 +413,7 @@ class PaneScenesTest {
 @Composable
 private fun StandInShell(onNavigator: (Navigator) -> Unit) {
     val backStacks = rememberBackStacks(FeedNavKey)
-    val navigator = rememberNavigator(backStacks).also(onNavigator)
+    val navigator = rememberNavigator(backStacks, FeedNavKey).also(onNavigator)
 
     MotifShell(
         navigator = navigator,

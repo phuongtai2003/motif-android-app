@@ -15,6 +15,7 @@ FRAME_LIMIT_MILLIS = 32
 REQUIRED_PERCENT = 90
 MINIMUM_FRAMES = 30
 ATTEMPTS = 8
+WELCOME_BUTTON = "Skip"
 LEAVE_BUTTONS = ("Not now", "Open Motif")
 
 
@@ -73,23 +74,29 @@ def swipe_command(start, end, millis):
 def open_app(device):
     device.adb("shell", "am", "force-stop", PACKAGE)
     device.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
-    leave_choose_model(device)
+    leave_first_screens(device)
+
+
+def is_welcome_button(node):
+    return node.get("text") == WELCOME_BUTTON
 
 
 def is_leave_button(node):
     return node.get("text") in LEAVE_BUTTONS
 
 
-def leave_choose_model(device):
+def leave_first_screens(device):
     for _ in range(ATTEMPTS):
         nodes = list(device.nodes())
-        button = next(filter(is_leave_button, nodes), None)
+        welcome_button = next(filter(is_welcome_button, nodes), None)
+        leave_button = next(filter(is_leave_button, nodes), None)
+        button = leave_button if welcome_button is None else welcome_button
         if button is not None:
             device.tap(bounds_of(button))
-        if button is not None or any(map(is_card_title, nodes)):
+        if leave_button is not None or any(map(is_card_title, nodes)):
             return
         time.sleep(1)
-    raise CannotRun("Neither Feed nor Choose a model shows")
+    raise CannotRun("None of Feed, Choose a model and Welcome shows")
 
 
 def open_design(device, title):

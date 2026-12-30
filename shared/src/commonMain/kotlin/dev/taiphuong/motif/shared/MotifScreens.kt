@@ -10,7 +10,7 @@ import dev.taiphuong.motif.shared.navigation.rememberNavigator
 @Composable
 internal fun MotifScreens(startKey: NavKey, entryProvider: (Navigator) -> (NavKey) -> NavEntry<NavKey>) {
     val backStacks = rememberBackStacks(startKey)
-    val navigator = rememberNavigator(backStacks)
+    val navigator = rememberNavigator(backStacks, startKey)
 
     MotifShell(navigator = navigator, backStacks = backStacks, entryProvider = entryProvider(navigator))
 }

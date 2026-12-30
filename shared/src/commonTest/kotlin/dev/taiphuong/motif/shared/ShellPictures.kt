@@ -33,7 +33,7 @@ internal fun PaneShellPicture(darkTheme: Boolean) {
         Surface(color = MaterialTheme.colorScheme.background) {
             val backStacks = rememberBackStacks(FeedNavKey)
             MotifShell(
-                navigator = rememberNavigator(backStacks),
+                navigator = rememberNavigator(backStacks, FeedNavKey),
                 backStacks = backStacks,
                 entryProvider = entryProvider {
                     entry<FeedNavKey> { StandInList() }

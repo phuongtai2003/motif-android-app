@@ -20,6 +20,8 @@ import dev.taiphuong.motif.feature.library.impl.navigation.addToCollectionEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.collectionEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.collectionListEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.libraryEntry
+import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
+import dev.taiphuong.motif.feature.onboarding.impl.navigation.onboardingEntry
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.impl.navigation.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.appearanceEntry
@@ -62,6 +64,7 @@ fun MotifApp(
 private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
     MotifScreens(startKey) { navigator ->
         entryProvider {
+            onboardingEntry(navigator)
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
             libraryEntry(navigator)
@@ -79,6 +82,7 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
 
 private fun StartScreen.navKey(): NavKey? = when (this) {
     StartScreen.DATABASE_ERROR -> null
+    StartScreen.ONBOARDING -> OnboardingNavKey
     StartScreen.CHOOSE_MODEL -> ChooseModelNavKey
     StartScreen.FEED -> FeedNavKey
 }
