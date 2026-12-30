@@ -6,6 +6,8 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.data.generation.addLauncherActivity
+import dev.taiphuong.motif.data.generation.assertOpensAppLikeItsIcon
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -61,6 +63,13 @@ class DownloadNotificationTest {
             .getNotificationChannel(notification.channelId)
         assertEquals("Model downloads", channel.name.toString())
         assertEquals(NotificationManager.IMPORTANCE_LOW, channel.importance)
+    }
+
+    @Test
+    fun `a tap opens the app like its icon`() {
+        addLauncherActivity(context)
+
+        assertOpensAppLikeItsIcon(context, foregroundInfo(DownloadProgress.Checking).notification.contentIntent)
     }
 
     private fun textOfTransfer(savedBytes: Long) =
