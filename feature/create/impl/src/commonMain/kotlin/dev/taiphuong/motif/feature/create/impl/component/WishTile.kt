@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,6 +24,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -158,12 +160,14 @@ private fun SmallTile(wish: Wish, look: TileLook, label: String, value: String?)
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { if (value != null) contentDescription = "$label, $value" }
+            .clearAndSetSemantics { contentDescription = listOfNotNull(label, value).joinToString() }
             .padding(horizontal = 6.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        TilePicture(wish, look, SmallPicture)
+        Box(Modifier.height(SmallPicture.sticker), contentAlignment = Alignment.Center) {
+            TilePicture(wish, look, SmallPicture)
+        }
         FittingText(label, MaterialTheme.typography.labelMedium, TextAlign.Center, maxLines = 1)
     }
 }

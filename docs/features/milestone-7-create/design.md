@@ -134,7 +134,7 @@ Specs come from `MotionScheme.expressive()`. With system animations off everythi
 
 - After reading, the tiles pop in one after the other, ~80 ms apart.
 - A chooser grows out of its tile and shrinks back into it.
-- The tiles slide into one row when the keyboard opens.
+- The tiles change to one row at once when the keyboard opens. Sliding jumped on iOS.
 
 ## Accessibility
 
