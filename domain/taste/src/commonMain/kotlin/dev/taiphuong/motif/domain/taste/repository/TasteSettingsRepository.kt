@@ -25,5 +25,5 @@ interface TasteSettingsRepository {
 
     suspend fun feedDay(): LocalDate?
 
-    suspend fun setFeedDay(day: LocalDate): TasteWriteResult
+    suspend fun setFeedDay(day: LocalDate?): TasteWriteResult
 }

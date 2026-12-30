@@ -44,6 +44,12 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         return rowsOfFeed(rows, componentType = null, oldestCreatedAt).count { it.seenAt == null }
     }
 
+    override suspend fun unseenNightlyDesigns(oldestCreatedAt: Long): Int {
+        checkReadable()
+        return rowsOfFeed(rows, componentType = null, oldestCreatedAt)
+            .count { it.seenAt == null && it.source == DesignSource.DAILY.name }
+    }
+
     override fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?> =
         table.map { rows -> rowsOfFeed(rows, componentType, oldestCreatedAt).firstOrNull()?.id }
 

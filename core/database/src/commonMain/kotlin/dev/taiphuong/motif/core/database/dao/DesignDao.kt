@@ -57,6 +57,14 @@ interface DesignDao {
 
     @Query(
         """
+        SELECT COUNT(*) FROM designs
+        WHERE feedId IS NOT NULL AND hiddenAt IS NULL AND seenAt IS NULL AND source = 'DAILY' AND $IS_KEPT
+        """,
+    )
+    suspend fun unseenNightlyDesigns(oldestCreatedAt: Long): Int
+
+    @Query(
+        """
         SELECT designs.*,
             (SELECT COUNT(*) FROM collection_designs WHERE collection_designs.designId = designs.id) AS collectionCount
         FROM designs

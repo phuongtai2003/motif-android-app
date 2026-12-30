@@ -265,6 +265,24 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `the unseen night designs are counted up to 30 days or nothing when they can't be read`() = runTest {
+        val night = firstRow.copy(source = DesignSource.DAILY.name)
+        val rows = listOf(
+            night,
+            night.copy(id = 5, createdAt = NOW - THIRTY_DAYS - 1),
+            night.copy(id = 6, seenAt = NOW),
+            secondRow,
+        )
+        val designDao = FakeDesignDao(rows)
+        val repository = repositoryOf(designDao)
+
+        assertEquals(1, repository.unseenNightlyDesigns())
+
+        designDao.failsReads = true
+        assertNull(repository.unseenNightlyDesigns())
+    }
+
+    @Test
     fun `the newest designs are the last made of Feed and History without unreadable ones`() = runTest {
         val seenRow = secondRow.copy(id = 5, feedId = null, position = null, seenAt = NOW)
         val hiddenRow = row(id = 6, title = "Slow Harbor").copy(hiddenAt = NOW)

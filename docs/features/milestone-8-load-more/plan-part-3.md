@@ -98,7 +98,7 @@ SettingsEffect { Navigate(key), ShowSaveFailure, GoBack }
 Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test`, `koverVerify`, and the iOS tests on the Mac.
 
 ### Pull request 1: `milestone-8/3a-fill-a-night`, hidden
-- [ ] 1. `DesignDao.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`, `TasteSettingsRepository.kt`, `DataStoreTasteSettingsRepository.kt`, `FakeTasteSettingsRepository.kt`. T-1, T-2
+- [x] 1. `DesignDao.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`, `TasteSettingsRepository.kt`, `DataStoreTasteSettingsRepository.kt`, `FakeTasteSettingsRepository.kt`. T-1, T-2
 - [ ] 2. `engine/ModelSession.kt`, `usecase/FillFeedPage.kt`. T-3, T-4
 - [ ] 3. `usecase/MakeNightlyDesigns.kt` (new), `GenerationDomainModule.kt`, `MotifApplicationTest.kt`. T-5, T-6
 

@@ -347,6 +347,26 @@ class DesignDaoTest {
     }
 
     @Test
+    fun `the unseen night designs are the rows of the night in the feed that are not seen or hidden or too old`() =
+        runTest {
+            val night = designRow(title = "Unseen night").copy(createdAt = LIMIT, source = "DAILY")
+            dao.insertAll(
+                listOf(
+                    night.copy(position = 0),
+                    night.copy(title = "Unseen night, old and saved", position = 1, createdAt = 0, bookmarkedAt = 5),
+                    night.copy(title = "Seen night", position = 2, seenAt = 5),
+                    night.copy(title = "Hidden night", position = 3, hiddenAt = 5),
+                    night.copy(title = "Old night", position = 4, createdAt = LIMIT - 1),
+                    night.copy(title = "Night out of the feed", feedId = null, position = null),
+                    night.copy(title = "Unseen from Load more", position = 5, source = "FEED"),
+                    night.copy(title = "Unseen mix", position = 6, source = "SHUFFLE"),
+                ),
+            )
+
+            assertEquals(2, dao.unseenNightlyDesigns(oldestCreatedAt = LIMIT))
+        }
+
+    @Test
     fun `a design is found by its id`() = runTest {
         dao.insertAll(listOf(designRow(title = "First"), designRow(title = "Second")))
         val second = rowOf("Second")

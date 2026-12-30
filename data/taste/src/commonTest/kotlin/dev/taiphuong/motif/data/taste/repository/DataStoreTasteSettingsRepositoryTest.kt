@@ -150,6 +150,19 @@ class DataStoreTasteSettingsRepositoryTest {
     }
 
     @Test
+    fun `a day of the feed that was forgotten is gone when the file is opened again`() = runTest {
+        val firstOpening = Job()
+        val repository = openRepository(firstOpening)
+        repository.setFeedDay(LocalDate(2026, 12, 31))
+
+        assertEquals(TasteWriteResult.Written, repository.setFeedDay(null))
+
+        assertNull(repository.feedDay())
+        firstOpening.cancelAndJoin()
+        assertNull(openRepository().feedDay())
+    }
+
+    @Test
     fun `a damaged day and a file that can't be read give no day`() = runTest {
         val firstOpening = Job()
         val dataStore = openDataStore(firstOpening)

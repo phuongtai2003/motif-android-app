@@ -71,6 +71,12 @@ internal class RoomDesignRepository(
         null
     }
 
+    override suspend fun unseenNightlyDesigns(): Int? = try {
+        designDao.unseenNightlyDesigns(oldestCreatedAt.value)
+    } catch (_: SQLiteException) {
+        null
+    }
+
     override fun history(): Flow<PagingData<Design>> =
         Pager(feedPaging) { designDao.historyPages(thirtyDaysAgo()) }.flow
             .map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } }
