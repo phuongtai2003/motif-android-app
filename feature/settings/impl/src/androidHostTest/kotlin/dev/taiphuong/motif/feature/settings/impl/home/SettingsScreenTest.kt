@@ -1,34 +1,45 @@
 package dev.taiphuong.motif.feature.settings.impl.home
 
+import android.Manifest.permission.POST_NOTIFICATIONS
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.nightly.FakeNightlySchedule
 import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger
+import dev.taiphuong.motif.feature.settings.impl.component.FakePermissionDialog
 import dev.taiphuong.motif.feature.settings.impl.isButton
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-
-private const val TASTES_OPENED = "tastes opened"
-private const val APPEARANCE_OPENED = "appearance opened"
-private const val AI_MODELS_OPENED = "AI models opened"
-private const val WENT_BACK = "went back"
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val events = mutableListOf<String>()
+    private val intents = mutableListOf<SettingsIntent>()
+    private val permissionDialog = FakePermissionDialog()
+    private val schedule = FakeNightlySchedule()
 
     @Test
     fun `the first row is Tastes and a tap opens it once`() {
@@ -38,7 +49,7 @@ class SettingsScreenTest {
             .assertTextEquals("Tastes", "Themes, styles, colors and feel")
             .performClick()
 
-        assertEquals(listOf(TASTES_OPENED), events)
+        assertEquals(listOf<SettingsIntent>(SettingsIntent.OpenTastes), intents)
     }
 
     @Test
@@ -47,7 +58,7 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText("Appearance").performClick()
 
-        assertEquals(listOf(APPEARANCE_OPENED), events)
+        assertEquals(listOf<SettingsIntent>(SettingsIntent.OpenAppearance), intents)
     }
 
     @Test
@@ -56,7 +67,7 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithText("AI models").performClick()
 
-        assertEquals(listOf(AI_MODELS_OPENED), events)
+        assertEquals(listOf<SettingsIntent>(SettingsIntent.OpenAiModels), intents)
     }
 
     @Test
@@ -65,7 +76,7 @@ class SettingsScreenTest {
 
         composeRule.onNodeWithContentDescription("Back").performClick()
 
-        assertEquals(listOf(WENT_BACK), events)
+        assertEquals(listOf<SettingsIntent>(SettingsIntent.GoBack), intents)
     }
 
     @Test
@@ -99,14 +110,89 @@ class SettingsScreenTest {
         composeRule.onNodeWithText("Settings").assert(isHeading())
     }
 
-    private fun showSettings() = composeRule.setContent {
-        MotifTheme(darkTheme = false) {
-            SettingsContent(
-                onTastesClick = { events += TASTES_OPENED },
-                onAppearanceClick = { events += APPEARANCE_OPENED },
-                onAiModelsClick = { events += AI_MODELS_OPENED },
-                onBack = { events += WENT_BACK },
-            )
+    @Test
+    fun `the last row is one switch with its title and its line`() {
+        showSettings()
+
+        nightlySwitch()
+            .assertTextEquals("New designs every night", "Up to 20 while the phone charges and nobody uses it.")
+            .assertIsOff()
+            .performClick()
+
+        assertEquals(listOf<SettingsIntent>(SettingsIntent.TurnNightlyDesigns(isOn = true)), intents)
+    }
+
+    @Test
+    fun `without a model the switch says what it needs and can't be moved`() {
+        showSettings(nightlyWithoutModel)
+
+        nightlySwitch()
+            .assertTextEquals("New designs every night", "Needs an AI model on this phone.")
+            .assertIsNotEnabled()
+            .performClick()
+
+        assertEquals(emptyList(), intents)
+    }
+
+    @Test
+    fun `a phone without the job shows no switch`() {
+        showSettings(nightlySwitch = null)
+
+        nightlySwitch().assertDoesNotExist()
+    }
+
+    @Test
+    fun `without the permission the night is turned on after either answer`() {
+        showScreen()
+
+        listOf(false, true).forEachIndexed { index, isGranted ->
+            nightlySwitch().performClick()
+            assertEquals(index + 1, permissionDialog.askedPermissions.size)
+            nightlySwitch().assertIsOff()
+
+            composeRule.runOnIdle { permissionDialog.answer(isGranted) }
+
+            nightlySwitch().assertIsOn().performClick()
+            nightlySwitch().assertIsOff()
+            assertEquals(index + 1, permissionDialog.askedPermissions.size)
+        }
+    }
+
+    @Test
+    fun `with the permission the night is turned on at once`() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(POST_NOTIFICATIONS)
+        showScreen()
+
+        nightlySwitch().performClick()
+
+        nightlySwitch().assertIsOn()
+        assertEquals(emptyList(), permissionDialog.askedPermissions)
+    }
+
+    @Test
+    fun `a night that can't be saved shows the message and stays on`() {
+        runBlocking { schedule.turnOn() }
+        schedule.failsWrites = true
+        showScreen()
+
+        nightlySwitch().performClick()
+
+        composeRule.onNodeWithText("Couldn't save your choice. Try again.").assertIsDisplayed()
+        nightlySwitch().assertIsOn()
+    }
+
+    private fun nightlySwitch() = composeRule.onNode(isToggleable())
+
+    private fun showSettings(nightlySwitch: NightlySwitch? = nightlyOff) = composeRule.setContent {
+        SettingsPicture(darkTheme = false, nightlySwitch, onIntent = intents::add)
+    }
+
+    private fun showScreen() {
+        val viewModel = SettingsViewModel(schedule, FakeModelRepository())
+        composeRule.setContent {
+            CompositionLocalProvider(LocalActivityResultRegistryOwner provides permissionDialog) {
+                MotifTheme(darkTheme = false) { SettingsScreen(viewModel, onNavigate = {}, onGoBack = {}) }
+            }
         }
     }
 }

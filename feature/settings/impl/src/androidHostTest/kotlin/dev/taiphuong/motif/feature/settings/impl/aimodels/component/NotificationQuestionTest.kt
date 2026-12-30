@@ -3,14 +3,11 @@ package dev.taiphuong.motif.feature.settings.impl.aimodels.component
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.os.Build
 import androidx.activity.compose.LocalActivityResultRegistryOwner
-import androidx.activity.result.ActivityResultRegistry
-import androidx.activity.result.ActivityResultRegistryOwner
-import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.core.app.ActivityOptionsCompat
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
+import dev.taiphuong.motif.feature.settings.impl.component.FakePermissionDialog
 import dev.taiphuong.motif.feature.settings.impl.component.needsNotificationQuestion
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -96,26 +93,5 @@ class NotificationQuestionTest {
             }
         }
         composeRule.runOnIdle { intents.forEach(onIntent) }
-    }
-}
-
-private class FakePermissionDialog : ActivityResultRegistryOwner {
-    val askedPermissions = mutableListOf<Any?>()
-    private var lastRequestCode = 0
-
-    override val activityResultRegistry = object : ActivityResultRegistry() {
-        override fun <I, O> onLaunch(
-            requestCode: Int,
-            contract: ActivityResultContract<I, O>,
-            input: I,
-            options: ActivityOptionsCompat?,
-        ) {
-            lastRequestCode = requestCode
-            askedPermissions += input
-        }
-    }
-
-    fun answer(isGranted: Boolean) {
-        activityResultRegistry.dispatchResult(lastRequestCode, isGranted)
     }
 }
