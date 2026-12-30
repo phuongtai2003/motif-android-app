@@ -80,9 +80,9 @@ Request: "{text}"
 Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test` and `koverVerify`.
 
 ### Pull request 1: `milestone-7/1a-sort-a-request`
-- [ ] 1. `DesignWishes.kt` (new) in `:domain:design`. In `:domain:generation`, all new: `model/ReadRequestResult.kt`, `rule/SortingPrompt.kt`, `rule/WishParser.kt`. T-1, T-2
-- [ ] 2. `usecase/ReadDesignRequest.kt` (new), `GenerationDomainModule.kt`. T-3
-- [ ] 3. `model/SortingCases.kt` (new). T-4, then T-8 with the prompts that the code builds
+- [x] 1. `DesignWishes.kt` (new) in `:domain:design`. In `:domain:generation`, all new: `model/ReadRequestResult.kt`, `rule/SortingPrompt.kt`, `rule/WishParser.kt`. T-1, T-2
+- [x] 2. `usecase/ReadDesignRequest.kt` (new), `GenerationDomainModule.kt`. T-3
+- [x] 3. `model/SortingCases.kt` (new). T-4, then T-8 with the prompts that the code builds
 
 ### Pull request 2: `milestone-7/1b-sorting-on-the-test-screen`, on top of the first, "Closes #341"
 - [ ] 4. `model/Sorting.kt`, `usecase/RunSortingBenchmark.kt` (both new), `Benchmark.kt`, `GenerationDomainModule.kt`. T-5
@@ -117,7 +117,8 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Risks
 
-- **AC-1 has little room.** On 30 December 2026 the real Gemma 4 E2B sorted the 20 requests three times with this wording, each time with other seeds: 19, 18 and 19 types right (Linux, CPU, engine 0.21.0). The app always uses one seed, but the GPU of a phone can answer differently. Part 6 measures that.
+- **AC-1 has no room.** On 30 December 2026 the real Gemma 4 E2B got 18 of the 20 types right with the prompts and the seed of the app (Linux, CPU, engine 0.21.0). "A music player" got a type that isn't on the list, and one reply was broken JSON. The GPU of a phone can answer differently. Part 6 measures that.
+- **The 20 requests changed by one.** The test of 29 December had three cards and one empty state, and AC-1 asks for two each. A weather card, which was always right, made room for "the screen for an empty shopping cart". With the old list and other seeds the wording got 19, 18 and 19.
 - **"none" was the weak point, and is better now.** 36 other requests, one run each, so that the wording isn't fitted to the 20:
 
   | Right | Wording of 29 December | This one |
