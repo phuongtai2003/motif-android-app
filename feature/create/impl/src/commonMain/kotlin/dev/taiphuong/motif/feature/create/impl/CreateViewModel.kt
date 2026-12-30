@@ -1,0 +1,154 @@
+package dev.taiphuong.motif.feature.create.impl
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.toCells
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
+import dev.taiphuong.motif.domain.generation.model.ReadRequestResult
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
+import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
+import dev.taiphuong.motif.domain.taste.repository.designMaterial
+import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.withIndex
+import kotlinx.coroutines.launch
+
+private const val LONGEST_TEXT = 300
+
+internal class CreateViewModel(
+    private val designRepository: DesignRepository,
+    private val templateRepository: TemplateRepository,
+    private val modelRepository: ModelRepository,
+    private val readDesignRequest: ReadDesignRequest,
+    private val createDesign: CreateDesign,
+) : ViewModel() {
+    private val _state = MutableStateFlow(CreateUiState())
+    val state: StateFlow<CreateUiState> = _state.asStateFlow()
+    private val _effects = Channel<CreateEffect>(Channel.BUFFERED)
+    val effects: Flow<CreateEffect> = _effects.receiveAsFlow()
+    private var requestJob: Job? = null
+
+    init {
+        viewModelScope.launch { followModels() }
+    }
+
+    fun onIntent(intent: CreateIntent) {
+        when (intent) {
+            is CreateIntent.ChangeText -> changeText(intent.text)
+            CreateIntent.Make -> startRequest()
+            CreateIntent.Cancel -> cancelRequest()
+            CreateIntent.OpenDesign -> openDesign()
+            CreateIntent.OpenModels -> send(CreateEffect.Navigate(AiModelsNavKey))
+        }
+    }
+
+    private fun send(effect: CreateEffect) {
+        _effects.trySend(effect)
+    }
+
+    private suspend fun followModels() {
+        modelRepository.models.collect { models ->
+            val hasModel = models.any { it.state == ModelState.Ready }
+            _state.update { if (hasModel) it.withModel() else it.copy(hasModel = false) }
+        }
+    }
+
+    private fun changeText(text: String) {
+        _state.update { if (it.isRunning) it else it.copy(text = text.fittedInto(it.text)) }
+    }
+
+    private fun startRequest() {
+        val current = state.value
+        if (!current.canMake) return
+        val found = current.shownRequest?.found
+        requestJob?.cancel()
+        _state.update {
+            it.copy(request = if (found == null) CreateRequest.Reading(it.text) else CreateRequest.Making(found))
+        }
+        requestJob = viewModelScope.launch {
+            if (found == null) read(current.text) else make(found)
+        }
+    }
+
+    private fun cancelRequest() {
+        val request = state.value.request
+        if (!state.value.isRunning) return
+        _state.update { it.copy(request = request?.withoutResult()) }
+        requestJob?.cancel()
+    }
+
+    private fun openDesign() {
+        val request = state.value.shownRequest
+        if (request is CreateRequest.Done) send(CreateEffect.ShowDetail(request.design.id))
+    }
+
+    private suspend fun read(text: String) {
+        when (val result = readDesignRequest(text)) {
+            is ReadRequestResult.Failed ->
+                show(CreateRequest.Failed(text, found = null, CreateProblem.Model(result.reason)))
+
+            is ReadRequestResult.Read -> {
+                val found = templateRepository.designMaterial().foundWishes(text, result.wishes)
+                show(CreateRequest.Making(found))
+                make(found)
+            }
+        }
+    }
+
+    private suspend fun make(found: FoundWishes) {
+        when (val result = createDesign(found.text, found.wishes)) {
+            is CreateDesignResult.Created -> followDesign(result.id, found)
+            is CreateDesignResult.NoTemplate -> showProblem(found, CreateProblem.NoTemplate(result.component))
+            is CreateDesignResult.Failed -> showProblem(found, CreateProblem.Model(result.reason))
+            CreateDesignResult.NotStored -> showProblem(found, CreateProblem.NotStored)
+        }
+    }
+
+    private suspend fun followDesign(id: DesignId, found: FoundWishes) {
+        val templates = templateRepository.templates().associateBy { it.id }
+        designRepository.observeDesign(id).withIndex().collect { (index, design) ->
+            val cell = listOfNotNull(design).toCells(templates).firstOrNull()
+            show(if (cell == null) CreateRequest.Canceled(found) else CreateRequest.Done(found, cell))
+            if (index == 0 && cell != null) send(CreateEffect.ShowDetail(id))
+        }
+    }
+
+    private suspend fun showProblem(found: FoundWishes, problem: CreateProblem) =
+        show(CreateRequest.Failed(found.text, found, problem))
+
+    private suspend fun show(request: CreateRequest) {
+        currentCoroutineContext().ensureActive()
+        _state.update { it.copy(request = request) }
+    }
+}
+
+private fun CreateUiState.withModel(): CreateUiState {
+    val missedModel = (request as? CreateRequest.Failed)?.problem == CreateProblem.Model(FailureReason.MODEL_MISSING)
+    return copy(hasModel = true, request = if (missedModel) request?.withoutResult() else request)
+}
+
+private fun CreateRequest.withoutResult(): CreateRequest? = found?.let(CreateRequest::Canceled)
+
+private fun String.fittedInto(textBefore: String): String {
+    if (length <= LONGEST_TEXT) return this
+    val textInFront = commonPrefixWith(textBefore)
+    val textBehind = removePrefix(textInFront)
+        .commonSuffixWith(textBefore.removePrefix(textInFront))
+        .dropWhile { it.isLowSurrogate() }
+    return take(LONGEST_TEXT - textBehind.length).dropLastWhile { it.isHighSurrogate() } + textBehind
+}

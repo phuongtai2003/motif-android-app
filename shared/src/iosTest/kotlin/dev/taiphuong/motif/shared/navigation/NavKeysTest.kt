@@ -8,6 +8,7 @@ import androidx.savedstate.serialization.encodeToSavedState
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
@@ -32,6 +33,7 @@ class NavKeysTest {
     fun `every screen of a back stack comes back equal through the saved state`() {
         val keys = listOf(
             FeedNavKey,
+            CreateNavKey,
             DetailNavKey(DesignId(7)),
             AddToCollectionNavKey(DesignId(8)),
             LibraryNavKey,
