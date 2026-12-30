@@ -21,7 +21,7 @@ AC-14 to AC-19 of `plan.md`.
 // :domain:generation
 enum class RequestedBy { USER, FEED, NIGHT }
 class FillFeedPage { operator fun invoke(type, random, count: Int = DESIGNS_IN_A_PAGE, requestedBy: RequestedBy = FEED): Flow<FillStep> }
-class MakeNightlyDesigns(designStorage, designRepository, tasteSettingsRepository, startFeedAgain, fillFeedPage, modelSession) {
+class MakeNightlyDesigns(designStorage, designRepository, tasteSettingsRepository, modelRepository, startFeedAgain, fillFeedPage, modelSession) {
     suspend operator fun invoke(onReady: (designs: Int) -> Unit)
 }
 
@@ -100,10 +100,10 @@ Check for each step: the tests of the changed modules. For each pull request als
 ### Pull request 1: `milestone-8/3a-fill-a-night`, hidden
 - [x] 1. `DesignDao.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`, `TasteSettingsRepository.kt`, `DataStoreTasteSettingsRepository.kt`, `FakeTasteSettingsRepository.kt`. T-1, T-2
 - [x] 2. `engine/ModelSession.kt`, `usecase/FillFeedPage.kt`. T-3, T-4
-- [ ] 3. `usecase/MakeNightlyDesigns.kt` (new), `GenerationDomainModule.kt`, `MotifApplicationTest.kt`. T-5, T-6
+- [x] 3. `usecase/MakeNightlyDesigns.kt` (new), `GenerationDomainModule.kt`, `kotlinx-datetime` in the build file of `:domain:generation`, `MotifApplicationTest.kt`. T-5, T-6
 
 ### Pull request 2: `milestone-8/3b-nightly-job`, on top of the first, hidden
-- [ ] 4. `nightly/NightlySchedule.kt`, `nightly/NextNight.kt` (new), `fake/nightly/FakeNightlySchedule.kt` in `:core:testing` (new, because `fake/` is full), `kotlinx-datetime` in the build files of `:domain:generation` and `:data:generation`. T-7
+- [ ] 4. `nightly/NightlySchedule.kt`, `nightly/NextNight.kt` (new), `fake/nightly/FakeNightlySchedule.kt` in `:core:testing` (new, because `fake/` is full), `kotlinx-datetime` in the build file of `:data:generation`. T-7
 - [ ] 5. In `:data:generation`: `DailyDropWorker.android.kt` (new, beside `ModelDownloadWorker`), `nightly/WorkManagerNightlySchedule.android.kt`, `nightly/NightlyNotification.android.kt`, `OpenAppIntent.android.kt`, `drawable/ic_motif.xml` (new), `DownloadNotification.android.kt`, `strings.xml`, `GenerationDataModule.android.kt`. On iOS `nightly/NoNightlySchedule.ios.kt` (new), `GenerationDataModule.ios.kt`. T-8 to T-11
 - [ ] 6. `FolderRulesTest.kt` and the line about names in `conventions.md`. T-12
 

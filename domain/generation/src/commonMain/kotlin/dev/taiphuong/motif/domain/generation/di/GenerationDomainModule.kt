@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
+import dev.taiphuong.motif.domain.generation.usecase.MakeNightlyDesigns
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
@@ -26,6 +27,7 @@ val generationDomainModule: Module = module {
     factoryOf(::GenerateRecipeBatch)
     factory { RunModelBenchmark(get(), get(), get(), get(), get()) }
     factoryOf(::IsModelChoicePending)
+    factoryOf(::MakeNightlyDesigns)
     factoryOf(::PickModel)
     factoryOf(::ReadDesignRequest)
     factory { RunSortingBenchmark(get(), get()) }

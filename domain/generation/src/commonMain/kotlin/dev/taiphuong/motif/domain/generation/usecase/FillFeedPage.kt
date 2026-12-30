@@ -73,13 +73,8 @@ class FillFeedPage(
                 return emit(FillStep.ModelFailed(result.reason))
             }
             val recipe = if (result is GenerationResult.Success) planned.completedWith(result.recipe) else planned
-            if (store(
-                    listOf(recipe),
-                    sourceOf(result, requestedBy),
-                ) is FeedWriteResult.Failed
-            ) {
-                return emit(FillStep.NotStored)
-            }
+            val source = sourceOf(result, requestedBy)
+            if (store(listOf(recipe), source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
             page[place] = recipe
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
             emit(FillStep.Stored(ready = place + 1))
