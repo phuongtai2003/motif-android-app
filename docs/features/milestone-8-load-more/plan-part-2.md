@@ -87,9 +87,9 @@ Drawn with the real components, the three buttons fit at 360 dp and with 200% fo
 Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test`, `koverVerify`, and the iOS tests on the Mac.
 
 ### Pull request 1: `milestone-8/2a-start-a-day`, hidden
-- [ ] 1. `DesignDao.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`. T-1 to T-3
-- [ ] 2. `libs.versions.toml`, `TasteSettingsRepository.kt`, `DataStoreTasteSettingsRepository.kt`, `FakeTasteSettingsRepository.kt`, three `build.gradle.kts`. T-4
-- [ ] 3. `usecase/StartNewDay.kt` (new), `StartFeedAgain.kt`, `TasteDomainModule.kt` and the tests that build them. T-5, T-6
+- [x] 1. `DesignDao.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`. T-1 to T-3
+- [x] 2. `libs.versions.toml`, `TasteSettingsRepository.kt`, `DataStoreTasteSettingsRepository.kt`, `FakeTasteSettingsRepository.kt`, three `build.gradle.kts`. T-4
+- [x] 3. `usecase/StartNewDay.kt` (new), `StartFeedAgain.kt`, `TasteDomainModule.kt` and the tests that build them. T-5, T-6
 
 ### Pull request 2: `milestone-8/2b-history`, on top of the first. History is there, but still empty
 - [ ] 4. `PagedDesignGrid.kt`, `DesignCell.kt`, `FeedViewModel.kt`. Same behavior

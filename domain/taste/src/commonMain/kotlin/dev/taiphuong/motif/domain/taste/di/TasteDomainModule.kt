@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
+import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -18,7 +19,8 @@ val tasteDomainModule: Module = module {
     factoryOf(::MakeTasteDesigns)
     factoryOf(::PlanFeedPage)
     factoryOf(::ReadTastes)
-    factoryOf(::StartFeedAgain)
+    factory { StartFeedAgain(get(), get(), get(), get()) }
+    factory { StartNewDay(get(), get(), get(), get()) }
     singleOf(::ChangeTaste)
     singleOf(::OneTasteChangeAtATime)
     singleOf(::RateDesign)
