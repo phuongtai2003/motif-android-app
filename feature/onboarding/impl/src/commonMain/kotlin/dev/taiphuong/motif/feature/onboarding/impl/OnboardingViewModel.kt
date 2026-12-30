@@ -7,6 +7,8 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
+import dev.taiphuong.motif.domain.taste.model.PairAnswer
+import dev.taiphuong.motif.domain.taste.model.PairSide
 import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.repository.TasteRepository
@@ -14,8 +16,14 @@ import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import dev.taiphuong.motif.domain.taste.repository.designMaterial
 import dev.taiphuong.motif.domain.taste.rule.sampleDesign
+import dev.taiphuong.motif.domain.taste.rule.tastePairs
 import dev.taiphuong.motif.domain.taste.rule.welcomeDesign
+import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
+import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
+import kotlin.random.Random
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -27,10 +35,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private const val ANSWER_MILLIS = 300L
+
+private data class TasteOfDesigns(val tags: Set<Tag>, val feel: Feel, val answers: List<PairAnswer>)
+
 internal class OnboardingViewModel(
     private val tasteRepository: TasteRepository,
     private val tasteSettingsRepository: TasteSettingsRepository,
     private val templateRepository: TemplateRepository,
+    private val makeTasteDesigns: MakeTasteDesigns,
+    private val startFeedAgain: StartFeedAgain,
     private val isModelChoicePending: IsModelChoicePending,
 ) : ViewModel() {
     private val _state = MutableStateFlow(OnboardingUiState())
@@ -39,6 +53,9 @@ internal class OnboardingViewModel(
     val effects: Flow<OnboardingEffect> = _effects.receiveAsFlow()
     private val writesInOrder = Mutex()
     private lateinit var material: DesignMaterial
+    private var answerMark: Job? = null
+    private var lastAnswers = emptyList<PairAnswer>()
+    private var tasteOfDesigns: TasteOfDesigns? = null
 
     init {
         viewModelScope.launch {
@@ -54,10 +71,14 @@ internal class OnboardingViewModel(
             OnboardingIntent.Start -> if (step == OnboardingStep.WELCOME) goTo(OnboardingStep.THEMES)
             OnboardingIntent.SkipAll -> if (step == OnboardingStep.WELCOME) skipAll()
             is OnboardingIntent.Toggle -> if (step.kind == intent.tag.kind) toggle(intent.tag)
-            OnboardingIntent.Continue -> if (state.value.canContinue) goTo(step.next)
-            OnboardingIntent.Back -> if (step != OnboardingStep.WELCOME) goTo(step.previous)
+            OnboardingIntent.Continue -> if (step in stepsOfPicks && state.value.canContinue) goOn(step.next)
+            OnboardingIntent.Back -> if (step != OnboardingStep.WELCOME) goOn(step.previous)
             is OnboardingIntent.ShowFeel -> showFeel(intent.feel)
             OnboardingIntent.KeepFeel -> keepFeel()
+            is OnboardingIntent.Answer -> if (step == OnboardingStep.THIS_OR_THAT) answer(intent.side)
+            OnboardingIntent.SkipRound -> if (step == OnboardingStep.THIS_OR_THAT) endRound()
+            is OnboardingIntent.Change -> if (step == OnboardingStep.YOUR_TASTE) change(intent.step)
+            OnboardingIntent.Finish -> if (step == OnboardingStep.YOUR_TASTE) fillFeedAndFinish()
         }
     }
 
@@ -68,14 +89,103 @@ internal class OnboardingViewModel(
         _state.update {
             it.copy(options = material.tasteOptions(), welcomeDesign = welcomeDesign(material))
                 .withTaste(picks, feel)
-                .copy(step = storedStep.orStepOfMissingPick(picks))
         }
+        show(storedStep.orStepOfMissingPick(picks))
+    }
+
+    private fun goOn(neighbor: OnboardingStep) {
+        if (state.value.isChangingTaste) returnToYourTaste() else goTo(neighbor)
+    }
+
+    private fun returnToYourTaste() {
+        val hasMissingPick =
+            OnboardingStep.YOUR_TASTE.orStepOfMissingPick(state.value.picks) != OnboardingStep.YOUR_TASTE
+        if (hasMissingPick) return
+        _state.update { it.copy(isChangingTaste = false) }
+        goTo(OnboardingStep.YOUR_TASTE)
+    }
+
+    private fun change(step: OnboardingStep) {
+        if (step !in stepsOfPicks) return
+        _state.update { it.copy(isChangingTaste = true) }
+        goTo(step)
     }
 
     private fun goTo(wantedStep: OnboardingStep) {
         val step = wantedStep.orStepOfMissingPick(state.value.picks)
-        _state.update { it.copy(step = step) }
         write { tasteSettingsRepository.setStep(step) }
+        show(step)
+    }
+
+    private fun show(step: OnboardingStep) {
+        answerMark?.cancel()
+        _state.update { it.copy(step = step) }
+        when (step) {
+            OnboardingStep.THIS_OR_THAT -> startRound()
+            OnboardingStep.YOUR_TASTE -> showDesignsOfTaste()
+            else -> Unit
+        }
+    }
+
+    private fun startRound() = _state.update {
+        it.copy(round = ThisOrThatRound(tastePairs(material, it.picks, it.feel, Random.Default)))
+    }
+
+    private fun answer(side: PairSide) {
+        val round = state.value.round ?: return
+        val isOfCurrentPair = side == round.currentPair.first || side == round.currentPair.second
+        if (round.isShowingAnswer || !isOfCurrentPair) return
+        val answeredRound = round.copy(answers = round.answers + side.answer, isShowingAnswer = true)
+        _state.update { it.copy(round = answeredRound) }
+        answerMark = viewModelScope.launch {
+            delay(ANSWER_MILLIS)
+            if (answeredRound.isComplete) endRound() else showNextPair(answeredRound)
+        }
+    }
+
+    private fun showNextPair(round: ThisOrThatRound) =
+        _state.update { it.copy(round = round.copy(isShowingAnswer = false)) }
+
+    private fun endRound() {
+        val answers = state.value.round?.answers.orEmpty()
+        write { storeAnswers(answers) }
+        goTo(OnboardingStep.YOUR_TASTE)
+    }
+
+    private suspend fun storeAnswers(answers: List<PairAnswer>) {
+        val tags = answers.filterIsInstance<PairAnswer.OfTag>().map { it.tag }
+        val feelChange = answers.filterIsInstance<PairAnswer.OfFeel>().lastOrNull()?.change
+        val results = listOf(
+            tasteRepository.replaceAnswers(tags),
+            tasteSettingsRepository.setFeelChange(feelChange),
+        )
+        if (TasteWriteResult.Failed in results) send(OnboardingEffect.ShowSaveFailure)
+        lastAnswers = answers
+        showFeel(tasteSettingsRepository.feel())
+    }
+
+    private fun showDesignsOfTaste() = write {
+        val current = state.value
+        val taste = TasteOfDesigns(current.picks.tags.toSet(), current.feel, lastAnswers)
+        if (current.step == OnboardingStep.YOUR_TASTE && taste != tasteOfDesigns) {
+            _state.update { it.copy(tasteDesigns = emptyList()) }
+            val designs = makeTasteDesigns(current.picks)
+            _state.update { it.copy(tasteDesigns = designs) }
+            tasteOfDesigns = taste
+        }
+    }
+
+    private fun fillFeedAndFinish() {
+        if (state.value.tasteDesigns.isEmpty()) return
+        _state.update { it.copy(isFinishing = true) }
+        write {
+            if (tasteSettingsRepository.setWantsFreshFeed(true) is TasteWriteResult.Written) {
+                startFeedAgain(state.value.tasteDesigns)
+                finish()
+            } else {
+                stayAfterFailure()
+            }
+        }
     }
 
     private fun toggle(tag: Tag) {
