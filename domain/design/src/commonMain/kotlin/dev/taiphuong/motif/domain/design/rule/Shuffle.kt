@@ -10,8 +10,6 @@ import dev.taiphuong.motif.domain.design.model.colorTokens
 import dev.taiphuong.motif.domain.design.model.usesToken
 import kotlin.random.Random
 
-private const val BLACK = "#000000"
-private const val WHITE = "#FFFFFF"
 private const val CONTRAST_WITHOUT_TEXT = 21.0
 
 data class ShuffleLocks(val tokens: Set<String> = emptySet(), val isTemplateLocked: Boolean = true)
@@ -62,9 +60,7 @@ private data class Candidate(val style: StylePreset, val tone: TonePreset, val t
 
     fun withReadableText(): Candidate {
         val behind = colorBehindText(tokens) ?: return this
-        val readable = listOf(readableTextColor(behind), BLACK, WHITE)
-            .first { contrastRatio(it, behind) >= MIN_TEXT_CONTRAST }
-        return copy(tokens = tokens + ("text" to TokenValue.Color(readable)))
+        return copy(tokens = tokens + ("text" to TokenValue.Color(strongestTextColor(behind))))
     }
 }
 

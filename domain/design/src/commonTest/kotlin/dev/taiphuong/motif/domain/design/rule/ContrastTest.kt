@@ -38,6 +38,16 @@ class ContrastTest {
     }
 
     @Test
+    fun `the strongest text color reaches 4_5 to 1 on every gray`() {
+        (0..255).forEach { level ->
+            val channel = level.toString(16).padStart(2, '0')
+            val gray = "#$channel$channel$channel"
+
+            assertTrue(contrastRatio(strongestTextColor(gray), gray) >= 4.5, gray)
+        }
+    }
+
+    @Test
     fun `the color behind the text is the surface over the background at its opacity`() {
         val tokens = mapOf(
             "bg" to TokenValue.Color("#000000"),

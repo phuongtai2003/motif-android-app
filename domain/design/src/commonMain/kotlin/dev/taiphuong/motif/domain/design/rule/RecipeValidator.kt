@@ -114,7 +114,7 @@ private fun fixTextContrast(
     val text = allTokens["text"] as? TokenValue.Color ?: return
     val behind = colorBehindText(allTokens) ?: return
     if (contrastRatio(text.hex, behind) >= MIN_TEXT_CONTRAST) return
-    val readable = readableTextColor(behind)
+    val readable = strongestTextColor(behind)
     tokens["text"] = TokenValue.Color(readable)
     repairs += "text color ${text.hex} was hard to read on $behind, used $readable"
 }

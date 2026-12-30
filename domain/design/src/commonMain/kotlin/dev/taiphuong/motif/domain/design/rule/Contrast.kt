@@ -7,6 +7,8 @@ import kotlin.math.roundToInt
 
 const val NEAR_BLACK = "#111111"
 const val NEAR_WHITE = "#F5F5F5"
+private const val BLACK = "#000000"
+private const val WHITE = "#FFFFFF"
 
 fun contrastRatio(first: String, second: String): Double {
     val a = luminance(first)
@@ -22,6 +24,9 @@ fun blendColors(top: String, bottom: String, topAlpha: Double): String {
 
 fun readableTextColor(background: String): String =
     if (contrastRatio(NEAR_BLACK, background) >= contrastRatio(NEAR_WHITE, background)) NEAR_BLACK else NEAR_WHITE
+
+fun strongestTextColor(background: String): String =
+    listOf(readableTextColor(background), BLACK, WHITE).first { contrastRatio(it, background) >= MIN_TEXT_CONTRAST }
 
 fun colorBehindText(tokens: Map<String, TokenValue>): String? {
     val background = tokens["bg"] as? TokenValue.Color ?: return null

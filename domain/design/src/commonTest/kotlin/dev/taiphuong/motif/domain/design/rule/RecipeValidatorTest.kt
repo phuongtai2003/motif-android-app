@@ -142,6 +142,16 @@ class RecipeValidatorTest {
     }
 
     @Test
+    fun `text on a see-through surface gets 4_5 to 1 on the blended color`() {
+        val seeThrough = mapOf("bg" to "#000000", "surface" to "#FFFFFF", "surfaceAlpha" to "46", "text" to "#777777")
+
+        val tokens = valid(raw(tokens = seeThrough)).recipe.tokens
+
+        val text = assertIs<TokenValue.Color>(tokens["text"])
+        assertTrue(contrastRatio(text.hex, "#757575") >= 4.5, text.hex)
+    }
+
+    @Test
     fun `readable text is not changed`() {
         val result = valid(raw(tokens = mapOf("bg" to "#14161F", "text" to "#EDEFF7")))
 
