@@ -115,7 +115,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 ### Pull request 3: `milestone-8/1c-load-more`, on top of the second, "Closes #376"
 - [x] 9. `FeedContract.kt`, `FeedViewModel.kt`, `FeedFeatureModule.kt`, `build.gradle.kts`. T-14, T-15
 - [x] 10. `component/FeedFooter.kt`, `component/LoadMoreFooter.kt` (new), `FeedScreen.kt`, `strings.xml`. T-16, T-17, T-19
-- [ ] 11. T-18, T-20, T-21. `docs/project-overview.md`, `docs/motif.md` 7.2, ticks here and in `parts.md`
+- [x] 11. T-18, T-20, T-21. `docs/project-overview.md`, `docs/motif.md` 7.2, ticks here and in `parts.md`
 
 ## Test cases
 
@@ -162,10 +162,11 @@ Check for each step: the tests of the changed modules. For each pull request als
 - **Scrolling is close to the limit while the model writes.** On the vivo 91.7% of the frames came within 32 ms (T-21), and 100% without a page. If it gets worse, the next design can wait until the grid stands still.
 - **The page holds the model in memory** for one to two minutes, about 0.9 GB. If the system ends the app, the stored designs stay.
 - **A second `MainActivity` that opens over the first one** starts before the first one stops. The page would then wait until the app is left and opened again. Nothing in Motif does this, so it is not handled. The notification of part 3 must not open a second one.
+- **Back on Feed ends the page if Motif was not opened by its icon.** Android then closes the screen instead of moving it to the back. It happened only with a start by `adb`. The notification of part 3 must open Motif as the icon does.
 - **No real iPhone was tried.** On the simulator the model runs on the CPU.
 
 ## Checks
 
 - [x] Review: one small finding, accepted under "Behavior" (30 December, `bfc7897`)
-- [ ] Testing
+- [x] Testing: passes on Android, iOS and the emulator with a real model, AC-10 on the vivo (30 December, `d5f8ef4`)
 - [x] Security testing: ready (30 December, `8e8acc4`)
