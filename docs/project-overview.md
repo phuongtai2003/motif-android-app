@@ -130,7 +130,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 ## Known gaps
 
 **Build**
-- Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0) and `graphics-shapes` 1.0.1 (1.1.0 changes 105 pictures).
+- Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0), Robolectric 4.19-beta-1 (4.18.1 leaves pictures empty) and `graphics-shapes` 1.0.1 (1.1.0 changes 105 pictures).
 - `./gradlew assemble` fails in `:data:generation`. `check`, `assembleDebug` and `assembleRelease` work.
 - The release build uses the public fake key. Never publish it.
 - Four R8 keep rules are in `rules.keep`. A library with reflection can fail only in a release build, so start one after adding it.
@@ -139,7 +139,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 
 **App**
 - TalkBack says "20 designs added" again after each turn. Beyond that, TalkBack, VoiceOver and hardware keyboards were not tried.
-- Cold start on the vivo is about 420 ms. The goal is 300 ms, and the cause is not known.
+- Cold start on the vivo is between 300 and 420 ms, depending on the day. The goal is 300 ms, and the cause is not known.
 - Edits and locks in Detail are lost when the user leaves it without saving.
 - A failed save from a cell shows no message. Detail does.
 - A slider moved during a Shuffle is overwritten.

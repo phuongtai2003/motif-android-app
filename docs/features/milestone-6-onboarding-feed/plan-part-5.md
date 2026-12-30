@@ -1,6 +1,6 @@
 # Milestone 6, part 5: Tastes in Settings, plan
 
-Status: Built, the check by hand on iOS is open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
+Status: Built. The developer asked on 29 December 2026 to take the recommended options and reviews them later
 
 Issue #323. After it, the user can change their taste in Settings, get a fresh Feed on request, start over, and reset what Motif learned.
 
@@ -182,5 +182,5 @@ Six branches `milestone-6/5a-...` to `5f-...`, and the Mac for the iOS tests and
 ## Checks
 
 - [x] Review: four problems, all fixed. The place of Feed after the end of the process, a pick stored during a fresh start, a wish during "Quick mix", and a wish that can't be taken away (2026-12-29, `50a2171`)
-- [ ] Testing: no criterion fails on both platforms, and T-16 passes on the Android emulator (2026-12-29, `481bd6c`). Open: T-16 on iOS
+- [x] Testing: no criterion fails on both platforms, and T-16 passes on the Android emulator (2026-12-29, `481bd6c`) and the iOS simulator (2026-12-30, `d6b7e421`)
 - [x] Security testing: ready, checked before the four fixes of the review (2026-12-29)

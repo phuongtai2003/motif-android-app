@@ -313,7 +313,7 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 - `DesignView` draws a recipe. `DesignFrame` scales it into its bounds by changing the density. `DesignPreview` is the 4:5 cell.
 - Blur uses Haze behind `GlassBackdrop`, `glassSource` and `glassBlur` in `:core:designsystem`. Only templates use it.
 - The app's text is in Google Sans Flex. Designs use the system fonts, so prompt and export stay true.
-- Thumbnails: only if a scroll of Feed misses 90% of its frames within 32 ms (Milestone 6, AC-36).
+- No thumbnails: Feed scrolls fast enough without them (Milestone 6, AC-36).
 
 ## 9. Data
 

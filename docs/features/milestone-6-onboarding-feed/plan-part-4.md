@@ -1,6 +1,6 @@
 # Milestone 6, part 4: onboarding, plan
 
-Status: Built on 29 December 2026, the check by hand on iOS is open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
+Status: Built on 29 December 2026, AC-34 in airplane mode on iOS is open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
 
 Issue #322. After it, Motif asks for the user's taste before the first Feed, shows 5 matching designs and starts Feed with them.
 
@@ -215,5 +215,5 @@ Seven branches `milestone-6/4a-...` to `4g-...`, and the Mac in a worktree of it
 ## Checks
 
 - [x] Review: three problems, all fixed. Buttons ignore a second tap for 300 ms after a step changed, a damaged `tastes` file counts as `DONE`, a pick that finds no room is taken out (2026-12-29, `c7d3763`)
-- [ ] Testing: no criterion fails on both platforms (2026-12-29, `c46cc11`), T-27 passes on Android. Open: T-27 on iOS with "Reduce Motion"
+- [ ] Testing: no criterion fails on both platforms (2026-12-29, `c46cc11`), T-27 passes on Android. On the iOS simulator the update and "Reduce Motion" pass (2026-12-30, `d6b7e421`). Open: AC-34 on iOS in airplane mode, which needs an iPhone
 - [x] Security testing: ready (2026-12-29, `89606c6`)
