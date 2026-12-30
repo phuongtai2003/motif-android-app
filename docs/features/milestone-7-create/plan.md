@@ -154,6 +154,5 @@ The brief still says otherwise for 3, 4 and 5. Part 3 changes those lines.
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review and security testing: in the plans of the parts
+- [x] Testing, 30 December 2026: AC-1 to AC-17 pass. On iOS, AC-11 only on a simulator, which has no airplane mode

@@ -13,7 +13,7 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - [x] 4: encrypted database, grid, panes, Library, lock and shuffle (F5, F6)
 - [x] 5: the app on iOS
 - [x] 6: tastes, onboarding (F1), combo picker, paged Feed
-- [ ] 7: Gemma in the app's flow, Create (F4). Being built, see `docs/features/milestone-7-create/`
+- [x] 7: Gemma in the app's flow, Create (F4)
 - [ ] 8: Load more with Gemma, daily worker, notification (F2)
 - [ ] 9: more templates, screens built from sections (F17)
 - [ ] 10: F7, F8, F9, F10, F16
@@ -176,7 +176,7 @@ Layouts follow the window or pane, never the device type.
 
 ## 5. Project structure
 
-Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conventions.md`. A module is created when a milestone first needs it. Planned: `feature/create`, `feature/practice`, `domain/practice`, `data/practice`, `domain/backup`, `data/backup`, `feature/widget`, `domain/widget`, `data/widget`.
+Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conventions.md`. A module is created when a milestone first needs it. Planned: `feature/practice`, `domain/practice`, `data/practice`, `domain/backup`, `data/backup`, `feature/widget`, `domain/widget`, `data/widget`.
 
 ## 6. Templates and recipes
 
@@ -264,11 +264,11 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.2 LiteRT-LM
 
-- Android tries the GPU, then the CPU. iOS uses the CPU only, because the GPU ends the process in the simulator.
+- Android tries the GPU, then the CPU. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
 - From Milestone 8, requests of the user go before the feed and the nightly job.
-- On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A load without room for it fails, and on iOS the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
+- On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A load without room for it fails. On iOS it is in `Library/Caches/engine`, which the system may empty, and the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
 - Picture input (F13) needs `visionBackend` and so a new load.
 
 ### 7.3 Models
