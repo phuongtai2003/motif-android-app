@@ -4,8 +4,10 @@ import dev.taiphuong.motif.core.database.entity.DesignLessonEntity
 import dev.taiphuong.motif.core.database.entity.TagWeightEntity
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.taste.model.Lesson
+import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -15,9 +17,12 @@ private val design = DesignId(4)
 private val music = Tag(TagKind.THEME, "music")
 private val retro = Tag(TagKind.STYLE, "retro")
 
+private val neon = Tag(TagKind.TONE, "neon")
+
 class RoomTasteRepositoryTest {
     private val tasteDao = FakeTasteDao()
-    private val repository = RoomTasteRepository(tasteDao)
+    private var now = 1_000L
+    private val repository = RoomTasteRepository(tasteDao) { now }
 
     @Test
     fun `each tag has the weight of its pick and of what was learned`() = runTest {
@@ -27,7 +32,7 @@ class RoomTasteRepositoryTest {
             TagWeightEntity("TONE", "neon", learned = -5.0),
         )
 
-        assertEquals(mapOf(music to 3.0, retro to 6.0, Tag(TagKind.TONE, "neon") to 0.1), repository.weights())
+        assertEquals(mapOf(music to 3.0, retro to 6.0, neon to 0.1), repository.weights())
     }
 
     @Test
@@ -59,5 +64,60 @@ class RoomTasteRepositoryTest {
         repository.learnFrom(design, setOf(music), Lesson.SAVED)
 
         assertEquals(emptyMap(), repository.weights())
+    }
+
+    @Test
+    fun `picks come back in their order also when they have one time or the clock went back`() = runTest {
+        repository.setPicked(retro, isPicked = true)
+        repository.setPicked(neon, isPicked = true)
+        now = 500
+        repository.setPicked(music, isPicked = true)
+        assertEquals(Picks(listOf(retro, neon, music)), repository.picks())
+
+        repository.setPicked(neon, isPicked = false)
+        assertEquals(Picks(listOf(retro, music)), repository.picks())
+    }
+
+    @Test
+    fun `the weight adds the pick and what was learned and what was answered`() = runTest {
+        repository.learnFrom(design, setOf(retro), Lesson.SAVED)
+        repository.setPicked(retro, isPicked = true)
+
+        repository.replaceAnswers(listOf(retro, neon, retro))
+
+        assertEquals(mapOf(retro to 13.0, neon to 1.5), repository.weights())
+    }
+
+    @Test
+    fun `only the answers of the last round count`() = runTest {
+        repository.learnFrom(design, setOf(retro), Lesson.SAVED)
+        repository.replaceAnswers(listOf(retro, neon))
+
+        repository.replaceAnswers(listOf(neon))
+
+        assertEquals(mapOf(retro to 2.0, neon to 1.5), repository.weights())
+    }
+
+    @Test
+    fun `without picks and answers what was learned stays`() = runTest {
+        repository.learnFrom(design, setOf(retro), Lesson.SAVED)
+        repository.setPicked(retro, isPicked = true)
+        repository.replaceAnswers(listOf(retro, neon))
+
+        assertEquals(TasteWriteResult.Written, repository.removePicks())
+
+        assertEquals(Picks(), repository.picks())
+        assertEquals(mapOf(retro to 2.0), repository.weights())
+    }
+
+    @Test
+    fun `picks that can't be read are null and a write that fails says so`() = runTest {
+        tasteDao.failsWrites = true
+        assertEquals(TasteWriteResult.Failed, repository.setPicked(music, isPicked = true))
+        assertEquals(TasteWriteResult.Failed, repository.replaceAnswers(listOf(retro)))
+        assertEquals(TasteWriteResult.Failed, repository.removePicks())
+
+        tasteDao.failsReads = true
+        assertNull(repository.picks())
     }
 }

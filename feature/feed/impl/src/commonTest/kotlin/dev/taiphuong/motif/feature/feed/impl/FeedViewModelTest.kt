@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -23,6 +24,7 @@ import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.AfterTest
@@ -595,7 +597,7 @@ class FeedViewModelTest {
         FeedViewModel(
             repository,
             templates,
-            AddQuickMix(repository, templates, tasteRepository),
+            AddQuickMix(repository, templates, ReadTastes(tasteRepository, FakeTasteSettingsRepository())),
             RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
         )
 

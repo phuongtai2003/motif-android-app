@@ -8,6 +8,7 @@ import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.data.design.readManifests
@@ -18,6 +19,7 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -165,8 +167,9 @@ class RoomDesignRepositoryTest {
     @Test
     fun `a quick mix fails and writes nothing when the newest designs can't be read`() = runTest {
         designDao.failsReads = true
+        val readTastes = ReadTastes(FakeTasteRepository(), FakeTasteSettingsRepository())
 
-        val result = AddQuickMix(repository, templates, FakeTasteRepository())(type = null)
+        val result = AddQuickMix(repository, templates, readTastes)(type = null)
 
         assertEquals(FeedWriteResult.Failed, result)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)

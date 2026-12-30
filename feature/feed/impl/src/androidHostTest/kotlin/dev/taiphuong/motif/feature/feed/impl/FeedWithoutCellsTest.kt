@@ -22,6 +22,7 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -34,6 +35,7 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -174,7 +176,8 @@ class FeedWithoutCellsTest {
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val tasteRepository = FakeTasteRepository()
-        val addQuickMix = AddQuickMix(repository, templateRepository, tasteRepository)
+        val readTastes = ReadTastes(tasteRepository, FakeTasteSettingsRepository())
+        val addQuickMix = AddQuickMix(repository, templateRepository, readTastes)
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
         val viewModel = FeedViewModel(repository, templateRepository, addQuickMix, rateDesign)
         composeRule.setContent {

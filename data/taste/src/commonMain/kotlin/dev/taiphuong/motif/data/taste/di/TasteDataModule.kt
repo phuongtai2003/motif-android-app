@@ -8,6 +8,6 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val tasteDataModule: Module = module {
-    includes(databaseModule)
+    includes(databaseModule, tasteSettingsModule)
     single { RoomTasteRepository(get()) } bind TasteRepository::class
 }

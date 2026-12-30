@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.model.Tastes
+import dev.taiphuong.motif.domain.taste.repository.designMaterial
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.domain.taste.rule.PageWish
 import dev.taiphuong.motif.domain.taste.rule.planPage
@@ -70,9 +71,7 @@ class NewDesignsTest {
 
     private data class Look(val template: String, val colors: Map<String, TokenValue>, val style: String)
 
-    private suspend fun readMaterial(): DesignMaterial = with(AssetTemplateRepository()) {
-        DesignMaterial(templates(), presets(), themeTexts())
-    }
+    private suspend fun readMaterial(): DesignMaterial = AssetTemplateRepository().designMaterial()
 
     private fun feedsOf(material: DesignMaterial): List<Feed> = listOf(
         feedOf(material, type = null, Tastes()),

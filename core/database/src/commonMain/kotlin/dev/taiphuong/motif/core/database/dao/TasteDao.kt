@@ -22,6 +22,24 @@ interface TasteDao {
         tags.forEach { addToLearned(it.kind, it.tag, change) }
     }
 
+    @Transaction
+    suspend fun setPickedAt(kind: String, tag: String, pickedAt: Long?) {
+        insertWhenNew(listOf(TagWeightEntity(kind, tag)))
+        updatePickedAt(kind, tag, pickedAt)
+    }
+
+    @Transaction
+    suspend fun replaceAnswers(kinds: List<String>, answers: List<TagWeightEntity>) {
+        deleteKinds(kinds)
+        insertWhenNew(answers)
+    }
+
+    @Transaction
+    suspend fun removePicksAndAnswers(kindsOfAnswers: List<String>) {
+        deleteKinds(kindsOfAnswers)
+        clearPicks()
+    }
+
     @Query("SELECT amount FROM design_lessons WHERE designId = :designId")
     suspend fun lessonAmount(designId: Long): Double?
 
@@ -33,4 +51,13 @@ interface TasteDao {
 
     @Query("UPDATE tag_weights SET learned = learned + :change WHERE kind = :kind AND tag = :tag")
     suspend fun addToLearned(kind: String, tag: String, change: Double)
+
+    @Query("UPDATE tag_weights SET pickedAt = :pickedAt WHERE kind = :kind AND tag = :tag")
+    suspend fun updatePickedAt(kind: String, tag: String, pickedAt: Long?)
+
+    @Query("UPDATE tag_weights SET pickedAt = NULL")
+    suspend fun clearPicks()
+
+    @Query("DELETE FROM tag_weights WHERE kind IN (:kinds)")
+    suspend fun deleteKinds(kinds: List<String>)
 }
