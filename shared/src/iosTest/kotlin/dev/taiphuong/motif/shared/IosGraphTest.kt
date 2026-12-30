@@ -5,6 +5,8 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
+import dev.taiphuong.motif.feature.onboarding.api.TastePart
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -65,6 +67,7 @@ class IosGraphTest {
                         DetailNavKey(DesignId(1)),
                         AddToCollectionNavKey(DesignId(1)),
                         CollectionNavKey(CollectionId(1)),
+                        ChangeTasteNavKey(TastePart.TONES),
                     )
                 }
             }

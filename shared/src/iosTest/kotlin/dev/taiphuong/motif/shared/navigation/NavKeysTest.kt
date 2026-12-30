@@ -14,7 +14,9 @@ import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
 import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
+import dev.taiphuong.motif.feature.onboarding.api.TastePart
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
@@ -39,6 +41,7 @@ class NavKeysTest {
             ChooseModelNavKey,
             BenchmarkNavKey,
             OnboardingNavKey,
+            ChangeTasteNavKey(TastePart.TONES),
         )
         val serializer = NavBackStackSerializer(PolymorphicSerializer(NavKey::class))
 

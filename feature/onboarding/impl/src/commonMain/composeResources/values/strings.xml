@@ -4,6 +4,10 @@
     <string name="onboarding_welcome_privacy">Your choices stay on this phone. No account needed.</string>
     <string name="onboarding_start">Start</string>
     <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_themes">Themes</string>
+    <string name="onboarding_styles">Styles</string>
+    <string name="onboarding_tones">Color tones</string>
+    <string name="onboarding_feel">Feel</string>
     <string name="onboarding_themes_title">What are you into?</string>
     <string name="onboarding_styles_title">Which of these do you like?</string>
     <string name="onboarding_tones_title">Pick your colors</string>
@@ -28,6 +32,7 @@
     <string name="onboarding_three_words">%1$s, %2$s and %3$s</string>
     <string name="onboarding_pick_range">Pick 1 to %1$s</string>
     <string name="onboarding_picked_count">%1$s of %2$s picked</string>
+    <string name="onboarding_picked_last">%1$s of %2$s picked. Keep at least one.</string>
     <string name="onboarding_picked_most">%1$s of %2$s picked. Tap one to swap it out.</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_done">Done</string>

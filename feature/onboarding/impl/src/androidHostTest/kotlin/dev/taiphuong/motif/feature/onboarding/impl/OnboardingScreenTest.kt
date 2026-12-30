@@ -3,7 +3,6 @@ package dev.taiphuong.motif.feature.onboarding.impl
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -213,8 +212,6 @@ class OnboardingScreenTest {
     }
 
     private val isMarked = SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)
-
-    private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
     private fun OnboardingUiState.withPicks(vararg tags: Tag) = copy(taste = taste.copy(picks = Picks(tags.toList())))
 

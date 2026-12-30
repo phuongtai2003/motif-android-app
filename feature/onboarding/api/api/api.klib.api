@@ -6,6 +6,47 @@
 // - Show declarations: true
 
 // Library unique name: <Motif.feature.onboarding:api>
+final enum class dev.taiphuong.motif.feature.onboarding.api/TastePart : kotlin/Enum<dev.taiphuong.motif.feature.onboarding.api/TastePart> { // dev.taiphuong.motif.feature.onboarding.api/TastePart|null[0]
+    enum entry FEEL // dev.taiphuong.motif.feature.onboarding.api/TastePart.FEEL|null[0]
+    enum entry STYLES // dev.taiphuong.motif.feature.onboarding.api/TastePart.STYLES|null[0]
+    enum entry THEMES // dev.taiphuong.motif.feature.onboarding.api/TastePart.THEMES|null[0]
+    enum entry TONES // dev.taiphuong.motif.feature.onboarding.api/TastePart.TONES|null[0]
+
+    final val entries // dev.taiphuong.motif.feature.onboarding.api/TastePart.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<dev.taiphuong.motif.feature.onboarding.api/TastePart> // dev.taiphuong.motif.feature.onboarding.api/TastePart.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): dev.taiphuong.motif.feature.onboarding.api/TastePart // dev.taiphuong.motif.feature.onboarding.api/TastePart.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<dev.taiphuong.motif.feature.onboarding.api/TastePart> // dev.taiphuong.motif.feature.onboarding.api/TastePart.values|values#static(){}[0]
+}
+
+final class dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey : androidx.navigation3.runtime/NavKey { // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey|null[0]
+    constructor <init>(dev.taiphuong.motif.feature.onboarding.api/TastePart) // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.<init>|<init>(dev.taiphuong.motif.feature.onboarding.api.TastePart){}[0]
+
+    final val part // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.part|{}part[0]
+        final fun <get-part>(): dev.taiphuong.motif.feature.onboarding.api/TastePart // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.part.<get-part>|<get-part>(){}[0]
+
+    final fun component1(): dev.taiphuong.motif.feature.onboarding.api/TastePart // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.component1|component1(){}[0]
+    final fun copy(dev.taiphuong.motif.feature.onboarding.api/TastePart = ...): dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.copy|copy(dev.taiphuong.motif.feature.onboarding.api.TastePart){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.toString|toString(){}[0]
+
+    final object $serializer : kotlinx.serialization.internal/GeneratedSerializer<dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey> { // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.$serializer|null[0]
+        final val descriptor // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.$serializer.descriptor|{}descriptor[0]
+            final fun <get-descriptor>(): kotlinx.serialization.descriptors/SerialDescriptor // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.$serializer.descriptor.<get-descriptor>|<get-descriptor>(){}[0]
+
+        final fun childSerializers(): kotlin/Array<kotlinx.serialization/KSerializer<*>> // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.$serializer.childSerializers|childSerializers(){}[0]
+        final fun deserialize(kotlinx.serialization.encoding/Decoder): dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.$serializer.deserialize|deserialize(kotlinx.serialization.encoding.Decoder){}[0]
+        final fun serialize(kotlinx.serialization.encoding/Encoder, dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey) // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.$serializer.serialize|serialize(kotlinx.serialization.encoding.Encoder;dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey){}[0]
+    }
+
+    final object Companion { // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.Companion|null[0]
+        final val $childSerializers // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.Companion.$childSerializers|{}$childSerializers[0]
+
+        final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey> // dev.taiphuong.motif.feature.onboarding.api/ChangeTasteNavKey.Companion.serializer|serializer(){}[0]
+    }
+}
+
 final object dev.taiphuong.motif.feature.onboarding.api/OnboardingNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.onboarding.api/OnboardingNavKey|null[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.onboarding.api/OnboardingNavKey.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.onboarding.api/OnboardingNavKey.hashCode|hashCode(){}[0]

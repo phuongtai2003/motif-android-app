@@ -8,15 +8,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.ParameterizedRobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 internal class OnboardingScreenshotTest(private val step: OnboardingStep, private val look: PictureLook) {
     init {
-        RuntimeEnvironment.setQualifiers("w${look.widthDp}dp-h${look.heightDp}dp-xhdpi")
-        RuntimeEnvironment.setFontScale(look.fontScale)
+        look.applyToPhone()
     }
 
     @get:Rule
@@ -25,7 +23,7 @@ internal class OnboardingScreenshotTest(private val step: OnboardingStep, privat
     @Test
     fun step() {
         composeRule.setContent { OnboardingPicture(stateOf(step).withMarkedAnswer(), look.isDark) }
-        composeRule.onRoot().captureRoboImage("src/screenshots/androidHostTest/${look.pictureName(step)}.png")
+        composeRule.onRoot().captureRoboImage(picturePath(look.pictureName(step)))
     }
 
     companion object {

@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.onboarding.impl
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import dev.taiphuong.motif.feature.onboarding.impl.changetaste.ChangeTastePreview
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,6 +19,13 @@ class PreviewsTest {
     @Test
     fun `the preview of onboarding shows the themes without Koin`() {
         composeRule.setContent { OnboardingPreview() }
+
+        composeRule.onNodeWithText("Planning").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of a change of taste shows the themes without Koin`() {
+        composeRule.setContent { ChangeTastePreview() }
 
         composeRule.onNodeWithText("Planning").assertIsDisplayed()
     }

@@ -25,10 +25,10 @@ import org.jetbrains.compose.resources.stringResource
 private val SmallestCard = 150.dp
 
 @Composable
-internal fun TonesStep(tones: List<TonePreset>, picks: Picks, onToggle: (Tag) -> Unit) {
+internal fun TonesStep(tones: List<TonePreset>, picks: Picks, keepsLastPick: Boolean, onToggle: (Tag) -> Unit) {
     OptionGrid(
         title = stringResource(Res.string.onboarding_tones_title),
-        help = pickCounter(TagKind.TONE, picks),
+        help = pickCounter(TagKind.TONE, picks, keepsLastPick),
         columns = AtLeastColumns(SmallestCard),
     ) {
         items(tones) { tone ->

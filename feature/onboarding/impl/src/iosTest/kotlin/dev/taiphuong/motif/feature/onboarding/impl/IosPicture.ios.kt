@@ -8,17 +8,18 @@ import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import io.github.takahirom.roborazzi.captureRoboImage
-import kotlin.math.floor
+
+private const val DENSITY = 2f
 
 @OptIn(ExperimentalTestApi::class, ExperimentalRoborazziApi::class)
 internal fun iosPicture(
     name: String,
-    widthDp: Int,
-    heightDp: Int,
-    density: Float,
-    fontScale: Float,
+    look: PictureLook,
     content: @Composable () -> Unit,
-) = runSkikoComposeUiTest(Size(floor(widthDp * density), floor(heightDp * density)), Density(density, fontScale)) {
+) = runSkikoComposeUiTest(
+    size = Size(look.widthDp * DENSITY, look.heightDp * DENSITY),
+    density = Density(DENSITY, look.fontScale),
+) {
     setContent(content)
     waitForIdle()
     onRoot().captureRoboImage(this, "$name.png")

@@ -26,10 +26,10 @@ private val SmallestCard = 150.dp
 private val stickerShapes = listOf(StickerShape.COOKIE, StickerShape.CLOVER, StickerShape.BURST)
 
 @Composable
-internal fun ThemesStep(themes: List<String>, picks: Picks, onToggle: (Tag) -> Unit) {
+internal fun ThemesStep(themes: List<String>, picks: Picks, keepsLastPick: Boolean, onToggle: (Tag) -> Unit) {
     OptionGrid(
         title = stringResource(Res.string.onboarding_themes_title),
-        help = pickCounter(TagKind.THEME, picks),
+        help = pickCounter(TagKind.THEME, picks, keepsLastPick),
         columns = AtLeastColumns(SmallestCard, minColumns = if (hasLargeFont()) 2 else 3),
     ) {
         itemsIndexed(themes) { index, theme ->
