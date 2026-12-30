@@ -66,8 +66,8 @@ Reply with one line of minified JSON. ...
 Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test` and `koverVerify`.
 
 ### Pull request 1: `milestone-7/3a-plan-from-wishes`
-- [ ] 1. `rule/WishPlan.kt` (new) in `:domain:taste`, `PagePlan.kt`. T-1, T-2, T-3
-- [ ] 2. `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `DesignRating.kt`, `RateDesign.kt`, `TasteRulesTest.kt`, and `saveCreated` in the rule about saves of `conventions.md`. T-4, T-5
+- [x] 1. `PagePlan.kt`, because `rule/` holds 12 files already. T-1, T-2, T-3
+- [x] 2. `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `DesignRating.kt`, `RateDesign.kt`, `TasteRulesTest.kt`, and `saveCreated` in the rule about saves of `conventions.md`. T-4, T-5
 
 ### Pull request 2: `milestone-7/3b-create-a-design`, on top of the first, "Closes #343"
 - [ ] 3. `Contrast.kt`, `Shuffle.kt`, `RecipeValidator.kt`, `ShortRecipe.kt`, `SortingPrompt.kt`. T-6, T-7

@@ -8,15 +8,16 @@ private const val RATE_DESIGN =
 
 class TasteRulesTest {
     private val repositoryWithSaves = Regex("""[dD]esignRepository|[cC]ollectionRepository""")
+    private val saveNames = "save|unsave|saveCopy|saveCreated|addDesign"
     private val saves =
-        Regex("""(?<!\bfun )\b(save|unsave|saveCopy|addDesign)\(|::(save|unsave|saveCopy|addDesign)\b""")
+        Regex("""(?<!\bfun )\b($saveNames)\(|::($saveNames)\b""")
     private val hidesOrShows = Regex("""\b([dD]esigns?|\w*[rR]epository)(\.|::)(hide|show)\b""")
     private val sources = readAll(productionCodeFiles)
 
     @Test
-    fun `the rule reads RateDesign and finds its six writes`() {
+    fun `the rule reads RateDesign and finds its seven writes`() {
         assertEquals(
-            setOf("save(", "unsave(", "saveCopy(", "addDesign("),
+            setOf("save(", "unsave(", "saveCopy(", "saveCreated(", "addDesign("),
             saves.findAll(sources.getValue(RATE_DESIGN)).map { it.value }.toSet(),
         )
         assertEquals(
@@ -41,6 +42,7 @@ class TasteRulesTest {
             "class A(val designRepository: DesignRepository) { suspend fun a() = designRepository.save(id) }",
             "class B(val designs: DesignRepository) { suspend fun b() = designs.unsave(id) }",
             "suspend fun c(designs: DesignRepository) = with(designs) { saveCopy(parent, recipe) }",
+            "suspend fun e(designRepository: DesignRepository) = designRepository.saveCreated(recipe, text)",
             "class D(val collectionRepository: CollectionRepository) { val d = collectionRepository::addDesign }",
             "class F(val designRepository: DesignRepository) { suspend fun f() = designRepository.hide(id) }",
             "class G(val repository: DesignRepository) { val g = repository::show }",

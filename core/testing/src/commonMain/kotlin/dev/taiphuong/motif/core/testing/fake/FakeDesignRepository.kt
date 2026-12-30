@@ -43,6 +43,8 @@ class FakeDesignRepository(
 
     fun parentOf(id: DesignId): DesignId? = find(id)?.parent
 
+    fun userPromptOf(id: DesignId): String? = find(id)?.userPrompt
+
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> =
         designsOfFeed(type).map { PagingData.from(it, sourceLoadStates = everythingLoaded) }
 
@@ -89,14 +91,23 @@ class FakeDesignRepository(
     override suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult {
         delay(writeMillis)
         if (failsWrites || find(parent) == null) return DesignWriteResult.Failed
-        val copy =
-            StoredDesign(Design(nextId(), recipe, isSaved = true), parent, saveNumber = ++saveCount, isInFeed = false)
-        storedDesigns.update { it + copy }
-        return DesignWriteResult.Written(copy.design.id)
+        return addSaved(recipe) { it.copy(parent = parent) }
+    }
+
+    override suspend fun saveCreated(recipe: Recipe, userPrompt: String): DesignWriteResult {
+        delay(writeMillis)
+        if (failsWrites) return DesignWriteResult.Failed
+        return addSaved(recipe) { it.copy(userPrompt = userPrompt) }
     }
 
     override suspend fun deleteOldDesigns() {
         deleteOldCount++
+    }
+
+    private fun addSaved(recipe: Recipe, complete: (StoredDesign) -> StoredDesign): DesignWriteResult {
+        val design = Design(nextId(), recipe, isSaved = true)
+        storedDesigns.update { it + complete(StoredDesign(design, saveNumber = ++saveCount, isInFeed = false)) }
+        return DesignWriteResult.Written(design.id)
     }
 
     private fun addAtEndOfFeed(recipes: List<Recipe>) {
@@ -131,6 +142,7 @@ class FakeDesignRepository(
     private data class StoredDesign(
         val design: Design,
         val parent: DesignId? = null,
+        val userPrompt: String? = null,
         val saveNumber: Int = 0,
         val isHidden: Boolean = false,
         val isInFeed: Boolean = true,
