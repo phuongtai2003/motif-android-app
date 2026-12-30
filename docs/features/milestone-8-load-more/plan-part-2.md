@@ -99,7 +99,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 ### Pull request 3: `milestone-8/2c-new-day`, on top of the second, "Closes #377"
 - [x] 7. `DesignGridFrame.kt`, `PagedDesignGrid.kt`, `FeedContract.kt`, `FeedViewModel.kt`, `FeedScreen.kt`. T-11 to T-13
 - [x] 8. `MainViewModel.kt`, `SharedModules.kt`. T-14
-- [x] 9. T-15. T-16 is still open. `docs/motif.md` 4.2 says what is built, ticks here and in `parts.md`
+- [x] 9. T-15, T-16. `docs/motif.md` 4.2 says what is built, ticks here and in `parts.md`
 
 ## Test cases
 
@@ -143,6 +143,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [ ] Review: stored data and shared code
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: two problems, both fixed (30 December, `8b200f1e`)
+- [x] Testing: passes on Android, iOS and the emulator (30 December, `a3d8bc8e`)
+- [x] Security testing: ready (30 December, `a3d8bc8e`)
