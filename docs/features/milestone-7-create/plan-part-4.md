@@ -1,6 +1,6 @@
 # Milestone 7, part 4: the Create screen, plan
 
-Status: Waiting for review
+Status: Approved by the developer on 30 December 2026
 
 Issue #344. A third place in the bar and the rail: the user types a wish, watches it being read and made, and the saved design opens. The look is in `design.md`.
 
