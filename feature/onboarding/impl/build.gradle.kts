@@ -22,6 +22,5 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
-    forkEvery = 10
     inputs.files(rootDir.resolve("data/design/assets")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
