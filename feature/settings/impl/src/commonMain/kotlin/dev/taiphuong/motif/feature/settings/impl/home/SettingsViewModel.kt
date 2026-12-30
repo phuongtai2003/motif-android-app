@@ -29,7 +29,7 @@ internal class SettingsViewModel(
     val effects: Flow<SettingsEffect> = _effects.receiveAsFlow()
 
     init {
-        if (nightlySchedule.isAvailable) followNightlySwitch()
+        followNightlySwitch()
     }
 
     fun onIntent(intent: SettingsIntent) {
@@ -53,8 +53,11 @@ internal class SettingsViewModel(
 
     private fun turnNightlyDesigns(isOn: Boolean) {
         viewModelScope.launch {
-            val result = if (isOn) nightlySchedule.turnOn() else nightlySchedule.turnOff()
-            if (result == NightlyScheduleResult.Failed) send(SettingsEffect.ShowSaveFailure)
+            when (if (isOn) nightlySchedule.turnOn() else nightlySchedule.turnOff()) {
+                NightlyScheduleResult.Changed -> Unit
+                NightlyScheduleResult.Failed -> send(SettingsEffect.ShowSaveFailure)
+                NightlyScheduleResult.NotAllowed -> send(SettingsEffect.ShowNotAllowed)
+            }
         }
     }
 

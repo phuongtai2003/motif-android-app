@@ -17,8 +17,11 @@ import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
-internal class NightWithFakes {
+internal class NightWithFakes(scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
     val designs = FakeDesignRepository()
     val engine = FakeModelEngine()
     val makeNightlyDesigns: MakeNightlyDesigns
@@ -27,7 +30,7 @@ internal class NightWithFakes {
         val templates = FakeTemplateRepository()
         val tasteSettings = FakeTasteSettingsRepository(OnboardingStep.DONE)
         val models = FakeModelRepository()
-        val session = ModelSession(engine, models)
+        val session = ModelSession(engine, models, scope)
         val planFeedPage = PlanFeedPage(designs, templates, ReadTastes(FakeTasteRepository(), tasteSettings))
         makeNightlyDesigns = MakeNightlyDesigns(
             FakeDesignStorage(),

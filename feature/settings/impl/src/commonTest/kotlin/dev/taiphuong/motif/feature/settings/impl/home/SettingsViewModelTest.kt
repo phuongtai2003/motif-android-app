@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.nightly.FakeNightlySchedule
 import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.domain.generation.nightly.NightlyScheduleResult
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.feature.onboarding.api.TastesNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
@@ -12,7 +13,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -55,13 +55,6 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `a phone without the job has no switch`() {
-        val viewModel = SettingsViewModel(FakeNightlySchedule(isAvailable = false), models)
-
-        assertNull(viewModel.state.value.nightlySwitch)
-    }
-
-    @Test
     fun `the job follows the switch`() = runTest {
         val viewModel = SettingsViewModel(schedule, models)
 
@@ -77,7 +70,7 @@ class SettingsViewModelTest {
     @Test
     fun `a change that can't be saved shows the failure and the switch stays`() {
         listOf(false, true).forEach { isOn ->
-            val failingSchedule = FakeNightlySchedule(isOn).apply { failsWrites = true }
+            val failingSchedule = FakeNightlySchedule(isOn).apply { result = NightlyScheduleResult.Failed }
             val viewModel = SettingsViewModel(failingSchedule, models)
             val effects = effectsOf(viewModel)
 
@@ -86,6 +79,18 @@ class SettingsViewModelTest {
             assertEquals(listOf<SettingsEffect>(SettingsEffect.ShowSaveFailure), effects)
             assertEquals(isOn, viewModel.state.value.nightlySwitch?.isOn)
         }
+    }
+
+    @Test
+    fun `a night that is not allowed says so and the switch stays off`() {
+        schedule.result = NightlyScheduleResult.NotAllowed
+        val viewModel = SettingsViewModel(schedule, models)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(SettingsIntent.TurnNightlyDesigns(isOn = true))
+
+        assertEquals(listOf<SettingsEffect>(SettingsEffect.ShowNotAllowed), effects)
+        assertEquals(false, viewModel.state.value.nightlySwitch?.isOn)
     }
 
     @Test

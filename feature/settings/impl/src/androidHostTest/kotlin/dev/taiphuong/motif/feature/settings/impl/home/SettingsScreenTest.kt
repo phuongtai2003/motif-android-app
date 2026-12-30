@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.nightly.FakeNightlySchedule
+import dev.taiphuong.motif.domain.generation.nightly.NightlyScheduleResult
 import dev.taiphuong.motif.feature.settings.impl.assertControlsHaveRoomForAFinger
 import dev.taiphuong.motif.feature.settings.impl.component.FakePermissionDialog
 import dev.taiphuong.motif.feature.settings.impl.isButton
@@ -135,7 +136,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `a phone without the job shows no switch`() {
+    fun `before the switch is read there is none`() {
         showSettings(nightlySwitch = null)
 
         nightlySwitch().assertDoesNotExist()
@@ -172,13 +173,26 @@ class SettingsScreenTest {
     @Test
     fun `a night that can't be saved shows the message and stays on`() {
         runBlocking { schedule.turnOn() }
-        schedule.failsWrites = true
+        schedule.result = NightlyScheduleResult.Failed
         showScreen()
 
         nightlySwitch().performClick()
 
         composeRule.onNodeWithText("Couldn't save your choice. Try again.").assertIsDisplayed()
         nightlySwitch().assertIsOn()
+    }
+
+    @Test
+    fun `a night that is not allowed shows what to turn on first and stays off`() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(POST_NOTIFICATIONS)
+        schedule.result = NightlyScheduleResult.NotAllowed
+        showScreen()
+
+        nightlySwitch().performClick()
+
+        composeRule.onNodeWithText("Turn on Background App Refresh for Motif in the iOS Settings app first.")
+            .assertIsDisplayed()
+        nightlySwitch().assertIsOff()
     }
 
     private fun nightlySwitch() = composeRule.onNode(isToggleable())

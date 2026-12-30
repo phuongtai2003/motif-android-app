@@ -27,7 +27,13 @@ class SharedCodeRulesTest {
     private val nameOfUiKit = Regex("""\bplatform\.UIKit\.(\w+|\*)""")
     private val iosLibrariesOfTheDomain = setOf("platform.Foundation", "kotlinx.cinterop")
     private val iosLibrariesOfTheModelCode =
-        iosLibrariesOfTheDomain + setOf("platform.darwin", "platform.posix", "litertlm")
+        iosLibrariesOfTheDomain + setOf(
+            "platform.darwin",
+            "platform.posix",
+            "platform.BackgroundTasks",
+            "platform.UserNotifications",
+            "litertlm",
+        )
     private val iosLibrariesOfTheDatabase =
         iosLibrariesOfTheDomain + setOf("platform.Security", "platform.CoreFoundation", "sqlcipher")
 

@@ -29,7 +29,7 @@ class MakeNightlyDesigns(
     private val fillFeedPage: FillFeedPage,
     private val modelSession: ModelSession,
 ) {
-    suspend operator fun invoke(onReady: (designs: Int) -> Unit) {
+    suspend operator fun invoke(onReady: suspend (designs: Int) -> Unit) {
         if (!canMakeDesigns() || !hasFeedOfCurrentTastes()) return
         val unseenBefore = designRepository.unseenNightlyDesigns() ?: return
         if (unseenBefore >= DESIGNS_IN_A_PAGE) return

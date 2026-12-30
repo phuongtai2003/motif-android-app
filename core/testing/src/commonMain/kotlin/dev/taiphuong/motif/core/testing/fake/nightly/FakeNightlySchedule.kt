@@ -6,9 +6,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-class FakeNightlySchedule(isOn: Boolean = false, override val isAvailable: Boolean = true) : NightlySchedule {
+class FakeNightlySchedule(isOn: Boolean = false) : NightlySchedule {
     private val isOn = MutableStateFlow(isOn)
-    var failsWrites = false
+    var result: NightlyScheduleResult = NightlyScheduleResult.Changed
 
     override fun observeIsOn(): Flow<Boolean> = isOn
 
@@ -17,8 +17,7 @@ class FakeNightlySchedule(isOn: Boolean = false, override val isAvailable: Boole
     override suspend fun turnOff(): NightlyScheduleResult = write(isOn = false)
 
     private fun write(isOn: Boolean): NightlyScheduleResult {
-        if (failsWrites) return NightlyScheduleResult.Failed
-        this.isOn.update { isOn }
-        return NightlyScheduleResult.Changed
+        if (result == NightlyScheduleResult.Changed) this.isOn.update { isOn }
+        return result
     }
 }
