@@ -1,6 +1,6 @@
 # Milestone 7, part 3: from request to design, plan
 
-Status: Waiting for review
+Status: Approved by the developer on 30 December 2026
 
 Issue #343. A typed request and its wishes become one saved design. Users see nothing yet: no screen calls it before part 4.
 
