@@ -182,5 +182,5 @@ Six branches `milestone-6/5a-...` to `5f-...`, and the Mac for the iOS tests and
 ## Checks
 
 - [x] Review: four problems, all fixed. The place of Feed after the end of the process, a pick stored during a fresh start, a wish during "Quick mix", and a wish that can't be taken away (2026-12-29, `50a2171`)
-- [ ] Testing: no criterion fails on both platforms, and T-16 passes on the Android emulator (2026-12-29, `481bd6c`). Open: T-16 on iOS, and the 119 iOS pictures in git
+- [ ] Testing: no criterion fails on both platforms, and T-16 passes on the Android emulator (2026-12-29, `481bd6c`). Open: T-16 on iOS
 - [x] Security testing: ready, checked before the four fixes of the review (2026-12-29)
