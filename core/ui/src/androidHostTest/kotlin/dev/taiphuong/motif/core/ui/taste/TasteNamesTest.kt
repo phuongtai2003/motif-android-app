@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.onboarding.impl.component
+package dev.taiphuong.motif.core.ui.taste
 
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import java.io.File
@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 
-private const val ASSETS = "../../../data/design/assets"
+private const val ASSETS = "../../data/design/assets"
 
 class TasteNamesTest {
     @Test

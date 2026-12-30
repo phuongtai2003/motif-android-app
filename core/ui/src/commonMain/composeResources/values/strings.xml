@@ -23,4 +23,30 @@
     </plurals>
     <string name="remove_from_saved_confirm">Remove</string>
     <string name="remove_from_saved_cancel">Cancel</string>
+    <string name="taste_theme_music">Music</string>
+    <string name="taste_theme_travel">Travel</string>
+    <string name="taste_theme_food">Food</string>
+    <string name="taste_theme_fitness">Fitness</string>
+    <string name="taste_theme_money">Money</string>
+    <string name="taste_theme_weather">Weather</string>
+    <string name="taste_theme_nature">Nature</string>
+    <string name="taste_theme_games">Games</string>
+    <string name="taste_theme_books">Books</string>
+    <string name="taste_theme_space">Space</string>
+    <string name="taste_theme_fashion">Fashion</string>
+    <string name="taste_theme_planning">Planning</string>
+    <string name="taste_style_glassmorphism">Glassmorphism</string>
+    <string name="taste_style_minimal">Minimal</string>
+    <string name="taste_style_brutalist">Brutalist</string>
+    <string name="taste_style_playful">Playful</string>
+    <string name="taste_style_editorial">Editorial</string>
+    <string name="taste_style_retro">Retro</string>
+    <string name="taste_style_futuristic">Futuristic</string>
+    <string name="taste_tone_warm">Warm</string>
+    <string name="taste_tone_cool">Cool</string>
+    <string name="taste_tone_earthy">Earthy</string>
+    <string name="taste_tone_pastel">Pastel</string>
+    <string name="taste_tone_neon">Neon</string>
+    <string name="taste_tone_mono">Mono</string>
+    <string name="taste_tone_midnight">Midnight</string>
 </resources>

@@ -90,10 +90,10 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 2. `CreateContract.kt`, `CreateViewModel.kt`, `di/CreateFeatureModule.kt` (new), `SharedModules.kt`, `MotifGraphTest`, `IosGraphTest`. T-1 to T-7
 
 ### Pull request 2: the screen
-- [ ] 3. The two moves above, with their strings. No onboarding or Detail picture changes.
-- [ ] 4. `MotifIcons.Draw` and `Dashboard`, from Material Symbols Rounded like the others.
-- [ ] 5. `CreateScreen.kt`, `CreatePreview.kt`, `strings.xml`, and in `component/`: `RequestBox`, `WishTiles`, `WishTile`, `TilePicture`, `RequestPanel`, `Examples` (all new). The value-based `TextField`, as in `CollectionNameDialog`. T-8, T-9
-- [ ] 6. Motion: the tiles pop in 80 ms apart and slide into one row with `Modifier.animateBounds`.
+- [x] 3. The two moves above, with their strings. No onboarding or Detail picture changes.
+- [x] 4. `MotifIcons.Draw` and `Dashboard`, from Material Symbols Rounded like the others.
+- [x] 5. `CreateScreen.kt`, `CreatePreview.kt`, `strings.xml`, and in `component/`: `RequestBox`, `WishTiles`, `WishTile`, `TilePicture`, `RequestPanel`, `Examples` (all new). The value-based `TextField`, as in `CollectionNameDialog`. T-8, T-9
+- [x] 6. Motion: the tiles pop in 80 ms apart, and change to one row at once.
 - [ ] 7. Pictures on Android and iOS. T-10
 
 ### Pull request 3: in the bar
@@ -121,7 +121,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Decisions
 
-1. **Pictures:** all ten states on a phone, and six of them (start, keyboard open, making, done, failure, no model) also in landscape and with 200% font size. Start, done and failure at the other five widths. All light and dark, about 74 for each platform. Every state at every size would be 160, and at the pace of onboarding's 164 that adds about 15 minutes to each iOS comparison instead of about 7.
+1. **Pictures:** all ten states on a phone, also the small tiles after reading, and six of the states (start, keyboard open, making, done, failure, no model) also in landscape and with 200% font size. Start, done and failure at the other five widths. All light and dark, 76 for each platform. Every state at every size would be 160, and at the pace of onboarding's 164 that adds about 15 minutes to each iOS comparison instead of about 7.
 2. **In two panes the new design takes the place of the one beside it,** also when that one has edits that weren't saved, as a tap in Feed does.
 3. **The issue is closed by the last pull request.** After the first two, users see nothing new.
 
@@ -133,7 +133,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 ## Risks
 
 - **What makes this safe:** the ViewModels of all three places stay while another one shows, as Library's does today. T-12 checks it for a request that runs.
-- **`animateBounds` is experimental.** If it jumps on iOS, the tiles change to one row at once.
 - **A real Android keyboard may offer typed words again.** No app can fully prevent that.
 - **The start of the app** builds one more back stack. Part 6 measures it on the vivo.
 

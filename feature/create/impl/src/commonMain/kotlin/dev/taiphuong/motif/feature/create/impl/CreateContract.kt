@@ -12,6 +12,8 @@ internal data class CreateUiState(
     val request: CreateRequest? = null,
 ) {
     val shownRequest: CreateRequest? get() = request?.takeIf { it.text == text }
+    val needsModel: Boolean get() = hasModel == false || shownRequest?.missedModel == true
+    val showsExamples: Boolean get() = text.isEmpty() && !needsModel
     val isRunning: Boolean get() = request is CreateRequest.Reading || request is CreateRequest.Making
     val canMake: Boolean get() = text.isNotBlank() && hasModel == true && !isRunning
 }
@@ -42,6 +44,9 @@ internal sealed interface CreateRequest {
         val problem: CreateProblem,
     ) : CreateRequest
 }
+
+internal val CreateRequest.missedModel: Boolean
+    get() = this is CreateRequest.Failed && problem == CreateProblem.Model(FailureReason.MODEL_MISSING)
 
 internal sealed interface CreateProblem {
     data class Model(val reason: FailureReason) : CreateProblem

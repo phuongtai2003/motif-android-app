@@ -5,6 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.render)
             implementation(projects.core.ui)
             implementation(projects.domain.design)
             implementation(projects.domain.generation)

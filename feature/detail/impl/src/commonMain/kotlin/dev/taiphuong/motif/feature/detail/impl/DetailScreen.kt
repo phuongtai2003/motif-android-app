@@ -56,6 +56,7 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.showMessage
+import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
@@ -74,7 +75,6 @@ import dev.taiphuong.motif.feature.detail.impl.component.RoomForShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.ShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColor
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColorSaver
-import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpen
 import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelCard

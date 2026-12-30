@@ -60,7 +60,7 @@ Picked by the developer on 30 December 2026 out of four looks: "four picture til
 
 | State | Text box | Tiles | Panel |
 |---|---|---|---|
-| Start | Empty | Empty | None. "Try one" with three examples scrolls below the tiles. A tap only fills the text box |
+| Start | Empty | Empty | None. "Try one" with three examples scrolls below the tiles, only while the text box is empty. A tap only fills it |
 | Typing, keyboard open | "Make it" | One row of four small ones | None |
 | Reading | Can't be changed, no counter | `MotifLoadingIndicator` in each | Step, busy bar, "Cancel" |
 | Making | The same | Found ones filled, can't be tapped | Step, busy bar, "Cancel" |
@@ -71,7 +71,7 @@ Picked by the developer on 30 December 2026 out of four looks: "four picture til
 | Failure | Can be changed | As far as they were found | Title, text, button |
 | No model | "Make it" off | Empty, 45% | "Create needs a model" |
 
-- **Done:** Detail opens by itself, and this state shows after Back. A tap on the small design opens it again. "Saved in Library" goes when it is no longer saved, and the panel when it is gone.
+- **Done:** Detail opens by itself, and this state shows after Back. A tap on the small design opens it again. "Saved in Library" goes when it is no longer saved, and the panel is "Make it" alone when the design is gone.
 - **"Make it again"** makes another design from the same text and tiles.
 - **"Retry"** repeats the step that failed.
 
@@ -92,11 +92,11 @@ A tap opens a chooser in place of the four tiles, in the color of its tile, with
 
 ## Other sizes
 
-- **From 720 dp of its own width, or under 480 dp high:** two halves, 24 dp between them, at most 1000 dp together. Title, text box, examples and panel on the left, label and tiles or chooser on the right.
+- **From 720 dp of its own width, or from 480 dp if it is under 480 dp high:** two halves, 24 dp between them, at most 1000 dp together. Title, text box, panel and examples on the left, label and tiles or chooser on the right. The panel follows the text box, and in a low window it stays at the bottom.
 - **Below that:** one column, at most 600 dp wide.
 - **Two panes:** Create is the left pane, and Detail opens on the right. Until then the right pane says "Your design appears here".
 - **Tiles** share the free height, 148 to 188 dp each, and grow with large text.
-- **Under 480 dp high with the keyboard open:** only the text box with its button.
+- **Keyboard open:** never a panel. Under 480 dp high also no tiles, only the text box with its button.
 - **200% font size:** choosers with 3 columns have 2. The panel stays in sight.
 
 ## Text
@@ -134,7 +134,7 @@ Specs come from `MotionScheme.expressive()`. With system animations off everythi
 
 - After reading, the tiles pop in one after the other, ~80 ms apart.
 - A chooser grows out of its tile and shrinks back into it.
-- The tiles slide into one row when the keyboard opens.
+- The tiles change to one row at once when the keyboard opens. Sliding jumped on iOS.
 
 ## Accessibility
 
