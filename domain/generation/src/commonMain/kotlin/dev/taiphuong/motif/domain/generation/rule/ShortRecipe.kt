@@ -68,11 +68,16 @@ private fun TemplateManifest.colorKeys(): Set<String> = tokens.filterValues { it
 private fun StringBuilder.appendUserRequest(request: GenerationRequest, userPrompt: String) {
     val look = "style ${request.styles.joinToString()}, colors ${withHint(request.tone, toneHints[request.tone])}"
     appendLine("User request: \"${asOneLineWithoutQuotes(userPrompt)}\"")
-    appendLine("Goal: a ${request.component} for this request, $look.")
-    appendLine(
-        "The name and the texts are about the topic of the request. " +
-            "If it names none, they are about ${request.theme}.",
-    )
+    if (request.isThemeChanged) {
+        appendLine("Goal: a ${request.component} about ${request.theme}, for this request, $look.")
+        appendLine("The name and the texts are about ${request.theme}, also when the request is about something else.")
+    } else {
+        appendLine("Goal: a ${request.component} for this request, $look.")
+        appendLine(
+            "The name and the texts are about the topic of the request. " +
+                "If it names none, they are about ${request.theme}.",
+        )
+    }
     appendLine("The name and the texts never describe the style, the colors or the design itself.")
 }
 

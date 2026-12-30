@@ -13,6 +13,8 @@ object MotifIcons {
 
     val Collapse: DrawableResource = Res.drawable.ic_collapse
 
+    val Close: DrawableResource = Res.drawable.ic_close
+
     val Check: DrawableResource = Res.drawable.ic_check
 
     val ArrowDown: DrawableResource = Res.drawable.ic_arrow_down

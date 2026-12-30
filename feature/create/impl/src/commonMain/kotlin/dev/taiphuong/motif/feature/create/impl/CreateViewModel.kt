@@ -3,7 +3,10 @@ package dev.taiphuong.motif.feature.create.impl
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
@@ -12,6 +15,7 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
 import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
+import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.repository.designMaterial
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import kotlinx.coroutines.Job
@@ -41,6 +45,7 @@ internal class CreateViewModel(
     private val _effects = Channel<CreateEffect>(Channel.BUFFERED)
     val effects: Flow<CreateEffect> = _effects.receiveAsFlow()
     private var requestJob: Job? = null
+    private var material: DesignMaterial? = null
 
     init {
         viewModelScope.launch { followModels() }
@@ -49,9 +54,14 @@ internal class CreateViewModel(
     fun onIntent(intent: CreateIntent) {
         when (intent) {
             is CreateIntent.ChangeText -> changeText(intent.text)
+            is CreateIntent.OpenChooser -> openChooser(intent.wish)
+            CreateIntent.CloseChooser -> _state.update { it.copy(openTile = null) }
+            is CreateIntent.Pick -> pick(intent.choice)
             CreateIntent.Make -> startRequest()
+            is CreateIntent.MakeAs -> makeAs(intent.type)
             CreateIntent.Cancel -> cancelRequest()
             CreateIntent.OpenDesign -> openDesign()
+            CreateIntent.DismissBanner -> dismissBanner()
             CreateIntent.OpenModels -> send(CreateEffect.Navigate(AiModelsNavKey))
         }
     }
@@ -68,7 +78,23 @@ internal class CreateViewModel(
     }
 
     private fun changeText(text: String) {
-        _state.update { if (it.isRunning) it else it.copy(text = text.fittedInto(it.text)) }
+        _state.update { if (it.isRunning) it else it.withText(text.fittedInto(it.text)) }
+    }
+
+    private fun openChooser(wish: Wish) {
+        _state.update { if (it.canChangeTiles && it.chooser == null) it.copy(openTile = wish) else it }
+    }
+
+    private fun pick(choice: Choice) {
+        val material = material ?: return
+        _state.update { if (it.chooser == choice.wish) it.withPick(choice, material) else it }
+    }
+
+    private fun makeAs(type: ComponentType) {
+        val material = material ?: return
+        if (!state.value.canChangeTiles) return
+        _state.update { it.withPick(Choice.Type(type), material) }
+        startRequest()
     }
 
     private fun startRequest() {
@@ -77,7 +103,10 @@ internal class CreateViewModel(
         val found = current.shownRequest?.found
         requestJob?.cancel()
         _state.update {
-            it.copy(request = if (found == null) CreateRequest.Reading(it.text) else CreateRequest.Making(found))
+            it.copy(
+                request = if (found == null) CreateRequest.Reading(it.text) else CreateRequest.Making(found),
+                openTile = null,
+            )
         }
         requestJob = viewModelScope.launch {
             if (found == null) read(current.text) else make(found)
@@ -96,13 +125,21 @@ internal class CreateViewModel(
         if (request is CreateRequest.Done) send(CreateEffect.ShowDetail(request.design.id))
     }
 
+    private fun dismissBanner() {
+        _state.update { current ->
+            current.doneRequest?.let { current.copy(request = it.copy(isDismissed = true)) } ?: current
+        }
+    }
+
     private suspend fun read(text: String) {
         when (val result = readDesignRequest(text)) {
             is ReadRequestResult.Failed ->
                 show(CreateRequest.Failed(text, found = null, CreateProblem.Model(result.reason)))
 
             is ReadRequestResult.Read -> {
-                val found = templateRepository.designMaterial().foundWishes(text, result.wishes)
+                val material = templateRepository.designMaterial()
+                this.material = material
+                val found = material.foundWishes(text, result.wishes)
                 show(CreateRequest.Making(found))
                 make(found)
             }
@@ -110,19 +147,20 @@ internal class CreateViewModel(
     }
 
     private suspend fun make(found: FoundWishes) {
-        when (val result = createDesign(found.text, found.wishes)) {
-            is CreateDesignResult.Created -> followDesign(result.id, found)
+        when (val result = createDesign(found.text, found.wishes, found.read)) {
+            is CreateDesignResult.Created -> followDesign(result.id, madeFrom = found.wishes)
             is CreateDesignResult.NoTemplate -> showProblem(found, CreateProblem.NoTemplate(result.component))
             is CreateDesignResult.Failed -> showProblem(found, CreateProblem.Model(result.reason))
             CreateDesignResult.NotStored -> showProblem(found, CreateProblem.NotStored)
         }
     }
 
-    private suspend fun followDesign(id: DesignId, found: FoundWishes) {
+    private suspend fun followDesign(id: DesignId, madeFrom: DesignWishes) {
         val templates = templateRepository.templates().associateBy { it.id }
         designRepository.observeDesign(id).withIndex().collect { (index, design) ->
             val cell = listOfNotNull(design).toCells(templates).firstOrNull()
-            show(if (cell == null) CreateRequest.Canceled(found) else CreateRequest.Done(found, cell))
+            currentCoroutineContext().ensureActive()
+            _state.update { it.copy(request = it.request?.withDesign(cell, madeFrom)) }
             if (index == 0 && cell != null) send(CreateEffect.ShowDetail(id))
         }
     }
@@ -138,6 +176,31 @@ internal class CreateViewModel(
 
 private fun CreateUiState.withModel(): CreateUiState =
     copy(hasModel = true, request = if (request?.missedModel == true) request.withoutResult() else request)
+
+private fun CreateUiState.withText(text: String): CreateUiState =
+    copy(text = text, openTile = openTile.takeIf { text == this.text })
+
+private fun CreateUiState.withPick(choice: Choice, material: DesignMaterial): CreateUiState {
+    val found = request?.found ?: return this
+    val changed = material.foundWishes(found.text, found.read, found.wishes.with(choice))
+    return copy(request = request.withTiles(changed), openTile = openTile.takeIf { it == Wish.STYLE })
+}
+
+private fun CreateRequest.withTiles(found: FoundWishes): CreateRequest = when (this) {
+    is CreateRequest.Reading, is CreateRequest.Making -> this
+    is CreateRequest.Canceled -> copy(found = found)
+    is CreateRequest.Done -> copy(found = found)
+    is CreateRequest.Failed -> if (problem.isGoneWith(found)) CreateRequest.Canceled(found) else copy(found = found)
+}
+
+private fun CreateProblem.isGoneWith(found: FoundWishes): Boolean =
+    this is CreateProblem.NoTemplate && component != found.wishes.component
+
+private fun CreateRequest.withDesign(design: DesignCell?, madeFrom: DesignWishes): CreateRequest? = when {
+    design == null -> withoutResult()
+    this is CreateRequest.Done -> copy(design = design)
+    else -> found?.let { CreateRequest.Done(it, design, madeFrom) }
+}
 
 private fun CreateRequest.withoutResult(): CreateRequest? = found?.let(CreateRequest::Canceled)
 

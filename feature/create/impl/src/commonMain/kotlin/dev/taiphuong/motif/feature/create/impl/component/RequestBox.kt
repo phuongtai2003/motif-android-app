@@ -29,6 +29,7 @@ import dev.taiphuong.motif.feature.create.impl.CreateUiState
 import dev.taiphuong.motif.feature.create.impl.LONGEST_TEXT
 import dev.taiphuong.motif.feature.create.impl.Res
 import dev.taiphuong.motif.feature.create.impl.create_make
+import dev.taiphuong.motif.feature.create.impl.create_make_again
 import dev.taiphuong.motif.feature.create.impl.create_placeholder
 import dev.taiphuong.motif.feature.create.impl.create_text_length
 import org.jetbrains.compose.resources.stringResource
@@ -40,6 +41,7 @@ private val ButtonRowHeight = 48.dp
 internal fun RequestBox(
     state: CreateUiState,
     fillsHeight: Boolean,
+    isKeyboardOpen: Boolean,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,13 +64,13 @@ internal fun RequestBox(
                 minLines = if (fillsHeight) 1 else FEWEST_LINES,
                 colors = colorsWithoutContainer(),
             )
-            LengthAndButton(state, onIntent)
+            LengthAndButton(state, isKeyboardOpen, onIntent)
         }
     }
 }
 
 @Composable
-private fun LengthAndButton(state: CreateUiState, onIntent: (CreateIntent) -> Unit) {
+private fun LengthAndButton(state: CreateUiState, isKeyboardOpen: Boolean, onIntent: (CreateIntent) -> Unit) {
     val focusManager = LocalFocusManager.current
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = ButtonRowHeight).padding(start = 16.dp, end = 12.dp),
@@ -76,7 +78,8 @@ private fun LengthAndButton(state: CreateUiState, onIntent: (CreateIntent) -> Un
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!state.isRunning) TextLength(state.text.length)
-        if (state.shownRequest == null || state.hasModel == false) {
+        if (state.textBoxMakes(isKeyboardOpen)) {
+            val makeLabel = if (state.doneRequest == null) Res.string.create_make else Res.string.create_make_again
             Button(
                 onClick = {
                     focusManager.clearFocus()
@@ -84,7 +87,7 @@ private fun LengthAndButton(state: CreateUiState, onIntent: (CreateIntent) -> Un
                 },
                 enabled = state.canMake,
             ) {
-                Text(stringResource(Res.string.create_make))
+                Text(stringResource(makeLabel))
             }
         }
     }

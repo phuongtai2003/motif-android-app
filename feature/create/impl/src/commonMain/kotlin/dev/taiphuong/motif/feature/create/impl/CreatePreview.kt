@@ -10,6 +10,7 @@ import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TonePreset
 
 private val earthyPalettes = listOf(
     paletteOf("#EFE8DC", "#FBF7EF", "#6B7A3A", "#B5653A", "#2A2418"),
@@ -38,11 +39,19 @@ private val weatherRecipe = Recipe(
     tags = listOf("weather", "minimal", "earthy"),
 )
 
+private val weatherWishes =
+    DesignWishes(ComponentType.CARD, theme = "weather", styles = listOf("minimal"), tone = "earthy")
+
 internal val previewWishes = FoundWishes(
     text = "A simple weather card for a rainy morning, in earthy colors",
-    wishes = DesignWishes(ComponentType.CARD, theme = "weather", styles = listOf("minimal"), tone = "earthy"),
-    styleSample = weatherRecipe,
-    palettes = earthyPalettes,
+    read = weatherWishes,
+    wishes = weatherWishes,
+    choices = TileChoices(
+        types = listOf(ComponentType.CARD, ComponentType.BUTTON),
+        themes = listOf("weather"),
+        styleSamples = mapOf("minimal" to weatherRecipe),
+        tones = listOf(TonePreset("earthy", earthyPalettes)),
+    ),
 )
 
 internal val previewDone = CreateUiState(
@@ -50,6 +59,7 @@ internal val previewDone = CreateUiState(
     hasModel = true,
     request = CreateRequest.Done(
         found = previewWishes,
+        madeFrom = weatherWishes,
         design = DesignCell(
             id = DesignId(1),
             title = "Drizzle at Breakfast",
@@ -69,7 +79,7 @@ internal fun CreatePreview() {
     }
 }
 
-private fun paletteOf(bg: String, surface: String, primary: String, accent: String, text: String) = Palette(
+internal fun paletteOf(bg: String, surface: String, primary: String, accent: String, text: String) = Palette(
     mapOf(
         "bg" to TokenValue.Color(bg),
         "surface" to TokenValue.Color(surface),

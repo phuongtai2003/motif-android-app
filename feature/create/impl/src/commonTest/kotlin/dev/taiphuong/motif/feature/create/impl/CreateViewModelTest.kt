@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fake.SHORT_RECIPE_JSON
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampler01
@@ -14,8 +15,10 @@ import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.StylePreset
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
@@ -63,6 +66,13 @@ private val musicReply = EngineReply.Text(
     stats = null,
 )
 private val chartReply = EngineReply.Text("""{"component":"chart"}""", stats = null)
+private val replyForEachTemplate = EngineReply.Text(
+    SHORT_RECIPE_JSON.replace(
+        "\"bg\"",
+        """"body":"Low tide","action":"Listen","label":"Listen","secondary":"Later","bg"""",
+    ),
+    stats = null,
+)
 private val badReply = EngineReply.Text("Sure! Here you go:", stats = null)
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -176,10 +186,9 @@ class CreateViewModelTest {
 
         val found = doneViewModel().state.value.request?.found
 
-        assertEquals(
-            FoundWishes(TEXT, DesignWishes(theme = "music"), styleSample = null, palettes = emptyList()),
-            found,
-        )
+        assertEquals(DesignWishes(theme = "music"), found?.wishes)
+        assertNull(found?.styleSample)
+        assertEquals(emptyList(), found?.palettes)
     }
 
     @Test
@@ -455,6 +464,323 @@ class CreateViewModelTest {
         assertEquals(CreateRequest.Reading("$TEXT!"), viewModel.state.value.request)
     }
 
+    @Test
+    fun `each tile can be picked and set back and one pick closes the chooser`() = runTest {
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        val read = viewModel.found().wishes
+        val picks = mapOf(
+            Choice.Type(ComponentType.BUTTON) to read.copy(component = ComponentType.BUTTON),
+            Choice.Theme("travel") to read.copy(theme = "travel"),
+            Choice.Tone("cool") to read.copy(tone = "cool"),
+            Choice.FromTastes(Wish.TYPE) to read.copy(component = null),
+            Choice.FromTastes(Wish.THEME) to read.copy(theme = null),
+            Choice.FromTastes(Wish.COLORS) to read.copy(tone = null),
+        )
+
+        picks.forEach { (choice, expected) ->
+            viewModel.open(choice.wish)
+            assertTrue(choice in viewModel.found().choicesFor(choice.wish), "$choice")
+            viewModel.onIntent(CreateIntent.Pick(choice))
+            assertEquals(expected, viewModel.found().wishes)
+            assertNull(viewModel.state.value.chooser)
+            assertPicturesFollow(viewModel.found())
+
+            viewModel.pickAll(Choice.Type(ComponentType.CARD), Choice.Theme("music"), Choice.Tone("warm"))
+            assertEquals(read, viewModel.found().wishes)
+            assertPicturesFollow(viewModel.found())
+        }
+        assertEquals(read, viewModel.found().read)
+        assertIs<CreateRequest.Done>(viewModel.state.value.request)
+        assertEquals(1, savedDesigns().size)
+    }
+
+    @Test
+    fun `Style stays open and takes three styles and none`() = runTest {
+        val presets = variedPresets.copy(styles = variedPresets.styles + StylePreset("editorial", emptyMap()))
+        val templates = FakeTemplateRepository(listOf(musicCard03, sampler01, ctaButton01), presets = presets)
+        engine.queueReplies(musicReply)
+        val viewModel = createViewModel(templates = templates)
+        runCurrent()
+        viewModel.makeDesign()
+        viewModel.open(Wish.STYLE)
+        val steps = listOf(
+            Choice.Style("playful") to listOf("minimal", "retro", "playful"),
+            Choice.Style("editorial") to listOf("minimal", "retro", "playful"),
+            Choice.Style("minimal") to listOf("retro", "playful"),
+            Choice.FromTastes(Wish.STYLE) to emptyList(),
+            Choice.Style("editorial") to listOf("editorial"),
+        )
+
+        steps.forEach { (choice, expected) ->
+            viewModel.onIntent(CreateIntent.Pick(choice))
+            assertEquals(expected, viewModel.found().wishes.styles)
+            assertEquals(Wish.STYLE, viewModel.state.value.chooser)
+            assertEquals(expected.firstOrNull(), viewModel.found().styleSample?.tags?.get(1))
+        }
+        viewModel.onIntent(CreateIntent.CloseChooser)
+        assertNull(viewModel.state.value.chooser)
+    }
+
+    @Test
+    fun `a second tap on a card that closed its chooser changes nothing`() = runTest {
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        viewModel.open(Wish.THEME)
+        viewModel.onIntent(CreateIntent.Pick(Choice.Theme("travel")))
+
+        viewModel.onIntent(CreateIntent.Pick(Choice.Theme("food")))
+
+        assertEquals("travel", viewModel.found().wishes.theme)
+    }
+
+    @Test
+    fun `a changed tile after a finished design is followed without sorting again`() = runTest {
+        engine.queueReplies(musicReply)
+
+        doneViewModel().assertNextDesignFollowsChangedTiles()
+    }
+
+    @Test
+    fun `a changed tile after Cancel is followed without sorting again`() = runTest {
+        engine.queueReplies(musicReply)
+        engine.replyMillis = REPLY_MILLIS
+        val viewModel = newViewModel(TEXT)
+        viewModel.onIntent(CreateIntent.Make)
+        viewModel.awaitRequest<CreateRequest.Making>()
+        viewModel.onIntent(CreateIntent.Cancel)
+
+        viewModel.assertNextDesignFollowsChangedTiles()
+    }
+
+    @Test
+    fun `a changed tile after a failure keeps the failure and is followed without sorting again`() = runTest {
+        engine.queueReplies(musicReply, EngineReply.Failed(FailureReason.UNKNOWN, "broken"))
+        val viewModel = newViewModel(TEXT)
+        viewModel.onIntent(CreateIntent.Make)
+        val problem = viewModel.awaitRequest<CreateRequest.Failed>().problem
+        viewModel.pickAll(Choice.Type(ComponentType.BUTTON))
+        assertEquals(problem, assertIs<CreateRequest.Failed>(viewModel.state.value.request).problem)
+
+        viewModel.assertNextDesignFollowsChangedTiles()
+    }
+
+    @Test
+    fun `the first text again brings its changed tiles back`() = runTest {
+        engine.defaultReply = replyForEachTemplate
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        viewModel.pickAll(Choice.Theme("travel"))
+
+        viewModel.onIntent(CreateIntent.ChangeText("$TEXT!"))
+        assertFalse(viewModel.state.value.canChangeTiles)
+        viewModel.onIntent(CreateIntent.ChangeText(TEXT))
+        assertEquals("travel", viewModel.state.value.shownRequest?.found?.wishes?.theme)
+
+        viewModel.onIntent(CreateIntent.ChangeText("$TEXT!"))
+        viewModel.onIntent(CreateIntent.Make)
+        assertEquals(CreateRequest.Reading("$TEXT!"), viewModel.state.value.request)
+        viewModel.awaitRequest<CreateRequest.Done>()
+        assertEquals(2, sortingCount())
+    }
+
+    @Test
+    fun `no tile opens without a result for the text or while it is read or made`() = runTest {
+        engine.queueReplies(musicReply)
+        engine.replyMillis = REPLY_MILLIS
+        val viewModel = newViewModel(TEXT)
+        viewModel.assertNothingOpens()
+
+        viewModel.onIntent(CreateIntent.Make)
+        viewModel.assertNothingOpens()
+
+        watchedEngine.awaitStartedReplies(2)
+        assertIs<CreateRequest.Making>(viewModel.state.value.request)
+        viewModel.assertNothingOpens()
+
+        viewModel.awaitRequest<CreateRequest.Done>()
+        viewModel.onIntent(CreateIntent.ChangeText("$TEXT!"))
+        viewModel.assertNothingOpens()
+
+        viewModel.onIntent(CreateIntent.ChangeText(TEXT))
+        models.show(smallModel, ModelState.Downloading(savedBytes = 1))
+        runCurrent()
+        viewModel.assertNothingOpens()
+    }
+
+    @Test
+    fun `an open chooser closes with a new text and with Make and not with the same text`() = runTest {
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        viewModel.open(Wish.THEME)
+
+        viewModel.onIntent(CreateIntent.ChangeText(TEXT))
+        assertEquals(Wish.THEME, viewModel.state.value.chooser)
+
+        viewModel.onIntent(CreateIntent.ChangeText("$TEXT!"))
+        viewModel.onIntent(CreateIntent.ChangeText(TEXT))
+        assertNull(viewModel.state.value.chooser)
+
+        viewModel.open(Wish.STYLE)
+        viewModel.onIntent(CreateIntent.Make)
+        viewModel.awaitRequest<CreateRequest.Done>()
+        assertNull(viewModel.state.value.chooser)
+    }
+
+    @Test
+    fun `a changed tile stays when the made design changes in Library`() = runTest {
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        viewModel.pickAll(Choice.Theme("travel"))
+        val changed = viewModel.found()
+
+        designs.unsave(DesignId(1))
+        runCurrent()
+        val done = assertIs<CreateRequest.Done>(viewModel.state.value.request)
+        assertFalse(done.design.isSaved)
+        assertEquals(changed, done.found)
+
+        designs.setDesigns(emptyList())
+        runCurrent()
+        assertEquals(CreateRequest.Canceled(changed), viewModel.state.value.request)
+    }
+
+    @Test
+    fun `a dismissed banner stays away until the next design is made`() = runTest {
+        engine.defaultReply = replyForEachTemplate
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        viewModel.assertBannerIsDismissed(false)
+
+        viewModel.onIntent(CreateIntent.DismissBanner)
+        viewModel.onIntent(CreateIntent.ChangeText("Another card"))
+        viewModel.onIntent(CreateIntent.ChangeText(TEXT))
+        designs.unsave(DesignId(1))
+        runCurrent()
+        assertFalse(assertIs<CreateRequest.Done>(viewModel.state.value.request).design.isSaved)
+        viewModel.assertBannerIsDismissed(true)
+
+        viewModel.onIntent(CreateIntent.Make)
+        assertIs<CreateRequest.Making>(viewModel.state.value.request)
+        viewModel.awaitRequest<CreateRequest.Done>()
+        viewModel.assertBannerIsDismissed(false)
+    }
+
+    @Test
+    fun `the button is in the banner only while the tiles are those of the design`() = runTest {
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        val firstTheme = Choice.Theme(checkNotNull(viewModel.found().wishes.theme))
+        viewModel.assertBannerMakesAgain(true)
+
+        viewModel.pickAll(Choice.Theme("travel"))
+        viewModel.assertBannerMakesAgain(false)
+
+        viewModel.pickAll(firstTheme)
+        viewModel.assertBannerMakesAgain(true)
+    }
+
+    @Test
+    fun `a chart can be made as a card without sorting again`() = runTest {
+        engine.defaultReply = replyForEachTemplate
+        engine.queueReplies(chartReply)
+        val viewModel = failedChart()
+
+        viewModel.onIntent(CreateIntent.MakeAs(ComponentType.CARD))
+
+        assertEquals(
+            ComponentType.CARD,
+            assertIs<CreateRequest.Making>(viewModel.state.value.request).found.wishes.component,
+        )
+        assertEquals(ComponentType.CARD, viewModel.awaitRequest<CreateRequest.Done>().design.type)
+        assertEquals(1, sortingCount())
+    }
+
+    @Test
+    fun `the failure of a chart goes with its type and stays with another theme`() = runTest {
+        engine.queueReplies(chartReply)
+        val viewModel = failedChart()
+
+        viewModel.pickAll(Choice.Theme("travel"))
+        val failed = assertIs<CreateRequest.Failed>(viewModel.state.value.request)
+        assertEquals(CreateProblem.NoTemplate(ComponentType.CHART), failed.problem)
+        assertEquals("travel", failed.found?.wishes?.theme)
+
+        viewModel.pickAll(Choice.Type(ComponentType.BUTTON))
+        assertEquals(CreateRequest.Canceled(viewModel.found()), viewModel.state.value.request)
+        assertEquals(DesignWishes(ComponentType.BUTTON, "travel"), viewModel.found().wishes)
+    }
+
+    private fun CreateViewModel.found(): FoundWishes = checkNotNull(state.value.request?.found)
+
+    private fun CreateViewModel.open(wish: Wish) {
+        onIntent(CreateIntent.OpenChooser(wish))
+        assertEquals(wish, state.value.chooser)
+    }
+
+    private fun CreateViewModel.pickAll(vararg choices: Choice) = choices.forEach { choice ->
+        open(choice.wish)
+        onIntent(CreateIntent.Pick(choice))
+    }
+
+    private fun CreateViewModel.assertBannerIsDismissed(isDismissed: Boolean) {
+        assertEquals(isDismissed, assertIs<CreateRequest.Done>(state.value.shownRequest).isDismissed)
+        assertBannerMakesAgain(!isDismissed)
+    }
+
+    private fun CreateViewModel.assertBannerMakesAgain(makesAgain: Boolean) {
+        assertEquals(makesAgain, state.value.bannerMakesAgain)
+        assertEquals(!makesAgain, state.value.textBoxMakes(isKeyboardOpen = false))
+    }
+
+    private fun CreateViewModel.assertNothingOpens() = Wish.entries.forEach { wish ->
+        onIntent(CreateIntent.OpenChooser(wish))
+        assertNull(state.value.openTile)
+    }
+
+    private suspend fun CreateViewModel.assertNextDesignFollowsChangedTiles() {
+        engine.defaultReply = replyForEachTemplate
+        pickAll(Choice.Type(ComponentType.BUTTON), Choice.Theme("travel"), Choice.Tone("cool"))
+
+        onIntent(CreateIntent.Make)
+
+        val making = assertIs<CreateRequest.Making>(state.value.request)
+        assertEquals(
+            DesignWishes(ComponentType.BUTTON, "travel", listOf("minimal", "retro"), "cool"),
+            making.found.wishes,
+        )
+        val design = awaitRequest<CreateRequest.Done>().design
+        assertEquals(ComponentType.BUTTON, design.type)
+        assertTrue("about travel, for this request" in engine.prompts.last())
+        val coolPalettes = variedPresets.tones.first { it.name == "cool" }.palettes.map { it.colors }
+        assertTrue(design.recipe.tokens.filterKeys { it in coolPalettes.first() } in coolPalettes)
+        assertEquals(1, sortingCount())
+    }
+
+    private suspend fun assertPicturesFollow(found: FoundWishes) {
+        val wishes = found.wishes
+        val tags = listOfNotNull(
+            wishes.theme?.let { Tag(TagKind.THEME, it) },
+            Tag(TagKind.STYLE, wishes.styles.first()),
+            wishes.tone?.let { Tag(TagKind.TONE, it) },
+        )
+        assertEquals(sampleDesign(templates.designMaterial(), Picks(tags), Feel()), found.styleSample)
+        assertEquals(variedPresets.tones.find { it.name == wishes.tone }?.palettes.orEmpty(), found.palettes)
+    }
+
+    private suspend fun TestScope.failedChart(): CreateViewModel {
+        val viewModel = newViewModel(TEXT)
+        viewModel.onIntent(CreateIntent.Make)
+        viewModel.awaitRequest<CreateRequest.Failed>()
+        return viewModel
+    }
+
+    private suspend fun CreateViewModel.makeDesign() {
+        onIntent(CreateIntent.ChangeText(TEXT))
+        onIntent(CreateIntent.Make)
+        awaitRequest<CreateRequest.Done>()
+    }
+
     private fun CreateViewModel.tapMakeAndType() {
         onIntent(CreateIntent.Make)
         onIntent(CreateIntent.ChangeText("another text"))
@@ -504,6 +830,7 @@ class CreateViewModelTest {
     private fun TestScope.createViewModel(
         repository: DesignRepository = designs,
         models: FakeModelRepository = this@CreateViewModelTest.models,
+        templates: TemplateRepository = this@CreateViewModelTest.templates,
     ): CreateViewModel = createViewModelWith(
         ModelSession(watchedEngine, models, backgroundScope),
         models,

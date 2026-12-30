@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.feature.create.impl
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,18 +20,34 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation3.runtime.NavKey
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.feature.create.impl.component.DoneBanner
 import dev.taiphuong.motif.feature.create.impl.component.Examples
 import dev.taiphuong.motif.feature.create.impl.component.RequestBox
 import dev.taiphuong.motif.feature.create.impl.component.RequestPanel
@@ -67,13 +85,20 @@ internal fun CreateScreen(
             is CreateEffect.Navigate -> onNavigate(effect.key)
         }
     }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.chooser != null && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
+        onBackCompleted = { viewModel.onIntent(CreateIntent.CloseChooser) },
+    )
     CreateContent(state, viewModel::onIntent)
 }
 
 @Composable
 internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Unit, modifier: Modifier = Modifier) {
     val isKeyboardOpen = isKeyboardOpen()
-    BoxWithConstraints(modifier) {
+    val hadTitleFocus = rememberSaveable(state.chooser) { mutableStateOf(false) }
+    BoxWithConstraints(if (isKeyboardOpen) modifier.leavesTextBoxWithTap() else modifier) {
         val window = CreateWindow(maxWidth, maxHeight, isKeyboardOpen)
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
@@ -84,6 +109,7 @@ internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Uni
             CreateParts(
                 state = state,
                 window = window,
+                hadTitleFocus = hadTitleFocus,
                 onIntent = onIntent,
                 modifier = Modifier
                     .padding(insets)
@@ -100,6 +126,7 @@ internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Uni
 private fun CreateParts(
     state: CreateUiState,
     window: CreateWindow,
+    hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
 ) {
@@ -115,13 +142,21 @@ private fun CreateParts(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0),
         ) { panelPadding ->
-            RequestParts(state, window, onIntent, Modifier.fillWithScroll().padding(panelPadding))
+            RequestParts(
+                state,
+                window,
+                hadTitleFocus,
+                onIntent,
+                Modifier.fillWithScroll(state.chooser).padding(panelPadding),
+            )
         }
         if (window.showsHalves && !window.showsOnlyRequestBox) {
             WishTiles(
                 state = state,
                 isOneRow = window.isKeyboardOpen,
-                modifier = Modifier.weight(1f).fillWithScroll().padding(vertical = PartGap),
+                hadTitleFocus = hadTitleFocus,
+                onIntent = onIntent,
+                modifier = Modifier.weight(1f).fillWithScroll(state.chooser).padding(vertical = PartGap),
             )
         }
     }
@@ -131,25 +166,59 @@ private fun CreateParts(
 private fun RequestParts(
     state: CreateUiState,
     window: CreateWindow,
+    hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
 ) {
     Column(modifier = modifier.padding(vertical = PartGap), verticalArrangement = Arrangement.spacedBy(PartGap)) {
         if (!window.showsOnlyRequestBox) TitleBadge(stringResource(Res.string.create_title))
-        RequestBox(
-            state = state,
-            fillsHeight = window.fillsHeight,
-            onIntent = onIntent,
-            modifier = if (window.fillsHeight) Modifier.weight(1f) else Modifier,
-        )
+        Column(if (window.fillsHeight) Modifier.weight(1f) else Modifier) {
+            RequestBox(
+                state = state,
+                fillsHeight = window.fillsHeight,
+                isKeyboardOpen = window.isKeyboardOpen,
+                onIntent = onIntent,
+                modifier = if (window.fillsHeight) Modifier.weight(1f) else Modifier,
+            )
+            if (window.showsHalves && !window.isKeyboardOpen) DoneBanner(state, onIntent)
+        }
         if (!window.isKeyboardOpen && !window.keepsPanelAtBottom) RequestPanel(state, onIntent)
         if (!window.showsHalves && !window.showsOnlyRequestBox) {
-            WishTiles(state, isOneRow = window.isKeyboardOpen, Modifier.weight(1f, fill = false))
+            WishTiles(
+                state = state,
+                isOneRow = window.isKeyboardOpen,
+                hadTitleFocus = hadTitleFocus,
+                onIntent = onIntent,
+                modifier = Modifier.weight(1f, fill = false),
+                banner = { onBannerIntent -> DoneBanner(state.copy(openTile = null), onBannerIntent) },
+            )
         }
         if (state.showsExamples && !window.isKeyboardOpen) Examples(onIntent)
     }
 }
 
 @Composable
-private fun Modifier.fillWithScroll(): Modifier =
-    fillMaxHeight().verticalScroll(rememberScrollState()).height(IntrinsicSize.Max)
+private fun Modifier.leavesTextBoxWithTap(): Modifier {
+    val focusManager = LocalFocusManager.current
+    return pointerInput(focusManager) { detectTapGestures { focusManager.clearFocus() } }
+}
+
+@Composable
+private fun Modifier.fillWithScroll(chooser: Wish?): Modifier =
+    fillMaxHeight().verticalScroll(scrollThatComesBack(chooser)).height(IntrinsicSize.Max)
+
+@Composable
+private fun scrollThatComesBack(chooser: Wish?): ScrollState {
+    val scroll = rememberScrollState()
+    val scrollSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    var lastChooser by remember { mutableStateOf(chooser) }
+    var placeBeforeChooser by rememberSaveable { mutableStateOf<Int?>(null) }
+    val isOpened = lastChooser == null && chooser != null
+    SideEffect { if (isOpened) placeBeforeChooser = scroll.value }
+    LaunchedEffect(chooser) {
+        val placeToShow = placeBeforeChooser.takeIf { lastChooser != null && chooser == null }
+        lastChooser = chooser
+        if (placeToShow != null) scroll.animateScrollTo(placeToShow, scrollSpec)
+    }
+    return scroll
+}

@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
+import dev.taiphuong.motif.core.designsystem.text.focusedHeading
 import dev.taiphuong.motif.core.render.LiveDesign
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.onboarding.impl.Res
@@ -39,7 +40,6 @@ import dev.taiphuong.motif.feature.onboarding.impl.component.HalvesGap
 import dev.taiphuong.motif.feature.onboarding.impl.component.ScaffoldWithClouds
 import dev.taiphuong.motif.feature.onboarding.impl.component.ScreenPadding
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepWindow
-import dev.taiphuong.motif.feature.onboarding.impl.component.focusedHeading
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_skip
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_start
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_welcome_play

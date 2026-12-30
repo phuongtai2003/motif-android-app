@@ -7,6 +7,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -49,6 +51,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 private const val WAIT_MILLIS = 10_000L
+private const val MILLIS_BETWEEN_TAPS = 150L
 private const val FRAMES_INTO_FADE = 3
 private const val KEYBOARD_PX = 268
 private const val BAR_GROWTH_PX = 2f
@@ -159,6 +162,46 @@ class CreateWayTest {
         waitFor(hasText("Reading your request"))
         finishRequest()
         waitForDetail()
+    }
+
+    @Test
+    fun `an open chooser stays after a visit to Feed, and Back closes it before Create`() {
+        startRequest()
+        finishRequest()
+        waitForDetail()
+        pressBack()
+        waitForDonePanel()
+        tap(hasText("Theme"))
+        waitFor(hasText("Theme") and isHeading())
+
+        listOf("Feed", "Create").forEach(::select)
+        waitFor(hasText("Theme") and isHeading())
+
+        pressBack()
+        waitForDonePanel()
+        composeRule.onAllNodes(hasText("Theme") and isHeading()).assertCountEquals(0)
+
+        pressBack()
+        assertFeedShows()
+    }
+
+    @Test
+    fun `two quick taps on Colors only open its chooser`() {
+        startRequest()
+        finishRequest()
+        waitForDetail()
+        pressBack()
+        waitForDonePanel()
+        val tile = composeRule.onNode(hasText("Any colors")).fetchSemanticsNode().boundsInRoot.center
+        composeRule.mainClock.autoAdvance = false
+
+        repeat(2) {
+            composeRule.onRoot().performTouchInput { click(tile) }
+            composeRule.mainClock.advanceTimeBy(MILLIS_BETWEEN_TAPS)
+        }
+        composeRule.mainClock.autoAdvance = true
+
+        composeRule.onNode(hasText("Colors") and isHeading()).assertIsDisplayed()
     }
 
     @Test

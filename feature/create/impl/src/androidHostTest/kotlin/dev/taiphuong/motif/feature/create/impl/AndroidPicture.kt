@@ -21,10 +21,14 @@ internal fun CreateLook.applyToPhone() {
     RuntimeEnvironment.setFontScale(fontScale)
 }
 
-internal fun ActivityComposeRule.openKeyboard(heightDp: Int) {
+internal fun ActivityComposeRule.openKeyboard(heightDp: Int) = changeKeyboard(heightDp, isOpen = true)
+
+internal fun ActivityComposeRule.closeKeyboard() = changeKeyboard(heightDp = 0, isOpen = false)
+
+private fun ActivityComposeRule.changeKeyboard(heightDp: Int, isOpen: Boolean) {
     val type = WindowInsetsCompat.Type.ime()
     val keyboard = Insets.of(0, 0, 0, (heightDp * density.density).toInt())
-    val insets = WindowInsetsCompat.Builder().setInsets(type, keyboard).setVisible(type, true).build()
+    val insets = WindowInsetsCompat.Builder().setInsets(type, keyboard).setVisible(type, isOpen).build()
     runOnUiThread { ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, insets) }
 }
 

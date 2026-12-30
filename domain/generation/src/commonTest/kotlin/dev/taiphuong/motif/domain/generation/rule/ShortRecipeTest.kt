@@ -63,6 +63,29 @@ class ShortRecipeTest {
     }
 
     @Test
+    fun `a changed theme is named in the goal and wins over the topic of the text`() {
+        val typed = request.copy(
+            component = "card",
+            styles = listOf("playful"),
+            theme = "travel",
+            tone = "mono",
+            userPrompt = "a card about my cat",
+        )
+
+        val lines = buildShortPrompt(typed.copy(isThemeChanged = true), musicCard03).lines()
+
+        val promptOfToday = buildShortPrompt(typed, musicCard03).lines()
+        assertEquals(
+            listOf(
+                "Goal: a card about travel, for this request, style playful, colors mono (black and white).",
+                "The name and the texts are about travel, also when the request is about something else.",
+            ),
+            lines.subList(2, 4),
+        )
+        assertEquals(promptOfToday.take(2) + promptOfToday.drop(4), lines.take(2) + lines.drop(4))
+    }
+
+    @Test
     fun `without a typed text the prompt is the one of the benchmark`() {
         val prompt = """
             Choose names and colors for a UI design.

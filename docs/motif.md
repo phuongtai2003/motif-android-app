@@ -12,8 +12,8 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - [x] 3: model list, download, engine lifetime
 - [x] 4: encrypted database, grid, panes, Library, lock and shuffle (F5, F6)
 - [x] 5: the app on iOS
-- [ ] 6: tastes, onboarding (F1), combo picker, paged Feed. Being built, see `docs/features/milestone-6-onboarding-feed/`
-- [ ] 7: Gemma in the app's flow, Create (F4)
+- [x] 6: tastes, onboarding (F1), combo picker, paged Feed
+- [ ] 7: Gemma in the app's flow, Create (F4). Being built, see `docs/features/milestone-7-create/`
 - [ ] 8: Load more with Gemma, daily worker, notification (F2)
 - [ ] 9: more templates, screens built from sections (F17)
 - [ ] 10: F7, F8, F9, F10, F16

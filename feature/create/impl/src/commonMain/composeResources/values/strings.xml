@@ -4,6 +4,8 @@
     <string name="create_text_length">%1$s/%2$s</string>
     <string name="create_make">Make it</string>
     <string name="create_make_again">Make it again</string>
+    <string name="create_make_card">Make a card</string>
+    <string name="create_make_button">Make a button</string>
     <string name="create_cancel">Cancel</string>
     <string name="create_retry">Retry</string>
     <string name="create_open_models">Open AI models</string>
@@ -17,6 +19,10 @@
     <string name="create_any_theme">Any theme</string>
     <string name="create_any_style">Any style</string>
     <string name="create_any_colors">Any colors</string>
+    <string name="create_change">Change</string>
+    <string name="create_close">Close</string>
+    <string name="create_pick_most">Pick up to %1$s</string>
+    <string name="create_from_tastes">From&#160;my&#160;tastes</string>
     <string name="create_type_card">Card</string>
     <string name="create_type_button">Button</string>
     <string name="create_type_input">Input</string>
@@ -34,6 +40,7 @@
     <string name="create_reading">Reading your request</string>
     <string name="create_reading_first">The first one takes longer.</string>
     <string name="create_making">Making your design</string>
+    <string name="create_dismiss">Dismiss</string>
     <string name="create_saved">Saved in Library</string>
     <string name="create_no_model">Create needs a model</string>
     <string name="create_no_model_text">Download one over Wi-Fi. After that, Create works offline.</string>

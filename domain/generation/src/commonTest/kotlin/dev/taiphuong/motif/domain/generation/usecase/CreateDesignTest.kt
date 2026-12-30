@@ -110,6 +110,33 @@ class CreateDesignTest {
     }
 
     @Test
+    fun `a changed theme is in the prompt and the same theme leaves the prompt of today`() = runTest {
+        val changedLine = "The name and the texts are about music, also when the request is about something else."
+        val readThemes = mapOf("music" to false, "travel" to true, null to true)
+
+        readThemes.forEach { (readTheme, isChanged) ->
+            create(musicWish, read = musicWish.copy(theme = readTheme))
+            assertEquals(isChanged, changedLine in engine.prompts.last(), "$readTheme")
+        }
+        create(DesignWishes(), read = musicWish)
+
+        assertTrue("also when the request is about something else." in engine.prompts.last())
+    }
+
+    @Test
+    fun `a changed tone keeps its planned palette and the same tone takes the colors of the reply`() = runTest {
+        val tokensByReadTone = listOf("warm", null).associateWith { readTone ->
+            create(musicWish.copy(tone = "warm"), read = musicWish.copy(tone = readTone))
+            savedDesigns().maxBy { it.id.value }.recipe.tokens
+        }
+
+        val warm = samplePresets.tones.single().palettes.single().colors
+        val replyBackground = TokenValue.Color("#0E2A33")
+        assertEquals(replyBackground, tokensByReadTone.getValue("warm")["bg"])
+        assertEquals(warm, tokensByReadTone.getValue(null).filterKeys { it in warm })
+    }
+
+    @Test
     fun `a bad reply and then a good one gives a saved design`() = runTest {
         engine.queueReplies(badReply)
 
@@ -185,8 +212,12 @@ class CreateDesignTest {
         assertNothingStored()
     }
 
-    private suspend fun TestScope.create(wishes: DesignWishes = musicWish): CreateDesignResult =
-        createDesignWith(ModelSession(engine, models, backgroundScope))(TEXT, wishes, Random(1))
+    private suspend fun TestScope.create(
+        wishes: DesignWishes = musicWish,
+        read: DesignWishes = wishes,
+    ): CreateDesignResult = createDesignWith(
+        ModelSession(engine, models, backgroundScope),
+    )(TEXT, wishes, read, Random(1))
 
     private fun createDesignWith(session: ModelSession, templates: TemplateRepository = this.templates) = CreateDesign(
         templates,
