@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.rule.softenAccentBehindText
 import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
 import dev.taiphuong.motif.domain.generation.model.GenerationRequest
 import dev.taiphuong.motif.domain.generation.model.GenerationResult
@@ -70,4 +71,8 @@ private fun TemplateManifest.filledWith(planned: Recipe): TemplateManifest = cop
 )
 
 private fun Recipe.completedWith(reply: Recipe): Recipe =
-    copy(title = reply.title, slots = slots + reply.slots, tokens = tokens + reply.tokens)
+    copy(
+        title = reply.title,
+        slots = slots + reply.slots,
+        tokens = softenAccentBehindText(tokens + reply.tokens),
+    )

@@ -38,7 +38,7 @@ class ContrastTest {
     }
 
     @Test
-    fun `the strongest text color reaches 4_5 to 1 on every gray`() {
+    fun `the strongest text color is easy to read on every gray`() {
         (0..255).forEach { level ->
             val channel = level.toString(16).padStart(2, '0')
             val gray = "#$channel$channel$channel"

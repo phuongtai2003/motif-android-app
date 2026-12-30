@@ -55,7 +55,7 @@ Reply with one line of minified JSON. ...
 - **Several wished styles:** each design takes one of them.
 - **Tags:** style and tone of the plan, and the theme only if it was wished. A cat card must not teach "travel" or stand under it in Library.
 - **From the model:** name, texts and the five colors, nothing else. An empty name or text counts as a bad reply. A text that is too long is cut, as today.
-- **Contrast:** today's fallback can miss 4.5:1 on a middle gray. It uses the one of Shuffle, which can't.
+- **Contrast:** the fallback for the text color is the one of Shuffle, which never misses 4.5:1. The accent of a created design moves toward the background until the text also has 4.5:1 over the accent circle behind a see-through card.
 - **No template for the wished type:** `NoTemplate`, before the model is asked.
 - **Tastes that can't be read** count as none. The request still works.
 - **Stored:** source `PROMPT`, the text as typed, saved, not in Feed.
@@ -73,6 +73,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 3. `Contrast.kt`, `Shuffle.kt`, `RecipeValidator.kt`, `ShortRecipe.kt`, `SortingPrompt.kt`. T-6, T-7
 - [x] 4. `model/CreateDesignResult.kt`, `usecase/CreateDesign.kt` (both new), `GenerationDomainModule.kt`, `build.gradle.kts`, `MotifApplicationTest.kt`. T-8, T-9
 - [x] 5. T-10. `docs/motif.md`: 18 of 20 is for Gemma 4 E2B (F4), Create shows an error after two bad replies (7.4), "requests go first" (7.2) and "one of the last 30" (7.6) come with Milestone 8. The ticks here and in `parts.md`
+- [x] 6. Fix from the review: `Contrast.kt`, `CreateDesign.kt` soften an accent that makes the text hard to read. `RecipeValidator.kt` never cuts a text inside an emoji.
 
 ## Test cases
 
@@ -105,10 +106,11 @@ Check for each step: the tests of the changed modules. For each pull request als
 - **A topic outside the lists can mix with a taste.** "A card for my grandma's birthday" became "Grandma's Day Trip", because travel was picked.
 - **Sorting misses "minimal" in "minimal card",** so that card came out editorial. The tile of part 5 corrects it.
 - **The button of a card can have the color of the card.** In "a card for the next train to Kyoto, black and white" both are white, and only its text shows. No check looks at `primary`.
+- **AC-4 leaves out the label on the main button.** It is drawn in near-black or near-white, which misses 4.5:1 on 5 of the 142 primary colors that the model picked (lowest 4.2). A fix is one line, but it also changes designs that exist already and 26 Android pictures, so it is not part of this plan.
 - **Shared code changes:** the contrast fallback and the check for empty texts also reach the benchmark of the test screen.
 
 ## Checks
 
-- [ ] Review: yes, it stores data and changes shared code
+- [x] Review: three problems, two fixed in step 6, the third is under "Risks" (2026-12-30, `42e10ca`)
 - [ ] Testing
 - [ ] Security testing

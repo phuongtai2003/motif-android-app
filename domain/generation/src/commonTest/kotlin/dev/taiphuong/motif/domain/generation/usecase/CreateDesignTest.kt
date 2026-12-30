@@ -10,11 +10,16 @@ import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.design.model.StylePreset
+import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.rule.blendColors
 import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
@@ -76,6 +81,21 @@ class CreateDesignTest {
         assertEquals(musicCard03.tokens.keys, recipe.tokens.keys)
         val text = assertIs<TokenValue.Color>(recipe.tokens["text"])
         assertTrue(contrastRatio(text.hex, checkNotNull(colorBehindText(recipe.tokens))) >= 4.5, text.hex)
+    }
+
+    @Test
+    fun `the text of a glass card stays easy to read over the accent circle`() = runTest {
+        val glass = StylePreset("glassmorphism", mapOf("surfaceAlpha" to TokenSpec.Number(14, 14)))
+        val glassTemplates =
+            FakeTemplateRepository(listOf(musicCard03), presets = samplePresets.copy(styles = listOf(glass)))
+
+        createDesignWith(ModelSession(engine, models, backgroundScope), glassTemplates)(TEXT, musicWish)
+
+        val tokens = savedDesigns().single().recipe.tokens
+        val accent = assertIs<TokenValue.Color>(tokens["accent"])
+        val text = assertIs<TokenValue.Color>(tokens["text"])
+        val circle = blendColors(accent.hex, "#0E2A33", 0.7)
+        assertTrue(contrastRatio(text.hex, blendColors("#FFFFFF", circle, 0.14)) >= 4.5, "$text on $accent")
     }
 
     @Test
@@ -168,7 +188,7 @@ class CreateDesignTest {
     private suspend fun TestScope.create(wishes: DesignWishes = musicWish): CreateDesignResult =
         createDesignWith(ModelSession(engine, models, backgroundScope))(TEXT, wishes, Random(1))
 
-    private fun createDesignWith(session: ModelSession) = CreateDesign(
+    private fun createDesignWith(session: ModelSession, templates: TemplateRepository = this.templates) = CreateDesign(
         templates,
         ReadTastes(tastes, FakeTasteSettingsRepository()),
         GenerateRecipe(session),
