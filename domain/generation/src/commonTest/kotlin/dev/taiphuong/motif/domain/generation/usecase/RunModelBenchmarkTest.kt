@@ -85,7 +85,7 @@ class RunModelBenchmarkTest {
         assertTrue(engine.prompts.all { "Goal: music player card" in it })
         assertEquals(1, engine.mostRepliesAtOnce)
         assertEquals(listOf("load") + List(10) { listOf("reply", "row") }.flatten(), engine.events)
-        assertEquals((1..10).toList(), engine.seeds)
+        assertEquals<List<Int?>>((1..10).toList(), engine.seeds)
     }
 
     @Test

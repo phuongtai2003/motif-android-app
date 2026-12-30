@@ -42,7 +42,7 @@ class GenerateRecipeTest {
         assertEquals("Tidal Glass", result.recipe.title)
         assertFalse(result.usedRetry)
         assertEquals(stats, result.lastStats)
-        assertEquals(listOf(7), engine.seeds)
+        assertEquals<List<Int?>>(listOf(7), engine.seeds)
     }
 
     @Test

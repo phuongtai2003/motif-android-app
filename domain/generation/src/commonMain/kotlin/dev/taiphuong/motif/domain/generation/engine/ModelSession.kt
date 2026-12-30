@@ -42,7 +42,7 @@ class ModelSession(
 
     suspend fun load(settings: EngineSettings): SessionLoadResult = runRequest { loadPickedModel(settings) }
 
-    suspend fun reply(settings: EngineSettings, prompt: String, seed: Int, jsonSchema: String? = null): EngineReply =
+    suspend fun reply(settings: EngineSettings, prompt: String, seed: Int?, jsonSchema: String? = null): EngineReply =
         runRequest {
             when (val load = loadPickedModel(settings)) {
                 is SessionLoadResult.Failed -> EngineReply.Failed(load.reason, load.detail)

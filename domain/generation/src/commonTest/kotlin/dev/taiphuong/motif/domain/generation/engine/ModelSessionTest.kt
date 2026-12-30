@@ -57,7 +57,7 @@ class ModelSessionTest {
         assertEquals(listOf(smallModelFile), engine.loadedFiles)
         assertEquals(listOf(jsonSettings), engine.loadedSettings)
         assertEquals(listOf("a prompt"), engine.prompts)
-        assertEquals(listOf(SEED), engine.seeds)
+        assertEquals<List<Int?>>(listOf(SEED), engine.seeds)
         assertEquals(listOf<String?>("a schema"), engine.schemas)
     }
 

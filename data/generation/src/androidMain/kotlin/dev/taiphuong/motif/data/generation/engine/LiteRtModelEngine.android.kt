@@ -58,7 +58,7 @@ internal class LiteRtModelEngine(
             }
         }
 
-    override suspend fun reply(prompt: String, seed: Int, jsonSchema: String?): EngineReply =
+    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply =
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 val engine =
@@ -82,8 +82,8 @@ internal class LiteRtModelEngine(
         mutex.withLock { closeEngine() }
     }
 
-    private fun conversationConfig(seed: Int, jsonFormat: Boolean) = ConversationConfig(
-        samplerConfig = SamplerConfig(settings.topK, settings.topP, settings.temperature, seed),
+    private fun conversationConfig(seed: Int?, jsonFormat: Boolean) = ConversationConfig(
+        samplerConfig = SamplerConfig(topKFor(seed, settings), settings.topP, settings.temperature, seed ?: 0),
         maxOutputToken = settings.maxOutputTokens,
         thinkingConfig = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0),
         enableResponseFormat = jsonFormat,
