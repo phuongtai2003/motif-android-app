@@ -1,6 +1,6 @@
 # Milestone 7, part 1: sort a request, plan
 
-Status: Waiting for review
+Status: Approved by the developer on 30 December 2026
 
 Issue #341. Motif can turn a typed request into its own component type, theme, styles and tone. Users see nothing yet: only the test screen of a debug build uses it.
 
