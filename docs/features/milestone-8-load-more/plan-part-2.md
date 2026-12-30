@@ -143,6 +143,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [x] Review: two problems, both fixed (30 December, `8b200f1e`)
-- [x] Testing: passes on Android, iOS and the emulator (30 December, `a3d8bc8e`)
+- [x] Review: two problems, both fixed (30 December, `a3d8bc8e`)
+- [x] Testing: passes on Android, iOS and the emulator, one fault found and fixed (30 December, `46a884f9`)
 - [x] Security testing: ready (30 December, `a3d8bc8e`)
