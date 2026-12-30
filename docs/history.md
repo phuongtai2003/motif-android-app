@@ -41,3 +41,7 @@ Features and layers got fixed folders, which `FeatureFolderRulesTest` and `Folde
 ## Milestone 6, part 2 (29 December 2026)
 
 Feed reads pages, has a type bar, fills itself and grows with Quick mix. New installs get no samples. The final plan is at commit `14e71066`, and the reports are in pull request #317.
+
+## Milestone 6, parts 3 to 6 (30 December 2026)
+
+The app learns from saves and "Not for me", and old designs leave after 30 days. New users start with Welcome and pick their taste in five steps, which Settings can change later, and Feed starts again with it. The vivo passed the final test. Open: the first start in airplane mode on a real iPhone (AC-34). The reports are in pull requests #333 to #339 and #349 to #362.
