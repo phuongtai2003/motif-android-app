@@ -49,6 +49,13 @@ class ReadDesignRequestTest {
     }
 
     @Test
+    fun `sorting asks without a seed`() = runTest {
+        sort()
+
+        assertEquals<List<Int?>>(listOf(null), engine.seeds)
+    }
+
+    @Test
     fun `a failed load gives its reason`() = runTest {
         engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
 

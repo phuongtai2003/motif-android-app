@@ -5,7 +5,7 @@ import dev.taiphuong.motif.domain.generation.model.ModelFile
 interface ModelEngine {
     suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult
 
-    suspend fun reply(prompt: String, seed: Int, jsonSchema: String? = null): EngineReply
+    suspend fun reply(prompt: String, seed: Int?, jsonSchema: String? = null): EngineReply
 
     suspend fun close()
 }

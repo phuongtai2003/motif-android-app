@@ -70,7 +70,7 @@ Request: "{text}"
 
 - **The text** becomes one line: line breaks and runs of spaces turn into one space, and double quotes into single ones.
 - **The reply:** the first JSON object counts, also inside a code fence. Names match without case and outer spaces. Unknown names go, a style counts once, and the first two styles stay. A tone without a hint is listed by its name alone.
-- **Settings and seed:** `EngineSettings()`, the same as for designs, and always the same seed, so the same text gives the same wishes.
+- **Settings and seed:** `EngineSettings()`, the same as for designs, but no seed: the model always takes its most likely word, so the same text gives the same wishes.
 - **A failed engine** gives `Failed` with its reason, also when no model is picked. A cancel is passed on.
 - **The test screen:** a tonal button "Sort 20 requests" below "Run", on when "Run" is. It loads the model first, so no row holds the load. The switches don't matter for it. "Cancel" and leaving the app stop it, and a new run of either kind clears the rows.
 - **A row** shows "#3 · 2.1 s · right", the request, and what was found: "card, travel". A wrong one says "wrong, expected card", a failed one its reason. The end shows "Right type: 19 of 20" and the slowest and median time. Nothing is saved to a file.
@@ -89,6 +89,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 5. `BenchmarkContract.kt`, `BenchmarkViewModel.kt`, `BenchmarkScreen.kt`, `strings.xml`. T-6, T-7
 - [x] 6. Pictures on both platforms. T-9, then T-10. The ticks here and in `parts.md`
 
+### Pull request 3: `milestone-7/1c-sort-without-randomness`
+- [x] 7. A reply without a seed has no randomness: `ModelEngine.kt`, `ModelSession.kt`, `ReadDesignRequest.kt`, `Sampling.kt` (new, in `:data:generation`), `LiteRtModelEngine` of both platforms, `FakeModelEngine.kt`. T-11
+
 ## Test cases
 
 | ID | Covers | Given / when / then | Test file |
@@ -100,9 +103,10 @@ Check for each step: the tests of the changed modules. For each pull request als
 | T-5 | AC-1 | 20 replies, one wrong, one failed / run / 20 rows in order with their times, 18 right, then `SortingFinished`. A failed load / `Failed`, no row | `RunSortingBenchmarkTest` |
 | T-6 | AC-1 | The button / tapped / rows and "finished". During a run / a second tap does nothing. Cancel / rows stay | `BenchmarkViewModelTest` |
 | T-7 | AC-1 | Right, wrong and failed rows, the end / shown / their texts. No model / the button is off | `BenchmarkScreenTest` |
-| T-8 | AC-1 | The prompts from the code, seed of the app / real Gemma 4 E2B in the cloud, on the CPU / at least 18 of 20 types right | By hand, result in the pull request |
+| T-8 | AC-1 | The prompts from the code, without randomness / real Gemma 4 E2B in the cloud, on the CPU / at least 18 of 20 types right | By hand, result in the pull request |
 | T-9 | AC-1 | The finished sorting, light and dark, and the six pictures of the screen again, because of the new button | `BenchmarkScreenScreenshotTest`, both platforms |
 | T-10 | AC-1 | The test screen with Gemma 4 E2B / "Sort 20 requests" / at least 18 right | By hand on the Mac's emulator that holds the model |
+| T-11 | AC-1 | A request / sorted / the engine gets no seed. A seed, no seed / top K chosen / that of the settings, 1 | `ReadDesignRequestTest`, `SamplingTest` |
 
 ## Decisions
 
@@ -112,16 +116,16 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Needs approval
 
-- Two pull requests on the branches above. No new library, module or change of the database.
+- Three pull requests on the branches above. The third was asked for on 30 December 2026. No new library, module or change of the database.
 - The Mac for the iOS pictures and T-10. The vivo is not used.
 
 ## Risks
 
-- **AC-1 has no room.** On 30 December 2026 the real Gemma 4 E2B got 18 of the 20 types right with the prompts and the seed of the app (Linux, CPU, engine 0.21.0). "A music player" got a type that isn't on the list, and one reply was broken JSON. The GPU of a phone can answer differently. The Mac's emulator (CPU) also got 18: it missed the music player and "rows of songs with a small cover each". Part 6 measures the vivo.
+- **AC-1 has room for one more miss.** Without randomness the real Gemma 4 E2B got 19 of the 20 types right and no reply was broken (30 December 2026, Linux, CPU, engine 0.21.0). With randomness it got 18, there and on the Mac's emulator. "A music player" gets a type that isn't on the list. The GPU of a phone can answer differently. Part 6 measures the vivo.
 - **The 20 requests changed by one.** The test of 29 December had three cards and one empty state, and AC-1 asks for two each. A weather card, which was always right, made room for "the screen for an empty shopping cart". With the old list and other seeds the wording got 19, 18 and 19.
 - **"none" was the weak point, and is better now.** 36 other requests, one run each, so that the wording isn't fitted to the 20:
 
-  | Right | Wording of 29 December | This one |
+  | Right, both with randomness | Wording of 29 December | This one |
   |---|---|---|
   | Type | 28 of 30 | 28 of 30 |
   | No type, when none is said | 1 of 6 | 5 of 6 |

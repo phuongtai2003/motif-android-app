@@ -132,7 +132,7 @@ internal class LiteRtModelEngine(
         }
     }
 
-    override suspend fun reply(prompt: String, seed: Int, jsonSchema: String?): EngineReply = withEngineLock {
+    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply = withEngineLock {
         val model = loadedModel
             ?: return@withEngineLock EngineReply.Failed(FailureReason.UNKNOWN, "The model is not loaded.")
         resultOf(onFailure = EngineReply::Failed) { replyInNewConversation(model, prompt, seed, jsonSchema) }
@@ -153,7 +153,7 @@ internal class LiteRtModelEngine(
     private suspend fun replyInNewConversation(
         model: LoadedModel,
         prompt: String,
-        seed: Int,
+        seed: Int?,
         jsonSchema: String?,
     ): EngineReply {
         val conversation = createConversation(model, seed, jsonFormat = jsonSchema != null)
@@ -237,7 +237,7 @@ private fun MemScope.speculativeDecoding(isOn: Boolean): CPointer<LiteRtLmSpecul
 
 private fun createConversation(
     model: LoadedModel,
-    seed: Int,
+    seed: Int?,
     jsonFormat: Boolean,
 ): CPointer<LiteRtLmConversation> = memScoped {
     val config = temporary(::litert_lm_conversation_config_delete, ::litert_lm_conversation_config_create)
@@ -251,21 +251,21 @@ private fun createConversation(
     pointerFrom { litert_lm_conversation_create(model.engine, config, it) }
 }
 
-private fun MemScope.sessionConfig(settings: EngineSettings, seed: Int): CPointer<LiteRtLmSessionConfig> {
+private fun MemScope.sessionConfig(settings: EngineSettings, seed: Int?): CPointer<LiteRtLmSessionConfig> {
     val config = temporary(::litert_lm_session_config_delete, ::litert_lm_session_config_create)
     litert_lm_session_config_set_sampler_params(config, sampler(settings, seed)).orThrow()
     litert_lm_session_config_set_max_output_tokens(config, settings.maxOutputTokens).orThrow()
     return config
 }
 
-private fun MemScope.sampler(settings: EngineSettings, seed: Int): CPointer<LiteRtLmSamplerParams> {
+private fun MemScope.sampler(settings: EngineSettings, seed: Int?): CPointer<LiteRtLmSamplerParams> {
     val sampler = temporary(::litert_lm_sampler_params_delete) {
         litert_lm_sampler_params_create(kLiteRtLmSamplerTypeTopP, it)
     }
-    litert_lm_sampler_params_set_top_k(sampler, settings.topK).orThrow()
+    litert_lm_sampler_params_set_top_k(sampler, topKFor(seed, settings)).orThrow()
     litert_lm_sampler_params_set_top_p(sampler, settings.topP.toFloat()).orThrow()
     litert_lm_sampler_params_set_temperature(sampler, settings.temperature.toFloat()).orThrow()
-    litert_lm_sampler_params_set_seed(sampler, seed).orThrow()
+    litert_lm_sampler_params_set_seed(sampler, seed ?: 0).orThrow()
     return sampler
 }
 
