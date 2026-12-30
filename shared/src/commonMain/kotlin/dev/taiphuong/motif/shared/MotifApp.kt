@@ -24,6 +24,7 @@ import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.feature.onboarding.impl.navigation.changeTasteEntry
 import dev.taiphuong.motif.feature.onboarding.impl.navigation.onboardingEntry
 import dev.taiphuong.motif.feature.onboarding.impl.navigation.startOverEntry
+import dev.taiphuong.motif.feature.onboarding.impl.navigation.tastesEntry
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
 import dev.taiphuong.motif.feature.settings.impl.navigation.aiModelsEntry
 import dev.taiphuong.motif.feature.settings.impl.navigation.appearanceEntry
@@ -69,6 +70,7 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
             onboardingEntry(navigator)
             changeTasteEntry(navigator)
             startOverEntry(navigator)
+            tastesEntry(navigator)
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             detailEntry(navigator)
             libraryEntry(navigator)

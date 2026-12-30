@@ -3,7 +3,8 @@ package dev.taiphuong.motif.feature.onboarding.impl
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
@@ -22,5 +23,5 @@ internal fun iosPicture(
 ) {
     setContent(content)
     waitForIdle()
-    onRoot().captureRoboImage(this, "$name.png")
+    onAllNodes(isRoot()).onFirst().captureRoboImage(this, "$name.png")
 }

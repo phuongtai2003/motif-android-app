@@ -1,6 +1,6 @@
 # Milestone 6, part 5: Tastes in Settings, plan
 
-Status: Being built. The developer asked on 29 December 2026 to take the recommended options and reviews them later
+Status: Built, the check by hand on iOS is open. The developer asked on 29 December 2026 to take the recommended options and reviews them later
 
 Issue #323. After it, the user can change their taste in Settings, get a fresh Feed on request, start over, and reset what Motif learned.
 
@@ -130,9 +130,9 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 - [x] 8. `StartOverNavKey` and the same files. T-10, T-12
 
 ### 5f: the Tastes page
-- [ ] 9. `TastesNavKey` and the same files, with `tastes/component/TasteQuestions.kt`. T-11, T-12
-- [ ] 10. The row in Settings. T-14, T-15
-- [ ] 11. The line of `:feature:onboarding` in `docs/project-overview.md`, the ticks here and in `parts.md`. Says "Closes #323"
+- [x] 9. `TastesNavKey` and the same files, with `tastes/component/TasteQuestions.kt`. T-11, T-12
+- [x] 10. The row in Settings. T-14, T-15
+- [x] 11. The line of `:feature:onboarding` in `docs/project-overview.md`, the ticks here and in `parts.md`. Says "Closes #323"
 
 ## Test cases
 
@@ -181,6 +181,6 @@ Six branches `milestone-6/5a-...` to `5f-...`, and the Mac for the iOS tests and
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: four problems, all fixed. The place of Feed after the end of the process, a pick stored during a fresh start, a wish during "Quick mix", and a wish that can't be taken away (2026-12-29, `50a2171`)
+- [ ] Testing: no criterion fails on both platforms, and T-16 passes on the Android emulator (2026-12-29, `481bd6c`). Open: T-16 on iOS
+- [x] Security testing: ready, checked before the four fixes of the review (2026-12-29)
