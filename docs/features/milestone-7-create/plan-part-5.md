@@ -98,7 +98,7 @@ Check for each step: the tests of the changed modules. At the end `spotlessApply
 - [x] 3. `PickCard.kt`, `text/FocusedHeading.kt` (new, out of `StepTitle.kt`), `MotifIcons.kt` with `ic_close.xml`. No picture of onboarding changes.
 - [x] 4. `component/`: `Chooser.kt`, `ChoiceCard.kt`, `EqualGrid.kt` (new, out of `WishTiles.kt`), `WishTile.kt`, `WishTiles.kt`, `TilePicture.kt`, `RequestPanel.kt`, and `CreateScreen.kt`, `strings.xml`. T-7 to T-9
 - [x] 5. The banner: `DoneBanner.kt` (new, out of `RequestPanel.kt`), `RequestBox.kt`, `WishTiles.kt`, the contract, the ViewModel and the screen. T-14 to T-16
-- [ ] 6. Pictures on Android and iOS. T-10
+- [x] 6. Pictures on Android and iOS. T-10
 - [ ] 7. T-11 to T-13. The ticks here and in `parts.md`, its line "Changes only `:feature:create:impl`", and in `design.md` what this plan settles.
 
 ## Test cases
@@ -140,6 +140,6 @@ Check for each step: the tests of the changed modules. At the end `spotlessApply
 
 ## Checks
 
-- [ ] Review
+- [x] Review, 30 December 2026: twice, because the banner came later. Five problems with quick double taps, a jump and a scroll position, all fixed with a test
 - [ ] Testing
-- [ ] Security testing
+- [x] Security testing, 30 December 2026: ready, nothing new is stored, sent or allowed
