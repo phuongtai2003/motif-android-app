@@ -1,0 +1,82 @@
+package dev.taiphuong.motif.domain.generation.usecase
+
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.model.GenerationResult
+import dev.taiphuong.motif.domain.generation.model.ReadRequestResult
+import dev.taiphuong.motif.domain.generation.model.benchmarkCases
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+
+class ReadDesignRequestTest {
+    private val engine = FakeModelEngine()
+    private val models = FakeModelRepository()
+
+    private fun TestScope.session() = ModelSession(engine, models, backgroundScope)
+
+    private suspend fun TestScope.sort(text: String = "a card for a trip") =
+        ReadDesignRequest(session(), FakeTemplateRepository())(text)
+
+    @Test
+    fun `a good reply gives its wishes after one call`() = runTest {
+        val reply = """{"component":"card","theme":"travel","styles":["brutalist"],"tone":"warm"}"""
+        engine.queueReplies(EngineReply.Text(reply, stats = null))
+
+        val result = sort()
+
+        val wishes = DesignWishes(ComponentType.CARD, "travel", listOf("brutalist"), "warm")
+        assertEquals(ReadRequestResult.Read(wishes), result)
+        assertEquals(1, engine.prompts.size)
+    }
+
+    @Test
+    fun `a broken reply gives empty wishes after one call`() = runTest {
+        engine.queueReplies(EngineReply.Text("Sure! Here you go:", stats = null))
+
+        assertEquals(ReadRequestResult.Read(DesignWishes()), sort())
+        assertEquals(1, engine.prompts.size)
+    }
+
+    @Test
+    fun `a failed load gives its reason`() = runTest {
+        engine.loadResult = EngineLoadResult.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
+
+        assertEquals(ReadRequestResult.Failed(FailureReason.OUT_OF_MEMORY), sort())
+    }
+
+    @Test
+    fun `a failed reply gives its reason`() = runTest {
+        engine.queueReplies(EngineReply.Failed(FailureReason.UNKNOWN, "broken"))
+
+        assertEquals(ReadRequestResult.Failed(FailureReason.UNKNOWN), sort())
+    }
+
+    @Test
+    fun `no model gives the reason that it is missing`() = runTest {
+        models.readyModels = emptyList()
+
+        assertEquals(ReadRequestResult.Failed(FailureReason.MODEL_MISSING), sort())
+    }
+
+    @Test
+    fun `sorting and then making a design loads the model once`() = runTest {
+        val session = session()
+
+        ReadDesignRequest(session, FakeTemplateRepository())("a card for a trip")
+        val design = GenerateRecipe(session)(benchmarkCases.first(), listOf(musicCard03), seed = 7)
+
+        assertIs<GenerationResult.Success>(design)
+        assertEquals(listOf("load", "reply", "reply"), engine.events)
+    }
+}

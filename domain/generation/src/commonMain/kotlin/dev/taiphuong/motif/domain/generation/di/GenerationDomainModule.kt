@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
@@ -21,4 +22,5 @@ val generationDomainModule: Module = module {
     factory { RunModelBenchmark(get(), get(), get(), get(), get()) }
     factoryOf(::IsModelChoicePending)
     factoryOf(::PickModel)
+    factoryOf(::ReadDesignRequest)
 }
