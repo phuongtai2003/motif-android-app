@@ -1,12 +1,26 @@
 # Milestone 6, part 6: measurements and the final test
 
-Status: Tested without the vivo. AC-36 and AC-37 wait for it
+Status: Tested on the vivo on 30 December 2026. AC-36 to AC-38 pass
 
-Issue #324. The developer asked on 29 December 2026 not to use the vivo for now.
+Issue #324.
 
-## Measure on the vivo
+## Results on the vivo
 
-About 20 minutes, with four taps on the phone to allow the installs. "Before" is `e6b45cd`, the last commit before the milestone. Tried out on the emulator.
+Both builds in turns, thermal status 0, six cold starts in each block:
+
+| Block | Median of `TotalTime` |
+|---|---|
+| Before | 301.5 ms |
+| After | 322 ms |
+| Before | 328 ms |
+| After | 303 ms |
+
+- **AC-37:** all 12 starts together have a median of 316.5 ms before and 303 ms after. Single starts took 266 to 394 ms, so there is no clear difference.
+- **AC-36:** all 100 designs, 1,296 frames, 100% within 32 ms, 90th percentile 14 ms. Saved pictures of the cells are not needed.
+
+## How to measure again
+
+About 10 minutes. The phone may ask to allow each install. "Before" is `e6b45cd`, the last commit before the milestone.
 
 **Measure the old build first:** it can't open the database of the new one. So both builds get an app id of their own. They sit beside the real Motif and never touch its designs and models. Don't install or uninstall `dev.taiphuong.motif` itself.
 
@@ -36,7 +50,7 @@ for start in 0 1 2 3 4 5 6; do
 done
 ```
 
-3. **AC-37** is met when the four medians are written down. In Milestone 5 the vivo had 420 ms.
+3. **AC-37:** compare the four medians.
 4. **AC-36,** in the new copy: Settings > Tastes > Styles with only Glassmorphism and Futuristic, "Fill Feed again", then "Quick mix" up to 100 designs, and back to the top. In `../motif-after`:
 
 ```bash
@@ -56,4 +70,4 @@ adb shell dumpsys gfxinfo $app | python3 -c "import sys; sys.path.insert(0, 'scr
 
 ## Checks
 
-- [ ] Testing: AC-38 passes with the 170 iOS pictures that still wait for a push (2026-12-30, `25ad85e`). AC-36 and AC-37 wait for the vivo. Open on iOS: that saved designs survive the update, by hand
+- [x] Testing: AC-36 to AC-38 pass (2026-12-30, `25ad85e`, the vivo with the same app code). Open: by hand on iOS that saved designs survive the update
