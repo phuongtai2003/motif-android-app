@@ -88,7 +88,7 @@ A screen reader hears the end of a page, not each design.
 
 - **A bad reply** is a broken one, one with a name that this page has already, planned names included, or one that looks almost like one of the last 30 designs of Feed. The second try is told what was wrong.
 - **Almost the same** means: same template, and background, surface and main color each less than 12 apart in Lab. That is the measure of the test in `plan.md`.
-- **Battery saver and heat** are checked before each design. The rest of the page is then stored in one write.
+- **Battery saver and heat** are checked before each design. The rest of the page is then stored in one write. If they start while a design waits for its turn, the model still writes that one.
 - **Requests of the page wait** until no request of the user runs or waits, and the app is in front.
 - **A reply that fails after the user left** is asked for again when they are back. Android freezes an app [10 seconds after it is cached](https://source.android.com/docs/core/perf/cached-apps-freezer), and then the limit of 60 seconds can run out without the model having worked.
 - **A model that is deleted meanwhile** ends the page, and the footer is the one without a model.
@@ -105,7 +105,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 2. `rule/ColorDistance.kt` (new), `DesignSource.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`. T-1, T-2
 - [x] 3. `ShortRecipe.kt`, `GenerateRecipe.kt`, `rule/PlannedRecipe.kt` (new, out of `CreateDesign.kt`). T-3
 - [x] 4. `usecase/FillFeedPage.kt`, `model/FillStep.kt` (new), `GenerationDomainModule.kt`, `MotifApplicationTest.kt`. T-4 to T-7
-- [ ] 5. T-8. In `docs/motif.md`: 4.2 no longer says that Load more mixes without a model, and 7.6 names the last 30
+- [x] 5. T-8. In `docs/motif.md`: 4.2 no longer says that Load more mixes without a model, and 7.6 names the last 30
 
 ### Pull request 2: `milestone-8/1b-who-goes-first`, on top of the first, hidden
 - [x] 6. `engine/ModelSession.kt`, `model/GenerationRequest.kt`, `GenerateRecipe.kt`. T-9, T-10
@@ -157,6 +157,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Risks
 
+- **The model's own colors stay close to what it saw.** In T-8 it wrote 38 of 40 designs. The other two places got their planned design, because both tries looked almost like an earlier one. No name came twice in a page, and all 40 had a contrast of at least 7.4:1. A design took 4.9 seconds on the cloud computer.
 - **The change is safe as long as every request of the user keeps its place in `ModelSession`.** `USER` is the default, and the tests of sorting, creating and the benchmark stay as they are.
 - **Scrolling while the model writes was never measured.** If T-21 fails, the next design waits until the grid stands still.
 - **The page holds the model in memory** for one to two minutes, about 0.9 GB. If the system ends the app, the stored designs stay.
@@ -165,6 +166,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [ ] Review: shared code, order of requests, background
+- [x] Review: one small finding, accepted under "Behavior" (30 December, `bfc7897`)
 - [ ] Testing
 - [ ] Security testing
