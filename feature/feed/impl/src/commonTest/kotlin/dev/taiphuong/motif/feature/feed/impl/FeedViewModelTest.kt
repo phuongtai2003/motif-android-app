@@ -22,6 +22,7 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -707,7 +708,7 @@ class FeedViewModelTest {
             templates,
             tasteSettings,
             AddQuickMix(repository, templates, readTastes),
-            StartFeedAgain(repository, templates, tasteSettings, readTastes),
+            StartFeedAgain(repository, templates, tasteSettings, readTastes, OneTasteChangeAtATime()),
             RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
         )
 

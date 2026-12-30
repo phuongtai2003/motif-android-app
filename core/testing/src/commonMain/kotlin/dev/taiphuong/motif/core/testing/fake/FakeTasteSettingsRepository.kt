@@ -8,29 +8,36 @@ import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 
 class FakeTasteSettingsRepository(
     step: OnboardingStep = OnboardingStep.WELCOME,
-    private var sliders: Feel = Feel(),
+    sliders: Feel = Feel(),
     private var wantsFreshFeed: Boolean = false,
 ) : TasteSettingsRepository {
     private val step = MutableStateFlow(step)
-    private var feelChange: FeelChange? = null
+    private val sliders = MutableStateFlow(sliders)
+    private val feelChange = MutableStateFlow<FeelChange?>(null)
     var failsWrites = false
 
     override fun observeStep(): Flow<OnboardingStep> = step
 
     override suspend fun setStep(step: OnboardingStep): TasteWriteResult = write { this.step.update { step } }
 
-    override suspend fun feel(): Feel = feelChange?.let(sliders::changedBy) ?: sliders
+    override suspend fun feel(): Feel = observeFeel().first()
 
-    override suspend fun setFeel(feel: Feel): TasteWriteResult = write {
-        sliders = feel
-        feelChange = null
+    override fun observeFeel(): Flow<Feel> = combine(sliders, feelChange) { sliders, change ->
+        if (change == null) sliders else sliders.changedBy(change)
     }
 
-    override suspend fun setFeelChange(change: FeelChange?): TasteWriteResult = write { feelChange = change }
+    override suspend fun setFeel(feel: Feel): TasteWriteResult = write {
+        sliders.update { feel }
+        feelChange.update { null }
+    }
+
+    override suspend fun setFeelChange(change: FeelChange?): TasteWriteResult = write { feelChange.update { change } }
 
     override suspend fun wantsFreshFeed(): Boolean = wantsFreshFeed
 

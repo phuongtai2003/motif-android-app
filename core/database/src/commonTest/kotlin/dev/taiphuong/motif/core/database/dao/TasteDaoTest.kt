@@ -4,6 +4,8 @@ import androidx.room3.Room
 import androidx.room3.executeSQL
 import androidx.room3.useWriterConnection
 import dev.taiphuong.motif.core.database.MotifDatabase
+import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
+import dev.taiphuong.motif.core.database.entity.CollectionEntity
 import dev.taiphuong.motif.core.database.entity.DesignLessonEntity
 import dev.taiphuong.motif.core.database.entity.TagWeightEntity
 import dev.taiphuong.motif.core.database.testDriver
@@ -11,6 +13,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
 
 class TasteDaoTest {
@@ -98,6 +103,50 @@ class TasteDaoTest {
 
         assertEquals(mapOf("music" to null, "neon" to null), pickedAtByTag())
         assertEquals(mapOf("music" to 1.0, "neon" to 1.0), learnedByTag())
+    }
+
+    @Test
+    fun `new picks replace the old picks and the answers and what was learned stays`() = runTest {
+        dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
+        dao.setPickedAt("THEME", "music", pickedAt = 5)
+        dao.setPickedAt("TONE", "warm", pickedAt = 6)
+        dao.replaceAnswers(listOf("TONE_ANSWER"), listOf(TagWeightEntity("TONE_ANSWER", "neon", learned = 0.5)))
+        val newPicks = listOf(
+            TagWeightEntity("STYLE", "neon", pickedAt = 8),
+            TagWeightEntity("THEME", "travel", pickedAt = 7),
+        )
+
+        dao.replacePicks(listOf("STYLE_ANSWER", "TONE_ANSWER"), newPicks)
+
+        assertEquals(mapOf("music" to null, "neon" to 8L, "warm" to null, "travel" to 7L), pickedAtByTag())
+        assertEquals(mapOf("music" to 1.0, "neon" to 1.0, "warm" to 0.0, "travel" to 0.0), learnedByTag())
+    }
+
+    @Test
+    fun `everything is forgotten with its lessons and saves and collections stay`() = runTest {
+        val design = insertDesign()
+        dao.learnFrom(DesignLessonEntity(design, amount = 1.0), tags)
+        dao.setPickedAt("THEME", "music", pickedAt = 5)
+        val collections = database.collectionDao()
+        val collection = collections.insert(CollectionEntity(name = "Album", createdAt = 1))
+        collections.addAndSaveDesign(CollectionDesignEntity(collection, design, addedAt = 6))
+
+        dao.forgetEverything()
+
+        assertEquals(emptyList(), dao.tagWeights())
+        assertNull(dao.lessonAmount(design))
+        assertEquals(6, database.designDao().design(design)?.bookmarkedAt)
+        assertEquals(listOf(design), collections.observeDesigns(collection).first().map { it.id })
+    }
+
+    @Test
+    fun `a pick that is stored later comes to the one who watches`() = runTest {
+        val pickedTags = dao.observeTagWeights().map { rows -> rows.filter { it.pickedAt != null }.map { it.tag } }
+        val firstPick = async { pickedTags.first { it.isNotEmpty() } }
+
+        dao.setPickedAt("THEME", "music", pickedAt = 5)
+
+        assertEquals(listOf("music"), firstPick.await())
     }
 
     private suspend fun insertDesign(): Long = database.designDao().insert(designRow(title = "Design"))

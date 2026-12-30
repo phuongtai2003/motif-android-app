@@ -37,7 +37,9 @@ internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore
 
     override suspend fun setStep(step: OnboardingStep): TasteWriteResult = write { it[stepKey] = step.name }
 
-    override suspend fun feel(): Feel = observe(ifUnreadable = Feel()) { it.feel() }.first()
+    override suspend fun feel(): Feel = observeFeel().first()
+
+    override fun observeFeel(): Flow<Feel> = observe(ifUnreadable = Feel()) { it.feel() }
 
     override suspend fun setFeel(feel: Feel): TasteWriteResult = write {
         it[energyKey] = feel.energy

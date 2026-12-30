@@ -4,19 +4,26 @@ import androidx.sqlite.throwSQLiteException
 import dev.taiphuong.motif.core.database.dao.TasteDao
 import dev.taiphuong.motif.core.database.entity.DesignLessonEntity
 import dev.taiphuong.motif.core.database.entity.TagWeightEntity
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 private const val SQLITE_IOERR = 10
 private const val SQLITE_FULL = 13
 
-internal class FakeTasteDao(var rows: List<TagWeightEntity> = emptyList()) : TasteDao {
+internal class FakeTasteDao : TasteDao {
+    private val storedRows = MutableStateFlow(emptyList<TagWeightEntity>())
+    var rows: List<TagWeightEntity>
+        get() = storedRows.value
+        set(rows) = storedRows.update { rows }
     var lessons = emptyList<DesignLessonEntity>()
     var failsReads = false
     var failsWrites = false
 
-    override suspend fun tagWeights(): List<TagWeightEntity> {
-        if (failsReads) throwSQLiteException(SQLITE_IOERR, "disk I/O error")
-        return rows
-    }
+    override suspend fun tagWeights(): List<TagWeightEntity> = readable(rows)
+
+    override fun observeTagWeights(): Flow<List<TagWeightEntity>> = storedRows.map(::readable)
 
     override suspend fun lessonAmount(designId: Long): Double? = lessons.find { it.designId == designId }?.amount
 
@@ -45,6 +52,20 @@ internal class FakeTasteDao(var rows: List<TagWeightEntity> = emptyList()) : Tas
     override suspend fun deleteKinds(kinds: List<String>) {
         checkWritable()
         rows = rows.filter { it.kind !in kinds }
+    }
+
+    override suspend fun deleteTagWeights() {
+        checkWritable()
+        rows = emptyList()
+    }
+
+    override suspend fun deleteLessons() {
+        lessons = emptyList()
+    }
+
+    private fun readable(rows: List<TagWeightEntity>): List<TagWeightEntity> {
+        if (failsReads) throwSQLiteException(SQLITE_IOERR, "disk I/O error")
+        return rows
     }
 
     private fun checkWritable() {

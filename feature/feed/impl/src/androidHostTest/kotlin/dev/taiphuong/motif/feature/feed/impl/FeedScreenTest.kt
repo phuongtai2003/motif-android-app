@@ -64,6 +64,7 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -578,7 +579,7 @@ class FeedScreenTest {
             templates,
             tasteSettings,
             AddQuickMix(designs, templates, readTastes),
-            StartFeedAgain(designs, templates, tasteSettings, readTastes),
+            StartFeedAgain(designs, templates, tasteSettings, readTastes, OneTasteChangeAtATime()),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
         var openDesign by mutableStateOf<DesignId?>(null)

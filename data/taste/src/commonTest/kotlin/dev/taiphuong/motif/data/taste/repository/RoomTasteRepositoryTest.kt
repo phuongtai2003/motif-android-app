@@ -11,6 +11,7 @@ import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 private val design = DesignId(4)
@@ -111,11 +112,55 @@ class RoomTasteRepositoryTest {
     }
 
     @Test
+    fun `new picks replace the old ones in their order and only what was learned stays`() = runTest {
+        repository.learnFrom(design, setOf(retro), Lesson.SAVED)
+        repository.setPicked(retro, isPicked = true)
+        repository.replaceAnswers(listOf(retro, neon))
+
+        assertEquals(TasteWriteResult.Written, repository.replacePicks(Picks(listOf(neon, music))))
+
+        assertEquals(Picks(listOf(neon, music)), repository.picks())
+        assertEquals(mapOf(retro to 2.0, neon to 11.0, music to 11.0), repository.weights())
+    }
+
+    @Test
+    fun `nothing is left when everything is forgotten`() = runTest {
+        repository.learnFrom(design, setOf(retro), Lesson.SAVED)
+        repository.setPicked(music, isPicked = true)
+        repository.replaceAnswers(listOf(neon))
+
+        assertEquals(TasteWriteResult.Written, repository.forgetEverything())
+
+        assertEquals(emptyMap(), repository.weights())
+        assertEquals(emptyList(), tasteDao.lessons)
+    }
+
+    @Test
+    fun `the watched picks follow each stored pick`() = runTest {
+        assertEquals(Picks(), repository.observePicks().first())
+
+        repository.setPicked(music, isPicked = true)
+        repository.setPicked(retro, isPicked = true)
+
+        assertEquals(Picks(listOf(music, retro)), repository.observePicks().first())
+    }
+
+    @Test
+    fun `watched picks that can't be read are no picks`() = runTest {
+        repository.setPicked(music, isPicked = true)
+        tasteDao.failsReads = true
+
+        assertEquals(Picks(), repository.observePicks().first())
+    }
+
+    @Test
     fun `picks that can't be read are null and a write that fails says so`() = runTest {
         tasteDao.failsWrites = true
         assertEquals(TasteWriteResult.Failed, repository.setPicked(music, isPicked = true))
         assertEquals(TasteWriteResult.Failed, repository.replaceAnswers(listOf(retro)))
         assertEquals(TasteWriteResult.Failed, repository.removePicks())
+        assertEquals(TasteWriteResult.Failed, repository.replacePicks(Picks(listOf(music))))
+        assertEquals(TasteWriteResult.Failed, repository.forgetEverything())
 
         tasteDao.failsReads = true
         assertNull(repository.picks())
