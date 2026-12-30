@@ -66,6 +66,14 @@ final object dev.taiphuong.motif.feature.library.api/CollectionListNavKey : andr
     final fun toString(): kotlin/String // dev.taiphuong.motif.feature.library.api/CollectionListNavKey.toString|toString(){}[0]
 }
 
+final object dev.taiphuong.motif.feature.library.api/HistoryNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.library.api/HistoryNavKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.library.api/HistoryNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.library.api/HistoryNavKey.hashCode|hashCode(){}[0]
+    final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.library.api/HistoryNavKey> // dev.taiphuong.motif.feature.library.api/HistoryNavKey.serializer|serializer(){}[0]
+    final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.library.api/HistoryNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.library.api/HistoryNavKey.toString|toString(){}[0]
+}
+
 final object dev.taiphuong.motif.feature.library.api/LibraryNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.library.api/LibraryNavKey|null[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.library.api/LibraryNavKey.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.library.api/LibraryNavKey.hashCode|hashCode(){}[0]

@@ -28,11 +28,15 @@ import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.domain.design.model.DesignCollection
+import dev.taiphuong.motif.feature.library.api.HistoryNavKey
+import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,11 +63,14 @@ class CollectionListScreenTest {
     )
     private val clickedCollections = mutableListOf<CollectionId>()
     private val typedNames = mutableListOf<String>()
-    private var savedTaps = 0
+    private val shownViews = mutableListOf<NavKey>()
     private var newCollectionTaps = 0
 
+    @After
+    fun finishFrames() = composeRule.waitForIdle()
+
     @Test
-    fun `Collections is the selected view, and only a tap on Saved asks for the other one`() {
+    fun `Collections is the selected view, and a tap on another button asks for that view`() {
         show(twoCollections)
 
         assertSwitchShowsCollections()
@@ -177,9 +184,10 @@ class CollectionListScreenTest {
 
     private fun assertSwitchShowsCollections() {
         composeRule.onNodeWithText("Collections").assertIsSelected().performClick()
-        assertEquals(0, savedTaps)
+        assertEquals(emptyList(), shownViews)
         composeRule.onNodeWithText("Saved").assertIsNotSelected().performClick()
-        assertEquals(1, savedTaps)
+        composeRule.onNodeWithText("History").assertIsNotSelected().performClick()
+        assertEquals(listOf(LibraryNavKey, HistoryNavKey), shownViews)
     }
 
     private fun assertNewCollectionButton() {
@@ -206,7 +214,7 @@ class CollectionListScreenTest {
     private fun record(intent: CollectionListIntent) {
         when (intent) {
             is CollectionListIntent.OpenCollection -> clickedCollections += intent.id
-            CollectionListIntent.ShowSaved -> savedTaps++
+            is CollectionListIntent.ShowView -> shownViews += intent.key
             CollectionListIntent.StartNaming -> newCollectionTaps++
             is CollectionListIntent.Create -> typedNames += intent.typedName
             CollectionListIntent.DismissNaming -> Unit

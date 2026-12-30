@@ -20,6 +20,7 @@ import dev.taiphuong.motif.feature.feed.impl.navigation.feedEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.addToCollectionEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.collectionEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.collectionListEntry
+import dev.taiphuong.motif.feature.library.impl.navigation.historyEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.libraryEntry
 import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.feature.onboarding.impl.navigation.changeTasteEntry
@@ -77,6 +78,7 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
             detailEntry(navigator)
             libraryEntry(navigator)
             collectionListEntry(navigator)
+            historyEntry(navigator)
             collectionEntry(navigator)
             addToCollectionEntry()
             benchmarkEntry(navigator)

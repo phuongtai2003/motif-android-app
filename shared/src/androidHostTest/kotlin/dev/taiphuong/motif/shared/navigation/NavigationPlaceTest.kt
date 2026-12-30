@@ -11,6 +11,7 @@ import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
@@ -41,13 +42,14 @@ class NavigationPlaceTest {
     }
 
     @Test
-    fun `Feed, Create, Library, Collections and a collection show the navigation in both layouts`() {
+    fun `Feed, Create, Library, Collections, a collection and History show the navigation in both layouts`() {
         val keys = listOf(
             FeedNavKey,
             CreateNavKey,
             LibraryNavKey,
             CollectionListNavKey,
             CollectionNavKey(CollectionId(1)),
+            HistoryNavKey,
         )
 
         assertEquals(keys, keys.filter { showsNavigation(it, PaneLayout.OnePane) })

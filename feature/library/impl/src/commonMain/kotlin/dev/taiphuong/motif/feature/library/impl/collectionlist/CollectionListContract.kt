@@ -15,7 +15,7 @@ internal data class CollectionListUiState(
 internal sealed interface CollectionListIntent {
     data class OpenCollection(val id: CollectionId) : CollectionListIntent
 
-    data object ShowSaved : CollectionListIntent
+    data class ShowView(val key: NavKey) : CollectionListIntent
 
     data object StartNaming : CollectionListIntent
 
@@ -27,5 +27,5 @@ internal sealed interface CollectionListIntent {
 internal sealed interface CollectionListEffect {
     data class Navigate(val key: NavKey) : CollectionListEffect
 
-    data object ShowSaved : CollectionListEffect
+    data class ShowView(val key: NavKey) : CollectionListEffect
 }

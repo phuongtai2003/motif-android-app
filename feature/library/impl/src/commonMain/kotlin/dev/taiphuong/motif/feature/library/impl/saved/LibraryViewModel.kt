@@ -46,7 +46,7 @@ internal class LibraryViewModel(
             is LibraryIntent.SetSaved -> setSaved(intent.id, intent.isSaved)
             is LibraryIntent.AddToCollection -> send(LibraryEffect.Navigate(AddToCollectionNavKey(intent.id)))
             is LibraryIntent.SelectTag -> _state.update { it.showing(savedCells, intent.tag) }
-            LibraryIntent.ShowCollections -> send(LibraryEffect.ShowCollections)
+            is LibraryIntent.ShowView -> send(LibraryEffect.ShowView(intent.key))
         }
     }
 

@@ -13,6 +13,7 @@ import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -182,12 +183,12 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `Collections asks for the list of collections`() = runTest {
+    fun `another view is asked for by its key`() = runTest {
         val viewModel = libraryViewModel()
 
-        viewModel.onIntent(LibraryIntent.ShowCollections)
+        viewModel.onIntent(LibraryIntent.ShowView(CollectionListNavKey))
 
-        assertEquals(LibraryEffect.ShowCollections, viewModel.effects.first())
+        assertEquals(LibraryEffect.ShowView(CollectionListNavKey), viewModel.effects.first())
     }
 
     private fun libraryViewModel() = LibraryViewModel(

@@ -14,6 +14,7 @@ import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
 import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
@@ -39,6 +40,7 @@ class NavKeysTest {
             LibraryNavKey,
             CollectionListNavKey,
             CollectionNavKey(CollectionId(9)),
+            HistoryNavKey,
             SettingsNavKey,
             AppearanceNavKey,
             AiModelsNavKey,

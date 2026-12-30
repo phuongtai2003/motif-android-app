@@ -39,7 +39,7 @@ internal class CollectionListViewModel(
             is CollectionListIntent.OpenCollection ->
                 send(CollectionListEffect.Navigate(CollectionNavKey(intent.id)))
 
-            CollectionListIntent.ShowSaved -> send(CollectionListEffect.ShowSaved)
+            is CollectionListIntent.ShowView -> send(CollectionListEffect.ShowView(intent.key))
 
             CollectionListIntent.StartNaming ->
                 _state.update { it.copy(isNamingCollection = true, lastCreateResult = null) }

@@ -20,7 +20,7 @@ internal sealed interface LibraryIntent {
 
     data class SelectTag(val tag: String?) : LibraryIntent
 
-    data object ShowCollections : LibraryIntent
+    data class ShowView(val key: NavKey) : LibraryIntent
 }
 
 internal sealed interface LibraryEffect {
@@ -28,5 +28,5 @@ internal sealed interface LibraryEffect {
 
     data class Navigate(val key: NavKey) : LibraryEffect
 
-    data object ShowCollections : LibraryEffect
+    data class ShowView(val key: NavKey) : LibraryEffect
 }

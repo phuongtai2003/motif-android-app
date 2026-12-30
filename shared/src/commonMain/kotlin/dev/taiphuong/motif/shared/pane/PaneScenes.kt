@@ -16,6 +16,7 @@ import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.shared.Res
 import dev.taiphuong.motif.shared.pick_a_design
@@ -58,7 +59,7 @@ private fun rememberFixedListPane(width: Dp): PaneExpansionState = key(width) {
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun paneMetadata(key: NavKey, destination: NavKey): Map<String, Any> = when (key) {
-    FeedNavKey, LibraryNavKey, is CollectionNavKey ->
+    FeedNavKey, LibraryNavKey, is CollectionNavKey, HistoryNavKey ->
         ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign(Res.string.pick_a_design) }
 
     CreateNavKey ->
