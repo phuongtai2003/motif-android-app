@@ -89,11 +89,11 @@ SettingsEffect.ShowNotAllowed
 
 Check for each step: compile what Linux can, and the tests of the changed modules that run here. The iOS tests run on the Mac after step 5.
 
-- [ ] 1. `NightlySchedule.kt`, `nightly/NightlyJob.kt` (new), `MakeNightlyDesigns.kt`, `FakeNightlySchedule.kt` (`isAvailable` and `failsWrites` go, `result` comes), `WorkManagerNightlySchedule.android.kt`, and the lines of `SettingsViewModel.kt`, `SettingsViewModelTest.kt` and `SettingsScreenTest.kt` that use what goes. The test "a phone without the job has no switch" goes with it
-- [ ] 2. In `iosMain` of `:data:generation`, `nightly/`: `NightlyTaskQueue.ios.kt`, `BackgroundTaskNightlySchedule.ios.kt`, `NightlyNotification.ios.kt`, `BackgroundTaskNightlyJob.ios.kt` (all new), `NoNightlySchedule.ios.kt` (deleted), `GenerationDataModule.ios.kt`. The switch is one more key in the file that `ActiveDownloadStore` uses. `NightWithFakes.kt` moves from `androidHostTest` to `commonTest`, and with it `projects.domain.taste` in `build.gradle.kts`. The time for iOS is an `NSDate` from the milliseconds, so no library is needed. T-1 to T-5
-- [ ] 3. `SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `strings.xml`. T-6, T-7
-- [ ] 4. `iosApp/Info.plist` with `UIBackgroundModes` (`processing`) and `BGTaskSchedulerPermittedIdentifiers`, `MotifApplication.ios.kt`. T-8
-- [ ] 5. `SharedCodeRulesTest.kt` (`platform.BackgroundTasks` and `platform.UserNotifications` for `:data:generation`), `IosProjectRulesTest.kt`. T-8
+- [x] 1. `NightlySchedule.kt`, `nightly/NightlyJob.kt` (new), `MakeNightlyDesigns.kt`, `FakeNightlySchedule.kt` (`isAvailable` and `failsWrites` go, `result` comes), `WorkManagerNightlySchedule.android.kt`, and the lines of `SettingsViewModel.kt`, `SettingsViewModelTest.kt` and `SettingsScreenTest.kt` that use what goes. The test "a phone without the job has no switch" goes with it
+- [x] 2. In `iosMain` of `:data:generation`, `nightly/`: `NightlyTaskQueue.ios.kt`, `BackgroundTaskNightlySchedule.ios.kt`, `NightlyNotification.ios.kt`, `BackgroundTaskNightlyJob.ios.kt` (all new), `NoNightlySchedule.ios.kt` (deleted), `GenerationDataModule.ios.kt`. The switch is one more key in the file that `ActiveDownloadStore` uses. `NightWithFakes.kt` moves from `androidHostTest` to `commonTest`, and with it `projects.domain.taste` in `build.gradle.kts`. The time for iOS is an `NSDate` from the milliseconds, so no library is needed. T-1 to T-5
+- [x] 3. `SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `strings.xml`. T-6, T-7
+- [x] 4. `iosApp/Info.plist` with `UIBackgroundModes` (`processing`) and `BGTaskSchedulerPermittedIdentifiers`, `MotifApplication.ios.kt`. T-8
+- [x] 5. `SharedCodeRulesTest.kt` (`platform.BackgroundTasks` and `platform.UserNotifications` for `:data:generation`), `IosProjectRulesTest.kt`. T-8
 - [ ] 6. T-9. `docs/motif.md` 10, `docs/project-overview.md` (the line of `:data:generation`, "Known gaps"), the row of part 4 in `parts.md`, ticks here
 
 ## Test cases

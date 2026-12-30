@@ -9,7 +9,7 @@ Criteria and shared decisions are in `plan.md`. After each part both apps build 
 | 1 | Load more makes a page with the model | AC-1 to 10 | Nothing | Done |
 | 2 | A new day starts with new designs, and History keeps the old ones | AC-11 to 13 | Part 1 | Done |
 | 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Built, AC-19 waits for the vivo |
-| 4 | New designs every night on an iPhone | AC-20 | Part 3 | To do |
+| 4 | New designs every night on an iPhone | AC-20 | Part 3 | Built, AC-21 waits for an iPhone |
 
 One after the other. Part 2 needs nothing that part 1 builds, but both change `FeedViewModel` and the grid. The milestone is done after part 4. AC-21, a night on a real iPhone, stays an open point until there is one.
 
@@ -41,7 +41,7 @@ Three pull requests, each about 400 changed lines without tests:
 
 ## Part 4: the night on an iPhone
 
-- `BGProcessingTask` calls the same `MakeNightlyDesigns`, and the switch and the notification come to iOS. The Swift code only registers the job and passes it on.
+- `BGProcessingTask` calls the same `MakeNightlyDesigns`, and the switch and the notification come to iOS. Kotlin registers the job too, so the Swift code stays as it is.
 - `IosProjectRulesTest` learns the two new keys in `Info.plist`.
 - **Decide in the plan:** what the switch does on a simulator, where iOS refuses the job.
 - **At the end:** the brief and the history are updated, with AC-21 as an open point.
