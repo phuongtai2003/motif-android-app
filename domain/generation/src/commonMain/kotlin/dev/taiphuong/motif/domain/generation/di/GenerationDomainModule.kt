@@ -4,6 +4,7 @@ import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
+import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
@@ -20,6 +21,7 @@ val generationDomainModule: Module = module {
     factoryOf(::CreateDesign)
     factoryOf(::DeleteModel)
     factoryOf(::DownloadModel)
+    factoryOf(::FillFeedPage)
     factoryOf(::GenerateRecipe)
     factoryOf(::GenerateRecipeBatch)
     factory { RunModelBenchmark(get(), get(), get(), get(), get()) }

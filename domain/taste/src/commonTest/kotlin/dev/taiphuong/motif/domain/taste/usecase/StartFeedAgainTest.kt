@@ -33,9 +33,12 @@ class StartFeedAgainTest {
     private val tasteSettingsRepository = FakeTasteSettingsRepository(wantsFreshFeed = true)
     private val startFeedAgain = StartFeedAgain(
         designRepository,
-        FakeTemplateRepository(templates, presets = variedPresets),
+        PlanFeedPage(
+            designRepository,
+            FakeTemplateRepository(templates, presets = variedPresets),
+            ReadTastes(tasteRepository, tasteSettingsRepository),
+        ),
         tasteSettingsRepository,
-        ReadTastes(tasteRepository, tasteSettingsRepository),
         OneTasteChangeAtATime(),
     )
 

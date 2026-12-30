@@ -29,12 +29,14 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -180,9 +182,10 @@ class FeedWithoutCellsTest {
         val tasteRepository = FakeTasteRepository()
         val tasteSettings = FakeTasteSettingsRepository()
         val readTastes = ReadTastes(tasteRepository, tasteSettings)
-        val addQuickMix = AddQuickMix(repository, templateRepository, readTastes)
+        val planFeedPage = PlanFeedPage(repository, templateRepository, readTastes)
+        val addQuickMix = AddQuickMix(repository, planFeedPage)
         val startFeedAgain =
-            StartFeedAgain(repository, templateRepository, tasteSettings, readTastes, OneTasteChangeAtATime())
+            StartFeedAgain(repository, planFeedPage, tasteSettings, OneTasteChangeAtATime())
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
         val viewModel =
             FeedViewModel(repository, templateRepository, tasteSettings, addQuickMix, startFeedAgain, rateDesign)
@@ -226,9 +229,9 @@ private class HeldSteps(private val repository: DesignRepository) : DesignReposi
     var pagesRead = 0
         private set
 
-    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
+    override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
         write.await()
-        return repository.addToFeed(recipes)
+        return repository.addToFeed(recipes, source)
     }
 
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> = repository.feed(type).onEach {

@@ -20,7 +20,9 @@ class ShortRecipeTest {
     fun `the short prompt names the goal and the text limits and asks only for colors as tokens`() {
         val prompt = buildShortPrompt(request.copy(recentTitles = listOf("Slow Harbor")), musicCard03)
 
-        assertTrue("Goal: music player card, theme \"ocean at dusk\", style glassmorphism, colors cool." in prompt)
+        assertTrue(
+            "Goal: a music player card about ocean at dusk, style glassmorphism, colors cool (blue, ice)." in prompt,
+        )
         assertTrue("\"title\" at most 24 characters, \"subtitle\" at most 32 characters" in prompt)
         assertTrue("Do not reuse these names: \"Slow Harbor\"" in prompt)
         assertTrue("\"accent\":\"#FF8FB1\"" in prompt)
@@ -59,7 +61,7 @@ class ShortRecipeTest {
             ),
             lines.take(5),
         )
-        assertEquals(buildShortPrompt(request, musicCard03).lines().drop(2), lines.drop(5))
+        assertEquals(buildShortPrompt(request, musicCard03).lines().drop(5), lines.drop(5))
     }
 
     @Test
@@ -89,7 +91,10 @@ class ShortRecipeTest {
     fun `without a typed text the prompt is the one of the benchmark`() {
         val prompt = """
             Choose names and colors for a UI design.
-            Goal: music player card, theme "ocean at dusk", style glassmorphism, colors cool.
+            Goal: a music player card about ocean at dusk, style glassmorphism, colors cool (blue, ice).
+            The name and the texts are about one concrete thing from ocean at dusk.
+            The name and the texts never describe the style, the colors or the design itself.
+            Choose other colors and other texts than the example.
             Reply with one line of minified JSON. No code block, no line breaks, no extra spaces.
             "name" is the name of the design. "title" at most 24 characters, "subtitle" at most 32 characters.
             Colors are #RRGGBB. Text must be easy to read on its background.

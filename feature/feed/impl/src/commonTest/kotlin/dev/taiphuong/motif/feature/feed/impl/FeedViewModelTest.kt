@@ -15,6 +15,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
@@ -24,6 +25,7 @@ import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -808,8 +810,13 @@ class FeedViewModelTest {
             repository,
             templates,
             tasteSettings,
-            AddQuickMix(repository, templates, readTastes),
-            StartFeedAgain(repository, templates, tasteSettings, readTastes, OneTasteChangeAtATime()),
+            AddQuickMix(repository, PlanFeedPage(repository, templates, readTastes)),
+            StartFeedAgain(
+                repository,
+                PlanFeedPage(repository, templates, readTastes),
+                tasteSettings,
+                OneTasteChangeAtATime(),
+            ),
             RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
         )
 
@@ -833,9 +840,9 @@ private class HeldAnswers(
 ) : DesignRepository by repository {
     val held = mutableListOf<HeldAnswer>()
 
-    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
+    override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
         pageMayBeWritten.await()
-        return repository.addToFeed(recipes)
+        return repository.addToFeed(recipes, source)
     }
 
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> = flow {

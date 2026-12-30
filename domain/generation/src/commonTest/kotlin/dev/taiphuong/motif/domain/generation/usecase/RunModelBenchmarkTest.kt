@@ -82,7 +82,7 @@ class RunModelBenchmarkTest {
         runBenchmark()(EngineSettings()).collect { if (it is BenchmarkProgress.RowFinished) engine.events += "row" }
 
         assertEquals(10, engine.prompts.size)
-        assertTrue(engine.prompts.all { "Goal: music player card" in it })
+        assertTrue(engine.prompts.all { "Goal: a music player card" in it })
         assertEquals(1, engine.mostRepliesAtOnce)
         assertEquals(listOf("load") + List(10) { listOf("reply", "row") }.flatten(), engine.events)
         assertEquals<List<Int?>>((1..10).toList(), engine.seeds)

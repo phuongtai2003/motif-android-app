@@ -70,6 +70,7 @@ import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -664,8 +665,13 @@ class FeedScreenTest {
             designs,
             templates,
             tasteSettings,
-            AddQuickMix(designs, templates, readTastes),
-            StartFeedAgain(designs, templates, tasteSettings, readTastes, OneTasteChangeAtATime()),
+            AddQuickMix(designs, PlanFeedPage(designs, templates, readTastes)),
+            StartFeedAgain(
+                designs,
+                PlanFeedPage(designs, templates, readTastes),
+                tasteSettings,
+                OneTasteChangeAtATime(),
+            ),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
     }

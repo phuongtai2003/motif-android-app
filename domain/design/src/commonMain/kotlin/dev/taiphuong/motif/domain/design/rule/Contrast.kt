@@ -56,10 +56,12 @@ internal fun channels(hex: String): List<Int> {
     return listOf(1, 3, 5).map { hex.substring(it, it + 2).toInt(16) }
 }
 
+internal fun linearChannels(hex: String): List<Double> = channels(hex).map { value ->
+    val c = value / 255.0
+    if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
+}
+
 private fun luminance(hex: String): Double {
-    val (r, g, b) = channels(hex).map { value ->
-        val c = value / 255.0
-        if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
-    }
+    val (r, g, b) = linearChannels(hex)
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }

@@ -80,6 +80,37 @@ class GenerateRecipeTest {
     }
 
     @Test
+    fun `a problem that the caller finds is told to the model in the second prompt`() = runTest {
+        engine.queueReplies(EngineReply.Text(SHORT_RECIPE_JSON, null))
+        var replies = 0
+
+        val result = GenerateRecipe(ModelSession(engine, models, backgroundScope))(
+            request,
+            templates,
+            seed = 7,
+            EngineSettings(ReplyFormat.SHORT),
+        ) { if (++replies == 1) "The name is taken." else null }
+
+        assertTrue(assertIs<GenerationResult.Success>(result).usedRetry)
+        assertTrue("The name is taken." in engine.prompts[1])
+    }
+
+    @Test
+    fun `a problem that stays after the retry is an invalid output failure with the problem`() = runTest {
+        val result = GenerateRecipe(ModelSession(engine, models, backgroundScope))(
+            request,
+            templates,
+            seed = 7,
+            EngineSettings(ReplyFormat.SHORT),
+        ) { "The name is taken." }
+
+        val failure = assertIs<GenerationResult.Failure>(result)
+        assertEquals(FailureReason.INVALID_OUTPUT, failure.reason)
+        assertEquals("The name is taken.", failure.detail)
+        assertEquals(2, engine.prompts.size)
+    }
+
+    @Test
     fun `an engine failure is not retried`() = runTest {
         engine.queueReplies(EngineReply.Failed(FailureReason.OUT_OF_MEMORY, "no memory"))
 

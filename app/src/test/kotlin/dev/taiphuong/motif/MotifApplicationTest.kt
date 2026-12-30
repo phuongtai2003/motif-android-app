@@ -15,6 +15,7 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
+import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
@@ -25,6 +26,7 @@ import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
+import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -64,11 +66,13 @@ private val useCases: List<KClass<*>> = listOf(
     CreateDesign::class,
     DeleteModel::class,
     DownloadModel::class,
+    FillFeedPage::class,
     GenerateRecipe::class,
     GenerateRecipeBatch::class,
     IsModelChoicePending::class,
     MakeTasteDesigns::class,
     PickModel::class,
+    PlanFeedPage::class,
     ReadTastes::class,
     RunModelBenchmark::class,
     StartFeedAgain::class,

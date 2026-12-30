@@ -19,6 +19,7 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
@@ -132,7 +133,7 @@ class RoomDesignRepositoryTest {
         val card = changedRecipe.copy(template = "music_card_03")
         val button = changedRecipe.copy(template = "cta_button_01")
 
-        val result = repositoryOf(designDao).addToFeed(listOf(card, button))
+        val result = repositoryOf(designDao).addToFeed(listOf(card, button), DesignSource.SHUFFLE)
 
         assertEquals(FeedWriteResult.Written, result)
         assertEquals(
@@ -145,10 +146,26 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
+    fun `a design of the model comes at the end of the feed with its source`() = runTest {
+        val designDao = FakeDesignDao(listOf(firstRow))
+        val card = changedRecipe.copy(template = "music_card_03")
+
+        repositoryOf(designDao).addToFeed(listOf(card), DesignSource.FEED)
+
+        assertEquals(
+            listOf(
+                firstRow,
+                card.toRow(ComponentType.CARD, DesignSource.FEED, NOW).copy(id = 5, feedId = 1, position = 1),
+            ),
+            designDao.rows,
+        )
+    }
+
+    @Test
     fun `a new page fails and adds no row when the disk is full`() = runTest {
         designDao.failsWrites = true
 
-        val result = repository.addToFeed(List(20) { changedRecipe })
+        val result = repository.addToFeed(List(20) { changedRecipe }, DesignSource.SHUFFLE)
 
         assertEquals(FeedWriteResult.Failed, result)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
@@ -197,7 +214,7 @@ class RoomDesignRepositoryTest {
         designDao.failsReads = true
         val readTastes = ReadTastes(FakeTasteRepository(), FakeTasteSettingsRepository())
 
-        val result = AddQuickMix(repository, templates, readTastes)(type = null)
+        val result = AddQuickMix(repository, PlanFeedPage(repository, templates, readTastes))(type = null)
 
         assertEquals(FeedWriteResult.Failed, result)
         assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)

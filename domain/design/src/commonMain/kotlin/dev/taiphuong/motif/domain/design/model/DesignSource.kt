@@ -9,4 +9,5 @@ enum class DesignSource {
     MIX,
     PICTURE,
     EDIT,
+    FEED,
 }

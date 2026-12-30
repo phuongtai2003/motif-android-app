@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlinx.coroutines.flow.Flow
 
@@ -14,7 +15,7 @@ interface DesignRepository {
 
     suspend fun newestOfFeed(count: Int): List<Design>?
 
-    suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult
+    suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult
 
     suspend fun startFeedAgain(recipes: List<Recipe>): FeedWriteResult
 

@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
@@ -35,6 +36,7 @@ class FakeDesignRepository(
     var deleteOldCount = 0
         private set
     val addedPages = mutableListOf<List<Recipe>>()
+    val addedSources = mutableListOf<DesignSource>()
     val freshPages = mutableListOf<List<Recipe>>()
 
     fun setDesigns(designs: List<Design>) {
@@ -54,10 +56,11 @@ class FakeDesignRepository(
     override suspend fun newestOfFeed(count: Int): List<Design> =
         storedDesigns.value.filter { it.isInFeed }.map { it.design }.takeLast(count).reversed()
 
-    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult {
+    override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
         delay(writeMillis)
         if (failsWrites) return FeedWriteResult.Failed
         addedPages += recipes
+        addedSources += source
         addAtEndOfFeed(recipes)
         return FeedWriteResult.Written
     }

@@ -50,7 +50,10 @@ class FreshFeedWishTest {
             }
         }
         val readTastes = ReadTastes(tastes, settings)
-        val start = launch { StartFeedAgain(slowDesigns, templates, settings, readTastes, oneAtATime)() }
+        val start =
+            launch {
+                StartFeedAgain(slowDesigns, PlanFeedPage(slowDesigns, templates, readTastes), settings, oneAtATime)()
+            }
         pageIsPlanned.await()
 
         val change = launch { ChangeTaste(tastes, settings, oneAtATime)(TasteChange.Toggle(music)) }
@@ -85,7 +88,8 @@ class FreshFeedWishTest {
         runCurrent()
         assertTrue(settings.wantsFreshFeed())
 
-        val start = launch { StartFeedAgain(designs, templates, settings, readTastes, oneAtATime)() }
+        val start =
+            launch { StartFeedAgain(designs, PlanFeedPage(designs, templates, readTastes), settings, oneAtATime)() }
         runCurrent()
         assertEquals(emptyList(), designs.freshPages)
         mayStore.complete(Unit)

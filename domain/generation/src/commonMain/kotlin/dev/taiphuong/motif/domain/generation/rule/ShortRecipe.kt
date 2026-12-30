@@ -11,11 +11,13 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 
 private const val NAME = "name"
+private const val NEVER_ABOUT_THE_DESIGN =
+    "The name and the texts never describe the style, the colors or the design itself."
 
 fun buildShortPrompt(request: GenerationRequest, template: TemplateManifest): String = buildString {
     appendLine("Choose names and colors for a UI design.")
     if (request.userPrompt.isNullOrBlank()) {
-        appendLine("Goal: ${request.component}, ${describeLook(request)}.")
+        appendPageRequest(request)
     } else {
         appendUserRequest(request, request.userPrompt)
     }
@@ -65,8 +67,15 @@ private fun requiredKeys(template: TemplateManifest): Set<String> =
 
 private fun TemplateManifest.colorKeys(): Set<String> = tokens.filterValues { it is TokenValue.Color }.keys
 
+private fun StringBuilder.appendPageRequest(request: GenerationRequest) {
+    appendLine("Goal: a ${request.component} about ${request.theme}, ${describeStyleAndColors(request)}.")
+    appendLine("The name and the texts are about one concrete thing from ${request.theme}.")
+    appendLine(NEVER_ABOUT_THE_DESIGN)
+    appendLine("Choose other colors and other texts than the example.")
+}
+
 private fun StringBuilder.appendUserRequest(request: GenerationRequest, userPrompt: String) {
-    val look = "style ${request.styles.joinToString()}, colors ${withHint(request.tone, toneHints[request.tone])}"
+    val look = describeStyleAndColors(request)
     appendLine("User request: \"${asOneLineWithoutQuotes(userPrompt)}\"")
     if (request.isThemeChanged) {
         appendLine("Goal: a ${request.component} about ${request.theme}, for this request, $look.")
@@ -78,8 +87,11 @@ private fun StringBuilder.appendUserRequest(request: GenerationRequest, userProm
                 "If it names none, they are about ${request.theme}.",
         )
     }
-    appendLine("The name and the texts never describe the style, the colors or the design itself.")
+    appendLine(NEVER_ABOUT_THE_DESIGN)
 }
+
+private fun describeStyleAndColors(request: GenerationRequest): String =
+    "style ${request.styles.joinToString()}, colors ${withHint(request.tone, toneHints[request.tone])}"
 
 private fun describeLook(request: GenerationRequest): String =
     "theme \"${request.theme}\", style ${request.styles.joinToString()}, colors ${request.tone}"

@@ -156,7 +156,7 @@ Room holds the designs, Paging reads them, and only a tap or the nightly job mak
 - **Never empty:** an empty Feed or type gets a shuffled page at once.
 - **New designs come at the end,** so nothing moves while the user looks.
 
-**Milestone 8, `FillFeedPage`:** plans the whole page first, generates one at a time and stores each at once. It uses shuffle without a model, on battery saver or when the phone is too hot, and pauses in the background. A new feed starts on a new day, and seen designs (half visible for 1 second) move to Library > History.
+**Milestone 8, `FillFeedPage`:** plans the whole page first, generates one at a time and stores each at once. It uses shuffle on battery saver or when the phone is too hot, and pauses in the background. A new feed starts on a new day, and seen designs (half visible for 1 second) move to Library > History.
 
 ### 4.3 Screen sizes
 
@@ -303,7 +303,7 @@ Writing costs about 45 ms a token, so the reply is one line of flat JSON with na
 - Unknown template: reject. Unknown tokens, slots or sections: drop.
 - Numbers are clamped, wrong colors and options get the default, texts are trimmed and cut.
 - `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white.
-- From Milestone 8, same template and nearly the same colors as one of the last 30: invalid.
+- From Milestone 8, same template and nearly the same colors as one of the last 30 designs of Feed: invalid for Load more.
 
 ### 7.7 Reading a request or a picture
 
