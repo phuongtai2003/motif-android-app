@@ -2,7 +2,9 @@ package dev.taiphuong.motif.domain.taste.rule
 
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette
+import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TextTheme
@@ -16,12 +18,21 @@ internal const val NEWEST_DESIGNS_TO_COMPARE = 200
 
 data class PageWish(val type: ComponentType?, val tastes: Tastes, val newestFirst: List<Design>)
 
+data class PlannedDesign(val recipe: Recipe, val theme: String, val style: String, val tone: String)
+
 fun planPage(
     material: DesignMaterial,
     wish: PageWish,
     random: Random,
     firstDesigns: List<Recipe> = emptyList(),
 ): List<Recipe> = planDesigns(DESIGNS_IN_A_PAGE, material, wish, random, firstDesigns)
+
+fun planDesign(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes, random: Random): PlannedDesign {
+    val pageWish = PageWish(type = null, tastes, newestFirst = emptyList())
+    val recipe = planDesigns(count = 1, material.onlyWished(wishes), pageWish, random).single()
+    val (theme, style, tone) = recipe.tags
+    return PlannedDesign(recipe.copy(tags = listOfNotNull(wishes.theme, style, tone)), theme, style, tone)
+}
 
 internal fun planDesigns(
     count: Int,
@@ -35,6 +46,33 @@ internal fun planDesigns(
     while (page.size < count) page += planner.planDesign(page)
     return page.map { it.recipe }
 }
+
+private fun DesignMaterial.onlyWished(wishes: DesignWishes): DesignMaterial {
+    val wishedThemes = texts.themes.filter { wishes.theme == null || it.name == wishes.theme }
+    return DesignMaterial(
+        templates = templatesFor(wishes, wishedThemes),
+        presets = presets.onlyWished(wishes),
+        texts = texts.copy(themes = wishedThemes),
+    )
+}
+
+private fun DesignMaterial.templatesFor(
+    wishes: DesignWishes,
+    wishedThemes: List<TextTheme>,
+): List<TemplateManifest> {
+    val possibleTemplates = templates
+        .filter { wishes.component == null || it.type == wishes.component }
+        .filter { template -> wishedThemes.any { template.id in it.sets } }
+    require(possibleTemplates.isNotEmpty()) { "No template fits $wishes." }
+    val templatesByThemeCount = possibleTemplates.groupBy { template -> texts.themes.count { template.id in it.sets } }
+    val themeCounts = templatesByThemeCount.keys
+    return templatesByThemeCount.getValue(if (wishes.theme == null) themeCounts.max() else themeCounts.min())
+}
+
+private fun Presets.onlyWished(wishes: DesignWishes) = Presets(
+    styles = styles.filter { wishes.styles.isEmpty() || it.name in wishes.styles },
+    tones = tones.filter { wishes.tone == null || it.name == wishes.tone },
+)
 
 private data class NewDesign(val combo: Combo, val recipe: Recipe)
 
