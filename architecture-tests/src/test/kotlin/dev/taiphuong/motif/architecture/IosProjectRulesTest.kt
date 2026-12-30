@@ -10,6 +10,8 @@ class IosProjectRulesTest {
         RegexOption.IGNORE_CASE,
     )
     private val propertyListKey = Regex("""<key>\s*([^<]*?)\s*</key>""")
+    private val propertyListText = Regex("""<string>\s*([^<]*?)\s*</string>""")
+    private val nameOfNightlyTask = Regex("""\bconst val NIGHTLY_TASK = "([^"]+)"""")
     private val startAddress =
         Regex("""\b(onOpenURL|onContinueUserActivity|openURLContexts|NSUserActivity)\b|\bopen url\b""")
 
@@ -49,12 +51,40 @@ class IosProjectRulesTest {
     }
 
     @Test
-    fun `the only property list of the iOS app holds one key and no address type`() {
+    fun `the only property list of the iOS app holds three keys and no address type`() {
         assertEquals(
-            mapOf("iosApp/Info.plist" to listOf("CADisableMinimumFrameDurationOnPhone")),
+            mapOf(
+                "iosApp/Info.plist" to listOf(
+                    "CADisableMinimumFrameDurationOnPhone",
+                    "UIBackgroundModes",
+                    "BGTaskSchedulerPermittedIdentifiers",
+                ),
+            ),
             propertyListKeys(readAll(xcodeSettings)),
-            "Compose needs this key, and Xcode makes the others. An address type (CFBundleURLTypes) would let " +
-                "another app open a screen of this one.",
+            "Compose needs the first key and the nightly job the other two, and Xcode makes the rest. An address " +
+                "type (CFBundleURLTypes) would let another app open a screen of this one.",
+        )
+    }
+
+    @Test
+    fun `the only background job of the iOS app is the nightly one`() {
+        val nightlyTask = readAll(productionCodeFiles).values.firstNotNullOf(nameOfNightlyTask::find).groupValues[1]
+
+        assertEquals(
+            mapOf("iosApp/Info.plist" to listOf("processing", nightlyTask)),
+            propertyListTexts(readAll(xcodeSettings)),
+            "iOS never starts a job whose name is not in Info.plist. The name there is NIGHTLY_TASK of " +
+                ":data:generation, and the job needs only the mode processing.",
+        )
+    }
+
+    @Test
+    fun `another job and another background mode in a property list are found`() {
+        val files = mapOf("iosApp/Info.plist" to "<string>audio</string>\n<string>dev.taiphuong.motif.other</string>")
+
+        assertEquals(
+            mapOf("iosApp/Info.plist" to listOf("audio", "dev.taiphuong.motif.other")),
+            propertyListTexts(files),
         )
     }
 
@@ -92,7 +122,11 @@ class IosProjectRulesTest {
         assertEquals(offenders.keys.toList(), filesThatName(startAddress, offenders + others))
     }
 
-    private fun propertyListKeys(files: Map<String, String>): Map<String, List<String>> = files
+    private fun propertyListKeys(files: Map<String, String>) = valuesInPropertyLists(files, propertyListKey)
+
+    private fun propertyListTexts(files: Map<String, String>) = valuesInPropertyLists(files, propertyListText)
+
+    private fun valuesInPropertyLists(files: Map<String, String>, value: Regex): Map<String, List<String>> = files
         .filterKeys { it.endsWith(".plist") }
-        .mapValues { (_, text) -> propertyListKey.findAll(text).map { it.groupValues[1] }.toList() }
+        .mapValues { (_, text) -> value.findAll(text).map { it.groupValues[1] }.toList() }
 }

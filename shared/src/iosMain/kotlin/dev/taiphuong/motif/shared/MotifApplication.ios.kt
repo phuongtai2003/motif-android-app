@@ -1,10 +1,12 @@
 package dev.taiphuong.motif.shared
 
+import dev.taiphuong.motif.domain.generation.nightly.NightlyJob
 import org.koin.core.context.startKoin
 
 fun startMotif() {
-    startKoin {
+    val application = startKoin {
         allowOverride(false)
         modules(sharedModules)
     }
+    application.koin.get<NightlyJob>().register()
 }
