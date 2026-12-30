@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
+import dev.taiphuong.motif.core.designsystem.text.focusedHeading
 import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.core.ui.AtLeastColumns
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -37,7 +38,6 @@ import dev.taiphuong.motif.feature.onboarding.impl.component.ContentMaxWidth
 import dev.taiphuong.motif.feature.onboarding.impl.component.ScaffoldWithClouds
 import dev.taiphuong.motif.feature.onboarding.impl.component.ScreenPadding
 import dev.taiphuong.motif.feature.onboarding.impl.component.TasteLine
-import dev.taiphuong.motif.feature.onboarding.impl.component.focusedHeading
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_taste_done
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_taste_title
 import org.jetbrains.compose.resources.stringResource

@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -46,6 +47,7 @@ fun PickCard(
     onPickedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
     picture: @Composable () -> Unit,
 ) {
     Surface(
@@ -57,7 +59,7 @@ fun PickCard(
             .semantics { role = Role.Checkbox },
         enabled = enabled,
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = color,
         border = pickOutline(isPicked),
     ) {
         PickContent(name, isPicked, picture)
@@ -70,6 +72,8 @@ fun PickButton(
     isPicked: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.surfaceContainer,
+    role: Role = Role.Button,
     picture: @Composable () -> Unit,
 ) {
     Surface(
@@ -77,11 +81,11 @@ fun PickButton(
         modifier = modifier
             .sizeIn(minWidth = 96.dp, minHeight = 48.dp)
             .semantics {
-                role = Role.Button
+                this.role = role
                 selected = isPicked
             },
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        color = color,
         border = pickOutline(isPicked),
     ) {
         PickContent(name, isPicked, picture)
