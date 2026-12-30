@@ -22,6 +22,7 @@ internal data class FeedUiState(
 }
 
 internal sealed interface FeedIntent {
+    data object Shown : FeedIntent
     data class OpenDesign(val id: DesignId) : FeedIntent
     data class SetSaved(val id: DesignId, val isSaved: Boolean) : FeedIntent
     data class AddToCollection(val id: DesignId) : FeedIntent
@@ -39,4 +40,5 @@ internal sealed interface FeedEffect {
     data class OfferUndo(val id: DesignId, val hasUndoFailed: Boolean) : FeedEffect
     data object ShowHideFailure : FeedEffect
     data object ShowStartAgainFailure : FeedEffect
+    data object ShowTop : FeedEffect
 }

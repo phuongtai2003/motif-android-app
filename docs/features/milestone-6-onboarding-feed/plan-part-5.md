@@ -116,7 +116,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 - [x] 2. `TasteChange`, `ChangeTaste`, `TasteDomainModule`. T-3 to T-5
 
 ### 5b: Feed starts again when it shows
-- [ ] 3. `FeedContract`, `FeedViewModel`, `FeedScreen`. T-6, T-7
+- [x] 3. `FeedContract`, `FeedViewModel`, `FeedScreen`. T-6, T-7
 
 ### 5c: shared parts
 - [ ] 4. Move without a change of looks: `SettingsTopBar` and `SettingsRow` to `:core:designsystem`. Icons `ic_interests`, `ic_tune`, `ic_style` (Material Symbols, `#FFFFFFFF`)

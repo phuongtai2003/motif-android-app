@@ -602,6 +602,7 @@ class FeedViewModelTest {
         val repository = repositoryWithBothTypes()
         repository.writeMillis = 100
         val viewModel = viewModelOf(repository)
+        viewModel.onIntent(FeedIntent.Shown)
         runCurrent()
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
         assertEquals(tidalGlass.id, viewModel.state.value.firstDesign)
@@ -613,18 +614,77 @@ class FeedViewModelTest {
         assertEquals(20, freshTitles.size)
         assertEquals(freshTitles, viewModel.shownCells().map { it.title })
         assertEquals(emptyList(), repository.addedPages)
+        assertFalse(viewModel.state.value.isLoading)
     }
 
     @Test
-    fun `without a wish the feed keeps its designs`() = runTest {
+    fun `a wish that comes while the feed waits starts it once with All when it shows again`() = runTest {
+        useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        viewModel.onIntent(FeedIntent.Shown)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        runCurrent()
 
+        tasteSettings.setWantsFreshFeed(true)
+        repeat(2) { viewModel.onIntent(FeedIntent.Shown) }
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        viewModel.onIntent(FeedIntent.Shown)
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertEquals(repository.freshPages.single().map { it.title }, viewModel.shownCells().map { it.title })
+        assertNull(state.selectedType)
+        assertEquals(repository.observeFirstOfFeed(type = null).first(), state.firstDesign)
+        assertEquals(FeedEffect.ShowTop, viewModel.effects.first())
+        assertEquals(emptyList(), repository.addedPages)
+    }
+
+    @Test
+    fun `without a wish nothing changes when the feed shows or starts again`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        val stateBefore = viewModel.state.value
+
+        viewModel.onIntent(FeedIntent.Shown)
         viewModel.onIntent(FeedIntent.StartAgain)
+        assertEquals(stateBefore, viewModel.state.value)
+        runCurrent()
 
-        assertEquals(MixState.READY, viewModel.state.value.mix)
+        assertEquals(stateBefore, viewModel.state.value)
         assertEquals(emptyList(), repository.freshPages)
-        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
+    }
+
+    @Test
+    fun `a fresh start that fails keeps the type and the next show tries again`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        runCurrent()
+        tasteSettings.setWantsFreshFeed(true)
+        repository.failsWrites = true
+
+        repeat(2) {
+            viewModel.onIntent(FeedIntent.Shown)
+            assertEquals(FeedEffect.ShowStartAgainFailure, viewModel.effects.first())
+            awaitEndOfMix(viewModel, MixState.READY)
+            assertEquals(ComponentType.BUTTON, viewModel.state.value.selectedType)
+            assertEquals(listOf(lemonPressCell), viewModel.shownCells())
+        }
+        repository.failsWrites = false
+        viewModel.onIntent(FeedIntent.Shown)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertNull(viewModel.state.value.selectedType)
+        assertEquals(FeedEffect.ShowTop, viewModel.effects.first())
+        assertEquals(1, repository.freshPages.size)
     }
 
     @Test
@@ -663,6 +723,7 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(templates = bothTemplates)
         repository.failsWrites = true
         val viewModel = viewModelOf(repository)
+        viewModel.onIntent(FeedIntent.Shown)
         awaitEndOfMix(viewModel, MixState.FAILED)
         assertFalse(viewModel.state.value.isLoading)
         viewModel.onIntent(FeedIntent.OpenSettings)
@@ -677,10 +738,50 @@ class FeedViewModelTest {
         assertEquals(20, viewModel.shownCells().size)
     }
 
+    @Test
+    fun `a wish that comes while a mix works starts the feed again after it`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        repository.writeMillis = 100
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.QuickMix)
+        runCurrent()
+
+        tasteSettings.setWantsFreshFeed(true)
+        repeat(3) { viewModel.onIntent(FeedIntent.Shown) }
+        runCurrent()
+        assertEquals(MixState.WORKING, viewModel.state.value.mix)
+        assertEquals(FeedEffect.ShowTop, viewModel.effects.first())
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(1, repository.addedPages.size)
+        assertEquals(1, repository.freshPages.size)
+        assertEquals(20, viewModel.shownCells().size)
+    }
+
+    @Test
+    fun `a wish that can't be taken away keeps the designs and says so on each show`() = runTest {
+        useQueuedMain()
+        tasteSettings.setWantsFreshFeed(true)
+        tasteSettings.failsWrites = true
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        repeat(3) {
+            viewModel.onIntent(FeedIntent.Shown)
+            assertEquals(FeedEffect.ShowStartAgainFailure, viewModel.effects.first())
+            awaitEndOfMix(viewModel, MixState.READY)
+        }
+
+        assertEquals(emptyList(), repository.freshPages)
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
+    }
+
     private suspend fun viewModelAfterFailedStart(repository: FakeDesignRepository): FeedViewModel {
         tasteSettings.setWantsFreshFeed(true)
         repository.failsWrites = true
         val viewModel = viewModelOf(repository)
+        viewModel.onIntent(FeedIntent.Shown)
         assertEquals(FeedEffect.ShowStartAgainFailure, viewModel.effects.first())
         viewModel.awaitMix(MixState.READY)
         repository.failsWrites = false

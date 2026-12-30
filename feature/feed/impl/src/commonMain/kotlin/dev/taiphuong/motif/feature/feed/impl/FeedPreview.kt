@@ -22,6 +22,7 @@ internal fun FeedPreview() {
                 firstDesign = previewDesigns.first().id,
             ),
             cells = pages.collectAsLazyPagingItems(),
+            freshStarts = 0,
             selectedDesign = null,
             snackbarHostState = remember { SnackbarHostState() },
             onIntent = {},
