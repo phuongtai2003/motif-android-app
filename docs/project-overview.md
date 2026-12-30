@@ -32,11 +32,11 @@ graph TD
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |
-| `:domain:generation` | Models, `ModelSession`, recipe prompt and parser |
+| `:domain:generation` | Models, `ModelSession`, recipe prompt and parser, `FillFeedPage`, the nightly designs |
 | `:domain:settings` | Appearance |
 | `:domain:taste` | Tastes, `ComboPicker`, the plan of a page, `AddQuickMix` |
 | `:data:design` | Designs and collections in Room, the JSON assets |
-| `:data:generation` | `models.json`, downloads, the engine of each platform |
+| `:data:generation` | `models.json`, downloads, the engine of each platform, the nightly job on Android |
 | `:data:settings` | Appearance in DataStore |
 | `:data:taste` | Picks, answers and what the app learned about themes, styles and tones, in Room. Sliders and the step of onboarding in DataStore |
 | `:core:model` | Small types that several domains share |
