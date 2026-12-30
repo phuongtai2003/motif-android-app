@@ -7,9 +7,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.em
+import dev.taiphuong.motif.core.designsystem.text.withRelativeLineHeight
 
 @Composable
 fun FittingTitle(
@@ -20,7 +19,7 @@ fun FittingTitle(
     val style = MaterialTheme.typography.titleLargeEmphasized
     Text(
         text = title,
-        style = style.copy(lineHeight = style.relativeLineHeight().em),
+        style = style.withRelativeLineHeight(),
         autoSize = TextAutoSize.StepBased(
             minFontSize = MaterialTheme.typography.labelSmall.fontSize,
             maxFontSize = style.fontSize,
@@ -28,5 +27,3 @@ fun FittingTitle(
         modifier = modifier.heightIn(max = maxHeight),
     )
 }
-
-private fun TextStyle.relativeLineHeight(): Float = lineHeight.value / fontSize.value

@@ -1,10 +1,11 @@
 Material Symbols by Google
 
-The twenty icons in src/commonMain/composeResources/drawable/ic_*.xml are Material Symbols in the rounded style.
+The thirty-two icons in src/commonMain/composeResources/drawable/ic_*.xml are Material Symbols in the rounded style.
 
 Source: https://github.com/google/material-design-icons, folder symbols/android, downloaded on 23 December 2026,
         settings and smart_toy on 25 December 2026, grid_view, bookmarks, bookmark, library_add, add and
-        more_vert on 26 December 2026, lock, lock_open and shuffle on 27 December 2026
+        more_vert on 26 December 2026, lock, lock_open and shuffle on 27 December 2026,
+        the last twelve of the list on 29 December 2026
 License: Apache License, Version 2.0, https://www.apache.org/licenses/LICENSE-2.0
 Changes: the files have new names, and their android:tint attribute was removed. Their color is #FFFFFFFF.
 
@@ -28,3 +29,15 @@ Changes: the files have new names, and their android:tint attribute was removed.
   ic_lock.xml        lock, filled
   ic_lock_open.xml   lock_open
   ic_shuffle.xml     shuffle
+  ic_music_note.xml  music_note
+  ic_travel.xml  travel
+  ic_restaurant.xml  restaurant
+  ic_fitness_center.xml  fitness_center
+  ic_savings.xml  savings
+  ic_partly_cloudy_day.xml  partly_cloudy_day
+  ic_eco.xml  eco
+  ic_sports_esports.xml  sports_esports
+  ic_menu_book.xml  menu_book
+  ic_rocket_launch.xml  rocket_launch
+  ic_checkroom.xml  checkroom
+  ic_event_note.xml  event_note

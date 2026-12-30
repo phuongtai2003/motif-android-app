@@ -42,4 +42,28 @@ object MotifIcons {
     val LockOpen: DrawableResource = Res.drawable.ic_lock_open
 
     val Shuffle: DrawableResource = Res.drawable.ic_shuffle
+
+    val MusicNote: DrawableResource = Res.drawable.ic_music_note
+
+    val Travel: DrawableResource = Res.drawable.ic_travel
+
+    val Restaurant: DrawableResource = Res.drawable.ic_restaurant
+
+    val FitnessCenter: DrawableResource = Res.drawable.ic_fitness_center
+
+    val Savings: DrawableResource = Res.drawable.ic_savings
+
+    val PartlyCloudyDay: DrawableResource = Res.drawable.ic_partly_cloudy_day
+
+    val Eco: DrawableResource = Res.drawable.ic_eco
+
+    val SportsEsports: DrawableResource = Res.drawable.ic_sports_esports
+
+    val MenuBook: DrawableResource = Res.drawable.ic_menu_book
+
+    val RocketLaunch: DrawableResource = Res.drawable.ic_rocket_launch
+
+    val Checkroom: DrawableResource = Res.drawable.ic_checkroom
+
+    val EventNote: DrawableResource = Res.drawable.ic_event_note
 }

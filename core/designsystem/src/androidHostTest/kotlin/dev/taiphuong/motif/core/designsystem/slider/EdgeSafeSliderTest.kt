@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl.component.panel
+package dev.taiphuong.motif.core.designsystem.slider
 
 import android.graphics.Rect
 import android.view.View
@@ -11,9 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Dp
@@ -48,6 +50,7 @@ class EdgeSafeSliderTest {
     private val scrollState = ScrollState(initial = 0)
     private val sentValues = mutableListOf<Int>()
     private lateinit var view: View
+    private var finishCount = 0
 
     @Test
     fun `at its lowest value the thumb keeps 48 dp free of the back gesture, also outside the panels`() {
@@ -116,6 +119,26 @@ class EdgeSafeSliderTest {
         assertTrue(sentValues.last() in MiddleValues)
     }
 
+    @Test
+    fun `the end of a drag is told once, after the last value`() {
+        showSlider(value = 0)
+
+        dragToMiddle(from = SidePadding)
+
+        assertEquals(1, finishCount)
+    }
+
+    @Test
+    fun `a value that a screen reader sets is told as finished too`() {
+        showSlider(value = 0)
+
+        composeRule.onNodeWithTag(SLIDER).performSemanticsAction(SemanticsActions.SetProgress) { it(20f) }
+        composeRule.waitForIdle()
+
+        assertEquals(listOf(20), sentValues)
+        assertEquals(1, finishCount)
+    }
+
     private fun dragToMiddle(from: Dp, distanceBelowCenter: Dp = 0.dp) {
         composeRule.onRoot().performTouchInput {
             val y = (sliderCenter() + distanceBelowCenter).toPx()
@@ -140,6 +163,7 @@ class EdgeSafeSliderTest {
                         range = 0..40,
                         onValueChange = { sentValues += it },
                         modifier = Modifier.testTag(SLIDER),
+                        onValueChangeFinished = { finishCount++ },
                     )
                 }
             }

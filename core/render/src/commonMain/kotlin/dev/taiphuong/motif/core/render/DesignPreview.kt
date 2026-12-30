@@ -12,20 +12,25 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.domain.design.model.Recipe
 
-private val PreviewSize = DpSize(360.dp, 450.dp)
+private val CellSize = DpSize(360.dp, 450.dp)
 
 @Composable
-fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier) {
+fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier, size: DpSize = CellSize) {
+    DisplayOnly(modifier.aspectRatio(size.width / size.height)) {
+        LiveDesign(recipe, size, Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+fun LiveDesign(recipe: Recipe, size: DpSize, modifier: Modifier = Modifier) {
     val densityWithNormalFontSize = Density(LocalDensity.current.density, fontScale = 1f)
-    DisplayOnly(modifier.aspectRatio(PreviewSize.width / PreviewSize.height)) {
-        CompositionLocalProvider(LocalDensity provides densityWithNormalFontSize) {
-            DesignFrame(
-                recipe = recipe,
-                width = PreviewSize.width,
-                height = PreviewSize.height,
-                highlightedToken = null,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
+    CompositionLocalProvider(LocalDensity provides densityWithNormalFontSize) {
+        DesignFrame(
+            recipe = recipe,
+            width = size.width,
+            height = size.height,
+            highlightedToken = null,
+            modifier = modifier,
+        )
     }
 }
