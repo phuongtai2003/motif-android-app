@@ -168,4 +168,4 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 - [x] Review: one small finding, accepted under "Behavior" (30 December, `bfc7897`)
 - [ ] Testing
-- [ ] Security testing
+- [x] Security testing: ready (30 December, `8e8acc4`)
