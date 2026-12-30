@@ -8,14 +8,23 @@ import dev.taiphuong.motif.domain.generation.engine.FailureReason
 
 internal const val MILLIS_UNTIL_BAR_MOVED = 700L
 
-private val chartWishes = FoundWishes(
+private val chartRequest = DesignWishes(ComponentType.CHART, theme = "fitness", styles = listOf("minimal"))
+
+private val chartWishes = previewWishes.copy(
     text = "A simple chart of my running distance",
-    wishes = DesignWishes(ComponentType.CHART, theme = "fitness", styles = listOf("minimal")),
-    styleSample = previewWishes.styleSample,
-    palettes = emptyList(),
+    read = chartRequest,
+    wishes = chartRequest,
 )
 
 internal fun stateWith(request: CreateRequest) = CreateUiState(request.text, hasModel = true, request)
+
+internal fun stateWithChooser(wish: Wish, styles: List<String> = previewWishes.wishes.styles): CreateUiState {
+    val found = previewWishes.copy(wishes = previewWishes.wishes.copy(styles = styles), choices = allChoices)
+    return previewDone.copy(
+        request = (previewDone.request as CreateRequest.Done).copy(found = found),
+        openTile = wish,
+    )
+}
 
 internal enum class CreatePictureState(val state: CreateUiState, val isKeyboardOpen: Boolean = false) {
     START(CreateUiState(hasModel = true)),
@@ -29,6 +38,10 @@ internal enum class CreatePictureState(val state: CreateUiState, val isKeyboardO
     FAILED(stateWith(failedWith(previewWishes, CreateProblem.Model(FailureReason.TIMED_OUT)))),
     NO_TEMPLATE(stateWith(failedWith(chartWishes, CreateProblem.NoTemplate(ComponentType.CHART)))),
     NO_MODEL(CreateUiState(hasModel = false)),
+    CHOOSER_TYPE(stateWithChooser(Wish.TYPE)),
+    CHOOSER_THEME(stateWithChooser(Wish.THEME)),
+    CHOOSER_STYLE(stateWithChooser(Wish.STYLE, styles = listOf("minimal", "retro"))),
+    CHOOSER_COLORS(stateWithChooser(Wish.COLORS)),
 }
 
 internal enum class CreateLook(
@@ -81,7 +94,11 @@ internal val phonePictures: List<CreatePictureCase> = casesOf(CreatePictureState
 
 internal val sizePictures: List<CreatePictureCase> =
     casesOf(statesInLandscapeAndLargeFont, turnedAndLargeFontLooks) +
-        casesOf(statesAtEachWidth, CreateLook.entries - phoneLooks.toSet() - turnedAndLargeFontLooks.toSet())
+        casesOf(statesAtEachWidth, CreateLook.entries - phoneLooks.toSet() - turnedAndLargeFontLooks.toSet()) +
+        casesOf(
+            listOf(CreatePictureState.CHOOSER_STYLE),
+            turnedAndLargeFontLooks + CreateLook.WIDTH_360 + CreateLook.PANE_800,
+        )
 
 private fun casesOf(states: List<CreatePictureState>, looks: List<CreateLook>) =
     states.flatMap { state -> looks.map { look -> CreatePictureCase(state, look) } }

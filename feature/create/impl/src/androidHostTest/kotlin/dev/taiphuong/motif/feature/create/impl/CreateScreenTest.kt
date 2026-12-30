@@ -1,36 +1,60 @@
 package dev.taiphuong.motif.feature.create.impl
 
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.ctaButton01
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampler01
+import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
@@ -44,6 +68,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val KEYBOARD_DP = 268
+private const val FROM_TASTES = "From\u00A0my\u00A0tastes"
+private const val WAIT_MILLIS = 10_000L
+private val PanelPadding = 12.dp
 private const val KEYBOARD_DP_IN_LANDSCAPE = 242
 
 private class ShownMessage(val title: String, val text: String, val button: String? = null)
@@ -58,6 +85,10 @@ class CreateScreenTest {
     private var state by mutableStateOf(CreateUiState())
     private val textBox = hasSetTextAction()
     private val found = previewWishes
+    private lateinit var focusManager: FocusManager
+    private val changesWithTap = SemanticsMatcher("changes with a tap") { node ->
+        node.config.getOrNull(SemanticsActions.OnClick)?.label == "Change"
+    }
     private val failure = stateWith(failed(CreateProblem.Model(FailureReason.TIMED_OUT)))
 
     @Test
@@ -108,13 +139,14 @@ class CreateScreenTest {
 
         assertAnnounced("Making your design")
         composeRule.onNodeWithText("What Motif found in your words").assertIsDisplayed()
+        composeRule.onNodeWithText("Colors").assertHasNoClickAction()
         assertOnlyCancelCanBeUsed()
     }
 
     @Test
     fun `a tile reads its label and its value, all styles, and Any when it is open`() {
         val wishes = DesignWishes(ComponentType.BUTTON, theme = "music", styles = listOf("minimal", "retro"))
-        show(stateWith(CreateRequest.Canceled(found.copy(wishes = wishes, palettes = emptyList()))))
+        show(stateWith(CreateRequest.Canceled(found.copy(wishes = wishes))))
 
         assertTileReads("Type", "Button")
         assertTileReads("Theme", "Music")
@@ -194,7 +226,7 @@ class CreateScreenTest {
     }
 
     @Test
-    fun `each type without a template is named and offers no button`() {
+    fun `each type without a template is named and offers a card and a button`() {
         val titles = mapOf(
             ComponentType.INPUT to "Motif can't make an input yet",
             ComponentType.TOGGLE to "Motif can't make a toggle yet",
@@ -212,6 +244,11 @@ class CreateScreenTest {
             assertAnnounced(title, "Cards and buttons work today.")
             assertPanelHasOnly(button = null)
         }
+        composeRule.onNodeWithText("Make a card").performClick()
+        composeRule.onNodeWithText("Make a button").performClick()
+        val sent =
+            listOf<CreateIntent>(CreateIntent.MakeAs(ComponentType.CARD), CreateIntent.MakeAs(ComponentType.BUTTON))
+        assertEquals(sent, intents)
     }
 
     @Test
@@ -231,6 +268,198 @@ class CreateScreenTest {
         }
         composeRule.onNodeWithText("Open AI models").performClick()
         assertEquals(listOf<CreateIntent>(CreateIntent.OpenModels), intents)
+    }
+
+    @Test
+    fun `a tile that can be changed is one button that opens its chooser`() {
+        show(previewDone)
+
+        listOf("Type" to Wish.TYPE, "Theme" to Wish.THEME, "Style" to Wish.STYLE, "Colors" to Wish.COLORS)
+            .forEach { (label, wish) ->
+                composeRule.onNodeWithText(label).assert(hasRole(Role.Button)).assert(changesWithTap).performClick()
+                assertEquals(CreateIntent.OpenChooser(wish), intents.last())
+            }
+
+        state = previewDone.copy(text = "Another card")
+        composeRule.onNodeWithText("Colors").assertHasNoClickAction()
+    }
+
+    @Test
+    fun `the choosers of one pick have radio buttons and send a tap`() {
+        val choosers = mapOf(
+            Wish.TYPE to listOf("Card", "Button"),
+            Wish.THEME to listOf(
+                "Music",
+                "Travel",
+                "Food",
+                "Fitness",
+                "Money",
+                "Weather",
+                "Nature",
+                "Games",
+                "Books",
+                "Space",
+                "Fashion",
+                "Planning",
+            ),
+            Wish.COLORS to listOf("Warm", "Cool", "Earthy", "Pastel", "Neon", "Mono", "Midnight"),
+        )
+        val picked = mapOf(Wish.TYPE to "Card", Wish.THEME to "Weather", Wish.COLORS to "Earthy")
+        show(stateWithChooser(Wish.TYPE))
+
+        choosers.forEach { (wish, names) ->
+            state = stateWithChooser(wish)
+            val choices = checkNotNull(state.shownRequest?.found).choicesFor(wish)
+            composeRule.onAllNodes(hasRole(Role.RadioButton)).assertCountEquals(names.size + 1)
+            (names + FROM_TASTES).forEachIndexed { index, name ->
+                val card = composeRule.onNode(hasText(name) and hasRole(Role.RadioButton)).performScrollTo()
+                if (name == picked[wish]) card.assertIsSelected() else card.assertIsNotSelected()
+                card.performClick()
+                assertEquals(CreateIntent.Pick(choices[index]), intents.last())
+            }
+        }
+    }
+
+    @Test
+    fun `an open tile has From my tastes picked`() {
+        val request = previewDone.request as CreateRequest.Done
+        val openWishes = found.copy(wishes = DesignWishes(), choices = allChoices)
+        show(previewDone.copy(request = request.copy(found = openWishes), openTile = Wish.THEME))
+
+        composeRule.onNodeWithText(FROM_TASTES).assertIsSelected()
+        state = state.copy(openTile = Wish.STYLE)
+        composeRule.onNode(hasText(FROM_TASTES) and hasRole(Role.Checkbox)).assertIsOn()
+    }
+
+    @Test
+    fun `the chooser of Style has checkboxes, and at three styles the others are off`() {
+        val names = listOf("Glassmorphism", "Minimal", "Brutalist", "Playful", "Editorial", "Retro", "Futuristic")
+        show(stateWithChooser(Wish.STYLE, styles = listOf("minimal", "retro")))
+        composeRule.onNodeWithText("Pick up to 3").assertIsDisplayed()
+        names.forEach { name ->
+            val card = composeRule.onNode(hasText(name) and hasRole(Role.Checkbox)).assertIsEnabled()
+            if (name in listOf("Minimal", "Retro")) card.assertIsOn() else card.assertIsOff()
+        }
+        composeRule.onNodeWithText("Playful").performClick()
+        assertEquals(listOf<CreateIntent>(CreateIntent.Pick(Choice.Style("playful"))), intents)
+
+        state = stateWithChooser(Wish.STYLE, styles = listOf("minimal", "retro", "playful"))
+
+        names.forEach { name ->
+            val card = composeRule.onNodeWithText(name)
+            if (name in listOf("Minimal", "Retro", "Playful")) card.assertIsEnabled() else card.assertIsNotEnabled()
+        }
+        composeRule.onNodeWithText(FROM_TASTES).performScrollTo().assertIsEnabled().performClick()
+        assertEquals(CreateIntent.Pick(Choice.FromTastes(Wish.STYLE)), intents.last())
+    }
+
+    @Test
+    fun `an open chooser leaves one button in the panel, takes the place of the tiles and can be closed`() {
+        show(stateWithChooser(Wish.THEME))
+
+        listOf("What Motif found in your words", "Type", "Saved in Library").forEach {
+            composeRule.onNodeWithText(it).assertDoesNotExist()
+        }
+        assertPanelHasOnly("Make it again")
+        composeRule.onNodeWithContentDescription("Close").performClick()
+        assertEquals(listOf<CreateIntent>(CreateIntent.CloseChooser), intents)
+
+        state = failure.copy(openTile = Wish.THEME)
+
+        assertPanelHasOnly(button = null)
+        composeRule.onNodeWithText("Make it").performClick()
+        assertEquals(CreateIntent.Make, intents.last())
+    }
+
+    @Test
+    fun `Back closes the chooser`() {
+        val models = FakeModelRepository()
+        val engine = FakeModelEngine()
+        engine.queueReplies(EngineReply.Text("""{"component":"card","theme":"music"}""", stats = null))
+        val templates = FakeTemplateRepository(listOf(musicCard03, sampler01, ctaButton01), presets = variedPresets)
+        val viewModel = createViewModelWith(ModelSession(engine, models), models, FakeDesignRepository(), templates)
+        composeRule.setContent { MotifTheme { CreateScreen(viewModel, onShowDetail = {}, onNavigate = {}) } }
+        composeRule.onNode(textBox).performTextInput("A music card")
+        composeRule.onNodeWithText("Make it").performClick()
+        composeRule.waitUntil(WAIT_MILLIS) {
+            composeRule.onAllNodes(changesWithTap).fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Theme").performClick()
+        composeRule.onNode(hasText("Theme") and isHeading()).assertIsDisplayed()
+
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+
+        composeRule.onNode(hasText("Theme") and isHeading()).assertDoesNotExist()
+        assertTileReads("Theme", "Music")
+        assertFalse(composeRule.activity.isFinishing)
+    }
+
+    @Test
+    fun `an opened chooser focuses its title, and a closed one its tile`() {
+        listOf(InputMode.Touch, InputMode.Keyboard).forEach { mode ->
+            state = previewDone
+            showWithInputMode(mode)
+            state = stateWithChooser(Wish.STYLE)
+            composeRule.onNode(hasText("Style") and isHeading()).assertIsFocused()
+
+            state = previewDone
+
+            composeRule.onNode(hasText("Style") and hasText("Minimal")).assertIsFocused()
+        }
+    }
+
+    @Test
+    fun `the keyboard stops once on each tile`() {
+        state = previewDone
+        showWithInputMode(InputMode.Keyboard)
+        state = stateWithChooser(Wish.TYPE)
+        composeRule.waitForIdle()
+        state = previewDone
+
+        listOf("Type", "Theme", "Style", "Colors").forEach { label ->
+            composeRule.onNodeWithText(label).assertIsFocused()
+            composeRule.runOnIdle { focusManager.moveFocus(FocusDirection.Next) }
+        }
+    }
+
+    @Test
+    fun `a chooser that a new text closes leaves the focus in the text box`() {
+        show(stateWithChooser(Wish.STYLE))
+        composeRule.onNode(textBox).performClick()
+        composeRule.onNode(textBox).assertIsFocused()
+
+        state = previewDone.copy(text = "Another card")
+
+        assertTileReads("Style", "Minimal")
+        composeRule.onNode(textBox).assertIsFocused()
+    }
+
+    @Test
+    fun `an open keyboard hides the chooser, which comes back without taking the focus`() {
+        show(stateWithChooser(Wish.STYLE))
+        composeRule.onNode(textBox).performClick()
+
+        composeRule.openKeyboard(KEYBOARD_DP)
+        composeRule.onNodeWithText("Pick up to 3").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Style, Minimal").assertIsDisplayed().assertHasNoClickAction()
+
+        composeRule.closeKeyboard()
+        composeRule.onNodeWithText("Pick up to 3").assertIsDisplayed()
+        composeRule.onNode(textBox).assertIsFocused()
+    }
+
+    @Test
+    @Config(qualifiers = "w402dp-h714dp-xhdpi")
+    fun `on an iPhone the panel of a finished design is below the names of the lower tiles`() {
+        show(previewDone)
+
+        val panelTop = composeRule.onNodeWithContentDescription("Drizzle at Breakfast")
+            .fetchSemanticsNode().boundsInRoot.top - with(composeRule.density) { PanelPadding.toPx() }
+        listOf("Minimal", "Earthy").forEach { name ->
+            val nameBottom = composeRule.onNode(hasText(name), useUnmergedTree = true)
+                .fetchSemanticsNode().boundsInRoot.bottom
+            assertTrue(nameBottom <= panelTop, "$name ends at $nameBottom, the panel starts at $panelTop")
+        }
     }
 
     @Test
@@ -310,6 +539,17 @@ class CreateScreenTest {
         state = firstState
         composeRule.setContent { CreatePicture(state, onIntent = { intents += it }) }
     }
+
+    private fun showWithInputMode(mode: InputMode) = composeRule.runOnUiThread {
+        composeRule.activity.setContent {
+            val inputModeManager = LocalInputModeManager.current
+            focusManager = LocalFocusManager.current
+            LaunchedEffect(mode) { inputModeManager.requestInputMode(mode) }
+            CreatePicture(state, onIntent = { intents += it })
+        }
+    }
+
+    private fun hasRole(role: Role) = SemanticsMatcher.expectValue(SemanticsProperties.Role, role)
 
     private fun failed(problem: CreateProblem) = CreateRequest.Failed(found.text, found, problem)
 

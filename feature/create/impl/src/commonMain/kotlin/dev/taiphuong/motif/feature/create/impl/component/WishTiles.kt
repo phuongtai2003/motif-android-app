@@ -1,26 +1,45 @@
 package dev.taiphuong.motif.feature.create.impl.component
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.feature.create.impl.CreateProblem
+import dev.taiphuong.motif.feature.create.impl.CreateIntent
 import dev.taiphuong.motif.feature.create.impl.CreateRequest
 import dev.taiphuong.motif.feature.create.impl.CreateUiState
 import dev.taiphuong.motif.feature.create.impl.Res
+import dev.taiphuong.motif.feature.create.impl.Wish
 import dev.taiphuong.motif.feature.create.impl.create_finds
 import dev.taiphuong.motif.feature.create.impl.create_found
 import kotlinx.coroutines.currentCoroutineContext
@@ -30,11 +49,104 @@ import org.jetbrains.compose.resources.stringResource
 private const val UNUSABLE_OPACITY = 0.45f
 private const val POP_IN_MILLIS = 80
 private const val COLUMNS = 2
+private const val SMALLEST_CHOOSER = 0.5f
 private val TileGap = 10.dp
 private val HighestTile = 188.dp
 
 @Composable
-internal fun WishTiles(state: CreateUiState, isOneRow: Boolean, modifier: Modifier = Modifier) {
+internal fun WishTiles(
+    state: CreateUiState,
+    isOneRow: Boolean,
+    hadTitleFocus: MutableState<Boolean>,
+    onIntent: (CreateIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tileFocus = remember { Wish.entries.associateWith { FocusRequester() } }
+    if (isOneRow) {
+        LabelAndTiles(state, isOneRow = true, tileFocus, onIntent, modifier)
+    } else {
+        TilesOrChooser(state, tileFocus, hadTitleFocus, onIntent, modifier)
+    }
+}
+
+@Composable
+private fun TilesOrChooser(
+    state: CreateUiState,
+    tileFocus: Map<Wish, FocusRequester>,
+    hadTitleFocus: MutableState<Boolean>,
+    onIntent: (CreateIntent) -> Unit,
+    modifier: Modifier,
+) {
+    var hasChooserFocus by remember { mutableStateOf(false) }
+    var lastChooser by remember { mutableStateOf(state.chooser) }
+    LaunchedEffect(state.chooser) {
+        val closedChooser = lastChooser.takeIf { state.chooser == null && state.canChangeTiles && hasChooserFocus }
+        closedChooser?.let { tileFocus.getValue(it).requestFocus() }
+        lastChooser = state.chooser
+    }
+    AnimatedContent(
+        targetState = state.chooser,
+        modifier = modifier,
+        transitionSpec = growFromTile(),
+    ) { chooser ->
+        val found = state.request?.found
+        if (chooser == null) {
+            LabelAndTiles(state, isOneRow = false, tileFocus, onIntent)
+        } else if (found != null) {
+            Chooser(
+                wish = chooser,
+                found = found,
+                hadTitleFocus = hadTitleFocus,
+                onIntent = onIntent,
+                modifier = Modifier.wrapContentHeight(Alignment.Top).onFocusChanged { hasChooserFocus = it.hasFocus },
+            )
+        }
+    }
+}
+
+@Composable
+private fun growFromTile(): AnimatedContentTransitionScope<Wish?>.() -> ContentTransform {
+    val scale = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    return {
+        val opened = targetState
+        val closed = initialState
+        when {
+            opened != null -> ContentTransform(
+                targetContentEnter = scaleIn(scale, SMALLEST_CHOOSER, opened.corner(isRtl)) + fadeIn(fade),
+                initialContentExit = fadeOut(fade),
+                targetContentZIndex = 1f,
+                sizeTransform = null,
+            )
+
+            closed != null -> ContentTransform(
+                targetContentEnter = fadeIn(fade),
+                initialContentExit = scaleOut(scale, SMALLEST_CHOOSER, closed.corner(isRtl)) + fadeOut(fade),
+                sizeTransform = null,
+            )
+
+            else -> EnterTransition.None togetherWith ExitTransition.None
+        }
+    }
+}
+
+private fun Wish.corner(isRtl: Boolean): TransformOrigin {
+    val isInFirstColumn = ordinal % COLUMNS == 0
+    return TransformOrigin(
+        pivotFractionX = if (isInFirstColumn == isRtl) 1f else 0f,
+        pivotFractionY = if (ordinal < COLUMNS) 0f else 1f,
+    )
+}
+
+@Composable
+private fun LabelAndTiles(
+    state: CreateUiState,
+    isOneRow: Boolean,
+    tileFocus: Map<Wish, FocusRequester>,
+    onIntent: (CreateIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val request = state.request.takeUnless { state.needsModel }
     val isUnusable = state.needsModel || (request != null && state.shownRequest == null)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -44,24 +156,25 @@ internal fun WishTiles(state: CreateUiState, isOneRow: Boolean, modifier: Modifi
             style = MaterialTheme.typography.labelLarge,
             modifier = Modifier.padding(start = 4.dp),
         )
-        Box(Modifier.weight(1f, fill = false).alpha(if (isUnusable) UNUSABLE_OPACITY else 1f)) {
-            FourTiles(request, isOneRow)
-        }
-    }
-}
-
-@Composable
-private fun FourTiles(request: CreateRequest?, isOneRow: Boolean) {
-    val isReading = request is CreateRequest.Reading
-    val hasNoTemplate = request is CreateRequest.Failed && request.problem is CreateProblem.NoTemplate
-    TileGrid(columns = if (isOneRow) Wish.entries.size else COLUMNS) {
-        Wish.entries.forEachIndexed { index, wish ->
-            WishTile(
-                wish = wish,
-                look = tileLook(wish, request?.found, isReading, hasNoTemplate),
-                isSmall = isOneRow,
-                modifier = Modifier.popInAfter(isReading, index),
-            )
+        EqualGrid(
+            columns = if (isOneRow) Wish.entries.size else COLUMNS,
+            gap = TileGap,
+            modifier = Modifier.weight(1f, fill = false).alpha(if (isUnusable) UNUSABLE_OPACITY else 1f),
+            stretchedCell = if (isOneRow) 0.dp else HighestTile,
+        ) {
+            val isReading = request is CreateRequest.Reading
+            Wish.entries.forEachIndexed { index, wish ->
+                WishTile(
+                    wish = wish,
+                    look = tileLook(wish, request?.found, isReading),
+                    isSmall = isOneRow,
+                    focusRequester = tileFocus.getValue(wish),
+                    onChange = {
+                        onIntent(CreateIntent.OpenChooser(wish))
+                    }.takeIf { state.canChangeTiles && !isOneRow },
+                    modifier = Modifier.popInAfter(isReading, index),
+                )
+            }
         }
     }
 }
@@ -83,24 +196,5 @@ private fun Modifier.popInAfter(isReading: Boolean, index: Int): Modifier {
         val shownScale = if (isReading) 1f else scale.value
         scaleX = shownScale
         scaleY = shownScale
-    }
-}
-
-@Composable
-private fun TileGrid(columns: Int, content: @Composable () -> Unit) {
-    Layout(content) { tiles, constraints ->
-        val gap = TileGap.roundToPx()
-        val rows = (tiles.size + columns - 1) / columns
-        val width = (constraints.maxWidth - gap * (columns - 1)) / columns
-        val neededHeight = tiles.maxOf { it.maxIntrinsicHeight(width) }
-        val freeHeight = if (constraints.hasBoundedHeight) (constraints.maxHeight - gap * (rows - 1)) / rows else 0
-        val stretchedHeight = if (rows == 1) 0 else minOf(freeHeight, HighestTile.roundToPx())
-        val height = maxOf(neededHeight, stretchedHeight)
-        val placeables = tiles.map { it.measure(Constraints.fixed(width, height)) }
-        layout(constraints.maxWidth, height * rows + gap * (rows - 1)) {
-            placeables.forEachIndexed { index, tile ->
-                tile.placeRelative((width + gap) * (index % columns), (height + gap) * (index / columns))
-            }
-        }
     }
 }

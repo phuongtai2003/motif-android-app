@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -40,6 +41,8 @@ import dev.taiphuong.motif.feature.create.impl.create_hung
 import dev.taiphuong.motif.feature.create.impl.create_hung_text
 import dev.taiphuong.motif.feature.create.impl.create_make
 import dev.taiphuong.motif.feature.create.impl.create_make_again
+import dev.taiphuong.motif.feature.create.impl.create_make_button
+import dev.taiphuong.motif.feature.create.impl.create_make_card
 import dev.taiphuong.motif.feature.create.impl.create_making
 import dev.taiphuong.motif.feature.create.impl.create_no_chart
 import dev.taiphuong.motif.feature.create.impl.create_no_date_picker
@@ -70,23 +73,29 @@ import dev.taiphuong.motif.feature.create.impl.create_unknown_text
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val PreviewWidth = 104.dp
+private val PreviewWidth = 80.dp
 
-private data class PanelTexts(val title: StringResource, val text: StringResource, val action: PanelAction?)
+private data class PanelTexts(val title: StringResource, val text: StringResource, val actions: List<PanelAction>)
 
-private enum class PanelAction(val label: StringResource, val intent: CreateIntent) {
+private enum class PanelAction(val label: StringResource, val intent: CreateIntent, val isTonal: Boolean = false) {
     RETRY(Res.string.create_retry, CreateIntent.Make),
     OPEN_MODELS(Res.string.create_open_models, CreateIntent.OpenModels),
+    MAKE_CARD(Res.string.create_make_card, CreateIntent.MakeAs(ComponentType.CARD), isTonal = true),
+    MAKE_BUTTON(Res.string.create_make_button, CreateIntent.MakeAs(ComponentType.BUTTON), isTonal = true),
 }
 
 private val noModelTexts =
-    PanelTexts(Res.string.create_no_model, Res.string.create_no_model_text, PanelAction.OPEN_MODELS)
+    PanelTexts(Res.string.create_no_model, Res.string.create_no_model_text, listOf(PanelAction.OPEN_MODELS))
+
+private val templateActions = listOf(PanelAction.MAKE_CARD, PanelAction.MAKE_BUTTON)
 
 @Composable
 internal fun RequestPanel(state: CreateUiState, onIntent: (CreateIntent) -> Unit, modifier: Modifier = Modifier) {
     val request = state.shownRequest
     if (state.needsModel) {
         Panel(modifier) { TextsPart(noModelTexts, onIntent) }
+    } else if (state.chooser != null) {
+        Panel(modifier) { WideMakeButton(isAgain = request is CreateRequest.Done, onIntent) }
     } else if (request != null) {
         Panel(modifier) { RequestPart(request, onIntent) }
     }
@@ -119,14 +128,18 @@ private fun RequestPart(request: CreateRequest, onIntent: (CreateIntent) -> Unit
                 onCancel = { onIntent(CreateIntent.Cancel) },
             )
 
-        is CreateRequest.Canceled ->
-            Button(onClick = { onIntent(CreateIntent.Make) }, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                Text(stringResource(Res.string.create_make))
-            }
+        is CreateRequest.Canceled -> WideMakeButton(isAgain = false, onIntent)
 
         is CreateRequest.Done -> DonePart(request.design, onIntent)
 
         is CreateRequest.Failed -> TextsPart(request.problem.texts(), onIntent)
+    }
+}
+
+@Composable
+private fun WideMakeButton(isAgain: Boolean, onIntent: (CreateIntent) -> Unit) {
+    Button(onClick = { onIntent(CreateIntent.Make) }, modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+        Text(stringResource(if (isAgain) Res.string.create_make_again else Res.string.create_make))
     }
 }
 
@@ -185,11 +198,21 @@ private fun TextsPart(texts: PanelTexts, onIntent: (CreateIntent) -> Unit) {
             Text(stringResource(texts.title), style = MaterialTheme.typography.titleLargeEmphasized)
             SecondText(stringResource(texts.text))
         }
-        texts.action?.let { action ->
-            Button(onClick = { onIntent(action.intent) }, modifier = Modifier.padding(top = 8.dp)) {
-                Text(stringResource(action.label))
+        if (texts.actions.isNotEmpty()) {
+            FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                texts.actions.forEach { action -> ActionButton(action, onIntent) }
             }
         }
+    }
+}
+
+@Composable
+private fun ActionButton(action: PanelAction, onIntent: (CreateIntent) -> Unit) {
+    val onClick = { onIntent(action.intent) }
+    if (action.isTonal) {
+        FilledTonalButton(onClick) { Text(stringResource(action.label)) }
+    } else {
+        Button(onClick) { Text(stringResource(action.label)) }
     }
 }
 
@@ -206,30 +229,32 @@ private fun CreateProblem.texts(): PanelTexts = when (this) {
     is CreateProblem.Model -> reason.texts()
 
     is CreateProblem.NoTemplate ->
-        PanelTexts(component.noTemplateTitle(), Res.string.create_no_template_text, action = null)
+        PanelTexts(component.noTemplateTitle(), Res.string.create_no_template_text, templateActions)
 
     CreateProblem.NotStored ->
-        PanelTexts(Res.string.create_not_stored, Res.string.create_not_stored_text, PanelAction.RETRY)
+        PanelTexts(Res.string.create_not_stored, Res.string.create_not_stored_text, listOf(PanelAction.RETRY))
 }
 
 private fun FailureReason.texts(): PanelTexts = when (this) {
     FailureReason.MODEL_MISSING -> noModelTexts
 
     FailureReason.OUT_OF_MEMORY ->
-        PanelTexts(Res.string.create_no_memory, Res.string.create_no_memory_text, PanelAction.RETRY)
+        PanelTexts(Res.string.create_no_memory, Res.string.create_no_memory_text, listOf(PanelAction.RETRY))
 
     FailureReason.NO_SPACE ->
-        PanelTexts(Res.string.create_no_space, Res.string.create_no_space_text, PanelAction.RETRY)
+        PanelTexts(Res.string.create_no_space, Res.string.create_no_space_text, listOf(PanelAction.RETRY))
 
     FailureReason.TIMED_OUT ->
-        PanelTexts(Res.string.create_timed_out, Res.string.create_timed_out_text, PanelAction.RETRY)
+        PanelTexts(Res.string.create_timed_out, Res.string.create_timed_out_text, listOf(PanelAction.RETRY))
 
-    FailureReason.ENGINE_HUNG -> PanelTexts(Res.string.create_hung, Res.string.create_hung_text, action = null)
+    FailureReason.ENGINE_HUNG ->
+        PanelTexts(Res.string.create_hung, Res.string.create_hung_text, actions = emptyList())
 
     FailureReason.INVALID_OUTPUT ->
-        PanelTexts(Res.string.create_bad_answer, Res.string.create_bad_answer_text, PanelAction.RETRY)
+        PanelTexts(Res.string.create_bad_answer, Res.string.create_bad_answer_text, listOf(PanelAction.RETRY))
 
-    FailureReason.UNKNOWN -> PanelTexts(Res.string.create_unknown, Res.string.create_unknown_text, PanelAction.RETRY)
+    FailureReason.UNKNOWN ->
+        PanelTexts(Res.string.create_unknown, Res.string.create_unknown_text, listOf(PanelAction.RETRY))
 }
 
 private fun ComponentType.noTemplateTitle(): StringResource = when (this) {

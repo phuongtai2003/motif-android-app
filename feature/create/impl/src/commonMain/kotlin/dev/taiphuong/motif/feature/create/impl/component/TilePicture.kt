@@ -30,8 +30,9 @@ import dev.taiphuong.motif.core.ui.taste.PaletteBlocks
 import dev.taiphuong.motif.core.ui.taste.ThemeSticker
 import dev.taiphuong.motif.core.ui.taste.displayNames
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.taste.model.TagKind
-import dev.taiphuong.motif.feature.create.impl.FoundWishes
+import dev.taiphuong.motif.feature.create.impl.Wish
 
 private const val STICKER_GRAY = 0.09f
 private const val PALE_LINE = 0.5f
@@ -61,28 +62,33 @@ private fun FoundPicture(wish: Wish, look: TileLook.Found, size: PictureSize) {
     val found = look.wishes
     when (wish) {
         Wish.TYPE -> TypePicture(found.wishes.component, look.hasTemplate, size.sticker)
-
-        Wish.THEME -> found.wishes.theme?.let { theme ->
-            ThemeSticker(theme, TagKind.THEME.displayNames.keys.indexOf(theme), Modifier.size(size.sticker))
-        }
-
-        Wish.STYLE -> StyleSample(found, size.sticker)
-
+        Wish.THEME -> found.wishes.theme?.let { ThemePicture(it, size.sticker) }
+        Wish.STYLE -> StylePicture(found.styleSample, size.sticker)
         Wish.COLORS -> PaletteBlocks(found.palettes.take(size.palettes), Modifier.width(size.palettesWidth))
     }
 }
 
 @Composable
-private fun StyleSample(found: FoundWishes, size: Dp) {
-    found.styleSample?.let { sample ->
+internal fun ThemePicture(theme: String, size: Dp) {
+    ThemeSticker(theme, TagKind.THEME.displayNames.keys.indexOf(theme), Modifier.size(size))
+}
+
+@Composable
+internal fun StylePicture(sample: Recipe?, size: Dp) {
+    if (sample != null) {
         DesignPreview(sample, Modifier.size(size).clip(MaterialTheme.shapes.medium), SampleSize)
     }
 }
 
 @Composable
-private fun TypePicture(type: ComponentType?, hasTemplate: Boolean, size: Dp) {
+internal fun TypePicture(
+    type: ComponentType?,
+    hasTemplate: Boolean,
+    size: Dp,
+    cardColor: Color = MaterialTheme.colorScheme.surfaceContainerLowest,
+) {
     when (type) {
-        ComponentType.CARD -> DrawnCard(size)
+        ComponentType.CARD -> DrawnCard(size, cardColor)
         ComponentType.BUTTON -> DrawnButton(size)
         else -> TypeSticker(hasTemplate, size)
     }
@@ -99,12 +105,12 @@ private fun TypeSticker(hasTemplate: Boolean, size: Dp) {
 }
 
 @Composable
-private fun DrawnCard(size: Dp) {
+private fun DrawnCard(size: Dp, color: Color) {
     val ink = MaterialTheme.colorScheme.tertiary
     Column(
         modifier = Modifier
             .size(width = size * 1.15f, height = size * 0.86f)
-            .background(MaterialTheme.colorScheme.surfaceContainerLowest, MaterialTheme.shapes.medium)
+            .background(color, MaterialTheme.shapes.medium)
             .padding(size * 0.16f),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {

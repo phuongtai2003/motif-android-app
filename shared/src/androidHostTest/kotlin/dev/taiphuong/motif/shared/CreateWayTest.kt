@@ -162,6 +162,27 @@ class CreateWayTest {
     }
 
     @Test
+    fun `an open chooser stays after a visit to Feed, and Back closes it before Create`() {
+        startRequest()
+        finishRequest()
+        waitForDetail()
+        pressBack()
+        waitForDonePanel()
+        tap(hasText("Theme"))
+        waitFor(hasText("Theme") and isHeading())
+
+        listOf("Feed", "Create").forEach(::select)
+        waitFor(hasText("Theme") and isHeading())
+
+        pressBack()
+        waitForDonePanel()
+        composeRule.onAllNodes(hasText("Theme") and isHeading()).assertCountEquals(0)
+
+        pressBack()
+        assertFeedShows()
+    }
+
+    @Test
     fun `without a model AI models opens`() {
         models.show(smallModel, ModelState.NotInstalled())
         showApp()

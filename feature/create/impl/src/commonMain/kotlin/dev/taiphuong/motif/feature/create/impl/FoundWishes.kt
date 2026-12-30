@@ -1,8 +1,10 @@
 package dev.taiphuong.motif.feature.create.impl
 
+import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.Picks
@@ -12,24 +14,48 @@ import dev.taiphuong.motif.domain.taste.rule.sampleDesign
 
 internal data class FoundWishes(
     val text: String,
+    val read: DesignWishes,
     val wishes: DesignWishes,
-    val styleSample: Recipe?,
-    val palettes: List<Palette>,
+    val choices: TileChoices,
+) {
+    val styleSample: Recipe? get() = wishes.styles.firstOrNull()?.let(choices.styleSamples::get)
+    val palettes: List<Palette> get() = choices.tones.find { it.name == wishes.tone }?.palettes.orEmpty()
+    val hasTemplate: Boolean get() = wishes.component == null || wishes.component in choices.types
+}
+
+internal data class TileChoices(
+    val types: List<ComponentType>,
+    val themes: List<String>,
+    val styleSamples: Map<String, Recipe>,
+    val tones: List<TonePreset>,
 )
 
-internal fun DesignMaterial.foundWishes(text: String, wishes: DesignWishes) = FoundWishes(
+internal fun FoundWishes.choicesFor(wish: Wish): List<Choice> {
+    val choicesOfApp = when (wish) {
+        Wish.TYPE -> choices.types.map(Choice::Type)
+        Wish.THEME -> choices.themes.map(Choice::Theme)
+        Wish.STYLE -> choices.styleSamples.keys.map(Choice::Style)
+        Wish.COLORS -> choices.tones.map { Choice.Tone(it.name) }
+    }
+    return choicesOfApp + Choice.FromTastes(wish)
+}
+
+internal fun DesignMaterial.foundWishes(text: String, read: DesignWishes, wishes: DesignWishes = read) = FoundWishes(
     text = text,
+    read = read,
     wishes = wishes,
-    styleSample = styleSample(wishes),
-    palettes = presets.tones.find { it.name == wishes.tone }?.palettes.orEmpty(),
+    choices = TileChoices(
+        types = ComponentType.entries.filter { type -> templates.any { it.type == type } },
+        themes = texts.themes.map { it.name },
+        styleSamples = styleSamples(wishes),
+        tones = presets.tones,
+    ),
 )
 
-private fun DesignMaterial.styleSample(wishes: DesignWishes): Recipe? {
-    val style = wishes.styles.firstOrNull() ?: return null
-    val picks = listOfNotNull(
-        wishes.theme?.let { Tag(TagKind.THEME, it) },
-        Tag(TagKind.STYLE, style),
-        wishes.tone?.let { Tag(TagKind.TONE, it) },
-    )
-    return sampleDesign(this, Picks(picks), Feel())
+private fun DesignMaterial.styleSamples(wishes: DesignWishes): Map<String, Recipe> {
+    val theme = wishes.theme?.let { Tag(TagKind.THEME, it) }
+    val tone = wishes.tone?.let { Tag(TagKind.TONE, it) }
+    return presets.styles.associate { style ->
+        style.name to sampleDesign(this, Picks(listOfNotNull(theme, Tag(TagKind.STYLE, style.name), tone)), Feel())
+    }
 }

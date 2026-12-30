@@ -10,12 +10,15 @@ internal data class CreateUiState(
     val text: String = "",
     val hasModel: Boolean? = null,
     val request: CreateRequest? = null,
+    val openTile: Wish? = null,
 ) {
     val shownRequest: CreateRequest? get() = request?.takeIf { it.text == text }
     val needsModel: Boolean get() = hasModel == false || shownRequest?.missedModel == true
     val showsExamples: Boolean get() = text.isEmpty() && !needsModel
     val isRunning: Boolean get() = request is CreateRequest.Reading || request is CreateRequest.Making
     val canMake: Boolean get() = text.isNotBlank() && hasModel == true && !isRunning
+    val canChangeTiles: Boolean get() = shownRequest?.found != null && hasModel == true && !needsModel && !isRunning
+    val chooser: Wish? get() = openTile.takeIf { canChangeTiles }
 }
 
 internal sealed interface CreateRequest {
@@ -56,7 +59,11 @@ internal sealed interface CreateProblem {
 
 internal sealed interface CreateIntent {
     data class ChangeText(val text: String) : CreateIntent
+    data class OpenChooser(val wish: Wish) : CreateIntent
+    data object CloseChooser : CreateIntent
+    data class Pick(val choice: Choice) : CreateIntent
     data object Make : CreateIntent
+    data class MakeAs(val type: ComponentType) : CreateIntent
     data object Cancel : CreateIntent
     data object OpenDesign : CreateIntent
     data object OpenModels : CreateIntent

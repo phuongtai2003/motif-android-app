@@ -18,13 +18,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
 import androidx.navigation3.runtime.NavKey
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
@@ -67,12 +76,19 @@ internal fun CreateScreen(
             is CreateEffect.Navigate -> onNavigate(effect.key)
         }
     }
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.chooser != null && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
+        onBackCompleted = { viewModel.onIntent(CreateIntent.CloseChooser) },
+    )
     CreateContent(state, viewModel::onIntent)
 }
 
 @Composable
 internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Unit, modifier: Modifier = Modifier) {
     val isKeyboardOpen = isKeyboardOpen()
+    val hadTitleFocus = rememberSaveable(state.chooser) { mutableStateOf(false) }
     BoxWithConstraints(modifier) {
         val window = CreateWindow(maxWidth, maxHeight, isKeyboardOpen)
         ColorClouds(Modifier.matchParentSize())
@@ -84,6 +100,7 @@ internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Uni
             CreateParts(
                 state = state,
                 window = window,
+                hadTitleFocus = hadTitleFocus,
                 onIntent = onIntent,
                 modifier = Modifier
                     .padding(insets)
@@ -100,6 +117,7 @@ internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Uni
 private fun CreateParts(
     state: CreateUiState,
     window: CreateWindow,
+    hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
 ) {
@@ -115,12 +133,14 @@ private fun CreateParts(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0),
         ) { panelPadding ->
-            RequestParts(state, window, onIntent, Modifier.fillWithScroll().padding(panelPadding))
+            RequestParts(state, window, hadTitleFocus, onIntent, Modifier.fillWithScroll().padding(panelPadding))
         }
         if (window.showsHalves && !window.showsOnlyRequestBox) {
             WishTiles(
                 state = state,
                 isOneRow = window.isKeyboardOpen,
+                hadTitleFocus = hadTitleFocus,
+                onIntent = onIntent,
                 modifier = Modifier.weight(1f).fillWithScroll().padding(vertical = PartGap),
             )
         }
@@ -131,6 +151,7 @@ private fun CreateParts(
 private fun RequestParts(
     state: CreateUiState,
     window: CreateWindow,
+    hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
 ) {
@@ -144,7 +165,13 @@ private fun RequestParts(
         )
         if (!window.isKeyboardOpen && !window.keepsPanelAtBottom) RequestPanel(state, onIntent)
         if (!window.showsHalves && !window.showsOnlyRequestBox) {
-            WishTiles(state, isOneRow = window.isKeyboardOpen, Modifier.weight(1f, fill = false))
+            WishTiles(
+                state = state,
+                isOneRow = window.isKeyboardOpen,
+                hadTitleFocus = hadTitleFocus,
+                onIntent = onIntent,
+                modifier = Modifier.weight(1f, fill = false),
+            )
         }
         if (state.showsExamples && !window.isKeyboardOpen) Examples(onIntent)
     }
