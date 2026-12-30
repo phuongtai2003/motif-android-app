@@ -646,6 +646,41 @@ class CreateViewModelTest {
     }
 
     @Test
+    fun `a dismissed banner stays away until the next design is made`() = runTest {
+        engine.defaultReply = replyForEachTemplate
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        viewModel.assertBannerIsDismissed(false)
+
+        viewModel.onIntent(CreateIntent.DismissBanner)
+        viewModel.onIntent(CreateIntent.ChangeText("Another card"))
+        viewModel.onIntent(CreateIntent.ChangeText(TEXT))
+        designs.unsave(DesignId(1))
+        runCurrent()
+        assertFalse(assertIs<CreateRequest.Done>(viewModel.state.value.request).design.isSaved)
+        viewModel.assertBannerIsDismissed(true)
+
+        viewModel.onIntent(CreateIntent.Make)
+        assertIs<CreateRequest.Making>(viewModel.state.value.request)
+        viewModel.awaitRequest<CreateRequest.Done>()
+        viewModel.assertBannerIsDismissed(false)
+    }
+
+    @Test
+    fun `the button is in the banner only while the tiles are those of the design`() = runTest {
+        engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        val firstTheme = Choice.Theme(checkNotNull(viewModel.found().wishes.theme))
+        viewModel.assertBannerMakesAgain(true)
+
+        viewModel.pickAll(Choice.Theme("travel"))
+        viewModel.assertBannerMakesAgain(false)
+
+        viewModel.pickAll(firstTheme)
+        viewModel.assertBannerMakesAgain(true)
+    }
+
+    @Test
     fun `a chart can be made as a card without sorting again`() = runTest {
         engine.defaultReply = replyForEachTemplate
         engine.queueReplies(chartReply)
@@ -686,6 +721,16 @@ class CreateViewModelTest {
     private fun CreateViewModel.pickAll(vararg choices: Choice) = choices.forEach { choice ->
         open(choice.wish)
         onIntent(CreateIntent.Pick(choice))
+    }
+
+    private fun CreateViewModel.assertBannerIsDismissed(isDismissed: Boolean) {
+        assertEquals(isDismissed, assertIs<CreateRequest.Done>(state.value.shownRequest).isDismissed)
+        assertBannerMakesAgain(!isDismissed)
+    }
+
+    private fun CreateViewModel.assertBannerMakesAgain(makesAgain: Boolean) {
+        assertEquals(makesAgain, state.value.bannerMakesAgain)
+        assertEquals(!makesAgain, state.value.textBoxMakes(isKeyboardOpen = false))
     }
 
     private fun CreateViewModel.assertNothingOpens() = Wish.entries.forEach { wish ->

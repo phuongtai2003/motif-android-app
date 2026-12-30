@@ -40,6 +40,7 @@
     <string name="create_reading">Reading your request</string>
     <string name="create_reading_first">The first one takes longer.</string>
     <string name="create_making">Making your design</string>
+    <string name="create_dismiss">Dismiss</string>
     <string name="create_saved">Saved in Library</string>
     <string name="create_no_model">Create needs a model</string>
     <string name="create_no_model_text">Download one over Wi-Fi. After that, Create works offline.</string>

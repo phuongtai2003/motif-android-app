@@ -59,6 +59,7 @@ internal val previewDone = CreateUiState(
     hasModel = true,
     request = CreateRequest.Done(
         found = previewWishes,
+        madeFrom = weatherWishes,
         design = DesignCell(
             id = DesignId(1),
             title = "Drizzle at Breakfast",

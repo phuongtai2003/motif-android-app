@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 
 internal data class CreateUiState(
@@ -19,6 +20,16 @@ internal data class CreateUiState(
     val canMake: Boolean get() = text.isNotBlank() && hasModel == true && !isRunning
     val canChangeTiles: Boolean get() = shownRequest?.found != null && hasModel == true && !needsModel && !isRunning
     val chooser: Wish? get() = openTile.takeIf { canChangeTiles }
+    val doneRequest: CreateRequest.Done? get() = (shownRequest as? CreateRequest.Done).takeUnless { needsModel }
+    val bannerMakesAgain: Boolean
+        get() = chooser == null && doneRequest?.run { !isDismissed && hasSameTiles } == true
+
+    fun textBoxMakes(isKeyboardOpen: Boolean): Boolean = hasModel == false || when (shownRequest) {
+        null, is CreateRequest.Canceled -> true
+        is CreateRequest.Reading, is CreateRequest.Making -> false
+        is CreateRequest.Failed -> isKeyboardOpen || chooser != null
+        is CreateRequest.Done -> isKeyboardOpen || !bannerMakesAgain
+    }
 }
 
 internal sealed interface CreateRequest {
@@ -37,7 +48,13 @@ internal sealed interface CreateRequest {
         override val text: String get() = found.text
     }
 
-    data class Done(override val found: FoundWishes, val design: DesignCell) : CreateRequest {
+    data class Done(
+        override val found: FoundWishes,
+        val design: DesignCell,
+        val madeFrom: DesignWishes,
+        val isDismissed: Boolean = false,
+    ) : CreateRequest {
+        val hasSameTiles: Boolean get() = found.wishes == madeFrom
         override val text: String get() = found.text
     }
 
@@ -66,6 +83,7 @@ internal sealed interface CreateIntent {
     data class MakeAs(val type: ComponentType) : CreateIntent
     data object Cancel : CreateIntent
     data object OpenDesign : CreateIntent
+    data object DismissBanner : CreateIntent
     data object OpenModels : CreateIntent
 }
 

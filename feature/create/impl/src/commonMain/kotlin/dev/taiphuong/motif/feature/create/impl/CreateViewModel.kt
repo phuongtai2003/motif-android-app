@@ -6,6 +6,7 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
@@ -60,6 +61,7 @@ internal class CreateViewModel(
             is CreateIntent.MakeAs -> makeAs(intent.type)
             CreateIntent.Cancel -> cancelRequest()
             CreateIntent.OpenDesign -> openDesign()
+            CreateIntent.DismissBanner -> dismissBanner()
             CreateIntent.OpenModels -> send(CreateEffect.Navigate(AiModelsNavKey))
         }
     }
@@ -123,6 +125,12 @@ internal class CreateViewModel(
         if (request is CreateRequest.Done) send(CreateEffect.ShowDetail(request.design.id))
     }
 
+    private fun dismissBanner() {
+        _state.update { current ->
+            current.doneRequest?.let { current.copy(request = it.copy(isDismissed = true)) } ?: current
+        }
+    }
+
     private suspend fun read(text: String) {
         when (val result = readDesignRequest(text)) {
             is ReadRequestResult.Failed ->
@@ -140,19 +148,19 @@ internal class CreateViewModel(
 
     private suspend fun make(found: FoundWishes) {
         when (val result = createDesign(found.text, found.wishes, found.read)) {
-            is CreateDesignResult.Created -> followDesign(result.id)
+            is CreateDesignResult.Created -> followDesign(result.id, madeFrom = found.wishes)
             is CreateDesignResult.NoTemplate -> showProblem(found, CreateProblem.NoTemplate(result.component))
             is CreateDesignResult.Failed -> showProblem(found, CreateProblem.Model(result.reason))
             CreateDesignResult.NotStored -> showProblem(found, CreateProblem.NotStored)
         }
     }
 
-    private suspend fun followDesign(id: DesignId) {
+    private suspend fun followDesign(id: DesignId, madeFrom: DesignWishes) {
         val templates = templateRepository.templates().associateBy { it.id }
         designRepository.observeDesign(id).withIndex().collect { (index, design) ->
             val cell = listOfNotNull(design).toCells(templates).firstOrNull()
             currentCoroutineContext().ensureActive()
-            _state.update { it.copy(request = it.request?.withDesign(cell)) }
+            _state.update { it.copy(request = it.request?.withDesign(cell, madeFrom)) }
             if (index == 0 && cell != null) send(CreateEffect.ShowDetail(id))
         }
     }
@@ -188,8 +196,11 @@ private fun CreateRequest.withTiles(found: FoundWishes): CreateRequest = when (t
 private fun CreateProblem.isGoneWith(found: FoundWishes): Boolean =
     this is CreateProblem.NoTemplate && component != found.wishes.component
 
-private fun CreateRequest.withDesign(design: DesignCell?): CreateRequest? =
-    if (design == null) withoutResult() else found?.let { CreateRequest.Done(it, design) }
+private fun CreateRequest.withDesign(design: DesignCell?, madeFrom: DesignWishes): CreateRequest? = when {
+    design == null -> withoutResult()
+    this is CreateRequest.Done -> copy(design = design)
+    else -> found?.let { CreateRequest.Done(it, design, madeFrom) }
+}
 
 private fun CreateRequest.withoutResult(): CreateRequest? = found?.let(CreateRequest::Canceled)
 

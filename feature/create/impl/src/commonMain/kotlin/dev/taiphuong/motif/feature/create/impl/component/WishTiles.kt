@@ -65,13 +65,14 @@ internal fun WishTiles(
     hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier = Modifier,
+    banner: @Composable () -> Unit = {},
 ) {
     val tileFocus = remember { Wish.entries.associateWith { FocusRequester() } }
     val restingHeight = remember { mutableStateOf<Int?>(null) }
     if (isOneRow) {
         LabelAndTiles(state, isOneRow = true, tileFocus, onIntent, modifier)
     } else {
-        TilesOrChooser(state, tileFocus, restingHeight, hadTitleFocus, onIntent, modifier)
+        TilesOrChooser(state, tileFocus, restingHeight, hadTitleFocus, onIntent, modifier, banner)
     }
 }
 
@@ -83,6 +84,7 @@ private fun TilesOrChooser(
     hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
+    banner: @Composable () -> Unit,
 ) {
     val onSingleTapIntent = withoutDoubleTaps(state.chooser, onIntent)
     var hasChooserFocus by remember { mutableStateOf(false) }
@@ -100,17 +102,22 @@ private fun TilesOrChooser(
     ) { chooser ->
         val found = state.request?.found
         if (chooser == null) {
-            LabelAndTiles(
-                state = state,
-                isOneRow = false,
-                tileFocus = tileFocus,
-                onIntent = onSingleTapIntent,
-                modifier = if (isResting) {
+            Column(
+                if (isResting) {
                     Modifier.onSizeChanged { restingHeight.value = it.height }
                 } else {
                     Modifier.height(restingHeight.value)
                 },
-            )
+            ) {
+                LabelAndTiles(
+                    state = state,
+                    isOneRow = false,
+                    tileFocus = tileFocus,
+                    onIntent = onSingleTapIntent,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                banner()
+            }
         } else if (found != null) {
             Chooser(
                 wish = chooser,

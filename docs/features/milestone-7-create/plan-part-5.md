@@ -70,16 +70,24 @@ PickCard(..., color), PickButton(..., color, role), Modifier.focusedHeading() ou
 
 - **The chooser closes** after one pick, by its close button, by Back, when the text changes and when a request starts. Style stays open after a pick. A tap on the picked card of Type, Theme or Colors closes it without a change.
 - **"From my tastes"** is picked while its tile is open. In Style it takes all styles away and the chooser stays.
-- **A design that is done stays in the panel** after a change, and follows Library as before. It must not bring back the tiles that it was made from.
-- **A failure stays** after a change, with one exception: "Motif can't make a chart yet" goes when Type changes, and "Make it" stands alone.
+- **A design that is done keeps its banner** after a change, and follows Library as before. It must not bring back the tiles that it was made from.
+- **A failure stays** after a change, with one exception: "Motif can't make a chart yet" goes when Type changes, and "Make it" is in the text box.
 - **The type tile is red** whenever its type has no template, not only after the failure.
 - **"Make a card" and "Make a button"** change the tile and start at once.
-- **While the chooser is open** the label above the tiles is gone and the panel has one button: "Make it again" after a design, otherwise "Make it".
+- **While the chooser is open** the label above the tiles is gone, there is no panel, and the button is in the text box.
 - **Keyboard open:** the small tiles show and can't be tapped. The chooser comes back when the keyboard closes and the text is the same.
 - **Arrows** (`MotifIcons.ArrowDown`) only on tiles that can be tapped, so not while a design is made.
 - **Focus:** the title of the chooser gets it once, not again after a turn. On closing, the tile gets it, also in touch mode and without a gray shade, but only if the focus was in the chooser. It never leaves the text box by itself.
-- **Motion:** `AnimatedContent` with a scale from the corner of the tile (0.5 to 1) and a fade. Only the drawing is scaled, so nothing is measured again and iOS can't jump as it did with `animateBounds`.
+- **Motion:** `AnimatedContent` with a scale from the corner of the tile (0.5 to 1) and a fade. Only the drawing is scaled, so nothing is measured again and iOS can't jump as it did with `animateBounds`. The tiles keep their size meanwhile.
 - **The chooser isn't lazy,** because the screen around it scrolls and asks for its intrinsic height. Its pictures need fixed sizes: `DesignPreview` has no intrinsic size. One grid for tiles and choices, with 2 columns instead of 3 for large text (from 1.5, as in onboarding) and for cells under 88 dp.
+
+## The banner of a finished design
+
+Changed on 30 December 2026: the developer wanted it dismissible and picked "End of the screen" on a decision card. The rules are in `design.md` under "Screen".
+
+- **`CreateRequest.Done` knows what it was made from and whether its banner is dismissed.** A changed text and back keeps the dismissal, and a new design shows a banner again.
+- **Not on the card, and decided here:** steps, failures and no model stay fixed at the bottom. After a changed tile the button is in the text box, so that nobody has to scroll for it on a small phone.
+- **The banner is inside the content that a chooser replaces,** so it can't jump when the chooser closes.
 
 ## Steps
 
@@ -88,9 +96,10 @@ Check for each step: the tests of the changed modules. At the end `spotlessApply
 - [x] 1. `CreateDesign.kt`, `GenerationRequest.kt`, `ShortRecipe.kt`. T-1, T-2
 - [x] 2. `Wish.kt` (new), `FoundWishes.kt`, `CreateContract.kt`, `CreateViewModel.kt`, `CreatePreview.kt`. T-3 to T-6
 - [x] 3. `PickCard.kt`, `text/FocusedHeading.kt` (new, out of `StepTitle.kt`), `MotifIcons.kt` with `ic_close.xml`. No picture of onboarding changes.
-- [x] 4. `component/`: `Chooser.kt`, `ChoiceCard.kt`, `EqualGrid.kt` (new, out of `WishTiles.kt`), `WishTile.kt`, `WishTiles.kt`, `TilePicture.kt`, `RequestPanel.kt`, and `CreateScreen.kt`, `strings.xml`. The small design in the panel is 80 dp wide instead of 104. T-7 to T-9
-- [ ] 5. Pictures on Android and iOS. T-10
-- [ ] 6. T-11 to T-13. The ticks here and in `parts.md`, its line "Changes only `:feature:create:impl`", and in `design.md` what this plan settles.
+- [x] 4. `component/`: `Chooser.kt`, `ChoiceCard.kt`, `EqualGrid.kt` (new, out of `WishTiles.kt`), `WishTile.kt`, `WishTiles.kt`, `TilePicture.kt`, `RequestPanel.kt`, and `CreateScreen.kt`, `strings.xml`. T-7 to T-9
+- [x] 5. The banner: `DoneBanner.kt` (new, out of `RequestPanel.kt`), `RequestBox.kt`, `WishTiles.kt`, the contract, the ViewModel and the screen. T-14 to T-16
+- [ ] 6. Pictures on Android and iOS. T-10
+- [ ] 7. T-11 to T-13. The ticks here and in `parts.md`, its line "Changes only `:feature:create:impl`", and in `design.md` what this plan settles.
 
 ## Test cases
 
@@ -102,13 +111,16 @@ Check for each step: the tests of the changed modules. At the end `spotlessApply
 | T-4 | AC-15 | A changed tile after done, canceled and failed / `Make` / a design of that type and theme in those colors, still one sorting. A changed text / sorted again. The first text again / its changed tiles are back | `CreateViewModelTest` |
 | T-5 | AC-14 | Reading, making, no model, a changed text / a tile opened / nothing opens. An open chooser, then a new text or `Make` / closed. A changed tile, then the design taken out of Library / the tile stays changed | `CreateViewModelTest` |
 | T-6 | AC-15 | A chart / `MakeAs(CARD)` / a card, still one sorting. Type changed / the failure is gone. Theme changed / it stays | `CreateViewModelTest` |
-| T-7 | AC-14 | Each chooser / shown / its choices, the picked ones, radio buttons or checkboxes, and what a tap sends. Three styles / the others are off. Close and Back / `CloseChooser`. The panel has one button. "Make a card", "Make a button" | `CreateScreenTest` |
+| T-7 | AC-14 | Each chooser / shown / its choices, the picked ones, radio buttons or checkboxes, and what a tap sends. Three styles / the others are off. Close and Back / `CloseChooser`. The button is in the text box. "Make a card", "Make a button" | `CreateScreenTest` |
 | T-8 | AC-14 | A chooser opened and closed / the focus is on its title, then on the tile. Closed by typing / it stays in the text box | `CreateScreenTest` |
-| T-9 | iPhone | A done request in 402 x 714 dp, the room on an iPhone 18 Pro / shown / the names of the lower tiles end above the panel | `CreateScreenTest` |
-| T-10 | AC-14 | Four choosers light and dark. Style also in landscape and with 200% font size, both modes, and light at 360 and 800 dp. 14 new pictures, and about 36 changed by arrows and panel | The two screenshot tests, both platforms |
+| T-9 | iPhone | 402 x 714 dp, the room on an iPhone 18 Pro / a chooser opened, scrolled and closed / the tiles keep their size, and the scroll comes back in small steps. A tap beside the text box closes the keyboard | `CreateScreenTest` |
+| T-10 | AC-14 | Four choosers light and dark. Style also in landscape and with 200% font size, both modes, and light at 360 and 800 dp. 14 new pictures, and those with arrows change | The two screenshot tests, both platforms |
 | T-11 | AC-14 | The whole app, a chooser open / Feed and back / still open. Back / the tiles. Back again / Feed | `CreateWayTest` |
 | T-12 | AC-15 | 12 requests with a changed tile / created with the code and the real model in the cloud / each follows its tile, looked at once as pictures | By hand, result in the pull request |
 | T-13 | AC-14, 15 | A real model / one request, one changed tile, "Make it again" / the new design. The chooser grows out of its tile without a jump | By hand, Android emulator and iOS simulator |
+| T-14 | Banner | A dismissed banner / a changed text and back, an update from Library / still dismissed. "Make it again" / a new banner. A changed tile, then set back / the place of the button follows | `CreateViewModelTest` |
+| T-15 | Banner | A done request in 402 x 714 dp / shown / the banner is below the tiles, covers none and can be scrolled to. Each state / one button to make a design | `CreateScreenTest` |
+| T-16 | Banner | Dismissed, light and dark. 2 new pictures, and those with a banner or a chooser change | The two screenshot tests, both platforms |
 
 ## Decisions
 

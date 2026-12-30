@@ -39,6 +39,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +49,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -81,7 +81,6 @@ private const val IPHONE_ROOM = "w402dp-h714dp-xhdpi"
 private const val FRAMES_OF_CHANGE = 120
 private val TILE_NAMES = listOf("Type" to "Card", "Theme" to "Weather", "Style" to "Minimal", "Colors" to "Earthy")
 private const val WAIT_MILLIS = 10_000L
-private val PanelPadding = 12.dp
 private const val KEYBOARD_DP_IN_LANDSCAPE = 242
 
 private class ShownMessage(val title: String, val text: String, val button: String? = null)
@@ -193,7 +192,7 @@ class CreateScreenTest {
     }
 
     @Test
-    fun `after a cancel while making, Make it stands alone in the panel`() {
+    fun `after a cancel while making, Make it is in the text box`() {
         show(stateWith(CreateRequest.Canceled(found)))
 
         composeRule.onAllNodesWithText("Make it").assertCountEquals(1)
@@ -380,7 +379,7 @@ class CreateScreenTest {
     }
 
     @Test
-    fun `an open chooser leaves one button in the panel, takes the place of the tiles and can be closed`() {
+    fun `an open chooser takes the place of the tiles, the banner and the panel and can be closed`() {
         show(stateWithChooser(Wish.THEME))
 
         listOf("What Motif found in your words", "Type", "Saved in Library").forEach {
@@ -476,16 +475,56 @@ class CreateScreenTest {
 
     @Test
     @Config(qualifiers = IPHONE_ROOM)
-    fun `on an iPhone the panel of a finished design is below the names of the lower tiles`() {
+    fun `on an iPhone the banner of a finished design is below the tiles, can be scrolled to and dismissed`() {
         show(previewDone)
 
-        val panelTop = composeRule.onNodeWithContentDescription("Drizzle at Breakfast")
-            .fetchSemanticsNode().boundsInRoot.top - with(composeRule.density) { PanelPadding.toPx() }
-        listOf("Minimal", "Earthy").forEach { name ->
-            val nameBottom = composeRule.onNode(hasText(name), useUnmergedTree = true)
-                .fetchSemanticsNode().boundsInRoot.bottom
-            assertTrue(nameBottom <= panelTop, "$name ends at $nameBottom, the panel starts at $panelTop")
+        val lowestTile = tileBounds().values.maxOf { it.bottom }
+        val bannerTop = checkNotNull(bannerTop())
+        assertTrue(bannerTop >= lowestTile, "the banner starts at $bannerTop, the tiles end at $lowestTile")
+        composeRule.onNodeWithText("Make it again").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Dismiss").performClick()
+        assertEquals(listOf<CreateIntent>(CreateIntent.DismissBanner), intents)
+
+        state = previewDismissed
+
+        composeRule.onNodeWithText("Drizzle at Breakfast").assertDoesNotExist()
+    }
+
+    @Test
+    fun `one place offers to make the design in every state that can be made`() {
+        val done = previewDone.request as CreateRequest.Done
+        val changedTile = done.copy(found = found.copy(wishes = found.wishes.copy(theme = "music")))
+        show(previewDone)
+
+        mapOf(
+            previewDone to "Make it again",
+            previewDismissed to "Make it again",
+            stateWithChooser(Wish.THEME) to "Make it again",
+            previewDone.copy(request = changedTile) to "Make it again",
+            stateWith(CreateRequest.Canceled(found)) to "Make it",
+            failure.copy(openTile = Wish.THEME) to "Make it",
+        ).forEach { (nextState, label) ->
+            state = nextState
+            assertOnlyOffers(label)
         }
+
+        state = previewDone
+        composeRule.onNode(textBox).performClick()
+        composeRule.openKeyboard(KEYBOARD_DP)
+        assertOnlyOffers("Make it again")
+    }
+
+    @Test
+    @Config(qualifiers = IPHONE_ROOM)
+    fun `the banner keeps its place while a chooser closes`() {
+        show(previewDone)
+        val restingTop = checkNotNull(bannerTop())
+        state = stateWithChooser(Wish.COLORS)
+
+        val tops = framesAfter(state.copy(openTile = null)) { bannerTop() }
+
+        assertEquals(restingTop, tops.last())
+        assertEquals(setOf(restingTop), tops.filterNotNull().toSet())
     }
 
     @Test
@@ -556,7 +595,7 @@ class CreateScreenTest {
         composeRule.openKeyboard(KEYBOARD_DP)
 
         composeRule.onNode(textBox).assertIsFocused()
-        composeRule.onNodeWithText("Make it again").assertDoesNotExist()
+        composeRule.onNodeWithText("Drizzle at Breakfast").assertDoesNotExist()
         val tiles = listOf("Type, Card", "Theme, Weather", "Style, Minimal", "Colors, Earthy").map { tile ->
             composeRule.onNodeWithContentDescription(tile).assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         }
@@ -647,6 +686,10 @@ class CreateScreenTest {
             ?.let { label to Rect(it.positionInRoot, it.size.toSize()) }
     }.toMap()
 
+    private fun bannerTop(): Float? =
+        composeRule.onAllNodesWithContentDescription("Drizzle at Breakfast").fetchSemanticsNodes().singleOrNull()
+            ?.positionInRoot?.y
+
     private fun textBoxTop(): Float = composeRule.onNode(textBox).fetchSemanticsNode().positionInRoot.y
 
     private fun showWithInputMode(mode: InputMode) = composeRule.runOnUiThread {
@@ -679,6 +722,11 @@ class CreateScreenTest {
         listOf("Retry", "Open AI models", "Make it again", "Cancel").forEach { label ->
             composeRule.onAllNodesWithText(label).assertCountEquals(if (label == button) 1 else 0)
         }
+    }
+
+    private fun assertOnlyOffers(label: String) {
+        composeRule.onAllNodesWithText("Make it", substring = true).assertCountEquals(1)
+        composeRule.onNodeWithText(label).assertIsEnabled()
     }
 
     private fun assertOnlyCancelCanBeUsed() {

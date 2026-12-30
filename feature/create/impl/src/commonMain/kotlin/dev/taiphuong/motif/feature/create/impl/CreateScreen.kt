@@ -46,6 +46,7 @@ import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.feature.create.impl.component.DoneBanner
 import dev.taiphuong.motif.feature.create.impl.component.Examples
 import dev.taiphuong.motif.feature.create.impl.component.RequestBox
 import dev.taiphuong.motif.feature.create.impl.component.RequestPanel
@@ -170,12 +171,16 @@ private fun RequestParts(
 ) {
     Column(modifier = modifier.padding(vertical = PartGap), verticalArrangement = Arrangement.spacedBy(PartGap)) {
         if (!window.showsOnlyRequestBox) TitleBadge(stringResource(Res.string.create_title))
-        RequestBox(
-            state = state,
-            fillsHeight = window.fillsHeight,
-            onIntent = onIntent,
-            modifier = if (window.fillsHeight) Modifier.weight(1f) else Modifier,
-        )
+        Column(if (window.fillsHeight) Modifier.weight(1f) else Modifier) {
+            RequestBox(
+                state = state,
+                fillsHeight = window.fillsHeight,
+                isKeyboardOpen = window.isKeyboardOpen,
+                onIntent = onIntent,
+                modifier = if (window.fillsHeight) Modifier.weight(1f) else Modifier,
+            )
+            if (window.showsHalves && !window.isKeyboardOpen) DoneBanner(state, onIntent)
+        }
         if (!window.isKeyboardOpen && !window.keepsPanelAtBottom) RequestPanel(state, onIntent)
         if (!window.showsHalves && !window.showsOnlyRequestBox) {
             WishTiles(
@@ -184,6 +189,7 @@ private fun RequestParts(
                 hadTitleFocus = hadTitleFocus,
                 onIntent = onIntent,
                 modifier = Modifier.weight(1f, fill = false),
+                banner = { DoneBanner(state.copy(openTile = null), onIntent) },
             )
         }
         if (state.showsExamples && !window.isKeyboardOpen) Examples(onIntent)

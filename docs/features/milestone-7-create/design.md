@@ -47,6 +47,9 @@ Picked by the developer on 30 December 2026 out of four looks: "four picture til
 | | Minimal   | | Any colors|  |
 | +-----------+ +-----------+  |
 | +--------------------------+ |
+| | finished design       x  | |   scrolls
+| +--------------------------+ |
+| +--------------------------+ |
 | | panel                    | |   stays
 | +--------------------------+ |
 +------------------------------+
@@ -58,26 +61,30 @@ Picked by the developer on 30 December 2026 out of four looks: "four picture til
 - **Text box:** typing stops at 300 characters, and a longer paste is cut. "Make it" is off without text.
 - **Pictures:** Type is a small drawn card or button. Theme is its icon sticker. Style is `sampler_01` in that style, with the first palette of the picked tone. Colors are the three palettes of the tone. Several styles: the first is drawn, all are named.
 
-| State | Text box | Tiles | Panel |
+- **Panel:** fixed at the bottom, only for steps, failures and no model, because those must be in sight.
+- **Banner of a finished design:** the last thing that scrolls, so it never covers a tile. Small design (80 dp wide), name, "Saved in Library", "Make it again", and a close button. The developer picked this on 30 December 2026.
+- **One button to make a design at a time.** It is in the text box, except while a failure or a finished design offers its own. "Make it again" moves from the banner into the text box when the banner is dismissed, a chooser is open, a tile was changed or the keyboard is open.
+
+| State | Text box | Tiles | Panel or banner |
 |---|---|---|---|
 | Start | Empty | Empty | None. "Try one" with three examples scrolls below the tiles, only while the text box is empty. A tap only fills it |
 | Typing, keyboard open | "Make it" | One row of four small ones | None |
 | Reading | Can't be changed, no counter | `MotifLoadingIndicator` in each | Step, busy bar, "Cancel" |
 | Making | The same | Found ones filled, can't be tapped | Step, busy bar, "Cancel" |
-| Done | Can be changed | Can be tapped | Small design, name, "Saved in Library", "Make it again" |
+| Done | Can be changed | Can be tapped | Banner. Dismissed: none, and "Make it again" in the text box |
 | Text changed after reading | "Make it" | 45%, can't be tapped | None. The same text again brings both back |
 | Canceled while reading | "Make it" | Empty | None |
-| Canceled while making | Can be changed | Can be tapped | "Make it" alone |
+| Canceled while making | "Make it" | Can be tapped | None |
 | Failure | Can be changed | As far as they were found | Title, text, button |
 | No model | "Make it" off | Empty, 45% | "Create needs a model" |
 
-- **Done:** Detail opens by itself, and this state shows after Back. A tap on the small design opens it again. "Saved in Library" goes when it is no longer saved, and the panel is "Make it" alone when the design is gone.
+- **Done:** Detail opens by itself, and this state shows after Back. A tap on the small design opens it again. "Saved in Library" goes when it is no longer saved, and the banner goes when the design is gone.
 - **"Make it again"** makes another design from the same text and tiles.
 - **"Retry"** repeats the step that failed.
 
 ## Changing a tile
 
-A tap opens a chooser in place of the four tiles, in the color of its tile, with a title and a close button. Back closes it too. The panel is then only the button "Make it again", or "Make it" before the first design.
+A tap opens a chooser in place of the four tiles and their label, in the color of its tile, with a title and a close button. Only tiles that can be tapped have an arrow, so never the four small ones beside the keyboard. Back closes it too. There is no panel then, and the text box has the button.
 
 | Tile | Choices | Columns | Picks |
 |---|---|---|---|
@@ -88,15 +95,16 @@ A tap opens a chooser in place of the four tiles, in the color of its tile, with
 
 - Each choice is a `PickCard` as in the design of Milestone 6, on `surfaceContainerLowest`. The last one is "From my tastes" with a gray bookmark sticker, which sets the tile back to open.
 - One pick closes the chooser. Style stays until it is closed, and at three the others are off.
-- A change starts nothing by itself.
+- A change starts nothing by itself. The next design follows the tiles, also where the words say something else.
+- A quick second tap on a tile picks nothing in its chooser.
 
 ## Other sizes
 
-- **From 720 dp of its own width, or from 480 dp if it is under 480 dp high:** two halves, 24 dp between them, at most 1000 dp together. Title, text box, panel and examples on the left, label and tiles or chooser on the right. The panel follows the text box, and in a low window it stays at the bottom.
+- **From 720 dp of its own width, or from 480 dp if it is under 480 dp high:** two halves, 24 dp between them, at most 1000 dp together. Title, text box, panel and examples on the left, label and tiles or chooser on the right. Panel and banner follow the text box, and in a low window the panel stays at the bottom.
 - **Below that:** one column, at most 600 dp wide.
 - **Two panes:** Create is the left pane, and Detail opens on the right. Until then the right pane says "Your design appears here".
 - **Tiles** share the free height, 148 to 188 dp each, and grow with large text.
-- **Keyboard open:** never a panel. Under 480 dp high also no tiles, only the text box with its button.
+- **Keyboard open:** never a panel or a banner. A tap beside the text box closes the keyboard. Under 480 dp high also no tiles, only the text box with its button.
 - **200% font size:** choosers with 3 columns have 2. The panel stays in sight.
 
 ## Text
@@ -133,7 +141,8 @@ The panel:
 Specs come from `MotionScheme.expressive()`. With system animations off everything changes at once.
 
 - After reading, the tiles pop in one after the other, ~80 ms apart.
-- A chooser grows out of its tile and shrinks back into it.
+- A chooser grows out of the corner of its tile and shrinks back into it, by scale and fade. The tiles keep their size meanwhile, and the scroll comes back to where it was.
+- A dismissed banner fades and shrinks away.
 - The tiles change to one row at once when the keyboard opens. Sliding jumped on iOS.
 
 ## Accessibility

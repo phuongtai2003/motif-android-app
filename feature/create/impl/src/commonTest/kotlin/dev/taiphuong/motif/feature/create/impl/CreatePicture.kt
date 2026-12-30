@@ -18,6 +18,9 @@ private val chartWishes = previewWishes.copy(
 
 internal fun stateWith(request: CreateRequest) = CreateUiState(request.text, hasModel = true, request)
 
+internal val previewDismissed =
+    previewDone.copy(request = (previewDone.request as CreateRequest.Done).copy(isDismissed = true))
+
 internal fun stateWithChooser(wish: Wish, styles: List<String> = previewWishes.wishes.styles): CreateUiState {
     val found = previewWishes.copy(wishes = previewWishes.wishes.copy(styles = styles), choices = allChoices)
     return previewDone.copy(
@@ -33,6 +36,7 @@ internal enum class CreatePictureState(val state: CreateUiState, val isKeyboardO
     READING(stateWith(CreateRequest.Reading(previewWishes.text))),
     MAKING(stateWith(CreateRequest.Making(previewWishes))),
     DONE(previewDone),
+    DISMISSED(previewDismissed),
     CHANGED(previewDone.copy(text = "A simple weather card for a sunny morning")),
     CANCELED(stateWith(CreateRequest.Canceled(previewWishes))),
     FAILED(stateWith(failedWith(previewWishes, CreateProblem.Model(FailureReason.TIMED_OUT)))),
