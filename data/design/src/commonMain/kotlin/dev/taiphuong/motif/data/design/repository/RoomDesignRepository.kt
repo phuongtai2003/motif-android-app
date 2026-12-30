@@ -69,13 +69,14 @@ internal class RoomDesignRepository(
         null
     }
 
-    override suspend fun addToFeed(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
-        designDao.insertAtEndOfFeed(newRows(recipes))
-        FeedWriteResult.Written
-    }
+    override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult =
+        writeOr(FeedWriteResult.Failed) {
+            designDao.insertAtEndOfFeed(newRows(recipes, source))
+            FeedWriteResult.Written
+        }
 
     override suspend fun startFeedAgain(recipes: List<Recipe>): FeedWriteResult = writeOr(FeedWriteResult.Failed) {
-        designDao.startFeedAgain(newRows(recipes))
+        designDao.startFeedAgain(newRows(recipes, DesignSource.SHUFFLE))
         FeedWriteResult.Written
     }
 
@@ -137,10 +138,10 @@ internal class RoomDesignRepository(
 
     private fun FeedRow.toDesign(): Design? = design.toDesign()?.copy(collectionCount = collectionCount)
 
-    private suspend fun newRows(recipes: List<Recipe>): List<DesignEntity> {
+    private suspend fun newRows(recipes: List<Recipe>, source: DesignSource): List<DesignEntity> {
         val types = templateRepository.templates().associate { it.id to it.type }
         val now = currentTimeMillis()
-        return recipes.map { it.toRow(types.getValue(it.template), DesignSource.SHUFFLE, createdAt = now) }
+        return recipes.map { it.toRow(types.getValue(it.template), source, createdAt = now) }
     }
 
     private fun componentTypeOf(row: DesignEntity): ComponentType? =

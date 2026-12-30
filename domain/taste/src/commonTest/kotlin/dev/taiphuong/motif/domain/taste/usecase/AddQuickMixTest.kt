@@ -37,7 +37,7 @@ class AddQuickMixTest {
     private val tasteRepository = FakeTasteRepository()
     private val tasteSettingsRepository = FakeTasteSettingsRepository()
     private val readTastes = ReadTastes(tasteRepository, tasteSettingsRepository)
-    private val addQuickMix = AddQuickMix(designRepository, templateRepository, readTastes)
+    private val addQuickMix = AddQuickMix(designRepository, planFeedPageWith(readTastes))
 
     @Test
     fun `20 designs of the type are stored in one call`() = runTest {
@@ -73,7 +73,7 @@ class AddQuickMixTest {
         val likesRetro = FakeTasteRepository(learned = mapOf(Tag(TagKind.STYLE, "retro") to 100.0))
 
         val readTastesOfRetro = ReadTastes(likesRetro, tasteSettingsRepository)
-        AddQuickMix(designRepository, templateRepository, readTastesOfRetro)(type = null, Random(SEED))
+        AddQuickMix(designRepository, planFeedPageWith(readTastesOfRetro))(type = null, Random(SEED))
 
         val retroCount = designRepository.addedPages.single().count { "retro" in it.tags }
         assertTrue(retroCount > 10, "$retroCount of 20 designs are retro")
@@ -100,4 +100,7 @@ class AddQuickMixTest {
         assertEquals(FeedWriteResult.Failed, result)
         assertEquals(emptyList(), designRepository.addedPages)
     }
+
+    private fun planFeedPageWith(readTastes: ReadTastes) =
+        PlanFeedPage(designRepository, templateRepository, readTastes)
 }

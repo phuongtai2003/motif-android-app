@@ -101,10 +101,10 @@ A screen reader hears the end of a page, not each design.
 Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test`, `koverVerify`, and the iOS tests on the Mac.
 
 ### Pull request 1: `milestone-8/1a-fill-a-page`, hidden
-- [ ] 1. `usecase/PlanFeedPage.kt` (new), `AddQuickMix.kt`, `StartFeedAgain.kt`, `TasteDomainModule.kt` and the tests that build them. Same behavior
-- [ ] 2. `rule/ColorDistance.kt` (new), `DesignSource.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`. T-1, T-2
-- [ ] 3. `ShortRecipe.kt`, `GenerateRecipe.kt`, `rule/PlannedRecipe.kt` (new, out of `CreateDesign.kt`). T-3
-- [ ] 4. `usecase/FillFeedPage.kt`, `model/FillStep.kt` (new), `GenerationDomainModule.kt`, `MotifApplicationTest.kt`. T-4 to T-7
+- [x] 1. `usecase/PlanFeedPage.kt` (new), `AddQuickMix.kt`, `StartFeedAgain.kt`, `TasteDomainModule.kt` and the tests that build them. Same behavior
+- [x] 2. `rule/ColorDistance.kt` (new), `DesignSource.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`. T-1, T-2
+- [x] 3. `ShortRecipe.kt`, `GenerateRecipe.kt`, `rule/PlannedRecipe.kt` (new, out of `CreateDesign.kt`). T-3
+- [x] 4. `usecase/FillFeedPage.kt`, `model/FillStep.kt` (new), `GenerationDomainModule.kt`, `MotifApplicationTest.kt`. T-4 to T-7
 - [ ] 5. T-8. In `docs/motif.md`: 4.2 no longer says that Load more mixes without a model, and 7.6 names the last 30
 
 ### Pull request 2: `milestone-8/1b-who-goes-first`, on top of the first, hidden
@@ -122,7 +122,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 | ID | Covers | Given / when / then | Test file |
 |---|---|---|---|
 | T-1 | AC-3 | Colors with a known Lab distance / compared / that distance. One of three colors 12 apart, or another template / not almost the same | `ColorDistanceTest` |
-| T-2 | AC-1 | Recipes with source FEED / added in a real in-memory database / at the end of Feed, with that source | `RoomDesignRepositoryTest` |
+| T-2 | AC-1 | Recipes with source FEED / added through the repository over the fake DAO / at the end of Feed, with that source | `RoomDesignRepositoryTest` |
 | T-3 | AC-3 | No typed text / prompt built / the wording above, with the names used. `problemOf` finds something / asked / it stands in the second prompt | `ShortRecipeTest`, `GenerateRecipeTest` |
 | T-4 | AC-1, 3 | Good replies / a page of one type and of all / 20 designs, each stored before the next request, with the model's name, texts and colors and the planned sizes | `FillFeedPageTest` |
 | T-5 | AC-3, 4 | A name of this page, a design like one of the last 30, one like the 31st / filled / the first two are asked again, the third is taken. Two bad replies / the planned design, still 20 | `FillFeedPageTest` |

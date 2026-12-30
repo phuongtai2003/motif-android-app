@@ -5,11 +5,12 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
-import dev.taiphuong.motif.domain.design.rule.softenAccentBehindText
 import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
 import dev.taiphuong.motif.domain.generation.model.GenerationRequest
 import dev.taiphuong.motif.domain.generation.model.GenerationResult
 import dev.taiphuong.motif.domain.generation.model.requestName
+import dev.taiphuong.motif.domain.generation.rule.completedWith
+import dev.taiphuong.motif.domain.generation.rule.filledWith
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.model.Tastes
@@ -70,15 +71,3 @@ class CreateDesign(
             DesignWriteResult.Failed -> CreateDesignResult.NotStored
         }
 }
-
-private fun TemplateManifest.filledWith(planned: Recipe): TemplateManifest = copy(
-    slots = slots.mapValues { (name, slot) -> slot.copy(default = planned.slots.getValue(name)) },
-    tokens = planned.tokens,
-)
-
-private fun Recipe.completedWith(reply: Recipe): Recipe =
-    copy(
-        title = reply.title,
-        slots = slots + reply.slots,
-        tokens = softenAccentBehindText(tokens + reply.tokens),
-    )

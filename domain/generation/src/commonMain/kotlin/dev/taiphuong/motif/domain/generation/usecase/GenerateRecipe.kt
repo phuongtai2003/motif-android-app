@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
@@ -25,6 +26,7 @@ class GenerateRecipe(
         templates: List<TemplateManifest>,
         seed: Int,
         settings: EngineSettings = EngineSettings(),
+        problemOf: (Recipe) -> String? = { null },
     ): GenerationResult {
         val format = settings.replyFormat
         val short = format == ReplyFormat.SHORT || format == ReplyFormat.SHORT_BATCH
@@ -32,10 +34,20 @@ class GenerateRecipe(
         val schema = if (format == ReplyFormat.JSON_SCHEMA) buildRecipeSchema(templates) else null
         val parse = { reply: String -> if (short) parseShortRecipe(reply, templates.single()) else parseRecipe(reply) }
 
-        val first = session.reply(settings, prompt, seed, schema).toResult(templates, parse, usedRetry = false)
+        val first = session.reply(settings, prompt, seed, schema)
+            .toResult(templates, parse, usedRetry = false)
+            .refusedFor(problemOf)
         if (first !is GenerationResult.Failure || first.reason != FailureReason.INVALID_OUTPUT) return first
         val retryPrompt = buildRetryPrompt(prompt, first.detail)
-        return session.reply(settings, retryPrompt, seed, schema).toResult(templates, parse, usedRetry = true)
+        return session.reply(settings, retryPrompt, seed, schema)
+            .toResult(templates, parse, usedRetry = true)
+            .refusedFor(problemOf)
+    }
+
+    private fun GenerationResult.refusedFor(problemOf: (Recipe) -> String?): GenerationResult {
+        if (this !is GenerationResult.Success) return this
+        val problem = problemOf(recipe) ?: return this
+        return GenerationResult.Failure(FailureReason.INVALID_OUTPUT, problem, usedRetry, lastReply, lastStats)
     }
 
     private fun EngineReply.toResult(
