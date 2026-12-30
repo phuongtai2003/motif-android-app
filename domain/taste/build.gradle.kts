@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.domain.design)
             implementation(libs.koin.core)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.datetime)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

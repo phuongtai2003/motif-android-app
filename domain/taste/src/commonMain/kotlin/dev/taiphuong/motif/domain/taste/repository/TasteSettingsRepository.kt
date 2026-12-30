@@ -4,6 +4,7 @@ import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.FeelChange
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
 
 interface TasteSettingsRepository {
     fun observeStep(): Flow<OnboardingStep>
@@ -21,4 +22,8 @@ interface TasteSettingsRepository {
     suspend fun wantsFreshFeed(): Boolean
 
     suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult
+
+    suspend fun feedDay(): LocalDate?
+
+    suspend fun setFeedDay(day: LocalDate): TasteWriteResult
 }

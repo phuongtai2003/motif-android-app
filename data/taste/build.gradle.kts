@@ -12,6 +12,7 @@ kotlin {
             implementation(libs.androidx.sqlite)
             implementation(libs.koin.core)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.okio)
         }
         androidMain.dependencies {
