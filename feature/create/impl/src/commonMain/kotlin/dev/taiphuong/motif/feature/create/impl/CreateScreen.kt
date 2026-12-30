@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.feature.create.impl
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,12 +20,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -89,7 +96,7 @@ internal fun CreateScreen(
 internal fun CreateContent(state: CreateUiState, onIntent: (CreateIntent) -> Unit, modifier: Modifier = Modifier) {
     val isKeyboardOpen = isKeyboardOpen()
     val hadTitleFocus = rememberSaveable(state.chooser) { mutableStateOf(false) }
-    BoxWithConstraints(modifier) {
+    BoxWithConstraints(if (isKeyboardOpen) modifier.leavesTextBoxWithTap() else modifier) {
         val window = CreateWindow(maxWidth, maxHeight, isKeyboardOpen)
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
@@ -133,7 +140,13 @@ private fun CreateParts(
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets(0),
         ) { panelPadding ->
-            RequestParts(state, window, hadTitleFocus, onIntent, Modifier.fillWithScroll().padding(panelPadding))
+            RequestParts(
+                state,
+                window,
+                hadTitleFocus,
+                onIntent,
+                Modifier.fillWithScroll(state.chooser).padding(panelPadding),
+            )
         }
         if (window.showsHalves && !window.showsOnlyRequestBox) {
             WishTiles(
@@ -141,7 +154,7 @@ private fun CreateParts(
                 isOneRow = window.isKeyboardOpen,
                 hadTitleFocus = hadTitleFocus,
                 onIntent = onIntent,
-                modifier = Modifier.weight(1f).fillWithScroll().padding(vertical = PartGap),
+                modifier = Modifier.weight(1f).fillWithScroll(state.chooser).padding(vertical = PartGap),
             )
         }
     }
@@ -178,5 +191,27 @@ private fun RequestParts(
 }
 
 @Composable
-private fun Modifier.fillWithScroll(): Modifier =
-    fillMaxHeight().verticalScroll(rememberScrollState()).height(IntrinsicSize.Max)
+private fun Modifier.leavesTextBoxWithTap(): Modifier {
+    val focusManager = LocalFocusManager.current
+    return pointerInput(focusManager) { detectTapGestures { focusManager.clearFocus() } }
+}
+
+@Composable
+private fun Modifier.fillWithScroll(chooser: Wish?): Modifier =
+    fillMaxHeight().verticalScroll(scrollThatComesBack(chooser)).height(IntrinsicSize.Max)
+
+@Composable
+private fun scrollThatComesBack(chooser: Wish?): ScrollState {
+    val scroll = rememberScrollState()
+    val scrollSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    var lastChooser by remember { mutableStateOf(chooser) }
+    var placeBeforeChooser by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(chooser) {
+        val isOpened = lastChooser == null && chooser != null
+        val placeToShow = placeBeforeChooser.takeIf { lastChooser != null && chooser == null }
+        lastChooser = chooser
+        if (isOpened) placeBeforeChooser = scroll.value
+        if (placeToShow != null) scroll.animateScrollTo(placeToShow, scrollSpec)
+    }
+    return scroll
+}

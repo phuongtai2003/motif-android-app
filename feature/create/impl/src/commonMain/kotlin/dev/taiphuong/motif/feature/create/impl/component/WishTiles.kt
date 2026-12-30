@@ -6,6 +6,7 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -13,6 +14,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +34,8 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -63,10 +67,11 @@ internal fun WishTiles(
     modifier: Modifier = Modifier,
 ) {
     val tileFocus = remember { Wish.entries.associateWith { FocusRequester() } }
+    val restingHeight = remember { mutableStateOf<Int?>(null) }
     if (isOneRow) {
         LabelAndTiles(state, isOneRow = true, tileFocus, onIntent, modifier)
     } else {
-        TilesOrChooser(state, tileFocus, hadTitleFocus, onIntent, modifier)
+        TilesOrChooser(state, tileFocus, restingHeight, hadTitleFocus, onIntent, modifier)
     }
 }
 
@@ -74,6 +79,7 @@ internal fun WishTiles(
 private fun TilesOrChooser(
     state: CreateUiState,
     tileFocus: Map<Wish, FocusRequester>,
+    restingHeight: MutableState<Int?>,
     hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
@@ -86,14 +92,25 @@ private fun TilesOrChooser(
         closedChooser?.let { tileFocus.getValue(it).requestFocus() }
         lastChooser = state.chooser
     }
-    AnimatedContent(
-        targetState = state.chooser,
+    val chooserChange = updateTransition(state.chooser)
+    val isResting = chooserChange.currentState == chooserChange.targetState
+    chooserChange.AnimatedContent(
         modifier = modifier,
         transitionSpec = growFromTile(),
     ) { chooser ->
         val found = state.request?.found
         if (chooser == null) {
-            LabelAndTiles(state, isOneRow = false, tileFocus, onSingleTapIntent)
+            LabelAndTiles(
+                state = state,
+                isOneRow = false,
+                tileFocus = tileFocus,
+                onIntent = onSingleTapIntent,
+                modifier = if (isResting) {
+                    Modifier.onSizeChanged { restingHeight.value = it.height }
+                } else {
+                    Modifier.height(restingHeight.value)
+                },
+            )
         } else if (found != null) {
             Chooser(
                 wish = chooser,
@@ -105,6 +122,10 @@ private fun TilesOrChooser(
         }
     }
 }
+
+@Composable
+private fun Modifier.height(pixels: Int?): Modifier =
+    if (pixels == null) this else height(with(LocalDensity.current) { pixels.toDp() })
 
 @Composable
 private fun growFromTile(): AnimatedContentTransitionScope<Wish?>.() -> ContentTransform {

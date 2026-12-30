@@ -11,6 +11,8 @@ import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
@@ -32,6 +34,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -39,10 +42,14 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -58,6 +65,7 @@ import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
+import kotlin.math.abs
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -69,6 +77,9 @@ import org.robolectric.annotation.Config
 
 private const val KEYBOARD_DP = 268
 private const val FROM_TASTES = "From\u00A0my\u00A0tastes"
+private const val IPHONE_ROOM = "w402dp-h714dp-xhdpi"
+private const val FRAMES_OF_CHANGE = 120
+private val TILE_NAMES = listOf("Type" to "Card", "Theme" to "Weather", "Style" to "Minimal", "Colors" to "Earthy")
 private const val WAIT_MILLIS = 10_000L
 private val PanelPadding = 12.dp
 private const val KEYBOARD_DP_IN_LANDSCAPE = 242
@@ -464,7 +475,7 @@ class CreateScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w402dp-h714dp-xhdpi")
+    @Config(qualifiers = IPHONE_ROOM)
     fun `on an iPhone the panel of a finished design is below the names of the lower tiles`() {
         show(previewDone)
 
@@ -475,6 +486,66 @@ class CreateScreenTest {
                 .fetchSemanticsNode().boundsInRoot.bottom
             assertTrue(nameBottom <= panelTop, "$name ends at $nameBottom, the panel starts at $panelTop")
         }
+    }
+
+    @Test
+    @Config(qualifiers = IPHONE_ROOM)
+    fun `the tiles keep their place and size while a chooser opens and closes`() {
+        show(previewDone)
+        val restingTiles = tileBounds()
+
+        val framesOfOpening = framesAfter(stateWithChooser(Wish.COLORS)) { tileBounds() }
+        val framesOfClosing = framesAfter(state.copy(openTile = null)) { tileBounds() }
+
+        assertEquals(TILE_NAMES.size, restingTiles.size)
+        assertEquals(emptyMap(), framesOfOpening.last())
+        assertEquals(setOf(restingTiles), (framesOfOpening + framesOfClosing).filter { it.isNotEmpty() }.toSet())
+        assertEquals(restingTiles, framesOfClosing.last())
+    }
+
+    @Test
+    @Config(qualifiers = IPHONE_ROOM)
+    fun `closing a scrolled chooser scrolls smoothly back to where it was opened`() {
+        show(previewDone)
+        val topBefore = textBoxTop()
+        state = stateWithChooser(Wish.COLORS)
+        composeRule.onRoot().performTouchInput { swipeUp(startY = centerY, endY = 0f) }
+        val topInChooser = textBoxTop()
+
+        val tops = listOf(topInChooser) + framesAfter(state.copy(openTile = null)) { textBoxTop() }
+
+        assertTrue(topInChooser < topBefore)
+        assertEquals(topBefore, tops.last())
+        val largestStep = tops.zipWithNext { before, after -> abs(after - before) }.max()
+        assertTrue(largestStep < (topBefore - topInChooser) / 2, "$largestStep in $tops")
+    }
+
+    @Test
+    fun `with an open keyboard a tap on a small tile or on the ground leaves the text box`() {
+        val tapTile = { composeRule.onNodeWithContentDescription("Style, Minimal").performTouchInput { click() } }
+        show(previewDone)
+
+        listOf(tapTile, ::tapGround).forEach { tapOutside ->
+            composeRule.onNode(textBox).performClick()
+            composeRule.openKeyboard(KEYBOARD_DP)
+            composeRule.onNode(textBox).performClick().assertIsFocused()
+
+            tapOutside()
+
+            composeRule.onNode(textBox).assertIsNotFocused()
+            composeRule.closeKeyboard()
+        }
+    }
+
+    @Test
+    fun `without a keyboard a tap on the ground leaves the focus on the title of the chooser`() {
+        show(previewDone)
+        state = stateWithChooser(Wish.TYPE)
+        composeRule.waitForIdle()
+
+        tapGround()
+
+        composeRule.onNode(hasText("Type") and isHeading()).assertIsFocused()
     }
 
     @Test
@@ -554,6 +625,29 @@ class CreateScreenTest {
         state = firstState
         composeRule.setContent { CreatePicture(state, onIntent = { intents += it }) }
     }
+
+    private fun tapGround() = composeRule.onNodeWithText("Create")
+        .performTouchInput { click(Offset(width * 2f, centerY)) }
+
+    private fun <Seen> framesAfter(nextState: CreateUiState, look: () -> Seen): List<Seen> {
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        state = nextState
+        val frames = List(FRAMES_OF_CHANGE) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.waitForIdle()
+            look()
+        }
+        composeRule.mainClock.autoAdvance = true
+        return frames
+    }
+
+    private fun tileBounds(): Map<String, Rect> = TILE_NAMES.mapNotNull { (label, value) ->
+        composeRule.onAllNodes(hasText(label) and hasText(value)).fetchSemanticsNodes().singleOrNull()
+            ?.let { label to Rect(it.positionInRoot, it.size.toSize()) }
+    }.toMap()
+
+    private fun textBoxTop(): Float = composeRule.onNode(textBox).fetchSemanticsNode().positionInRoot.y
 
     private fun showWithInputMode(mode: InputMode) = composeRule.runOnUiThread {
         composeRule.activity.setContent {
