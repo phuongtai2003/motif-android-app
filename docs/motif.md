@@ -159,8 +159,9 @@ Room holds the designs, Paging reads them, and only a tap or the nightly job mak
 - **Footer:** Quick mix adds 20 shuffled designs. With a model, Load more adds 20 one by one, with progress and Cancel.
 - **Never empty:** an empty Feed or type gets a shuffled page at once.
 - **New designs come at the end,** so nothing moves while the user looks.
+- **New day** (`StartNewDay`): the first opening on another date starts Feed again from the top. Seen designs (half visible for 1 second) move to Library > History, and shuffle fills up to 20 unseen ones. This never happens while the app is in use.
 
-**Milestone 8, `FillFeedPage`:** plans the whole page first, generates one at a time and stores each at once. It uses shuffle on battery saver or when the phone is too hot, and pauses in the background. A new feed starts on a new day, and seen designs (half visible for 1 second) move to Library > History.
+**Milestone 8, `FillFeedPage`:** plans the whole page first, generates one at a time and stores each at once. It uses shuffle on battery saver or when the phone is too hot, and pauses in the background.
 
 ### 4.3 Screen sizes
 

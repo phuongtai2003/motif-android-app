@@ -18,6 +18,7 @@ import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import org.junit.rules.ExternalResource
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
+import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.robolectric.RuntimeEnvironment
 
@@ -26,6 +27,7 @@ class KoinWithFakes(
     private val templates: TemplateRepository = FakeTemplateRepository(),
     private val models: ModelRepository = FakeModelRepository(readyModels = emptyList()),
     private val engine: ModelEngine = FakeModelEngine(),
+    private val moreFakes: Module = module { },
 ) : ExternalResource() {
     private val fakes = module {
         single<Context> { RuntimeEnvironment.getApplication() }
@@ -39,7 +41,7 @@ class KoinWithFakes(
     }
 
     override fun before() {
-        startKoin { modules(sharedModules + fakes) }
+        startKoin { modules(sharedModules + fakes + moreFakes) }
     }
 
     override fun after() = stopKoin()
