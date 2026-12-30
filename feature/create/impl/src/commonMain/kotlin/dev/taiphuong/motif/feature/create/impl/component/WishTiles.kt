@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.withoutDoubleTaps
 import dev.taiphuong.motif.feature.create.impl.CreateIntent
 import dev.taiphuong.motif.feature.create.impl.CreateRequest
 import dev.taiphuong.motif.feature.create.impl.CreateUiState
@@ -77,6 +78,7 @@ private fun TilesOrChooser(
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
 ) {
+    val onSingleTapIntent = withoutDoubleTaps(state.chooser, onIntent)
     var hasChooserFocus by remember { mutableStateOf(false) }
     var lastChooser by remember { mutableStateOf(state.chooser) }
     LaunchedEffect(state.chooser) {
@@ -91,13 +93,13 @@ private fun TilesOrChooser(
     ) { chooser ->
         val found = state.request?.found
         if (chooser == null) {
-            LabelAndTiles(state, isOneRow = false, tileFocus, onIntent)
+            LabelAndTiles(state, isOneRow = false, tileFocus, onSingleTapIntent)
         } else if (found != null) {
             Chooser(
                 wish = chooser,
                 found = found,
                 hadTitleFocus = hadTitleFocus,
-                onIntent = onIntent,
+                onIntent = onSingleTapIntent,
                 modifier = Modifier.wrapContentHeight(Alignment.Top).onFocusChanged { hasChooserFocus = it.hasFocus },
             )
         }

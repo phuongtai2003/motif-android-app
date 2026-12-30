@@ -18,12 +18,12 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.component.showMessage
+import dev.taiphuong.motif.core.designsystem.withoutDoubleTaps
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepFrame
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepWindow
-import dev.taiphuong.motif.feature.onboarding.impl.component.withoutDoubleTaps
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_continue
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_done
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_save_failure

@@ -354,6 +354,21 @@ class CreateScreenTest {
     }
 
     @Test
+    fun `two quick picks of styles both count, also right after a turn`() {
+        composeRule.mainClock.autoAdvance = false
+        show(stateWithChooser(Wish.STYLE))
+
+        composeRule.onNodeWithText("Playful").performClick()
+        composeRule.onNodeWithText("Brutalist").performClick()
+
+        val picks = listOf<CreateIntent>(
+            CreateIntent.Pick(Choice.Style("playful")),
+            CreateIntent.Pick(Choice.Style("brutalist")),
+        )
+        assertEquals(picks, intents)
+    }
+
+    @Test
     fun `an open chooser leaves one button in the panel, takes the place of the tiles and can be closed`() {
         show(stateWithChooser(Wish.THEME))
 
