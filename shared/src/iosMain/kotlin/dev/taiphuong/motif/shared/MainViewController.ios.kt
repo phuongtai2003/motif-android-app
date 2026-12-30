@@ -25,6 +25,7 @@ private fun StartedApp() {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val viewController = LocalUIViewController.current
 
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.onIntent(MainIntent.EnterApp) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onIntent(MainIntent.LeaveApp) }
 
     val appearance = state.appearance ?: return

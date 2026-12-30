@@ -23,6 +23,7 @@ import dev.taiphuong.motif.data.generation.storage.RunHistoryStore
 import dev.taiphuong.motif.data.generation.storage.createModelChoiceDataStore
 import dev.taiphuong.motif.data.generation.storage.createRunHistoryDataStore
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.engine.PhoneCondition
 import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import org.koin.android.ext.koin.androidContext
@@ -45,6 +46,7 @@ val generationDataModule: Module = module {
     } bind BenchmarkRepository::class
     factoryOf(::AndroidDevice)
     factory { PhoneMemory(get<AndroidDevice>()::totalMemoryBytes) }
+    factory { PhoneCondition(get<AndroidDevice>()::reasonToRest) }
     factory {
         val device = get<AndroidDevice>()
         ModelFiles(cacheFolder = device::cacheFolder, filesFolder = device::filesFolder)

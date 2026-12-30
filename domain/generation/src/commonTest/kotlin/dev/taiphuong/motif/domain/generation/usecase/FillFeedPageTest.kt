@@ -3,6 +3,7 @@ package dev.taiphuong.motif.domain.generation.usecase
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakePhoneCondition
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -24,6 +25,7 @@ import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.RestReason
 import dev.taiphuong.motif.domain.generation.model.FillStep
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tastes
@@ -35,21 +37,27 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 
 private const val SEED = 7
 private val FAR_APART_LEVELS = listOf("00", "80", "FF")
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class FillFeedPageTest {
     private val templates = listOf(musicCard03, sampler01, ctaButton01)
     private val engine = FakeModelEngine()
     private val tastes = FakeTasteRepository()
+    private val phoneCondition = FakePhoneCondition()
     private var designs = FakeDesignRepository(templates = templates)
 
     @Test
@@ -190,6 +198,71 @@ class FillFeedPageTest {
     }
 
     @Test
+    fun `with battery saver on the whole page is mixed in one write without the model`() = runTest {
+        val planned = plannedPage(type = null)
+        phoneCondition.reason = RestReason.BATTERY_SAVER
+
+        val steps = fill()
+
+        assertEquals(listOf<FillStep>(FillStep.Stored(20, RestReason.BATTERY_SAVER)), steps)
+        assertEquals(listOf(planned), designs.addedPages)
+        assertEquals(listOf(DesignSource.SHUFFLE), designs.addedSources)
+        assertEquals(emptyList(), engine.events)
+    }
+
+    @Test
+    fun `a phone that gets too hot after 5 designs gets the other 15 mixed in one write`() = runTest {
+        val planned = plannedPage(type = null)
+        queueGoodReplies(1..5)
+        val steps = mutableListOf<FillStep>()
+
+        fillFeedPage()(type = null, Random(SEED)).collect { step ->
+            steps += step
+            if (steps.size == 5) phoneCondition.reason = RestReason.TOO_HOT
+        }
+
+        val stored = List(5) { FillStep.Stored(it + 1) }
+        assertEquals<List<FillStep>>(stored + FillStep.Stored(20, RestReason.TOO_HOT), steps)
+        assertEquals(planned.drop(5), designs.addedPages.last())
+        assertEquals(List(5) { DesignSource.FEED } + DesignSource.SHUFFLE, designs.addedSources)
+        assertEquals(5, engine.prompts.size)
+    }
+
+    @Test
+    fun `a mixed rest that can't be written ends the page`() = runTest {
+        phoneCondition.reason = RestReason.TOO_HOT
+        designs.failsWrites = true
+
+        assertEquals(listOf<FillStep>(FillStep.NotStored), fill())
+    }
+
+    @Test
+    fun `a page that is left waits with its second try and goes on to 20 after the return`() = runTest {
+        engine.queueReplies(EngineReply.Text("nope", null))
+        queueGoodReplies(1..20)
+        engine.replyMillis = 1_000
+        val replyStarted = CompletableDeferred<Unit>()
+        val watchedEngine = object : ModelEngine by engine {
+            override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+                replyStarted.complete(Unit)
+                return engine.reply(prompt, seed, jsonSchema)
+            }
+        }
+        val session = ModelSession(watchedEngine, FakeModelRepository(), backgroundScope)
+        val page = async { fillFeedPage(session = session)(type = null, Random(SEED)).toList() }
+        replyStarted.await()
+
+        session.leaveApp()
+        advanceTimeBy(300.seconds)
+        val promptsWhileAway = engine.prompts.size
+        session.enterApp()
+
+        assertEquals(20, page.await().size)
+        assertEquals(1, promptsWhileAway)
+        assertEquals(21, engine.prompts.size)
+    }
+
+    @Test
     fun `a cancel during a reply stops the model and stores nothing`() = runTest {
         val replyStarted = CompletableDeferred<Unit>()
         val replyStopped = CompletableDeferred<Unit>()
@@ -236,6 +309,7 @@ class FillFeedPageTest {
         modelEngine: ModelEngine = engine,
         repository: DesignRepository = designs,
         usedTemplates: List<TemplateManifest> = templates,
+        session: ModelSession = ModelSession(modelEngine, FakeModelRepository(), backgroundScope),
     ): FillFeedPage {
         val templateRepository = FakeTemplateRepository(usedTemplates, presets = variedPresets)
         val readTastes = ReadTastes(tastes, FakeTasteSettingsRepository())
@@ -243,7 +317,8 @@ class FillFeedPageTest {
             PlanFeedPage(repository, templateRepository, readTastes),
             templateRepository,
             repository,
-            GenerateRecipe(ModelSession(modelEngine, FakeModelRepository(), backgroundScope)),
+            GenerateRecipe(session),
+            phoneCondition,
         )
     }
 

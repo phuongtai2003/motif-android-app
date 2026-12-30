@@ -108,9 +108,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [ ] 5. T-8. In `docs/motif.md`: 4.2 no longer says that Load more mixes without a model, and 7.6 names the last 30
 
 ### Pull request 2: `milestone-8/1b-who-goes-first`, on top of the first, hidden
-- [ ] 6. `engine/ModelSession.kt`, `model/GenerationRequest.kt`, `GenerateRecipe.kt`. T-9, T-10
-- [ ] 7. `MainContract.kt`, `MainViewModel.kt`, `MainActivity.kt`, `MainViewController.ios.kt`. T-11
-- [ ] 8. `engine/PhoneCondition.kt` (new), `AndroidDevice.android.kt`, `IosDevice.ios.kt`, both platform modules, `FakePhoneCondition.kt` (new), `FillFeedPage.kt`. T-12, T-13
+- [x] 6. `engine/ModelSession.kt`, `model/GenerationRequest.kt`, `GenerateRecipe.kt`. T-9, T-10
+- [x] 7. `MainContract.kt`, `MainViewModel.kt`, `MainActivity.kt`, `MainViewController.ios.kt`. T-11
+- [x] 8. `engine/PhoneCondition.kt` (new), `AndroidDevice.android.kt`, `IosDevice.ios.kt`, both platform modules, `FakePhoneCondition.kt` (new), `FillFeedPage.kt`. T-12, T-13
 
 ### Pull request 3: `milestone-8/1c-load-more`, on top of the second, "Closes #376"
 - [ ] 9. `FeedContract.kt`, `FeedViewModel.kt`, `FeedFeatureModule.kt`, `build.gradle.kts`. T-14, T-15
@@ -160,6 +160,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - **The change is safe as long as every request of the user keeps its place in `ModelSession`.** `USER` is the default, and the tests of sorting, creating and the benchmark stay as they are.
 - **Scrolling while the model writes was never measured.** If T-21 fails, the next design waits until the grid stands still.
 - **The page holds the model in memory** for one to two minutes, about 0.9 GB. If the system ends the app, the stored designs stay.
+- **A second `MainActivity` that opens over the first one** starts before the first one stops. The page would then wait until the app is left and opened again. Nothing in Motif does this, so it is not handled. The notification of part 3 must not open a second one.
 - **No real iPhone was tried.** On the simulator the model runs on the CPU.
 
 ## Checks

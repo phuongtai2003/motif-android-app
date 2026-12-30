@@ -11,6 +11,10 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,6 +26,8 @@ private val REPLY_TIME_LIMIT = 60.seconds
 private val STOP_TIME_LIMIT = 10.seconds
 private const val TIMED_OUT_DETAIL = "The reply took too long."
 private const val ENGINE_HUNG_DETAIL = "The engine does not stop. Close the app and open it again."
+
+enum class RequestedBy { USER, FEED }
 
 class ModelSession(
     private val engine: ModelEngine,
@@ -35,25 +41,47 @@ class ModelSession(
     )
 
     private val mutex = Mutex()
+    private val requestsOfUser = MutableStateFlow(0)
+    private val isAppInFront = MutableStateFlow(true)
+    private val timesAppWasLeft = MutableStateFlow(0)
     private var loadedEngine: LoadedEngine? = null
     private var idleClose: Job? = null
     private var hungReply: Job? = null
     private val isHung get() = hungReply?.isCompleted == false
 
-    suspend fun load(settings: EngineSettings): SessionLoadResult = runRequest { loadPickedModel(settings) }
+    suspend fun load(settings: EngineSettings): SessionLoadResult = runForUser { loadPickedModel(settings) }
 
-    suspend fun reply(settings: EngineSettings, prompt: String, seed: Int?, jsonSchema: String? = null): EngineReply =
-        runRequest {
+    suspend fun reply(
+        settings: EngineSettings,
+        prompt: String,
+        seed: Int?,
+        jsonSchema: String? = null,
+        requestedBy: RequestedBy = RequestedBy.USER,
+    ): EngineReply {
+        val request = suspend {
             when (val load = loadPickedModel(settings)) {
                 is SessionLoadResult.Failed -> EngineReply.Failed(load.reason, load.detail)
                 is SessionLoadResult.Loaded -> replyInTime { engine.reply(prompt, seed, jsonSchema) }
             }
         }
+        return when (requestedBy) {
+            RequestedBy.USER -> runForUser(request)
+            RequestedBy.FEED -> runForFeed(request)
+        }
+    }
 
     suspend fun close() = mutex.withLock { closeBeforeIdle() }
 
-    fun closeAfterCurrentReply() {
-        scope.launch { close() }
+    fun enterApp() {
+        isAppInFront.value = true
+    }
+
+    fun leaveApp() {
+        isAppInFront.value = false
+        timesAppWasLeft.update { it + 1 }
+        scope.launch {
+            mutex.withLock { if (!isAppInFront.value) closeBeforeIdle() }
+        }
     }
 
     suspend fun <T> withModelClosed(id: ModelId, action: suspend () -> T): T = mutex.withLock {
@@ -61,10 +89,37 @@ class ModelSession(
         action()
     }
 
-    private suspend fun <T> runRequest(request: suspend () -> T): T = mutex.withLock {
+    private suspend fun <T> runForUser(request: suspend () -> T): T {
+        requestsOfUser.update { it + 1 }
+        try {
+            return mutex.withLock { runRequest(request) }
+        } finally {
+            requestsOfUser.update { it - 1 }
+        }
+    }
+
+    private suspend fun runForFeed(request: suspend () -> EngineReply): EngineReply {
+        while (true) {
+            combine(requestsOfUser, isAppInFront, ::isTurnOfFeed).first { it }
+            val reply = mutex.withLock { replyIfTurnOfFeed(request) }
+            if (reply != null) return reply
+        }
+    }
+
+    private suspend fun replyIfTurnOfFeed(request: suspend () -> EngineReply): EngineReply? {
+        val timesLeftBefore = timesAppWasLeft.value
+        if (!isTurnOfFeed(requestsOfUser.value, isAppInFront.value)) return null
+        val reply = runRequest(request)
+        val wasLeftMeanwhile = timesAppWasLeft.value != timesLeftBefore
+        return reply.takeUnless { it is EngineReply.Failed && wasLeftMeanwhile }
+    }
+
+    private fun isTurnOfFeed(requestsBefore: Int, isInFront: Boolean) = requestsBefore == 0 && isInFront
+
+    private suspend fun <T> runRequest(request: suspend () -> T): T {
         idleClose?.cancel()
         try {
-            request()
+            return request()
         } finally {
             scheduleIdleClose()
         }

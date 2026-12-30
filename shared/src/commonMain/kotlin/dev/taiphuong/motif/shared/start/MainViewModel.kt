@@ -33,6 +33,7 @@ class MainViewModel(
 
     private var storageRequest: Job? = null
     private var deletion: Job? = null
+    private var entering: Job? = null
 
     init {
         viewModelScope.launch {
@@ -51,8 +52,21 @@ class MainViewModel(
             MainIntent.FirstFrameShown -> deleteOldDesigns()
             MainIntent.TryAgain -> tryAgain()
             MainIntent.StartFresh -> startFresh()
-            MainIntent.LeaveApp -> modelSession.value.closeAfterCurrentReply()
+            MainIntent.EnterApp -> enterApp()
+            MainIntent.LeaveApp -> leaveApp()
         }
+    }
+
+    private fun enterApp() {
+        entering = viewModelScope.launch {
+            state.first { it.startScreen != null }
+            modelSession.value.enterApp()
+        }
+    }
+
+    private fun leaveApp() {
+        entering?.cancel()
+        if (state.value.startScreen != null) modelSession.value.leaveApp()
     }
 
     private fun deleteOldDesigns() {

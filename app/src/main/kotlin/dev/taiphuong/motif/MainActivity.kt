@@ -54,6 +54,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        viewModel.onIntent(MainIntent.EnterApp)
+    }
+
     override fun onStop() {
         super.onStop()
         if (!isChangingConfigurations) viewModel.onIntent(MainIntent.LeaveApp)
