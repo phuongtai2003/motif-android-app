@@ -148,6 +148,28 @@ class HistoryScreenTest {
     }
 
     @Test
+    fun `a History whose next page can't be read says so, and Try again brings the designs back`() {
+        val lastCell = savedCells("Tidal Glass", "Slow Harbor", "Amber Static").last()
+        var reads = 0
+        show {
+            when (++reads) {
+                1 -> page(twoCells, nextKey = 1)
+                2 -> PagingSource.LoadResult.Error(IllegalStateException())
+                else -> page(listOf(lastCell))
+            }
+        }
+        waitForViewSwitch()
+
+        composeRule.onNodeWithText(FAILED).assertIsDisplayed()
+        composeRule.onNodeWithText("History").assertIsSelected()
+        composeRule.onNodeWithText(TRY_AGAIN).performClick()
+
+        listOf("Tidal Glass", "Slow Harbor", "Amber Static").forEach { design(it).assertIsDisplayed() }
+        composeRule.onNodeWithText(FAILED).assertDoesNotExist()
+        assertEquals(3, reads)
+    }
+
+    @Test
     fun `History is the selected view, and a tap on another button asks for that view`() {
         show { page(twoCells) }
         waitForViewSwitch()
@@ -215,8 +237,8 @@ class HistoryScreenTest {
 
     private fun design(title: String) = composeRule.onNodeWithContentDescription("$title, card")
 
-    private fun page(cells: List<DesignCell>) =
-        PagingSource.LoadResult.Page<Int, DesignCell>(cells, prevKey = null, nextKey = null)
+    private fun page(cells: List<DesignCell>, nextKey: Int? = null) =
+        PagingSource.LoadResult.Page<Int, DesignCell>(cells, prevKey = null, nextKey = nextKey)
 
     private fun show(
         sources: MutableList<HistoryPages> = mutableListOf(),

@@ -76,11 +76,12 @@ private fun SeenDesigns(
     onIntent: (HistoryIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
+    val hasError = cells.loadState.hasError
     val hasCells = cells.itemCount > 0
     val wereRead = cells.wereRead()
     val isLoading = cells.loadState.refresh is LoadState.Loading && !hasCells && !wereRead
     val onShowView = { key: NavKey -> onIntent(HistoryIntent.ShowView(key)) }
-    if (hasCells || isLoading) {
+    if (!hasError && (hasCells || isLoading)) {
         PagedDesignGrid(
             cells = cells,
             onDesignClick = { onIntent(HistoryIntent.OpenDesign(it)) },
@@ -94,7 +95,7 @@ private fun SeenDesigns(
     } else {
         Column(Modifier.padding(barPadding)) {
             LibraryViewSwitch(LibraryView.HISTORY, onShowView, Modifier.padding(16.dp))
-            if (cells.loadState.refresh is LoadState.Error) LoadFailure(cells::retry) else NothingSeen()
+            if (hasError) LoadFailure(cells::retry) else NothingSeen()
         }
     }
 }
