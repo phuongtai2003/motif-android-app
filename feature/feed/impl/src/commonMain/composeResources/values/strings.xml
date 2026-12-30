@@ -20,6 +20,17 @@
     <string name="feed_mix_working">Mixing %1$s designs</string>
     <string name="feed_mix_failed">Couldn't add designs. Check the free space on this phone.</string>
     <string name="feed_mix_added">%1$s designs added</string>
+    <string name="feed_load_more">Load more</string>
+    <string name="feed_load_more_ready">Load more asks the model for %1$s new designs, one by one. Quick mix adds %1$s at once.</string>
+    <string name="feed_load_more_progress">%1$s of %2$s designs ready</string>
+    <string name="feed_load_more_cancel">Cancel</string>
+    <string name="feed_load_more_battery_saver">The phone is saving battery, so the rest was mixed without the model.</string>
+    <string name="feed_load_more_too_hot">The phone is too hot, so the rest was mixed without the model.</string>
+    <string name="feed_load_more_no_memory">Not enough free memory for the model. Close other apps and try again.</string>
+    <string name="feed_load_more_no_space">Not enough space for the model. Free up some space and try again.</string>
+    <string name="feed_load_more_too_slow">The model took too long and stopped. Try again.</string>
+    <string name="feed_load_more_hung">The model doesn't stop. Close Motif and open it again.</string>
+    <string name="feed_load_more_failed">The model stopped. Try again.</string>
     <string name="feed_start_again_failed">Couldn't fill Feed again. Your designs are still here.</string>
     <string name="feed_hidden">Hidden from Feed</string>
     <string name="feed_hidden_undo">Undo</string>

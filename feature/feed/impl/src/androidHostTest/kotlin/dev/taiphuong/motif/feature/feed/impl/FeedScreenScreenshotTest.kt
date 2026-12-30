@@ -6,6 +6,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.RestReason
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -55,6 +57,35 @@ class FeedScreenScreenshotTest {
 
     @Test
     fun hiddenDark() = captureHidden(darkTheme = true)
+
+    @Test
+    fun loadMoreReadyLight() = captureLoadMore(LoadMoreState.Ready, darkTheme = false)
+
+    @Test
+    fun loadMoreReadyDark() = captureLoadMore(LoadMoreState.Ready, darkTheme = true)
+
+    @Test
+    fun loadMoreWorkingLight() = captureLoadMore(LoadMoreState.Working(readyDesigns = 7), darkTheme = false)
+
+    @Test
+    fun loadMoreWorkingDark() = captureLoadMore(LoadMoreState.Working(readyDesigns = 7), darkTheme = true)
+
+    @Test
+    fun loadMoreBatterySaverLight() = captureLoadMore(LoadMoreState.Done(RestReason.BATTERY_SAVER), darkTheme = false)
+
+    @Test
+    fun loadMoreBatterySaverDark() = captureLoadMore(LoadMoreState.Done(RestReason.BATTERY_SAVER), darkTheme = true)
+
+    @Test
+    fun loadMoreNoMemoryLight() = captureLoadMore(LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = false)
+
+    @Test
+    fun loadMoreNoMemoryDark() = captureLoadMore(LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = true)
+
+    private fun captureLoadMore(loadMore: LoadMoreState, darkTheme: Boolean) {
+        composeRule.showEndOfFeed(cellsOfTenDesigns, darkTheme, loadMore)
+        composeRule.onRoot().captureRoboImage()
+    }
 
     private fun captureHidden(darkTheme: Boolean) {
         composeRule.showFeedWithSecondFrame(cellsOfTenDesigns, darkTheme, offersUndo = true)

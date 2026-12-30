@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.RestReason
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -45,6 +47,47 @@ class FeedScreenScreenshotTest {
 
     @Test
     fun hiddenDark() = capture("hiddenDark", cellsOfTenDesigns, darkTheme = true, offersUndo = true)
+
+    @Test
+    fun loadMoreReadyLight() = captureLoadMore("loadMoreReadyLight", LoadMoreState.Ready, darkTheme = false)
+
+    @Test
+    fun loadMoreReadyDark() = captureLoadMore("loadMoreReadyDark", LoadMoreState.Ready, darkTheme = true)
+
+    @Test
+    fun loadMoreWorkingLight() =
+        captureLoadMore("loadMoreWorkingLight", LoadMoreState.Working(readyDesigns = 7), darkTheme = false)
+
+    @Test
+    fun loadMoreWorkingDark() =
+        captureLoadMore("loadMoreWorkingDark", LoadMoreState.Working(readyDesigns = 7), darkTheme = true)
+
+    @Test
+    fun loadMoreBatterySaverLight() =
+        captureLoadMore("loadMoreBatterySaverLight", LoadMoreState.Done(RestReason.BATTERY_SAVER), darkTheme = false)
+
+    @Test
+    fun loadMoreBatterySaverDark() =
+        captureLoadMore("loadMoreBatterySaverDark", LoadMoreState.Done(RestReason.BATTERY_SAVER), darkTheme = true)
+
+    @Test
+    fun loadMoreNoMemoryLight() =
+        captureLoadMore("loadMoreNoMemoryLight", LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = false)
+
+    @Test
+    fun loadMoreNoMemoryDark() =
+        captureLoadMore("loadMoreNoMemoryDark", LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = true)
+
+    private fun captureLoadMore(name: String, loadMore: LoadMoreState, darkTheme: Boolean) = iosPicture(
+        name = "${this::class.qualifiedName}.$name",
+        widthDp = 412,
+        heightDp = 915,
+        density = 3f,
+        stoppedAtMillis = MILLIS_UNTIL_BAR_MOVED,
+        beforePicture = { onRoot().performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } } },
+    ) {
+        FeedPicture(cellsOfTenDesigns, darkTheme, loadMore = loadMore)
+    }
 
     private fun captureFooter(name: String, mix: MixState, darkTheme: Boolean) =
         capture(name, cellsOfTenDesigns, darkTheme, mix) {

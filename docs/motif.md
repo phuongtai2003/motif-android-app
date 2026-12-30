@@ -152,7 +152,7 @@ Room holds the designs, Paging reads them, and only a tap or the nightly job mak
 - **Paging** (`RoomDesignRepository`): pages of 20, first read 40, `maxSize` 120, placeholders on. With 100 the app could crash at a write, and without placeholders a save moved the list.
 - **Columns:** `AtLeastColumns`, never `GridCells.Adaptive`, which can drop to 1.
 - **Cells:** 4:5, drawn at 360 x 450 dp and scaled. They don't react to touch inside the design.
-- **Footer:** Quick mix adds 20 shuffled designs. Milestone 8 adds Load more with progress and Cancel.
+- **Footer:** Quick mix adds 20 shuffled designs. With a model, Load more adds 20 one by one, with progress and Cancel.
 - **Never empty:** an empty Feed or type gets a shuffled page at once.
 - **New designs come at the end,** so nothing moves while the user looks.
 
@@ -267,7 +267,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 - Android tries the GPU, then the CPU. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
-- From Milestone 8, requests of the user go before the feed and the nightly job.
+- Requests of the user go before Load more, and before the nightly job of Milestone 8.
 - On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A load without room for it fails. On iOS it is in `Library/Caches/engine`, which the system may empty, and the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
 - Picture input (F13) needs `visionBackend` and so a new load.
 

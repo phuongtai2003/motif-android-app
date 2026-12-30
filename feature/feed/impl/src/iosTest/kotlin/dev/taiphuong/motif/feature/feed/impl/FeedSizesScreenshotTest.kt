@@ -166,6 +166,28 @@ class FeedSizesScreenshotTest {
     @Test
     fun problemLargeFontDark() = captureProblem("problemLargeFontDark", LargeFont, darkTheme = true)
 
+    @Test
+    fun loadMoreWidth360Light() = captureLoadMore("loadMoreWidth360Light", Width360)
+
+    @Test
+    fun loadMorePane800Light() = captureLoadMore("loadMorePane800Light", Pane800)
+
+    @Test
+    fun loadMoreLandscapeLight() = captureLoadMore("loadMoreLandscapeLight", Landscape)
+
+    @Test
+    fun loadMoreLargeFontLight() = captureLoadMore("loadMoreLargeFontLight", LargeFont)
+
+    private fun captureLoadMore(name: String, window: Window) =
+        picture(name, window, stoppedAtMillis = MILLIS_UNTIL_BAR_MOVED, beforePicture = { scrollToTheEnd() }) {
+            FeedPicture(
+                cellsEndingWithLongestName,
+                darkTheme = false,
+                onModelBenchmarkClick = {},
+                loadMore = longestLoadMoreLine,
+            )
+        }
+
     private fun capturePane(name: String, window: Window, darkTheme: Boolean) =
         capture(name, window, darkTheme, selectedDesign = cellsOfTenDesigns.first().id)
 
@@ -190,6 +212,7 @@ class FeedSizesScreenshotTest {
     private fun picture(
         name: String,
         window: Window,
+        stoppedAtMillis: Long? = null,
         beforePicture: SkikoComposeUiTest.() -> Unit = {},
         content: @Composable () -> Unit,
     ) = iosPicture(
@@ -198,6 +221,7 @@ class FeedSizesScreenshotTest {
         heightDp = window.heightDp,
         density = window.density,
         fontScale = window.fontScale,
+        stoppedAtMillis = stoppedAtMillis,
         beforePicture = beforePicture,
         content = content,
     )

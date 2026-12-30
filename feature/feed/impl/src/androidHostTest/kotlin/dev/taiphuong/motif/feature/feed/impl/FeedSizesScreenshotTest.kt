@@ -220,6 +220,33 @@ class FeedSizesScreenshotTest {
     @Config(qualifiers = WIDTH_412)
     fun problemLargeFontDark() = captureProblem(darkTheme = true, fontScale = 2f)
 
+    @Test
+    @Config(qualifiers = WIDTH_360)
+    fun loadMoreWidth360Light() = captureLoadMore()
+
+    @Test
+    @Config(qualifiers = PANE_800)
+    fun loadMorePane800Light() = captureLoadMore()
+
+    @Test
+    @Config(qualifiers = LANDSCAPE)
+    fun loadMoreLandscapeLight() = captureLoadMore()
+
+    @Test
+    @Config(qualifiers = WIDTH_412)
+    fun loadMoreLargeFontLight() = captureLoadMore(fontScale = 2f)
+
+    private fun captureLoadMore(fontScale: Float = 1f) {
+        RuntimeEnvironment.setFontScale(fontScale)
+        composeRule.showEndOfFeed(
+            cellsEndingWithLongestName,
+            darkTheme = false,
+            longestLoadMoreLine,
+            onModelBenchmarkClick = {},
+        )
+        composeRule.onRoot().captureRoboImage()
+    }
+
     private fun capturePane(darkTheme: Boolean) =
         capture(darkTheme, selectedDesign = cellsOfTenDesigns.first().id)
 

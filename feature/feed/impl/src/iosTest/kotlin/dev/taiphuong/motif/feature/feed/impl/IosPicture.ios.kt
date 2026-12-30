@@ -18,12 +18,14 @@ internal fun iosPicture(
     heightDp: Int,
     density: Float,
     fontScale: Float = 1f,
+    stoppedAtMillis: Long? = null,
     beforePicture: SkikoComposeUiTest.() -> Unit = {},
     content: @Composable () -> Unit,
 ) = runSkikoComposeUiTest(Size(floor(widthDp * density), floor(heightDp * density)), Density(density, fontScale)) {
+    mainClock.autoAdvance = stoppedAtMillis == null
     setContent(content)
-    waitForIdle()
+    if (stoppedAtMillis == null) waitForIdle() else mainClock.advanceTimeBy(stoppedAtMillis)
     beforePicture()
-    waitForIdle()
+    if (stoppedAtMillis == null) waitForIdle() else mainClock.advanceTimeBy(stoppedAtMillis)
     onRoot().captureRoboImage(this, "$name.png")
 }

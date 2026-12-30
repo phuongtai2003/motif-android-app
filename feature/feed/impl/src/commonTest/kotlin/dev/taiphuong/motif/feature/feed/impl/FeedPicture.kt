@@ -13,6 +13,9 @@ import dev.taiphuong.motif.domain.design.model.ComponentType
 import org.jetbrains.compose.resources.stringResource
 
 internal const val SWIPES_TO_THE_END = 6
+internal const val MILLIS_UNTIL_BAR_MOVED = 1_000L
+
+internal val longestLoadMoreLine = LoadMoreState.Ready
 
 internal val cellsOfThreeTypes = listOf(
     cardCell(1, "Tidal Glass").copy(isSaved = true),
@@ -51,12 +54,17 @@ internal fun FeedPicture(
     mix: MixState = MixState.READY,
     onModelBenchmarkClick: (() -> Unit)? = null,
     offersUndo: Boolean = false,
+    loadMore: LoadMoreState? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     if (offersUndo) OfferUndo(snackbarHostState)
     MotifTheme(darkTheme = darkTheme) {
         FeedContent(
-            state = feedStateOf(cells).copy(mix = mix),
+            state = feedStateOf(cells).copy(
+                mix = mix,
+                hasModel = loadMore != null,
+                loadMore = loadMore ?: LoadMoreState.Ready,
+            ),
             cells = cells.asLoadedPages(),
             freshStarts = 0,
             selectedDesign = selectedDesign,

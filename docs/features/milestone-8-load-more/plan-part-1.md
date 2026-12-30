@@ -88,7 +88,7 @@ A screen reader hears the end of a page, not each design.
 
 - **A bad reply** is a broken one, one with a name that this page has already, planned names included, or one that looks almost like one of the last 30 designs of Feed. The second try is told what was wrong.
 - **Almost the same** means: same template, and background, surface and main color each less than 12 apart in Lab. That is the measure of the test in `plan.md`.
-- **Battery saver and heat** are checked before each design. The rest of the page is then stored in one write.
+- **Battery saver and heat** are checked before each design. The rest of the page is then stored in one write. If they start while a design waits for its turn, the model still writes that one.
 - **Requests of the page wait** until no request of the user runs or waits, and the app is in front.
 - **A reply that fails after the user left** is asked for again when they are back. Android freezes an app [10 seconds after it is cached](https://source.android.com/docs/core/perf/cached-apps-freezer), and then the limit of 60 seconds can run out without the model having worked.
 - **A model that is deleted meanwhile** ends the page, and the footer is the one without a model.
@@ -105,7 +105,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 2. `rule/ColorDistance.kt` (new), `DesignSource.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`. T-1, T-2
 - [x] 3. `ShortRecipe.kt`, `GenerateRecipe.kt`, `rule/PlannedRecipe.kt` (new, out of `CreateDesign.kt`). T-3
 - [x] 4. `usecase/FillFeedPage.kt`, `model/FillStep.kt` (new), `GenerationDomainModule.kt`, `MotifApplicationTest.kt`. T-4 to T-7
-- [ ] 5. T-8. In `docs/motif.md`: 4.2 no longer says that Load more mixes without a model, and 7.6 names the last 30
+- [x] 5. T-8. In `docs/motif.md`: 4.2 no longer says that Load more mixes without a model, and 7.6 names the last 30
 
 ### Pull request 2: `milestone-8/1b-who-goes-first`, on top of the first, hidden
 - [x] 6. `engine/ModelSession.kt`, `model/GenerationRequest.kt`, `GenerateRecipe.kt`. T-9, T-10
@@ -113,9 +113,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 8. `engine/PhoneCondition.kt` (new), `AndroidDevice.android.kt`, `IosDevice.ios.kt`, both platform modules, `FakePhoneCondition.kt` (new), `FillFeedPage.kt`. T-12, T-13
 
 ### Pull request 3: `milestone-8/1c-load-more`, on top of the second, "Closes #376"
-- [ ] 9. `FeedContract.kt`, `FeedViewModel.kt`, `FeedFeatureModule.kt`, `build.gradle.kts`. T-14, T-15
-- [ ] 10. `component/FeedFooter.kt`, `component/LoadMoreFooter.kt` (new), `FeedScreen.kt`, `strings.xml`. T-16, T-17, T-19
-- [ ] 11. T-18, T-20, T-21. `docs/project-overview.md`, `docs/motif.md` 7.2, ticks here and in `parts.md`
+- [x] 9. `FeedContract.kt`, `FeedViewModel.kt`, `FeedFeatureModule.kt`, `build.gradle.kts`. T-14, T-15
+- [x] 10. `component/FeedFooter.kt`, `component/LoadMoreFooter.kt` (new), `FeedScreen.kt`, `strings.xml`. T-16, T-17, T-19
+- [x] 11. T-18, T-20, T-21. `docs/project-overview.md`, `docs/motif.md` 7.2, ticks here and in `parts.md`
 
 ## Test cases
 
@@ -147,7 +147,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 1. **New designs push the footer down.** Nothing on screen may move, so after two or three designs the progress and "Cancel" are below the screen, and the user meets them again at the end of Feed. The developer chose this over a bar that stays at the bottom, as in Create.
 2. **The test screen for models uses the new wording too.** It has the same prompt, and it should measure the one that is really used. Old results stay, but can't be compared exactly.
-3. **"Too hot" starts at Android's level "moderate".** Android says that apps should ["reduce power immediately"](https://source.android.com/docs/core/power/thermal-mitigation) there. If one page alone brings the vivo to it, the limit moves up to "severe".
+3. **"Too hot" starts at Android's level "moderate".** Android says that apps should ["reduce power immediately"](https://source.android.com/docs/core/power/thermal-mitigation) there. One page alone brought the vivo only to "light".
 
 ## Needs approval
 
@@ -157,14 +157,16 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Risks
 
+- **The model's own colors stay close to what it saw.** In T-8 it wrote 38 of 40 designs. The other two places got their planned design, because both tries looked almost like an earlier one. No name came twice in a page, and all 40 had a contrast of at least 7.4:1. A design took 4.9 seconds on the cloud computer.
 - **The change is safe as long as every request of the user keeps its place in `ModelSession`.** `USER` is the default, and the tests of sorting, creating and the benchmark stay as they are.
-- **Scrolling while the model writes was never measured.** If T-21 fails, the next design waits until the grid stands still.
+- **Scrolling is close to the limit while the model writes.** On the vivo 91.7% of the frames came within 32 ms (T-21), and 100% without a page. If it gets worse, the next design can wait until the grid stands still.
 - **The page holds the model in memory** for one to two minutes, about 0.9 GB. If the system ends the app, the stored designs stay.
 - **A second `MainActivity` that opens over the first one** starts before the first one stops. The page would then wait until the app is left and opened again. Nothing in Motif does this, so it is not handled. The notification of part 3 must not open a second one.
+- **Back on Feed ends the page if Motif was not opened by its icon.** Android then closes the screen instead of moving it to the back. It happened only with a start by `adb`. The notification of part 3 must open Motif as the icon does.
 - **No real iPhone was tried.** On the simulator the model runs on the CPU.
 
 ## Checks
 
-- [ ] Review: shared code, order of requests, background
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: one small finding, accepted under "Behavior" (30 December, `bfc7897`)
+- [x] Testing: passes on Android, iOS and the emulator with a real model, AC-10 on the vivo (30 December, `d5f8ef4`)
+- [x] Security testing: ready (30 December, `8e8acc4`)
