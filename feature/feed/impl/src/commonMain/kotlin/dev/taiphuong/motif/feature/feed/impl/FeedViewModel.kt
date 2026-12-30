@@ -67,6 +67,7 @@ internal class FeedViewModel(
         viewModelScope.launch { followFirstDesignOfSelectedType() }
         viewModelScope.launch { followFeedNumber() }
         viewModelScope.launch { followModels() }
+        viewModelScope.launch { endPageWhenTastesChange() }
     }
 
     fun onIntent(intent: FeedIntent) {
@@ -121,6 +122,12 @@ internal class FeedViewModel(
     private fun cancelLoadMore() {
         pageJob?.cancel()
         _state.update { it.copy(loadMore = LoadMoreState.Ready) }
+    }
+
+    private suspend fun endPageWhenTastesChange() {
+        tasteSettingsRepository.observeWantsFreshFeed().distinctUntilChanged().collect { isWanted ->
+            if (isWanted) cancelLoadMore()
+        }
     }
 
     private fun quickMix() {

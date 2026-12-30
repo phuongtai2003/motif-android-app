@@ -1078,6 +1078,26 @@ class FeedViewModelTest {
     }
 
     @Test
+    fun `a page that waits ends as soon as the tastes change`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.LoadMore)
+        engine.answerFor(designs = 1)
+        viewModel.awaitLoadMore(LoadMoreState.Working(1))
+
+        tasteSettings.setWantsFreshFeed(true)
+        runCurrent()
+        tasteSettings.setWantsFreshFeed(false)
+        engine.answerFor(designs = 19)
+        runCurrent()
+
+        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
+        assertEquals(1, repository.addedPages.size)
+    }
+
+    @Test
     fun `designs that were seen are written once and together when the feed is left`() = runTest {
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
