@@ -22,7 +22,7 @@ Today a design is one of three handwritten templates, and Gemma only fills in te
 
 - **No model, or a small one:** Feed shows ready-made arrangements, and Shuffle changes their looks and colors.
 - **Nothing usable in the reply:** one retry, then an error in Create or a ready-made design in Feed.
-- **End of the list:** the last page of the reel offers Load more. A swipe alone never makes designs.
+- **End of the list:** opened from Feed, the last page of the reel offers Load more. A swipe alone never makes designs.
 
 ## Acceptance criteria
 
@@ -57,7 +57,7 @@ Reel:
 
 - Gemma never writes code, and nothing is drawn with a WebView. Both stay as in `docs/motif.md`.
 - One level of grouping, and at most 14 lines. Code stops the model there.
-- What doesn't fit on one page is left out from the end, because Gemma writes the most important block first.
+- What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored, because Gemma writes the most important block first. So the prompt (AC-9) names only what is shown.
 
 ## Feasibility
 
@@ -75,6 +75,7 @@ Tested on 30 December 2026 with the real Gemma 4 E2B on a computer. Times are to
 | A2UI's own format | 8 | 2 can be read | 19 s, 27 s |
 | Free drawing | 5 | 2 can be read, neither looks like its subject | 17 s, 20 s |
 
+- **Time:** 2 of the 40 screens took 15 seconds or more, both with over 14 lines. The limit of 14 lines cuts that.
 - **Biggest risk:** the content. Code repairs colors and layout, but not a big number without a meaning or keys in the wrong order.
 - **Randomness must come from code,** not from Gemma: type, subject, offered blocks and looks.
 - **Sameness:** each block needs several looks, otherwise all designs feel related.

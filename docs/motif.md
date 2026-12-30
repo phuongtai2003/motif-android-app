@@ -53,10 +53,10 @@ Test phone: vivo V2352A (Snapdragon 8s Gen 3, 12 GB, Android 16).
 
 ## 2. How it works
 
-1. The app ships handwritten **templates**: a composable and a JSON manifest each.
+1. The app ships handwritten **templates**, and **blocks** from Milestone 9 on (6.9): a composable and a JSON manifest each.
 2. All templates share one set of **tokens**, such as `radius`, `primary` and `blur`.
 3. Code picks theme, style, color tone and component from the user's tastes. In Create, the request comes first.
-4. Gemma returns a **recipe**: template id, token values, texts and tags.
+4. Gemma returns a **recipe**: template id or arranged blocks, token values, texts and tags.
 5. The app validates the recipe, then draws it, writes its prompt and exports its code.
 
 The recipe is the single source of truth. A slider changes a token, and design and prompt update without the AI.
@@ -174,7 +174,7 @@ Layouts follow the window or pane, never the device type.
 | Under 480 dp high | Rail | One pane |
 
 - Two panes select the first design by themselves.
-- Detail puts design and controls side by side from 600 dp wide or under 480 dp high. On a half-open foldable the design is above the fold.
+- Detail puts design and controls side by side from 600 dp wide or under 480 dp high, from F23 on only after a tap on "Customize". On a half-open foldable the design is above the fold.
 - A turn, fold or resize keeps selection, edits, locks and scroll position.
 - Every template works from 280 to 1200 dp wide and at 200% font size.
 
@@ -255,8 +255,8 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 - A **block** is a composable and a manifest: its values, tokens, a few looks and a prompt sentence. An **arrangement** is the ordered list of blocks of one design. Blocks can stand side by side or on a panel, but a panel holds no other panel.
 - Gemma writes one short line for each block, such as `big: 2.4 m | High tide`, at most 14. JSON with nesting broke too often.
 - Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects.
-- Broken lines are dropped, and numbers and colors repaired. What doesn't fit on one page is left out from the end.
-- Shuffle and the controls change tokens and looks, never the arrangement.
+- Broken lines are dropped, and numbers and colors repaired. What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored. Other sizes scale it.
+- Shuffle and the controls change tokens and looks, never the arrangement. So these designs have no template lock (F6).
 - Screens have the type `screen`. Feed shows the top 450 dp, drawn at 360 x 740 dp.
 - Look: shapes, morphs, wavy progress and large titles. Colors, corners and fonts come from the tokens. Pictures are an emoji on a shape.
 - The prompt is one sentence for the type and subject, then one for each block in its order, then `responsivePrompt`.
@@ -294,6 +294,8 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.4 Generating one recipe
 
+For a template. An arranged design (6.9) has the request or a subject and the offered blocks in step 2, and lines in place of JSON in step 3.
+
 1. `ComboPicker` picks theme, style, tone and component. Create fills in only what the request leaves open.
 2. Code picks one matching template. It goes into the prompt, with ranges narrowed by the presets.
 3. One recipe for each call. Parse the first complete JSON object and validate it.
@@ -301,7 +303,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.5 Prompt
 
-Writing costs about 45 ms a token, so the reply is one line of flat JSON with names, texts, colors and tags. Every key is required. The user's request is data and never executed.
+Writing costs about 45 ms a token, so the reply for a template is one line of flat JSON with names, texts, colors and tags. Every key is required. The user's request is data and never executed.
 
 ### 7.6 Validation
 
