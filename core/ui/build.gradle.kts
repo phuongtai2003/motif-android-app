@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.render)
             implementation(projects.domain.design)
+            implementation(projects.domain.taste)
             implementation(libs.androidx.paging.compose)
         }
         commonTest.dependencies {
@@ -16,6 +17,11 @@ kotlin {
         }
         getByName("androidHostTest").dependencies {
             implementation(libs.androidx.paging.testing)
+            implementation(libs.kotlinx.serialization.json)
         }
     }
+}
+
+tasks.withType<Test>().configureEach {
+    inputs.files(rootDir.resolve("data/design/assets")).withPathSensitivity(PathSensitivity.RELATIVE)
 }

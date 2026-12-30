@@ -1,16 +1,10 @@
 package dev.taiphuong.motif.feature.onboarding.impl.step
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.designsystem.pick.PaletteBlock
-import dev.taiphuong.motif.core.render.hexToColor
 import dev.taiphuong.motif.core.ui.AtLeastColumns
-import dev.taiphuong.motif.domain.design.model.Palette
+import dev.taiphuong.motif.core.ui.taste.PaletteBlocks
 import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.Tag
@@ -36,19 +30,3 @@ internal fun TonesStep(tones: List<TonePreset>, picks: Picks, keepsLastPick: Boo
         }
     }
 }
-
-@Composable
-private fun PaletteBlocks(palettes: List<Palette>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        palettes.forEach { palette ->
-            PaletteBlock(
-                ground = palette.color("bg"),
-                dot = palette.color("accent"),
-                bar = palette.color("primary"),
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-private fun Palette.color(token: String): Color = hexToColor(colors.getValue(token).hex)

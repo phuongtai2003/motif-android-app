@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.detail.impl.component
+package dev.taiphuong.motif.core.designsystem
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
@@ -7,4 +7,4 @@ import androidx.compose.runtime.Composable
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal actual fun isKeyboardOpen(): Boolean = WindowInsets.isImeVisible
+actual fun isKeyboardOpen(): Boolean = WindowInsets.isImeVisible

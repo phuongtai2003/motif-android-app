@@ -1,0 +1,37 @@
+package dev.taiphuong.motif.feature.create.impl
+
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.onRoot
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import com.github.takahirom.roborazzi.captureRoboImage
+import org.robolectric.RuntimeEnvironment
+
+internal typealias ActivityComposeRule =
+    AndroidComposeTestRule<ActivityScenarioRule<ComponentActivity>, ComponentActivity>
+
+private const val DENSITY_OF_MDPI = 160
+
+internal fun CreateLook.applyToPhone() {
+    val dpi = (density * DENSITY_OF_MDPI).toInt()
+    RuntimeEnvironment.setQualifiers("w${widthDp}dp-h${heightDp}dp-${dpi}dpi")
+    RuntimeEnvironment.setFontScale(fontScale)
+}
+
+internal fun ActivityComposeRule.openKeyboard(heightDp: Int) {
+    val type = WindowInsetsCompat.Type.ime()
+    val keyboard = Insets.of(0, 0, 0, (heightDp * density.density).toInt())
+    val insets = WindowInsetsCompat.Builder().setInsets(type, keyboard).setVisible(type, true).build()
+    runOnUiThread { ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, insets) }
+}
+
+internal fun ActivityComposeRule.capture(picture: CreatePictureCase) {
+    mainClock.autoAdvance = false
+    setContent { CreatePicture(picture.state.state, picture.look.isDark) }
+    if (picture.state.isKeyboardOpen) openKeyboard(picture.look.keyboardDp)
+    mainClock.advanceTimeBy(MILLIS_UNTIL_BAR_MOVED)
+    onRoot().captureRoboImage("src/screenshots/androidHostTest/${picture.name}.png")
+}

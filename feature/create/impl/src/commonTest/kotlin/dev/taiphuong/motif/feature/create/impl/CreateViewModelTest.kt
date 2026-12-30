@@ -1,12 +1,9 @@
 package dev.taiphuong.motif.feature.create.impl
 
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
-import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
-import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
@@ -24,17 +21,12 @@ import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.repository.ModelState
-import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
-import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
-import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.Picks
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.repository.designMaterial
 import dev.taiphuong.motif.domain.taste.rule.sampleDesign
-import dev.taiphuong.motif.domain.taste.usecase.RateDesign
-import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -512,22 +504,12 @@ class CreateViewModelTest {
     private fun TestScope.createViewModel(
         repository: DesignRepository = designs,
         models: FakeModelRepository = this@CreateViewModelTest.models,
-    ): CreateViewModel {
-        val session = ModelSession(watchedEngine, models, backgroundScope)
-        val tastes = FakeTasteRepository()
-        return CreateViewModel(
-            repository,
-            templates,
-            models,
-            ReadDesignRequest(session, templates),
-            CreateDesign(
-                templates,
-                ReadTastes(tastes, FakeTasteSettingsRepository()),
-                GenerateRecipe(session),
-                RateDesign(repository, FakeCollectionRepository(), templates, tastes),
-            ),
-        )
-    }
+    ): CreateViewModel = createViewModelWith(
+        ModelSession(watchedEngine, models, backgroundScope),
+        models,
+        repository,
+        templates,
+    )
 
     private fun TestScope.loadModelAgain() {
         models.show(smallModel, ModelState.Downloading(savedBytes = 1))

@@ -90,10 +90,10 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 2. `CreateContract.kt`, `CreateViewModel.kt`, `di/CreateFeatureModule.kt` (new), `SharedModules.kt`, `MotifGraphTest`, `IosGraphTest`. T-1 to T-7
 
 ### Pull request 2: the screen
-- [ ] 3. The two moves above, with their strings. No onboarding or Detail picture changes.
-- [ ] 4. `MotifIcons.Draw` and `Dashboard`, from Material Symbols Rounded like the others.
-- [ ] 5. `CreateScreen.kt`, `CreatePreview.kt`, `strings.xml`, and in `component/`: `RequestBox`, `WishTiles`, `WishTile`, `TilePicture`, `RequestPanel`, `Examples` (all new). The value-based `TextField`, as in `CollectionNameDialog`. T-8, T-9
-- [ ] 6. Motion: the tiles pop in 80 ms apart and slide into one row with `Modifier.animateBounds`.
+- [x] 3. The two moves above, with their strings. No onboarding or Detail picture changes.
+- [x] 4. `MotifIcons.Draw` and `Dashboard`, from Material Symbols Rounded like the others.
+- [x] 5. `CreateScreen.kt`, `CreatePreview.kt`, `strings.xml`, and in `component/`: `RequestBox`, `WishTiles`, `WishTile`, `TilePicture`, `RequestPanel`, `Examples` (all new). The value-based `TextField`, as in `CollectionNameDialog`. T-8, T-9
+- [x] 6. Motion: the tiles pop in 80 ms apart and slide into one row with `Modifier.animateBounds`.
 - [ ] 7. Pictures on Android and iOS. T-10
 
 ### Pull request 3: in the bar

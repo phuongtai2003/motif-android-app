@@ -6,7 +6,6 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
-import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
 import dev.taiphuong.motif.domain.generation.model.ReadRequestResult
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
@@ -28,7 +27,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.withIndex
 import kotlinx.coroutines.launch
 
-private const val LONGEST_TEXT = 300
+internal const val LONGEST_TEXT = 300
 
 internal class CreateViewModel(
     private val designRepository: DesignRepository,
@@ -137,10 +136,8 @@ internal class CreateViewModel(
     }
 }
 
-private fun CreateUiState.withModel(): CreateUiState {
-    val missedModel = (request as? CreateRequest.Failed)?.problem == CreateProblem.Model(FailureReason.MODEL_MISSING)
-    return copy(hasModel = true, request = if (missedModel) request?.withoutResult() else request)
-}
+private fun CreateUiState.withModel(): CreateUiState =
+    copy(hasModel = true, request = if (request?.missedModel == true) request.withoutResult() else request)
 
 private fun CreateRequest.withoutResult(): CreateRequest? = found?.let(CreateRequest::Canceled)
 
