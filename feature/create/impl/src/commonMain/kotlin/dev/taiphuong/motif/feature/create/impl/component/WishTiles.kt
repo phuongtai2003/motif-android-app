@@ -1,7 +1,5 @@
 package dev.taiphuong.motif.feature.create.impl.component
 
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.animateBounds
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,10 +13,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.feature.create.impl.CreateProblem
@@ -54,24 +50,18 @@ internal fun WishTiles(state: CreateUiState, isOneRow: Boolean, modifier: Modifi
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun FourTiles(request: CreateRequest?, isOneRow: Boolean) {
     val isReading = request is CreateRequest.Reading
     val hasNoTemplate = request is CreateRequest.Failed && request.problem is CreateProblem.NoTemplate
-    val slide = MaterialTheme.motionScheme.defaultSpatialSpec<Rect>()
-    LookaheadScope {
-        TileGrid(columns = if (isOneRow) Wish.entries.size else COLUMNS) {
-            Wish.entries.forEachIndexed { index, wish ->
-                WishTile(
-                    wish = wish,
-                    look = tileLook(wish, request?.found, isReading, hasNoTemplate),
-                    isSmall = isOneRow,
-                    modifier = Modifier
-                        .animateBounds(this@LookaheadScope, boundsTransform = { _, _ -> slide })
-                        .popInAfter(isReading, index),
-                )
-            }
+    TileGrid(columns = if (isOneRow) Wish.entries.size else COLUMNS) {
+        Wish.entries.forEachIndexed { index, wish ->
+            WishTile(
+                wish = wish,
+                look = tileLook(wish, request?.found, isReading, hasNoTemplate),
+                isSmall = isOneRow,
+                modifier = Modifier.popInAfter(isReading, index),
+            )
         }
     }
 }

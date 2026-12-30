@@ -20,6 +20,7 @@ internal fun stateWith(request: CreateRequest) = CreateUiState(request.text, has
 internal enum class CreatePictureState(val state: CreateUiState, val isKeyboardOpen: Boolean = false) {
     START(CreateUiState(hasModel = true)),
     KEYBOARD(CreateUiState(previewWishes.text, hasModel = true), isKeyboardOpen = true),
+    KEYBOARD_AFTER_DONE(previewDone, isKeyboardOpen = true),
     READING(stateWith(CreateRequest.Reading(previewWishes.text))),
     MAKING(stateWith(CreateRequest.Making(previewWishes))),
     DONE(previewDone),
