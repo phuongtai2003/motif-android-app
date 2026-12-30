@@ -72,7 +72,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 ### Pull request 2: `milestone-7/3b-create-a-design`, on top of the first, "Closes #343"
 - [x] 3. `Contrast.kt`, `Shuffle.kt`, `RecipeValidator.kt`, `ShortRecipe.kt`, `SortingPrompt.kt`. T-6, T-7
 - [x] 4. `model/CreateDesignResult.kt`, `usecase/CreateDesign.kt` (both new), `GenerationDomainModule.kt`, `build.gradle.kts`, `MotifApplicationTest.kt`. T-8, T-9
-- [ ] 5. T-10. `docs/motif.md`: 18 of 20 is for Gemma 4 E2B (F4), Create shows an error after two bad replies (7.4), "requests go first" (7.2) and "one of the last 30" (7.6) come with Milestone 8. The ticks here and in `parts.md`
+- [x] 5. T-10. `docs/motif.md`: 18 of 20 is for Gemma 4 E2B (F4), Create shows an error after two bad replies (7.4), "requests go first" (7.2) and "one of the last 30" (7.6) come with Milestone 8. The ticks here and in `parts.md`
 
 ## Test cases
 
@@ -101,8 +101,10 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Risks
 
-- **The wording was tried on 30 December 2026** with the real Gemma 4 E2B on a Linux computer: 122 designs for 23 requests in eight wordings, no broken reply. With today's wording and the example of the template, a delete button came out as "Forest Clear" because the taste was nature. This wording was the last one and has only 8 designs behind it, so T-10 has to confirm it.
-- **The model sometimes writes about the design,** such as "A refreshing blue card design". Less often than before, not never.
+- **The wording holds.** T-10 on 30 December 2026 (Linux, CPU, engine 0.21.0): 20 of 20 typed requests became a saved design at the first try, each with at least 6:1 for its text. Before that, eight wordings were compared on 122 designs, also without a broken reply. With today's wording a delete button came out as "Forest Clear", because the taste was nature.
+- **A topic outside the lists can mix with a taste.** "A card for my grandma's birthday" became "Grandma's Day Trip", because travel was picked.
+- **Sorting misses "minimal" in "minimal card",** so that card came out editorial. The tile of part 5 corrects it.
+- **The button of a card can have the color of the card.** In "a card for the next train to Kyoto, black and white" both are white, and only its text shows. No check looks at `primary`.
 - **Shared code changes:** the contrast fallback and the check for empty texts also reach the benchmark of the test screen.
 
 ## Checks
