@@ -127,7 +127,7 @@ Six stacked pull requests on `milestone-6/4g-starts-with-welcome`. Each names #3
 - [x] 7. `PictureLook` gets a dark twin of each size, and onboarding the pictures for it. T-13
 
 ### 5e: "Start over"
-- [ ] 8. `StartOverNavKey` and the same files. T-10, T-12
+- [x] 8. `StartOverNavKey` and the same files. T-10, T-12
 
 ### 5f: the Tastes page
 - [ ] 9. `TastesNavKey` and the same files, with `tastes/component/TasteQuestions.kt`. T-11, T-12
