@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LayoutBoundsHolder
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
@@ -18,6 +20,8 @@ import dev.taiphuong.motif.core.model.DesignId
 
 private const val FOOTER = "footer"
 private const val FOOTER_WITHOUT_CELLS = "footer without cells"
+private const val MILLIS_UNTIL_SEEN = 1_000L
+private const val VISIBLE_PART_OF_SEEN = 0.5f
 
 @Composable
 fun PagedDesignGrid(
@@ -32,17 +36,20 @@ fun PagedDesignGrid(
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     footerWithoutCells: Boolean = false,
+    onSeen: ((DesignId) -> Unit)? = null,
 ) {
     val gapMotion = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val showsLoneFooter = footerWithoutCells && cells.wereRead()
     val headerKeys = if (header != null) listOf(HEADER) else emptyList()
+    val boundsBetweenBars = remember { LayoutBoundsHolder() }
     DesignGridFrame(
         itemKeys = headerKeys + cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
         loadedCells = cells.itemSnapshotList.items,
         onSavedChange = onSavedChange,
         contentPadding = contentPadding,
         modifier = modifier,
+        boundsBetweenBars = boundsBetweenBars.takeIf { onSeen != null },
     ) { askOrChangeSaved ->
         if (header != null) {
             item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
@@ -68,7 +75,7 @@ fun PagedDesignGrid(
                         fadeInSpec = null,
                         placementSpec = gapMotion,
                         fadeOutSpec = fadeMotion,
-                    ),
+                    ).reportSeen(boundsBetweenBars, onSeen?.let { report -> { report(cell.id) } }),
                 )
             }
         }
@@ -79,6 +86,15 @@ fun PagedDesignGrid(
         }
     }
 }
+
+private fun Modifier.reportSeen(boundsBetweenBars: LayoutBoundsHolder, onSeen: (() -> Unit)?): Modifier =
+    if (onSeen == null) {
+        this
+    } else {
+        onVisibilityChanged(MILLIS_UNTIL_SEEN, VISIBLE_PART_OF_SEEN, boundsBetweenBars) { isVisible ->
+            if (isVisible) onSeen()
+        }
+    }
 
 @Composable
 fun LazyPagingItems<DesignCell>.wereRead(): Boolean {

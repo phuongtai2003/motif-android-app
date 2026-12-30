@@ -865,7 +865,7 @@ class FeedViewModelTest {
         assertEquals(repository.freshPages.single().map { it.title }, viewModel.shownCells().map { it.title })
         assertNull(state.selectedType)
         assertEquals(repository.observeFirstOfFeed(type = null).first(), state.firstDesign)
-        assertEquals(FeedEffect.ShowTop, viewModel.effects.first())
+        assertEquals(2, state.feedNumber)
         assertEquals(emptyList(), repository.addedPages)
     }
 
@@ -911,7 +911,7 @@ class FeedViewModelTest {
         awaitEndOfMix(viewModel, MixState.ADDED)
 
         assertNull(viewModel.state.value.selectedType)
-        assertEquals(FeedEffect.ShowTop, viewModel.effects.first())
+        assertEquals(2, viewModel.state.value.feedNumber)
         assertEquals(1, repository.freshPages.size)
     }
 
@@ -980,7 +980,7 @@ class FeedViewModelTest {
         repeat(3) { viewModel.onIntent(FeedIntent.Shown) }
         runCurrent()
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
-        assertEquals(FeedEffect.ShowTop, viewModel.effects.first())
+        viewModel.state.first { it.feedNumber == 2L }
         awaitEndOfMix(viewModel, MixState.ADDED)
 
         assertEquals(1, repository.addedPages.size)
@@ -1003,6 +1003,93 @@ class FeedViewModelTest {
 
         assertEquals(emptyList(), repository.freshPages)
         assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
+    }
+
+    @Test
+    fun `a new feed number shows All with one read and takes the last results away`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val typesRead = mutableListOf<ComponentType?>()
+        val viewModel = viewModelOf(
+            object : DesignRepository by repository {
+                override fun feed(type: ComponentType?): Flow<PagingData<Design>> {
+                    typesRead += type
+                    return repository.feed(type)
+                }
+            },
+        )
+        assertTrue(viewModel.state.value.isLoading)
+        runCurrent()
+        assertEquals(1, viewModel.state.value.feedNumber)
+        assertFalse(viewModel.state.value.isLoading)
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        assertEquals(listOf(null, ComponentType.BUTTON), typesRead)
+
+        repository.startNewDay(emptyList())
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertEquals(2, state.feedNumber)
+        assertNull(state.selectedType)
+        assertEquals(tidalGlass.id, state.firstDesign)
+        assertEquals(MixState.READY, state.mix)
+        assertEquals(listOf(null, ComponentType.BUTTON, null), typesRead)
+    }
+
+    @Test
+    fun `a new day without designs of the picked type mixes none for it`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        runCurrent()
+        repository.markSeen(setOf(lemonPress.id))
+
+        repository.startNewDay(emptyList())
+        runCurrent()
+
+        assertEquals(listOf(tidalGlassCell), viewModel.shownCells())
+        assertEquals(emptyList(), repository.addedPages)
+    }
+
+    @Test
+    fun `a page that waits goes on after a new day and adds its designs at the end`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.LoadMore)
+        engine.answerFor(designs = 1)
+        viewModel.awaitLoadMore(LoadMoreState.Working(1))
+
+        repository.startNewDay(emptyList())
+        runCurrent()
+        assertEquals(LoadMoreState.Working(1), viewModel.state.value.loadMore)
+        engine.answerFor(designs = 19)
+        viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
+        runCurrent()
+
+        assertEquals(20, repository.addedPages.size)
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells().take(2))
+        assertEquals(22, viewModel.shownCells().size)
+    }
+
+    @Test
+    fun `designs that were seen are written once and together when the feed is left`() = runTest {
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+
+        listOf(tidalGlass, lemonPress, tidalGlass).forEach { viewModel.onIntent(FeedIntent.Seen(it.id)) }
+        assertEquals(emptyList(), repository.seenWrites)
+        repeat(2) { viewModel.onIntent(FeedIntent.Left) }
+        assertEquals(listOf(setOf(tidalGlass.id, lemonPress.id)), repository.seenWrites)
+
+        viewModel.onIntent(FeedIntent.Seen(lemonPress.id))
+        viewModel.onIntent(FeedIntent.Left)
+        assertEquals(setOf(lemonPress.id), repository.seenWrites.last())
     }
 
     private suspend fun TestScope.viewModelAfterFailedStart(repository: FakeDesignRepository): FeedViewModel {

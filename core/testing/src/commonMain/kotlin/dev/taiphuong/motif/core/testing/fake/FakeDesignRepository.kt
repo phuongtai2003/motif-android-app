@@ -41,6 +41,7 @@ class FakeDesignRepository(
     val addedSources = mutableListOf<DesignSource>()
     val freshPages = mutableListOf<List<Recipe>>()
     val newDayPages = mutableListOf<List<Recipe>>()
+    val seenWrites = mutableListOf<Set<DesignId>>()
 
     fun setDesigns(designs: List<Design>) {
         storedDesigns.value = designs.map { StoredDesign(it) }
@@ -108,6 +109,7 @@ class FakeDesignRepository(
     override suspend fun markSeen(ids: Set<DesignId>) {
         delay(writeMillis)
         if (failsWrites) return
+        seenWrites += ids
         val visitNumber = ++visitCount
         storedDesigns.update { stored ->
             stored.map { if (it.design.id in ids) it.copy(visitNumber = visitNumber) else it }

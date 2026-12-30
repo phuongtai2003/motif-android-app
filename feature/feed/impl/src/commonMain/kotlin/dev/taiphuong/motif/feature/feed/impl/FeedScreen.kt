@@ -18,14 +18,12 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -77,11 +75,10 @@ internal fun FeedScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val showsTwoPanes = LocalShowsTwoPanes.current
     val snackbarHostState = remember { SnackbarHostState() }
-    var freshStarts by rememberSaveable { mutableIntStateOf(0) }
-    FeedEffects(viewModel, snackbarHostState, onShowDetail, onNavigate, onShowTop = { freshStarts++ })
+    FeedEffects(viewModel, snackbarHostState, onShowDetail, onNavigate)
     LifecycleResumeEffect(viewModel) {
         viewModel.onIntent(FeedIntent.Shown)
-        onPauseOrDispose {}
+        onPauseOrDispose { viewModel.onIntent(FeedIntent.Left) }
     }
     if (showsTwoPanes && isOnTop) {
         SelectFirstDesign(firstDesign = state.firstDesign.takeUnless { state.firstHasNoCell }, onSelect = onShowDetail)
@@ -89,7 +86,6 @@ internal fun FeedScreen(
     FeedContent(
         state = state,
         cells = state.cells.collectAsLazyPagingItems(),
-        freshStarts = freshStarts,
         selectedDesign = openDesign.takeIf { showsTwoPanes },
         snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
@@ -103,7 +99,6 @@ private fun FeedEffects(
     snackbarHostState: SnackbarHostState,
     onShowDetail: (DesignId) -> Unit,
     onNavigate: (NavKey) -> Unit,
-    onShowTop: () -> Unit,
 ) {
     val hidden = stringResource(Res.string.feed_hidden)
     val undo = stringResource(Res.string.feed_hidden_undo)
@@ -131,8 +126,6 @@ private fun FeedEffects(
                 snackbarScope.showMessage(snackbarHostState, startAgainFailure, retry) {
                     viewModel.onIntent(FeedIntent.StartAgain)
                 }
-
-            FeedEffect.ShowTop -> onShowTop()
         }
     }
 }
@@ -141,14 +134,15 @@ private fun FeedEffects(
 internal fun FeedContent(
     state: FeedUiState,
     cells: LazyPagingItems<DesignCell>,
-    freshStarts: Int,
     selectedDesign: DesignId?,
     snackbarHostState: SnackbarHostState,
     onIntent: (FeedIntent) -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+        key(state.feedNumber) { rememberTopAppBarState() },
+    )
     Box(modifier) {
         ColorClouds(Modifier.matchParentSize())
         Scaffold(
@@ -163,7 +157,7 @@ internal fun FeedContent(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
-            FeedDesigns(state, cells, freshStarts, selectedDesign, onIntent, barPadding)
+            FeedDesigns(state, cells, selectedDesign, onIntent, barPadding)
         }
         state.lastResult()?.let { ResultForScreenReader(it) }
     }
@@ -173,7 +167,6 @@ internal fun FeedContent(
 private fun FeedDesigns(
     state: FeedUiState,
     cells: LazyPagingItems<DesignCell>,
-    freshStarts: Int,
     selectedDesign: DesignId?,
     onIntent: (FeedIntent) -> Unit,
     barPadding: PaddingValues,
@@ -187,18 +180,21 @@ private fun FeedDesigns(
             FeedProblem(Res.string.feed_load_failed, onRetry = cells::retry, modifier = Modifier.padding(barPadding))
 
         else -> Box {
-            key(state.selectedType, freshStarts) {
-                PagedDesignGrid(
-                    cells = cells,
-                    onDesignClick = { onIntent(FeedIntent.OpenDesign(it)) },
-                    onSavedChange = { id, isSaved -> onIntent(FeedIntent.SetSaved(id, isSaved)) },
-                    onAddToCollection = { onIntent(FeedIntent.AddToCollection(it)) },
-                    onNotForMe = { onIntent(FeedIntent.NotForMe(it)) },
-                    contentPadding = barPadding,
-                    selectedDesign = selectedDesign,
-                    footer = { Footer(state, onIntent) },
-                    footerWithoutCells = state.firstHasNoCell,
-                )
+            if (state.feedNumber != null) {
+                key(state.selectedType, state.feedNumber) {
+                    PagedDesignGrid(
+                        cells = cells,
+                        onDesignClick = { onIntent(FeedIntent.OpenDesign(it)) },
+                        onSavedChange = { id, isSaved -> onIntent(FeedIntent.SetSaved(id, isSaved)) },
+                        onAddToCollection = { onIntent(FeedIntent.AddToCollection(it)) },
+                        onNotForMe = { onIntent(FeedIntent.NotForMe(it)) },
+                        contentPadding = barPadding,
+                        selectedDesign = selectedDesign,
+                        footer = { Footer(state, onIntent) },
+                        footerWithoutCells = state.firstHasNoCell,
+                        onSeen = { onIntent(FeedIntent.Seen(it)) },
+                    )
+                }
             }
             if (state.isLoading) FeedLoading(Modifier.padding(barPadding))
         }

@@ -43,6 +43,7 @@ internal val cellsEndingWithLongestName = cellsOfTenDesigns.dropLast(1) + cardCe
 internal fun feedStateOf(cells: List<DesignCell>) = FeedUiState(
     types = listOf(ComponentType.CARD, ComponentType.BUTTON),
     firstDesign = cells.firstOrNull()?.id,
+    feedNumber = 1,
 )
 
 @Composable
@@ -66,7 +67,6 @@ internal fun FeedPicture(
                 loadMore = loadMore ?: LoadMoreState.Ready,
             ),
             cells = cells.asLoadedPages(),
-            freshStarts = 0,
             selectedDesign = selectedDesign,
             snackbarHostState = snackbarHostState,
             onIntent = {},

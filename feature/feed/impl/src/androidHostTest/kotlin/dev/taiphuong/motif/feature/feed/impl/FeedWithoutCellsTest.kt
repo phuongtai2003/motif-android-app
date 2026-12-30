@@ -1,5 +1,10 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,6 +17,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -52,6 +59,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.Rule
 import org.junit.Test
@@ -78,6 +86,7 @@ class FeedWithoutCellsTest {
         design.copy(recipe = design.recipe.copy(template = deletedTemplate.id))
     }
 
+    private var isAway by mutableStateOf(false)
     private val longFeed = List(200) { sampleDesign(it + 1L, "Design ${it + 1}") } +
         sampleDesign(1000, "Lemon Press").let { it.copy(recipe = it.recipe.copy(template = ctaButton01.id)) }
 
@@ -134,6 +143,21 @@ class FeedWithoutCellsTest {
     }
 
     @Test
+    fun `the feed comes back at its place but at the top when a new day started while it was away`() = runTest {
+        val feed = PagedFeed(longFeed, templates)
+        show(feed)
+        grid().performScrollToIndex(150)
+        grid().performTouchInput { swipe(center, center.copy(y = center.y - 100), durationMillis = 1_000) }
+        cell("Design 153, card").assertIsDisplayed()
+        leaveAndComeBack()
+        cell("Design 153, card").assertIsDisplayed()
+
+        leaveAndComeBack { feed.startNewDay(emptyList()) }
+
+        cell("Design 1, card").assertIsDisplayed()
+    }
+
+    @Test
     fun `no card shows under the buttons in any frame after a change of type`() {
         val viewModel = show(PagedFeed(longFeed, templates))
         cell("Design 1, card").assertIsDisplayed()
@@ -183,6 +207,14 @@ class FeedWithoutCellsTest {
         cell("Design 1, card").assertIsDisplayed()
     }
 
+    private suspend fun leaveAndComeBack(whileAway: suspend () -> Unit = {}) {
+        isAway = true
+        composeRule.waitForIdle()
+        whileAway()
+        isAway = false
+        composeRule.waitForIdle()
+    }
+
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val tasteRepository = FakeTasteRepository()
@@ -206,18 +238,22 @@ class FeedWithoutCellsTest {
             rateDesign,
         )
         composeRule.setContent {
-            MotifTheme {
-                FeedScreen(
-                    viewModel = viewModel,
-                    openDesign = null,
-                    isOnTop = true,
-                    onShowDetail = {},
-                    onNavigate = {},
-                    onModelBenchmarkClick = null,
-                )
-            }
+            val savedStates = rememberSaveableStateHolder()
+            if (!isAway) savedStates.SaveableStateProvider("feed") { Feed(viewModel) }
         }
         return viewModel
+    }
+
+    @Composable
+    private fun Feed(viewModel: FeedViewModel) = MotifTheme {
+        FeedScreen(
+            viewModel = viewModel,
+            openDesign = null,
+            isOnTop = true,
+            onShowDetail = {},
+            onNavigate = {},
+            onModelBenchmarkClick = null,
+        )
     }
 
     private fun grid() = composeRule.onNode(

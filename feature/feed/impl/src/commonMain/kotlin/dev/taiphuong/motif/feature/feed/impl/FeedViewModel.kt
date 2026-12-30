@@ -25,6 +25,7 @@ import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -39,6 +41,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.withContext
 
 internal class FeedViewModel(
     private val designRepository: DesignRepository,
@@ -57,10 +60,12 @@ internal class FeedViewModel(
     val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
     private var emptyCheck: Job? = null
     private var pageJob: Job? = null
+    private val seenDesigns = mutableSetOf<DesignId>()
 
     init {
         viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
+        viewModelScope.launch { followFeedNumber() }
         viewModelScope.launch { followModels() }
     }
 
@@ -76,6 +81,8 @@ internal class FeedViewModel(
             FeedIntent.LoadMore -> loadMore()
             FeedIntent.CancelLoadMore -> cancelLoadMore()
             FeedIntent.Shown, FeedIntent.StartAgain -> startAgainIfWanted()
+            FeedIntent.Left -> markSeen()
+            is FeedIntent.Seen -> seenDesigns += intent.id
             FeedIntent.OpenSettings -> send(FeedEffect.Navigate(SettingsNavKey))
         }
     }
@@ -155,7 +162,23 @@ internal class FeedViewModel(
         }
     }
 
-    private fun showFreshFeed(): MixState {
+    private suspend fun showFreshFeed(): MixState {
+        showNewFeed(designRepository.observeFeedNumber().filterNotNull().first())
+        return MixState.ADDED
+    }
+
+    private suspend fun followFeedNumber() {
+        designRepository.observeFeedNumber().filterNotNull().distinctUntilChanged().collect(::showNewFeed)
+    }
+
+    private fun showNewFeed(number: Long) {
+        val shownNumber = state.value.feedNumber
+        if (number == shownNumber) return
+        if (shownNumber == null) {
+            _state.update { it.copy(feedNumber = number) }
+            return
+        }
+        emptyCheck?.cancel()
         val cells = newCellsOf(type = null)
         _state.update {
             val changesType = it.selectedType != null
@@ -164,10 +187,18 @@ internal class FeedViewModel(
                 cells = cells,
                 firstDesign = if (changesType) null else it.firstDesign,
                 firstHasNoCell = !changesType && it.firstHasNoCell,
+                mix = it.mix.withoutLastResult(),
+                loadMore = it.loadMore.withoutLastResult(),
+                feedNumber = number,
             )
         }
-        send(FeedEffect.ShowTop)
-        return MixState.ADDED
+    }
+
+    private fun markSeen() {
+        if (seenDesigns.isEmpty()) return
+        val ids = seenDesigns.toSet()
+        seenDesigns.clear()
+        viewModelScope.launch { withContext(NonCancellable) { designRepository.markSeen(ids) } }
     }
 
     private fun keepOldDesigns(): MixState {

@@ -10,7 +10,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -130,6 +130,8 @@ private val lineOfEachFooter: Map<FooterState, String> = mapOf(
     LoadMoreState.NotStored to NOT_STORED_LINE,
 ).mapKeys { (loadMore, _) -> FooterState(loadMore = loadMore) }
 
+private const val MILLIS_UNTIL_SEEN = 1_500L
+
 @RunWith(RobolectricTestRunner::class)
 class FeedScreenTest {
     @get:Rule(order = AROUND_COMPOSE_RULE)
@@ -143,6 +145,7 @@ class FeedScreenTest {
     private val manyDesigns = Array(30) { index -> cardCell(index + 1L, "Design $index") }
     private val clickedDesigns = mutableListOf<DesignId>()
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
+    private val seenDesigns = mutableListOf<DesignId>()
     private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTypes = mutableListOf<ComponentType?>()
     private val shownDetails = mutableListOf<DesignId>()
@@ -273,12 +276,12 @@ class FeedScreenTest {
 
     @Test
     fun `a fresh start of the same type starts at the top`() {
-        var freshStarts by mutableIntStateOf(0)
+        var feedNumber by mutableLongStateOf(1)
         val cells = manyDesigns.toList()
-        composeRule.setContent { Feed(feedStateOf(cells), cells, freshStarts = freshStarts) }
+        composeRule.setContent { Feed(feedStateOf(cells).copy(feedNumber = feedNumber), cells) }
         composeRule.onNode(isGrid).performScrollToIndex(manyDesigns.lastIndex)
 
-        freshStarts++
+        feedNumber++
 
         composeRule.onNodeWithContentDescription("Design 0, card").assertIsDisplayed()
     }
@@ -825,6 +828,43 @@ class FeedScreenTest {
         composeRule.onNodeWithText(designs.freshPages.last().first().title).assertIsDisplayed()
     }
 
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `a new day starts a scrolled feed at the top with All and its title in full`() = runTest {
+        designs.setDesigns(manyDesigns.map { Design(it.id, it.recipe) })
+        showScreen()
+        val titleHeight = heightOfTitle()
+        composeRule.onNodeWithText("Cards").performClick()
+        swipeUpInGrid()
+        composeRule.onNodeWithContentDescription("Design 0, card").assertDoesNotExist()
+
+        designs.startNewDay(emptyList())
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText("All").assertIsSelected()
+        composeRule.onNodeWithContentDescription("Design 0, card").assertIsDisplayed()
+        assertEquals(titleHeight, heightOfTitle())
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `designs that were seen are written when the feed leaves the screen`() {
+        showScreen()
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_SEEN)
+        composeRule.waitForIdle()
+        assertEquals(emptyList(), designs.seenWrites)
+
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+
+        assertEquals(listOf(setOf(tidalGlass.id, lemonPress.id, DesignId(3))), designs.seenWrites)
+    }
+
+    private fun swipeUpInGrid() = composeRule.onNode(isGrid).performTouchInput {
+        repeat(3) { swipe(Offset(centerX, height * 0.8f), Offset(centerX, height * 0.3f), durationMillis = 600) }
+    }
+
+    private fun heightOfTitle(): Float = composeRule.onNodeWithText("Cards").fetchSemanticsNode().boundsInRoot.top
+
     private fun pauseAndResume() {
         composeRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
         composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
@@ -958,12 +998,10 @@ class FeedScreenTest {
         cells: List<DesignCell>,
         selectedDesign: DesignId? = null,
         onModelBenchmarkClick: (() -> Unit)? = null,
-        freshStarts: Int = 0,
     ) = MotifTheme {
         FeedContent(
             state = state,
             cells = cells.asLoadedPages(),
-            freshStarts = freshStarts,
             selectedDesign = selectedDesign,
             snackbarHostState = remember { SnackbarHostState() },
             onIntent = ::record,
@@ -981,9 +1019,14 @@ class FeedScreenTest {
 
             is FeedIntent.SelectType -> selectedTypes += intent.type
 
-            FeedIntent.Shown, is FeedIntent.NotForMe, is FeedIntent.UndoNotForMe, FeedIntent.StartAgain -> error(
-                "Shown by FeedScreen only",
-            )
+            is FeedIntent.Seen -> seenDesigns += intent.id
+
+            FeedIntent.Shown,
+            FeedIntent.Left,
+            is FeedIntent.NotForMe,
+            is FeedIntent.UndoNotForMe,
+            FeedIntent.StartAgain,
+            -> error("Sent by FeedScreen only")
 
             FeedIntent.QuickMix -> quickMixClicks++
 
