@@ -11,6 +11,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.core.app.ActivityOptionsCompat
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.feature.settings.impl.aimodels.AiModelsIntent
+import dev.taiphuong.motif.feature.settings.impl.component.needsNotificationQuestion
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

@@ -78,4 +78,6 @@ object MotifIcons {
     val Draw: DrawableResource = Res.drawable.ic_draw
 
     val Dashboard: DrawableResource = Res.drawable.ic_dashboard
+
+    val Bedtime: DrawableResource = Res.drawable.ic_bedtime
 }

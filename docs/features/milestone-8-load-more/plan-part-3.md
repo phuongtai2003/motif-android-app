@@ -108,7 +108,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 6. `FolderRulesTest.kt` and the line about names in `conventions.md`. T-12
 
 ### Pull request 3: `milestone-8/3c-nightly-switch`, on top of the second
-- [ ] 7. `SettingsSwitchRow.kt`, `ic_bedtime.xml` (new), `MotifIcons.kt`. `component/NotificationPermission.kt` with both platforms (new) asks. `aimodels/component/NotificationQuestion.kt` keeps `withNotificationQuestion` for AI models and Choose a model, now only in shared code. T-13
+- [x] 7. `SettingsSwitchRow.kt`, `ic_bedtime.xml` (new), `MotifIcons.kt`. `component/NotificationPermission.kt` with both platforms (new) asks. `aimodels/component/NotificationQuestion.kt` keeps `withNotificationQuestion` for AI models and Choose a model, now only in shared code. T-13
 - [ ] 8. `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt` (new), `SettingsContent.kt`, `SettingsPreview.kt`, `SettingsEntry.kt`, `SettingsFeatureModule.kt`, `strings.xml`. The tests that draw Settings: `SettingsPicture.kt`, `SettingsScreenTest.kt`, `KoinWithFakes.kt`. T-14 to T-16
 - [ ] 9. T-17, T-18. `docs/motif.md` 7.2 and 10, `docs/project-overview.md`, ticks here and in `parts.md`
 
