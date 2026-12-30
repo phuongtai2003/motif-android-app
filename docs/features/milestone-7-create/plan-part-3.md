@@ -75,6 +75,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 5. T-10. `docs/motif.md`: 18 of 20 is for Gemma 4 E2B (F4), Create shows an error after two bad replies (7.4), "requests go first" (7.2) and "one of the last 30" (7.6) come with Milestone 8. The ticks here and in `parts.md`
 - [x] 6. Fix from the review: `Contrast.kt`, `CreateDesign.kt` soften an accent that makes the text hard to read. `RecipeValidator.kt` never cuts a text inside an emoji.
 
+### Pull request 3: `milestone-7/3c-readable-button-labels`, on top of the second, asked for by the developer on 30 December 2026
+- [ ] 7. `RecipeTokens.kt`: the label on the main button is black or white where near-black or near-white is too weak. New pictures on both platforms.
+
 ## Test cases
 
 | ID | Covers | Given / when / then | Test file |
@@ -97,20 +100,20 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Needs approval
 
-- Two pull requests on the branches above. No new library or module, and no change of the database.
+- The pull requests on the branches above. No new library or module, and no change of the database.
 - The Mac for the iOS tests of the changed modules. The vivo is not used.
 
 ## Risks
 
-- **The wording holds.** T-10 on 30 December 2026 (Linux, CPU, engine 0.21.0): 20 of 20 typed requests became a saved design at the first try, each with at least 6:1 for its text. Before that, eight wordings were compared on 122 designs, also without a broken reply. With today's wording a delete button came out as "Forest Clear", because the taste was nature.
+- **The wording holds.** T-10 on 30 December 2026 (Linux, CPU, engine 0.21.0): 20 of 20 typed requests became a saved design at the first try, each with at least 5.9:1 for its text. Before that, eight wordings were compared on 122 designs, also without a broken reply. With today's wording a delete button came out as "Forest Clear", because the taste was nature.
 - **A topic outside the lists can mix with a taste.** "A card for my grandma's birthday" became "Grandma's Day Trip", because travel was picked.
 - **Sorting misses "minimal" in "minimal card",** so that card came out editorial. The tile of part 5 corrects it.
 - **The button of a card can have the color of the card.** In "a card for the next train to Kyoto, black and white" both are white, and only its text shows. No check looks at `primary`.
-- **AC-4 leaves out the label on the main button.** It is drawn in near-black or near-white, which misses 4.5:1 on 5 of the 142 primary colors that the model picked (lowest 4.2). A fix is one line, but it also changes designs that exist already and 26 Android pictures, so it is not part of this plan.
+- **The label on the main button can miss 4.5:1.** It is near-black or near-white, which is too weak on 5 of the 142 primary colors that the model picked (lowest 4.2). The fix also changes designs that exist already, so it has its own pull request (step 7).
 - **Shared code changes:** the contrast fallback and the check for empty texts also reach the benchmark of the test screen.
 
 ## Checks
 
-- [x] Review: three problems, two fixed in step 6, the third is under "Risks" (2026-12-30, `42e10ca`)
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: three problems, two fixed in step 6, the third in step 7 (2026-12-30, `42e10ca`)
+- [ ] Testing: Android passes (2026-12-30, `b59a4fa`), iOS is running
+- [x] Security testing: ready (2026-12-30, `b59a4fa`). Open: the log of the model library on a real Android phone
