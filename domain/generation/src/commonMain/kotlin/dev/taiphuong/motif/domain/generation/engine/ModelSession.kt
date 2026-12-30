@@ -27,7 +27,7 @@ private val STOP_TIME_LIMIT = 10.seconds
 private const val TIMED_OUT_DETAIL = "The reply took too long."
 private const val ENGINE_HUNG_DETAIL = "The engine does not stop. Close the app and open it again."
 
-enum class RequestedBy { USER, FEED }
+enum class RequestedBy { USER, FEED, NIGHT }
 
 class ModelSession(
     private val engine: ModelEngine,
@@ -67,6 +67,7 @@ class ModelSession(
         return when (requestedBy) {
             RequestedBy.USER -> runForUser(request)
             RequestedBy.FEED -> runForFeed(request)
+            RequestedBy.NIGHT -> runForNight(request)
         }
     }
 
@@ -112,6 +113,14 @@ class ModelSession(
         val reply = runRequest(request)
         val wasLeftMeanwhile = timesAppWasLeft.value != timesLeftBefore
         return reply.takeUnless { it is EngineReply.Failed && wasLeftMeanwhile }
+    }
+
+    private suspend fun runForNight(request: suspend () -> EngineReply): EngineReply {
+        while (true) {
+            requestsOfUser.first { it == 0 }
+            val reply = mutex.withLock { if (requestsOfUser.value == 0) runRequest(request) else null }
+            if (reply != null) return reply
+        }
     }
 
     private fun isTurnOfFeed(requestsBefore: Int, isInFront: Boolean) = requestsBefore == 0 && isInFront

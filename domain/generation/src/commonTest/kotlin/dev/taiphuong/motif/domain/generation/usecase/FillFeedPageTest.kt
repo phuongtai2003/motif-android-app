@@ -25,6 +25,7 @@ import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.RequestedBy
 import dev.taiphuong.motif.domain.generation.engine.RestReason
 import dev.taiphuong.motif.domain.generation.model.FillStep
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
@@ -43,6 +44,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -229,6 +231,41 @@ class FillFeedPageTest {
     }
 
     @Test
+    fun `a night of 7 has 7 designs of the night also in the place with two bad replies`() = runTest {
+        val planned = plannedPage(type = null)
+        engine.queueReplies(EngineReply.Text("nope", null), EngineReply.Text("nope", null))
+        queueGoodReplies(2..7)
+
+        val steps = fillNight(count = 7).toList()
+
+        assertEquals(List(7) { FillStep.Stored(it + 1) }, steps)
+        assertEquals(List(7) { DesignSource.DAILY }, designs.addedSources)
+        assertEquals(planned.first(), storedPage().first())
+        assertEquals((2..7).map { "Design $it" }, storedPage().drop(1).map { it.title })
+        assertEquals(8, engine.prompts.size)
+    }
+
+    @Test
+    fun `a night ends without a mix or another request when the phone has to rest`() = runTest {
+        RestReason.entries.forEach { reason ->
+            designs = FakeDesignRepository(templates = templates)
+            phoneCondition.reason = null
+            engine.prompts.clear()
+            queueGoodReplies(1..3)
+            val steps = mutableListOf<FillStep>()
+
+            fillNight(count = 7).collect { step ->
+                steps += step
+                if (steps.size == 3) phoneCondition.reason = reason
+            }
+
+            assertEquals<List<FillStep>>(List(3) { FillStep.Stored(it + 1) }, steps)
+            assertEquals(List(3) { DesignSource.DAILY }, designs.addedSources)
+            assertEquals(3, engine.prompts.size)
+        }
+    }
+
+    @Test
     fun `a mixed rest that can't be written ends the page`() = runTest {
         phoneCondition.reason = RestReason.TOO_HOT
         designs.failsWrites = true
@@ -324,6 +361,9 @@ class FillFeedPageTest {
 
     private suspend fun TestScope.fill(usedTemplates: List<TemplateManifest> = templates): List<FillStep> =
         fillFeedPage(usedTemplates = usedTemplates)(type = null, Random(SEED)).toList()
+
+    private fun TestScope.fillNight(count: Int): Flow<FillStep> =
+        fillFeedPage()(type = null, Random(SEED), count, RequestedBy.NIGHT)
 
     private fun plannedPage(type: ComponentType?): List<Recipe> {
         val material = DesignMaterial(templates, variedPresets, sampleThemeTexts)
