@@ -5,11 +5,9 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.domain.design)
             implementation(projects.domain.generation)
             implementation(libs.kotlinx.coroutines.core)
-        }
-        commonTest.dependencies {
-            implementation(projects.domain.design)
         }
     }
 }

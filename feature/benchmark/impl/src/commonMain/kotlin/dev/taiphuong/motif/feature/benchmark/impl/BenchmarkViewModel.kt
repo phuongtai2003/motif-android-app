@@ -4,11 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
+import dev.taiphuong.motif.domain.generation.model.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.model.BenchmarkProgress
 import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.model.sortingCases
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import dev.taiphuong.motif.domain.generation.usecase.RunSortingBenchmark
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +27,7 @@ internal class BenchmarkViewModel(
     private val modelRepository: ModelRepository,
     private val pickModel: PickModel,
     private val runModelBenchmark: RunModelBenchmark,
+    private val runSortingBenchmark: RunSortingBenchmark,
 ) : ViewModel() {
     private val _state = MutableStateFlow(BenchmarkUiState())
     val state: StateFlow<BenchmarkUiState> = _state.asStateFlow()
@@ -44,6 +48,7 @@ internal class BenchmarkViewModel(
             is BenchmarkIntent.SetMultiTokenPrediction -> setMultiTokenPrediction(intent.on)
             is BenchmarkIntent.SetReplyFormat -> setReplyFormat(intent.format)
             BenchmarkIntent.Run -> run()
+            BenchmarkIntent.SortRequests -> startRun(sortingCases.size, runSortingBenchmark())
             BenchmarkIntent.Cancel -> cancel()
             BenchmarkIntent.GoBack -> goBack()
         }
@@ -72,22 +77,27 @@ internal class BenchmarkViewModel(
 
     private fun run() {
         val current = _state.value
-        if (!current.canRun || runJob?.isActive == true) return
         val settings =
             EngineSettings(multiTokenPrediction = current.multiTokenPrediction, replyFormat = current.replyFormat)
+        startRun(BENCHMARK_CASE_COUNT, runModelBenchmark(settings))
+    }
+
+    private fun startRun(requestCount: Int, progress: Flow<BenchmarkProgress>) {
+        if (!_state.value.canRun || runJob?.isActive == true) return
         _state.update {
             BenchmarkUiState(
                 models = it.models,
                 multiTokenPrediction = it.multiTokenPrediction,
                 replyFormat = it.replyFormat,
                 phase = RunPhase.LOADING_MODEL,
+                requestCount = requestCount,
             )
         }
         val previousRun = runJob
         runJob = viewModelScope.launch {
             previousRun?.join()
             pickJob?.join()
-            runModelBenchmark(settings).collect(::onProgress)
+            progress.collect(::onProgress)
         }
     }
 
@@ -126,6 +136,10 @@ internal class BenchmarkViewModel(
                     summary = progress.report.summary,
                     save = progress.save,
                 )
+
+                is BenchmarkProgress.RequestSorted -> state.copy(sortingRows = state.sortingRows + progress.row)
+
+                BenchmarkProgress.SortingFinished -> state.copy(phase = RunPhase.FINISHED)
 
                 is BenchmarkProgress.Failed -> state.copy(
                     phase = RunPhase.FAILED,

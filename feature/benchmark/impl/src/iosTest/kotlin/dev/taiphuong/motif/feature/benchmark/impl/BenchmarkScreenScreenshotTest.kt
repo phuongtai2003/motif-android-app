@@ -2,7 +2,10 @@ package dev.taiphuong.motif.feature.benchmark.impl
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import kotlin.test.Test
@@ -26,6 +29,16 @@ class BenchmarkScreenScreenshotTest {
 
     @Test
     fun benchmarkPickerDark() = capture("benchmarkPickerDark", pickerState, darkTheme = true)
+
+    @Test
+    fun benchmarkSortingLight() = captureSortingEnd("benchmarkSortingLight", darkTheme = false)
+
+    @Test
+    fun benchmarkSortingDark() = captureSortingEnd("benchmarkSortingDark", darkTheme = true)
+
+    private fun captureSortingEnd(name: String, darkTheme: Boolean) = capture(name, sortingState, darkTheme) {
+        onNode(hasScrollAction()).performScrollToNode(hasText("Right type:", substring = true))
+    }
 
     private fun captureScrolled(name: String, darkTheme: Boolean) =
         capture(name, scrollableState, darkTheme) { onRoot().performTouchInput { swipeUp() } }

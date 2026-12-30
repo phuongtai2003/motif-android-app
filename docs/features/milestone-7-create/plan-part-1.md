@@ -85,8 +85,8 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 3. `model/SortingCases.kt` (new). T-4, then T-8 with the prompts that the code builds
 
 ### Pull request 2: `milestone-7/1b-sorting-on-the-test-screen`, on top of the first, "Closes #341"
-- [ ] 4. `model/Sorting.kt`, `usecase/RunSortingBenchmark.kt` (both new), `Benchmark.kt`, `GenerationDomainModule.kt`. T-5
-- [ ] 5. `BenchmarkContract.kt`, `BenchmarkViewModel.kt`, `BenchmarkScreen.kt`, `strings.xml`. T-6, T-7
+- [x] 4. `model/SortingRow.kt`, `usecase/RunSortingBenchmark.kt` (both new), `Benchmark.kt`, `GenerationDomainModule.kt`. T-5
+- [x] 5. `BenchmarkContract.kt`, `BenchmarkViewModel.kt`, `BenchmarkScreen.kt`, `strings.xml`. T-6, T-7
 - [ ] 6. Pictures on both platforms. T-9, then T-10. The ticks here and in `parts.md`
 
 ## Test cases

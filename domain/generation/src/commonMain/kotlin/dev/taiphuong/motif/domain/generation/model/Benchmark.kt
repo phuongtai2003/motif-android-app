@@ -41,17 +41,20 @@ data class BenchmarkReport(
 
 fun summarize(rows: List<BenchmarkRow>): BenchmarkSummary {
     require(rows.isNotEmpty()) { "A summary needs at least one row." }
-    val sorted = rows.map { it.millis }.sorted()
-    val middle = sorted.size / 2
-    val median = if (sorted.size % 2 == 0) (sorted[middle - 1] + sorted[middle]) / 2 else sorted[middle]
     val validCount = rows.count { it.valid }
     return BenchmarkSummary(
         validCount = validCount,
         retryCount = rows.count { it.usedRetry },
-        slowestMillis = sorted.last(),
-        medianMillis = median,
+        slowestMillis = rows.maxOf { it.millis },
+        medianMillis = medianOf(rows.map { it.millis }),
         passed = validCount >= GATE_MIN_VALID && rows.all { it.millis < GATE_MAX_MILLIS },
     )
+}
+
+fun medianOf(millis: List<Long>): Long {
+    val sorted = millis.sorted()
+    val middle = sorted.size / 2
+    return if (sorted.size % 2 == 0) (sorted[middle - 1] + sorted[middle]) / 2 else sorted[middle]
 }
 
 sealed interface BenchmarkProgress {
@@ -67,6 +70,10 @@ sealed interface BenchmarkProgress {
     data class RowFinished(val row: BenchmarkRow) : BenchmarkProgress
 
     data class Finished(val report: BenchmarkReport, val save: SaveResult) : BenchmarkProgress
+
+    data class RequestSorted(val row: SortingRow) : BenchmarkProgress
+
+    data object SortingFinished : BenchmarkProgress
 
     data class Failed(val reason: FailureReason, val detail: String) : BenchmarkProgress
 }
