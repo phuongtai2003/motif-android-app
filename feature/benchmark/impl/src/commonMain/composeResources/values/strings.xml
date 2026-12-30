@@ -7,6 +7,7 @@
     <string name="benchmark_json_format">Full reply, JSON format</string>
     <string name="benchmark_batch_reply">%1$s recipes at once</string>
     <string name="benchmark_run">Run</string>
+    <string name="benchmark_sort">Sort %1$s requests</string>
     <string name="benchmark_cancel">Cancel</string>
     <string name="benchmark_loading">Loading model</string>
     <string name="benchmark_loaded">Loaded in %1$s s on %2$s</string>
@@ -21,6 +22,10 @@
         <item quantity="one">%1$s repair</item>
         <item quantity="other">%1$s repairs</item>
     </plurals>
+    <string name="benchmark_right">right</string>
+    <string name="benchmark_wrong">wrong, expected %1$s</string>
+    <string name="benchmark_nothing_found">nothing found</string>
+    <string name="benchmark_right_types">Right type: %1$s of %2$s</string>
     <string name="benchmark_summary_valid">Valid: %1$s of %2$s, retried: %3$s</string>
     <string name="benchmark_summary_times">Slowest %1$s s, median %2$s s</string>
     <string name="benchmark_pass">PASS</string>

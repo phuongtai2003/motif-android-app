@@ -230,6 +230,54 @@ class BenchmarkScreenTest {
     }
 
     @Test
+    fun `without a model sorting is off`() {
+        show(BenchmarkUiState(models = noReadyModel))
+
+        shown("Sort 20 requests").assertIsNotEnabled()
+    }
+
+    @Test
+    fun `a tap on the sorting button sorts the requests`() {
+        show(BenchmarkUiState(models = oneReadyModel))
+
+        shown("Sort 20 requests").assertIsEnabled().performClick()
+
+        assertEquals(listOf<BenchmarkIntent>(BenchmarkIntent.SortRequests), intents)
+    }
+
+    @Test
+    fun `during sorting the progress counts its own requests and Cancel takes the place of the buttons`() {
+        show(sortingState.copy(phase = RunPhase.RUNNING, sortingRows = sampleSortingRows.take(3)))
+
+        composeRule.onNodeWithText("Sort 20 requests").assertDoesNotExist()
+        shown("Cancel").assertIsDisplayed()
+        shown("Request 4 of 20").assertIsDisplayed()
+        composeRule.onNodeWithText("Right type:", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `sorted requests show if the type is right, the request and what was found`() {
+        show(sortingState)
+
+        shown("#1 · 2.1 s · right").assertIsDisplayed()
+        shown("a music player for late night radio").assertIsDisplayed()
+        shown("card, music, midnight").assertIsDisplayed()
+        shown("#17 · 3.7 s · wrong, expected date picker").assertIsDisplayed()
+        shown("nothing found").assertIsDisplayed()
+        shown("input, travel, minimal, retro, warm").assertIsDisplayed()
+        shown("#19 · 3.9 s · wrong, expected empty state").assertIsDisplayed()
+        shown("TIMED_OUT").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the end of the sorting shows the right types and the times`() {
+        show(sortingState)
+
+        shown("Right type: 17 of 20").assertIsDisplayed()
+        shown("Slowest 4.0 s, median 3.1 s").assertIsDisplayed()
+    }
+
+    @Test
     fun `a failed load shows the reason and Run is enabled again`() {
         show(
             BenchmarkUiState(

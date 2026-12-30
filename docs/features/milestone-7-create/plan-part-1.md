@@ -1,6 +1,6 @@
 # Milestone 7, part 1: sort a request, plan
 
-Status: Approved by the developer on 30 December 2026
+Status: Built on 30 December 2026, approved by the developer on the same day
 
 Issue #341. Motif can turn a typed request into its own component type, theme, styles and tone. Users see nothing yet: only the test screen of a debug build uses it.
 
@@ -85,9 +85,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 3. `model/SortingCases.kt` (new). T-4, then T-8 with the prompts that the code builds
 
 ### Pull request 2: `milestone-7/1b-sorting-on-the-test-screen`, on top of the first, "Closes #341"
-- [ ] 4. `model/Sorting.kt`, `usecase/RunSortingBenchmark.kt` (both new), `Benchmark.kt`, `GenerationDomainModule.kt`. T-5
-- [ ] 5. `BenchmarkContract.kt`, `BenchmarkViewModel.kt`, `BenchmarkScreen.kt`, `strings.xml`. T-6, T-7
-- [ ] 6. Pictures on both platforms. T-9, then T-10. The ticks here and in `parts.md`
+- [x] 4. `model/SortingRow.kt`, `usecase/RunSortingBenchmark.kt` (both new), `Benchmark.kt`, `GenerationDomainModule.kt`. T-5
+- [x] 5. `BenchmarkContract.kt`, `BenchmarkViewModel.kt`, `BenchmarkScreen.kt`, `strings.xml`. T-6, T-7
+- [x] 6. Pictures on both platforms. T-9, then T-10. The ticks here and in `parts.md`
 
 ## Test cases
 
@@ -117,7 +117,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Risks
 
-- **AC-1 has no room.** On 30 December 2026 the real Gemma 4 E2B got 18 of the 20 types right with the prompts and the seed of the app (Linux, CPU, engine 0.21.0). "A music player" got a type that isn't on the list, and one reply was broken JSON. The GPU of a phone can answer differently. Part 6 measures that.
+- **AC-1 has no room.** On 30 December 2026 the real Gemma 4 E2B got 18 of the 20 types right with the prompts and the seed of the app (Linux, CPU, engine 0.21.0). "A music player" got a type that isn't on the list, and one reply was broken JSON. The GPU of a phone can answer differently. The Mac's emulator (CPU) also got 18: it missed the music player and "rows of songs with a small cover each". Part 6 measures the vivo.
 - **The 20 requests changed by one.** The test of 29 December had three cards and one empty state, and AC-1 asks for two each. A weather card, which was always right, made room for "the screen for an empty shopping cart". With the old list and other seeds the wording got 19, 18 and 19.
 - **"none" was the weak point, and is better now.** 36 other requests, one run each, so that the wording isn't fitted to the 20:
 
@@ -134,6 +134,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [ ] Review: skipped, nothing stored, no shared code changes and no user sees it
-- [ ] Testing
-- [ ] Security testing: only that the typed text reaches no log
+- [x] Review: skipped, nothing is stored, only the test screen uses it and no user sees it
+- [x] Testing: AC-1 and AC-2 pass on both platforms (2026-12-30, `f8cfb65`)
+- [x] Security testing: ready. No log, file or network code is new, and text from two of the requests was not in the log of the emulator (2026-12-30, `f8cfb65`)

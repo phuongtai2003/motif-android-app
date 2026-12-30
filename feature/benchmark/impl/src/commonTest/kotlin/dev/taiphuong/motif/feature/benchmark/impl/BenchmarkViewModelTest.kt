@@ -16,7 +16,9 @@ import dev.taiphuong.motif.domain.generation.repository.SaveResult
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
+import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import dev.taiphuong.motif.domain.generation.usecase.RunSortingBenchmark
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -62,6 +64,11 @@ class BenchmarkViewModelTest {
                 GenerateRecipeBatch(session),
                 repository,
                 FakeTemplateRepository(),
+                testScheduler.timeSource,
+            ),
+            RunSortingBenchmark(
+                session,
+                ReadDesignRequest(session, FakeTemplateRepository()),
                 testScheduler.timeSource,
             ),
         )
@@ -249,6 +256,70 @@ class BenchmarkViewModelTest {
         assertEquals(10, engine.prompts.size)
         assertEquals(RunPhase.FINISHED, viewModel.state.value.phase)
         assertEquals(10, viewModel.state.value.rows.size)
+    }
+
+    @Test
+    fun `sorting shows 20 rows and says finished and saves nothing`() = runTest {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(BenchmarkIntent.SortRequests)
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(RunPhase.FINISHED, state.phase)
+        assertEquals(20, state.requestCount)
+        assertEquals((1..20).toList(), state.sortingRows.map { it.number })
+        assertTrue(repository.savedReports.isEmpty())
+        assertTrue(state.canRun)
+    }
+
+    @Test
+    fun `a second tap during sorting starts nothing`() = runTest {
+        engine.replyMillis = 1_000
+        val viewModel = viewModel()
+
+        viewModel.onIntent(BenchmarkIntent.SortRequests)
+        runCurrent()
+        viewModel.onIntent(BenchmarkIntent.SortRequests)
+        viewModel.onIntent(BenchmarkIntent.Run)
+        advanceUntilIdle()
+
+        assertEquals(20, engine.prompts.size)
+        assertEquals(20, viewModel.state.value.sortingRows.size)
+    }
+
+    @Test
+    fun `cancel after 3 sorted requests keeps their rows`() = runTest {
+        engine.replyMillis = 1_000
+        val viewModel = viewModel()
+
+        viewModel.onIntent(BenchmarkIntent.SortRequests)
+        advanceTimeBy(3_500)
+        viewModel.onIntent(BenchmarkIntent.Cancel)
+        advanceUntilIdle()
+
+        assertEquals(RunPhase.CANCELLED, viewModel.state.value.phase)
+        assertEquals(3, viewModel.state.value.sortingRows.size)
+    }
+
+    @Test
+    fun `a new run of either kind clears the rows and keeps the switches`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(BenchmarkIntent.SetMultiTokenPrediction(true))
+
+        viewModel.onIntent(BenchmarkIntent.SortRequests)
+        advanceUntilIdle()
+        viewModel.onIntent(BenchmarkIntent.Run)
+        advanceUntilIdle()
+        val afterRun = viewModel.state.value
+        viewModel.onIntent(BenchmarkIntent.SortRequests)
+        advanceUntilIdle()
+        val afterSorting = viewModel.state.value
+
+        assertEquals(10 to 0, afterRun.rows.size to afterRun.sortingRows.size)
+        assertEquals(0 to 20, afterSorting.rows.size to afterSorting.sortingRows.size)
+        assertNull(afterSorting.summary)
+        assertTrue(afterSorting.multiTokenPrediction)
     }
 
     @Test

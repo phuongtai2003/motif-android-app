@@ -9,6 +9,7 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
+import dev.taiphuong.motif.domain.generation.usecase.RunSortingBenchmark
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.module
@@ -23,4 +24,5 @@ val generationDomainModule: Module = module {
     factoryOf(::IsModelChoicePending)
     factoryOf(::PickModel)
     factoryOf(::ReadDesignRequest)
+    factory { RunSortingBenchmark(get(), get()) }
 }

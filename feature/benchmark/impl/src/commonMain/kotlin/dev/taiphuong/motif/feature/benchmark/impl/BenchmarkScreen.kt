@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -38,15 +39,20 @@ import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.withDecimals
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.navigation.CollectEffects
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ReplyFormat
 import dev.taiphuong.motif.domain.generation.model.BENCHMARK_BATCH_SIZE
-import dev.taiphuong.motif.domain.generation.model.BENCHMARK_CASE_COUNT
 import dev.taiphuong.motif.domain.generation.model.BenchmarkRow
 import dev.taiphuong.motif.domain.generation.model.BenchmarkSummary
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.model.ReadRequestResult
+import dev.taiphuong.motif.domain.generation.model.SortingRow
+import dev.taiphuong.motif.domain.generation.model.medianOf
+import dev.taiphuong.motif.domain.generation.model.requestName
+import dev.taiphuong.motif.domain.generation.model.sortingCases
 import dev.taiphuong.motif.domain.generation.repository.SaveResult
 import dev.taiphuong.motif.feature.benchmark.impl.component.LeaveAppEffect
 import org.jetbrains.compose.resources.painterResource
@@ -100,6 +106,10 @@ internal fun BenchmarkContent(
             item { StatusPanel(state) }
             items(state.rows, key = { it.number }) { row -> RowPanel(row) }
             state.summary?.let { summary -> item { SummaryPanel(summary, state.rows.size, state.save) } }
+            items(state.sortingRows, key = { it.number }) { row -> SortingRowPanel(row) }
+            if (state.phase == RunPhase.FINISHED && state.sortingRows.isNotEmpty()) {
+                item { SortingSummaryPanel(state.sortingRows) }
+            }
         }
     }
 }
@@ -200,6 +210,13 @@ private fun SettingsPanel(state: BenchmarkUiState, onIntent: (BenchmarkIntent) -
             ) {
                 Text(stringResource(Res.string.benchmark_run))
             }
+            FilledTonalButton(
+                onClick = { onIntent(BenchmarkIntent.SortRequests) },
+                enabled = state.canRun,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(Res.string.benchmark_sort, sortingCases.size.withPhoneDigits()))
+            }
         }
     }
 }
@@ -250,12 +267,12 @@ private fun StatusPanel(state: BenchmarkUiState) {
         }
         state.gpuError?.let { BodyText(stringResource(Res.string.benchmark_gpu_error, it), muted = true) }
         if (state.phase == RunPhase.RUNNING) {
-            val current = minOf(state.rows.size + 1, BENCHMARK_CASE_COUNT)
+            val current = minOf(state.answeredCount + 1, state.requestCount)
             BodyText(
                 stringResource(
                     Res.string.benchmark_progress,
                     current.withPhoneDigits(),
-                    BENCHMARK_CASE_COUNT.withPhoneDigits(),
+                    state.requestCount.withPhoneDigits(),
                 ),
             )
         }
@@ -324,13 +341,7 @@ private fun SummaryPanel(summary: BenchmarkSummary, rowCount: Int, save: SaveRes
                 summary.retryCount.withPhoneDigits(),
             ),
         )
-        BodyText(
-            stringResource(
-                Res.string.benchmark_summary_times,
-                summary.slowestMillis.asSeconds(),
-                summary.medianMillis.asSeconds(),
-            ),
-        )
+        TimesText(summary.slowestMillis, summary.medianMillis)
         when (save) {
             is SaveResult.Saved -> BodyText(stringResource(Res.string.benchmark_saved, save.path), muted = true)
 
@@ -343,5 +354,54 @@ private fun SummaryPanel(summary: BenchmarkSummary, rowCount: Int, save: SaveRes
         }
     }
 }
+
+@Composable
+private fun TimesText(slowestMillis: Long, medianMillis: Long) {
+    BodyText(
+        stringResource(Res.string.benchmark_summary_times, slowestMillis.asSeconds(), medianMillis.asSeconds()),
+    )
+}
+
+@Composable
+private fun SortingRowPanel(row: SortingRow) {
+    val verdict = if (row.isRight) {
+        stringResource(Res.string.benchmark_right)
+    } else {
+        stringResource(Res.string.benchmark_wrong, row.case.component.requestName)
+    }
+    val found = when (val result = row.result) {
+        is ReadRequestResult.Read -> result.wishes.names().ifEmpty {
+            listOf(stringResource(Res.string.benchmark_nothing_found))
+        }.joinToString()
+
+        is ReadRequestResult.Failed -> result.reason.name
+    }
+    Panel {
+        BodyText(
+            stringResource(Res.string.benchmark_row, row.number.withPhoneDigits(), row.millis.asSeconds(), verdict),
+        )
+        BodyText(row.case.text)
+        BodyText(found, muted = true)
+    }
+}
+
+@Composable
+private fun SortingSummaryPanel(rows: List<SortingRow>) {
+    Panel {
+        Text(
+            text = stringResource(
+                Res.string.benchmark_right_types,
+                rows.count { it.isRight }.withPhoneDigits(),
+                rows.size.withPhoneDigits(),
+            ),
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        TimesText(rows.maxOf { it.millis }, medianOf(rows.map { it.millis }))
+    }
+}
+
+private fun DesignWishes.names(): List<String> =
+    listOfNotNull(component?.requestName, theme) + styles + listOfNotNull(tone)
 
 private fun Long.asSeconds(): String = (this / MILLIS_PER_SECOND).withDecimals(1)

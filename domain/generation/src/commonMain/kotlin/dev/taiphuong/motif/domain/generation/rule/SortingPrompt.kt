@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.generation.model.requestName
 
 internal const val MOST_STYLES = 2
 
@@ -28,9 +29,6 @@ private val sortingExamples = """
 """.trimIndent()
 
 internal data class WishChoices(val themes: List<String>, val styles: List<String>, val tones: List<String>)
-
-internal val ComponentType.requestName: String
-    get() = name.lowercase().replace('_', ' ')
 
 internal fun buildSortingPrompt(text: String, choices: WishChoices): String = buildString {
     val components = ComponentType.entries.joinToString { withHint(it.requestName, hintOf(it)) }
