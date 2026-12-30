@@ -76,7 +76,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 6. Fix from the review: `Contrast.kt`, `CreateDesign.kt` soften an accent that makes the text hard to read. `RecipeValidator.kt` never cuts a text inside an emoji.
 
 ### Pull request 3: `milestone-7/3c-readable-button-labels`, on top of the second, asked for by the developer on 30 December 2026
-- [ ] 7. `RecipeTokens.kt`: the label on the main button is black or white where near-black or near-white is too weak. New pictures on both platforms.
+- [x] 7. `RecipeTokens.kt`: the label on the main button is black or white where near-black or near-white is too weak. New pictures on both platforms.
 
 ## Test cases
 
@@ -115,5 +115,5 @@ Check for each step: the tests of the changed modules. For each pull request als
 ## Checks
 
 - [x] Review: three problems, two fixed in step 6, the third in step 7 (2026-12-30, `42e10ca`)
-- [ ] Testing: Android passes (2026-12-30, `b59a4fa`), iOS is running
+- [x] Testing: passes on Android and iOS (2026-12-30, `b59a4fa`)
 - [x] Security testing: ready (2026-12-30, `b59a4fa`). Open: the log of the model library on a real Android phone

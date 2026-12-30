@@ -10,7 +10,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
-import dev.taiphuong.motif.domain.design.rule.readableTextColor
+import dev.taiphuong.motif.domain.design.rule.strongestTextColor
 
 fun hexToColor(hex: String): Color = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
 
@@ -21,7 +21,7 @@ fun Recipe.toDesignTokens(): DesignTokens {
         surface = hexToColor(hex("surface", fallback = "#FFFFFF")),
         surfaceAlpha = number("surfaceAlpha", fallback = 100) / 100f,
         primary = hexToColor(primary),
-        onPrimary = hexToColor(readableTextColor(primary)),
+        onPrimary = hexToColor(strongestTextColor(primary)),
         accent = hexToColor(hex("accent", fallback = "#888888")),
         text = hexToColor(hex("text", fallback = "#111111")),
         radius = number("radius", fallback = 0).dp,
