@@ -13,6 +13,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -37,6 +38,9 @@ class ModelSessionTest {
 
     private suspend fun ModelSession.replyTo(prompt: String, settings: EngineSettings = EngineSettings()) =
         reply(settings, prompt, SEED)
+
+    private suspend fun ModelSession.replyToFeed(prompt: String) =
+        reply(settings, prompt, SEED, requestedBy = RequestedBy.FEED)
 
     private fun hangEngine(replyMillis: Long = 600_000) {
         engine.ignoresCancel = true
@@ -301,13 +305,13 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `closeAfterCurrentReply returns at once and closes after the reply in progress`() = runTest {
+    fun `leaveApp returns at once and closes after the reply in progress`() = runTest {
         val session = modelSession()
         engine.replyMillis = 1_000
         val request = launch { session.replyTo("a prompt") }
         runCurrent()
 
-        session.closeAfterCurrentReply()
+        session.leaveApp()
         val timeOfReturn = currentTime
         request.join()
         runCurrent()
@@ -316,6 +320,139 @@ class ModelSessionTest {
         assertEquals(1_000, currentTime)
         assertEquals(listOf("load", "reply", "close"), engine.events)
         assertEquals(0, engine.closesDuringReply)
+    }
+
+    @Test
+    fun `a request of the user goes before one of Feed that waited longer`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        launch { session.replyToFeed("page 1") }
+        runCurrent()
+        launch { session.replyToFeed("page 2") }
+        runCurrent()
+        launch { session.replyTo("user") }
+        advanceUntilIdle()
+
+        assertEquals(listOf("page 1", "user", "page 2"), engine.prompts)
+        assertEquals(1, engine.mostRepliesAtOnce)
+    }
+
+    @Test
+    fun `a request of Feed gives way to a load of the user that came while the model was closed`() = runTest {
+        val session = modelSession()
+        launch { session.withModelClosed(smallModel.id) { delay(1.seconds) } }
+        runCurrent()
+        launch { session.replyToFeed("page") }
+        runCurrent()
+        engine.loadMillis = 1_000
+        val load = launch { session.load(settings) }
+
+        load.join()
+
+        assertEquals(listOf("load"), engine.events)
+        advanceUntilIdle()
+        assertEquals(listOf("load", "reply"), engine.events)
+    }
+
+    @Test
+    fun `after leaving the reply for Feed arrives and the next one waits for the return`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        val first = async { session.replyToFeed("page 1") }
+        runCurrent()
+
+        session.leaveApp()
+        val reply = first.await()
+        val next = async { session.replyToFeed("page 2") }
+        advanceTimeBy(300.seconds)
+        val eventsWhileAway = engine.events.toList()
+        session.enterApp()
+
+        assertEquals(engine.defaultReply, reply)
+        assertEquals(listOf("load", "reply", "close"), eventsWhileAway)
+        assertEquals(engine.defaultReply, next.await())
+        assertEquals(listOf("load", "reply", "close", "load", "reply"), engine.events)
+        assertEquals(0, engine.closesDuringReply)
+    }
+
+    @Test
+    fun `a reply for Feed that fails after leaving is asked for again after the return`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 61_000
+        val reply = async { session.replyToFeed("page") }
+        runCurrent()
+
+        session.leaveApp()
+        advanceTimeBy(300.seconds)
+        val promptsWhileAway = engine.prompts.toList()
+        engine.replyMillis = 0
+        session.enterApp()
+
+        assertEquals(engine.defaultReply, reply.await())
+        assertEquals(listOf("page"), promptsWhileAway)
+        assertEquals(listOf("page", "page"), engine.prompts)
+    }
+
+    @Test
+    fun `a reply for Feed that fails after leaving and coming back is asked for once more`() = runTest {
+        val session = modelSession()
+        val failure = EngineReply.Failed(FailureReason.UNKNOWN, "no reply")
+        engine.defaultReply = failure
+        engine.replyMillis = 1_000
+        val reply = async { session.replyToFeed("page") }
+        runCurrent()
+
+        session.leaveApp()
+        session.enterApp()
+
+        assertEquals(failure, reply.await())
+        assertEquals(2, engine.prompts.size)
+    }
+
+    @Test
+    fun `a reply for Feed that fails without leaving fails`() = runTest {
+        val session = modelSession()
+        session.leaveApp()
+        session.enterApp()
+        val failure = EngineReply.Failed(FailureReason.UNKNOWN, "no reply")
+        engine.queueReplies(failure)
+
+        assertEquals(failure, session.replyToFeed("page"))
+        assertEquals(1, engine.prompts.size)
+    }
+
+    @Test
+    fun `the model stays open when the user is back before the reply ends`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        val request = launch { session.replyToFeed("page") }
+        runCurrent()
+
+        session.leaveApp()
+        session.enterApp()
+        request.join()
+        runCurrent()
+
+        assertEquals(listOf("load", "reply"), engine.events)
+    }
+
+    @Test
+    fun `a request of the user is answered while the app is in the background`() = runTest {
+        val session = modelSession()
+        session.leaveApp()
+
+        assertEquals(engine.defaultReply, session.replyTo("a prompt"))
+    }
+
+    @Test
+    fun `a cancelled request of the user no longer holds Feed back`() = runTest {
+        val session = modelSession()
+        engine.replyMillis = 1_000
+        val request = launch { session.replyTo("cancelled") }
+        runCurrent()
+        request.cancelAndJoin()
+
+        assertEquals(engine.defaultReply, session.replyToFeed("page"))
     }
 
     @Test

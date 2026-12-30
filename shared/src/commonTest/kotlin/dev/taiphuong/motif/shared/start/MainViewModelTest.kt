@@ -14,6 +14,7 @@ import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.RequestedBy
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -29,6 +30,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -366,6 +368,65 @@ class MainViewModelTest {
     }
 
     @Test
+    fun `entering and leaving before the first screen is known do not build the model session`() = runTest {
+        val session = lazy { readySession() }
+        val viewModel = viewModel(designStorage = SilentDesignStorage(), modelSession = session)
+
+        viewModel.onIntent(MainIntent.EnterApp)
+        viewModel.onIntent(MainIntent.LeaveApp)
+
+        assertFalse(session.isInitialized())
+    }
+
+    @Test
+    fun `a page goes on when the activity was made anew after leaving`() = runTest {
+        val session = readySession()
+        viewModel(modelSession = lazy { session }).onIntent(MainIntent.LeaveApp)
+        val reply = async { session.replyToFeed() }
+        runCurrent()
+        val eventsWhileAway = engine.events.toList()
+
+        viewModel(modelSession = lazy { session }).onIntent(MainIntent.EnterApp)
+
+        assertEquals(engine.defaultReply, reply.await())
+        assertEquals(emptyList(), eventsWhileAway)
+    }
+
+    @Test
+    fun `a page goes on only when the first screen is known`() = runTest {
+        val session = readySession()
+        session.leaveApp()
+        val storage = FakeDesignStorage().apply { openMillis = 1_000 }
+        val viewModel = viewModel(designStorage = storage, modelSession = lazy { session })
+        viewModel.onIntent(MainIntent.EnterApp)
+        val reply = async { session.replyToFeed() }
+        runCurrent()
+        val eventsBefore = engine.events.toList()
+
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), eventsBefore)
+        assertEquals(engine.defaultReply, reply.await())
+    }
+
+    @Test
+    fun `a page stays paused when the app is left before the first screen is known`() = runTest {
+        val session = readySession()
+        session.leaveApp()
+        val storage = FakeDesignStorage().apply { openMillis = 1_000 }
+        val viewModel = viewModel(designStorage = storage, modelSession = lazy { session })
+        viewModel.onIntent(MainIntent.EnterApp)
+        viewModel.onIntent(MainIntent.LeaveApp)
+        val page = launch { session.replyToFeed() }
+
+        advanceUntilIdle()
+
+        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+        assertEquals(emptyList(), engine.events)
+        page.cancel()
+    }
+
+    @Test
     fun `the engine closes when the app goes to the background`() = runTest {
         val session = readySession()
         val viewModel = viewModel(modelSession = lazy { session })
@@ -431,6 +492,9 @@ class MainViewModelTest {
 
         assertEquals(1, designs.deleteOldCount)
     }
+
+    private suspend fun ModelSession.replyToFeed() =
+        reply(EngineSettings(), "a page", seed = 1, requestedBy = RequestedBy.FEED)
 
     private fun unreadableStorage() = FakeDesignStorage(DesignStorageState.Unreadable)
 

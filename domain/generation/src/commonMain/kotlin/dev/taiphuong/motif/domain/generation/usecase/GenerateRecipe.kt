@@ -34,12 +34,12 @@ class GenerateRecipe(
         val schema = if (format == ReplyFormat.JSON_SCHEMA) buildRecipeSchema(templates) else null
         val parse = { reply: String -> if (short) parseShortRecipe(reply, templates.single()) else parseRecipe(reply) }
 
-        val first = session.reply(settings, prompt, seed, schema)
+        val first = session.reply(settings, prompt, seed, schema, request.requestedBy)
             .toResult(templates, parse, usedRetry = false)
             .refusedFor(problemOf)
         if (first !is GenerationResult.Failure || first.reason != FailureReason.INVALID_OUTPUT) return first
         val retryPrompt = buildRetryPrompt(prompt, first.detail)
-        return session.reply(settings, retryPrompt, seed, schema)
+        return session.reply(settings, retryPrompt, seed, schema, request.requestedBy)
             .toResult(templates, parse, usedRetry = true)
             .refusedFor(problemOf)
     }

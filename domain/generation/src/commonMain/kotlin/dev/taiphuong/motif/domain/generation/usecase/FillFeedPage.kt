@@ -9,6 +9,9 @@ import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.rule.looksAlmostLike
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.PhoneCondition
+import dev.taiphuong.motif.domain.generation.engine.RequestedBy
+import dev.taiphuong.motif.domain.generation.engine.RestReason
 import dev.taiphuong.motif.domain.generation.model.FillStep
 import dev.taiphuong.motif.domain.generation.model.GenerationRequest
 import dev.taiphuong.motif.domain.generation.model.GenerationResult
@@ -30,6 +33,7 @@ class FillFeedPage(
     private val templateRepository: TemplateRepository,
     private val designRepository: DesignRepository,
     private val generateRecipe: GenerateRecipe,
+    private val phoneCondition: PhoneCondition,
 ) {
     operator fun invoke(type: ComponentType?, random: Random = Random.Default): Flow<FillStep> = flow {
         val page = planFeedPage(type, random)
@@ -49,6 +53,8 @@ class FillFeedPage(
         val templates = templateRepository.templates().associateBy { it.id }
         var newest = newestOfFeed
         for (place in page.indices) {
+            val reasonToRest = phoneCondition.reasonToRest()
+            if (reasonToRest != null) return storeMixed(page.drop(place), ready = page.size, reasonToRest)
             val planned = page[place]
             val template = templates.getValue(planned.template).filledWith(planned)
             val seed = random.nextInt(1, Int.MAX_VALUE)
@@ -60,10 +66,17 @@ class FillFeedPage(
                 is GenerationResult.Success -> planned.completedWith(result.recipe) to DesignSource.FEED
                 is GenerationResult.Failure -> planned to DesignSource.SHUFFLE
             }
-            if (store(recipe, source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
+            if (store(listOf(recipe), source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
             page[place] = recipe
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
             emit(FillStep.Stored(ready = place + 1))
+        }
+    }
+
+    private suspend fun FlowCollector<FillStep>.storeMixed(rest: List<Recipe>, ready: Int, reason: RestReason) {
+        when (store(rest, DesignSource.SHUFFLE)) {
+            is FeedWriteResult.Failed -> emit(FillStep.NotStored)
+            else -> emit(FillStep.Stored(ready, mixedBecause = reason))
         }
     }
 
@@ -90,11 +103,12 @@ class FillFeedPage(
             theme = theme,
             tone = tone,
             recentTitles = namesSoFar,
+            requestedBy = RequestedBy.FEED,
         )
     }
 
-    private suspend fun store(recipe: Recipe, source: DesignSource): FeedWriteResult =
-        withContext(NonCancellable) { designRepository.addToFeed(listOf(recipe), source) }
+    private suspend fun store(recipes: List<Recipe>, source: DesignSource): FeedWriteResult =
+        withContext(NonCancellable) { designRepository.addToFeed(recipes, source) }
 }
 
 private fun problemOf(design: Recipe, otherNames: List<String>, newest: List<Recipe>): String? = when {

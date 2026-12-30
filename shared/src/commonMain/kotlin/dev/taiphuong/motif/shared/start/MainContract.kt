@@ -15,5 +15,7 @@ sealed interface MainIntent {
 
     data object StartFresh : MainIntent
 
+    data object EnterApp : MainIntent
+
     data object LeaveApp : MainIntent
 }
