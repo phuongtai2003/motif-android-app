@@ -94,11 +94,11 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 4. `MotifIcons.Draw` and `Dashboard`, from Material Symbols Rounded like the others.
 - [x] 5. `CreateScreen.kt`, `CreatePreview.kt`, `strings.xml`, and in `component/`: `RequestBox`, `WishTiles`, `WishTile`, `TilePicture`, `RequestPanel`, `Examples` (all new). The value-based `TextField`, as in `CollectionNameDialog`. T-8, T-9
 - [x] 6. Motion: the tiles pop in 80 ms apart, and change to one row at once.
-- [ ] 7. Pictures on Android and iOS. T-10
+- [x] 7. Pictures on Android and iOS. T-10
 
 ### Pull request 3: in the bar
-- [ ] 8. `navigation/CreateEntry.kt` (new), `MotifApp.kt`, `AppDestination.kt` (Feed, Create, Library), `BackStacks.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, and `PickADesign.kt` with the text "Your design appears here" for Create. T-11 to T-13, new pictures of bar, rail and panes
-- [ ] 9. T-14. Line 131 of `docs/motif.md`, the ticks here and in `parts.md`, and in `design.md` what this plan settles
+- [x] 8. `navigation/CreateEntry.kt` (new), `MotifApp.kt`, `AppDestination.kt` (Feed, Create, Library), `BackStacks.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, and `PickADesign.kt` with the text "Your design appears here" for Create. T-11 to T-13, new pictures of bar, rail and panes
+- [x] 9. T-14. Line 131 of `docs/motif.md`, the ticks here and in `parts.md`, and in `design.md` what this plan settles
 
 ## Test cases
 
@@ -138,6 +138,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [ ] Review: a request that runs in the background and stored data
-- [ ] Testing
-- [ ] Security testing
+- [x] Review, 30 December 2026: a request that runs in the background and stored data. Two problems, both fixed with a test: a crash when Android restores the app after the update (`UpdateWayTest`), and a paste in front of a long text that cut the typed words
+- [x] Testing, 30 December 2026: passes on Android and iOS. T-14 passes in airplane mode on the Android emulator. The iOS simulator has no airplane mode, so there the app was watched and opened no connection
+- [x] Security testing, 30 December 2026: ready. Open: the typed text can be seen in the picture that the list of recent apps keeps

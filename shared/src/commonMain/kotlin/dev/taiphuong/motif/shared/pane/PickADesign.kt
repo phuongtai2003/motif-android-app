@@ -17,26 +17,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
-import dev.taiphuong.motif.shared.Res
-import dev.taiphuong.motif.shared.pick_a_design
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val StickerSize = 96.dp
 internal val PickADesignWait = 500.milliseconds
 
 @Composable
-internal fun PickADesign(modifier: Modifier = Modifier) {
+internal fun PickADesign(text: StringResource, modifier: Modifier = Modifier) {
     val isWaitOver by produceState(initialValue = false) {
         delay(PickADesignWait)
         value = true
     }
-    if (isWaitOver) StickerWithText(modifier)
+    if (isWaitOver) StickerWithText(text, modifier)
 }
 
 @Composable
-private fun StickerWithText(modifier: Modifier = Modifier) {
+private fun StickerWithText(text: StringResource, modifier: Modifier) {
     Column(
         modifier = modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -44,7 +43,7 @@ private fun StickerWithText(modifier: Modifier = Modifier) {
     ) {
         Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(StickerSize))
         Text(
-            text = stringResource(Res.string.pick_a_design),
+            text = stringResource(text),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyMedium,

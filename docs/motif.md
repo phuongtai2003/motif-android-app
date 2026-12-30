@@ -128,7 +128,7 @@ Done when: a second device gets the same designs and collections, a second accou
 
 ## 4. Screens
 
-Onboarding, Feed, Detail, Create, Library, Practice, Choose a model, Settings. The bar or rail has Feed and Library today. Create and Practice join with their milestones.
+Onboarding, Feed, Detail, Create, Library, Practice, Choose a model, Settings. The bar or rail has Feed, Create and Library today. Practice joins with its milestone.
 
 ### 4.1 Onboarding
 

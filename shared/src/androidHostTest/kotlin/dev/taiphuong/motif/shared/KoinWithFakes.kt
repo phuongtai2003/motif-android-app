@@ -3,6 +3,7 @@ package dev.taiphuong.motif.shared
 import android.content.Context
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
@@ -10,6 +11,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
@@ -22,13 +24,16 @@ import org.robolectric.RuntimeEnvironment
 class KoinWithFakes(
     private val designs: FakeDesignRepository,
     private val templates: TemplateRepository = FakeTemplateRepository(),
+    private val models: ModelRepository = FakeModelRepository(readyModels = emptyList()),
+    private val engine: ModelEngine = FakeModelEngine(),
 ) : ExternalResource() {
     private val fakes = module {
         single<Context> { RuntimeEnvironment.getApplication() }
         single<DesignRepository> { designs }
         single<CollectionRepository> { FakeCollectionRepository() }
         single<TemplateRepository> { templates }
-        single<ModelRepository> { FakeModelRepository(readyModels = emptyList()) }
+        single<ModelRepository> { models }
+        single<ModelEngine> { engine }
         single<TasteRepository> { FakeTasteRepository() }
         single<TasteSettingsRepository> { FakeTasteSettingsRepository() }
     }

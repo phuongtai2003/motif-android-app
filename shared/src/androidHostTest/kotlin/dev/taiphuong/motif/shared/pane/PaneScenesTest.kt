@@ -37,6 +37,7 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.Navigator
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
@@ -59,6 +60,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
 private const val FEED_LIST = "Feed list"
+private const val CREATE_PANE = "Create pane"
 private const val LIBRARY_LIST = "Library list"
 private const val COLLECTION_LIST = "Collection list"
 private const val COLLECTION = "Collection"
@@ -66,6 +68,7 @@ private const val SHEET = "Sheet"
 private const val DETAIL = "Detail"
 private const val SETTINGS = "Settings screen"
 private const val PICK_A_DESIGN = "Pick a design"
+private const val YOUR_DESIGN_APPEARS_HERE = "Your design appears here"
 private const val TWO_PANES_WINDOW = "w1280dp-h800dp-mdpi"
 private const val ONE_PANE_WINDOW = "w800dp-h1280dp-mdpi"
 private const val PHONE_WINDOW = "w412dp-h915dp-mdpi"
@@ -132,6 +135,23 @@ class PaneScenesTest {
 
         composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
         composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
+    }
+
+    @Test
+    fun `Create without a design lies beside its own text, and its Detail takes that place`() {
+        show()
+        select(CreateNavKey)
+        waitForPickADesign()
+
+        composeRule.onNodeWithTag(CREATE_PANE).assertIsDisplayed()
+        composeRule.onNodeWithText(YOUR_DESIGN_APPEARS_HERE).assertIsDisplayed()
+        composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
+
+        open(DetailNavKey(DesignId(1)))
+
+        composeRule.onNodeWithTag(CREATE_PANE).assertIsDisplayed()
+        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithText(YOUR_DESIGN_APPEARS_HERE).assertDoesNotExist()
     }
 
     @Test
@@ -420,6 +440,7 @@ private fun StandInShell(onNavigator: (Navigator) -> Unit) {
         backStacks = backStacks,
         entryProvider = entryProvider {
             entry<FeedNavKey> { StandIn(FEED_LIST) }
+            entry<CreateNavKey> { StandIn(CREATE_PANE) }
             entry<LibraryNavKey> { StandIn(LIBRARY_LIST) }
             entry<CollectionListNavKey> { StandIn(COLLECTION_LIST) }
             entry<CollectionNavKey> { StandIn(COLLECTION) }
