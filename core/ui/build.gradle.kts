@@ -10,6 +10,7 @@ kotlin {
             implementation(projects.core.render)
             implementation(projects.domain.design)
             implementation(projects.domain.taste)
+            implementation(libs.androidx.paging.common)
             implementation(libs.androidx.paging.compose)
         }
         commonTest.dependencies {

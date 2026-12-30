@@ -74,6 +74,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val HEADER_TEXT = "Views"
 private const val FOOTER = "Quick mix"
 private const val FRAMES_OF_A_FADE = 20
 private const val FRAMES_OF_A_SLIDE = 60
@@ -352,6 +353,21 @@ class PagedDesignGridTest {
     }
 
     @Test
+    fun `the header is the first row over all columns, and design 151 stays at its place below it`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Grid(header = { Text(HEADER_TEXT, Modifier.fillMaxWidth()) }) }
+        val header = boundsOf(composeRule.onNodeWithText(HEADER_TEXT))
+        assertEquals(boundsOf(cell(1)).left, header.left)
+        assertEquals(boundsOf(cell(2)).right, header.right)
+        assertEquals(boundsOf(cell(1)).top, header.bottom + 12.dp.inPixels())
+        val placeBefore = scrollToDesign151(itemsBeforeCells = 1)
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBefore, boundsOf(cell(151)))
+    }
+
+    @Test
     fun `there is no footer while the first pages load, also when it may stand without cells`() {
         mayRead.value = false
         composeRule.setContent { Grid(footerWithoutCells = true) }
@@ -408,7 +424,10 @@ class PagedDesignGridTest {
     }
 
     @Composable
-    private fun Grid(footerWithoutCells: Boolean = false) = MotifTheme(darkTheme = false) {
+    private fun Grid(
+        footerWithoutCells: Boolean = false,
+        header: (@Composable () -> Unit)? = null,
+    ) = MotifTheme(darkTheme = false) {
         Box(Modifier.size(gridSize)) {
             PagedDesignGrid(
                 cells = pages.collectAsLazyPagingItems(),
@@ -416,6 +435,7 @@ class PagedDesignGridTest {
                 onSavedChange = { _, _ -> },
                 onAddToCollection = {},
                 onNotForMe = designsNotForMe::add,
+                header = header,
                 footer = {
                     SideEffect { timesFooterWasShown++ }
                     Text(FOOTER, Modifier.fillMaxWidth())
@@ -429,8 +449,8 @@ class PagedDesignGridTest {
 
     private fun cellsOf(numbers: IntRange) = numbers.map { cardCell(it.toLong(), "Design $it") }
 
-    private fun scrollToDesign151(): Rect {
-        grid().performScrollToIndex(148)
+    private fun scrollToDesign151(itemsBeforeCells: Int = 0): Rect {
+        grid().performScrollToIndex(148 + itemsBeforeCells)
         val rowHeight = boundsOf(cell(151)).top - boundsOf(cell(149)).top
         composeRule.onRoot().performTouchInput {
             val start = Offset(200.dp.toPx(), height * 0.9f)

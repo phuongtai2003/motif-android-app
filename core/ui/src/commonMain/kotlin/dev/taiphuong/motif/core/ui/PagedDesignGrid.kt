@@ -25,23 +25,28 @@ fun PagedDesignGrid(
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     onAddToCollection: (DesignId) -> Unit,
-    onNotForMe: (DesignId) -> Unit,
+    onNotForMe: ((DesignId) -> Unit)?,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selectedDesign: DesignId? = null,
+    header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     footerWithoutCells: Boolean = false,
 ) {
     val gapMotion = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val showsLoneFooter = footerWithoutCells && cells.wereRead()
+    val headerKeys = if (header != null) listOf(HEADER) else emptyList()
     DesignGridFrame(
-        itemKeys = cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
+        itemKeys = headerKeys + cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
         loadedCells = cells.itemSnapshotList.items,
         onSavedChange = onSavedChange,
         contentPadding = contentPadding,
         modifier = modifier,
     ) { askOrChangeSaved ->
+        if (header != null) {
+            item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
+        }
         items(
             count = cells.itemCount,
             key = cells.itemKey { it.id.value },
@@ -58,7 +63,7 @@ fun PagedDesignGrid(
                     onSavedChange = { isSaved -> askOrChangeSaved(cell, isSaved) },
                     onAddToCollection = { onAddToCollection(cell.id) },
                     onRemoveFromCollection = null,
-                    onNotForMe = { onNotForMe(cell.id) },
+                    onNotForMe = onNotForMe?.let { hide -> { hide(cell.id) } },
                     modifier = Modifier.animateItem(
                         fadeInSpec = null,
                         placementSpec = gapMotion,
@@ -76,7 +81,7 @@ fun PagedDesignGrid(
 }
 
 @Composable
-private fun LazyPagingItems<DesignCell>.wereRead(): Boolean {
+fun LazyPagingItems<DesignCell>.wereRead(): Boolean {
     var wereRead by remember(this) { mutableStateOf(false) }
     if (loadState.refresh is LoadState.NotLoading) wereRead = true
     return wereRead
