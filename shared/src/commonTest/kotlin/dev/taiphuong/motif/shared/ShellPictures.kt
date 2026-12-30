@@ -11,6 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.entryProvider
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.shared.navigation.AppDestination
@@ -37,6 +38,7 @@ internal fun PaneShellPicture(darkTheme: Boolean) {
                 backStacks = backStacks,
                 entryProvider = entryProvider {
                     entry<FeedNavKey> { StandInList() }
+                    entry<CreateNavKey> { StandInList() }
                     entry<LibraryNavKey> { StandInList() }
                 },
             )

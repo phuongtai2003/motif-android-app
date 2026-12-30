@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
@@ -40,8 +41,14 @@ class NavigationPlaceTest {
     }
 
     @Test
-    fun `Feed, Library, Collections and a collection show the navigation in both layouts`() {
-        val keys = listOf(FeedNavKey, LibraryNavKey, CollectionListNavKey, CollectionNavKey(CollectionId(1)))
+    fun `Feed, Create, Library, Collections and a collection show the navigation in both layouts`() {
+        val keys = listOf(
+            FeedNavKey,
+            CreateNavKey,
+            LibraryNavKey,
+            CollectionListNavKey,
+            CollectionNavKey(CollectionId(1)),
+        )
 
         assertEquals(keys, keys.filter { showsNavigation(it, PaneLayout.OnePane) })
         assertEquals(keys, keys.filter { showsNavigation(it, twoPanes) })

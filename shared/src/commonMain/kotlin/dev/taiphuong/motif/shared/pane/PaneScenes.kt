@@ -12,10 +12,14 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.unit.Dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.scene.SceneStrategy
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.shared.Res
+import dev.taiphuong.motif.shared.pick_a_design
+import dev.taiphuong.motif.shared.your_design_appears_here
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
@@ -55,7 +59,10 @@ private fun rememberFixedListPane(width: Dp): PaneExpansionState = key(width) {
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 internal fun paneMetadata(key: NavKey, destination: NavKey): Map<String, Any> = when (key) {
     FeedNavKey, LibraryNavKey, is CollectionNavKey ->
-        ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign() }
+        ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign(Res.string.pick_a_design) }
+
+    CreateNavKey ->
+        ListDetailSceneStrategy.listPane(sceneKey = destination) { PickADesign(Res.string.your_design_appears_here) }
 
     is DetailNavKey -> ListDetailSceneStrategy.detailPane(sceneKey = destination)
 

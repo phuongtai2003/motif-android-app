@@ -10,6 +10,7 @@ kotlin {
             implementation(projects.domain.design)
             implementation(projects.domain.generation)
             implementation(projects.domain.taste)
+            implementation(projects.feature.detail.api)
             implementation(projects.feature.settings.api)
             implementation(libs.kotlinx.coroutines.core)
         }

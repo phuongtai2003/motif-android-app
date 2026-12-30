@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.shared.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,19 +33,20 @@ class MotifNavigationTest {
 
     @Test
     @Config(qualifiers = BAR_WINDOW)
-    fun `the bar has two items, and the selected one is read as selected`() = assertItems()
+    fun `the bar has three items, and the selected one is read as selected`() = assertItems()
 
     @Test
     @Config(qualifiers = RAIL_WINDOW)
-    fun `the rail has two items, and the selected one is read as selected`() = assertItems()
+    fun `the rail has three items, and the selected one is read as selected`() = assertItems()
 
     @Test
-    fun `a tap on the other item selects its destination`() {
+    fun `a tap on another item selects its destination`() {
         show()
 
+        composeRule.onNodeWithText("Create").performClick()
         composeRule.onNodeWithText("Library").performClick()
 
-        assertEquals(listOf(AppDestination.LIBRARY), picked)
+        assertEquals(listOf(AppDestination.CREATE, AppDestination.LIBRARY), picked)
     }
 
     @Test
@@ -65,15 +67,21 @@ class MotifNavigationTest {
     private fun assertItems() {
         show()
 
-        composeRule.onAllNodes(isSelectable()).assertCountEquals(2)
+        composeRule.onAllNodes(isSelectable()).assertCountEquals(3)
         composeRule.onNodeWithText("Feed").assertIsDisplayed().assertIsSelected()
+        composeRule.onNodeWithText("Create").assertIsDisplayed().assertIsNotSelected()
         composeRule.onNodeWithText("Library").assertIsDisplayed().assertIsNotSelected()
+        assertEquals(listOf("Feed", "Create", "Library"), itemsInOrder())
     }
+
+    private fun itemsInOrder(): List<String> = composeRule.onAllNodes(isSelectable()).fetchSemanticsNodes()
+        .sortedWith(compareBy({ it.boundsInRoot.top }, { it.boundsInRoot.left }))
+        .map { node -> node.config[SemanticsProperties.Text].joinToString() }
 
     private fun assertRoomForAFinger() {
         show()
 
-        listOf("Feed", "Library").forEach { name ->
+        listOf("Feed", "Create", "Library").forEach { name ->
             composeRule.onNodeWithText(name).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         }
     }

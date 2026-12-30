@@ -3,6 +3,7 @@ package dev.taiphuong.motif.shared.navigation
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
@@ -25,7 +26,7 @@ internal fun navigationPlace(window: DpSize): NavigationPlace =
     }
 
 internal fun showsNavigation(key: NavKey, layout: PaneLayout): Boolean = when (key) {
-    FeedNavKey, LibraryNavKey, CollectionListNavKey, is CollectionNavKey -> true
+    FeedNavKey, CreateNavKey, LibraryNavKey, CollectionListNavKey, is CollectionNavKey -> true
     is DetailNavKey -> layout is PaneLayout.TwoPanes
     else -> false
 }

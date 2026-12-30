@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.entryProvider
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.benchmark.impl.navigation.benchmarkEntry
+import dev.taiphuong.motif.feature.create.impl.navigation.createEntry
 import dev.taiphuong.motif.feature.detail.impl.navigation.detailEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.navigation.feedEntry
@@ -72,6 +73,7 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
             startOverEntry(navigator)
             tastesEntry(navigator)
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
+            createEntry(navigator)
             detailEntry(navigator)
             libraryEntry(navigator)
             collectionListEntry(navigator)

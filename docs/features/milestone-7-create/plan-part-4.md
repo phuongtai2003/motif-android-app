@@ -97,7 +97,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [ ] 7. Pictures on Android and iOS. T-10
 
 ### Pull request 3: in the bar
-- [ ] 8. `navigation/CreateEntry.kt` (new), `MotifApp.kt`, `AppDestination.kt` (Feed, Create, Library), `BackStacks.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, and `PickADesign.kt` with the text "Your design appears here" for Create. T-11 to T-13, new pictures of bar, rail and panes
+- [x] 8. `navigation/CreateEntry.kt` (new), `MotifApp.kt`, `AppDestination.kt` (Feed, Create, Library), `BackStacks.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, and `PickADesign.kt` with the text "Your design appears here" for Create. T-11 to T-13, new pictures of bar, rail and panes
 - [ ] 9. T-14. Line 131 of `docs/motif.md`, the ticks here and in `parts.md`, and in `design.md` what this plan settles
 
 ## Test cases
@@ -139,6 +139,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [ ] Review: a request that runs in the background and stored data
+- [x] Review, 30 December 2026: a request that runs in the background and stored data. Two problems, both fixed with a test: a crash when Android restores the app after the update (`UpdateWayTest`), and a paste in front of a long text that cut the typed words
 - [ ] Testing
 - [ ] Security testing
