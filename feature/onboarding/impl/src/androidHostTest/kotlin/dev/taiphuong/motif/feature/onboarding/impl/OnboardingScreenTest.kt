@@ -100,11 +100,11 @@ class OnboardingScreenTest {
 
     @Test
     fun `the counter follows the picks and at the maximum only the picked ones can be tapped`() {
-        show(stateOf(OnboardingStep.TONES).copy(picks = Picks(listOf(music))))
+        show(stateOf(OnboardingStep.TONES).withPicks(music))
         composeRule.onNodeWithText("Pick 1 to 3").assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertIsNotEnabled()
 
-        state = state.copy(picks = Picks(listOf(music, warm)))
+        state = state.withPicks(music, warm)
         composeRule.onNodeWithText("1 of 3 picked").assertIsDisplayed()
         composeRule.onNodeWithText("Continue").assertIsEnabled()
 
@@ -129,7 +129,7 @@ class OnboardingScreenTest {
         show(OnboardingStep.FEEL)
 
         val words = listOf(0f, 0.3f, 0.5f, 0.7f, 1f).map { energy ->
-            state = state.copy(feel = Feel(energy = energy))
+            state = state.copy(taste = state.taste.copy(feel = Feel(energy = energy)))
             composeRule.onNodeWithContentDescription("Calm to energetic").fetchSemanticsNode()
                 .config[SemanticsProperties.StateDescription]
         }
@@ -215,6 +215,8 @@ class OnboardingScreenTest {
     private val isMarked = SemanticsMatcher.expectValue(SemanticsProperties.Selected, true)
 
     private val isButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+
+    private fun OnboardingUiState.withPicks(vararg tags: Tag) = copy(taste = taste.copy(picks = Picks(tags.toList())))
 
     private fun show(step: OnboardingStep) = show(stateOf(step))
 

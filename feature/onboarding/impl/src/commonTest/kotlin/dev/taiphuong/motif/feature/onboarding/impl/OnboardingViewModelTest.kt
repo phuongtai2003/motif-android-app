@@ -112,15 +112,15 @@ class OnboardingViewModelTest {
     fun `a pick changes the sample card and each style has a small one of its own`() = runTest {
         val fakes = OnboardingFakes(OnboardingStep.STYLES, Picks(listOf(music)))
         val viewModel = fakes.viewModel()
-        val sampleBefore = viewModel.state.value.sample
+        val sampleBefore = viewModel.state.value.taste.sample
 
         viewModel.onIntent(OnboardingIntent.Toggle(playful))
 
         val state = viewModel.state.value
-        assertNotEquals(sampleBefore, state.sample)
-        assertEquals(state.sample, state.styleSamples[playful.name])
-        assertEquals(state.options.styles, state.styleSamples.keys.toList())
-        assertEquals(state.styleSamples.size, state.styleSamples.values.toSet().size)
+        assertNotEquals(sampleBefore, state.taste.sample)
+        assertEquals(state.taste.sample, state.taste.styleSamples[playful.name])
+        assertEquals(state.taste.options.styles, state.taste.styleSamples.keys.toList())
+        assertEquals(state.taste.styleSamples.size, state.taste.styleSamples.values.toSet().size)
     }
 
     @Test
@@ -129,7 +129,7 @@ class OnboardingViewModelTest {
         val viewModel = fakes.viewModel()
 
         viewModel.onIntent(OnboardingIntent.ShowFeel(Feel(sharpness = 1f)))
-        assertEquals(TokenValue.Number(4), viewModel.state.value.sample?.tokens?.get("radius"))
+        assertEquals(TokenValue.Number(4), viewModel.state.value.taste.sample?.tokens?.get("radius"))
         assertEquals(Feel(), fakes.settings.feel())
 
         viewModel.onIntent(OnboardingIntent.KeepFeel)

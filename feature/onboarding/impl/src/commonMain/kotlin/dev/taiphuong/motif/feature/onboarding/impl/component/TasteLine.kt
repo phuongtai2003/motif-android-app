@@ -78,10 +78,6 @@ private fun TastePill(text: String, color: Color, onClick: () -> Unit) {
 }
 
 @Composable
-private fun namesOf(kind: TagKind, picks: Picks): String =
-    picks.namesOf(kind).map { stringResource(kind.displayNames.getValue(it)) }.joinToString()
-
-@Composable
 internal fun feelSummary(feel: Feel): String {
     val words = listOfNotNull(
         feel.energy.wordOf(Res.string.onboarding_taste_calm, Res.string.onboarding_taste_energetic),

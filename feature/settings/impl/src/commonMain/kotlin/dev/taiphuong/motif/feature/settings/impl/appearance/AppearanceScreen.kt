@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.component.showMessage
+import dev.taiphuong.motif.core.designsystem.settings.SettingsTopBar
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.navigation.CollectEffects
@@ -29,7 +30,6 @@ import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.appearance.component.GroupHeading
 import dev.taiphuong.motif.feature.settings.impl.appearance.component.PreviewTiles
 import dev.taiphuong.motif.feature.settings.impl.appearance.component.ThemeList
-import dev.taiphuong.motif.feature.settings.impl.component.SettingsTopBar
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance
 import dev.taiphuong.motif.feature.settings.impl.settings_dark_theme
 import dev.taiphuong.motif.feature.settings.impl.settings_light_theme

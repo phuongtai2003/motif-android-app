@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.feature.settings.impl.component
+package dev.taiphuong.motif.core.designsystem.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import dev.taiphuong.motif.core.designsystem.component.BackButton
 
 @Composable
-internal fun SettingsTopBar(title: String, onBack: () -> Unit) {
+fun SettingsTopBar(title: String, onBack: () -> Unit) {
     TopAppBar(
         title = {
             Text(

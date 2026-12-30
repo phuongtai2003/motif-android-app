@@ -21,7 +21,6 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
-import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.feature.onboarding.impl.Res
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepChange
 import dev.taiphuong.motif.feature.onboarding.impl.component.StepFrame
@@ -31,15 +30,15 @@ import dev.taiphuong.motif.feature.onboarding.impl.onboarding_continue
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_done
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_save_failure
 import dev.taiphuong.motif.feature.onboarding.impl.onboarding_skip
-import dev.taiphuong.motif.feature.onboarding.impl.step.FeelStep
-import dev.taiphuong.motif.feature.onboarding.impl.step.StylesStep
-import dev.taiphuong.motif.feature.onboarding.impl.step.ThemesStep
+import dev.taiphuong.motif.feature.onboarding.impl.step.StepOptions
 import dev.taiphuong.motif.feature.onboarding.impl.step.ThisOrThatStep
-import dev.taiphuong.motif.feature.onboarding.impl.step.TonesStep
 import dev.taiphuong.motif.feature.onboarding.impl.step.WelcomeStep
 import dev.taiphuong.motif.feature.onboarding.impl.step.YourTasteStep
 import kotlinx.coroutines.flow.Flow
 import org.jetbrains.compose.resources.stringResource
+
+private val stepsWithDot =
+    OnboardingStep.entries.filter { it in OnboardingStep.THEMES..OnboardingStep.THIS_OR_THAT }
 
 private enum class StepLayout { WELCOME, FRAME, YOUR_TASTE }
 
@@ -136,14 +135,25 @@ private fun StepsInFrame(
     onButtonIntent: (OnboardingIntent) -> Unit,
 ) {
     StepFrame(
+        steps = stepsWithDot,
         step = step,
-        sample = state.sample,
+        sample = state.taste.sample,
         window = window,
         snackbarHostState = snackbarHostState,
         onBack = { onIntent(OnboardingIntent.Back) },
         button = { buttonModifier -> StepButton(step, state, onButtonIntent, buttonModifier) },
     ) { shownStep ->
-        StepOptions(shownStep, state, onIntent)
+        if (shownStep == OnboardingStep.THIS_OR_THAT) {
+            state.round?.let { round -> ThisOrThatStep(round) { onIntent(OnboardingIntent.Answer(it)) } }
+        } else {
+            StepOptions(
+                step = shownStep,
+                taste = state.taste,
+                onToggle = { onIntent(OnboardingIntent.Toggle(it)) },
+                onFeelChange = { onIntent(OnboardingIntent.ShowFeel(it)) },
+                onFeelKept = { onIntent(OnboardingIntent.KeepFeel) },
+            )
+        }
     }
 }
 
@@ -163,30 +173,5 @@ private fun StepButton(
     val text = if (state.isChangingTaste) Res.string.onboarding_done else Res.string.onboarding_continue
     Button(onClick = { onIntent(OnboardingIntent.Continue) }, modifier = modifier, enabled = state.canContinue) {
         Text(stringResource(text))
-    }
-}
-
-@Composable
-private fun StepOptions(step: OnboardingStep, state: OnboardingUiState, onIntent: (OnboardingIntent) -> Unit) {
-    val onToggle = { tag: Tag -> onIntent(OnboardingIntent.Toggle(tag)) }
-    when (step) {
-        OnboardingStep.THEMES -> ThemesStep(state.options.themes, state.picks, onToggle)
-
-        OnboardingStep.STYLES -> StylesStep(state.options.styles, state.styleSamples, state.picks, onToggle)
-
-        OnboardingStep.TONES -> TonesStep(state.options.tones, state.picks, onToggle)
-
-        OnboardingStep.FEEL -> FeelStep(
-            feel = state.feel,
-            sample = state.sample,
-            onFeelChange = { onIntent(OnboardingIntent.ShowFeel(it)) },
-            onFeelKept = { onIntent(OnboardingIntent.KeepFeel) },
-        )
-
-        OnboardingStep.THIS_OR_THAT -> state.round?.let { round ->
-            ThisOrThatStep(round, onAnswer = { onIntent(OnboardingIntent.Answer(it)) })
-        }
-
-        OnboardingStep.WELCOME, OnboardingStep.YOUR_TASTE, OnboardingStep.DONE -> Unit
     }
 }

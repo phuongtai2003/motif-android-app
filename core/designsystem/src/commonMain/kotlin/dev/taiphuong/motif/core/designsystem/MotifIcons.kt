@@ -66,4 +66,10 @@ object MotifIcons {
     val Checkroom: DrawableResource = Res.drawable.ic_checkroom
 
     val EventNote: DrawableResource = Res.drawable.ic_event_note
+
+    val Interests: DrawableResource = Res.drawable.ic_interests
+
+    val Tune: DrawableResource = Res.drawable.ic_tune
+
+    val Style: DrawableResource = Res.drawable.ic_style
 }
