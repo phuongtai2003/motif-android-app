@@ -6,11 +6,13 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Test
 
 class RecipeTokensTest {
@@ -67,6 +69,16 @@ class RecipeTokensTest {
         val tokens = recipe("primary" to TokenValue.Color("#1B1740")).toDesignTokens()
 
         assertEquals(Color(0xFFF5F5F5), tokens.onPrimary)
+    }
+
+    @Test
+    fun `the label on the main button is easy to read on each primary color`() {
+        listOf("#0078D4", "#E53935", "#6C5CE7").forEach { primary ->
+            val tokens = recipe("primary" to TokenValue.Color(primary)).toDesignTokens()
+            val (dark, light) = listOf(tokens.onPrimary.luminance(), tokens.primary.luminance()).sorted()
+
+            assertTrue((light + 0.05) / (dark + 0.05) >= 4.5, primary)
+        }
     }
 
     @Test
