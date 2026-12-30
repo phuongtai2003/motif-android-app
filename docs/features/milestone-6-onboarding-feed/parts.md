@@ -11,7 +11,7 @@ After each part both apps build and `./gradlew check` passes. A new screen gets 
 | 3 | The app learns, and old designs go | AC-27, 30 to 33 | Built |
 | 4 | Onboarding | AC-1 to 11, 34 | Built, the check by hand on iOS is open |
 | 5 | Tastes in Settings, a fresh Feed on request | AC-12 to 15, 26, 35, 42 | Built, the check by hand on iOS is open |
-| 6 | Measurements on the vivo, final test | AC-36 to 38 | To do |
+| 6 | Measurements on the vivo, final test | AC-36 to 38 | Tested, the vivo is open. See `plan-part-6.md` |
 
 The MVI work (`docs/features/mvi-everywhere/plan.md`) comes between parts 2 and 3.
 
