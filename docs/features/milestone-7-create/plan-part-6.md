@@ -1,52 +1,45 @@
-# Milestone 7, part 6: measurements and the final test, plan
+# Milestone 7, part 6: measurements and the final test
 
-Status: Approved by the developer on 30 December 2026
+Status: Tested on 30 December 2026. AC-16 and AC-17 pass
 
-Issue #346. No new behavior. The app changes only if a check fails.
+Issue #346. No code changed.
 
-## Criteria
+## Results
 
-AC-16 and AC-17 of `plan.md`. The rest of `plan.md` was proven in parts 1 to 5 and is covered by the full run.
+On `78ea8a9`, with Gemma 4 E2B.
 
-## Approach
+| What | Result |
+|---|---|
+| AC-16, 20 requests sorted on the vivo (GPU) | Slowest 2.4 s, median 1.6 s, after a load of 12.0 s. Right type in 19, as on the computer |
+| AC-17, every check from scratch | None failed on Android and iOS, no picture changed |
+| AC-11, a request in airplane mode | Android emulator: 12.6 s to the open design, 8.1 s after a changed tile |
+| A request on the iOS simulator (CPU) | About 8 s, and the app opened no connection |
+| A request on the vivo, release build | About 13 s with the load of the model |
+| Each chooser opened and closed three times on the vivo | 436 frames, the longest 73 ms, 89% within 32 ms. The pause of half a second from part 5 did not come back |
 
-- **A copy of Motif on the vivo,** with the app id `dev.taiphuong.motif.measure`, as in part 6 of Milestone 6. The real app, its designs and its models are never touched.
-- **One copy, installed twice.** The debug build comes first, because only it has the test screen and can be given the model over the cable. The release build goes over it and keeps the model. Both need the same signing key, so the debug build of the copy takes the fake release key.
-- **The model comes from the Mac** and is checked by its SHA-256 in `models.json`. Nothing is downloaded on the phone.
+## Known and left as it is
 
-These changes stay in a worktree on the Mac and are never committed.
+- **"In earthy colors" was read as Warm on the vivo,** and as Earthy on both simulators, for the same sentence. Sorting has no randomness, so the GPU is the likely reason, but that was not tested. The user can correct the tile.
+- **The banner of a finished design shows for a moment before Detail opens:** 0.03 s on the vivo, up to 0.07 s on the emulator, 0.14 s on the iOS simulator.
+- **A real iPhone was not tried,** so its speed and GPU are unknown.
 
-## Steps
+## How to measure on the vivo again
 
-- [ ] 1. T-1, T-2: every check from scratch, on the Mac
-- [ ] 2. T-3: a request on the iOS simulator
-- [ ] 3. T-4 to T-6: on the vivo, at most 15 minutes
-- [ ] 4. A fix with a test for each problem, then only its own checks again
-- [ ] 5. The results here, the ticks in `plan.md` and `parts.md`, Milestone 7 in `docs/motif.md` and `docs/history.md`
+Ask first. It takes about 11 minutes, and the phone asks to allow each install.
 
-One pull request on `milestone-7/6-final-test`, "Closes #346, closes #326".
+1. In a worktree of its own, never committed: `applicationId = "dev.taiphuong.motif.measure"` in `app/build.gradle.kts`, and `debug { signingConfig = signingConfigs.getByName("fakeRelease") }` in `buildTypes`. Build `:app:assembleDebug` and `:app:assembleRelease`. The real Motif stays untouched.
+2. Install the debug build and copy the model into it, as in `docs/project-overview.md` but with the id of the copy. Feed > Model benchmark > "Sort 20 requests".
+3. Install the release build over it with `adb install -r`. Both have the same key, so the model stays. Make one request, `adb shell dumpsys gfxinfo <id> reset`, open and close the choosers, `adb shell dumpsys gfxinfo <id>`.
+4. `adb uninstall dev.taiphuong.motif.measure`.
 
-## Test cases
-
-| ID | Covers | Given / when / then |
-|---|---|---|
-| T-1 | AC-17 | A clean checkout / `./gradlew check --no-build-cache` / every test, the architecture rules, the coverage and the format pass on both platforms |
-| T-2 | AC-17 | `verifyRoborazziDebug`, then `verifyRoborazziIosSimulatorArm64` / no picture differs |
-| T-3 | AC-17 | The simulator with Gemma 4 E2B / one typed request / the saved design opens, made on the CPU, without a connection. Section 7.2 of the brief says the same about cache and GPU |
-| T-4 | AC-16 | Debug copy on the vivo / "Sort 20 requests" once / the slowest takes under 3.0 s after the load. Also noted: right types (at least 18), median, load time, GPU or CPU |
-| T-5 | AC-16, F4 | Release copy, airplane mode / one typed request, one changed tile, "Make it again", the banner dismissed / both designs are saved, and each part looks as in `design.md` |
-| T-6 | Pause from part 5 | Release copy / each of the four choosers opened and closed / no frame over 100 ms |
+A Vietnamese keyboard changes text from `adb shell input text`, so read the text box before you tap "Make it".
 
 ## Decisions
 
-1. **AC-16 counts the slowest of the 20,** not the median. The first request after a start also waits for the load, which is named in the report but not counted.
-2. **A real iPhone stays open,** so its GPU does too.
-
-## Needs approval
-
-- The vivo: two installs of the copy, 2.5 GB for the model, airplane mode on for a few minutes and then back as it was. The copy is removed at the end.
+1. **AC-16 counts the slowest of the 20,** not the median, and not the load before the first one.
+2. **The request in airplane mode ran on the emulator,** because the vivo keeps Wi-Fi on in airplane mode.
 
 ## Checks
 
-- [ ] Testing
-- Review and security testing: only if step 4 changes the app
+- [x] Testing, 30 December 2026: AC-16 and AC-17 pass (`78ea8a9`)
+- Review and security testing: skipped, no code changed

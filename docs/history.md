@@ -45,3 +45,7 @@ Feed reads pages, has a type bar, fills itself and grows with Quick mix. New ins
 ## Milestone 6, parts 3 to 6 (30 December 2026)
 
 The app learns from saves and "Not for me", and old designs leave after 30 days. New users start with Welcome and pick their taste in five steps, which Settings can change later, and Feed starts again with it. The vivo passed the final test. Open: the first start in airplane mode on a real iPhone (AC-34). The reports are in pull requests #333 to #339 and #349 to #362.
+
+## Milestone 7 (30 December 2026)
+
+Create: a typed request becomes a saved design with the model on the phone, also in airplane mode. Four tiles show what Motif understood, and a changed tile wins over the words. On the vivo Gemma 4 E2B finds the right type in 19 of 20 requests, each in under 3 seconds. Open: a real iPhone. The plans are in `docs/features/milestone-7-create/`, and the reports in pull requests #363 to #372.
