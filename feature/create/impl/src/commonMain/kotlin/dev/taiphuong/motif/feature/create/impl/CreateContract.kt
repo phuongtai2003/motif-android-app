@@ -1,0 +1,63 @@
+package dev.taiphuong.motif.feature.create.impl
+
+import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+
+internal data class CreateUiState(
+    val text: String = "",
+    val hasModel: Boolean? = null,
+    val request: CreateRequest? = null,
+) {
+    val shownRequest: CreateRequest? get() = request?.takeIf { it.text == text }
+    val isRunning: Boolean get() = request is CreateRequest.Reading || request is CreateRequest.Making
+    val canMake: Boolean get() = text.isNotBlank() && hasModel == true && !isRunning
+}
+
+internal sealed interface CreateRequest {
+    val text: String
+    val found: FoundWishes?
+
+    data class Reading(override val text: String) : CreateRequest {
+        override val found: FoundWishes? get() = null
+    }
+
+    data class Making(override val found: FoundWishes) : CreateRequest {
+        override val text: String get() = found.text
+    }
+
+    data class Canceled(override val found: FoundWishes) : CreateRequest {
+        override val text: String get() = found.text
+    }
+
+    data class Done(override val found: FoundWishes, val design: DesignCell) : CreateRequest {
+        override val text: String get() = found.text
+    }
+
+    data class Failed(
+        override val text: String,
+        override val found: FoundWishes?,
+        val problem: CreateProblem,
+    ) : CreateRequest
+}
+
+internal sealed interface CreateProblem {
+    data class Model(val reason: FailureReason) : CreateProblem
+    data class NoTemplate(val component: ComponentType) : CreateProblem
+    data object NotStored : CreateProblem
+}
+
+internal sealed interface CreateIntent {
+    data class ChangeText(val text: String) : CreateIntent
+    data object Make : CreateIntent
+    data object Cancel : CreateIntent
+    data object OpenDesign : CreateIntent
+    data object OpenModels : CreateIntent
+}
+
+internal sealed interface CreateEffect {
+    data class ShowDetail(val id: DesignId) : CreateEffect
+    data class Navigate(val key: NavKey) : CreateEffect
+}

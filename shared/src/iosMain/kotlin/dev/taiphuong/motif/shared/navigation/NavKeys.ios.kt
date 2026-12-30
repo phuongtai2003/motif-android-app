@@ -3,6 +3,7 @@ package dev.taiphuong.motif.shared.navigation
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
+import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
@@ -32,6 +33,7 @@ internal val savedNavKeys = SavedStateConfiguration {
             subclass(ChooseModelNavKey::class)
             subclass(CollectionListNavKey::class)
             subclass(CollectionNavKey::class)
+            subclass(CreateNavKey::class)
             subclass(DetailNavKey::class)
             subclass(FeedNavKey::class)
             subclass(LibraryNavKey::class)

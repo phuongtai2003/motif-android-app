@@ -60,11 +60,11 @@ TagKind.displayNames, ThemeSticker(theme, index, modifier), PaletteBlocks(palett
 
 ## Behavior
 
-- **300 characters:** a full text box refuses more. Before that, a longer paste is cut at the end, never inside an emoji. A text of only spaces can't be made.
+- **300 characters:** a full text box refuses more. Before that, a longer paste is cut at its own end, never inside an emoji, and the words around it stay. A text of only spaces can't be made.
 - **The text goes to the use cases as typed.** It is never in saved state, so it is gone when the system ends the app (decision 6 of `plan.md`).
 - **While a request runs,** `Make` and `ChangeText` do nothing.
 - **Cancel** shows at once. The model may need up to 10 seconds to stop, and a new request waits for it under "Reading your request". A write that has begun ends, so that design is in Library.
-- **"No model"** means that no model is ready. It comes before every other state, and the text stays. It ends by itself when a download is done.
+- **"No model"** means that no model is ready. It comes before every other state, and the text stays. It ends by itself when a download is done, and so does the failure `MODEL_MISSING`.
 - **The style tile** draws `sampleDesign` with the first style, the theme and the tone that were found.
 - **Done** follows the stored design: its name, whether it is saved, and whether it still exists. When it is gone, the panel is "Make it" alone, as after a cancel, because the text box has no button for a text that was read.
 - **Detail opens by itself** only when Create, or its Detail beside it, is on top. Behind a sheet or during the fade to Feed it would land in the wrong place. Then the panel is the way to it. A request that ends while Feed or Library shows opens Detail when Create shows again.
@@ -86,8 +86,8 @@ One builder does them one after the other.
 Check for each step: the tests of the changed modules. For each pull request also `spotlessApply` and `:architecture-tests:test`.
 
 ### Pull request 1: requests
-- [ ] 1. `feature/create/api`, `feature/create/impl` (new), `settings.gradle.kts`, two lines in `docs/project-overview.md`, the ABI dump, `NavKeys.ios.kt`, `NavKeysTest.kt`.
-- [ ] 2. `CreateContract.kt`, `CreateViewModel.kt`, `di/CreateFeatureModule.kt` (new), `SharedModules.kt`, `MotifGraphTest`, `IosGraphTest`. T-1 to T-7
+- [x] 1. `feature/create/api`, `feature/create/impl` (new), `settings.gradle.kts`, two lines in `docs/project-overview.md`, the ABI dump, `NavKeys.ios.kt`, `NavKeysTest.kt`.
+- [x] 2. `CreateContract.kt`, `CreateViewModel.kt`, `di/CreateFeatureModule.kt` (new), `SharedModules.kt`, `MotifGraphTest`, `IosGraphTest`. T-1 to T-7
 
 ### Pull request 2: the screen
 - [ ] 3. The two moves above, with their strings. No onboarding or Detail picture changes.

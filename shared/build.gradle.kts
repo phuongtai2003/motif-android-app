@@ -39,6 +39,8 @@ kotlin {
             implementation(projects.domain.settings)
             implementation(projects.domain.taste)
             implementation(projects.feature.benchmark.impl)
+            implementation(projects.feature.create.api)
+            implementation(projects.feature.create.impl)
             implementation(projects.feature.detail.api)
             implementation(projects.feature.detail.impl)
             implementation(projects.feature.feed.api)
