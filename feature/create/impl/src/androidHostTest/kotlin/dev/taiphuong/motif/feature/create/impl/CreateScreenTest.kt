@@ -80,6 +80,7 @@ private const val FROM_TASTES = "From\u00A0my\u00A0tastes"
 private const val IPHONE_ROOM = "w402dp-h714dp-xhdpi"
 private const val FRAMES_OF_CHANGE = 120
 private val TILE_NAMES = listOf("Type" to "Card", "Theme" to "Weather", "Style" to "Minimal", "Colors" to "Earthy")
+private const val DOUBLE_TAP_MILLIS = 200L
 private const val WAIT_MILLIS = 10_000L
 private const val KEYBOARD_DP_IN_LANDSCAPE = 242
 
@@ -560,6 +561,59 @@ class CreateScreenTest {
     }
 
     @Test
+    @Config(qualifiers = IPHONE_ROOM)
+    fun `the tiles keep their size when the design is made again from an open chooser`() {
+        show(previewDone)
+        val restingTiles = tileBounds()
+        state = stateWithChooser(Wish.COLORS)
+
+        val frames = framesAfter(stateWith(CreateRequest.Making(found))) { tileBounds() }
+
+        val tilesInFrames = frames.filter { it.isNotEmpty() }.toSet()
+        assertEquals(TILE_NAMES.size, frames.last().size)
+        assertEquals(emptySet(), tilesInFrames - setOf(restingTiles, frames.last()))
+    }
+
+    @Test
+    @Config(qualifiers = IPHONE_ROOM)
+    fun `after a failure the scroll comes back when a chooser closes`() {
+        show(failure)
+        composeRule.onRoot().performTouchInput { swipeUp(startY = centerY, endY = 0f) }
+        val topBefore = textBoxTop()
+        state = stateWithChooser(Wish.TYPE).copy(request = failed(CreateProblem.Model(FailureReason.TIMED_OUT)))
+        composeRule.waitForIdle()
+        assertTrue(textBoxTop() > topBefore)
+
+        state = state.copy(openTile = null)
+
+        composeRule.waitForIdle()
+        assertEquals(topBefore, textBoxTop(), absoluteTolerance = 1f)
+    }
+
+    @Test
+    fun `a double tap on a choice does not open the design below it`() {
+        show(previewDone)
+        state = stateWithChooser(Wish.THEME)
+        val choice = composeRule.onNodeWithText(FROM_TASTES).fetchSemanticsNode().boundsInRoot.center
+
+        doubleTap(choice, stateAfterFirstTap = state.copy(openTile = null))
+
+        assertEquals(listOf<CreateIntent>(CreateIntent.Pick(Choice.FromTastes(Wish.THEME))), intents)
+    }
+
+    @Test
+    @Config(qualifiers = IPHONE_ROOM)
+    fun `a double tap on Dismiss does not open the tile that comes under the finger`() {
+        show(previewDone)
+        composeRule.onRoot().performTouchInput { swipeUp(startY = centerY, endY = 0f) }
+        val dismiss = composeRule.onNodeWithContentDescription("Dismiss").fetchSemanticsNode().boundsInRoot.center
+
+        doubleTap(dismiss, stateAfterFirstTap = previewDismissed)
+
+        assertEquals(listOf<CreateIntent>(CreateIntent.DismissBanner), intents)
+    }
+
+    @Test
     fun `with an open keyboard a tap on a small tile or on the ground leaves the text box`() {
         val tapTile = { composeRule.onNodeWithContentDescription("Style, Minimal").performTouchInput { click() } }
         show(previewDone)
@@ -667,6 +721,19 @@ class CreateScreenTest {
 
     private fun tapGround() = composeRule.onNodeWithText("Create")
         .performTouchInput { click(Offset(width * 2f, centerY)) }
+
+    private fun doubleTap(place: Offset, stateAfterFirstTap: CreateUiState) {
+        composeRule.waitForIdle()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onRoot().performTouchInput { click(place) }
+        state = stateAfterFirstTap
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(DOUBLE_TAP_MILLIS)
+        composeRule.waitForIdle()
+        composeRule.onRoot().performTouchInput { click(place) }
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+    }
 
     private fun <Seen> framesAfter(nextState: CreateUiState, look: () -> Seen): List<Seen> {
         composeRule.waitForIdle()

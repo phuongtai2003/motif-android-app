@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -189,7 +190,7 @@ private fun RequestParts(
                 hadTitleFocus = hadTitleFocus,
                 onIntent = onIntent,
                 modifier = Modifier.weight(1f, fill = false),
-                banner = { DoneBanner(state.copy(openTile = null), onIntent) },
+                banner = { onBannerIntent -> DoneBanner(state.copy(openTile = null), onBannerIntent) },
             )
         }
         if (state.showsExamples && !window.isKeyboardOpen) Examples(onIntent)
@@ -212,11 +213,11 @@ private fun scrollThatComesBack(chooser: Wish?): ScrollState {
     val scrollSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     var lastChooser by remember { mutableStateOf(chooser) }
     var placeBeforeChooser by rememberSaveable { mutableStateOf<Int?>(null) }
+    val isOpened = lastChooser == null && chooser != null
+    SideEffect { if (isOpened) placeBeforeChooser = scroll.value }
     LaunchedEffect(chooser) {
-        val isOpened = lastChooser == null && chooser != null
         val placeToShow = placeBeforeChooser.takeIf { lastChooser != null && chooser == null }
         lastChooser = chooser
-        if (isOpened) placeBeforeChooser = scroll.value
         if (placeToShow != null) scroll.animateScrollTo(placeToShow, scrollSpec)
     }
     return scroll

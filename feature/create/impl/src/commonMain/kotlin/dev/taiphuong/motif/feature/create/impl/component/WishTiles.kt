@@ -65,7 +65,7 @@ internal fun WishTiles(
     hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier = Modifier,
-    banner: @Composable () -> Unit = {},
+    banner: @Composable (onIntent: (CreateIntent) -> Unit) -> Unit = {},
 ) {
     val tileFocus = remember { Wish.entries.associateWith { FocusRequester() } }
     val restingHeight = remember { mutableStateOf<Int?>(null) }
@@ -84,9 +84,10 @@ private fun TilesOrChooser(
     hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier,
-    banner: @Composable () -> Unit,
+    banner: @Composable (onIntent: (CreateIntent) -> Unit) -> Unit,
 ) {
-    val onSingleTapIntent = withoutDoubleTaps(state.chooser, onIntent)
+    val isDismissed = state.doneRequest?.isDismissed == true
+    val onSingleTapIntent = withoutDoubleTaps(state.chooser to isDismissed, onIntent)
     var hasChooserFocus by remember { mutableStateOf(false) }
     var lastChooser by remember { mutableStateOf(state.chooser) }
     LaunchedEffect(state.chooser) {
@@ -102,21 +103,19 @@ private fun TilesOrChooser(
     ) { chooser ->
         val found = state.request?.found
         if (chooser == null) {
-            Column(
-                if (isResting) {
-                    Modifier.onSizeChanged { restingHeight.value = it.height }
-                } else {
-                    Modifier.height(restingHeight.value)
-                },
-            ) {
+            Column {
                 LabelAndTiles(
                     state = state,
                     isOneRow = false,
                     tileFocus = tileFocus,
                     onIntent = onSingleTapIntent,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = if (isResting) {
+                        Modifier.weight(1f, fill = false).onSizeChanged { restingHeight.value = it.height }
+                    } else {
+                        Modifier.height(restingHeight.value)
+                    },
                 )
-                banner()
+                banner(onSingleTapIntent)
             }
         } else if (found != null) {
             Chooser(
