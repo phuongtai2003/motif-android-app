@@ -14,8 +14,11 @@ private const val NAME = "name"
 
 fun buildShortPrompt(request: GenerationRequest, template: TemplateManifest): String = buildString {
     appendLine("Choose names and colors for a UI design.")
-    appendLine("Goal: ${request.component}, ${describeLook(request)}.")
-    request.userPrompt?.takeIf { it.isNotBlank() }?.let { appendLine("User request: $it") }
+    if (request.userPrompt.isNullOrBlank()) {
+        appendLine("Goal: ${request.component}, ${describeLook(request)}.")
+    } else {
+        appendUserRequest(request, request.userPrompt)
+    }
     appendLine("Reply with one line of minified JSON. No code block, no line breaks, no extra spaces.")
     appendRules(template, request.recentTitles)
 }
@@ -43,21 +46,35 @@ fun parseShortRecipes(reply: String, template: TemplateManifest): List<ParseResu
     }
 
 private fun readShortRecipe(json: JsonObject, template: TemplateManifest): ParseResult {
-    val missing = requiredKeys(template) - json.keys
+    val textKeys = setOf(NAME) + template.slots.keys
+    val missing = requiredKeys(template).filter { it !in json || (it in textKeys && json[it].asText().isNullOrBlank()) }
     if (missing.isNotEmpty()) return ParseResult.Failed("These keys are missing: ${missing.joinToString()}.")
     return ParseResult.Parsed(
         RawRecipe(
             template = template.id,
             title = json[NAME].asText(),
             slots = json.asTextMap().filterKeys { it in template.slots },
-            tokens = json.asTextMap().filterKeys { it in template.tokens },
+            tokens = json.asTextMap().filterKeys { it in template.colorKeys() },
             tags = json["tags"].asTextList(),
         ),
     )
 }
 
 private fun requiredKeys(template: TemplateManifest): Set<String> =
-    setOf(NAME) + template.slots.keys + template.tokens.filterValues { it is TokenValue.Color }.keys + "tags"
+    setOf(NAME) + template.slots.keys + template.colorKeys() + "tags"
+
+private fun TemplateManifest.colorKeys(): Set<String> = tokens.filterValues { it is TokenValue.Color }.keys
+
+private fun StringBuilder.appendUserRequest(request: GenerationRequest, userPrompt: String) {
+    val look = "style ${request.styles.joinToString()}, colors ${withHint(request.tone, toneHints[request.tone])}"
+    appendLine("User request: \"${asOneLineWithoutQuotes(userPrompt)}\"")
+    appendLine("Goal: a ${request.component} for this request, $look.")
+    appendLine(
+        "The name and the texts are about the topic of the request. " +
+            "If it names none, they are about ${request.theme}.",
+    )
+    appendLine("The name and the texts never describe the style, the colors or the design itself.")
+}
 
 private fun describeLook(request: GenerationRequest): String =
     "theme \"${request.theme}\", style ${request.styles.joinToString()}, colors ${request.tone}"
