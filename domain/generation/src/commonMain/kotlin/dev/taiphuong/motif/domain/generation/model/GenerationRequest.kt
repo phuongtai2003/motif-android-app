@@ -7,4 +7,5 @@ data class GenerationRequest(
     val tone: String,
     val userPrompt: String? = null,
     val recentTitles: List<String> = emptyList(),
+    val isThemeChanged: Boolean = false,
 )

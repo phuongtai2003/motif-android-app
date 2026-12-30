@@ -31,6 +31,7 @@ class CreateDesign(
     suspend operator fun invoke(
         text: String,
         wishes: DesignWishes,
+        read: DesignWishes = wishes,
         random: Random = Random.Default,
     ): CreateDesignResult {
         val material = templateRepository.designMaterial()
@@ -40,10 +41,15 @@ class CreateDesign(
         }
         val plan = planFor(material, wishes, random)
         val template = material.templates.first { it.id == plan.recipe.template }.filledWith(plan.recipe)
+        val request = requestOf(text, plan, template).copy(isThemeChanged = wishes.theme != read.theme)
         val seed = random.nextInt(1, Int.MAX_VALUE)
-        return when (val result = generateRecipe(requestOf(text, plan, template), listOf(template), seed)) {
+        return when (val result = generateRecipe(request, listOf(template), seed)) {
             is GenerationResult.Failure -> CreateDesignResult.Failed(result.reason)
-            is GenerationResult.Success -> save(plan.recipe.completedWith(result.recipe), text)
+
+            is GenerationResult.Success -> {
+                val tokens = if (wishes.tone == read.tone) result.recipe.tokens else plan.recipe.tokens
+                save(plan.recipe.completedWith(result.recipe.copy(tokens = tokens)), text)
+            }
         }
     }
 
