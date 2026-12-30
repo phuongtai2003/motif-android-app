@@ -6,7 +6,7 @@ Criteria and shared decisions are in `plan.md`. After each part both apps build 
 
 | Part | Goal | Completes | Depends on | Status |
 |---|---|---|---|---|
-| 1 | A typed request is sorted into the app's lists | AC-1, 2 | Nothing | To do |
+| 1 | A typed request is sorted into the app's lists | AC-1, 2 | Nothing | Done |
 | 2 | The look of Create is agreed | `design.md` | Nothing | Done |
 | 3 | A request becomes a saved design | AC-3 to 6 | Part 1, #322 | To do |
 | 4 | The Create screen | AC-7 to 13 | Parts 2 and 3, Milestone 6 | To do |
