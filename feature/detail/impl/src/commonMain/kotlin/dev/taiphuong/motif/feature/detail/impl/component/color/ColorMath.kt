@@ -2,10 +2,9 @@ package dev.taiphuong.motif.feature.detail.impl.component.color
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import dev.taiphuong.motif.core.render.hexToColor
 
 internal data class Hsv(val hue: Float, val saturation: Float, val brightness: Float)
-
-internal fun hexToColor(hex: String): Color = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
 
 internal fun hexToHsv(hex: String): Hsv {
     val (red, green, blue) = hexToColor(hex)

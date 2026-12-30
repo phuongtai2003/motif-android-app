@@ -9,6 +9,7 @@ import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
@@ -30,6 +31,7 @@ internal val savedNavKeys = SavedStateConfiguration {
             subclass(DetailNavKey::class)
             subclass(FeedNavKey::class)
             subclass(LibraryNavKey::class)
+            subclass(OnboardingNavKey::class)
             subclass(SettingsNavKey::class)
         }
     }

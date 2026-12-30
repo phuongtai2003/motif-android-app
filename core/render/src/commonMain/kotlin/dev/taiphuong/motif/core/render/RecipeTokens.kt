@@ -12,16 +12,18 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.rule.readableTextColor
 
+fun hexToColor(hex: String): Color = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
+
 fun Recipe.toDesignTokens(): DesignTokens {
     val primary = hex("primary", fallback = "#444444")
     return DesignTokens(
-        bg = hex("bg", fallback = "#F5F5F5").toColor(),
-        surface = hex("surface", fallback = "#FFFFFF").toColor(),
+        bg = hexToColor(hex("bg", fallback = "#F5F5F5")),
+        surface = hexToColor(hex("surface", fallback = "#FFFFFF")),
         surfaceAlpha = number("surfaceAlpha", fallback = 100) / 100f,
-        primary = primary.toColor(),
-        onPrimary = readableTextColor(primary).toColor(),
-        accent = hex("accent", fallback = "#888888").toColor(),
-        text = hex("text", fallback = "#111111").toColor(),
+        primary = hexToColor(primary),
+        onPrimary = hexToColor(readableTextColor(primary)),
+        accent = hexToColor(hex("accent", fallback = "#888888")),
+        text = hexToColor(hex("text", fallback = "#111111")),
         radius = number("radius", fallback = 0).dp,
         blur = number("blur", fallback = 0).dp,
         space = number("space", fallback = 16).dp,
@@ -42,8 +44,6 @@ private fun Recipe.number(name: String, fallback: Int): Int =
 
 private fun Recipe.option(name: String, fallback: String): String =
     (tokens[name] as? TokenValue.Option)?.name ?: fallback
-
-private fun String.toColor(): Color = Color(0xFF000000 or removePrefix("#").toLong(16))
 
 private fun fontFamily(name: String): FontFamily = when (name) {
     "serif" -> FontFamily.Serif

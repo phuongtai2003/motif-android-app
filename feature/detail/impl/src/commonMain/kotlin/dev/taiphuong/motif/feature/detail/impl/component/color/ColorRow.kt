@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
+import dev.taiphuong.motif.core.render.hexToColor
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ExpandingRow
 import dev.taiphuong.motif.feature.detail.impl.component.panel.LineWithLock
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ValuePill
