@@ -141,7 +141,7 @@ internal fun FeedContent(
     modifier: Modifier = Modifier,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
-        key(state.feedNumber) { rememberTopAppBarState() },
+        key(state.feedNumber ?: 0L) { rememberTopAppBarState() },
     )
     Box(modifier) {
         ColorClouds(Modifier.matchParentSize())
