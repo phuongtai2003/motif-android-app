@@ -36,6 +36,7 @@ import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
+import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -176,10 +177,13 @@ class FeedWithoutCellsTest {
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val tasteRepository = FakeTasteRepository()
-        val readTastes = ReadTastes(tasteRepository, FakeTasteSettingsRepository())
+        val tasteSettings = FakeTasteSettingsRepository()
+        val readTastes = ReadTastes(tasteRepository, tasteSettings)
         val addQuickMix = AddQuickMix(repository, templateRepository, readTastes)
+        val startFeedAgain = StartFeedAgain(repository, templateRepository, tasteSettings, readTastes)
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
-        val viewModel = FeedViewModel(repository, templateRepository, addQuickMix, rateDesign)
+        val viewModel =
+            FeedViewModel(repository, templateRepository, tasteSettings, addQuickMix, startFeedAgain, rateDesign)
         composeRule.setContent {
             MotifTheme {
                 FeedScreen(

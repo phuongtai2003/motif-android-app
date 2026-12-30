@@ -29,6 +29,7 @@ internal sealed interface FeedIntent {
     data class UndoNotForMe(val id: DesignId) : FeedIntent
     data class SelectType(val type: ComponentType?) : FeedIntent
     data object QuickMix : FeedIntent
+    data object StartAgain : FeedIntent
     data object OpenSettings : FeedIntent
 }
 
@@ -37,4 +38,5 @@ internal sealed interface FeedEffect {
     data class Navigate(val key: NavKey) : FeedEffect
     data class OfferUndo(val id: DesignId, val hasUndoFailed: Boolean) : FeedEffect
     data object ShowHideFailure : FeedEffect
+    data object ShowStartAgainFailure : FeedEffect
 }

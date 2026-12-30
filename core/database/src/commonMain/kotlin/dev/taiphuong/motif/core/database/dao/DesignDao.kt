@@ -58,6 +58,15 @@ interface DesignDao {
         )
     }
 
+    @Transaction
+    suspend fun startFeedAgain(designs: List<DesignEntity>) {
+        emptyFeed()
+        insertAtEndOfFeed(designs)
+    }
+
+    @Query("UPDATE designs SET feedId = NULL, position = NULL WHERE feedId IS NOT NULL")
+    suspend fun emptyFeed()
+
     @Query("SELECT MAX(feedId) FROM designs")
     suspend fun highestFeedId(): Long?
 

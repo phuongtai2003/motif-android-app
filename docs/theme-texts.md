@@ -151,13 +151,13 @@ A test in `:data:design` keeps this file equal to what the app has. Don't edit i
 
 | Tone | Words |
 | --- | --- |
-| warm | Amber, Ember, Copper, Saffron, Sunlit, Toasted |
-| cool | Arctic, Breezy, Glacial, Misty, Cobalt, Frosted |
-| earthy | Mossy, Clay, Cedar, Rustic, Umber, Autumn |
-| pastel | Powder, Petal, Sherbet, Blush, Lilac, Dreamy |
-| neon | Electric, Laser, Vivid, Glowing, Blazing, Turbo |
-| mono | Inky, Ashen, Slate, Chalk, Graphite, Silver |
-| midnight | Velvet, Moonlit, Dusky, Twilight, Shadow, Indigo |
+| warm | Amber, Ember, Copper, Saffron, Sunlit, Toasted, Golden, Coral, Marigold, Honeyed, Cinnamon, Peachy |
+| cool | Arctic, Breezy, Glacial, Misty, Cobalt, Frosted, Icy, Azure, Crisp, Polar, Wintry, Tidal |
+| earthy | Mossy, Clay, Cedar, Rustic, Umber, Autumn, Walnut, Hazel, Earthen, Sandy, Olive, Oaken |
+| pastel | Powder, Petal, Sherbet, Blush, Lilac, Dreamy, Cotton, Fluffy, Minty, Pearly, Candy, Airy |
+| neon | Electric, Laser, Vivid, Glowing, Blazing, Turbo, Plasma, Cyber, Flashy, Radiant, Zappy, Sparky |
+| mono | Inky, Ashen, Slate, Chalk, Graphite, Silver, Smoky, Steel, Pencil, Concrete, Paper, Foggy |
+| midnight | Velvet, Moonlit, Dusky, Twilight, Shadow, Indigo, Starry, Nocturne, Lunar, Sleepy, Hushed, Raven |
 
 ## Second word of a name
 

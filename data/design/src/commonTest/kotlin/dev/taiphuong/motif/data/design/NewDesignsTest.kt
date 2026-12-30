@@ -27,6 +27,8 @@ private const val PAGES = 50
 private const val SEED = 7
 private const val NEWEST_DESIGNS = 200
 private const val WEIGHT_OF_A_PICK = 11.0
+private const val MOST_SHARED_IN_ALL = 0.095
+private const val MOST_SHARED_IN_CARDS = 0.135
 
 class NewDesignsTest {
     private val pickedTastes = Tastes(
@@ -64,6 +66,19 @@ class NewDesignsTest {
 
                 assertTrue(recipe.look() !in looksOfPage || otherLooks.isEmpty(), "$recipe could be one of $otherLooks")
             }
+        }
+    }
+
+    @Test
+    fun `with one picked style and tone few of 200 designs share a name`() = runTest {
+        val material = readMaterial()
+
+        mapOf(null to MOST_SHARED_IN_ALL, ComponentType.CARD to MOST_SHARED_IN_CARDS).forEach { (type, mostShared) ->
+            val names = feedOf(material, type, pickedTastes).recipes.take(NEWEST_DESIGNS).map { it.title }
+            val designsOfName = names.groupingBy { it }.eachCount()
+            val sharedCount = names.count { designsOfName.getValue(it) > 1 }
+
+            assertTrue(sharedCount <= mostShared * NEWEST_DESIGNS, "$sharedCount of $NEWEST_DESIGNS in $type")
         }
     }
 

@@ -130,10 +130,10 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 - [x] 3. `ReadTastes`, used by `AddQuickMix`. T-4
 
 ### 4b: Feed can start again
-- [ ] 4. `startFeedAgain` in `DesignDao`, `DesignRepository` and its fake. T-5
-- [ ] 5. `planPage` with `firstDesigns`, `StartFeedAgain`. T-6, T-7
-- [ ] 6. Feed with a wish: contract, ViewModel, screen, text. T-8
-- [ ] 7. Six more words for each tone in `theme-texts.json`, `docs/theme-texts.md` made again. T-9
+- [x] 4. `startFeedAgain` in `DesignDao`, `DesignRepository` and its fake. T-5
+- [x] 5. `planPage` with `firstDesigns`, `StartFeedAgain`. T-6, T-7
+- [x] 6. Feed with a wish: contract, ViewModel, screen, text. T-8
+- [x] 7. Six more words for each tone in `theme-texts.json`, `docs/theme-texts.md` made again. T-9
 
 ### 4c: what onboarding shows
 - [ ] 8. `sampleDesign`, `welcomeDesign`. T-10
@@ -170,7 +170,7 @@ Seven stacked pull requests. Each names #322. Check for each step: the tests of 
 | T-6 | AC-9 | 5 first designs / the page / 20, the 5 first, no template, palette and style twice | `PagePlanTest` |
 | T-7 | AC-9 | A wish / started again / page written, wish gone. Failed / the wish stays | `StartFeedAgainTest` |
 | T-8 | AC-9, 26 | A wish / Feed opens / one fresh page, old ones until then. Failed / snackbar, "Retry" works. Empty Feed / the error, and one page after Retry, no second fresh start | `FeedViewModelTest`, `FeedScreenTest` |
-| T-9 | names | One tone, one style, 200 designs / shared names / at most half of the 19% and 27% of before | `ThemeTextsFileTest`, measured once |
+| T-9 | names | One tone, one style, 200 designs / shared names / at most half of the 19% and 27% of before | `ThemeTextsFileTest`, `NewDesignsTest`, measured once |
 | T-10 | AC-4 | No pick, each pick, each slider / the sample / only the tokens of that pick change. Energy / only the press | `SampleDesignTest` |
 | T-11 | AC-8, 34 | 1 and 3 picks of each, 200 seeds / 5 designs / picked style and tone, any two differ | `TastePlanTest` |
 | T-12 | AC-6 | The real presets, each style, 200 seeds / 5 pairs / order, same template, one difference, one side not picked, corners only from 8 | `TastePairsTest` |

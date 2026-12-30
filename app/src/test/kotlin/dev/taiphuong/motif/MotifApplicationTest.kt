@@ -25,6 +25,7 @@ import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
+import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import dev.taiphuong.motif.shared.start.MainViewModel
 import kotlin.reflect.KClass
 import kotlin.test.assertIs
@@ -66,6 +67,7 @@ private val useCases: List<KClass<*>> = listOf(
     PickModel::class,
     ReadTastes::class,
     RunModelBenchmark::class,
+    StartFeedAgain::class,
 )
 
 private val openingThatNeedsNoModel: Module = module {

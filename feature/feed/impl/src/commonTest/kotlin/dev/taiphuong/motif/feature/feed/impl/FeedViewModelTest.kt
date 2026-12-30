@@ -25,6 +25,7 @@ import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
+import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlin.test.AfterTest
@@ -59,6 +60,8 @@ class FeedViewModelTest {
     private val bothTemplates = listOf(musicCard03, buttonTemplate)
     private val templates = FakeTemplateRepository(bothTemplates)
     private val tasteRepository = FakeTasteRepository()
+    private val tasteSettings = FakeTasteSettingsRepository()
+    private val readTastes = ReadTastes(tasteRepository, tasteSettings)
 
     private val tidalGlass = sampleDesign(1, "Tidal Glass")
     private val lemonPress = sampleDesign(2, "Lemon Press").withTemplate(buttonTemplate.id)
@@ -254,6 +257,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         runCurrent()
 
@@ -288,6 +292,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
 
         viewModel.onIntent(FeedIntent.QuickMix)
@@ -303,6 +308,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        runCurrent()
         viewModel.onIntent(FeedIntent.QuickMix)
         val jobsOfFirstTap = viewModel.runningJobs()
 
@@ -319,6 +325,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        runCurrent()
         repository.failsWrites = true
 
         viewModel.onIntent(FeedIntent.QuickMix)
@@ -347,6 +354,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        runCurrent()
 
         viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.awaitMix(MixState.ADDED)
@@ -365,6 +373,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
+        runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         viewModel.onIntent(FeedIntent.QuickMix)
 
@@ -393,6 +402,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
         val viewModel = viewModelOf(repository)
+        runCurrent()
 
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         awaitEndOfMix(viewModel, MixState.ADDED)
@@ -406,7 +416,8 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(templates = bothTemplates)
         val answers = HeldAnswers(repository)
         val viewModel = viewModelOf(answers)
-        val report = newestAnswer(answers)
+        runCurrent()
+        val report = answers.held.first()
         report.arrive()
         newestAnswer(answers).arrive()
         awaitEndOfMix(viewModel, MixState.ADDED)
@@ -428,6 +439,7 @@ class FeedViewModelTest {
         val pageMayBeWritten = CompletableDeferred<Unit>()
         val answers = HeldAnswers(repository, pageMayBeWritten)
         val viewModel = viewModelOf(answers)
+        runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         viewModel.onIntent(FeedIntent.QuickMix)
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
@@ -455,6 +467,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
         val viewModel = viewModelOf(repository)
+        runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         viewModel.onIntent(FeedIntent.QuickMix)
 
@@ -472,6 +485,7 @@ class FeedViewModelTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(lemonPress), bothTemplates)
         val viewModel = viewModelOf(repository)
+        runCurrent()
         repository.failsWrites = true
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         awaitEndOfMix(viewModel, MixState.FAILED)
@@ -493,6 +507,7 @@ class FeedViewModelTest {
         val repository = FakeDesignRepository(listOf(lemonPress), bothTemplates)
         val answers = HeldAnswers(repository)
         val viewModel = viewModelOf(answers)
+        runCurrent()
         repository.failsWrites = true
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         runCurrent()
@@ -527,6 +542,7 @@ class FeedViewModelTest {
         val lostDesign = sampleDesign(3, "Lost Design").withTemplate(deletedTemplate.id)
         val repository = FakeDesignRepository(listOf(lostDesign), bothTemplates + deletedTemplate)
         val viewModel = viewModelOf(repository)
+        runCurrent()
 
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         runCurrent()
@@ -578,6 +594,98 @@ class FeedViewModelTest {
         assertEquals(FeedEffect.Navigate(SettingsNavKey), viewModel.effects.first())
     }
 
+    @Test
+    fun `with a wish the feed starts again once and shows the old designs until then`() = runTest {
+        useQueuedMain()
+        tasteSettings.setWantsFreshFeed(true)
+        val repository = repositoryWithBothTypes()
+        repository.writeMillis = 100
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        assertEquals(MixState.WORKING, viewModel.state.value.mix)
+        assertEquals(tidalGlass.id, viewModel.state.value.firstDesign)
+        viewModel.onIntent(FeedIntent.QuickMix)
+
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        val freshTitles = repository.freshPages.single().map { it.title }
+        assertEquals(20, freshTitles.size)
+        assertEquals(freshTitles, viewModel.shownCells().map { it.title })
+        assertEquals(emptyList(), repository.addedPages)
+    }
+
+    @Test
+    fun `without a wish the feed keeps its designs`() = runTest {
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+
+        viewModel.onIntent(FeedIntent.StartAgain)
+
+        assertEquals(MixState.READY, viewModel.state.value.mix)
+        assertEquals(emptyList(), repository.freshPages)
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
+    }
+
+    @Test
+    fun `a fresh start that fails keeps the designs and Retry starts the feed again once`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelAfterFailedStart(repository)
+        assertEquals(MixState.READY, viewModel.state.value.mix)
+        assertEquals(listOf(tidalGlassCell, lemonPressCell), viewModel.shownCells())
+
+        viewModel.onIntent(FeedIntent.StartAgain)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(repository.freshPages.single().map { it.title }, viewModel.shownCells().map { it.title })
+        assertEquals(emptyList(), repository.addedPages)
+    }
+
+    @Test
+    fun `a quick mix after a fresh start that failed adds its page and keeps the old designs`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelAfterFailedStart(repository)
+
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(22, viewModel.shownCells().size)
+        assertEquals(emptyList(), repository.freshPages)
+        assertTrue(tasteSettings.wantsFreshFeed())
+    }
+
+    @Test
+    fun `an empty feed with a wish shows the error and Retry starts it again with one page`() = runTest {
+        useQueuedMain()
+        tasteSettings.setWantsFreshFeed(true)
+        val repository = FakeDesignRepository(templates = bothTemplates)
+        repository.failsWrites = true
+        val viewModel = viewModelOf(repository)
+        awaitEndOfMix(viewModel, MixState.FAILED)
+        assertFalse(viewModel.state.value.isLoading)
+        viewModel.onIntent(FeedIntent.OpenSettings)
+        assertEquals(FeedEffect.Navigate(SettingsNavKey), viewModel.effects.first())
+
+        repository.failsWrites = false
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+
+        assertEquals(1, repository.freshPages.size)
+        assertEquals(emptyList(), repository.addedPages)
+        assertEquals(20, viewModel.shownCells().size)
+    }
+
+    private suspend fun viewModelAfterFailedStart(repository: FakeDesignRepository): FeedViewModel {
+        tasteSettings.setWantsFreshFeed(true)
+        repository.failsWrites = true
+        val viewModel = viewModelOf(repository)
+        assertEquals(FeedEffect.ShowStartAgainFailure, viewModel.effects.first())
+        viewModel.awaitMix(MixState.READY)
+        repository.failsWrites = false
+        return viewModel
+    }
+
     private fun TestScope.useQueuedMain() = Dispatchers.setMain(StandardTestDispatcher(testScheduler))
 
     private suspend fun TestScope.awaitEndOfMix(viewModel: FeedViewModel, mix: MixState) {
@@ -597,7 +705,9 @@ class FeedViewModelTest {
         FeedViewModel(
             repository,
             templates,
-            AddQuickMix(repository, templates, ReadTastes(tasteRepository, FakeTasteSettingsRepository())),
+            tasteSettings,
+            AddQuickMix(repository, templates, readTastes),
+            StartFeedAgain(repository, templates, tasteSettings, readTastes),
             RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
         )
 

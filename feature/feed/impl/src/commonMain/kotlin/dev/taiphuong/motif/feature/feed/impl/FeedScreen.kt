@@ -95,6 +95,8 @@ private fun FeedEffects(
     val undo = stringResource(Res.string.feed_hidden_undo)
     val hideFailure = stringResource(Res.string.feed_hide_failed)
     val undoFailure = stringResource(Res.string.feed_undo_failed)
+    val startAgainFailure = stringResource(Res.string.feed_start_again_failed)
+    val retry = stringResource(Res.string.feed_mix_retry)
     val snackbarScope = rememberCoroutineScope()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -110,6 +112,11 @@ private fun FeedEffects(
             }
 
             FeedEffect.ShowHideFailure -> snackbarScope.showMessage(snackbarHostState, hideFailure)
+
+            FeedEffect.ShowStartAgainFailure ->
+                snackbarScope.showMessage(snackbarHostState, startAgainFailure, retry) {
+                    viewModel.onIntent(FeedIntent.StartAgain)
+                }
         }
     }
 }

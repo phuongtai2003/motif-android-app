@@ -15,8 +15,10 @@ import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.model.DesignRating
+import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import kotlinx.coroutines.Job
@@ -38,7 +40,9 @@ import kotlinx.coroutines.plus
 internal class FeedViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
+    private val tasteSettingsRepository: TasteSettingsRepository,
     private val addQuickMix: AddQuickMix,
+    private val startFeedAgain: StartFeedAgain,
     private val rateDesign: RateDesign,
 ) : ViewModel() {
     private var cellsJob: Job? = null
@@ -49,6 +53,7 @@ internal class FeedViewModel(
     private var emptyCheck: Job? = null
 
     init {
+        startAgainIfWanted()
         viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
     }
@@ -62,6 +67,7 @@ internal class FeedViewModel(
             is FeedIntent.UndoNotForMe -> bringBack(intent.id)
             is FeedIntent.SelectType -> selectType(intent.type)
             FeedIntent.QuickMix -> quickMix()
+            FeedIntent.StartAgain -> startAgainIfWanted()
             FeedIntent.OpenSettings -> send(FeedEffect.Navigate(SettingsNavKey))
         }
     }
@@ -86,19 +92,45 @@ internal class FeedViewModel(
     }
 
     private fun quickMix() {
+        val type = state.value.selectedType
+        mixOneAtATime {
+            val startsAgain = tasteSettingsRepository.wantsFreshFeed() && isEmpty(type = null)
+            if (startsAgain) mixFreshFeed() else mixOneMorePage(type)
+        }
+    }
+
+    private fun startAgainIfWanted() = mixOneAtATime {
+        if (tasteSettingsRepository.wantsFreshFeed()) mixFreshFeed() else MixState.READY
+    }
+
+    private fun mixOneAtATime(mix: suspend () -> MixState) {
         if (state.value.mix == MixState.WORKING) return
         emptyCheck?.cancel()
-        val type = state.value.selectedType
         _state.update { it.copy(mix = MixState.WORKING) }
         viewModelScope.launch {
-            val mix = when (addQuickMix(type)) {
-                FeedWriteResult.Written -> MixState.ADDED
-                FeedWriteResult.Failed -> MixState.FAILED
-            }
-            _state.update { it.copy(mix = mix) }
+            val result = mix()
+            _state.update { it.copy(mix = result) }
             fillIfEmpty()
         }
     }
+
+    private suspend fun mixOneMorePage(type: ComponentType?): MixState = when (addQuickMix(type)) {
+        FeedWriteResult.Written -> MixState.ADDED
+        FeedWriteResult.Failed -> MixState.FAILED
+    }
+
+    private suspend fun mixFreshFeed(): MixState = when (startFeedAgain()) {
+        FeedWriteResult.Written -> MixState.ADDED
+        FeedWriteResult.Failed -> if (isEmpty(type = null)) MixState.FAILED else keepOldDesigns()
+    }
+
+    private fun keepOldDesigns(): MixState {
+        send(FeedEffect.ShowStartAgainFailure)
+        return MixState.READY
+    }
+
+    private suspend fun isEmpty(type: ComponentType?): Boolean =
+        designRepository.observeFirstOfFeed(type).first() == null
 
     private fun setSaved(id: DesignId, isSaved: Boolean) {
         viewModelScope.launch {
@@ -155,8 +187,7 @@ internal class FeedViewModel(
         if (state.value.mix == MixState.WORKING || state.value.mix == MixState.FAILED) return
         emptyCheck?.cancel()
         emptyCheck = viewModelScope.launch {
-            val firstDesign = designRepository.observeFirstOfFeed(state.value.selectedType).first()
-            if (firstDesign == null) quickMix()
+            if (isEmpty(state.value.selectedType)) quickMix()
         }
     }
 
