@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.taste.di
 
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -11,6 +12,7 @@ import org.koin.dsl.module
 
 val tasteDomainModule: Module = module {
     factoryOf(::AddQuickMix)
+    factoryOf(::MakeTasteDesigns)
     factoryOf(::ReadTastes)
     factoryOf(::StartFeedAgain)
     singleOf(::RateDesign)

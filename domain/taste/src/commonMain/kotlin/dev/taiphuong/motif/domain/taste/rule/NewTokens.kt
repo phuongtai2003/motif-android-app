@@ -24,12 +24,13 @@ internal fun newTokens(
     feel: Feel,
     random: Random,
 ): Map<String, TokenValue> = manifest.tokens.mapValues { (token, valueOfTemplate) ->
+    val randomOfToken = Random(random.nextInt())
     when (token) {
-        "radius" -> valueNearSlider(style.rangeOf(token), feel.sharpness, random)
-        "space" -> valueNearSlider(style.rangeOf(token), feel.density, random)
+        "radius" -> valueNearSlider(style.rangeOf(token), feel.sharpness, randomOfToken)
+        "space" -> valueNearSlider(style.rangeOf(token), feel.density, randomOfToken)
         "pressEase" -> pressEase(feel.energy)
-        "pressDuration" -> pressDuration(feel.energy, valueOfTemplate, random)
-        else -> newValue(token, style, palette, random)
+        "pressDuration" -> pressDuration(feel.energy, valueOfTemplate, randomOfToken)
+        else -> newValue(token, style, palette, randomOfToken)
     }
 }
 

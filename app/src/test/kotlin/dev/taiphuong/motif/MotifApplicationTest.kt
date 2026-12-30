@@ -23,6 +23,7 @@ import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
+import dev.taiphuong.motif.domain.taste.usecase.MakeTasteDesigns
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -64,6 +65,7 @@ private val useCases: List<KClass<*>> = listOf(
     GenerateRecipe::class,
     GenerateRecipeBatch::class,
     IsModelChoicePending::class,
+    MakeTasteDesigns::class,
     PickModel::class,
     ReadTastes::class,
     RunModelBenchmark::class,

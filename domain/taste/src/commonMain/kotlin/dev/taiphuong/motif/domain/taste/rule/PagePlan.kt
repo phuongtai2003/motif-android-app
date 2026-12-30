@@ -21,10 +21,18 @@ fun planPage(
     wish: PageWish,
     random: Random,
     firstDesigns: List<Recipe> = emptyList(),
+): List<Recipe> = planDesigns(DESIGNS_IN_A_PAGE, material, wish, random, firstDesigns)
+
+internal fun planDesigns(
+    count: Int,
+    material: DesignMaterial,
+    wish: PageWish,
+    random: Random,
+    firstDesigns: List<Recipe> = emptyList(),
 ): List<Recipe> {
     val planner = DesignPlanner(material, wish, random)
     val page = firstDesigns.map(planner::alreadyPlanned).toMutableList()
-    while (page.size < DESIGNS_IN_A_PAGE) page += planner.planDesign(page)
+    while (page.size < count) page += planner.planDesign(page)
     return page.map { it.recipe }
 }
 
