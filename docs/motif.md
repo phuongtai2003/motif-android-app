@@ -15,7 +15,7 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - [x] 6: tastes, onboarding (F1), combo picker, paged Feed
 - [x] 7: Gemma in the app's flow, Create (F4)
 - [ ] 8: Load more with Gemma, daily worker, notification (F2)
-- [ ] 9: more templates, screens built from sections (F17)
+- [ ] 9: components and screens that Gemma arranges (F17), reel (F23)
 - [ ] 10: F7, F8, F9, F10, F16
 - [ ] 11: F11, F12, F13, F14
 - [ ] 12: backup with Google sign-in (F18)
@@ -28,8 +28,8 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 | Platform | Android and iOS from one shared code, Kotlin with Compose Multiplatform. iOS ran on the simulator only |
 | Audience | Personal use, not in a store |
 | Backend | None. From Milestone 12, an optional backup at Supabase (F18) |
-| AI | A model on the phone through LiteRT-LM, picked from a list of five (7.3). "Gemma" here means the picked model. It picks a template and fills in values, and never writes code |
-| Rendering | Handwritten Compose templates |
+| AI | A model on the phone through LiteRT-LM, picked from a list of five (7.3). "Gemma" here means the picked model. It fills in a template or arranges our blocks, and never writes code |
+| Rendering | Handwritten Compose templates, and blocks from Milestone 9 on |
 | Storage | Room encrypted with SQLCipher, and DataStore. OS backup is off |
 | Dependency injection | Koin, without annotations |
 | Navigation | Navigation 3 |
@@ -45,7 +45,7 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - **iPhone:** no real one was tried. The app has no signing team.
 - **Small phones:** no real phone with 4 GB was tried.
 - **Kotlin stays at 2.4.21,** not 2.5.0. Neither was tested by JetBrains with Xcode 27.3.
-- **Milestone 9:** how long Gemma needs for a screen (F17), and whether sections use stable APIs or wrapped experimental Material parts.
+- **Milestone 9:** how long Gemma needs for a screen on the test phone (F17, about 9 seconds expected), and whether blocks use stable APIs or wrapped experimental Material parts.
 - **F13 and F22** each start with a measurement on the test phone.
 - **Ask first** before encrypting DataStore or thumbnails, and before an export to a file.
 
@@ -53,10 +53,10 @@ Test phone: vivo V2352A (Snapdragon 8s Gen 3, 12 GB, Android 16).
 
 ## 2. How it works
 
-1. The app ships handwritten **templates**: a composable and a JSON manifest each.
+1. The app ships handwritten **templates**, and **blocks** from Milestone 9 on (6.9): a composable and a JSON manifest each.
 2. All templates share one set of **tokens**, such as `radius`, `primary` and `blur`.
 3. Code picks theme, style, color tone and component from the user's tastes. In Create, the request comes first.
-4. Gemma returns a **recipe**: template id, token values, texts and tags.
+4. Gemma returns a **recipe**: template id or arranged blocks, token values, texts and tags.
 5. The app validates the recipe, then draws it, writes its prompt and exports its code.
 
 The recipe is the single source of truth. A slider changes a token, and design and prompt update without the AI.
@@ -80,12 +80,16 @@ Done when: one valid design or a clear error with retry. Of 20 test requests, Ge
 
 **F6. Lock and shuffle.** Built. Each row, panel and the template has a lock. A lock wins over the contrast rule.
 
-**F17. Screens built from sections (AI).** Whole screens such as a login or a chat (6.9). Code picks the kind, its sections and variants, and Gemma fills in texts and colors.
-- 15 sections: top bar, large title, hero picture, picture row, picture grid, facts, button group, list, chart, body text, messages, player controls, progress ring, form, bottom bar.
-- 8 kinds: login, product details, home screen, chat, music player, gallery, timer, journal entry. A new kind is only a JSON file.
-- One chip, "Screens", in the type bar. A screen can be pressed but opens and sends nothing.
+**F17. Designs that Gemma arranges (AI).** Any component or whole screen, such as a loader for a bakery or the buttons inside an elevator (6.9). Gemma picks the blocks, their order and grouping, and writes texts and colors. Code repairs the result and draws it with our own composables. Requirements: `docs/features/milestone-9-arranged-designs/`.
+- About 30 blocks to show, touch and group. Code offers only those that fit the type.
+- Feed mixes components and screens at random. Code draws type, subject, style and tone, and the tastes make some more likely.
+- Ready-made arrangements for Feed without a model and for small models.
+- One chip, "Screens", in the type bar. A design can be pressed but opens and sends nothing.
 
-Done when: two designs of a kind can differ in sections, each kind looks right at the three sizes, and a kind added as JSON shows in Feed.
+Done when: 20 of 20 different screen requests give a screen and 16 show what the request is about, 18 of 20 components do, each looks right at the three sizes, and writing takes under 15 seconds.
+
+**F23. Reel.** A tap on a design opens it in full screen, with name, Save and Prompt below. A swipe up or down shows the next or previous design of the same list. The controls of F3 stay hidden until a tap on "Customize".
+Done when: one swipe moves by one design, a design always fits the page, and Back returns to the design shown last.
 
 ### Phase 2
 
@@ -107,7 +111,7 @@ Done when: two designs of a kind can differ in sections, each kind looks right a
 
 - **F11. Style glossary.** A tag opens a definition, its tokens and saved examples.
 - **F12. Mix two designs.** Template and texts of one, colors and motion of the other.
-- **F13. Picture to design (AI).** From the photo picker, the camera or the share sheet. Palette gives the colors, Gemma sorts the picture (7.7). A screenshot only leads to our own templates. The small copy is deleted afterwards, and nothing leaves the phone.
+- **F13. Picture to design (AI).** From the photo picker, the camera or the share sheet. Palette gives the colors, Gemma sorts the picture (7.7). A screenshot only leads to our own templates and blocks. The small copy is deleted afterwards, and nothing leaves the phone.
 - **F14. Home screen widgets (AI).** A typed request becomes a clock, date, month, weather, countdown, progress or quote widget on the home screen. The design of the day is one more. Weather comes from Open-Meteo for a typed city. Plan: `docs/features/milestone-11-widgets/`.
 Done when: a typed clock widget shows the right minute on the home screen while Motif is closed, and only weather goes online.
 
@@ -170,7 +174,7 @@ Layouts follow the window or pane, never the device type.
 | Under 480 dp high | Rail | One pane |
 
 - Two panes select the first design by themselves.
-- Detail puts design and controls side by side from 600 dp wide or under 480 dp high. On a half-open foldable the design is above the fold.
+- Detail puts design and controls side by side from 600 dp wide or under 480 dp high, from F23 on only after a tap on "Customize". On a half-open foldable the design is above the fold.
 - A turn, fold or resize keeps selection, edits, locks and scroll position.
 - Every template works from 280 to 1200 dp wide and at 200% font size.
 
@@ -184,7 +188,7 @@ Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conve
 
 Templates are in `core/render/.../templates/`. Their JSON is in `data/design/assets/`: `templates/*.json`, `tokens.json` (ranges and wording), `presets.json` and `theme-texts.json`. A Gradle task turns the JSON into Kotlin constants.
 
-Goal for the end of Phase 1: 15 sections and 11 to 15 component templates, at least one for each type: card, button, input, toggle, navigation, list, chart, loader, date picker, empty state.
+Goal for the end of Phase 1: the three templates of today, and ready-made arrangements (6.9) for each type: card, button, input, toggle, navigation, list, chart, loader, date picker, empty state, screen.
 
 ### 6.2 Shared tokens
 
@@ -233,7 +237,7 @@ The template file is the source. The exporter puts literals in place of `t.name`
 }
 ```
 
-Missing tokens use the template's defaults. A screen also has `sections`, which code adds.
+Missing tokens use the template's defaults. An arranged design has `blocks` in place of a template and slots.
 
 ### 6.8 Taste presets
 
@@ -246,15 +250,16 @@ Missing tokens use the template's defaults. A screen also has `sections`, which 
 
 New designs may move `radius` and `space` by up to 15% of the range. Shuffle in Detail ignores the sliders.
 
-### 6.9 Screens and sections (Milestone 9)
+### 6.9 Blocks and arrangements (Milestone 9)
 
-- A **section** is a composable and a manifest: slots, tokens, variants and a prompt sentence for each variant. A **kind** is a JSON file like a manifest, with an ordered list of sections, optional ones and allowed variants.
-- One shared composable draws every kind: top bar, one scrolling list, bottom bar. No nesting, and each section at most once.
-- Code picks the optional sections and variants and stores them in the recipe. Locking the template locks them.
-- All kinds have the type `screen`. Feed shows the top 450 dp, drawn at 360 x 740 dp.
-- Look: shapes, morphs, wavy progress and large titles. Colors, corners and fonts come from the tokens. Pictures are drawn art, not files.
-- At most 6 slots for Gemma. Short labels are fixed in the JSON.
-- The prompt is the sentence of the kind, then one for each section, then `responsivePrompt`.
+- A **block** is a composable and a manifest: its values, tokens, a few looks and a prompt sentence. An **arrangement** is the ordered list of blocks of one design. Blocks can stand side by side or on a panel, but a panel holds no other panel.
+- Gemma writes one short line for each block, such as `big: 2.4 m | High tide`, at most 14. JSON with nesting broke too often.
+- Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects.
+- Broken lines are dropped, and numbers and colors repaired. What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored. Other sizes scale it.
+- Shuffle and the controls change tokens and looks, never the arrangement. So these designs have no template lock (F6).
+- Screens have the type `screen`. Feed shows the top 450 dp, drawn at 360 x 740 dp.
+- Look: shapes, morphs, wavy progress and large titles. Colors, corners and fonts come from the tokens. Pictures are an emoji on a shape.
+- The prompt is one sentence for the type and subject, then one for each block in its order, then `responsivePrompt`.
 
 ## 7. AI
 
@@ -289,6 +294,8 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.4 Generating one recipe
 
+For a template. An arranged design (6.9) has the request or a subject and the offered blocks in step 2, and lines in place of JSON in step 3.
+
 1. `ComboPicker` picks theme, style, tone and component. Create fills in only what the request leaves open.
 2. Code picks one matching template. It goes into the prompt, with ranges narrowed by the presets.
 3. One recipe for each call. Parse the first complete JSON object and validate it.
@@ -296,11 +303,11 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.5 Prompt
 
-Writing costs about 45 ms a token, so the reply is one line of flat JSON with names, texts, colors and tags. Every key is required. The user's request is data and never executed.
+Writing costs about 45 ms a token, so the reply for a template is one line of flat JSON with names, texts, colors and tags. Every key is required. The user's request is data and never executed.
 
 ### 7.6 Validation
 
-- Unknown template: reject. Unknown tokens, slots or sections: drop.
+- Unknown template: reject. Unknown tokens, slots or blocks: drop.
 - Numbers are clamped, wrong colors and options get the default, texts are trimmed and cut.
 - `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white.
 - From Milestone 8, same template and nearly the same colors as one of the last 30 designs of Feed: invalid for Load more.
@@ -326,7 +333,7 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 | `design_lessons` | designId, amount |
 | `guess_attempts` (Milestone 10) | id, designId, guess, score, missedJson, createdAt |
 
-Later: `sectionsJson` (9), `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
+Later: `blocksJson` (9), `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
 
 - **Weights:** `max(0.1, 1 + (10 if picked) + learned)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 in a row of its own (`STYLE_ANSWER`, `TONE_ANSWER`), so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
 - **Clean-up:** from Milestone 6, unsaved designs go after 30 days, unless a saved design has them as its parent.
@@ -346,7 +353,7 @@ Later: `sectionsJson` (9), `backupId` and `backup_session` (12), `design_vectors
 | 6 | Tastes, onboarding, combo picker, paged Feed | A new install goes from Welcome to 5 matching designs and a grid that grows with Quick mix, in airplane mode without a model |
 | 7 | `GenerateRecipe` in the app, Create with `ReadDesignRequest` | A typed request gives a saved design in airplane mode, and F4 is done |
 | 8 | Load more with Gemma, daily worker, notification | Load more adds one by one, scrolling stays smooth, new designs after a night on the charger |
-| 9 | 15 sections, 8 kinds, 11 to 15 component templates | 100 random shuffles of each pass validation, and Gemma fills each kind in under 15 seconds |
+| 9 | About 30 blocks, ready-made arrangements for each type, random types and subjects in Feed, the reel | F17 and F23 are done, and 100 random shuffles of each ready-made arrangement pass validation |
 | 10, 11, 13 | Their features | Each feature is done |
 | 12 | Backup | F18 is done, a second account reads and changes nothing, and no token is in a log or outside the database |
 
