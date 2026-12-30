@@ -13,6 +13,7 @@ import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,6 +67,7 @@ class MainViewModel(
         entering = viewModelScope.launch {
             val startScreen = state.first { it.startScreen != null }.startScreen
             if (comesBack) startNewDayBefore(startScreen)
+            ensureActive()
             modelSession.value.enterApp()
         }
     }

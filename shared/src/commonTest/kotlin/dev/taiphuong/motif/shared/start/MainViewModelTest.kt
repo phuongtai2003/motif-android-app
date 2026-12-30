@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.shared.start
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
@@ -41,6 +42,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -566,6 +568,25 @@ class MainViewModelTest {
         viewModel.onIntent(MainIntent.EnterApp)
 
         assertEquals(2, daysAtReply.await())
+    }
+
+    @Test
+    fun `leaving again while the day starts keeps a page paused`() = runTest {
+        val session = readySession()
+        val viewModel = viewModel(modelSession = lazy { session })
+        viewModel.onIntent(MainIntent.LeaveApp)
+        today = LocalDate(2026, 12, 31)
+        designs.writeMillis = 100
+        viewModel.onIntent(MainIntent.EnterApp)
+        viewModel.onIntent(MainIntent.LeaveApp)
+        val page = launch { session.replyToFeed() }
+
+        viewModel.viewModelScope.coroutineContext.job.children.first { it.isCancelled }.join()
+        runCurrent()
+
+        assertEquals(2, designs.newDayPages.size)
+        assertEquals(emptyList(), engine.events)
+        page.cancel()
     }
 
     @Test
