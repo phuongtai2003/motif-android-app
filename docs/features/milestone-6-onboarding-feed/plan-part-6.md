@@ -70,4 +70,4 @@ adb shell dumpsys gfxinfo $app | python3 -c "import sys; sys.path.insert(0, 'scr
 
 ## Checks
 
-- [x] Testing: AC-36 to AC-38 pass (2026-12-30, `25ad85e`, the vivo with the same app code). Open: by hand on iOS that saved designs survive the update
+- [x] Testing: AC-36 to AC-38 pass (2026-12-30, `25ad85e`, the vivo with the same app code). Saved designs survive the update on the iOS simulator (2026-12-30, `d6b7e421`)
