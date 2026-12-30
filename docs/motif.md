@@ -108,7 +108,8 @@ Done when: two designs of a kind can differ in sections, each kind looks right a
 - **F11. Style glossary.** A tag opens a definition, its tokens and saved examples.
 - **F12. Mix two designs.** Template and texts of one, colors and motion of the other.
 - **F13. Picture to design (AI).** From the photo picker, the camera or the share sheet. Palette gives the colors, Gemma sorts the picture (7.7). A screenshot only leads to our own templates. The small copy is deleted afterwards, and nothing leaves the phone.
-- **F14. Home screen widget.** The design of the day as a thumbnail, with Glance.
+- **F14. Home screen widgets (AI).** A typed request becomes a clock, date, month, weather, countdown, progress or quote widget on the home screen. The design of the day is one more. Weather comes from Open-Meteo for a typed city. Plan: `docs/features/milestone-11-widgets/`.
+Done when: a typed clock widget shows the right minute on the home screen while Motif is closed, and only weather goes online.
 
 ### Phase 4
 
@@ -175,7 +176,7 @@ Layouts follow the window or pane, never the device type.
 
 ## 5. Project structure
 
-Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conventions.md`. A module is created when a milestone first needs it. Planned: `feature/create`, `feature/practice`, `domain/practice`, `data/practice`, `domain/backup`, `data/backup`.
+Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conventions.md`. A module is created when a milestone first needs it. Planned: `feature/create`, `feature/practice`, `domain/practice`, `data/practice`, `domain/backup`, `data/backup`, `feature/widget`, `domain/widget`, `data/widget`.
 
 ## 6. Templates and recipes
 
@@ -330,7 +331,7 @@ Later: `sectionsJson` (9), `backupId` and `backup_session` (12), `design_vectors
 - **Weights:** `max(0.1, 1 + (10 if picked) + learned)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 in a row of its own (`STYLE_ANSWER`, `TONE_ANSWER`), so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
 - **Clean-up:** from Milestone 6, unsaved designs go after 30 days, unless a saved design has them as its parent.
 - **Collection name:** 1 to 30 characters, unique without case, no invisible characters. `checkCollectionName` holds the rule.
-- **Network:** only for model downloads, and from Milestone 12 for the backup.
+- **Network:** only for model downloads, from Milestone 11 for the weather of a widget, and from Milestone 12 for the backup.
 - **Encryption:** SQLCipher with 32 random bytes as a raw key. On Android a Keystore key seals them in a file, on iOS they are in the Keychain of this device. The key needs no unlocked phone, because the nightly job runs while it is locked.
 - **Unreadable database:** never delete it silently. "Try again" opens it once more, "Start fresh" asks first.
 
