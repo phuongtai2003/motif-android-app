@@ -48,4 +48,11 @@ The app learns from saves and "Not for me", and old designs leave after 30 days.
 
 ## Milestone 7 (30 December 2026)
 
-Create: a typed request becomes a saved design with the model on the phone, also in airplane mode. Four tiles show what Motif understood, and a changed tile wins over the words. On the vivo Gemma 4 E2B finds the right type in 19 of 20 requests, each in under 3 seconds. Open: a real iPhone. The plans are in `docs/features/milestone-7-create/`, and the reports in pull requests #363 to #372.
+Create: a typed request becomes a saved design with the model on the phone, also in airplane mode. Four tiles show what Motif understood, and a changed tile wins over the words. On the vivo Gemma 4 E2B finds the right type in 19 of 20 requests, each in under 3 seconds. To know for later changes:
+
+- The typed text is kept only with a saved design. It isn't in saved state, so it is gone when the system ends the app.
+- Only English requests were tested.
+- "In earthy colors" is read as Warm on the vivo and as Earthy on both simulators.
+- A real iPhone was not tried.
+
+The plans, the design and how to measure on the vivo are at commit `964fc85f` in `docs/features/milestone-7-create/`. The reports are in pull requests #363 to #374.
