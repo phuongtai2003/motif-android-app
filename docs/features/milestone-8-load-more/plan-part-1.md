@@ -113,8 +113,8 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 8. `engine/PhoneCondition.kt` (new), `AndroidDevice.android.kt`, `IosDevice.ios.kt`, both platform modules, `FakePhoneCondition.kt` (new), `FillFeedPage.kt`. T-12, T-13
 
 ### Pull request 3: `milestone-8/1c-load-more`, on top of the second, "Closes #376"
-- [ ] 9. `FeedContract.kt`, `FeedViewModel.kt`, `FeedFeatureModule.kt`, `build.gradle.kts`. T-14, T-15
-- [ ] 10. `component/FeedFooter.kt`, `component/LoadMoreFooter.kt` (new), `FeedScreen.kt`, `strings.xml`. T-16, T-17, T-19
+- [x] 9. `FeedContract.kt`, `FeedViewModel.kt`, `FeedFeatureModule.kt`, `build.gradle.kts`. T-14, T-15
+- [x] 10. `component/FeedFooter.kt`, `component/LoadMoreFooter.kt` (new), `FeedScreen.kt`, `strings.xml`. T-16, T-17, T-19
 - [ ] 11. T-18, T-20, T-21. `docs/project-overview.md`, `docs/motif.md` 7.2, ticks here and in `parts.md`
 
 ## Test cases

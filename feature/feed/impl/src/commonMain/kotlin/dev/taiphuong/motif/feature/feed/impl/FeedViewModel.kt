@@ -14,8 +14,13 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.generation.model.FillStep
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
@@ -41,7 +46,9 @@ internal class FeedViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val tasteSettingsRepository: TasteSettingsRepository,
+    private val modelRepository: ModelRepository,
     private val addQuickMix: AddQuickMix,
+    private val fillFeedPage: FillFeedPage,
     private val startFeedAgain: StartFeedAgain,
     private val rateDesign: RateDesign,
 ) : ViewModel() {
@@ -51,10 +58,12 @@ internal class FeedViewModel(
     private val _effects = Channel<FeedEffect>(Channel.BUFFERED)
     val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
     private var emptyCheck: Job? = null
+    private var pageJob: Job? = null
 
     init {
         viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
+        viewModelScope.launch { followModels() }
     }
 
     fun onIntent(intent: FeedIntent) {
@@ -66,6 +75,8 @@ internal class FeedViewModel(
             is FeedIntent.UndoNotForMe -> bringBack(intent.id)
             is FeedIntent.SelectType -> selectType(intent.type)
             FeedIntent.QuickMix -> quickMix()
+            FeedIntent.LoadMore -> loadMore()
+            FeedIntent.CancelLoadMore -> cancelLoadMore()
             FeedIntent.Shown, FeedIntent.StartAgain -> startAgainIfWanted()
             FeedIntent.OpenSettings -> send(FeedEffect.Navigate(SettingsNavKey))
         }
@@ -85,9 +96,26 @@ internal class FeedViewModel(
                 firstDesign = null,
                 firstHasNoCell = false,
                 mix = it.mix.withoutLastResult(),
+                loadMore = it.loadMore.withoutLastResult(),
             )
         }
         fillIfEmpty()
+    }
+
+    private fun loadMore() {
+        val current = state.value
+        if (current.loadMore is LoadMoreState.Working || current.mix == MixState.WORKING) return
+        _state.update { it.copy(mix = MixState.READY, loadMore = LoadMoreState.Working(readyDesigns = 0)) }
+        pageJob = viewModelScope.launch {
+            fillFeedPage(current.selectedType).collect { step ->
+                _state.update { it.copy(loadMore = step.toLoadMoreState()) }
+            }
+        }
+    }
+
+    private fun cancelLoadMore() {
+        pageJob?.cancel()
+        _state.update { it.copy(loadMore = LoadMoreState.Ready) }
     }
 
     private fun quickMix() {
@@ -108,7 +136,7 @@ internal class FeedViewModel(
     private fun mixOneAtATime(mix: suspend () -> MixState) {
         if (state.value.mix == MixState.WORKING) return
         emptyCheck?.cancel()
-        _state.update { it.copy(mix = MixState.WORKING) }
+        _state.update { it.copy(mix = MixState.WORKING, loadMore = it.loadMore.withoutLastResult()) }
         viewModelScope.launch {
             val result = mix()
             _state.update { it.copy(mix = result) }
@@ -121,9 +149,12 @@ internal class FeedViewModel(
         FeedWriteResult.Failed -> MixState.FAILED
     }
 
-    private suspend fun mixFreshFeed(): MixState = when (startFeedAgain()) {
-        FeedWriteResult.Written -> showFreshFeed()
-        FeedWriteResult.Failed -> if (isEmpty(type = null)) MixState.FAILED else keepOldDesigns()
+    private suspend fun mixFreshFeed(): MixState {
+        cancelLoadMore()
+        return when (startFeedAgain()) {
+            FeedWriteResult.Written -> showFreshFeed()
+            FeedWriteResult.Failed -> if (isEmpty(type = null)) MixState.FAILED else keepOldDesigns()
+        }
     }
 
     private fun showFreshFeed(): MixState {
@@ -180,6 +211,12 @@ internal class FeedViewModel(
             .cachedIn(viewModelScope + newJob)
     }
 
+    private suspend fun followModels() {
+        modelRepository.models.collect { models ->
+            _state.update { it.copy(hasModel = models.any { model -> model.state == ModelState.Ready }) }
+        }
+    }
+
     private suspend fun showTypesWithTemplate() {
         val typesWithTemplate = templateRepository.templates().map { it.type }
         _state.update { it.copy(types = ComponentType.entries.filter { type -> type in typesWithTemplate }) }
@@ -209,6 +246,18 @@ internal class FeedViewModel(
     }
 
     private fun MixState.withoutLastResult(): MixState = if (this == MixState.WORKING) this else MixState.READY
+
+    private fun LoadMoreState.withoutLastResult(): LoadMoreState =
+        if (this is LoadMoreState.Working) this else LoadMoreState.Ready
+
+    private fun FillStep.toLoadMoreState(): LoadMoreState = when (this) {
+        is FillStep.Stored ->
+            if (ready == DESIGNS_IN_A_PAGE) LoadMoreState.Done(mixedBecause) else LoadMoreState.Working(ready)
+
+        is FillStep.ModelFailed -> LoadMoreState.Failed(reason)
+
+        FillStep.NotStored -> LoadMoreState.NotStored
+    }
 
     private suspend fun PagingData<Design>.toCells(): PagingData<DesignCell> {
         val templates = templateRepository.templates().associateBy { it.id }

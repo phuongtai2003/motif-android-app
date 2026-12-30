@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.feed.impl
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.SnackbarHostState
@@ -13,6 +14,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -60,6 +62,9 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakePhoneCondition
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -68,6 +73,11 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.RestReason
+import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
@@ -75,6 +85,7 @@ import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import dev.taiphuong.motif.domain.taste.usecase.StartFeedAgain
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
+import dev.taiphuong.motif.feature.feed.impl.component.LoadMoreFooter
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
@@ -88,6 +99,36 @@ import org.robolectric.annotation.GraphicsMode
 private const val BAR_SIZE = 100
 private const val HIDDEN = "Hidden from Feed"
 private const val START_AGAIN_FAILURE = "Couldn't fill Feed again. Your designs are still here."
+
+private data class FooterState(
+    val mix: MixState = MixState.READY,
+    val loadMore: LoadMoreState = LoadMoreState.Ready,
+)
+
+private const val READY_LINE = "Load more asks the model for 20 new designs, one by one. Quick mix adds 20 at once."
+private const val NOT_STORED_LINE = "Couldn't add designs. Check the free space on this phone."
+
+private val lineOfEachFooter: Map<FooterState, String> = mapOf(
+    FooterState() to READY_LINE,
+    FooterState(MixState.WORKING) to "Mixing 20 designs",
+    FooterState(MixState.ADDED) to READY_LINE,
+    FooterState(MixState.FAILED) to NOT_STORED_LINE,
+) + mapOf(
+    LoadMoreState.Working(0) to "0 of 20 designs ready",
+    LoadMoreState.Working(7) to "7 of 20 designs ready",
+    LoadMoreState.Done(null) to READY_LINE,
+    LoadMoreState.Done(RestReason.BATTERY_SAVER) to
+        "The phone is saving battery, so the rest was mixed without the model.",
+    LoadMoreState.Done(RestReason.TOO_HOT) to "The phone is too hot, so the rest was mixed without the model.",
+    LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY) to
+        "Not enough free memory for the model. Close other apps and try again.",
+    LoadMoreState.Failed(FailureReason.NO_SPACE) to
+        "Not enough space for the model. Free up some space and try again.",
+    LoadMoreState.Failed(FailureReason.TIMED_OUT) to "The model took too long and stopped. Try again.",
+    LoadMoreState.Failed(FailureReason.ENGINE_HUNG) to "The model doesn't stop. Close Motif and open it again.",
+    LoadMoreState.Failed(FailureReason.UNKNOWN) to "The model stopped. Try again.",
+    LoadMoreState.NotStored to NOT_STORED_LINE,
+).mapKeys { (loadMore, _) -> FooterState(loadMore = loadMore) }
 
 @RunWith(RobolectricTestRunner::class)
 class FeedScreenTest {
@@ -116,11 +157,14 @@ class FeedScreenTest {
     private val tasteSettings = FakeTasteSettingsRepository()
     private var settingsClicks = 0
     private var quickMixClicks = 0
+    private var loadMoreClicks = 0
+    private var cancelClicks = 0
 
     private val chips = listOf("All", "Cards", "Buttons")
     private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
     private val isSelectedCell = isSelected() and !isRadioButton
     private val isLoadingIndicator = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
+    private val isLiveMessage = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
     private val isGrid = hasScrollToIndexAction() and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
@@ -463,6 +507,139 @@ class FeedScreenTest {
 
     @Test
     @Config(qualifiers = "w412dp-h915dp")
+    fun `with a model each state has its own buttons and one line`() {
+        val state = showWithModel()
+        composeRule.assertControlsHaveRoomForAFinger()
+
+        lineOfEachFooter.forEach { (footer, line) ->
+            state.changeTo(footer)
+
+            assertEquals(listOf(line), lineOfEachFooter.values.distinct().filter(::isShown))
+            val buttons = listOf("Load more", "Quick mix", "Cancel", "Retry").filter(::isShown)
+            val isWorking = footer.loadMore is LoadMoreState.Working
+            assertEquals(if (isWorking) listOf("Cancel") else listOf("Load more", "Quick mix"), buttons)
+            composeRule.assertControlsHaveRoomForAFinger()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `the buttons ask for a page and a quick mix and a cancel also where another state keeps its room`() {
+        val state = showWithModel()
+        composeRule.onNodeWithText("Load more").performClick()
+        composeRule.onNodeWithText("Quick mix").performClick()
+        val loadMore = composeRule.onNodeWithText("Load more").fetchSemanticsNode().boundsInRoot
+        val quickMix = composeRule.onNodeWithText("Quick mix").fetchSemanticsNode().boundsInRoot
+
+        state.changeTo(FooterState(loadMore = LoadMoreState.Working(7)))
+        val cancel = composeRule.onNodeWithText("Cancel").fetchSemanticsNode().boundsInRoot
+        listOf(loadMore, quickMix).forEach { place ->
+            val outsideOfCancel = listOf(place.topLeft + Offset(4f, 8f), place.topRight + Offset(-4f, 8f))
+                .filter { it !in cancel }
+            composeRule.onRoot().performTouchInput { outsideOfCancel.forEach { click(it) } }
+        }
+        composeRule.onNodeWithText("Cancel").performClick()
+
+        assertEquals(listOf(1, 1, 1), listOf(loadMoreClicks, quickMixClicks, cancelClicks))
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `while Quick mix works both buttons are off and only its own shows that it loads`() {
+        val state = showWithModel()
+
+        state.changeTo(FooterState(MixState.WORKING))
+        composeRule.mainClock.advanceTimeBy(350)
+
+        listOf("Load more", "Quick mix").forEach { composeRule.onNodeWithText(it).assertIsNotEnabled() }
+        composeRule.onAllNodes(isLoadingIndicator, useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `the bar moves without a value at first and then says how much is ready`() {
+        val state = showWithModel()
+
+        state.changeTo(FooterState(loadMore = LoadMoreState.Working(0)))
+        composeRule.onAllNodes(isLoadingIndicator).assertCountEquals(1)
+        state.changeTo(FooterState(loadMore = LoadMoreState.Working(7)))
+
+        composeRule.onNode(hasProgressBarRangeInfo(ProgressBarRangeInfo(0.35f, 0f..1f))).assertIsDisplayed()
+        composeRule.onAllNodes(isLoadingIndicator).assertCountEquals(0)
+    }
+
+    @Test
+    fun `only the footer of a running page animates`() {
+        val state = showWithModel()
+
+        val writesWithoutPage = stateWritesInASecond()
+        state.changeTo(FooterState(loadMore = LoadMoreState.Working(7)))
+        val writesWithPage = stateWritesInASecond()
+
+        assertEquals(0, writesWithoutPage)
+        assertTrue(writesWithPage > 0)
+    }
+
+    @Test
+    fun `a screen reader hears how a page or a mix ended and nothing while a page runs`() {
+        val state = showWithModel()
+        val messages = lineOfEachFooter.keys.associateWith { footer ->
+            state.changeTo(footer)
+            composeRule.onAllNodes(isLiveMessage).fetchSemanticsNodes()
+                .map { it.config[SemanticsProperties.ContentDescription].single() }
+        }
+
+        val designsAdded = listOf(
+            FooterState(mix = MixState.ADDED),
+            FooterState(loadMore = LoadMoreState.Done(mixedBecause = null)),
+        )
+        val nothingToSay = listOf(
+            FooterState(),
+            FooterState(mix = MixState.WORKING),
+            FooterState(loadMore = LoadMoreState.Working(0)),
+            FooterState(loadMore = LoadMoreState.Working(7)),
+        )
+        val expected = lineOfEachFooter.mapValues { (footer, line) ->
+            when (footer) {
+                in designsAdded -> listOf("20 designs added")
+                in nothingToSay -> emptyList()
+                else -> listOf(line)
+            }
+        }
+        assertEquals(expected, messages)
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `the footer with a model has one height of at least 112 dp at every width and font size`() {
+        var footer by mutableStateOf(FooterState())
+        var look by mutableStateOf(328 to 1f)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            val (width, fontScale) = look
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                MotifTheme {
+                    val size = Modifier.requiredWidth(width.dp).testTag("footer")
+                    LoadMoreFooter(footer.mix, footer.loadMore, {}, {}, {}, size)
+                }
+            }
+        }
+
+        listOf(200 to 1f, 328 to 1f, 768 to 1f, 200 to 2f, 328 to 2f, 768 to 2f).forEach { newLook ->
+            look = newLook
+            val heights = lineOfEachFooter.keys.map { state ->
+                footer = state
+                showChangedState()
+                composeRule.onNodeWithTag("footer").fetchSemanticsNode().size.height
+            }.distinct()
+
+            assertEquals(1, heights.size, "$newLook: $heights")
+            assertTrue(heights.single() >= with(composeRule.density) { 112.dp.roundToPx() })
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
     fun `Undo within 10 seconds brings a hidden design back to its place`() {
         showScreen()
         val placeBefore = boundsOf("Tidal Glass, card")
@@ -660,18 +837,17 @@ class FeedScreenTest {
     private fun newViewModel(): FeedViewModel {
         val templates = FakeTemplateRepository(listOf(musicCard03, ctaButton01))
         val taste = FakeTasteRepository()
-        val readTastes = ReadTastes(taste, tasteSettings)
+        val planFeedPage = PlanFeedPage(designs, templates, ReadTastes(taste, tasteSettings))
+        val models = FakeModelRepository(readyModels = emptyList())
+        val generateRecipe = GenerateRecipe(ModelSession(FakeModelEngine(), models))
         return FeedViewModel(
             designs,
             templates,
             tasteSettings,
-            AddQuickMix(designs, PlanFeedPage(designs, templates, readTastes)),
-            StartFeedAgain(
-                designs,
-                PlanFeedPage(designs, templates, readTastes),
-                tasteSettings,
-                OneTasteChangeAtATime(),
-            ),
+            models,
+            AddQuickMix(designs, planFeedPage),
+            FillFeedPage(planFeedPage, templates, designs, generateRecipe, FakePhoneCondition()),
+            StartFeedAgain(designs, planFeedPage, tasteSettings, OneTasteChangeAtATime()),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
     }
@@ -712,6 +888,33 @@ class FeedScreenTest {
         composeRule.setContent { Feed(feedStateOf(cells).copy(mix = shownMix.value), cells) }
         composeRule.mainClock.advanceTimeByFrame()
         return shownMix
+    }
+
+    private fun stateWritesInASecond(): Int {
+        var writes = 0
+        composeRule.mainClock.advanceTimeBy(2_000)
+        val observer = Snapshot.registerGlobalWriteObserver { writes++ }
+        composeRule.mainClock.advanceTimeBy(1_000)
+        observer.dispose()
+        return writes
+    }
+
+    private fun showWithModel(): MutableState<FooterState> {
+        val footer = mutableStateOf(FooterState())
+        val cells = listOf(tidalGlass, lemonPress)
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            val state = feedStateOf(cells)
+                .copy(hasModel = true, mix = footer.value.mix, loadMore = footer.value.loadMore)
+            Feed(state, cells)
+        }
+        composeRule.mainClock.advanceTimeByFrame()
+        return footer
+    }
+
+    private fun MutableState<FooterState>.changeTo(footer: FooterState) {
+        value = footer
+        showChangedState()
     }
 
     private fun showChangedState() {
@@ -783,6 +986,10 @@ class FeedScreenTest {
             )
 
             FeedIntent.QuickMix -> quickMixClicks++
+
+            FeedIntent.LoadMore -> loadMoreClicks++
+
+            FeedIntent.CancelLoadMore -> cancelClicks++
 
             FeedIntent.OpenSettings -> settingsClicks++
         }

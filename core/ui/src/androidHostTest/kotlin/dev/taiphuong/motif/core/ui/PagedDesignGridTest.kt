@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -179,6 +180,22 @@ class PagedDesignGridTest {
         assertEquals(placeBefore, boundsOf(cell(200)))
         cell(201).assertIsDisplayed()
         composeRule.onNodeWithText(FOOTER).assertDoesNotExist()
+    }
+
+    @Test
+    fun `no design on screen moves when single designs come in at the end`() {
+        composeRule.setContent { Grid() }
+        composeRule.onNode(hasScrollToIndexAction()).performScrollToIndex(200)
+        composeRule.waitForIdle()
+        val placesBefore = placesOfVisibleDesigns()
+
+        (201..203).forEach { number ->
+            feed.update { it + cellsOf(number..number) }
+            composeRule.waitForIdle()
+
+            assertEquals(placesBefore, placesOfVisibleDesigns().filterKeys { it in placesBefore })
+        }
+        cell(201).assertIsDisplayed()
     }
 
     @Test
@@ -436,6 +453,11 @@ class PagedDesignGridTest {
             .filter { it.height > 0 }
         assertEquals(visibleCells.minOf { it.top }, boundsOf(cell(151)).top)
     }
+
+    private fun placesOfVisibleDesigns(): Map<List<String>, Rect> =
+        composeRule.onAllNodes(hasContentDescription(", card", substring = true)).fetchSemanticsNodes()
+            .filter { it.boundsInRoot.height > 0 }
+            .associate { it.config[SemanticsProperties.ContentDescription] to it.boundsInRoot }
 
     private fun grid() = composeRule.onNode(hasScrollToIndexAction())
 

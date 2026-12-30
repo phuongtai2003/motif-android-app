@@ -21,6 +21,9 @@ import androidx.paging.testing.asPagingSourceFactory
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakePhoneCondition
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
@@ -34,6 +37,9 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
+import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
@@ -187,8 +193,18 @@ class FeedWithoutCellsTest {
         val startFeedAgain =
             StartFeedAgain(repository, planFeedPage, tasteSettings, OneTasteChangeAtATime())
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
-        val viewModel =
-            FeedViewModel(repository, templateRepository, tasteSettings, addQuickMix, startFeedAgain, rateDesign)
+        val models = FakeModelRepository(readyModels = emptyList())
+        val generateRecipe = GenerateRecipe(ModelSession(FakeModelEngine(), models))
+        val viewModel = FeedViewModel(
+            repository,
+            templateRepository,
+            tasteSettings,
+            models,
+            addQuickMix,
+            FillFeedPage(planFeedPage, templateRepository, repository, generateRecipe, FakePhoneCondition()),
+            startFeedAgain,
+            rateDesign,
+        )
         composeRule.setContent {
             MotifTheme {
                 FeedScreen(

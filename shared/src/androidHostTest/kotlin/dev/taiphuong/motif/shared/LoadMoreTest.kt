@@ -1,0 +1,147 @@
+package dev.taiphuong.motif.shared
+
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.data.design.di.designDataModule
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.settings.Appearance
+import dev.taiphuong.motif.shared.start.StartScreen
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.dsl.koinApplication
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val WAIT_MILLIS = 10_000L
+private const val WISH = "A music card for the harbor"
+private const val SWIPES_TO_THE_END = 4
+private const val TRIES_FOR_A_DESIGN = 2
+
+private class RefusingEngine(private val engine: FakeModelEngine = FakeModelEngine()) : ModelEngine by engine {
+    private val answers = Channel<Unit>(Channel.UNLIMITED)
+    val prompts = CopyOnWriteArrayList<String>()
+
+    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+        prompts += prompt
+        answers.receive()
+        return EngineReply.Text("no recipe", stats = null)
+    }
+
+    fun answer(times: Int) = repeat(times) { answers.trySend(Unit) }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w412dp-h915dp-mdpi")
+class LoadMoreTest {
+    private val realTemplates = koinApplication { modules(designDataModule) }.koin.get<TemplateRepository>()
+    private val designs = FakeDesignRepository(
+        designs = List(4) { sampleDesign(it + 1L, "Slow Harbor ${it + 1}") },
+        templates = runBlocking { realTemplates.templates() },
+    )
+    private val engine = RefusingEngine()
+    private val isGrid = hasScrollToIndexAction() and
+        SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+
+    @get:Rule(order = 0)
+    val koin = KoinWithFakes(designs, realTemplates, FakeModelRepository(), engine)
+
+    @get:Rule(order = 1)
+    val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun `a page goes on in Detail and Create, and a request there waits for one reply of it`() {
+        showApp()
+        scrollToTheEnd()
+        tap(hasText("Load more"))
+        waitFor(hasText("0 of 20 designs ready"))
+
+        tap(hasContentDescription("Slow Harbor 4, card"))
+        waitFor(hasContentDescription("Expand"))
+        engine.answer(TRIES_FOR_A_DESIGN)
+        waitUntil { designs.addedPages.size == 1 }
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
+        waitUntil { engine.prompts.size == 3 }
+
+        tap(hasText("Create") and isSelectable())
+        waitFor(hasSetTextAction())
+        composeRule.onNode(hasSetTextAction()).performTextInput(WISH)
+        tap(hasText("Make it") and isEnabled())
+        waitFor(hasText("Reading your request"))
+        assertTrue(engine.prompts.none { WISH in it })
+        engine.answer(times = 1)
+        waitUntil { engine.prompts.size == 4 }
+        assertTrue(WISH in engine.prompts.last())
+
+        engine.answer(times = 100)
+        waitUntil { designs.addedPages.size == 20 }
+        assertEquals(List(20) { 1 }, designs.addedPages.map { it.size })
+    }
+
+    @Test
+    fun `a scroll to the end of Feed without a tap asks no model`() {
+        showApp()
+
+        scrollToTheEnd()
+        waitFor(hasText("Load more"))
+
+        assertEquals(emptyList(), engine.prompts.toList())
+        assertEquals(emptyList(), designs.addedPages)
+    }
+
+    private fun scrollToTheEnd() {
+        waitFor(isGrid)
+        composeRule.onNode(isGrid).performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } }
+    }
+
+    private fun waitUntil(condition: () -> Boolean) = composeRule.waitUntil(WAIT_MILLIS) {
+        composeRule.waitForIdle()
+        condition()
+    }
+
+    private fun waitFor(matcher: SemanticsMatcher) =
+        waitUntil { composeRule.onAllNodes(matcher).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun tap(matcher: SemanticsMatcher) {
+        waitFor(matcher)
+        composeRule.onNode(matcher).performClick()
+    }
+
+    private fun showApp() = composeRule.runOnUiThread {
+        composeRule.activity.setContent {
+            MotifApp(
+                appearance = Appearance(),
+                startScreen = StartScreen.FEED,
+                hasTryAgainFailed = false,
+                showDeveloperTools = false,
+                onIntent = {},
+            )
+        }
+    }
+}

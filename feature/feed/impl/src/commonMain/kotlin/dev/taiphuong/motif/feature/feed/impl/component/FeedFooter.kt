@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val MinimumFooterHeight = 112.dp
+internal val MinimumFooterHeight = 112.dp
 
 @Composable
 internal fun FeedFooter(mix: MixState, onQuickMix: () -> Unit, modifier: Modifier = Modifier) {
@@ -62,12 +62,12 @@ private fun MixButton(mix: MixState, onQuickMix: () -> Unit) {
 }
 
 @Composable
-private fun WorkingIcon() {
+internal fun WorkingIcon() {
     AfterLoadingWait(before = { ShuffleIcon() }) { MotifLoadingIndicator(Modifier.size(ButtonDefaults.IconSize)) }
 }
 
 @Composable
-private fun ShuffleIcon() {
+internal fun ShuffleIcon() {
     Icon(
         painter = painterResource(MotifIcons.Shuffle),
         contentDescription = null,
@@ -79,18 +79,26 @@ private fun ShuffleIcon() {
 private fun MixLine(mix: MixState) {
     Box(contentAlignment = Alignment.TopCenter) {
         MixState.entries.map { it.lineResource() }.distinct().forEach { line ->
-            Text(
+            FooterLine(
                 text = stringResource(line, DESIGNS_IN_A_PAGE.withPhoneDigits()),
                 modifier = if (line == mix.lineResource()) Modifier else Modifier.onlyKeepsItsRoom(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
 }
 
-private fun Modifier.onlyKeepsItsRoom(): Modifier = alpha(0f).clearAndSetSemantics {}
+@Composable
+internal fun FooterLine(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+internal fun Modifier.onlyKeepsItsRoom(): Modifier = alpha(0f).clearAndSetSemantics {}
 
 private fun MixState.lineResource(): StringResource = when (this) {
     MixState.READY, MixState.ADDED -> Res.string.feed_mix_ready

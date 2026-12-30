@@ -58,7 +58,10 @@ import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.feature.feed.impl.component.AfterLoadingWait
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import dev.taiphuong.motif.feature.feed.impl.component.FeedProblem
+import dev.taiphuong.motif.feature.feed.impl.component.LoadMoreFooter
 import dev.taiphuong.motif.feature.feed.impl.component.TypeBar
+import dev.taiphuong.motif.feature.feed.impl.component.reasonLine
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -162,7 +165,7 @@ internal fun FeedContent(
         ) { barPadding ->
             FeedDesigns(state, cells, freshStarts, selectedDesign, onIntent, barPadding)
         }
-        if (state.mix == MixState.ADDED) DesignsAddedForScreenReader()
+        state.lastResult()?.let { ResultForScreenReader(it) }
     }
 }
 
@@ -193,12 +196,28 @@ private fun FeedDesigns(
                     onNotForMe = { onIntent(FeedIntent.NotForMe(it)) },
                     contentPadding = barPadding,
                     selectedDesign = selectedDesign,
-                    footer = { FeedFooter(state.mix, onQuickMix) },
+                    footer = { Footer(state, onIntent) },
                     footerWithoutCells = state.firstHasNoCell,
                 )
             }
             if (state.isLoading) FeedLoading(Modifier.padding(barPadding))
         }
+    }
+}
+
+@Composable
+private fun Footer(state: FeedUiState, onIntent: (FeedIntent) -> Unit) {
+    val onQuickMix = { onIntent(FeedIntent.QuickMix) }
+    if (state.hasModel) {
+        LoadMoreFooter(
+            mix = state.mix,
+            loadMore = state.loadMore,
+            onLoadMore = { onIntent(FeedIntent.LoadMore) },
+            onQuickMix = onQuickMix,
+            onCancel = { onIntent(FeedIntent.CancelLoadMore) },
+        )
+    } else {
+        FeedFooter(state.mix, onQuickMix)
     }
 }
 
@@ -210,14 +229,24 @@ private fun FeedLoading(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun DesignsAddedForScreenReader() {
-    val message = stringResource(Res.string.feed_mix_added, DESIGNS_IN_A_PAGE.withPhoneDigits())
+private fun ResultForScreenReader(result: StringResource) {
+    val message = stringResource(result, DESIGNS_IN_A_PAGE.withPhoneDigits())
     Box(
         Modifier.size(1.dp).semantics {
             liveRegion = LiveRegionMode.Polite
             contentDescription = message
         },
     )
+}
+
+private fun FeedUiState.lastResult(): StringResource? {
+    val reason = if (hasModel) loadMore.reasonLine() else null
+    return when {
+        mix == MixState.FAILED -> Res.string.feed_mix_failed
+        reason != null -> reason
+        mix == MixState.ADDED || loadMore is LoadMoreState.Done -> Res.string.feed_mix_added
+        else -> null
+    }
 }
 
 @Composable

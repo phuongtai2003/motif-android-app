@@ -4,6 +4,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 
@@ -30,4 +33,19 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
     waitForIdle()
     drawnFrame.intValue++
     waitForIdle()
+}
+
+internal fun ComposeContentTestRule.showEndOfFeed(
+    cells: List<DesignCell>,
+    darkTheme: Boolean,
+    loadMore: LoadMoreState,
+    onModelBenchmarkClick: (() -> Unit)? = null,
+) {
+    mainClock.autoAdvance = false
+    setContent {
+        FeedPicture(cells, darkTheme, onModelBenchmarkClick = onModelBenchmarkClick, loadMore = loadMore)
+    }
+    mainClock.advanceTimeBy(MILLIS_UNTIL_BAR_MOVED)
+    onRoot().performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } }
+    mainClock.advanceTimeBy(MILLIS_UNTIL_BAR_MOVED)
 }
