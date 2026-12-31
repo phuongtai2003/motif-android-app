@@ -105,7 +105,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 8. `PlanFeedPage`, and through it Quick mix, a new day, Start again and a changed taste.
 - [x] 9. `FillFeedPage.kt`: a ready-made design is stored as it is, templates go to the model. `MakeNightlyDesigns` needs no change.
 - [x] 10. `FeedViewModel.kt`, `FeedContract.kt`, `FeedScreen.kt`, `FeedPreview.kt`, `TypeBar.kt`, `strings.xml` (AC-13). `LoadMoreTest` in `:shared` picks "Cards", because on "All" the model writes only 4.
-- [ ] 11. Pictures of Feed on Android (done), then on iOS on the Mac.
+- [x] 11. Pictures of Feed on Android, then on iOS on the Mac.
 - [x] 12. `docs/motif.md`: the lines on F2, the footer and F17 that are then wrong. `parts.md`: the status.
 - [x] 13. Fix: one page for each end of Feed and of the reel (`LoadMore`, `PagedDesignGrid`, `LastPageOfFeed`, `FeedViewModel`), and no subject twice when a Quick mix comes between (`FillFeedPage`).
 
