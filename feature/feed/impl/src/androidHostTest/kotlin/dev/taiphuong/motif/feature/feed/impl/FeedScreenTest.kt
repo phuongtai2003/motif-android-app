@@ -76,6 +76,8 @@ import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.engine.RestReason
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
@@ -102,10 +104,11 @@ private const val START_AGAIN_FAILURE = "Couldn't fill Feed again. Your designs 
 
 private data class FooterState(
     val mix: MixState = MixState.READY,
-    val loadMore: LoadMoreState = LoadMoreState.Ready,
+    val loadMore: LoadMoreState = LoadMoreState.Paused,
 )
 
 private const val READY_LINE = "Load more asks the model for 20 new designs, one by one. Quick mix adds 20 at once."
+private const val TOO_HOT_LINE = "The phone is too hot, so the rest was mixed without the model."
 private const val NOT_STORED_LINE = "Couldn't add designs. Check the free space on this phone."
 
 private val lineOfEachFooter: Map<FooterState, String> = mapOf(
@@ -113,13 +116,17 @@ private val lineOfEachFooter: Map<FooterState, String> = mapOf(
     FooterState(MixState.WORKING) to "Mixing 20 designs",
     FooterState(MixState.ADDED) to READY_LINE,
     FooterState(MixState.FAILED) to NOT_STORED_LINE,
+    FooterState(MixState.FAILED, LoadMoreState.Ready) to NOT_STORED_LINE,
+    FooterState(MixState.WORKING, LoadMoreState.Working(7)) to "7 of 20 designs ready",
+    FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.TOO_HOT)) to TOO_HOT_LINE,
 ) + mapOf(
+    LoadMoreState.Ready to "0 of 20 designs ready",
     LoadMoreState.Working(0) to "0 of 20 designs ready",
     LoadMoreState.Working(7) to "7 of 20 designs ready",
-    LoadMoreState.Done(null) to READY_LINE,
+    LoadMoreState.Done(null) to "0 of 20 designs ready",
     LoadMoreState.Done(RestReason.BATTERY_SAVER) to
         "The phone is saving battery, so the rest was mixed without the model.",
-    LoadMoreState.Done(RestReason.TOO_HOT) to "The phone is too hot, so the rest was mixed without the model.",
+    LoadMoreState.Done(RestReason.TOO_HOT) to TOO_HOT_LINE,
     LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY) to
         "Not enough free memory for the model. Close other apps and try again.",
     LoadMoreState.Failed(FailureReason.NO_SPACE) to
@@ -162,6 +169,7 @@ class FeedScreenTest {
     private var quickMixClicks = 0
     private var loadMoreClicks = 0
     private var cancelClicks = 0
+    private var timesNearEnd = 0
 
     private val chips = listOf("All", "Cards", "Buttons")
     private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
@@ -518,9 +526,9 @@ class FeedScreenTest {
             state.changeTo(footer)
 
             assertEquals(listOf(line), lineOfEachFooter.values.distinct().filter(::isShown))
-            val buttons = listOf("Load more", "Quick mix", "Cancel", "Retry").filter(::isShown)
-            val isWorking = footer.loadMore is LoadMoreState.Working
-            assertEquals(if (isWorking) listOf("Cancel") else listOf("Load more", "Quick mix"), buttons)
+            val buttons = listOf("Load more", "Cancel", "Quick mix", "Retry").filter(::isShown)
+            val showsPage = "designs ready" in line
+            assertEquals(listOf(if (showsPage) "Cancel" else "Load more", "Quick mix"), buttons)
             composeRule.assertControlsHaveRoomForAFinger()
         }
     }
@@ -535,15 +543,17 @@ class FeedScreenTest {
         val quickMix = composeRule.onNodeWithText("Quick mix").fetchSemanticsNode().boundsInRoot
 
         state.changeTo(FooterState(loadMore = LoadMoreState.Working(7)))
-        val cancel = composeRule.onNodeWithText("Cancel").fetchSemanticsNode().boundsInRoot
+        val shownButtons = listOf("Cancel", "Quick mix")
+            .map { composeRule.onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
         listOf(loadMore, quickMix).forEach { place ->
-            val outsideOfCancel = listOf(place.topLeft + Offset(4f, 8f), place.topRight + Offset(-4f, 8f))
-                .filter { it !in cancel }
-            composeRule.onRoot().performTouchInput { outsideOfCancel.forEach { click(it) } }
+            val besideTheButtons = listOf(place.topLeft + Offset(4f, 8f), place.topRight + Offset(-4f, 8f))
+                .filter { corner -> shownButtons.none { corner in it } }
+            composeRule.onRoot().performTouchInput { besideTheButtons.forEach { click(it) } }
         }
         composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithText("Quick mix").performClick()
 
-        assertEquals(listOf(1, 1, 1), listOf(loadMoreClicks, quickMixClicks, cancelClicks))
+        assertEquals(listOf(1, 2, 1), listOf(loadMoreClicks, quickMixClicks, cancelClicks))
     }
 
     @Test
@@ -572,6 +582,19 @@ class FeedScreenTest {
     }
 
     @Test
+    fun `Feed asks for the next page near its end only while one may start by itself`() {
+        val state = showWithModel()
+        listOf(LoadMoreState.Paused, LoadMoreState.Working(7), LoadMoreState.NotStored).forEach {
+            state.changeTo(FooterState(loadMore = it))
+        }
+        assertEquals(0, timesNearEnd)
+
+        state.changeTo(FooterState(loadMore = LoadMoreState.Done(mixedBecause = null)))
+
+        assertEquals(1, timesNearEnd)
+    }
+
+    @Test
     fun `only the footer of a running page animates`() {
         val state = showWithModel()
 
@@ -594,11 +617,14 @@ class FeedScreenTest {
 
         val designsAdded = listOf(
             FooterState(mix = MixState.ADDED),
+            FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.TOO_HOT)),
             FooterState(loadMore = LoadMoreState.Done(mixedBecause = null)),
         )
         val nothingToSay = listOf(
             FooterState(),
             FooterState(mix = MixState.WORKING),
+            FooterState(MixState.WORKING, LoadMoreState.Working(7)),
+            FooterState(loadMore = LoadMoreState.Ready),
             FooterState(loadMore = LoadMoreState.Working(0)),
             FooterState(loadMore = LoadMoreState.Working(7)),
         )
@@ -880,13 +906,14 @@ class FeedScreenTest {
         val planFeedPage = PlanFeedPage(designs, templates, ReadTastes(taste, tasteSettings))
         val models = FakeModelRepository(readyModels = emptyList())
         val generateRecipe = GenerateRecipe(ModelSession(FakeModelEngine(), models))
+        val fillFeedPage = FillFeedPage(planFeedPage, templates, designs, generateRecipe, FakePhoneCondition())
         return FeedViewModel(
             designs,
             templates,
             tasteSettings,
             models,
             AddQuickMix(designs, planFeedPage),
-            FillFeedPage(planFeedPage, templates, designs, generateRecipe, FakePhoneCondition()),
+            LoadMore(fillFeedPage),
             StartFeedAgain(designs, planFeedPage, tasteSettings, OneTasteChangeAtATime()),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
@@ -1027,6 +1054,8 @@ class FeedScreenTest {
             is FeedIntent.UndoNotForMe,
             FeedIntent.StartAgain,
             -> error("Sent by FeedScreen only")
+
+            FeedIntent.NearEnd -> timesNearEnd++
 
             FeedIntent.QuickMix -> quickMixClicks++
 

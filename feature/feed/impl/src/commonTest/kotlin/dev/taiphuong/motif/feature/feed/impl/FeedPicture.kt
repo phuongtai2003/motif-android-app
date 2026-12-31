@@ -10,12 +10,13 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import org.jetbrains.compose.resources.stringResource
 
 internal const val SWIPES_TO_THE_END = 6
 internal const val MILLIS_UNTIL_BAR_MOVED = 1_000L
 
-internal val longestLoadMoreLine = LoadMoreState.Ready
+internal val longestLoadMoreLine = LoadMoreState.Paused
 
 internal val cellsOfThreeTypes = listOf(
     cardCell(1, "Tidal Glass").copy(isSaved = true),

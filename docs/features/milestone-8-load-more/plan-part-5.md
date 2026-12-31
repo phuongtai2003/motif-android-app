@@ -46,7 +46,7 @@ PagedDesignGrid(..., onNearEnd: (() -> Unit)? = null)   // null: nobody waits fo
 
 // :feature:feed:impl
 FeedIntent.NearEnd
-FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItself, no quick mix runs
+FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItself, no quick mix runs or failed
 ```
 
 ## Behavior
@@ -54,7 +54,7 @@ FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItse
 - **Near the end:** `totalItemsCount - 2 - index of the last visible item < 10`, both from the same `layoutInfo`, so the footer is not counted. An empty grid is never near. A footer without cells is.
 - **`onNearEnd` is called once** for each time that it changes from null to a function. While a page runs it is null, and after the page the grid looks again.
 - **`stop()` is called** for another chip, a fresh start of Feed, changed tastes and in `onCleared`. A new day doesn't end a page, as today.
-- **Ready looks like "0 of 20 designs ready",** because its page starts within a moment. So the buttons don't flash.
+- **Ready looks like "0 of 20 designs ready",** because its page starts within a moment. So the buttons don't flash. After a quick mix that failed the buttons and its line are there instead, and nothing starts by itself.
 - **The reason stays** until the next tap on "Load more", also after Quick mix or another chip, because until then nothing starts by itself. Only a new process of the app clears it.
 - **Quick mix during a page** adds its 20 at the end at once, and the page goes on after them.
 - **A screen reader** hears "20 designs added" after Quick mix, also while an older reason is shown.
@@ -66,8 +66,8 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 
 - [x] 1. `loadmore/LoadMore.kt`, `loadmore/LoadMoreState.kt` (new), `GenerationDomainModule.kt`. T-1 to T-3
 - [x] 2. `DesignGridFrame.kt`, `DesignGrid.kt`, `PagedDesignGrid.kt`, `build.gradle.kts` of `:core:ui`. T-4
-- [ ] 3. `FeedContract.kt`, `FeedViewModel.kt`. T-5, T-6
-- [ ] 4. `FeedScreen.kt`, `component/LoadMoreFooter.kt`. T-7, T-8
+- [x] 3. `FeedContract.kt`, `FeedViewModel.kt`. T-5, T-6
+- [x] 4. `FeedScreen.kt`, `component/LoadMoreFooter.kt`. T-7, T-8
 - [ ] 5. T-9. Docs: `docs/motif.md` F2 and 4.2, `plan.md` AC-2 and AC-9, `parts.md`, `conventions.md` ("generation while scrolling"), `preferences.md` ("a button instead of automatic loading")
 
 ## Test cases

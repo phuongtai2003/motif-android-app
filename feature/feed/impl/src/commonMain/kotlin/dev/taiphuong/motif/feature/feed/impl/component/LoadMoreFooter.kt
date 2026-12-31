@@ -28,8 +28,9 @@ import dev.taiphuong.motif.core.designsystem.component.MotifProgressBar
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.RestReason
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
+import dev.taiphuong.motif.domain.generation.loadmore.startsByItself
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
-import dev.taiphuong.motif.feature.feed.impl.LoadMoreState
 import dev.taiphuong.motif.feature.feed.impl.MixState
 import dev.taiphuong.motif.feature.feed.impl.Res
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more
@@ -73,12 +74,13 @@ internal fun LoadMoreFooter(
         modifier = modifier.fillMaxWidth().heightIn(min = MinimumFooterHeight),
         contentAlignment = Alignment.Center,
     ) {
-        if (loadMore is LoadMoreState.Working) {
-            OnlyKeepsRoom { ButtonsAndLine(MixState.READY, LoadMoreState.Ready, onLoadMore = {}, onQuickMix = {}) }
-            PageProgress(loadMore.readyDesigns, onCancel) { ProgressBar(loadMore.readyDesigns) }
+        val readyDesigns = readyDesignsOfPage(mix, loadMore)
+        if (readyDesigns != null) {
+            OnlyKeepsRoom { ButtonsAndLine(MixState.READY, LoadMoreState.Paused, onLoadMore = {}, onQuickMix = {}) }
+            PageProgress(readyDesigns, mix, onCancel, onQuickMix) { ProgressBar(readyDesigns) }
         } else {
             OnlyKeepsRoom {
-                PageProgress(readyDesigns = DESIGNS_IN_A_PAGE, onCancel = {}) {
+                PageProgress(readyDesigns = DESIGNS_IN_A_PAGE, MixState.READY, onCancel = {}, onQuickMix = {}) {
                     Spacer(Modifier.height(ProgressBarHeight))
                 }
             }
@@ -87,8 +89,14 @@ internal fun LoadMoreFooter(
     }
 }
 
+private fun readyDesignsOfPage(mix: MixState, loadMore: LoadMoreState): Int? = when {
+    loadMore is LoadMoreState.Working -> loadMore.readyDesigns
+    loadMore.startsByItself && mix != MixState.FAILED -> 0
+    else -> null
+}
+
 internal fun LoadMoreState.reasonLine(): StringResource? = when (this) {
-    LoadMoreState.Ready, is LoadMoreState.Working -> null
+    LoadMoreState.Ready, is LoadMoreState.Working, LoadMoreState.Paused -> null
     is LoadMoreState.Done -> mixedBecause?.lineResource()
     is LoadMoreState.Failed -> reason.lineResource()
     LoadMoreState.NotStored -> Res.string.feed_mix_failed
@@ -102,10 +110,7 @@ private fun OnlyKeepsRoom(content: @Composable () -> Unit) {
 @Composable
 private fun ButtonsAndLine(mix: MixState, loadMore: LoadMoreState, onLoadMore: () -> Unit, onQuickMix: () -> Unit) {
     FooterColumn {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        ButtonRow {
             LoadMoreButton(isEnabled = mix != MixState.WORKING, onLoadMore)
             QuickMixButton(isMixing = mix == MixState.WORKING, onQuickMix)
         }
@@ -122,7 +127,13 @@ private fun ButtonsAndLine(mix: MixState, loadMore: LoadMoreState, onLoadMore: (
 }
 
 @Composable
-private fun PageProgress(readyDesigns: Int, onCancel: () -> Unit, bar: @Composable () -> Unit) {
+private fun PageProgress(
+    readyDesigns: Int,
+    mix: MixState,
+    onCancel: () -> Unit,
+    onQuickMix: () -> Unit,
+    bar: @Composable () -> Unit,
+) {
     FooterColumn {
         FooterLine(
             stringResource(
@@ -132,10 +143,21 @@ private fun PageProgress(readyDesigns: Int, onCancel: () -> Unit, bar: @Composab
             ),
         )
         bar()
-        FilledTonalButton(onClick = onCancel, colors = cardButtonColors()) {
-            Text(stringResource(Res.string.feed_load_more_cancel))
+        ButtonRow {
+            FilledTonalButton(onClick = onCancel, colors = cardButtonColors()) {
+                Text(stringResource(Res.string.feed_load_more_cancel))
+            }
+            QuickMixButton(isMixing = mix == MixState.WORKING, onQuickMix)
         }
     }
+}
+
+@Composable
+private fun ButtonRow(buttons: @Composable () -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { buttons() }
 }
 
 @Composable

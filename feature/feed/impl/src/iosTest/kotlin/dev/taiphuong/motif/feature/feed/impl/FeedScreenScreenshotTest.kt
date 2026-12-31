@@ -8,6 +8,7 @@ import androidx.compose.ui.test.swipeUp
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.RestReason
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -49,10 +50,10 @@ class FeedScreenScreenshotTest {
     fun hiddenDark() = capture("hiddenDark", cellsOfTenDesigns, darkTheme = true, offersUndo = true)
 
     @Test
-    fun loadMoreReadyLight() = captureLoadMore("loadMoreReadyLight", LoadMoreState.Ready, darkTheme = false)
+    fun loadMorePausedLight() = captureLoadMore("loadMorePausedLight", LoadMoreState.Paused, darkTheme = false)
 
     @Test
-    fun loadMoreReadyDark() = captureLoadMore("loadMoreReadyDark", LoadMoreState.Ready, darkTheme = true)
+    fun loadMorePausedDark() = captureLoadMore("loadMorePausedDark", LoadMoreState.Paused, darkTheme = true)
 
     @Test
     fun loadMoreWorkingLight() =
