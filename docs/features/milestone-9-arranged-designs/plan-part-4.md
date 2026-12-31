@@ -26,7 +26,7 @@ AC-1 to AC-5 and AC-18. AC-6, AC-7 and AC-9 hold once more for what Gemma writes
 | 8 screens for Feed | 8 usable | 6 s, 11 s |
 | 20 screens by the app's own code, 10 of them new | 20 usable, 17 show what was asked. Weak: a queue number, a recipe, a translation. The karaoke screen first showed the words of the prompt, "line before". With real words there instead, 9 of 9 more tries wrote their own | 6.6 s, 10 s |
 | 20 components by the app's own code, 10 of them new | 20 of the right type, all show what was asked | 3.1 s, 5 s |
-| The same 40, with the type that the sorting finds | 16 of 20 screens and 18 of 20 components show what was asked. Requests that name no type often become a component: a bank card a card, a darts score a table. Weak: a scoreboard without a score, a countdown as a loader, a translation and a choice of units as text fields. Two other wordings were no better | As above |
+| The same 40, with the type that the sorting finds | All usable. 16 of 20 screens show what was asked, 8 of them as a component. Weak: a scoreboard, a countdown, a translation, a recipe. **Only 13 of 20 components get the type we expected,** because a request that names none, such as "a lost cat in our street", can become another one. 17 of 20 show what was asked. Weak: a choice of units, a passport date, a planet spinner. So AC-3 holds when the type is named or chosen, not for every request. Two other wordings were no better | As above |
 | Sorting | 18 of 20 components stay right, 15 of 20 screens become one. The other five get a component, such as a card for a boarding pass | up to 2.4 s, measured in Milestone 7 |
 | Sorting by a small model, Qwen3 1.7B | Names no type for most requests, with today's wording (7 of 20 right) and with the new one (6 of 20). So one wording is enough for all models | |
 
@@ -130,7 +130,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 10. An icon for each type, from Material Symbols like the others: `composeResources/drawable/ic_type_*.xml` (11 files), `MotifIcons.kt`.
 - [x] 11. `CreateContract.kt`, `CreateViewModel.kt`, `FoundWishes.kt`, `component/Chooser.kt`, `ChoiceCard.kt`, `TilePicture.kt`, `RequestPanel.kt`, `Examples.kt`, `RequestBox.kt`, `strings.xml`. The drawn card and button go.
 - [ ] 12. Pictures of Create on Android, then on iOS on the Mac.
-- [ ] 13. A real Android phone, at most 15 minutes, after the developer's typed yes right before it (AC-5, AC-18).
+- [x] 13. A real Android phone, at most 15 minutes, after the developer's typed yes right before it (AC-5, AC-18). Screens took 4.0 to 6.1 s, components 2.6 to 4.1 s, sorting included. The first one, which loads the model, took 9.9 s. Frames within 32 ms: 99.9% in the reel, 99.6% in Feed, 100% in Feed during Load more.
 - [ ] 14. `docs/motif.md` (F2, F4, 5.4, 7.7, the row of Milestone 9), `docs/history.md`, `parts.md`, and line 59 of `requirements.md`: code ignores what comes after 14 lines, it doesn't stop the model there.
 - [x] Fix: Create moves Gemma's `primary` toward the text color until it has 1.9:1 against the page and the panel.
 - [x] Fix: a value can't leave its quotes in the copied prompt, and the month of a calendar has quotes.
