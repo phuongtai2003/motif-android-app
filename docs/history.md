@@ -65,4 +65,4 @@ A tap on "Load more" makes 20 designs with the model, one after the other. While
 - The vivo made 9 designs in one short run, then it got warm and stopped the job. A whole night was not tried.
 - A real iPhone was not tried (AC-21).
 
-The plans are in `docs/features/milestone-8-load-more/`, and the reports in pull requests #381 to #391.
+The plans are in `docs/features/milestone-8-load-more/`, and the reports in pull requests #381 to #391 and in the one that closes #378.

@@ -54,7 +54,7 @@ internal fun openAppIntent(context): PendingIntent?   // moves out of DownloadNo
 SettingsUiState(val nightlySwitch: NightlySwitch? = null)   // null: not read yet, or not on this phone
 NightlySwitch(isOn: Boolean, hasModel: Boolean)
 SettingsIntent { OpenTastes, OpenAppearance, OpenAiModels, TurnNightlyDesigns(isOn), GoBack }
-SettingsEffect { Navigate(key), ShowSaveFailure, GoBack }
+SettingsEffect { Navigate(key), ShowSaveFailure, OpenPhoneSettings, GoBack }
 @Composable internal expect fun rememberNotificationQuestion(onAnswered: () -> Unit): () -> Unit
 ```
 
