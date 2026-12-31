@@ -28,22 +28,31 @@ import dev.taiphuong.motif.domain.design.blocks.BlockLook
 private val SmallRing = 200.dp
 private val GaugeWidth = 220.dp
 private val GaugeHeight = 122.dp
+private val CaptionHeight = 24.dp
 
 @Composable
 internal fun RingBlock(block: Block, look: BlockLook, width: Dp, height: Dp, colors: BlockColors) {
     val percent = block.value(0).toInt()
     val caption = block.value(1)
+    val isSmall = width < SmallRing
+    val isThick = look == BlockLook.RING_THICK
+    val heightAboveCaption = if (caption.isEmpty()) height else height - CaptionHeight
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
-            width < SmallRing -> SmallRing(percent, minOf(width, height), colors)
+            look == BlockLook.RING_GAUGE -> Gauge(
+                percent = percent,
+                caption = caption,
+                scale = if (isSmall) minOf(width / GaugeWidth, heightAboveCaption / GaugeHeight) else 1f,
+                colors = colors,
+            )
 
-            look == BlockLook.RING_GAUGE -> Gauge(percent, caption, colors)
+            isSmall -> SmallRing(percent, caption, minOf(width, heightAboveCaption), isThick, colors)
 
             else -> LargeRing(
                 percent = percent,
                 caption = caption,
                 size = minOf(width, height),
-                isThick = look == BlockLook.RING_THICK,
+                isThick = isThick,
                 colors = colors,
             )
         }
@@ -51,9 +60,14 @@ internal fun RingBlock(block: Block, look: BlockLook, width: Dp, height: Dp, col
 }
 
 @Composable
-private fun SmallRing(percent: Int, size: Dp, colors: BlockColors) {
-    RingLine(percent, 8.dp, StrokeCap.Round, colors, Modifier.size(size))
-    Percent(percent, size = 19f, lineHeight = 24f, colors)
+private fun SmallRing(percent: Int, caption: String, size: Dp, isThick: Boolean, colors: BlockColors) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(contentAlignment = Alignment.Center) {
+            RingLine(percent, lineWidth = if (isThick) 12.dp else 8.dp, isThick, colors, Modifier.size(size))
+            Percent(percent, size = 19f, lineHeight = 24f, colors)
+        }
+        CaptionBelow(caption, colors)
+    }
 }
 
 @Composable
@@ -61,7 +75,7 @@ private fun LargeRing(percent: Int, caption: String, size: Dp, isThick: Boolean,
     RingLine(
         percent = percent,
         lineWidth = if (isThick) 26.dp else 10.dp,
-        cap = if (isThick) StrokeCap.Butt else StrokeCap.Round,
+        hasFlatEnds = isThick,
         colors = colors,
         modifier = Modifier.size(size),
     )
@@ -81,27 +95,32 @@ private fun LargeRing(percent: Int, caption: String, size: Dp, isThick: Boolean,
 }
 
 @Composable
-private fun Gauge(percent: Int, caption: String, colors: BlockColors) {
+private fun Gauge(percent: Int, caption: String, scale: Float, colors: BlockColors) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(GaugeWidth, GaugeHeight), contentAlignment = Alignment.BottomCenter) {
+        Box(Modifier.size(GaugeWidth * scale, GaugeHeight * scale), contentAlignment = Alignment.BottomCenter) {
             Canvas(Modifier.fillMaxSize().part("primary")) {
-                val line = 20.dp.toPx()
+                val line = 20.dp.toPx() * scale
                 val arcSize = Size(size.width - line, size.height * 2 - line * 2)
                 val style = Stroke(line, cap = StrokeCap.Round)
                 val corner = Offset(line / 2, line / 2)
                 drawArc(colors.track, 180f, 180f, useCenter = false, corner, arcSize, style = style)
                 drawArc(colors.primary, 180f, 1.8f * percent, useCenter = false, corner, arcSize, style = style)
             }
-            Percent(percent, size = 40f, lineHeight = 44f, colors)
+            Percent(percent, size = 40f * scale, lineHeight = 44f * scale, colors)
         }
-        if (caption.isNotEmpty()) {
-            BlockText(caption, BlockTextStyle.Small, colors.quiet, Modifier.padding(top = 6.dp))
-        }
+        CaptionBelow(caption, colors)
     }
 }
 
 @Composable
-private fun RingLine(percent: Int, lineWidth: Dp, cap: StrokeCap, colors: BlockColors, modifier: Modifier) {
+private fun CaptionBelow(caption: String, colors: BlockColors) {
+    if (caption.isNotEmpty()) {
+        BlockText(caption, BlockTextStyle.Small, colors.quiet, Modifier.padding(top = 6.dp))
+    }
+}
+
+@Composable
+private fun RingLine(percent: Int, lineWidth: Dp, hasFlatEnds: Boolean, colors: BlockColors, modifier: Modifier) {
     Canvas(modifier.part("primary")) {
         val line = lineWidth.toPx()
         val corner = Offset(line / 2, line / 2)
@@ -114,7 +133,7 @@ private fun RingLine(percent: Int, lineWidth: Dp, cap: StrokeCap, colors: BlockC
             useCenter = false,
             corner,
             arcSize,
-            style = Stroke(line, cap = cap),
+            style = Stroke(line, cap = if (hasFlatEnds) StrokeCap.Butt else StrokeCap.Round),
         )
     }
 }
