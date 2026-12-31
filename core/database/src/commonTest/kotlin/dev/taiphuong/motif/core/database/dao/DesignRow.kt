@@ -8,6 +8,7 @@ internal fun designRow(
     position: Long? = 0,
     bookmarkedAt: Long? = null,
     hiddenAt: Long? = null,
+    seenAt: Long? = null,
 ) = DesignEntity(
     templateId = "sampler_01",
     componentType = "SAMPLER",
@@ -21,7 +22,7 @@ internal fun designRow(
     feedId = feedId,
     position = position,
     createdAt = 0,
-    seenAt = null,
+    seenAt = seenAt,
     bookmarkedAt = bookmarkedAt,
     hiddenAt = hiddenAt,
     thumbnailPath = null,

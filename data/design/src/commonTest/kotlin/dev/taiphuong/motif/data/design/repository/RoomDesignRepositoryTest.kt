@@ -181,8 +181,8 @@ class RoomDesignRepositoryTest {
         assertEquals(FeedWriteResult.Written, result)
         assertEquals(
             listOf(firstRow, unreadableRow, secondRow).map { it.copy(feedId = null, position = null) } + listOf(
-                button.toRow(ComponentType.BUTTON, DesignSource.SHUFFLE, NOW).copy(id = 5, feedId = 1, position = 0),
-                card.toRow(ComponentType.CARD, DesignSource.SHUFFLE, NOW).copy(id = 6, feedId = 1, position = 1),
+                button.toRow(ComponentType.BUTTON, DesignSource.SHUFFLE, NOW).copy(id = 5, feedId = 2, position = 0),
+                card.toRow(ComponentType.CARD, DesignSource.SHUFFLE, NOW).copy(id = 6, feedId = 2, position = 1),
             ),
             designDao.rows,
         )
@@ -199,14 +199,81 @@ class RoomDesignRepositoryTest {
     }
 
     @Test
-    fun `the newest designs of the feed come last first with the hidden ones and without unreadable ones`() = runTest {
-        val hiddenRow = row(id = 5, title = "Slow Harbor").copy(hiddenAt = NOW)
-        val rows = listOf(firstRow, secondRow, unreadableRow, hiddenRow)
-        val designDao = FakeDesignDao(rows.mapIndexed { index, row -> row.copy(position = index.toLong()) })
+    fun `a new day keeps the unseen designs and mixes the new ones after them`() = runTest {
+        val card = changedRecipe.copy(template = "music_card_03")
+        repository.markSeen(setOf(DesignId(4), DesignId(3)))
 
-        val titles = repositoryOf(designDao).newestOfFeed(count = 3)?.map { it.title }
+        val result = repository.startNewDay(listOf(card))
 
-        assertEquals(listOf("Slow Harbor", "Lemon Press"), titles)
+        assertEquals(FeedWriteResult.Written, result)
+        assertEquals(
+            listOf(
+                firstRow.copy(feedId = null, position = null, seenAt = NOW),
+                unreadableRow.copy(feedId = null, position = null, seenAt = NOW),
+                secondRow.copy(feedId = 2),
+                card.toRow(ComponentType.CARD, DesignSource.SHUFFLE, NOW).copy(id = 5, feedId = 2, position = 1),
+            ),
+            designDao.rows,
+        )
+        assertEquals(2, repository.observeFeedNumber().first())
+    }
+
+    @Test
+    fun `a new day and a seen mark that the database refuses change nothing`() = runTest {
+        designDao.failsWrites = true
+
+        repository.markSeen(setOf(DesignId(4)))
+        val result = repository.startNewDay(listOf(changedRecipe))
+
+        assertEquals(FeedWriteResult.Failed, result)
+        assertEquals(listOf(firstRow, unreadableRow, secondRow), designDao.rows)
+    }
+
+    @Test
+    fun `the history holds readable seen designs up to 30 days old also when the app stays open`() = runTest {
+        val day = THIRTY_DAYS / 30
+        val rows = listOf(
+            row(id = 1, title = "29 days old").copy(createdAt = NOW - 29 * day),
+            row(id = 2, title = "31 days old, saved").copy(createdAt = NOW - 31 * day, bookmarkedAt = 5),
+            row(id = 3, title = "Seen last"),
+            unreadableRow.copy(id = 4),
+        ).map { it.copy(feedId = null, position = null, seenAt = it.id) }
+        val designDao = FakeDesignDao(rows + row(id = 5, title = "Still in Feed").copy(seenAt = 9))
+        val collectionDao = FakeCollectionDao(designDao)
+        collectionDao.addAndSaveDesign(CollectionDesignEntity(collectionId = 1, designId = 3, addedAt = NOW))
+        val repository = RoomDesignRepository(designDao, collectionDao, templates, currentTimeMillis = { now })
+        repository.deleteOldDesigns()
+
+        val history = repository.history().asSnapshot()
+        assertEquals(listOf("Seen last" to 1, "29 days old" to 0), history.map { it.title to it.collectionCount })
+
+        now += 2 * day
+        assertEquals(listOf("Seen last"), repository.history().asSnapshot().map { it.title })
+    }
+
+    @Test
+    fun `the unseen designs of the feed are counted without the old ones or not known`() = runTest {
+        val old = row(id = 1, title = "Old").copy(createdAt = NOW - THIRTY_DAYS - 1)
+        val designDao = FakeDesignDao(listOf(old, firstRow, secondRow))
+        val repository = repositoryOf(designDao)
+        repository.markSeen(setOf(DesignId(2)))
+
+        assertEquals(1, repository.unseenInFeed())
+
+        designDao.failsReads = true
+        assertNull(repository.unseenInFeed())
+    }
+
+    @Test
+    fun `the newest designs are the last made of Feed and History without unreadable ones`() = runTest {
+        val seenRow = secondRow.copy(id = 5, feedId = null, position = null, seenAt = NOW)
+        val hiddenRow = row(id = 6, title = "Slow Harbor").copy(hiddenAt = NOW)
+        val designDao =
+            FakeDesignDao(listOf(hiddenRow, unreadableRow, seenRow, firstRow, row(id = 1, title = "Oldest")))
+
+        val titles = repositoryOf(designDao).newestOfFeed(count = 4)?.map { it.title }
+
+        assertEquals(listOf("Slow Harbor", "Lemon Press", "Tidal Glass"), titles)
     }
 
     @Test

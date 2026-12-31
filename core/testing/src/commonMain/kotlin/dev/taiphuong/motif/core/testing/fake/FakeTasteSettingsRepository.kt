@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
 
 class FakeTasteSettingsRepository(
     step: OnboardingStep = OnboardingStep.WELCOME,
@@ -20,6 +21,7 @@ class FakeTasteSettingsRepository(
     private val step = MutableStateFlow(step)
     private val sliders = MutableStateFlow(sliders)
     private val feelChange = MutableStateFlow<FeelChange?>(null)
+    private var feedDay: LocalDate? = null
     var failsWrites = false
 
     override fun observeStep(): Flow<OnboardingStep> = step
@@ -42,6 +44,10 @@ class FakeTasteSettingsRepository(
     override suspend fun wantsFreshFeed(): Boolean = wantsFreshFeed
 
     override suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult = write { wantsFreshFeed = isWanted }
+
+    override suspend fun feedDay(): LocalDate? = feedDay
+
+    override suspend fun setFeedDay(day: LocalDate): TasteWriteResult = write { feedDay = day }
 
     private fun write(change: () -> Unit): TasteWriteResult {
         if (failsWrites) return TasteWriteResult.Failed

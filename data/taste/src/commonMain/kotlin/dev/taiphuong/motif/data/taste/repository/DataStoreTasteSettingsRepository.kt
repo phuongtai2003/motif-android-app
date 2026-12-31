@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 import okio.IOException
 
 private val stepKey = stringPreferencesKey("onboarding_step")
@@ -27,6 +28,7 @@ private val sharpnessKey = floatPreferencesKey("sharpness")
 private val densityKey = floatPreferencesKey("density")
 private val feelChangeKey = stringPreferencesKey("feel_change")
 private val wantsFreshFeedKey = booleanPreferencesKey("wants_fresh_feed")
+private val feedDayKey = stringPreferencesKey("feed_day")
 
 internal val damagedTasteFileHandler =
     ReplaceFileCorruptionHandler { preferencesOf(stepKey to OnboardingStep.DONE.name) }
@@ -58,6 +60,10 @@ internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore
     override suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult =
         write { it[wantsFreshFeedKey] = isWanted }
 
+    override suspend fun feedDay(): LocalDate? = observe(ifUnreadable = null) { it.feedDay() }.first()
+
+    override suspend fun setFeedDay(day: LocalDate): TasteWriteResult = write { it[feedDayKey] = day.toString() }
+
     private fun <Value> observe(ifUnreadable: Value, valueOf: (Preferences) -> Value): Flow<Value> =
         dataStore.data.map(valueOf).catch { error -> if (error is IOException) emit(ifUnreadable) else throw error }
 
@@ -71,6 +77,8 @@ internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore
 
 private fun Preferences.step(): OnboardingStep =
     OnboardingStep.entries.find { it.name == this[stepKey] } ?: OnboardingStep.WELCOME
+
+private fun Preferences.feedDay(): LocalDate? = this[feedDayKey]?.let(LocalDate.Formats.ISO::parseOrNull)
 
 private fun Preferences.feel(): Feel {
     val middle = Feel()

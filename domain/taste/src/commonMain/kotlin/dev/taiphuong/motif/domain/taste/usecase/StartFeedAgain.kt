@@ -3,18 +3,21 @@ package dev.taiphuong.motif.domain.taste.usecase
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.taste.model.today
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 
 class StartFeedAgain(
     private val designRepository: DesignRepository,
     private val planFeedPage: PlanFeedPage,
     private val tasteSettingsRepository: TasteSettingsRepository,
     private val oneAtATime: OneTasteChangeAtATime,
+    private val today: () -> LocalDate = ::today,
 ) {
     suspend operator fun invoke(
         firstDesigns: List<Recipe> = emptyList(),
@@ -32,7 +35,10 @@ class StartFeedAgain(
         val wasWanted = tasteSettingsRepository.wantsFreshFeed()
         if (tasteSettingsRepository.setWantsFreshFeed(false) is TasteWriteResult.Failed) return FeedWriteResult.Failed
         val result = designRepository.startFeedAgain(page)
-        if (result is FeedWriteResult.Failed) tasteSettingsRepository.setWantsFreshFeed(wasWanted)
+        when (result) {
+            FeedWriteResult.Written -> tasteSettingsRepository.setFeedDay(today())
+            FeedWriteResult.Failed -> tasteSettingsRepository.setWantsFreshFeed(wasWanted)
+        }
         return result
     }
 }

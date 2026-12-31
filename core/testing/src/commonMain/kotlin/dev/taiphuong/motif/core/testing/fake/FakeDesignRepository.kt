@@ -31,6 +31,8 @@ class FakeDesignRepository(
 ) : DesignRepository {
     private val storedDesigns = MutableStateFlow(designs.map { StoredDesign(it) })
     private var saveCount = 0
+    private var visitCount = 0
+    var failsReads = false
     var failsWrites = false
     var writeMillis = 0L
     var deleteOldCount = 0
@@ -38,6 +40,7 @@ class FakeDesignRepository(
     val addedPages = mutableListOf<List<Recipe>>()
     val addedSources = mutableListOf<DesignSource>()
     val freshPages = mutableListOf<List<Recipe>>()
+    val newDayPages = mutableListOf<List<Recipe>>()
 
     fun setDesigns(designs: List<Design>) {
         storedDesigns.value = designs.map { StoredDesign(it) }
@@ -53,15 +56,29 @@ class FakeDesignRepository(
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         designsOfFeed(type).map { it.firstOrNull()?.id }
 
-    override suspend fun newestOfFeed(count: Int): List<Design> =
-        storedDesigns.value.filter { it.isInFeed }.map { it.design }.takeLast(count).reversed()
+    override fun observeFeedNumber(): Flow<Long?> = storedDesigns.map { feedNumberOf(it) }
+
+    override suspend fun unseenInFeed(): Int? =
+        if (failsReads) null else storedDesigns.value.count { it.isInFeed && !it.isHidden && !it.isSeen }
+
+    override fun history(): Flow<PagingData<Design>> = storedDesigns.map { stored ->
+        val seen = stored.filter { it.isSeen && !it.isInFeed && !it.isHidden }
+            .sortedWith(compareByDescending<StoredDesign> { it.visitNumber }.thenByDescending { it.design.id.value })
+        PagingData.from(seen.map { it.design }, sourceLoadStates = everythingLoaded)
+    }
+
+    override suspend fun newestOfFeed(count: Int): List<Design> = storedDesigns.value
+        .filter { it.isInFeed || it.isSeen }
+        .map { it.design }
+        .sortedByDescending { it.id.value }
+        .take(count)
 
     override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
         delay(writeMillis)
         if (failsWrites) return FeedWriteResult.Failed
         addedPages += recipes
         addedSources += source
-        addAtEndOfFeed(recipes)
+        addAtEndOfFeed(recipes, source, feedNumber = feedNumberOf(storedDesigns.value) ?: 1)
         return FeedWriteResult.Written
     }
 
@@ -69,9 +86,32 @@ class FakeDesignRepository(
         delay(writeMillis)
         if (failsWrites) return FeedWriteResult.Failed
         freshPages += recipes
-        storedDesigns.update { stored -> stored.map { it.copy(isInFeed = false) } }
-        addAtEndOfFeed(recipes)
+        val feedNumber = nextFeedNumber()
+        storedDesigns.update { stored -> stored.map { it.copy(feedNumber = null) } }
+        addAtEndOfFeed(recipes, DesignSource.SHUFFLE, feedNumber)
         return FeedWriteResult.Written
+    }
+
+    override suspend fun startNewDay(recipes: List<Recipe>): FeedWriteResult {
+        delay(writeMillis)
+        if (failsWrites) return FeedWriteResult.Failed
+        newDayPages += recipes
+        val feedNumber = nextFeedNumber()
+        storedDesigns.update { stored ->
+            stored.map { it.copy(feedNumber = if (it.isInFeed && !it.isSeen) feedNumber else null) }
+                .sortedByDescending { it.source == DesignSource.DAILY }
+        }
+        addAtEndOfFeed(recipes, DesignSource.SHUFFLE, feedNumber)
+        return FeedWriteResult.Written
+    }
+
+    override suspend fun markSeen(ids: Set<DesignId>) {
+        delay(writeMillis)
+        if (failsWrites) return
+        val visitNumber = ++visitCount
+        storedDesigns.update { stored ->
+            stored.map { if (it.design.id in ids) it.copy(visitNumber = visitNumber) else it }
+        }
     }
 
     override suspend fun design(id: DesignId): Design? = find(id)?.design
@@ -109,14 +149,20 @@ class FakeDesignRepository(
 
     private fun addSaved(recipe: Recipe, complete: (StoredDesign) -> StoredDesign): DesignWriteResult {
         val design = Design(nextId(), recipe, isSaved = true)
-        storedDesigns.update { it + complete(StoredDesign(design, saveNumber = ++saveCount, isInFeed = false)) }
+        storedDesigns.update { it + complete(StoredDesign(design, saveNumber = ++saveCount, feedNumber = null)) }
         return DesignWriteResult.Written(design.id)
     }
 
-    private fun addAtEndOfFeed(recipes: List<Recipe>) {
+    private fun feedNumberOf(stored: List<StoredDesign>): Long? = stored.mapNotNull { it.feedNumber }.maxOrNull()
+
+    private fun nextFeedNumber(): Long = (feedNumberOf(storedDesigns.value) ?: 0) + 1
+
+    private fun addAtEndOfFeed(recipes: List<Recipe>, source: DesignSource, feedNumber: Long) {
         val firstId = nextId().value
         storedDesigns.update { stored ->
-            stored + recipes.mapIndexed { index, recipe -> StoredDesign(Design(DesignId(firstId + index), recipe)) }
+            stored + recipes.mapIndexed { index, recipe ->
+                StoredDesign(Design(DesignId(firstId + index), recipe), source = source, feedNumber = feedNumber)
+            }
         }
     }
 
@@ -148,8 +194,13 @@ class FakeDesignRepository(
         val userPrompt: String? = null,
         val saveNumber: Int = 0,
         val isHidden: Boolean = false,
-        val isInFeed: Boolean = true,
+        val source: DesignSource = DesignSource.SAMPLE,
+        val feedNumber: Long? = 1,
+        val visitNumber: Int? = null,
     ) {
+        val isInFeed: Boolean get() = feedNumber != null
+        val isSeen: Boolean get() = visitNumber != null
+
         fun withSaved(isSaved: Boolean, saveNumber: Int) =
             copy(design = design.copy(isSaved = isSaved), saveNumber = saveNumber)
     }

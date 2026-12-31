@@ -3,6 +3,8 @@ package dev.taiphuong.motif.data.taste.repository
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.FeelChange
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
@@ -12,6 +14,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import okio.FileSystem
 
 class DataStoreTasteSettingsRepositoryTest {
@@ -135,19 +139,44 @@ class DataStoreTasteSettingsRepositoryTest {
     }
 
     @Test
+    fun `the day of the feed is the same when the file is opened again`() = runTest {
+        val firstOpening = Job()
+        val repository = openRepository(firstOpening)
+        assertNull(repository.feedDay())
+        repository.setFeedDay(LocalDate(2026, 12, 31))
+        firstOpening.cancelAndJoin()
+
+        assertEquals(LocalDate(2026, 12, 31), openRepository().feedDay())
+    }
+
+    @Test
+    fun `a damaged day and a file that can't be read give no day`() = runTest {
+        val firstOpening = Job()
+        val dataStore = openDataStore(firstOpening)
+        dataStore.edit { it[stringPreferencesKey("feed_day")] = "2026-13-45" }
+        assertNull(DataStoreTasteSettingsRepository(dataStore).feedDay())
+        firstOpening.cancelAndJoin()
+        FileSystem.SYSTEM.delete(file)
+        FileSystem.SYSTEM.createDirectory(file)
+
+        assertNull(openRepository().feedDay())
+    }
+
+    @Test
     fun `each write says whether it was stored`() = runTest {
         val writes = listOf<suspend (DataStoreTasteSettingsRepository) -> TasteWriteResult>(
             { it.setStep(OnboardingStep.DONE) },
             { it.setFeel(Feel(energy = 1f)) },
             { it.setFeelChange(FeelChange.LESS_SPACE) },
             { it.setWantsFreshFeed(true) },
+            { it.setFeedDay(LocalDate(2026, 12, 31)) },
         )
         val repository = openRepository()
 
-        assertEquals(List(4) { TasteWriteResult.Written }, writes.map { it(repository) })
+        assertEquals(List(5) { TasteWriteResult.Written }, writes.map { it(repository) })
         FileSystem.SYSTEM.delete(file)
         FileSystem.SYSTEM.createDirectory(file)
-        assertEquals(List(4) { TasteWriteResult.Failed }, writes.map { it(repository) })
+        assertEquals(List(5) { TasteWriteResult.Failed }, writes.map { it(repository) })
     }
 
     private fun TestScope.openRepository(job: Job = backgroundScope.coroutineContext.job) =

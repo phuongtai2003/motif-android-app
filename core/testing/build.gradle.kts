@@ -12,6 +12,7 @@ kotlin {
             implementation(projects.core.model)
             implementation(libs.androidx.paging.common)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.kotlinx.datetime)
         }
         androidMain.dependencies {
             implementation(libs.junit)

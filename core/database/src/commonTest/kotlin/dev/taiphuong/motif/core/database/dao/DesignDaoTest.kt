@@ -205,20 +205,145 @@ class DesignDaoTest {
     }
 
     @Test
-    fun `the newest rows of the feed come by feed and position with the hidden ones`() = runTest {
+    fun `the newest rows are those of the feed and the seen ones that left it with the last made first`() = runTest {
         dao.insertAll(
             listOf(
-                designRow(title = "Feed 2, position 0", feedId = 2, position = 0),
-                designRow(title = "Feed 1, position 1", feedId = 1, position = 1),
-                designRow(title = "Feed 1, position 0", feedId = 1, position = 0),
-                designRow(title = "Not in a feed", feedId = null, position = null),
-                designRow(title = "Feed 2, position 1, hidden", feedId = 2, position = 1, hiddenAt = 5),
+                designRow(title = "Oldest", position = 9),
+                designRow(title = "Seen, left the feed", feedId = null, position = null, seenAt = 5),
+                designRow(title = "Never in a feed", feedId = null, position = null, bookmarkedAt = 5),
+                designRow(title = "Hidden", position = 1, hiddenAt = 5),
+                designRow(title = "Newest", position = 0),
             ),
         )
 
         val titles = dao.newestOfFeed(count = 3).map { it.title }
 
-        assertEquals(listOf("Feed 2, position 1, hidden", "Feed 2, position 0", "Feed 1, position 1"), titles)
+        assertEquals(listOf("Newest", "Hidden", "Seen, left the feed"), titles)
+    }
+
+    @Test
+    fun `a new day takes the seen rows out and puts those of the night before the others and new ones last`() =
+        runTest {
+            val oldRows = listOf(
+                designRow(title = "Seen", feedId = 3, position = 0, seenAt = 5),
+                designRow(title = "Unseen", feedId = 3, position = 1),
+                designRow(title = "Seen, saved", feedId = 3, position = 2, seenAt = 5, bookmarkedAt = 6),
+                designRow(title = "Saved", feedId = 3, position = 3, bookmarkedAt = 6),
+                designRow(title = "Seen, hidden", feedId = 3, position = 4, seenAt = 5, hiddenAt = 6),
+                designRow(title = "Hidden", feedId = 3, position = 5, hiddenAt = 6),
+                designRow(title = "Night 1", feedId = 3, position = 6).copy(source = "DAILY"),
+                designRow(title = "Seen night", feedId = 3, position = 7, seenAt = 5).copy(source = "DAILY"),
+                designRow(title = "Night 2", feedId = 3, position = 8).copy(source = "DAILY"),
+                designRow(title = "Not in a feed", feedId = null, position = null, bookmarkedAt = 6),
+            )
+            dao.insertAll(oldRows)
+
+            dao.startNewDay(pageOf("New 1", "New 2"))
+
+            assertEquals(listOf("Night 1", "Night 2", "Unseen", "Saved", "New 1", "New 2"), titlesInFeed())
+            assertEquals(List(6) { 4L }, placesInFeed().map { it.second })
+            assertEquals(4, dao.observeFeedNumber().first())
+            val rowsAfter = oldRows.indices.map { dao.design(it + 1L)!! }
+            assertEquals(
+                listOf("Seen", "Seen, saved", "Seen, hidden", "Seen night", "Not in a feed"),
+                rowsAfter.filter { it.feedId == null && it.position == null }.map { it.title },
+            )
+            assertEquals(oldRows.map { it.withoutPlace() }, rowsAfter.map { it.withoutPlace() })
+        }
+
+    @Test
+    fun `the rows of a night stay first and in their order on the day after`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Unseen", position = 0),
+                designRow(title = "Night 1", position = 1).copy(source = "DAILY"),
+                designRow(title = "Night 2", position = 2).copy(source = "DAILY"),
+            ),
+        )
+
+        dao.startNewDay(emptyList())
+        dao.startNewDay(pageOf("New"))
+
+        assertEquals(listOf("Night 1", "Night 2", "Unseen", "New"), titlesInFeed())
+    }
+
+    @Test
+    fun `a new day that can't be written changes nothing`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Seen", position = 0, seenAt = 5),
+                designRow(title = "Unseen", position = 1),
+                designRow(title = "Night", position = 2).copy(source = "DAILY"),
+            ),
+        )
+        val rowsBefore = (1L..3L).map { dao.design(it) }
+
+        assertFailsWith<SQLiteException> { dao.startNewDay(pageOf("New 1", "New 2").map { it.copy(id = 1) }) }
+
+        assertEquals(rowsBefore, (1L..3L).map { dao.design(it) })
+    }
+
+    @Test
+    fun `the feed gets the next number on a new day and after changed tastes also when all of it was seen`() = runTest {
+        assertNull(dao.observeFeedNumber().first())
+        dao.insertAtEndOfFeed(pageOf("First"))
+        dao.setSeenAt(setOf(1), seenAt = 5)
+
+        dao.startNewDay(pageOf("Second"))
+        assertEquals(listOf(Triple("Second", 2L, 0L)), placesInFeed())
+
+        dao.setSeenAt(setOf(2), seenAt = 6)
+        dao.startFeedAgain(pageOf("Third"))
+        assertEquals(listOf(Triple("Third", 3L, 0L)), placesInFeed())
+
+        dao.insertAtEndOfFeed(pageOf("Fourth"))
+        assertEquals(listOf(Triple("Third", 3L, 0L), Triple("Fourth", 3L, 1L)), placesInFeed())
+    }
+
+    @Test
+    fun `the history holds the young seen rows that left the feed with the last seen first`() = runTest {
+        dao.insertAll(
+            listOf(
+                historyRow("Seen first").copy(seenAt = 10),
+                historyRow("Seen last, further up", bookmarkedAt = 5).copy(seenAt = 20),
+                historyRow("Seen last, further down").copy(seenAt = 20),
+                historyRow("Exactly at the limit").copy(seenAt = 5, createdAt = LIMIT),
+                historyRow("Old, saved", bookmarkedAt = 5).copy(createdAt = LIMIT - 1),
+                historyRow("Hidden").copy(hiddenAt = 5),
+                historyRow("Not seen").copy(seenAt = null),
+                historyRow("Still in the feed").copy(feedId = 1, position = 0),
+            ),
+        )
+        val collectionId = database.collectionDao().insert(CollectionEntity(name = "Music app", createdAt = 0))
+        database.collectionDao().addAndSaveDesign(CollectionDesignEntity(collectionId, designId = 2, addedAt = 0))
+
+        val history = allPagesOf(dao.historyPages(oldestCreatedAt = LIMIT)).flatten()
+
+        assertEquals(
+            listOf(
+                "Seen last, further down" to 0,
+                "Seen last, further up" to 1,
+                "Seen first" to 0,
+                "Exactly at the limit" to 0,
+            ),
+            history.map { it.design.title to it.collectionCount },
+        )
+    }
+
+    @Test
+    fun `only rows of the feed count as unseen that are not seen or hidden or too old`() = runTest {
+        dao.insertAll(
+            listOf(
+                designRow(title = "Unseen", position = 0).copy(createdAt = LIMIT),
+                designRow(title = "Unseen, old and saved", position = 1, bookmarkedAt = 5),
+                designRow(title = "Seen", position = 2, seenAt = 5).copy(createdAt = LIMIT),
+                designRow(title = "Hidden", position = 3, hiddenAt = 5).copy(createdAt = LIMIT),
+                designRow(title = "Old", position = 4).copy(createdAt = LIMIT - 1),
+                designRow(title = "Not in a feed", feedId = null, position = null).copy(createdAt = LIMIT),
+            ),
+        )
+
+        assertEquals(2, dao.unseenInFeed(oldestCreatedAt = LIMIT))
     }
 
     @Test
@@ -365,6 +490,14 @@ class DesignDaoTest {
 
     private suspend fun placesInFeed(): List<Triple<String, Long?, Long?>> =
         feedPages(componentType = null).flatten().map { it.design }.map { Triple(it.title, it.feedId, it.position) }
+
+    private suspend fun titlesInFeed(): List<String> = placesInFeed().map { it.first }
+
+    private fun DesignEntity.withoutPlace() = copy(id = 0, feedId = null, position = null)
+
+    private fun historyRow(title: String, bookmarkedAt: Long? = null): DesignEntity =
+        designRow(title, feedId = null, position = null, bookmarkedAt = bookmarkedAt, seenAt = 30)
+            .copy(createdAt = LIMIT + 1)
 
     private fun pageOf(vararg titles: String) = titles.map { designRow(it, feedId = null, position = null) }
 

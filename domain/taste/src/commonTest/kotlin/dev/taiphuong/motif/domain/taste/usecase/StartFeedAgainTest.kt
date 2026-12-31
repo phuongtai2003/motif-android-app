@@ -20,10 +20,13 @@ import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 
 private const val SEED = 7
+private val today = LocalDate(2026, 12, 31)
 
 class StartFeedAgainTest {
     private val templates = listOf(musicCard03, sampler01, ctaButton01)
@@ -40,6 +43,7 @@ class StartFeedAgainTest {
         ),
         tasteSettingsRepository,
         OneTasteChangeAtATime(),
+        today = { today },
     )
 
     @Test
@@ -55,6 +59,7 @@ class StartFeedAgainTest {
         assertEquals(20, feed.size)
         assertEquals(firstDesigns, feed.take(5))
         assertFalse(tasteSettingsRepository.wantsFreshFeed())
+        assertEquals(today, tasteSettingsRepository.feedDay())
     }
 
     @Test
@@ -68,6 +73,7 @@ class StartFeedAgainTest {
 
             assertEquals(oldDesigns.reversed(), designRepository.newestOfFeed(count = 100))
             assertEquals(wasWanted, tasteSettingsRepository.wantsFreshFeed())
+            assertNull(tasteSettingsRepository.feedDay())
         }
     }
 
