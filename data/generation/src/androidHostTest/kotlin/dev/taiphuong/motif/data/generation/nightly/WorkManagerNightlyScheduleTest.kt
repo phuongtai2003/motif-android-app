@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.data.generation.nightly
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.os.Looper
 import androidx.work.Configuration
 import androidx.work.Constraints
@@ -13,6 +14,7 @@ import androidx.work.testing.WorkManagerTestInitHelper
 import androidx.work.testing.WorkManagerTestInitHelper.ExecutorsMode
 import dev.taiphuong.motif.data.generation.DailyDropWorker
 import dev.taiphuong.motif.domain.generation.nightly.NightlyScheduleResult
+import java.io.File
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlin.test.assertEquals
@@ -31,6 +33,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 
 private const val JOB_NAME = "nightly_designs"
+private const val WORK_DATABASE_NAME = "androidx.work.workdb"
+private val REFUSED_WRITES = listOf("INSERT", "UPDATE")
 private const val LONGEST_WAIT_MILLIS = 30_000L
 
 @RunWith(RobolectricTestRunner::class)
@@ -101,13 +105,15 @@ class WorkManagerNightlyScheduleTest {
 
     @Test
     fun `a change that WorkManager can't write fails and changes nothing`() = runBlocking {
+        val workManagerWithFile = WorkManagerImpl(context, Configuration.Builder().build())
+        val schedule = WorkManagerNightlySchedule(lazyOf(workManagerWithFile), now = { now })
         schedule.turnOn()
 
-        assertEquals(NightlyScheduleResult.Failed, withReadOnlyDatabase { schedule.turnOff() })
+        assertEquals(NightlyScheduleResult.Failed, withRefusedWrites { schedule.turnOff() })
         assertTrue(schedule.observeIsOn().first())
 
-        schedule.turnOff()
-        assertEquals(NightlyScheduleResult.Failed, withReadOnlyDatabase { schedule.turnOn() })
+        assertEquals(NightlyScheduleResult.Changed, schedule.turnOff())
+        assertEquals(NightlyScheduleResult.Failed, withRefusedWrites { schedule.turnOn() })
         assertFalse(schedule.observeIsOn().first())
     }
 
@@ -176,19 +182,27 @@ class WorkManagerNightlyScheduleTest {
 
     private fun testDriver() = checkNotNull(WorkManagerTestInitHelper.getTestDriver(context))
 
-    private suspend fun <T> withReadOnlyDatabase(action: suspend () -> T): T {
-        setDatabaseReadOnly(true)
-        return action().also { setDatabaseReadOnly(false) }
+    private suspend fun <T> withRefusedWrites(action: suspend () -> T): T {
+        changeDatabaseFile { database ->
+            REFUSED_WRITES.forEach { write ->
+                database.execSQL(
+                    "CREATE TRIGGER refuse_$write BEFORE $write ON WorkSpec " +
+                        "BEGIN SELECT RAISE(ABORT, 'The test refuses this write'); END",
+                )
+            }
+        }
+        return action().also {
+            changeDatabaseFile { database ->
+                REFUSED_WRITES.forEach { write -> database.execSQL("DROP TRIGGER refuse_$write") }
+            }
+        }
     }
 
-    private fun setDatabaseReadOnly(isReadOnly: Boolean) {
-        val openHelper = (workManager as WorkManagerImpl).workDatabase.call("getOpenHelper")
-        val database = openHelper.call("getWritableDatabase")
-        database.javaClass.getMethod("execSQL", String::class.java)
-            .invoke(database, "PRAGMA query_only = ${if (isReadOnly) "ON" else "OFF"}")
+    private fun changeDatabaseFile(change: (SQLiteDatabase) -> Unit) {
+        val file = File(context.noBackupFilesDir, WORK_DATABASE_NAME)
+        val flags = SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING
+        SQLiteDatabase.openDatabase(file.path, null, flags).use(change)
     }
-
-    private fun Any.call(getter: String): Any = checkNotNull(javaClass.getMethod(getter).invoke(this))
 
     private suspend fun savedJobs(): List<WorkInfo> = workManager.getWorkInfosForUniqueWorkFlow(JOB_NAME).first()
 
