@@ -11,6 +11,8 @@ import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.design.rule.strongestTextColor
 
+private const val LOWEST_CONTRAST_OF_SHAPES = 1.9
+
 internal val textColors = listOf(NEAR_BLACK, NEAR_WHITE, BLACK, WHITE)
 
 fun readableTokens(tokens: Map<String, TokenValue>): Map<String, TokenValue> {
@@ -22,6 +24,17 @@ fun readableTokens(tokens: Map<String, TokenValue>): Map<String, TokenValue> {
     if (readableText != null) return tokens + ("text" to TokenValue.Color(readableText))
     val textForPage = strongestTextColor(page.hex)
     return withPanelNearPage(tokens, page.hex, textForPage) + ("text" to TokenValue.Color(textForPage))
+}
+
+fun withVisiblePrimary(tokens: Map<String, TokenValue>): Map<String, TokenValue> {
+    val primary = tokens["primary"] as? TokenValue.Color ?: return tokens
+    val text = tokens["text"] as? TokenValue.Color ?: return tokens
+    val page = tokens["bg"] as? TokenValue.Color ?: return tokens
+    val panel = colorBehindText(tokens) ?: return tokens
+    val visiblePrimary = (10 downTo 0)
+        .map { tenths -> blendColors(primary.hex, text.hex, tenths / 10.0) }
+        .firstOrNull { color -> listOf(page.hex, panel).all { contrastRatio(color, it) >= LOWEST_CONTRAST_OF_SHAPES } }
+    return tokens + ("primary" to TokenValue.Color(visiblePrimary ?: text.hex))
 }
 
 private fun isReadable(text: String, vararg backgrounds: String): Boolean =

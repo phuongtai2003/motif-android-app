@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.domain.design.blocks.readableTokens
+import dev.taiphuong.motif.domain.design.blocks.withVisiblePrimary
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
@@ -76,9 +77,10 @@ class CreateDesign(
 
             is ArrangeResult.Arranged -> {
                 val style = material.presets.styles.first { it.name == styleName }
+                val tokens = readableTokens(plan.tokens + result.colors)
                 val recipe = plan.copy(
                     title = result.name,
-                    tokens = readableTokens(plan.tokens + result.colors),
+                    tokens = if (result.colors.isEmpty()) tokens else withVisiblePrimary(tokens),
                     tags = listOfNotNull(wishes.theme, styleName, wishes.tone),
                     blocks = result.blocks.withRandomLooks(style, random),
                 )

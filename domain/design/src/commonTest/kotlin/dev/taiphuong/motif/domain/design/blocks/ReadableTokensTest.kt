@@ -41,6 +41,20 @@ class ReadableTokensTest {
         assertNotEquals(blackAndWhite["surface"], readableTokens(blackAndWhite)["surface"])
     }
 
+    @Test
+    fun `a primary that vanishes into the page or the panel moves toward the text and a visible one stays`() {
+        val tokens = tokensOf(page = "#FFF4EC", panel = "#FFFFFF", opacity = 100, text = "#2B1712")
+        val pale = tokens + ("primary" to TokenValue.Color("#FFE9D6"))
+        val visible = tokens + ("primary" to TokenValue.Color("#C8452B"))
+
+        val repaired = withVisiblePrimary(pale)
+
+        val primary = (repaired.getValue("primary") as TokenValue.Color).hex
+        assertTrue(listOf("#FFF4EC", "#FFFFFF").all { contrastRatio(primary, it) >= 1.9 }, primary)
+        assertEquals(pale - "primary", repaired - "primary")
+        assertEquals(visible, withVisiblePrimary(visible))
+    }
+
     private fun tokensOf(page: String, panel: String, opacity: Int, text: String): Map<String, TokenValue> =
         sampler01.tokens + mapOf(
             "bg" to TokenValue.Color(page),
