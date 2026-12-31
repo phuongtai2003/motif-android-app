@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.detail.impl.reel
 
 import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 
@@ -13,7 +14,13 @@ internal data class ReelUiState(
     val ids: List<DesignId> = emptyList(),
     val shown: Int = 0,
     val designs: Map<DesignId, ReelDesign?> = emptyMap(),
+    val feedWithLastPage: DesignList.Feed? = null,
 ) {
+    val lastPage: Int? get() = ids.size.takeIf { feedWithLastPage != null && ids.isNotEmpty() }
+    val pageCount: Int get() = if (lastPage == null) ids.size else ids.size + 1
+    val isOnLastPage: Boolean get() = shown == lastPage
+    val designsLeft: Int get() = ids.lastIndex - shown
+    val keptId: DesignId? get() = ids.getOrNull(shown) ?: ids.lastOrNull()
     val shownId: DesignId? get() = ids.getOrNull(shown)
     val shownDesign: ReelDesign? get() = shownId?.let(designs::get)
 }
@@ -43,7 +50,7 @@ internal sealed interface ReelIntent {
 }
 
 internal sealed interface ReelEffect {
-    data class KeepPlace(val id: DesignId) : ReelEffect
+    data class KeepPlace(val id: DesignId, val isOnLastPage: Boolean = false) : ReelEffect
 
     data class Navigate(val key: NavKey) : ReelEffect
 

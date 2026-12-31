@@ -6,7 +6,7 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 
 | Part | Goal | Completes | Depends on | Status |
 |---|---|---|---|---|
-| 1 | The reel: designs in full screen, one swipe apart | AC-14 to 17 | Nothing | In progress |
+| 1 | The reel: designs in full screen, one swipe apart | AC-14 to 17 | Nothing | Done |
 | 2 | Blocks: draw, shuffle and describe an arrangement | AC-6 to 10 | The first pull request of part 1 | To do |
 | 3 | Feed mixes ready-made screens and components | AC-11 to 13, and the 100 shuffles | Parts 1 and 2 | To do |
 | 4 | Gemma arranges, in Create, Load more and at night | AC-1 to 5, AC-18 | Part 3 | To do |

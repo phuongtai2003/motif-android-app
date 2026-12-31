@@ -69,7 +69,7 @@ The recipe is the single source of truth. A slider changes a token, and design a
 Done when: about a minute, can be skipped, continues where it was left, ends with 5 matching designs without a model.
 
 **F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). Load more asks Gemma, and up to 20 designs are made each night. Saves and "Not for me" change the tag weights.
-Done when: Load more adds designs one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed coming near, a tap or the nightly job generates.
+Done when: Load more adds designs one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed or of its reel coming near, a tap or the nightly job generates.
 
 **F3. Interactive design and live prompt.** Built. Controls edit tokens, the prompt follows, a tap on a phrase outlines its part, a size switch shows phone, foldable and tablet.
 

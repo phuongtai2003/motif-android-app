@@ -1,5 +1,6 @@
 package dev.taiphuong.motif
 
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.api.PromptNavKey
 import dev.taiphuong.motif.feature.detail.api.ReelNavKey
@@ -24,6 +25,7 @@ private val navKeys: List<KClass<*>> =
     listOf(
         DetailNavKey::class,
         ReelNavKey::class,
+        DesignList.Feed::class,
         PromptNavKey::class,
         AddToCollectionNavKey::class,
         CollectionNavKey::class,

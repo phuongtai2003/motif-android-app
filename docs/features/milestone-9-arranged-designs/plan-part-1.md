@@ -1,6 +1,6 @@
 # Milestone 9, part 1: the reel, plan
 
-Status: Approved
+Status: Done
 
 A tap on a design opens it in full screen, a swipe up or down shows the next or previous one of the same list, and today's controls open only from "Customize". Three pull requests. Pictures: `reel-flow.png`, `reel-states.png` and `reel-wide.png`, drawn by the app's own code with today's templates.
 
@@ -10,7 +10,7 @@ AC-14 to AC-17 of `requirements.md`. AC-18 (smooth on the vivo) is measured at t
 
 ## Approach
 
-- **The key is the owner of the place.** `ReelNavKey` holds the shown design and its list. Each swipe replaces the key, but the screen keeps its ViewModel, because the name of the entry comes from the list alone. So a turn, a fold, an app kill, the mark in the grid and the way back all read one value.
+- **The key is the owner of the place.** `ReelNavKey` holds the shown design, its list, and whether the last page after it shows. Each swipe replaces the key, but the screen keeps its ViewModel, because the name of the entry comes from the list alone. So a turn, a fold, an app kill, the mark in the grid and the way back all read one value.
 - **The list is a list of ids,** read once from the same queries as the grids. Each page reads its own design. Paging lost, because it drops and loads pages during a swipe.
 - **Prompt is a sheet with its own key,** like "Add to collection". Customize is `DetailNavKey` as today, on top of the reel.
 - **Tried with the real app code** on 31 December 2026 (thrown away again): the ViewModel survives the changed key and a turn, and a tap in the grid closes Customize. In two panes, today's Back in Customize would close the app, so the pane scenes need the change below.
@@ -32,7 +32,7 @@ interface DesignRepository { /* and */ fun observeFeedIds(type: ComponentType?):
 class ObserveIdsOfList(designs: DesignRepository, collections: CollectionRepository) { operator fun invoke(list: DesignList): Flow<List<DesignId>> }
 
 // :feature:detail:api
-@Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList) : NavKey
+@Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList, val isOnLastPage: Boolean = false) : NavKey
 @Serializable data class PromptNavKey(val designId: DesignId) : NavKey
 
 // :core:navigation, Navigator
@@ -55,10 +55,13 @@ val LocalOnStatusBarColor: ProvidableCompositionLocal<(Color?) -> Unit>
 // :feature:detail:impl, reel/
 data class ReelUiState(val ids: List<DesignId>, val shown: Int, val designs: Map<DesignId, ReelDesign?>)
 sealed interface ReelIntent { Open(id), Show(page, from), ToggleSave, ShowPrompt, Customize, Left, GoBack }
-sealed interface ReelEffect { KeepPlace(id), Navigate(key), ShowSaveFailure, GoBack, LeaveMissingDesign }
+sealed interface ReelEffect { KeepPlace(id, isOnLastPage), Navigate(key), ShowSaveFailure, GoBack, LeaveMissingDesign }
 
 // :feature:feed:api, third pull request
-interface LastPageOfFeed { @Composable fun Content(type: ComponentType?, modifier: Modifier) }
+interface LastPageOfFeed {
+    @Composable fun LoadByItself(list: DesignList.Feed, designsLeft: Int)   // draws nothing, asks for the next page near the end
+    @Composable fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>)   // the actions go onto the title
+}
 ```
 
 ## Behavior
@@ -116,12 +119,12 @@ Check for each step: the tests of the changed module, on Android here and compil
 - [x] 5. `feature/detail/impl/reel/`: contract, ViewModel, screen, bar, preview. `ReelEntry.kt` (AC-14 to AC-16).
 - [x] 6. `feature/detail/impl/prompt/`: the sheet with prompt and Copy.
 - [x] 7. Grids scroll to the design shown last. Feed, Saved, collections, History and Create open the reel (AC-15).
-- [x] 8. The question in Customize (AC-17). Status bar icons on Android and iOS. Still open: a look at iOS on the simulator.
-- [x] 9. Pictures on Android. Still open: the iOS pictures, on the Mac. `design.md`, `plan.md` and AC-17 lose "as today" where today doesn't ask.
+- [x] 8. The question in Customize (AC-17). Status bar icons on Android and iOS, looked at on the iOS simulator on 31 December 2026.
+- [x] 9. Pictures on Android and iOS, the iOS ones recorded on 31 December 2026. `design.md`, `plan.md` and AC-17 lose "as today" where today doesn't ask.
 
 ### Pull request 3: the last page, after the owner of Load more is merged
 
-- [ ] 10. `LastPageOfFeed` in `:feature:feed:api`, built in `:feature:feed:impl` from the footer of Feed. The reel shows it as its last page.
+- [x] 10. `LastPageOfFeed` in `:feature:feed:api`, built in `:feature:feed:impl` from the footer of Feed. The reel shows it as its last page.
 
 ## Test cases
 
@@ -148,7 +151,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 | T-19 | F23 | UI | Light and dark design, then Back: the icons of the status bar follow and return | `MainActivityTest` |
 | T-20 | F23 | Unit | `showDetail`, `changeKey` and `lastKeyAbove`, also after another tab and Settings | `NavigatorTest` |
 | T-21 | F23 | Pictures | Card, button, saved, 200% font, turned, two panes, prompt sheet, question, not found. Light, and dark where the app's colors show | `ReelScreenshotTest`, `PromptScreenshotTest`, `DetailScreenScreenshotTest` |
-| T-22 | F23 | Unit, UI, pictures | Last page: running, stopped, no model, first design ready, not after Saved | `LastPageOfFeedTest`, `ReelScreenTest` |
+| T-22 | F23 | Unit, UI, pictures | Last page: running, stopped, no model, first design ready, not after Saved | `LastPageViewModelTest`, `ReelViewModelTest`, `ReelScreenTest`, `LastPageScreenshotTest`, `LoadMoreTest` (`:shared`) |
 
 ## Decisions
 
@@ -174,6 +177,6 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 ## Checks
 
-- [ ] Review (navigation and shared grids)
-- [ ] Testing
-- [ ] Security testing
+- [x] Review (navigation and shared grids)
+- [x] Testing
+- [x] Security testing

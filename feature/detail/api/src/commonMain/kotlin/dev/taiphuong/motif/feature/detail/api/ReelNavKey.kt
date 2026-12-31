@@ -6,4 +6,8 @@ import dev.taiphuong.motif.core.model.DesignList
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class ReelNavKey(val designId: DesignId, val list: DesignList) : NavKey
+data class ReelNavKey(
+    val designId: DesignId,
+    val list: DesignList,
+    val isOnLastPage: Boolean = false,
+) : NavKey

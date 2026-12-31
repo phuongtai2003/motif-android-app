@@ -1,8 +1,14 @@
 public final class dev/taiphuong/motif/feature/feed/api/FeedNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field $stable I
 	public static final field INSTANCE Ldev/taiphuong/motif/feature/feed/api/FeedNavKey;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class dev/taiphuong/motif/feature/feed/api/LastPageOfFeed {
+	public abstract fun Content (Ldev/taiphuong/motif/core/model/DesignList$Feed;Ljava/util/List;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun LoadByItself (Ldev/taiphuong/motif/core/model/DesignList$Feed;ILandroidx/compose/runtime/Composer;I)V
 }
 

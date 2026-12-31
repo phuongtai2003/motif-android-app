@@ -69,6 +69,7 @@ class IosGraphTest {
                     parametersOf(
                         DetailNavKey(DesignId(1)),
                         ReelNavKey(DesignId(1), DesignList.History),
+                        DesignList.Feed(type = null),
                         PromptNavKey(DesignId(1)),
                         AddToCollectionNavKey(DesignId(1)),
                         CollectionNavKey(CollectionId(1)),
