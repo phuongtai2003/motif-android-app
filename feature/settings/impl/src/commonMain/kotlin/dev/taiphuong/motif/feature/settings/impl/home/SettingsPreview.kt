@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.feature.settings.impl.home
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 
@@ -8,6 +10,10 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 @Composable
 internal fun SettingsPreview() {
     MotifTheme(darkTheme = false) {
-        SettingsContent(onTastesClick = {}, onAppearanceClick = {}, onAiModelsClick = {}, onBack = {})
+        SettingsContent(
+            state = SettingsUiState(NightlySwitch(isOn = true, hasModel = true)),
+            snackbarHostState = remember { SnackbarHostState() },
+            onIntent = {},
+        )
     }
 }

@@ -1,6 +1,6 @@
 # Milestone 8, part 3: new designs every night on Android, plan
 
-Status: Built without the developer's review, on their word "take the recommended one" while they slept (31 December 2026). "Decisions" lists what they may want to change
+Status: Built on the developer's word "take the recommended one", without their review. They may still change what is under "Decisions". Open: the vivo (T-18)
 
 Issue #378. With a new switch in Settings on, the phone makes up to 20 designs with the model while it charges at night. They are at the top of Feed the next time Motif is opened.
 
@@ -13,7 +13,7 @@ AC-14 to AC-19 of `plan.md`.
 - **`MakeNightlyDesigns` in shared code decides everything about a night:** how many designs are missing, the 9 minutes, closing the model, and whether there is something to tell. `DailyDropWorker` only calls it, shows the notification and sets the time of the next night. Part 4 calls the same use case on an iPhone.
 - **It fills the night with `FillFeedPage`,** as Load more does. `ModelSession` gets a third kind of request, which waits for the user but not for the app to be in front.
 - **WorkManager is the only place that knows whether the switch is on.** The nightly job exists or it doesn't.
-- What lost: a saved switch like Appearance, as `plan.md` had it. Then the switch and the job could disagree, for example when the app ends between the two writes, and it needs a repository, a use case and a check in the worker more.
+- What lost: a saved switch like Appearance, as `plan.md` had it. Then the switch and the job could disagree, and it needs a repository, a use case and a check in the worker more.
 
 ## Signatures
 
@@ -62,10 +62,10 @@ SettingsEffect { Navigate(key), ShowSaveFailure, GoBack }
 
 **A night**
 - **Nothing happens** when the database or the count can't be read, when onboarding isn't finished ("Start over"), when 20 unseen night designs wait already, or when there is no model.
-- **Changed tastes come first.** If they were changed and Feed was not opened since, the night calls `StartFeedAgain` before it counts. Otherwise Feed would start again at the next opening and drop the new designs.
+- **Changed tastes come first.** If they were changed and Feed was not opened since, the night calls `StartFeedAgain` before it counts. Otherwise Feed would start again at the next opening and drop the new designs. A page of Load more that still waits ends as soon as the tastes change, so it adds nothing in the morning.
 - **Unseen night designs** have the source `DAILY` and are in Feed, not seen, not hidden and not expired. A planned design that replaces two bad replies gets `DAILY` too, so it counts and moves to the top like the others.
 - **Heat or battery saver** ends the night: `FillFeedPage` ends for `NIGHT` without a further step. A model that fails ends it too.
-- **The next opening is a new day.** With the first stored design the saved day of Feed is forgotten. Without this, a night after midnight stays at the end of Feed when Motif was opened between midnight and the job, and so does one that ran before midnight.
+- **The next opening is a new day.** With the first stored design the saved day of Feed is forgotten. Without this, designs that were made on the same date as the last opening would stay at the end of Feed.
 - **At the end, however it came,** the model closes. If there are more unseen night designs than before, `onReady` gets their number. This runs in `NonCancellable`, so also when the job is stopped or the 9 minutes are over.
 
 **The job**
@@ -73,7 +73,7 @@ SettingsEffect { Navigate(key), ShowSaveFailure, GoBack }
 - **Turned on** between 22:00 and 6:00 it may run at once, otherwise from 22:00.
 - **After a run that ends by itself** the next one is at the next 22:00. The worker sets it with `updateWork` and its own id, because enqueueing by name could bring back a job that was just turned off.
 - **A run that is stopped** (phone used or unplugged) keeps its time in the past. So it runs again when the phone charges and rests, and fills up to 20.
-- **The sixth try of one night does nothing** and waits for the next one (`runAttemptCount` of 5). A model that ends the process would otherwise start again and again, because WorkManager doesn't wait between these tries. A stopped run counts as a try too.
+- **The sixth try of one night does nothing** and waits for the next one (`runAttemptCount` of 5). Otherwise a model that ends the process would start again and again. A stopped run counts as a try too.
 
 **The notification**
 - One id (2, the download has 1), so a second run of a night replaces the first one. Channel "New designs", importance low: no sound, no banner. Icon: the "Sticker M" of the launcher in one color.
@@ -95,7 +95,7 @@ SettingsEffect { Navigate(key), ShowSaveFailure, GoBack }
 
 ## Steps
 
-Check for each step: the tests of the changed modules. For each pull request also `spotlessApply`, `:architecture-tests:test`, `koverVerify`, and the iOS tests on the Mac.
+Check for each step: the tests of the changed modules. For each pull request also format, architecture tests and coverage.
 
 ### Pull request 1: `milestone-8/3a-fill-a-night`, hidden
 - [x] 1. `DesignDao.kt`, `DesignRepository.kt`, `RoomDesignRepository.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`, `TasteSettingsRepository.kt`, `DataStoreTasteSettingsRepository.kt`, `FakeTasteSettingsRepository.kt`. T-1, T-2
@@ -103,13 +103,13 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 3. `usecase/MakeNightlyDesigns.kt` (new), `GenerationDomainModule.kt`, `kotlinx-datetime` in the build file of `:domain:generation`, `MotifApplicationTest.kt`. T-5, T-6
 
 ### Pull request 2: `milestone-8/3b-nightly-job`, on top of the first, hidden
-- [x] 4. `nightly/NightlySchedule.kt`, `nightly/NextNight.kt` (new), `fake/nightly/FakeNightlySchedule.kt` in `:core:testing` (new, because `fake/` is full). T-7
+- [x] 4. `nightly/NightlySchedule.kt`, `nightly/NextNight.kt` (new), `fake/nightly/FakeNightlySchedule.kt` in `:core:testing` (new). T-7
 - [x] 5. In `:data:generation`: `DailyDropWorker.android.kt` (new, beside `ModelDownloadWorker`), `nightly/WorkManagerNightlySchedule.android.kt`, `nightly/NightlyNotification.android.kt`, `OpenAppIntent.android.kt`, `drawable/ic_motif.xml` (new), `DownloadNotification.android.kt`, `strings.xml`, `GenerationDataModule.android.kt`. On iOS `nightly/NoNightlySchedule.ios.kt` (new), `GenerationDataModule.ios.kt`. T-8 to T-11
 - [x] 6. `FolderRulesTest.kt` and the line about names in `conventions.md`. T-12
 
 ### Pull request 3: `milestone-8/3c-nightly-switch`, on top of the second
-- [ ] 7. `SettingsSwitchRow.kt`, `ic_bedtime.xml` (new), `MotifIcons.kt`. `component/NotificationPermission.kt` with both platforms (new) asks. `aimodels/component/NotificationQuestion.kt` keeps `withNotificationQuestion` for AI models and Choose a model, now only in shared code. T-13
-- [ ] 8. `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt` (new), `SettingsContent.kt`, `SettingsPreview.kt`, `SettingsEntry.kt`, `SettingsFeatureModule.kt`, `strings.xml`. The tests that draw Settings: `SettingsPicture.kt`, `SettingsScreenTest.kt`, `KoinWithFakes.kt`. T-14 to T-16
+- [x] 7. `SettingsSwitchRow.kt`, `ic_bedtime.xml` (new), `MotifIcons.kt`. `component/NotificationPermission.kt` with both platforms (new) asks. `aimodels/component/NotificationQuestion.kt` keeps `withNotificationQuestion` for AI models and Choose a model, now only in shared code. T-13
+- [x] 8. `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt` (new), `SettingsContent.kt`, `SettingsPreview.kt`, `SettingsEntry.kt`, `SettingsFeatureModule.kt`, `strings.xml`. The tests that draw Settings: `SettingsPicture.kt`, `SettingsScreenTest.kt`, `KoinWithFakes.kt`. T-14 to T-16
 - [ ] 9. T-17, T-18. `docs/motif.md` 7.2 and 10, `docs/project-overview.md`, ticks here and in `parts.md`
 
 ## Test cases
@@ -121,7 +121,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 | T-3 | AC-15, 18 | A request of the night, the app in the background / asked / answered. One of the user waits too / the user's goes first | `ModelSessionTest` |
 | T-4 | AC-15, 16 | A night of 7, one place with two bad replies / filled / 7 designs, all `DAILY`. Too hot or battery saver after 3 / 3 designs, nothing mixed, no more request | `FillFeedPageTest` |
 | T-5 | AC-16, 17 | 0, 13 and 20 unseen, then five nights without an opening / a night / 20, 7 and 0 made, 20 in the end, the number told is 20, 20 and none, the model closed | `MakeNightlyDesignsTest` |
-| T-6 | AC-15, 17, 18 | Stopped after 3, still writing after 9 minutes, the model fails at the first / a night / what is stored stays and is told, the model closes, nothing told without a design. An unreadable database, no model, onboarding not finished / nothing written or told. Tastes changed, Feed not opened since / Feed starts again first, and its next opening keeps the night designs | `MakeNightlyDesignsTest` |
+| T-6 | AC-15, 17, 18 | Stopped after 3, still writing after 9 minutes, the model fails at the first / a night / what is stored stays and is told, the model closes, nothing told without a design. An unreadable database, no model, onboarding not finished / nothing written or told. Tastes changed, Feed not opened since / Feed starts again first, and its next opening keeps the night designs. A page of Load more waits / the tastes change / it ends | `MakeNightlyDesignsTest`, `FeedViewModelTest` |
 | T-7 | AC-15 | 14:00, 21:59, 22:00, 23:30, 2:00, 6:00, a night with a clock change / first and next night / as under "The job" | `NextNightTest` |
 | T-8 | AC-14, 15 | Turned on / the saved job / one, with the three conditions, the right time and `observeIsOn` true. Turned on twice / one. Turned off / false, no job runs. WorkManager can't write / Failed | `WorkManagerNightlyScheduleTest` |
 | T-9 | AC-15 | The conditions are met / the job runs and ends / the next run is at the next 22:00. It is stopped / it runs again without waiting for the next night. Turned off while it runs / no job is left | `WorkManagerNightlyScheduleTest` |
@@ -132,8 +132,8 @@ Check for each step: the tests of the changed modules. For each pull request als
 | T-14 | AC-14 | With and without a model, the job on or off, not available / Settings opened / the switch as in the table, no row. Turned on, off, refused by WorkManager / the job follows, the message. Each row and Back / its effect | `SettingsViewModelTest` |
 | T-15 | AC-14, 17 | Permission missing, granted, refused, Android 12 / turned on / asked once or not at all, on after each answer. Turned off / never asked. The download in AI models / as before | `SettingsScreenTest`, `NotificationQuestionTest` |
 | T-16 | AC-14 | Off, on and no model in light and dark, off with font 2 / pictures on both platforms | `SettingsScreenScreenshotTest` |
-| T-17 | AC-15 to 18 | The emulator on the Mac with the model, Motif closed, the screen locked, the job forced / a night / designs in the database, the notification, the next run at 22:00. The tap with Motif closed and in the background / one `MainActivity`, the night designs first, Back leaves Motif without closing it. A job that is stopped / what is there stays, the next forced run fills up to 20 | By hand |
-| T-18 | AC-15, 18, 19 | The vivo on the charger for a night / opened in the morning / new designs first. Then Feed scrolled, once still and once while a page is made / 90% of the frames within 32 ms | By hand, `scripts/frame_times.py` |
+| T-17 | AC-15 to 18 | The emulator on the Mac with the model, Motif closed, the screen locked, the job forced / a night / designs in the database, the notification, the next run at 22:00. The tap with Motif closed and in the background / one `MainActivity`, the night designs first. A job that is stopped / what is there stays, the next forced run fills up to 20 | By hand |
+| T-18 | AC-15, 18, 19 | The vivo on the charger for a night / opened in the morning / new designs first. Motif opens in the process of the job without a crash. Then Feed scrolled, once still and once while a page is made / 90% of the frames within 32 ms | By hand, `scripts/frame_times.py` |
 
 ## Decisions
 
@@ -144,22 +144,23 @@ Check for each step: the tests of the changed modules. For each pull request als
 5. **The iPhone shows no switch yet.** Part 4 builds its job.
 6. **#378 stays open until the vivo had its night** (T-18). So no pull request of this part says "Closes".
 7. **Settings gives no advice about vivo's "Autostart" yet.** Only T-18 can tell whether it is needed.
+8. **After a tap on the notification, Back closes Motif's screen,** as Android does for each app that its icon didn't open. A running page of Load more ends then, and its designs stay.
 
 ## Needs approval
 
-- Three pull requests on the branches above. No new library, module or change of the tables. `kotlinx-datetime` is in the project already, and two more modules use it.
-- The Mac: iOS tests and pictures, and the emulator for T-17.
+- Three pull requests on the branches above. No new library, module or change of the tables.
 - **The vivo for a night,** with your own typed OK. Nothing else waits for it.
 
 ## Risks
 
 - **The change is safe as long as nothing runs without the switch.** Until pull request 3 no code turns the job on, and requests of the user and of Load more keep their rules in `ModelSession`. Their tests stay as they are.
 - **The vivo may not start the job, or start it without the graphics chip.** Only T-18 shows it.
-- **A model that crashes the app at night** is tried five times and then rests until the next night. Five times picking up the phone during the job end the night as well. The user sees nothing of it, except that no designs come.
+- **On the emulator Motif crashes once when it is opened in the process of the job** (5 of 5 times, and 0 of 3 with the engine on the CPU only). Without OpenCL the engine tries OpenGL before Motif has a window, and then the emulator's own driver fails. A phone with OpenCL shouldn't get there. T-18 looks at it.
+- **A model that crashes the app at night** is tried five times and then rests until the next night. Picking up the phone five times during the job ends the night as well.
 - **The notification stays** until it is tapped or swiped away, also when Motif was opened by its icon.
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: one problem, fixed (30 December, `3aa8dc52`)
+- [x] Testing: passes on Android, iOS and the emulator, except for the crash under "Risks". The vivo is open (31 December, `f97ca720`)
+- [x] Security testing: ready (30 December, `3aa8dc52`)

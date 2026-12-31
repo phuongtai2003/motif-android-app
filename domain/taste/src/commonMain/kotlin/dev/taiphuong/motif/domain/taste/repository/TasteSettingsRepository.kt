@@ -21,6 +21,8 @@ interface TasteSettingsRepository {
 
     suspend fun wantsFreshFeed(): Boolean
 
+    fun observeWantsFreshFeed(): Flow<Boolean>
+
     suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult
 
     suspend fun feedDay(): LocalDate?

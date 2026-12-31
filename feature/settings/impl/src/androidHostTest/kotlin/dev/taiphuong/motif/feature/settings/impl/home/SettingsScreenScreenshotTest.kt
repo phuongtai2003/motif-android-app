@@ -25,14 +25,26 @@ class SettingsScreenScreenshotTest {
     fun settingsDark() = capture(darkTheme = true)
 
     @Test
+    fun nightlyOnLight() = capture(darkTheme = false, nightlyOn)
+
+    @Test
+    fun nightlyOnDark() = capture(darkTheme = true, nightlyOn)
+
+    @Test
+    fun noModelLight() = capture(darkTheme = false, nightlyWithoutModel)
+
+    @Test
+    fun noModelDark() = capture(darkTheme = true, nightlyWithoutModel)
+
+    @Test
     fun largeFontLight() = capture(darkTheme = false, fontScale = 2f)
 
     @Test
     fun largeFontDark() = capture(darkTheme = true, fontScale = 2f)
 
-    private fun capture(darkTheme: Boolean, fontScale: Float = 1f) {
+    private fun capture(darkTheme: Boolean, nightlySwitch: NightlySwitch = nightlyOff, fontScale: Float = 1f) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.setContent { SettingsPicture(darkTheme) }
+        composeRule.setContent { SettingsPicture(darkTheme, nightlySwitch) }
         composeRule.onRoot().captureRoboImage()
     }
 }

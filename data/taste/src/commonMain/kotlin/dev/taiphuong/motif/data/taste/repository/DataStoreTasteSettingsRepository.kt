@@ -54,8 +54,10 @@ internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore
         if (change == null) it.remove(feelChangeKey) else it[feelChangeKey] = change.name
     }
 
-    override suspend fun wantsFreshFeed(): Boolean =
-        observe(ifUnreadable = false) { it[wantsFreshFeedKey] ?: false }.first()
+    override suspend fun wantsFreshFeed(): Boolean = observeWantsFreshFeed().first()
+
+    override fun observeWantsFreshFeed(): Flow<Boolean> =
+        observe(ifUnreadable = false) { it[wantsFreshFeedKey] ?: false }
 
     override suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult =
         write { it[wantsFreshFeedKey] = isWanted }

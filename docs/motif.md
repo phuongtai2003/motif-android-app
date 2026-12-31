@@ -273,7 +273,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 - Android tries the GPU, then the CPU. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
-- Requests of the user go before Load more, and before the nightly job of Milestone 8.
+- Requests of the user go before Load more and before the nightly job. Load more waits while the app is in the background, the nightly job does not.
 - On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A load without room for it fails. On iOS it is in `Library/Caches/engine`, which the system may empty, and the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
 - Picture input (F13) needs `visionBackend` and so a new load.
 
@@ -345,7 +345,12 @@ Later: `blocksJson` (9), `backupId` and `backup_session` (12), `design_vectors` 
 
 ## 10. Background job (Milestone 8)
 
-`DailyDropWorker` runs once a day while the phone charges and is idle, without a backoff policy. It makes up to 20 designs, stops after 9 minutes and stores each at once. It never generates at the same time as the grid. One notification at the end, with the permission asked when the user turns it on. iOS has `BGProcessingTask`, which may never run.
+A switch in Settings turns it on, off at first. WorkManager alone knows whether it is on.
+
+- **When:** `DailyDropWorker` runs once a night from 22:00, while the phone charges, is idle and has enough storage. A run that is stopped goes on when the phone charges and rests again, at most five tries a night. A missed night can run by day.
+- **What:** `MakeNightlyDesigns` fills Feed up to 20 unseen designs of the night, stops after 9 minutes, stores each at once and closes the model. It starts Feed again first when the tastes were changed. Heat, battery saver or a failing model end the night.
+- **After it:** one silent notification says how many wait, and the next opening is a new day with them at the top. The permission is asked when the user turns it on, and the designs are made without it too.
+- **iOS** has no nightly job yet. It will use `BGProcessingTask`, which may never run.
 
 ## 11. Milestones
 

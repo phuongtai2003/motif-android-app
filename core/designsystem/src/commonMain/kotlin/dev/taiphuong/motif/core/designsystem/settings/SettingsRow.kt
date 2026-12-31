@@ -29,20 +29,31 @@ fun SettingsRow(title: String, description: String, onClick: () -> Unit, sticker
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(modifier = Modifier.size(StickerSize), propagateMinConstraints = true) { sticker() }
-            TitleAndDescription(title, description)
-        }
+        SettingsRowContent(title, description, sticker)
     }
 }
 
 @Composable
-private fun TitleAndDescription(title: String, description: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+internal fun SettingsRowContent(
+    title: String,
+    description: String,
+    sticker: @Composable () -> Unit,
+    control: @Composable () -> Unit = {},
+) {
+    Row(
+        modifier = Modifier.padding(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(StickerSize), propagateMinConstraints = true) { sticker() }
+        TitleAndDescription(title, description, Modifier.weight(1f))
+        control()
+    }
+}
+
+@Composable
+private fun TitleAndDescription(title: String, description: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text = title, style = MaterialTheme.typography.titleMediumEmphasized)
         Text(
             text = description,

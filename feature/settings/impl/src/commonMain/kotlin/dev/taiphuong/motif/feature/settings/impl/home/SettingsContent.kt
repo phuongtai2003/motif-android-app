@@ -12,6 +12,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -19,13 +21,19 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.IconSticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.settings.SettingsRow
+import dev.taiphuong.motif.core.designsystem.settings.SettingsSwitchRow
 import dev.taiphuong.motif.core.designsystem.settings.SettingsTopBar
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models_description
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance_description
+import dev.taiphuong.motif.feature.settings.impl.settings_nightly
+import dev.taiphuong.motif.feature.settings.impl.settings_nightly_description
+import dev.taiphuong.motif.feature.settings.impl.settings_nightly_needs_model
 import dev.taiphuong.motif.feature.settings.impl.settings_tastes
 import dev.taiphuong.motif.feature.settings.impl.settings_tastes_description
 import dev.taiphuong.motif.feature.settings.impl.settings_title
@@ -33,21 +41,22 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SettingsContent(
-    onTastesClick: () -> Unit,
-    onAppearanceClick: () -> Unit,
-    onAiModelsClick: () -> Unit,
-    onBack: () -> Unit,
+    state: SettingsUiState,
+    snackbarHostState: SnackbarHostState,
+    onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { SettingsTopBar(stringResource(Res.string.settings_title), onBack) },
+        topBar = {
+            SettingsTopBar(stringResource(Res.string.settings_title)) { onIntent(SettingsIntent.GoBack) }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { contentPadding ->
         SettingsRows(
-            onTastesClick = onTastesClick,
-            onAppearanceClick = onAppearanceClick,
-            onAiModelsClick = onAiModelsClick,
+            nightlySwitch = state.nightlySwitch,
+            onIntent = onIntent,
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .padding(contentPadding)
@@ -61,16 +70,15 @@ internal fun SettingsContent(
 
 @Composable
 private fun SettingsRows(
-    onTastesClick: () -> Unit,
-    onAppearanceClick: () -> Unit,
-    onAiModelsClick: () -> Unit,
+    nightlySwitch: NightlySwitch?,
+    onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SettingsRow(
             title = stringResource(Res.string.settings_tastes),
             description = stringResource(Res.string.settings_tastes_description),
-            onClick = onTastesClick,
+            onClick = { onIntent(SettingsIntent.OpenTastes) },
         ) {
             IconSticker(
                 icon = MotifIcons.Interests,
@@ -81,7 +89,7 @@ private fun SettingsRows(
         SettingsRow(
             title = stringResource(Res.string.settings_appearance),
             description = stringResource(Res.string.settings_appearance_description),
-            onClick = onAppearanceClick,
+            onClick = { onIntent(SettingsIntent.OpenAppearance) },
         ) {
             IconSticker(
                 icon = MotifIcons.Palette,
@@ -92,7 +100,7 @@ private fun SettingsRows(
         SettingsRow(
             title = stringResource(Res.string.settings_ai_models),
             description = stringResource(Res.string.settings_ai_models_description),
-            onClick = onAiModelsClick,
+            onClick = { onIntent(SettingsIntent.OpenAiModels) },
         ) {
             IconSticker(
                 icon = MotifIcons.Model,
@@ -100,5 +108,29 @@ private fun SettingsRows(
                 color = MaterialTheme.colorScheme.secondaryContainer,
             )
         }
+        if (nightlySwitch != null) {
+            NightlyRow(nightlySwitch) { onIntent(SettingsIntent.TurnNightlyDesigns(it)) }
+        }
+    }
+}
+
+@Composable
+private fun NightlyRow(nightlySwitch: NightlySwitch, onChange: (Boolean) -> Unit) {
+    SettingsSwitchRow(
+        title = stringResource(Res.string.settings_nightly),
+        description = if (nightlySwitch.hasModel) {
+            stringResource(Res.string.settings_nightly_description, DESIGNS_IN_A_PAGE.withPhoneDigits())
+        } else {
+            stringResource(Res.string.settings_nightly_needs_model)
+        },
+        isOn = nightlySwitch.isOn,
+        isEnabled = nightlySwitch.hasModel,
+        onChange = onChange,
+    ) {
+        IconSticker(
+            icon = MotifIcons.Bedtime,
+            shape = StickerShape.COOKIE,
+            color = MaterialTheme.colorScheme.primaryContainer,
+        )
     }
 }

@@ -16,11 +16,12 @@ import kotlinx.datetime.LocalDate
 class FakeTasteSettingsRepository(
     step: OnboardingStep = OnboardingStep.WELCOME,
     sliders: Feel = Feel(),
-    private var wantsFreshFeed: Boolean = false,
+    wantsFreshFeed: Boolean = false,
 ) : TasteSettingsRepository {
     private val step = MutableStateFlow(step)
     private val sliders = MutableStateFlow(sliders)
     private val feelChange = MutableStateFlow<FeelChange?>(null)
+    private val wantsFreshFeed = MutableStateFlow(wantsFreshFeed)
     private var feedDay: LocalDate? = null
     var failsWrites = false
 
@@ -41,9 +42,12 @@ class FakeTasteSettingsRepository(
 
     override suspend fun setFeelChange(change: FeelChange?): TasteWriteResult = write { feelChange.update { change } }
 
-    override suspend fun wantsFreshFeed(): Boolean = wantsFreshFeed
+    override suspend fun wantsFreshFeed(): Boolean = wantsFreshFeed.value
 
-    override suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult = write { wantsFreshFeed = isWanted }
+    override fun observeWantsFreshFeed(): Flow<Boolean> = wantsFreshFeed
+
+    override suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult =
+        write { wantsFreshFeed.update { isWanted } }
 
     override suspend fun feedDay(): LocalDate? = feedDay
 
