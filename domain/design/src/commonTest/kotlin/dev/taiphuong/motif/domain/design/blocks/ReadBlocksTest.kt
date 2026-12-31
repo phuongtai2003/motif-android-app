@@ -110,6 +110,47 @@ class ReadBlocksTest {
     }
 
     @Test
+    fun `a new emoji goes with its skin tone and with every emoji that is joined to it`() {
+        val heartHands = "\uD83E\uDEF6"
+        val skinTone = "\uD83C\uDFFD"
+        val woman = "\uD83D\uDC69"
+        val joiner = "\u200D"
+        val waving = "\uD83D\uDC4B$skinTone"
+        val astronaut = "$woman$joiner\uD83D\uDE80"
+
+        assertNull(valuesOf("art: $heartHands$skinTone"))
+        assertNull(valuesOf("art: $woman$skinTone$joiner$heartHands$skinTone"))
+        assertNull(valuesOf("art: $heartHands$joiner$woman"))
+        assertEquals(listOf("", "Thanks"), valuesOf("item: $heartHands$skinTone | Thanks"))
+        assertEquals(listOf(waving), valuesOf("art: $waving$heartHands"))
+        assertEquals(listOf(astronaut), valuesOf("art: $astronaut"))
+    }
+
+    @Test
+    fun `a keycap is an emoji and a plain digit is none`() {
+        val one = "1\uFE0F\u20E3"
+
+        assertEquals(listOf(one), valuesOf("art: $one"))
+        assertEquals(
+            listOf(one, "Boil water", "One pot", "3 min"),
+            valuesOf("item: $one | Boil water | One pot | 3 min"),
+        )
+        assertNull(valuesOf("art: $one step"))
+        assertEquals(listOf("", "1", "Boil water"), valuesOf("item: 1 | Boil water"))
+    }
+
+    @Test
+    fun `a row with too many values joins the middle ones and keeps its last value`() {
+        assertEquals(
+            listOf("", "Sea", "Camp, Most votes", "18 of 45"),
+            valuesOf("item: Sea | Camp | Most votes | 18 of 45"),
+        )
+        assertEquals(listOf("", "Sea", "Camp", "18"), valuesOf("item: Sea | Camp | | 18"))
+        assertEquals(listOf("🍚", "Rice", "white, dry", "2 cups"), valuesOf("item: 🍚 | Rice | white | dry | 2 cups"))
+        assertEquals(listOf("", "Sea", "Camp", "18"), valuesOf("item: Sea | Camp | 18"))
+    }
+
+    @Test
     fun `numbers and states are repaired`() {
         val repaired = mapOf(
             "ring: 300% | asleep" to listOf("100", "asleep"),

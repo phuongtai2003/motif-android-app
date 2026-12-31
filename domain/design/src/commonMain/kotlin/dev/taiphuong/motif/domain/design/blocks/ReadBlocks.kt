@@ -14,8 +14,13 @@ private const val LARGEST_NUMBER = 999_999_999
 private const val MOST_STARS = 5.0
 private const val PERCENT_WHEN_MISSING = 50
 private const val FIRST_CODE_POINT_OF_PAIRS = 0x10000
+private const val MOST_VALUES_IN_A_ROW = 4
+private const val EMOJI_JOINER = "\u200D"
+private const val EMOJI_STYLE = "\uFE0F"
 
 private val number = Regex("""((?<![0-9])-)?[0-9]+(,[0-9]{3}(?![0-9]))*(\.[0-9]+)?""")
+private val keycap = Regex("[0-9#*]\uFE0F?\u20E3")
+private val skinTones = 0x1F3FB..0x1F3FF
 private val kindsWithEmptyFirstValue = setOf(BlockKind.LIST, BlockKind.TABLE, BlockKind.KEYS)
 private val emojiCategories = setOf(CharCategory.SURROGATE, CharCategory.OTHER_SYMBOL)
 private val emojiAfterVersion13 = listOf(
@@ -77,8 +82,18 @@ private fun cleanValue(value: String): String =
     value.filterNot { it == '{' || it == '}' }.withoutNewEmoji().trim().cutTo(LONGEST_VALUE)
 
 private fun String.withoutNewEmoji(): String =
-    wholeCharacters().filterNot { character -> emojiAfterVersion13.any { codePointOf(character) in it } }
+    wholeCharacters().fold(emptyList(), ::addToEmoji)
+        .filterNot { emoji -> emoji.wholeCharacters().any(::isNewEmoji) }
         .joinToString("")
+
+private fun addToEmoji(parts: List<String>, character: String): List<String> {
+    val before = parts.lastOrNull() ?: return listOf(character)
+    val belongsToEmojiBefore = character == EMOJI_JOINER || character == EMOJI_STYLE ||
+        codePointOf(character) in skinTones || before.endsWith(EMOJI_JOINER)
+    return if (belongsToEmojiBefore) parts.dropLast(1) + (before + character) else parts + character
+}
+
+private fun isNewEmoji(character: String): Boolean = emojiAfterVersion13.any { codePointOf(character) in it }
 
 private fun codePointOf(wholeCharacter: String): Int {
     if (wholeCharacter.length == 1) return wholeCharacter.single().code
@@ -86,8 +101,17 @@ private fun codePointOf(wholeCharacter: String): Int {
     return FIRST_CODE_POINT_OF_PAIRS + ((high - Char.MIN_HIGH_SURROGATE) shl 10) + (low - Char.MIN_LOW_SURROGATE)
 }
 
-private fun isEmoji(value: String): Boolean =
-    value.any { it.category in emojiCategories } && value.none { it.isLetterOrDigit() }
+private fun isEmoji(value: String): Boolean {
+    val hasEmoji = keycap in value || value.any { it.category in emojiCategories }
+    return hasEmoji && value.replace(keycap, "").none { it.isLetterOrDigit() }
+}
+
+private fun rowOf(values: List<String>): List<String> {
+    val row = if (values.first().isEmpty() || isEmoji(values.first())) values else listOf("") + values
+    if (row.size <= MOST_VALUES_IN_A_ROW) return row
+    val details = row.subList(2, row.lastIndex).filter { it.isNotEmpty() }.joinToString(", ")
+    return row.take(2) + details.cutTo(LONGEST_VALUE) + row.last()
+}
 
 internal fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
     val block = row.blocks.singleOrNull()
@@ -99,7 +123,7 @@ internal fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
 
 private fun repairValues(kind: BlockKind, key: String, values: List<String>): List<String> = when (kind) {
     BlockKind.PICTURE -> values.takeIf { isEmoji(values.first()) }.orEmpty()
-    BlockKind.LIST -> if (values.first().isEmpty() || isEmoji(values.first())) values else listOf("") + values
+    BlockKind.LIST -> rowOf(values)
     BlockKind.CHAT -> listOf(key, values.joinToString(" "))
     BlockKind.TWO_SIDES, BlockKind.LINES -> values.take(kind.fewestValues)
     BlockKind.TAGS, BlockKind.CHOICE, BlockKind.NAVIGATION -> values.filter { it.isNotEmpty() }

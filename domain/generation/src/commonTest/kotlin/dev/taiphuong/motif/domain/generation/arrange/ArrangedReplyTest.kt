@@ -12,6 +12,7 @@ import dev.taiphuong.motif.domain.generation.engine.RequestedBy
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private const val LIMIT_OF_THE_REAL_REPLIES = 220
 
@@ -39,6 +40,17 @@ class ArrangedReplyTest {
             assertEquals(emptyMap(), design.colors, real.text)
             assertEquals(emptyList(), placementProblems(design.blocks, pageSizeOf(real.type)), real.text)
         }
+    }
+
+    @Test
+    fun `each row of the real poll keeps its votes as its value`() {
+        val poll = moreScreens.first { "Spring Adventure Poll" in it.reply }
+
+        val blocks = checkNotNull(poll.read(asksForColors = true)).blocks.rows.flatMap { it.blocks }
+
+        val rows = blocks.filter { it.kind == BlockKind.LIST }.flatMap { it.lines }
+        assertTrue(rows.isNotEmpty())
+        rows.forEach { row -> assertTrue(row.size == 4 && "of 45" in row.last(), "$row") }
     }
 
     @Test
