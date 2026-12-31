@@ -17,7 +17,7 @@ Brief: `docs/motif.md`. Modules, testing strategy and known gaps: `docs/project-
 | Update the ABI dumps of `api` modules | `./gradlew updateKotlinAbi` |
 | Python scripts | `python3 -m unittest discover -s scripts -p "test_*.py"` |
 | Frame times on a device | `python3 scripts/frame_times.py feed --serial <serial> --out <folder>` (`--help` for more) |
-| Sheets of the theme texts | `MOTIF_THEME_SHEETS=<absolute folder> ./gradlew :core:render:testAndroidHostTest --tests "*ThemeTextSheetsTest*" --rerun` |
+| Sheets of the theme texts and the ready-made designs | `MOTIF_THEME_SHEETS=<absolute folder> ./gradlew :core:render:testAndroidHostTest --tests "*SheetsTest*" --rerun` |
 
 Before a change is done: the tests of each changed module, `spotlessApply`, `:architecture-tests:test`, and `koverVerify` when `domain` or `data` changed. Before a pull request: `./gradlew check`, and `verifyRoborazziDebug` when UI changed. For changes in `*.md` only, run nothing.
 
