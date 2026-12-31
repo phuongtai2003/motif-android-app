@@ -134,7 +134,6 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0), Robolectric 4.19-beta-1 (4.18.1 leaves pictures empty) and `graphics-shapes` 1.0.1 (1.1.0 changes 105 pictures).
 - `./gradlew assemble` fails in `:data:generation`. `check`, `assembleDebug` and `assembleRelease` work.
 - The release build uses the public fake key. Never publish it.
-- The GPU library of the model engine is our own build, because Google's freezes the screen while a model loads. It ends when Google fixes [issue 4315](https://github.com/google-ai-edge/LiteRT-LM/issues/4315). A new engine version needs a new build, see `litert-gpu/README.md`.
 - Four R8 keep rules are in `rules.keep`. A library with reflection can fail only in a release build, so start one after adding it.
 - Vulnerabilities of libraries are checked by hand (osv.dev, last on 27 December 2026).
 - Architecture rules go by known names. Reflection or text built at runtime gets past them.
@@ -156,6 +155,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - `PagedDesignGrid` asks for an empty cell again every 50 ms, because Paging 3.5.3 forgets a request that comes before the list is connected. 3.6.0-alpha01 does too.
 - `LiteRtModelEngine` on iOS repeats a cancel every 100 ms, and `ModelSession` gives up on a reply after 60 s or 10 s after a cancel, because the engine can miss a cancel or hang.
 - `HttpModelTransfer` repeats `disconnect` until the read ends, because `HttpURLConnection` has no cancel. An HTTP library would end it.
+- The GPU library of the engine is our own build in `litert-gpu/`, because Google's freezes the screen while a model loads. A fix of [issue 4315](https://github.com/google-ai-edge/LiteRT-LM/issues/4315) would end it. `EngineBuildTest` fails when the engine gets a new version without a new build.
 - Guava is raised to 33.7.2 in `:data:generation`, until the engine brings a version without GHSA-xxph-c9ww-hj94.
 
 **iOS**
