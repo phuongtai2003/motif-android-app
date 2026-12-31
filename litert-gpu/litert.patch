@@ -1,0 +1,137 @@
+diff --git a/ml_drift_delegate/delegate/delegate_kernel.cc b/ml_drift_delegate/delegate/delegate_kernel.cc
+--- a/ml_drift_delegate/delegate/delegate_kernel.cc
++++ b/ml_drift_delegate/delegate/delegate_kernel.cc
+@@ -893,13 +893,13 @@
+         if (delegate_data_->upload_executor) {
+           delegate_data_->upload_executor->Schedule([this]() {
+             weights_converting_->Wait();
+-            if (auto s = conversion_context_->Dispatch(); !s.ok()) {
++            if (auto s = conversion_context_->DispatchGently(); !s.ok()) {
+               ABSL_LOG(ERROR) << "Failed to dispatch weights conversion: " << s;
+             }
+             delegate_data_->weights_conversion_counter->Decrement();
+           });
+         } else {
+-          ABSL_RETURN_IF_ERROR(conversion_context_->Dispatch());
++          ABSL_RETURN_IF_ERROR(conversion_context_->DispatchGently());
+         }
+         ABSL_RETURN_IF_ERROR(backend_->WaitForCompletion());
+         if (delegate_data_->options->wait_for_weights_conversion_complete &&
+@@ -1187,7 +1187,7 @@
+ 
+   // this can be called later(but before ctx_ enqueue calls) and without
+   // explicit wait(if the same queue used for ctx_ enqueue calls).
+-  ABSL_RETURN_IF_ERROR(conversion_context_->Dispatch());
++  ABSL_RETURN_IF_ERROR(conversion_context_->DispatchGently());
+   ABSL_RETURN_IF_ERROR(backend_->WaitForCompletion());
+ 
+   for (const auto& [converted_weight_id, main_model_weight_id] :
+@@ -1613,7 +1613,7 @@
+ 
+   // this can be called later(but before ctx_ enqueue calls) and without
+   // explicit wait(if the same queue used for ctx_ enqueue calls).
+-  ABSL_RETURN_IF_ERROR(conversion_context_->Dispatch());
++  ABSL_RETURN_IF_ERROR(conversion_context_->DispatchGently());
+   ABSL_RETURN_IF_ERROR(backend_->WaitForCompletion());
+ 
+   for (const auto& [converted_weight_id, main_model_weight_id] :
+diff --git a/ml_drift_delegate/delegate/gpu_backend.h b/ml_drift_delegate/delegate/gpu_backend.h
+--- a/ml_drift_delegate/delegate/gpu_backend.h
++++ b/ml_drift_delegate/delegate/gpu_backend.h
+@@ -447,6 +447,10 @@
+   // Executes inference by dispatching the inference context to the GPU queue.
+   // [REQUIRED]
+   virtual absl::Status Dispatch() = 0;
++
++  // Same as Dispatch(), but lets other work of the GPU, such as drawing the
++  // screen, run in between, and returns when all is done.
++  virtual absl::Status DispatchGently() { return Dispatch(); }
+ 
+   // Gets a GPU event used to synchronize with the inference context before
+   // dispatching. If it returns with a GPU event, the client must wait for it
+diff --git a/ml_drift_delegate/delegate/gpu_backend_opencl.cc b/ml_drift_delegate/delegate/gpu_backend_opencl.cc
+--- a/ml_drift_delegate/delegate/gpu_backend_opencl.cc
++++ b/ml_drift_delegate/delegate/gpu_backend_opencl.cc
+@@ -25,6 +25,7 @@
+ #endif  // defined(_WIN32)
+ 
+ #include <algorithm>
++#include <chrono>
+ #include <cstddef>
+ #include <cstdint>
+ #include <cstdlib>
+@@ -35,6 +36,7 @@
+ 
+ #include "absl/base/attributes.h"  // from @com_google_absl
+ #include "absl/container/flat_hash_map.h"  // from @com_google_absl
++#include "absl/log/absl_log.h"  // from @com_google_absl
+ #include "absl/status/status.h"  // from @com_google_absl
+ #include "absl/status/status_macros.h"  // from @com_google_absl
+ #include "absl/status/statusor.h"  // from @com_google_absl
+@@ -42,6 +44,7 @@
+ #include "absl/strings/string_view.h"  // from @com_google_absl
+ #include "absl/types/span.h"  // from @com_google_absl
+ #include "ml_drift/cl/buffer.h"  // from @ml_drift
++#include "ml_drift/cl/cl_operation.h"  // from @ml_drift
+ #include "ml_drift/cl/converter.h"  // from @ml_drift
+ #include "ml_drift/cl/environment.h"  // from @ml_drift
+ #include "ml_drift/cl/inference_context.h"  // from @ml_drift
+@@ -531,6 +534,21 @@
+ 
+ absl::Status GpuInferenceContextOpenCl::Dispatch() {
+   return ctx_->AddToQueue(cl_env()->queue());
++}
++
++absl::Status GpuInferenceContextOpenCl::DispatchGently() {
++  auto* queue = cl_env()->queue();
++  ABSL_RETURN_IF_ERROR(queue->WaitForCompletion());
++  ::ml_drift::cl::PiecesRun run;
++  const auto start = std::chrono::steady_clock::now();
++  ABSL_RETURN_IF_ERROR(ctx_->RunInPieces(queue, &run));
++  const double ms = std::chrono::duration<double, std::milli>(
++                        std::chrono::steady_clock::now() - start)
++                        .count();
++  ABSL_LOG(INFO) << "Gentle conversion of the weights: " << run.pieces
++                 << " pieces in " << ms << " ms, longest " << run.longest_ms
++                 << " ms";
++  return absl::OkStatus();
+ }
+ 
+ absl::StatusOr<GpuEventHandle>
+diff --git a/ml_drift_delegate/delegate/gpu_backend_opencl.h b/ml_drift_delegate/delegate/gpu_backend_opencl.h
+--- a/ml_drift_delegate/delegate/gpu_backend_opencl.h
++++ b/ml_drift_delegate/delegate/gpu_backend_opencl.h
+@@ -196,6 +196,7 @@
+   absl::Status ReadWeightTensorToDescriptor(
+       ::ml_drift::ValueId id, ::ml_drift::TensorDescriptor& desc) override;
+   absl::Status Dispatch() override;
++  absl::Status DispatchGently() override;
+   absl::StatusOr<GpuEventHandle> GetPreDispatchEvent() override;
+   absl::StatusOr<GpuEventHandle> GetPostDispatchEvent(
+       bool is_async_execution_mode) override;
+diff --git a/ml_drift_delegate/delegate/gpu_backend_opencl_litert.cc b/ml_drift_delegate/delegate/gpu_backend_opencl_litert.cc
+--- a/ml_drift_delegate/delegate/gpu_backend_opencl_litert.cc
++++ b/ml_drift_delegate/delegate/gpu_backend_opencl_litert.cc
+@@ -628,6 +628,11 @@
+   return cl_ctx().AddToQueue(cl_env()->queue());
+ }
+ 
++absl::Status GpuInferenceContextOpenClLitert::DispatchGently() {
++  static_cast<GpuBackendOpenClLitert*>(backend())->FlushCompiledCacheIfNeeded();
++  return GpuInferenceContextOpenCl::DispatchGently();
++}
++
+ absl::Status GpuInferenceContextOpenClLitert::PreConvert(bool input) {
+   if (!input) {
+     // We only acquire GL buffers at the very beginning (input=true).
+diff --git a/ml_drift_delegate/delegate/gpu_backend_opencl_litert.h b/ml_drift_delegate/delegate/gpu_backend_opencl_litert.h
+--- a/ml_drift_delegate/delegate/gpu_backend_opencl_litert.h
++++ b/ml_drift_delegate/delegate/gpu_backend_opencl_litert.h
+@@ -147,6 +147,7 @@
+ 
+   // Implementation of GpuInferenceContextOpenCl.
+   absl::Status Dispatch() override;
++  absl::Status DispatchGently() override;
+   absl::StatusOr<GpuEventHandle> GetPreDispatchEvent() override;
+   absl::StatusOr<GpuEventHandle> GetPostDispatchEvent(
+       bool is_async_execution_mode) override;
