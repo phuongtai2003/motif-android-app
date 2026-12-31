@@ -31,6 +31,7 @@ import dev.taiphuong.motif.feature.create.impl.Res
 import dev.taiphuong.motif.feature.create.impl.create_make
 import dev.taiphuong.motif.feature.create.impl.create_make_again
 import dev.taiphuong.motif.feature.create.impl.create_placeholder
+import dev.taiphuong.motif.feature.create.impl.create_placeholder_every_type
 import dev.taiphuong.motif.feature.create.impl.create_text_length
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,6 +46,8 @@ internal fun RequestBox(
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val placeholder =
+        if (state.canArrange) Res.string.create_placeholder_every_type else Res.string.create_placeholder
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -59,7 +62,7 @@ internal fun RequestBox(
                     .weight(1f, fill = fillsHeight)
                     .semantics { maxTextLength = LONGEST_TEXT },
                 enabled = !state.isRunning,
-                placeholder = { Text(stringResource(Res.string.create_placeholder)) },
+                placeholder = { Text(stringResource(placeholder)) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 minLines = if (fillsHeight) 1 else FEWEST_LINES,
                 colors = colorsWithoutContainer(),

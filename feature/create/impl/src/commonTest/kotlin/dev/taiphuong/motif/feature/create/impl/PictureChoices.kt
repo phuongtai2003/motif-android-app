@@ -79,7 +79,7 @@ private val tones = listOf(
 )
 
 internal val allChoices = TileChoices(
-    types = listOf(ComponentType.CARD, ComponentType.BUTTON),
+    typesOfTemplates = listOf(ComponentType.CARD, ComponentType.BUTTON),
     themes = themes,
     styleSamples = styleSamples,
     tones = tones,

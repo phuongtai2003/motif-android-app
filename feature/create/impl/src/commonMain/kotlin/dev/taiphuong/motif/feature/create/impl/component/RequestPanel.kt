@@ -75,7 +75,7 @@ private enum class PanelAction(val label: StringResource, val intent: CreateInte
 private val noModelTexts =
     PanelTexts(Res.string.create_no_model, Res.string.create_no_model_text, listOf(PanelAction.OPEN_MODELS))
 
-private val templateActions = listOf(PanelAction.MAKE_CARD, PanelAction.MAKE_BUTTON)
+private val templateActions = listOf(PanelAction.OPEN_MODELS, PanelAction.MAKE_CARD, PanelAction.MAKE_BUTTON)
 
 @Composable
 internal fun RequestPanel(state: CreateUiState, onIntent: (CreateIntent) -> Unit, modifier: Modifier = Modifier) {

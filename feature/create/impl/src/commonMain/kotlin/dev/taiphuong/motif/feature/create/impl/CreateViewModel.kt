@@ -13,6 +13,7 @@ import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
 import dev.taiphuong.motif.domain.generation.model.ReadRequestResult
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.repository.canArrange
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
 import dev.taiphuong.motif.domain.generation.usecase.ReadDesignRequest
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
@@ -73,7 +74,8 @@ internal class CreateViewModel(
     private suspend fun followModels() {
         modelRepository.models.collect { models ->
             val hasModel = models.any { it.state == ModelState.Ready }
-            _state.update { if (hasModel) it.withModel() else it.copy(hasModel = false) }
+            val canArrange = models.canArrange()
+            _state.update { if (hasModel) it.withModel(canArrange) else it.copy(hasModel = false, canArrange = false) }
         }
     }
 
@@ -132,7 +134,7 @@ internal class CreateViewModel(
     }
 
     private suspend fun read(text: String) {
-        when (val result = readDesignRequest(text)) {
+        when (val result = readDesignRequest(text, modelRepository.canArrange())) {
             is ReadRequestResult.Failed ->
                 show(CreateRequest.Failed(text, found = null, CreateProblem.Model(result.reason)))
 
@@ -174,8 +176,14 @@ internal class CreateViewModel(
     }
 }
 
-private fun CreateUiState.withModel(): CreateUiState =
-    copy(hasModel = true, request = if (request?.missedModel == true) request.withoutResult() else request)
+private fun CreateUiState.withModel(canArrange: Boolean): CreateUiState {
+    val isSolved = request?.missedModel == true || (canArrange && request?.missedTemplate == true)
+    return copy(
+        hasModel = true,
+        canArrange = canArrange,
+        request = if (isSolved) request.withoutResult() else request,
+    )
+}
 
 private fun CreateUiState.withText(text: String): CreateUiState =
     copy(text = text, openTile = openTile.takeIf { text == this.text })

@@ -56,8 +56,10 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.DesignWishes
@@ -115,6 +117,18 @@ class CreateScreenTest {
         composeRule.onNodeWithText("A bold button for a game").performClick()
 
         assertEquals(listOf<CreateIntent>(CreateIntent.ChangeText("A bold button for a game")), intents)
+    }
+
+    @Test
+    fun `a model that arranges is asked for a screen or a component and has its own examples`() {
+        show(CreateUiState(hasModel = true, canArrange = true))
+
+        composeRule.onNodeWithText("Describe a screen or a component").assertIsDisplayed()
+        listOf("A login screen for a plant shop", "A bold button for a game", "The weather on Mars").forEach {
+            composeRule.onNodeWithText(it).performClick()
+            assertEquals(CreateIntent.ChangeText(it), intents.last())
+        }
+        composeRule.onNodeWithText("A music player for late nights").assertDoesNotExist()
     }
 
     @Test
@@ -237,29 +251,33 @@ class CreateScreenTest {
     }
 
     @Test
-    fun `each type without a template is named and offers a card and a button`() {
+    fun `each type that a small model can't make is named and offers AI models, a card and a button`() {
         val titles = mapOf(
-            ComponentType.SCREEN to "Motif can't make a screen yet",
-            ComponentType.INPUT to "Motif can't make an input yet",
-            ComponentType.TOGGLE to "Motif can't make a toggle yet",
-            ComponentType.NAVIGATION to "Motif can't make a navigation bar yet",
-            ComponentType.LIST to "Motif can't make a list yet",
-            ComponentType.CHART to "Motif can't make a chart yet",
-            ComponentType.LOADER to "Motif can't make a loader yet",
-            ComponentType.DATE_PICKER to "Motif can't make a date picker yet",
-            ComponentType.EMPTY_STATE to "Motif can't make an empty state yet",
+            ComponentType.SCREEN to "This model can't make a screen",
+            ComponentType.INPUT to "This model can't make an input",
+            ComponentType.TOGGLE to "This model can't make a toggle",
+            ComponentType.NAVIGATION to "This model can't make a navigation bar",
+            ComponentType.LIST to "This model can't make a list",
+            ComponentType.CHART to "This model can't make a chart",
+            ComponentType.LOADER to "This model can't make a loader",
+            ComponentType.DATE_PICKER to "This model can't make a date picker",
+            ComponentType.EMPTY_STATE to "This model can't make an empty state",
         )
         show(failure)
 
         titles.forEach { (type, title) ->
             state = stateWith(failed(CreateProblem.NoTemplate(type)))
-            assertAnnounced(title, "Cards and buttons work today.")
-            assertPanelHasOnly(button = null)
+            assertAnnounced(title, "It makes cards and buttons. A larger model makes every type.")
+            assertPanelHasOnly("Open AI models")
         }
+        composeRule.onNodeWithText("Open AI models").performClick()
         composeRule.onNodeWithText("Make a card").performClick()
         composeRule.onNodeWithText("Make a button").performClick()
-        val sent =
-            listOf<CreateIntent>(CreateIntent.MakeAs(ComponentType.CARD), CreateIntent.MakeAs(ComponentType.BUTTON))
+        val sent = listOf(
+            CreateIntent.OpenModels,
+            CreateIntent.MakeAs(ComponentType.CARD),
+            CreateIntent.MakeAs(ComponentType.BUTTON),
+        )
         assertEquals(sent, intents)
     }
 
@@ -321,7 +339,7 @@ class CreateScreenTest {
 
         choosers.forEach { (wish, names) ->
             state = stateWithChooser(wish)
-            val choices = checkNotNull(state.shownRequest?.found).choicesFor(wish)
+            val choices = checkNotNull(state.shownRequest?.found).choicesFor(wish, canArrange = false)
             composeRule.onAllNodes(hasRole(Role.RadioButton)).assertCountEquals(names.size + 1)
             (names + FROM_TASTES).forEachIndexed { index, name ->
                 val card = composeRule.onNode(hasText(name) and hasRole(Role.RadioButton)).performScrollTo()
@@ -396,6 +414,33 @@ class CreateScreenTest {
         assertPanelHasOnly(button = null)
         composeRule.onNodeWithText("Make it").performClick()
         assertEquals(CreateIntent.Make, intents.last())
+    }
+
+    @Test
+    fun `Screen in the chooser and then Make it again ask for a screen`() {
+        val models = FakeModelRepository(listOf(arrangingModel), allModels = listOf(arrangingModel))
+        val engine =
+            FakeModelEngine(defaultReply = EngineReply.Text("name: Tide\ntitle: Low\ntext: Six\nbutton: Go", null))
+        engine.queueReplies(EngineReply.Text("""{"component":"card"}""", stats = null))
+        val templates = FakeTemplateRepository(
+            listOf(musicCard03, sampler01, ctaButton01),
+            presets = variedPresets,
+            readyMade = sampleReadyMade,
+        )
+        val viewModel = createViewModelWith(ModelSession(engine, models), models, FakeDesignRepository(), templates)
+        composeRule.setContent { MotifTheme { CreateScreen(viewModel, onShowDetail = {}, onNavigate = {}) } }
+        composeRule.onNode(textBox).performTextInput("The tide")
+        composeRule.onNodeWithText("Make it").performClick()
+        awaitText("Make it again")
+        assertEquals("You are a designer. Design one card: The tide", engine.prompts.last().lines().first())
+
+        composeRule.onNodeWithText("Type").performClick()
+        composeRule.onNodeWithText("Screen").performClick()
+        assertTileReads("Type", "Screen")
+        composeRule.onNodeWithText("Make it again").performClick()
+
+        awaitText("Make it again")
+        assertEquals("You are a designer. Design one phone screen: The tide", engine.prompts.last().lines().first())
     }
 
     @Test
@@ -790,6 +835,10 @@ class CreateScreenTest {
         listOf("Retry", "Open AI models", "Make it again", "Cancel").forEach { label ->
             composeRule.onAllNodesWithText(label).assertCountEquals(if (label == button) 1 else 0)
         }
+    }
+
+    private fun awaitText(text: String) = composeRule.waitUntil(WAIT_MILLIS) {
+        composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
     }
 
     private fun assertOnlyOffers(label: String) {

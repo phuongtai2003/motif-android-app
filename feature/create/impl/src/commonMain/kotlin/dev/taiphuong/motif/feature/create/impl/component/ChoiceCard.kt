@@ -28,13 +28,11 @@ import dev.taiphuong.motif.feature.create.impl.has
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val DrawnTypeSize = 72.dp
 private val StickerSize = 40.dp
 
 private val Wish.pictureHeight: Dp
     get() = when (this) {
-        Wish.TYPE -> 120.dp
-        Wish.THEME -> StickerSize
+        Wish.TYPE, Wish.THEME -> StickerSize
         Wish.STYLE -> 72.dp
         Wish.COLORS -> 56.dp
     }
@@ -70,12 +68,7 @@ internal fun ChoiceCard(choice: Choice, found: FoundWishes, onPick: () -> Unit) 
 private fun ChoicePicture(choice: Choice, found: FoundWishes) {
     Box(Modifier.height(choice.wish.pictureHeight), contentAlignment = Alignment.Center) {
         when (choice) {
-            is Choice.Type -> TypePicture(
-                type = choice.type,
-                hasTemplate = true,
-                size = DrawnTypeSize,
-                cardColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            )
+            is Choice.Type -> TypePicture(choice.type, canMakeType = true, StickerSize)
 
             is Choice.Theme -> ThemePicture(choice.name, StickerSize)
 

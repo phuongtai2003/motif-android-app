@@ -7,8 +7,10 @@ import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.SHORT_RECIPE_JSON
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
@@ -79,10 +81,14 @@ private val badReply = EngineReply.Text("Sure! Here you go:", stats = null)
 class CreateViewModelTest {
     private val engine = FakeModelEngine()
     private val watchedEngine = WatchedEngine(engine)
-    private val models = FakeModelRepository()
+    private var models = FakeModelRepository()
     private val designs = FakeDesignRepository()
     private val templates =
-        FakeTemplateRepository(listOf(musicCard03, sampler01, ctaButton01), presets = variedPresets)
+        FakeTemplateRepository(
+            listOf(musicCard03, sampler01, ctaButton01),
+            presets = variedPresets,
+            readyMade = sampleReadyMade,
+        )
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(StandardTestDispatcher())
@@ -480,7 +486,7 @@ class CreateViewModelTest {
 
         picks.forEach { (choice, expected) ->
             viewModel.open(choice.wish)
-            assertTrue(choice in viewModel.found().choicesFor(choice.wish), "$choice")
+            assertTrue(choice in viewModel.choicesFor(choice.wish), "$choice")
             viewModel.onIntent(CreateIntent.Pick(choice))
             assertEquals(expected, viewModel.found().wishes)
             assertNull(viewModel.state.value.chooser)
@@ -496,15 +502,50 @@ class CreateViewModelTest {
     }
 
     @Test
-    fun `only the types with a template can be picked and none is a screen`() = runTest {
+    fun `the chooser offers the types of the picked model and follows a changed model`() = runTest {
+        models = bothModels()
         engine.queueReplies(musicReply)
+        val viewModel = doneViewModel()
+        val typesOfTemplates = listOf(ComponentType.CARD, ComponentType.BUTTON).map(Choice::Type)
+        val everyType = ComponentType.entries.map(Choice::Type)
+        assertEquals(typesOfTemplates + Choice.FromTastes(Wish.TYPE), viewModel.choicesFor(Wish.TYPE))
 
-        val types = doneViewModel().found().choicesFor(Wish.TYPE)
+        models.pick(arrangingModel.id)
+        runCurrent()
+        assertEquals(11, everyType.size)
+        assertEquals(everyType + Choice.FromTastes(Wish.TYPE), viewModel.choicesFor(Wish.TYPE))
 
-        assertEquals(
-            listOf(Choice.Type(ComponentType.CARD), Choice.Type(ComponentType.BUTTON), Choice.FromTastes(Wish.TYPE)),
-            types,
-        )
+        models.pick(smallModel.id)
+        runCurrent()
+        assertEquals(typesOfTemplates + Choice.FromTastes(Wish.TYPE), viewModel.choicesFor(Wish.TYPE))
+    }
+
+    @Test
+    fun `a type that the model can't make is no problem after a change to a model that arranges`() = runTest {
+        models = bothModels()
+        engine.queueReplies(chartReply)
+        val viewModel = failedChart()
+        assertFalse(viewModel.found().canMakeType(viewModel.state.value.canArrange))
+
+        models.pick(arrangingModel.id)
+        runCurrent()
+
+        assertEquals(CreateRequest.Canceled(viewModel.found()), viewModel.state.value.request)
+        assertTrue(viewModel.found().canMakeType(viewModel.state.value.canArrange))
+    }
+
+    @Test
+    fun `a request without a type is found as a screen by a model that arranges`() = runTest {
+        models = bothModels()
+        models.pick(arrangingModel.id)
+        val parts = EngineReply.Text("Look: ring", stats = null)
+        val screen = EngineReply.Text("name: Low Tide\ntitle: Low\nring: 40 | done\nbutton: Go", stats = null)
+        engine.queueReplies(EngineReply.Text("""{"theme":"music"}""", stats = null), parts, screen)
+
+        val viewModel = doneViewModel()
+
+        assertEquals(DesignWishes(ComponentType.SCREEN, theme = "music"), viewModel.found().wishes)
+        assertEquals(ComponentType.SCREEN, savedDesigns().single().recipe.blocks?.type)
     }
 
     @Test
@@ -722,6 +763,11 @@ class CreateViewModelTest {
         assertEquals(CreateRequest.Canceled(viewModel.found()), viewModel.state.value.request)
         assertEquals(DesignWishes(ComponentType.BUTTON, "travel"), viewModel.found().wishes)
     }
+
+    private fun bothModels() =
+        FakeModelRepository(listOf(smallModel, arrangingModel), allModels = listOf(smallModel, arrangingModel))
+
+    private fun CreateViewModel.choicesFor(wish: Wish): List<Choice> = found().choicesFor(wish, state.value.canArrange)
 
     private fun CreateViewModel.found(): FoundWishes = checkNotNull(state.value.request?.found)
 
