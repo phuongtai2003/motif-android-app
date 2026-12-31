@@ -78,40 +78,29 @@ class ModelSessionTest {
     }
 
     @Test
-    fun `a request of Feed asks for the CPU first`() = runTest {
-        modelSession().replyToFeed("page")
-
-        assertEquals(listOf(Backend.CPU), engine.firstBackends)
-    }
-
-    @Test
-    fun `a request of the user and one of the night and a load ask for the GPU first`() = runTest {
+    fun `a request of the user and one of Feed and a load ask for the CPU first`() = runTest {
         val session = modelSession()
         session.replyTo("user")
         session.close()
-        session.replyToNight("night")
+        session.replyToFeed("page")
         session.close()
         session.load(settings)
 
-        assertEquals(listOf(Backend.GPU, Backend.GPU, Backend.GPU), engine.firstBackends)
+        assertEquals(listOf(Backend.CPU, Backend.CPU, Backend.CPU), engine.firstBackends)
     }
 
     @Test
-    fun `a request of the user uses the engine that Feed loaded`() = runTest {
-        val session = modelSession()
-        engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = null)
-        session.replyToFeed("page")
-        session.replyTo("user")
+    fun `a request of the night asks for the GPU first`() = runTest {
+        modelSession().replyToNight("night")
 
-        assertEquals(listOf("load", "reply", "reply"), engine.events)
-        assertEquals(listOf(Backend.CPU), engine.firstBackends)
+        assertEquals(listOf(Backend.GPU), engine.firstBackends)
     }
 
     @Test
-    fun `a request of Feed uses the engine that the user loaded`() = runTest {
+    fun `a request of the user uses the engine that the night loaded`() = runTest {
         val session = modelSession()
+        session.replyToNight("night")
         session.replyTo("user")
-        session.replyToFeed("page")
 
         assertEquals(listOf("load", "reply", "reply"), engine.events)
         assertEquals(listOf(Backend.GPU), engine.firstBackends)

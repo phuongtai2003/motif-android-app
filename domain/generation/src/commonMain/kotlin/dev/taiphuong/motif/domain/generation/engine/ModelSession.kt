@@ -50,7 +50,7 @@ class ModelSession(
     private val isHung get() = hungReply?.isCompleted == false
 
     suspend fun load(settings: EngineSettings): SessionLoadResult = runForUser {
-        loadPickedModel(settings, Backend.GPU)
+        loadPickedModel(settings, Backend.CPU)
     }
 
     suspend fun reply(
@@ -60,7 +60,7 @@ class ModelSession(
         jsonSchema: String? = null,
         requestedBy: RequestedBy = RequestedBy.USER,
     ): EngineReply {
-        val firstBackend = if (requestedBy == RequestedBy.FEED) Backend.CPU else Backend.GPU
+        val firstBackend = if (requestedBy == RequestedBy.NIGHT) Backend.GPU else Backend.CPU
         val request = suspend {
             when (val load = loadPickedModel(settings, firstBackend)) {
                 is SessionLoadResult.Failed -> EngineReply.Failed(load.reason, load.detail)
