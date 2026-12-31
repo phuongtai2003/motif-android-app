@@ -117,6 +117,10 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 5. The wording with the real model (AC-2, AC-3): prompts and drawing by the app's code, 10 of the 20 screens new. `docs/sample-prompts.md`.
 - [x] 6. `FillFeedPage.kt` arranges the ready-made places. `MakeNightlyDesigns.kt` needs no change.
 - [x] 7. `FeedViewModel.kt`, `FeedContract.kt`, `LoadMoreFooter.kt`, `lastpage/`, `strings.xml`.
+- [x] Fix: a row with too many values joins the middle ones and keeps its last value.
+- [x] Fix: `FillFeedPage.kt` asks for each place whether the picked model arranges.
+- [x] Fix: a keycap such as 1️⃣ counts as an emoji.
+- [x] Fix: a new emoji goes together with its skin tone and the emoji joined to it.
 
 ### Pull request 2: Create makes every type
 
