@@ -1,10 +1,22 @@
 package dev.taiphuong.motif.data.design
 
+import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.data.design.mapper.parsePresets
 import dev.taiphuong.motif.data.design.mapper.parseTokenWording
 import dev.taiphuong.motif.data.design.repository.sampleRecipes
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeRequest
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.engine.RequestedBy
 import java.io.File
+import kotlin.random.Random
 import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 
 class SamplePromptsTest {
@@ -19,8 +31,14 @@ class SamplePromptsTest {
         A test in `:data:design` keeps this file equal to what the app makes. Don't edit it by hand: change the wording in `data/design/assets/` and copy the new file that the test writes.
     """.trimIndent()
 
+    private val introOfModelPrompts = """
+        ## What the model is asked
+
+        The prompts with which Gemma arranges a design. The two examples in each one are drawn at random from the ready-made designs.
+    """.trimIndent()
+
     @Test
-    fun `docs sample-prompts holds the compiled prompt of every sample design`() {
+    fun `docs sample-prompts holds the prompt of every sample design and the prompts for the model`() {
         val manifests = readManifests().associateBy { it.id }
         val wording = parseTokenWording(TOKENS_JSON)
         val prompts = sampleRecipes.map { recipe ->
@@ -28,7 +46,11 @@ class SamplePromptsTest {
             val prompt = compilePrompt(recipe, manifest, wording, includeScreenSizes = true)
             "## ${recipe.title} (`${manifest.id}`)\n\n${prompt.text}"
         }
-        val expected = (listOf(intro) + prompts).joinToString("\n\n", postfix = "\n")
+        val expected = (
+            listOf(
+                intro,
+            ) + prompts + listOf(introOfModelPrompts) + modelPrompts()
+            ).joinToString("\n\n", postfix = "\n")
         val saved = if (savedFile.exists()) savedFile.readText() else ""
 
         if (saved != expected) newFile.apply { parentFile.mkdirs() }.writeText(expected)
@@ -39,5 +61,34 @@ class SamplePromptsTest {
             "docs/sample-prompts.md is out of date. Read the new prompts, then run this in the project folder: " +
                 "cp data/design/build/sample-prompts.md docs/sample-prompts.md",
         )
+    }
+
+    private fun modelPrompts(): List<String> {
+        val login = ArrangeRequest(
+            ComponentType.SCREEN,
+            "a login screen for a plant shop",
+            asksForColors = true,
+            RequestedBy.USER,
+        )
+        val release = ArrangeRequest(
+            ComponentType.BUTTON,
+            "the release of a game",
+            asksForColors = false,
+            RequestedBy.FEED,
+        )
+        val (partsPrompt, screenPrompt) = promptsOf(login)
+        return listOf(
+            "The parts of a screen" to partsPrompt,
+            "A screen in Create, with the parts \"text\" and \"input\"" to screenPrompt,
+            "A button in Feed" to promptsOf(release).first(),
+        ).map { (title, prompt) -> "### $title\n\n```text\n$prompt```" }
+    }
+
+    private fun promptsOf(request: ArrangeRequest): List<String> = runBlocking {
+        val engine = FakeModelEngine(defaultReply = EngineReply.Text("Look: text. Touch: input", stats = null))
+        val templates = FakeTemplateRepository(presets = parsePresets(PRESETS_JSON))
+        val arrangeDesign = ArrangeDesign(ModelSession(engine, FakeModelRepository()), templates)
+        arrangeDesign(request, readReadyMade(), Random(seed = 1))
+        engine.prompts
     }
 }

@@ -43,3 +43,118 @@ Design a pair of call-to-action buttons, stacked and centered on a dark blue (#1
 ## Lemon Press (`cta_button_01`)
 
 Design a pair of call-to-action buttons, stacked and centered on a cream (#FFFBE0) background. The main button is filled with bright yellow (#FFD60A) and has a small bright orange (#FF6B35) dot before its label. The second button is pale yellow (#FFF3A3), fully solid, with its label in the text color, dark brown (#2A2500). Both buttons have very rounded corners (40px), a thick border (3px) in the text color, comfortable padding (20px) and a clean sans-serif font. Give each button a springy press animation. Keep the buttons at most 320px wide and centered on larger screens.
+
+## What the model is asked
+
+The prompts with which Gemma arranges a design. The two examples in each one are drawn at random from the ready-made designs.
+
+### The parts of a screen
+
+```text
+What is on a phone screen? Pick 2 or 3 parts to look at and 0 to 2 parts to touch, the most important one first. Pick only what this exact screen is about.
+
+Parts to look at:
+big: one huge number, time or word
+versus: two sides with a number each
+art: one large picture
+item: rows with picture, title, detail and value
+check: things to tick off
+cells: a table with columns
+lines: words of a song, a poem or steps
+text: a paragraph to read
+bars: a bar chart
+curve: a line chart
+ring: a circle with a percentage
+progress: how far something is
+chat: messages between two people
+tags: a few short words
+stars: a rating
+Parts to touch:
+keys: a grid of keys, with digits, letters or words
+player: play and pause
+choice: pick one of a few words
+stepper: a number with minus and plus
+days: a calendar
+input: a field to type in
+switch: on or off
+slider: set a level
+button: one main action
+
+Screen: remote control for the TV
+Look: item. Touch: keys, slider
+Screen: the tide at a small beach
+Look: big, curve, item. Touch: switch
+Screen: a quiz question about whales
+Look: art, text, progress. Touch: choice
+Screen: things to pack for the lake
+Look: check, progress. Touch: input
+Screen: tickets for the opera tonight
+Look: cells, art, big. Touch: button
+Screen: my running week
+Look: bars, big, item. Touch: none
+Screen: a login screen for a plant shop
+```
+
+### A screen in Create, with the parts "text" and "input"
+
+```text
+You are a designer. Design one phone screen: a login screen for a plant shop
+
+You write it as short lines of text. Each line is one block: "kind: value | value". The kinds you may use:
+title: heading
+label: small caption
+text: one or two sentences to read
+input: hint
+
+Write || between blocks to put them side by side. Start a line with > to put it on a panel.
+
+First write "name:", a short name. Then "colors:", five colors #RRGGBB that fit the subject: a calm background, panels, buttons, a second color and texts. Then 6 to 9 lines with the blocks, text and input among them, the most important one first, then stop. Show the thing itself, not a text about it. Say nothing twice. Names, texts and numbers are invented, specific and agree with each other.
+
+Example, a jar of coins for a kayak:
+name: Kayak Jar
+colors: #141414 #282828 #F2F2F2 #8C8C8C #F5F5F5
+label: The jar by the door
+title: Enough for half a kayak
+ring: 48 | 120 of 250
+stepper: Coins a day | 2
+text: At two a day, you paddle in 65 days.
+button: Drop in two
+
+Example, swapping clothes with friends:
+name: Blazer Swap
+colors: #FBEFF5 #FFFFFF #8E7CC3 #F7B7C8 #33293F
+label: Clothes swap at Ida's
+title: Noor wants your blazer
+art: 🧥 || text: Blue wool, worn to one wedding.
+them: Does it still have all buttons?
+me: All but one. It adds character.
+tags: Size M | Swap for boots
+input: Write to Noor
+
+Now design one phone screen: a login screen for a plant shop
+```
+
+### A button in Feed
+
+```text
+You are a designer. Design one button: the release of a game
+
+You write it as short lines of text. Each line is one block: "kind: value | value". The kinds you may use:
+button: main action
+link: second action
+label: small caption
+
+First write "name:", a short name. Then 1 or 2 lines with the blocks, then stop. Show the thing itself, not a text about it. Say nothing twice. Names, texts and numbers are invented, specific and agree with each other.
+
+Example, a jacket on a cold day:
+name: Zip Up
+button: Zip it up
+link: The bus is heated
+
+Example, taking the pie out of the oven:
+name: Oven Mitt
+label: It smells done
+button: Take out the pie
+
+Now design one button: the release of a game
+```
