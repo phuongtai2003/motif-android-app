@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -20,6 +21,7 @@ internal data class DetailUiState(
     val highlightedToken: String? = null,
     val lockedTokens: Set<String> = emptySet(),
     val isTemplateLocked: Boolean = true,
+    val areLooksLocked: Boolean = false,
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
     val asksToKeepChanges: Boolean = false,
@@ -72,6 +74,10 @@ internal sealed interface DetailIntent {
     data class SetPanelLocked(val panel: TokenPanel, val isLocked: Boolean) : DetailIntent
 
     data class SetTemplateLocked(val isLocked: Boolean) : DetailIntent
+
+    data class SetLook(val look: BlockLook) : DetailIntent
+
+    data class SetLooksLocked(val isLocked: Boolean) : DetailIntent
 
     data object Shuffle : DetailIntent
 

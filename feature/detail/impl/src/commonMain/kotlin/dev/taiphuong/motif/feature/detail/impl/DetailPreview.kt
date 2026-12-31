@@ -7,10 +7,16 @@ import androidx.compose.ui.tooling.preview.Preview
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.previewDesigns
+import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.readBlocks
+import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenPhrase
+import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TokenWording
+import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 
 private val previewCell = previewDesigns.first()
@@ -28,28 +34,62 @@ private val previewManifest = TemplateManifest(
     vaguePrompt = "Design a music player card.",
 )
 
-private val colorWording = TokenWording(unit = "", phrases = listOf(TokenPhrase("{name} ({value})")))
+private val previewLines = """
+    progress: 50 | Step 3 of 6 | 18 min left
+    art: 🍜
+    title: Rest the eggs in ice water
+    > text: Two minutes are enough. The shell comes off in one piece, and the yolk stays soft.
+    > stepper: Eggs | 4
+    button: Next step
+""".trimIndent()
 
-private val previewState = DetailUiState(
-    design = Design(previewCell.id, previewRecipe, isSaved = true),
-    recipe = previewRecipe,
-    manifest = previewManifest,
-    swatches = previewRecipe.distinctColors(),
-    prompt = compilePrompt(
-        recipe = previewRecipe,
-        manifest = previewManifest,
-        wording = mapOf("bg" to colorWording, "primary" to colorWording),
-        includeScreenSizes = true,
-    ),
-    isLoading = false,
+private val previewBlocks = checkNotNull(readBlocks(previewLines, ComponentType.SCREEN))
+
+private val previewBlocksRecipe = Recipe(
+    template = ARRANGED_TEMPLATE,
+    title = "Broth Buddy",
+    slots = emptyMap(),
+    tokens = emptyMap(),
+    tags = listOf("playful", "warm"),
+    blocks = previewBlocks,
 )
+
+private fun previewWording(name: String, value: TokenValue): TokenWording {
+    val option = (value as? TokenValue.Option)?.name
+    return TokenWording(unit = "", phrases = listOf(TokenPhrase("$name {value}", max = Int.MAX_VALUE, option = option)))
+}
+
+private fun previewStateOf(recipe: Recipe, manifest: TemplateManifest): DetailUiState {
+    val resolvedRecipe = recipe.resolved(manifest)
+    return DetailUiState(
+        design = Design(previewCell.id, recipe, isSaved = true),
+        recipe = resolvedRecipe,
+        manifest = manifest,
+        swatches = resolvedRecipe.distinctColors(),
+        prompt = compilePrompt(
+            recipe = resolvedRecipe,
+            manifest = manifest,
+            wording = manifest.tokens.mapValues { (name, value) -> previewWording(name, value) },
+            includeScreenSizes = true,
+        ),
+        isLoading = false,
+    )
+}
 
 @Preview(widthDp = 412, heightDp = 915)
 @Composable
-internal fun DetailPreview() {
+internal fun DetailPreview() = PreviewOf(previewStateOf(previewRecipe, previewManifest))
+
+@Preview(widthDp = 412, heightDp = 915)
+@Composable
+internal fun DetailWithBlocksPreview() =
+    PreviewOf(previewStateOf(previewBlocksRecipe, previewBlocks.toManifest(previewBlocksRecipe.title)))
+
+@Composable
+private fun PreviewOf(state: DetailUiState) {
     MotifTheme(darkTheme = false) {
         DetailContent(
-            state = previewState,
+            state = state,
             snackbarHostState = remember { SnackbarHostState() },
             tabletopFold = null,
             onIntent = {},

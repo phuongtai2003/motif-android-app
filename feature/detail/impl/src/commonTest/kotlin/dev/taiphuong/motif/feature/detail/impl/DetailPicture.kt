@@ -7,9 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Rect
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.blocks.readBlocks
+import dev.taiphuong.motif.domain.design.blocks.toManifest
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
@@ -27,6 +34,71 @@ internal val smoothPressState = stateOf(
 internal val stateWithLocks = smoothPressState.copy(
     lockedTokens = setOf("bg", "surface", "primary", "accent", "text", "radius", "font", "pressDuration"),
     isTemplateLocked = false,
+)
+
+private val brothBuddyLines = """
+    progress: 50 | Step 3 of 6 | 18 min left
+    art: 🍜
+    title: Rest the eggs in ice water
+    > text: Two minutes are enough. The shell comes off in one piece, and the yolk stays soft.
+    > stepper: Eggs | 4
+    button: Next step
+""".trimIndent()
+private val ringRingLines = """
+    button: Answer
+    link: Not now
+""".trimIndent()
+
+internal val brothBuddyState = blocksStateOf(
+    type = ComponentType.SCREEN,
+    title = "Broth Buddy",
+    lines = brothBuddyLines,
+    tags = listOf("playful", "warm"),
+    colors = listOf("#FFF4EC", "#FFFFFF", "#C8452B", "#F2A541", "#2B1712"),
+    numbers = listOf(100, 0, 32, 18, 0),
+    font = "sans",
+    looks = listOf(BlockLook.PROGRESS_WAVE),
+)
+internal val brothBuddyWithLockedLooks = blocksStateOf(
+    type = ComponentType.SCREEN,
+    title = "Broth Buddy",
+    lines = brothBuddyLines,
+    tags = listOf("retro", "cool"),
+    colors = listOf("#D6F1EC", "#FFFFFF", "#0B7A75", "#5B7FF0", "#0C2B2A"),
+    numbers = listOf(100, 0, 8, 18, 2),
+    font = "mono",
+    looks = listOf(
+        BlockLook.PROGRESS_STEPS,
+        BlockLook.PICTURE_SCENE,
+        BlockLook.HEADING_MARKER,
+        BlockLook.STEPPER_JOINED,
+        BlockLook.BUTTON_SHADOW,
+    ),
+).copy(areLooksLocked = true)
+internal val brothBuddyAtMidnight = blocksStateOf(
+    type = ComponentType.SCREEN,
+    title = "Broth Buddy",
+    lines = brothBuddyLines,
+    tags = listOf("glassmorphism", "midnight"),
+    colors = listOf("#1B1333", "#2C214D", "#C7A0FF", "#C2683A", "#F3EDFF"),
+    numbers = listOf(20, 24, 28, 18, 1),
+    font = "sans",
+    looks = listOf(
+        BlockLook.PICTURE_SCENE,
+        BlockLook.TEXT_QUOTE,
+        BlockLook.STEPPER_JOINED,
+        BlockLook.BUTTON_OUTLINED,
+    ),
+)
+internal val ringRingState = blocksStateOf(
+    type = ComponentType.BUTTON,
+    title = "Ring Ring",
+    lines = ringRingLines,
+    tags = listOf("brutalist", "warm"),
+    colors = listOf("#FFD8C2", "#FFF7F0", "#C2410C", "#E8587A", "#3A150A"),
+    numbers = listOf(100, 0, 2, 18, 4),
+    font = "mono",
+    looks = listOf(BlockLook.BUTTON_SHADOW),
 )
 
 @Composable
@@ -55,3 +127,41 @@ private fun stateOf(recipe: Recipe) = DetailUiState(
     prompt = compilePrompt(recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
     isLoading = false,
 )
+
+private fun blocksStateOf(
+    type: ComponentType,
+    title: String,
+    lines: String,
+    tags: List<String>,
+    colors: List<String>,
+    numbers: List<Int>,
+    font: String,
+    looks: List<BlockLook>,
+): DetailUiState {
+    val blocks = checkNotNull(readBlocks(lines, type)).copy(looks = looks.associateBy { it.kind })
+    val manifest = blocks.toManifest(title)
+    val colorTokens = listOf("bg", "surface", "primary", "accent", "text").zip(colors.map(TokenValue::Color))
+    val numberTokens = listOf(
+        "surfaceAlpha",
+        "blur",
+        "radius",
+        "space",
+        "borderWidth",
+    ).zip(numbers.map(TokenValue::Number))
+    val recipe = Recipe(
+        template = ARRANGED_TEMPLATE,
+        title = title,
+        slots = emptyMap(),
+        tokens = (colorTokens + numberTokens).toMap() + ("font" to TokenValue.Option(font)),
+        tags = tags,
+        blocks = blocks,
+    ).resolved(manifest)
+    return DetailUiState(
+        design = Design(DesignId(1), recipe),
+        recipe = recipe,
+        manifest = manifest,
+        swatches = recipe.distinctColors(),
+        prompt = compilePrompt(recipe, manifest, sampleTokenWording, includeScreenSizes = true),
+        isLoading = false,
+    )
+}

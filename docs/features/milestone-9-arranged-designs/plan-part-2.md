@@ -135,7 +135,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 ### Pull request 3: looks
 
 - [x] 12. `Shuffle.kt`: looks, their lock, and text that is readable on page and panel (AC-10).
-- [ ] 13. `BlocksPanel.kt`, `BlockTexts.kt` with the names of kinds and looks, `DetailContract.kt`, `DetailViewModel.kt`, `DetailScreen.kt`, `DetailPreview.kt` (AC-10).
+- [x] 13. `BlocksPanel.kt`, `BlockTexts.kt` with the names of kinds and looks, `DetailContract.kt`, `DetailViewModel.kt`, `DetailScreen.kt`, `DetailPreview.kt` (AC-10).
 - [ ] 14. Pictures of Detail on both platforms.
 
 ## Test cases
