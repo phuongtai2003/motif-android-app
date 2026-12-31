@@ -52,4 +52,5 @@ Two pull requests, and the final test:
 2. Create: the type "screen" in the sorting, all types in the chooser, the new texts, and the message for small models.
 
 - **Decide in the plan:** whether the sorting can name the parts in the same reply, which would save the second step.
+- **Also there:** a picture that is no emoji, such as `art: bowl`, is left out while reading. Today the word is drawn.
 - **At the end:** 15 minutes on the vivo for AC-5 and AC-18, then the brief and the history are updated.
