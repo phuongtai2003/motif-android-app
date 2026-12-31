@@ -193,6 +193,17 @@ Approved on 31 December 2026:
 
 ## Checks
 
+Pull request 1:
+
+- [x] Review: ready, its four problems are fixed, 31 December 2026, 24380bb4
+- [x] Testing: ready on Android and the iOS simulator, 31 December 2026, 24380bb4
+- [x] Security testing: ready, 31 December 2026, 7a3dbc19
+
+Pull request 2:
+
+- [ ] Testing
+
+Pull request 3:
+
 - [ ] Review
 - [ ] Testing
-- [ ] Security testing
