@@ -22,7 +22,7 @@ Today a design is one of three handwritten templates, and Gemma only fills in te
 
 - **No model, or a small one:** Feed shows ready-made arrangements, and Shuffle changes their looks and colors.
 - **Nothing usable in the reply:** one retry, then an error in Create or a ready-made design in Feed.
-- **End of the list:** opened from Feed, the last page of the reel offers Load more. A swipe alone never makes designs.
+- **End of the list:** opened from Feed, the next designs start by themselves before the end, as in Feed. The last page shows their progress, or offers Load more and Quick mix when they stopped or no model is there.
 
 ## Acceptance criteria
 

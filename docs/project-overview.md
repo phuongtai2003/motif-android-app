@@ -25,7 +25,7 @@ graph TD
 | `iosApp/` | Xcode project with one Swift file |
 | `:shared` | What both apps start with: `MotifApp`, first screen, database error, back stacks, bar and rail, panes, sheets, the list of Koin modules, the iOS framework |
 | `:feature:onboarding` | Welcome, five steps, "Here's your taste". Tastes with its four screens and "Start over", which Settings opens |
-| `:feature:feed` | Grid with type bar, Quick mix and Load more |
+| `:feature:feed` | Grid with type bar, Quick mix and Load more, and the last page of the reel |
 | `:feature:create` | A typed request, read and made into a saved design |
 | `:feature:detail` | The reel with its prompt sheet, and Customize: one design with its controls, prompt, locks and Shuffle |
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |

@@ -328,6 +328,54 @@ class ReelViewModelTest {
     }
 
     @Test
+    fun `the first new design takes the place of the last page of Feed`() = runTest {
+        val viewModel = reel(opened = 5)
+        val effects = effectsOf(viewModel)
+        viewModel.onIntent(ReelIntent.Show(page = 5))
+        assertTrue(viewModel.state.value.isOnLastPage)
+        assertNull(viewModel.state.value.shownDesign)
+
+        designs.addToFeed(List(2) { sampleDesign(6, "New").recipe }, DesignSource.SHUFFLE)
+        viewModel.onIntent(ReelIntent.Left)
+
+        val state = viewModel.state.value
+        assertEquals(listOf<Long>(1, 2, 3, 4, 5, 6, 7), state.idNumbers())
+        assertEquals(DesignId(6), state.shownId)
+        assertEquals("New", state.shownDesign?.design?.title)
+        assertEquals(listOf<ReelEffect>(ReelEffect.KeepPlace(DesignId(6))), effects)
+        assertEquals(listOf(setOf(DesignId(5), DesignId(6))), designs.seenWrites.toList())
+    }
+
+    @Test
+    fun `a turn on the last page keeps it`() {
+        val viewModel = reel(opened = 5)
+        viewModel.onIntent(ReelIntent.Show(page = 5))
+
+        viewModel.onIntent(ReelIntent.Open(DesignId(5)))
+
+        assertTrue(viewModel.state.value.isOnLastPage)
+    }
+
+    @Test
+    fun `no other list ends with a last page`() = runTest {
+        designs.save(DesignId(2))
+        val otherLists = listOf(
+            saved,
+            DesignList.InCollection(CollectionId(1)),
+            DesignList.History,
+            DesignList.OnlyThisOne,
+        )
+        otherLists.forEach { list ->
+            val viewModel = reel(opened = 2, list = list)
+
+            viewModel.onIntent(ReelIntent.Show(page = 1))
+
+            assertEquals("Design 2", viewModel.shownTitle())
+            assertEquals(1, viewModel.state.value.pageCount)
+        }
+    }
+
+    @Test
     fun `Prompt and Customize open for the shown design and Back goes back`() = runTest {
         val viewModel = reel(opened = 3)
         val effects = effectsOf(viewModel)

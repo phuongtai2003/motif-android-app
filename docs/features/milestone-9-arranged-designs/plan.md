@@ -112,7 +112,7 @@ class LoadMore { val state: StateFlow<LoadMoreState>; fun start(type: ComponentT
 - **The page comes back** after a turn, a fold and an app kill, because the key holds the design that is shown.
 - **The grid behind it** scrolls to the design shown last, and in two panes the mark follows the swipe.
 - **A design seen in the reel counts as seen** for the next day.
-- **Load more** has one owner for Feed and reel, so both show the same page of 20 and either can cancel it.
+- **Load more** has one owner for Feed and reel, so both show the same page of 20, either can cancel it, and it starts by itself near the end of both.
 
 ## Decisions
 

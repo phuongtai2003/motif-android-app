@@ -6,6 +6,11 @@
 // - Show declarations: true
 
 // Library unique name: <Motif.feature.feed:api>
+abstract interface dev.taiphuong.motif.feature.feed.api/LastPageOfFeed { // dev.taiphuong.motif.feature.feed.api/LastPageOfFeed|null[0]
+    abstract fun Content(dev.taiphuong.motif.core.model/DesignList.Feed, androidx.compose.ui/Modifier, androidx.compose.runtime/Composer?, kotlin/Int) // dev.taiphuong.motif.feature.feed.api/LastPageOfFeed.Content|Content(dev.taiphuong.motif.core.model.DesignList.Feed;androidx.compose.ui.Modifier;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+    abstract fun LoadByItself(dev.taiphuong.motif.core.model/DesignList.Feed, kotlin/Int, androidx.compose.runtime/Composer?, kotlin/Int) // dev.taiphuong.motif.feature.feed.api/LastPageOfFeed.LoadByItself|LoadByItself(dev.taiphuong.motif.core.model.DesignList.Feed;kotlin.Int;androidx.compose.runtime.Composer?;kotlin.Int){}[0]
+}
+
 final object dev.taiphuong.motif.feature.feed.api/FeedNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.feed.api/FeedNavKey|null[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.feed.api/FeedNavKey.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.feed.api/FeedNavKey.hashCode|hashCode(){}[0]
@@ -13,3 +18,7 @@ final object dev.taiphuong.motif.feature.feed.api/FeedNavKey : androidx.navigati
     final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.feed.api/FeedNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
     final fun toString(): kotlin/String // dev.taiphuong.motif.feature.feed.api/FeedNavKey.toString|toString(){}[0]
 }
+
+final val dev.taiphuong.motif.feature.feed.api/dev_taiphuong_motif_feature_feed_api_FeedNavKey$stableprop // dev.taiphuong.motif.feature.feed.api/dev_taiphuong_motif_feature_feed_api_FeedNavKey$stableprop|#static{}dev_taiphuong_motif_feature_feed_api_FeedNavKey$stableprop[0]
+
+final fun dev.taiphuong.motif.feature.feed.api/dev_taiphuong_motif_feature_feed_api_FeedNavKey$stableprop_getter(): kotlin/Int // dev.taiphuong.motif.feature.feed.api/dev_taiphuong_motif_feature_feed_api_FeedNavKey$stableprop_getter|dev_taiphuong_motif_feature_feed_api_FeedNavKey$stableprop_getter(){}[0]

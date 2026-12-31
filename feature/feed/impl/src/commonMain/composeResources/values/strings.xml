@@ -31,6 +31,9 @@
     <string name="feed_load_more_too_slow">The model took too long and stopped. Try again.</string>
     <string name="feed_load_more_hung">The model doesn't stop. Close Motif and open it again.</string>
     <string name="feed_load_more_failed">The model stopped. Try again.</string>
+    <string name="feed_last_page_end">That was the last one</string>
+    <string name="feed_last_page_more">More are on the way</string>
+    <string name="feed_last_page_more_hint">The next design takes this place as soon as it is ready.</string>
     <string name="feed_start_again_failed">Couldn't fill Feed again. Your designs are still here.</string>
     <string name="feed_hidden">Hidden from Feed</string>
     <string name="feed_hidden_undo">Undo</string>

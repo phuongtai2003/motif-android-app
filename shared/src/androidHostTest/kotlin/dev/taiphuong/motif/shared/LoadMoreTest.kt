@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -124,6 +125,37 @@ class LoadMoreTest {
         assertEquals(LoadMoreState.Done(mixedBecause = null), loadMore.state.value)
         assertEquals(20, designs.addedPages.size)
         assertEquals(20 * TRIES_FOR_A_DESIGN, engine.prompts.size)
+    }
+
+    @Test
+    fun `a swipe near the end of the reel makes one page and its first design takes the place of the last page`() {
+        showApp()
+        tap(hasContentDescription("Slow Harbor 1, card"))
+        waitFor(hasContentDescription("Customize"))
+        swipeReel(times = 9)
+        assertEquals(emptyList(), engine.prompts.toList())
+
+        swipeReel(times = 1)
+        waitUntil { engine.prompts.size == 1 }
+        swipeReel(times = 10)
+        waitFor(hasText("More are on the way"))
+        composeRule.onNode(hasContentDescription("Customize")).assertDoesNotExist()
+
+        engine.answer(TRIES_FOR_A_DESIGN)
+        waitFor(hasContentDescription("Customize"))
+        composeRule.onNode(hasText("More are on the way")).assertDoesNotExist()
+        assertEquals(1, designs.addedPages.size)
+
+        engine.answer(times = 100)
+        waitUntil { loadMore.state.value == LoadMoreState.Done(mixedBecause = null) }
+        composeRule.waitForIdle()
+        assertEquals(20, designs.addedPages.size)
+        assertEquals(20 * TRIES_FOR_A_DESIGN, engine.prompts.size)
+    }
+
+    private fun swipeReel(times: Int) = repeat(times) {
+        composeRule.onRoot().performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
     }
 
     private fun scrollToTheEnd() {

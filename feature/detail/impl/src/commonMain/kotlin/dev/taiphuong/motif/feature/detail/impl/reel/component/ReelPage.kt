@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.render.LiveDesign
 import dev.taiphuong.motif.core.render.reelPageSize
 import dev.taiphuong.motif.core.render.textColorOnBackground
@@ -91,5 +92,29 @@ internal fun NotFoundPage(showsBack: Boolean, pageActions: List<CustomAccessibil
             NotFound(Modifier.semantics(mergeDescendants = true) { customActions = pageActions })
         }
         BarRow(showsBack, onBack) { }
+    }
+}
+
+@Composable
+internal fun LastPage(
+    showsBack: Boolean,
+    pageActions: List<CustomAccessibilityAction>,
+    onBack: () -> Unit,
+    content: @Composable (Modifier) -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        ColorClouds(Modifier.matchParentSize())
+        Column(Modifier.fillMaxSize()) {
+            Box(
+                Modifier
+                    .weight(1f)
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
+                    ),
+            ) {
+                content(Modifier.semantics(mergeDescendants = true) { customActions = pageActions })
+            }
+            BarRow(showsBack, onBack) { }
+        }
     }
 }
