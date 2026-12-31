@@ -102,6 +102,17 @@ class ArrangedReplyTest {
     }
 
     @Test
+    fun `a link before the button with its text goes and the button stays`() {
+        val button = read("name: Taco\nlink: Order\nbutton: Order", ComponentType.BUTTON)
+        val input = read("name: Note\ninput: Your name\nlink: Send\nbutton: Send", ComponentType.INPUT)
+
+        assertEquals(listOf("button: Order"), button?.blocks?.toLines())
+        assertEquals(listOf("input: Your name", "button: Send"), input?.blocks?.toLines())
+        assertEquals(listOf("title: Cockpit", "big: 12 km", "button: Thrust"), linesOf("link: thrust\nbutton: Thrust"))
+        assertEquals(listOf("title: Cockpit", "big: 12 km", "link: Land"), linesOf("link: Land\n> link: LAND"))
+    }
+
+    @Test
     fun `a block that is already there goes and the rows around it stay one list`() {
         val lines = linesOf("item: 🌊 | Tide\n> big: 12 km\nitem: 🌙 | Moon\ntext: Go. || big: 12 km")
 

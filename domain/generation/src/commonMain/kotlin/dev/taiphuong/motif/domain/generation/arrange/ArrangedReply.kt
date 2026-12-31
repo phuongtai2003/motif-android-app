@@ -56,14 +56,20 @@ private fun colorsIn(lines: List<String>): Map<String, TokenValue> {
 }
 
 private fun BlockArrangement.withoutRepeats(): BlockArrangement {
+    val textsOfButtons = rows.flatMap { it.blocks }.filter { it.kind == BlockKind.BUTTON }.map { it.actionText }
     val seen = mutableSetOf<Any>()
     val rowsWithoutRepeats = rows.mapNotNull { row ->
-        val newBlocks = row.blocks.filter { seen.add(it.content) }
+        val newBlocks = row.blocks.filter { block ->
+            val repeatsButton = block.kind == BlockKind.SECOND_BUTTON && block.actionText in textsOfButtons
+            !repeatsButton && seen.add(block.content)
+        }
         if (newBlocks.isEmpty()) null else row.copy(blocks = newBlocks)
     }
     return copy(rows = rowsWithoutRepeats.fold(emptyList(), ::addRow))
 }
 
-private val Block.content: Any get() = if (kind in actions) value(0).lowercase() else this
+private val Block.actionText: String get() = value(0).lowercase()
+
+private val Block.content: Any get() = if (kind in actions) kind to actionText else this
 
 private fun BlockArrangement.blockCount(): Int = rows.sumOf { it.blocks.size }
