@@ -65,7 +65,7 @@ FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItse
 One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests of the changed modules. At the end `spotlessApply`, `:architecture-tests:test` and `koverVerify`.
 
 - [x] 1. `loadmore/LoadMore.kt`, `loadmore/LoadMoreState.kt` (new), `GenerationDomainModule.kt`. T-1 to T-3
-- [ ] 2. `DesignGridFrame.kt`, `DesignGrid.kt`, `PagedDesignGrid.kt`. T-4
+- [x] 2. `DesignGridFrame.kt`, `DesignGrid.kt`, `PagedDesignGrid.kt`, `build.gradle.kts` of `:core:ui`. T-4
 - [ ] 3. `FeedContract.kt`, `FeedViewModel.kt`. T-5, T-6
 - [ ] 4. `FeedScreen.kt`, `component/LoadMoreFooter.kt`. T-7, T-8
 - [ ] 5. T-9. Docs: `docs/motif.md` F2 and 4.2, `plan.md` AC-2 and AC-9, `parts.md`, `conventions.md` ("generation while scrolling"), `preferences.md` ("a button instead of automatic loading")
