@@ -7,6 +7,7 @@ import dev.taiphuong.motif.feature.feed.impl.MixState
 
 internal data class LastPageUiState(
     val hasModel: Boolean = false,
+    val canArrange: Boolean = false,
     val loadMore: LoadMoreState = LoadMoreState.Ready,
     val mix: MixState = MixState.READY,
 ) {

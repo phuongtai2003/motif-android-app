@@ -43,11 +43,18 @@ internal fun ComposeContentTestRule.showEndOfFeed(
     cells: List<DesignCell>,
     darkTheme: Boolean,
     loadMore: LoadMoreState,
+    canArrange: Boolean = false,
     onModelBenchmarkClick: (() -> Unit)? = null,
 ) {
     mainClock.autoAdvance = false
     setContent {
-        FeedPicture(cells, darkTheme, onModelBenchmarkClick = onModelBenchmarkClick, loadMore = loadMore)
+        FeedPicture(
+            cells,
+            darkTheme,
+            onModelBenchmarkClick = onModelBenchmarkClick,
+            loadMore = loadMore,
+            canArrange = canArrange,
+        )
     }
     mainClock.advanceTimeBy(MILLIS_UNTIL_BAR_MOVED)
     onRoot().performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } }

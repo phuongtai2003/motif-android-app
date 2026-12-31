@@ -42,6 +42,7 @@ import dev.taiphuong.motif.feature.feed.impl.feed_load_more_no_memory
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_no_space
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_progress
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_ready
+import dev.taiphuong.motif.feature.feed.impl.feed_load_more_ready_arranged
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_too_slow
 import dev.taiphuong.motif.feature.feed.impl.feed_mix
 import dev.taiphuong.motif.feature.feed.impl.feed_mix_failed
@@ -54,6 +55,7 @@ private val ProgressBarHeight = 10.dp
 
 private val allLines: List<StringResource> = buildSet {
     add(Res.string.feed_load_more_ready)
+    add(Res.string.feed_load_more_ready_arranged)
     add(Res.string.feed_mix_working)
     add(Res.string.feed_mix_failed)
     RestReason.entries.forEach { add(it.lineResource()) }
@@ -64,6 +66,7 @@ private val allLines: List<StringResource> = buildSet {
 internal fun LoadMoreFooter(
     mix: MixState,
     loadMore: LoadMoreState,
+    canArrange: Boolean,
     onLoadMore: () -> Unit,
     onQuickMix: () -> Unit,
     onCancel: () -> Unit,
@@ -75,7 +78,9 @@ internal fun LoadMoreFooter(
     ) {
         val readyDesigns = readyDesignsOfPage(loadMore)
         if (readyDesigns != null) {
-            OnlyKeepsRoom { ButtonsAndLine(MixState.READY, LoadMoreState.Paused, onLoadMore = {}, onQuickMix = {}) }
+            OnlyKeepsRoom {
+                ButtonsAndLine(MixState.READY, Res.string.feed_load_more_ready, onLoadMore = {}, onQuickMix = {})
+            }
             PageProgress(readyDesigns, mix, onCancel, onQuickMix) { ProgressBar(readyDesigns) }
         } else {
             OnlyKeepsRoom {
@@ -83,7 +88,7 @@ internal fun LoadMoreFooter(
                     Spacer(Modifier.height(ProgressBarHeight))
                 }
             }
-            ButtonsAndLine(mix, loadMore, onLoadMore, onQuickMix)
+            ButtonsAndLine(mix, lineOf(mix, loadMore, canArrange), onLoadMore, onQuickMix)
         }
     }
 }
@@ -107,14 +112,13 @@ private fun OnlyKeepsRoom(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ButtonsAndLine(mix: MixState, loadMore: LoadMoreState, onLoadMore: () -> Unit, onQuickMix: () -> Unit) {
+private fun ButtonsAndLine(mix: MixState, shownLine: StringResource, onLoadMore: () -> Unit, onQuickMix: () -> Unit) {
     FooterColumn {
         ButtonRow {
             LoadMoreButton(isEnabled = mix != MixState.WORKING, onLoadMore)
             QuickMixButton(isMixing = mix == MixState.WORKING, onQuickMix)
         }
         Box(contentAlignment = Alignment.TopCenter) {
-            val shownLine = lineOf(mix, loadMore)
             allLines.forEach { line ->
                 FooterLine(
                     text = stringResource(line, DESIGNS_IN_A_PAGE.withPhoneDigits()),
@@ -204,11 +208,14 @@ private fun QuickMixButton(isMixing: Boolean, onClick: () -> Unit) {
 private fun cardButtonColors(): ButtonColors =
     ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
 
-private fun lineOf(mix: MixState, loadMore: LoadMoreState): StringResource = when (mix) {
+private fun lineOf(mix: MixState, loadMore: LoadMoreState, canArrange: Boolean): StringResource = when (mix) {
     MixState.WORKING -> Res.string.feed_mix_working
     MixState.FAILED -> Res.string.feed_mix_failed
-    MixState.READY, MixState.ADDED -> loadMore.reasonLine() ?: Res.string.feed_load_more_ready
+    MixState.READY, MixState.ADDED -> loadMore.reasonLine() ?: readyLine(canArrange)
 }
+
+private fun readyLine(canArrange: Boolean): StringResource =
+    if (canArrange) Res.string.feed_load_more_ready_arranged else Res.string.feed_load_more_ready
 
 private fun RestReason.lineResource(): StringResource = when (this) {
     RestReason.BATTERY_SAVER -> Res.string.feed_load_more_battery_saver

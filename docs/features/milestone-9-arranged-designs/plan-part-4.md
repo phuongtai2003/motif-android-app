@@ -114,7 +114,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 4. `arrange/` in `:domain:generation`: `ArrangeDesign.kt`, `ArrangeRequest.kt`, `ArrangeResult.kt`, `PartsPrompt.kt`, `ArrangePrompt.kt`, `ArrangedReply.kt` (AC-1, AC-4).
 - [ ] 5. The wording with the real model (AC-2, AC-3): prompts and drawing by the app's code, 10 of the 20 screens new. `docs/sample-prompts.md`.
 - [x] 6. `FillFeedPage.kt` arranges the ready-made places. `MakeNightlyDesigns.kt` needs no change.
-- [ ] 7. `FeedViewModel.kt`, `FeedContract.kt`, `LoadMoreFooter.kt`, `lastpage/`, `strings.xml`.
+- [x] 7. `FeedViewModel.kt`, `FeedContract.kt`, `LoadMoreFooter.kt`, `lastpage/`, `strings.xml`.
 
 ### Pull request 2: Create makes every type
 

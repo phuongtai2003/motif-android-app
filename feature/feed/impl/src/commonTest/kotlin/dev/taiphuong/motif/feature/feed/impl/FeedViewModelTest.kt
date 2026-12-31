@@ -14,6 +14,7 @@ import dev.taiphuong.motif.core.testing.fake.FakePhoneCondition
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
@@ -28,6 +29,7 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
@@ -83,7 +85,7 @@ class FeedViewModelTest {
     private val tasteSettings = FakeTasteSettingsRepository()
     private val readTastes = ReadTastes(tasteRepository, tasteSettings)
 
-    private val models = FakeModelRepository()
+    private var models = FakeModelRepository()
     private val engine = EngineOfRefusedReplies()
     private val phoneCondition = FakePhoneCondition()
 
@@ -693,6 +695,20 @@ class FeedViewModelTest {
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         assertEquals(1, repository.addedPages.size)
         assertEquals(20, viewModel.shownCells().size)
+    }
+
+    @Test
+    fun `the state follows whether the picked model can arrange`() = runTest {
+        val readyModels = listOf(smallModel, arrangingModel)
+        models = FakeModelRepository(readyModels, allModels = readyModels)
+        val viewModel = viewModelOf(repositoryWithBothTypes())
+        runCurrent()
+        assertFalse(viewModel.state.value.canArrange)
+
+        models.pick(arrangingModel.id)
+        runCurrent()
+
+        assertTrue(viewModel.state.value.canArrange)
     }
 
     @Test
@@ -1333,8 +1349,16 @@ class FeedViewModelTest {
         templates: FakeTemplateRepository = this@FeedViewModelTest.templates,
     ): LoadMore {
         val planFeedPage = PlanFeedPage(repository, templates, readTastes)
-        val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
-        val fillFeedPage = FillFeedPage(planFeedPage, templates, repository, generateRecipe, phoneCondition)
+        val session = ModelSession(engine, models, backgroundScope)
+        val fillFeedPage = FillFeedPage(
+            planFeedPage,
+            templates,
+            repository,
+            GenerateRecipe(session),
+            phoneCondition,
+            models,
+            ArrangeDesign(session, templates),
+        )
         return LoadMore(fillFeedPage, repository, backgroundScope)
     }
 

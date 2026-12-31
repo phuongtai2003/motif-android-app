@@ -81,6 +81,7 @@ private fun LastPageFooter(state: LastPageUiState, onIntent: (LastPageIntent) ->
         LoadMoreFooter(
             mix = state.mix,
             loadMore = state.loadMore,
+            canArrange = state.canArrange,
             onLoadMore = { onIntent(LastPageIntent.LoadMore) },
             onQuickMix = onQuickMix,
             onCancel = { onIntent(LastPageIntent.CancelLoadMore) },

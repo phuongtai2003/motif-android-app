@@ -1,5 +1,8 @@
 package dev.taiphuong.motif.feature.feed.impl.lastpage
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -8,6 +11,7 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Rule
@@ -35,6 +39,20 @@ class LastPageContentTest {
         assertEquals(listOf(previous), title.config[SemanticsActions.CustomActions])
         listOf("Load more", "Quick mix").forEach { composeRule.onNodeWithText(it).assertHasClickAction() }
         assertTrue(buttons.flatMap { it.ancestors() }.none { it.config.isMergingSemanticsOfDescendants })
+    }
+
+    @Test
+    fun `the line of a stopped page says how much the picked model makes`() {
+        var canArrange by mutableStateOf(false)
+        composeRule.setContent {
+            val state = LastPageUiState(hasModel = true, canArrange = canArrange, loadMore = LoadMoreState.Paused)
+            MotifTheme(darkTheme = false) { LastPageContent(state, onIntent = {}) }
+        }
+        composeRule.onNodeWithText("some of them written by the model", substring = true).assertExists()
+
+        canArrange = true
+
+        composeRule.onNodeWithText("lets the model make 20 new designs, one by one", substring = true).assertExists()
     }
 
     private fun SemanticsNode.ancestors(): List<SemanticsNode> = generateSequence(parent) { it.parent }.toList()
