@@ -97,9 +97,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 6. `MotifApp.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, `NavKeys.ios.kt`. T-9, T-10. `docs/project-overview.md`: the line of `:feature:library`
 
 ### Pull request 3: `milestone-8/2c-new-day`, on top of the second, "Closes #377"
-- [ ] 7. `DesignGridFrame.kt`, `PagedDesignGrid.kt`, `FeedContract.kt`, `FeedViewModel.kt`, `FeedScreen.kt`. T-11 to T-13
-- [ ] 8. `MainViewModel.kt`, `SharedModules.kt`. T-14
-- [ ] 9. T-15, T-16. `docs/motif.md` 4.2 says what is built, ticks here and in `parts.md`
+- [x] 7. `DesignGridFrame.kt`, `PagedDesignGrid.kt`, `FeedContract.kt`, `FeedViewModel.kt`, `FeedScreen.kt`. T-11 to T-13
+- [x] 8. `MainViewModel.kt`, `SharedModules.kt`. T-14
+- [x] 9. T-15, T-16. `docs/motif.md` 4.2 says what is built, ticks here and in `parts.md`
 
 ## Test cases
 
@@ -143,6 +143,6 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Checks
 
-- [ ] Review: stored data and shared code
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: two problems, both fixed (30 December, `a3d8bc8e`)
+- [x] Testing: passes on Android, iOS and the emulator, one fault found and fixed (30 December, `46a884f9`)
+- [x] Security testing: ready (30 December, `a3d8bc8e`)

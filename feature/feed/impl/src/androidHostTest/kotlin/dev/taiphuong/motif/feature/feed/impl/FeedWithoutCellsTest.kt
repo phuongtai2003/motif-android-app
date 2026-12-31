@@ -1,5 +1,11 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
@@ -12,6 +18,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
@@ -19,6 +27,7 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.paging.testing.asPagingSourceFactory
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -52,6 +61,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import org.junit.Rule
 import org.junit.Test
@@ -60,6 +71,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val MIX_TIMEOUT_MILLIS = 10_000L
+private const val MILLIS_UNTIL_SEEN = 1_500L
 private const val FRAMES_AFTER_A_TAP = 30
 
 @RunWith(RobolectricTestRunner::class)
@@ -78,6 +90,7 @@ class FeedWithoutCellsTest {
         design.copy(recipe = design.recipe.copy(template = deletedTemplate.id))
     }
 
+    private var isAway by mutableStateOf(false)
     private val longFeed = List(200) { sampleDesign(it + 1L, "Design ${it + 1}") } +
         sampleDesign(1000, "Lemon Press").let { it.copy(recipe = it.recipe.copy(template = ctaButton01.id)) }
 
@@ -134,6 +147,54 @@ class FeedWithoutCellsTest {
     }
 
     @Test
+    fun `the feed comes back at its place but at the top when a new day started while it was away`() = runTest {
+        val feed = PagedFeed(longFeed, templates)
+        show(feed)
+        val placesBefore = scrollFarDown()
+        leaveAndComeBack()
+        assertEquals(placesBefore, placesOfCells())
+
+        leaveAndComeBack { feed.startNewDay(emptyList()) }
+
+        cell("Design 1, card").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the feed comes back at its place when its seen designs were written while it was away`() = runTest {
+        val feed = PagedFeed(longFeed, templates)
+        show(feed)
+        val placesBefore = scrollFarDown()
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_SEEN)
+
+        repeat(2) {
+            feed.seenWrite = CompletableDeferred()
+            leaveAndComeBack { feed.seenWrite.complete(Unit) }
+            assertEquals(placesBefore, placesOfCells())
+        }
+    }
+
+    @Test
+    fun `the feed comes back at its place after its number was read late and after a new day`() = runTest {
+        val feed = PagedFeed(longFeed, templates)
+        feed.numberRead = CompletableDeferred()
+        show(feed)
+        composeRule.waitForIdle()
+        feed.numberRead.complete(Unit)
+        composeRule.waitForIdle()
+
+        val placesOnFirstDay = scrollFarDown()
+        leaveAndComeBack()
+        assertEquals(placesOnFirstDay, placesOfCells())
+
+        feed.startNewDay(emptyList())
+        composeRule.waitForIdle()
+        cell("Design 1, card").assertIsDisplayed()
+        val placesOnNextDay = scrollFarDown()
+        leaveAndComeBack()
+        assertEquals(placesOnNextDay, placesOfCells())
+    }
+
+    @Test
     fun `no card shows under the buttons in any frame after a change of type`() {
         val viewModel = show(PagedFeed(longFeed, templates))
         cell("Design 1, card").assertIsDisplayed()
@@ -183,6 +244,25 @@ class FeedWithoutCellsTest {
         cell("Design 1, card").assertIsDisplayed()
     }
 
+    private fun scrollFarDown(): Map<String, Rect> {
+        grid().performScrollToIndex(150)
+        grid().performTouchInput { swipe(center, center.copy(y = center.y - 100), durationMillis = 1_000) }
+        cell("Design 153, card").assertIsDisplayed()
+        return placesOfCells()
+    }
+
+    private fun placesOfCells(): Map<String, Rect> =
+        composeRule.onAllNodes(hasContentDescription(", card", substring = true)).fetchSemanticsNodes()
+            .associate { it.config[SemanticsProperties.ContentDescription].first() to it.boundsInRoot }
+
+    private suspend fun leaveAndComeBack(whileAway: suspend () -> Unit = {}) {
+        isAway = true
+        composeRule.waitForIdle()
+        whileAway()
+        isAway = false
+        composeRule.waitForIdle()
+    }
+
     private fun show(repository: DesignRepository): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val tasteRepository = FakeTasteRepository()
@@ -206,18 +286,22 @@ class FeedWithoutCellsTest {
             rateDesign,
         )
         composeRule.setContent {
-            MotifTheme {
-                FeedScreen(
-                    viewModel = viewModel,
-                    openDesign = null,
-                    isOnTop = true,
-                    onShowDetail = {},
-                    onNavigate = {},
-                    onModelBenchmarkClick = null,
-                )
-            }
+            val savedStates = rememberSaveableStateHolder()
+            if (!isAway) savedStates.SaveableStateProvider("feed") { Feed(viewModel) }
         }
         return viewModel
+    }
+
+    @Composable
+    private fun Feed(viewModel: FeedViewModel) = MotifTheme {
+        FeedScreen(
+            viewModel = viewModel,
+            openDesign = null,
+            isOnTop = true,
+            onShowDetail = {},
+            onNavigate = {},
+            onModelBenchmarkClick = null,
+        )
     }
 
     private fun grid() = composeRule.onNode(
@@ -256,9 +340,15 @@ private class HeldSteps(private val repository: DesignRepository) : DesignReposi
     }
 }
 
-private class PagedFeed(private val designs: List<Design>, private val templates: List<TemplateManifest>) :
-    DesignRepository by FakeDesignRepository(designs, templates) {
+private class PagedFeed(
+    private val designs: List<Design>,
+    private val templates: List<TemplateManifest>,
+    private val repository: DesignRepository = FakeDesignRepository(designs, templates),
+) : DesignRepository by repository {
     var isReadable = true
+    var numberRead = CompletableDeferred(Unit)
+    var seenWrite = CompletableDeferred(Unit)
+    private val openPages = mutableListOf<PagingSource<Int, Design>>()
     private val paging = PagingConfig(
         pageSize = 20,
         prefetchDistance = 10,
@@ -270,7 +360,14 @@ private class PagedFeed(private val designs: List<Design>, private val templates
 
     override fun feed(type: ComponentType?): Flow<PagingData<Design>> {
         val sources = designs.filter { type == null || typeOf(it) == type }.asPagingSourceFactory()
-        return Pager(paging) { SuspendingPages(sources()) { isReadable } }.flow
+        return Pager(paging) { SuspendingPages(sources()) { isReadable }.also(openPages::add) }.flow
+    }
+
+    override fun observeFeedNumber(): Flow<Long?> = repository.observeFeedNumber().onStart { numberRead.await() }
+
+    override suspend fun markSeen(ids: Set<DesignId>) {
+        seenWrite.await()
+        openPages.toList().forEach { it.invalidate() }
     }
 
     private fun typeOf(design: Design): ComponentType = templates.first { it.id == design.recipe.template }.type

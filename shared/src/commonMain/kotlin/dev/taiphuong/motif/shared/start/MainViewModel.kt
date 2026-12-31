@@ -11,7 +11,9 @@ import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
+import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,6 +29,7 @@ class MainViewModel(
     private val modelRepository: ModelRepository,
     private val modelSession: Lazy<ModelSession>,
     private val designRepository: Lazy<DesignRepository>,
+    private val startNewDay: Lazy<StartNewDay>,
 ) : ViewModel() {
     private val _state = MutableStateFlow(MainUiState())
     val state: StateFlow<MainUiState> = _state.asStateFlow()
@@ -34,6 +37,7 @@ class MainViewModel(
     private var storageRequest: Job? = null
     private var deletion: Job? = null
     private var entering: Job? = null
+    private var wasLeft = false
 
     init {
         viewModelScope.launch {
@@ -58,14 +62,19 @@ class MainViewModel(
     }
 
     private fun enterApp() {
+        val comesBack = wasLeft
+        wasLeft = false
         entering = viewModelScope.launch {
-            state.first { it.startScreen != null }
+            val startScreen = state.first { it.startScreen != null }.startScreen
+            if (comesBack) startNewDayBefore(startScreen)
+            ensureActive()
             modelSession.value.enterApp()
         }
     }
 
     private fun leaveApp() {
         entering?.cancel()
+        wasLeft = true
         if (state.value.startScreen != null) modelSession.value.leaveApp()
     }
 
@@ -98,6 +107,7 @@ class MainViewModel(
 
     private suspend fun showStartScreen(storageState: DesignStorageState) {
         val startScreen = startScreenFor(storageState)
+        startNewDayBefore(startScreen)
         _state.update { it.copy(startScreen = startScreen) }
         if (startScreen == StartScreen.ONBOARDING) moveOnAfterOnboarding(storageState)
     }
@@ -105,6 +115,13 @@ class MainViewModel(
     private fun moveOnAfterOnboarding(storageState: DesignStorageState) = viewModelScope.launch {
         tasteSettingsRepository.observeStep().first { it == OnboardingStep.DONE }
         showStartScreen(storageState)
+    }
+
+    private suspend fun startNewDayBefore(startScreen: StartScreen?) {
+        when (startScreen) {
+            null, StartScreen.DATABASE_ERROR, StartScreen.ONBOARDING -> Unit
+            StartScreen.CHOOSE_MODEL, StartScreen.FEED -> startNewDay.value()
+        }
     }
 
     private suspend fun startScreenFor(storageState: DesignStorageState): StartScreen = when {

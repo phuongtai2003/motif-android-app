@@ -20,9 +20,9 @@ internal fun FeedPreview() {
             state = FeedUiState(
                 types = listOf(ComponentType.CARD, ComponentType.BUTTON),
                 firstDesign = previewDesigns.first().id,
+                feedNumber = 1,
             ),
             cells = pages.collectAsLazyPagingItems(),
-            freshStarts = 0,
             selectedDesign = null,
             snackbarHostState = remember { SnackbarHostState() },
             onIntent = {},

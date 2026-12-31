@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.shared.start
 
+import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
@@ -7,8 +8,11 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignStorage
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.SilentDesignStorage
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.domain.design.repository.DesignStorage
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
@@ -21,6 +25,10 @@ import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
+import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
+import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
+import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
+import dev.taiphuong.motif.domain.taste.usecase.StartNewDay
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -33,6 +41,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -41,6 +51,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MainViewModelTest {
@@ -56,16 +67,19 @@ class MainViewModelTest {
 
     private val designs = FakeDesignRepository()
 
+    private var today = LocalDate(2026, 12, 30)
+
     private fun TestScope.readySession() =
         ModelSession(engine, FakeModelRepository(readyModels = listOf(smallModel)), backgroundScope)
 
-    private fun TestScope.viewModel(
+    private suspend fun TestScope.viewModel(
         appearanceRepository: AppearanceRepository = FakeAppearanceRepository(picked),
         designStorage: DesignStorage = FakeDesignStorage(),
         tasteSettings: TasteSettingsRepository = FakeTasteSettingsRepository(OnboardingStep.DONE),
         modelRepository: ModelRepository = this@MainViewModelTest.modelRepository,
         modelSession: Lazy<ModelSession> = lazy { readySession() },
         designRepository: Lazy<FakeDesignRepository> = lazy { designs },
+        waitsForStart: Boolean = true,
     ) = MainViewModel(
         appearanceRepository,
         designStorage,
@@ -74,7 +88,23 @@ class MainViewModelTest {
         modelRepository,
         modelSession,
         designRepository,
-    )
+        lazy { startNewDay(tasteSettings) },
+    ).also { viewModel -> if (waitsForStart) viewModel.state.first { it.startScreen != null } }
+
+    private fun startNewDay(tasteSettings: TasteSettingsRepository): StartNewDay {
+        val planFeedPage = PlanFeedPage(
+            designs,
+            FakeTemplateRepository(listOf(musicCard03)),
+            ReadTastes(FakeTasteRepository(), tasteSettings),
+        )
+        return StartNewDay(
+            designs,
+            planFeedPage,
+            tasteSettings,
+            OneTasteChangeAtATime(),
+            today = { today },
+        )
+    }
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -101,7 +131,7 @@ class MainViewModelTest {
 
     @Test
     fun `there is no start screen until the model repository answers`() = runTest {
-        val viewModel = viewModel(modelRepository = SilentModelRepository())
+        val viewModel = viewModel(modelRepository = SilentModelRepository(), waitsForStart = false)
 
         assertNull(viewModel.state.value.startScreen)
     }
@@ -157,7 +187,7 @@ class MainViewModelTest {
 
         tasteSettings.setStep(OnboardingStep.DONE)
 
-        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
     }
 
     @Test
@@ -170,7 +200,7 @@ class MainViewModelTest {
 
         tasteSettings.setStep(OnboardingStep.DONE)
 
-        assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.FEED)
     }
 
     @Test
@@ -184,7 +214,7 @@ class MainViewModelTest {
 
     @Test
     fun `there is no start screen until the storage answers`() = runTest {
-        val viewModel = viewModel(designStorage = SilentDesignStorage())
+        val viewModel = viewModel(designStorage = SilentDesignStorage(), waitsForStart = false)
 
         assertNull(viewModel.state.value.startScreen)
     }
@@ -222,7 +252,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.TryAgain)
 
-        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
     }
 
     @Test
@@ -236,7 +266,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.TryAgain)
 
-        assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.FEED)
     }
 
     @Test
@@ -271,7 +301,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.StartFresh)
         viewModel.onIntent(MainIntent.TryAgain)
-        advanceUntilIdle()
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
 
         assertEquals(1, storage.openCount)
     }
@@ -291,7 +321,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.StartFresh)
 
-        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
     }
 
     @Test
@@ -303,7 +333,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.StartFresh)
 
-        assertEquals(StartScreen.FEED, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.FEED)
     }
 
     @Test
@@ -313,7 +343,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.StartFresh)
         viewModel.onIntent(MainIntent.StartFresh)
-        advanceUntilIdle()
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
 
         assertEquals(1, storage.startFreshCount)
     }
@@ -329,14 +359,14 @@ class MainViewModelTest {
 
     @Test
     fun `the downloads wait until the first screen is known`() = runTest {
-        viewModel(modelRepository = SilentModelRepository(modelRepository))
+        viewModel(modelRepository = SilentModelRepository(modelRepository), waitsForStart = false)
 
         assertEquals(0, modelRepository.resumeDownloadsCount)
     }
 
     @Test
     fun `the downloads resume once when the first screen is known`() = runTest {
-        viewModel()
+        viewModel(tasteSettings = FakeTasteSettingsRepository(OnboardingStep.WELCOME))
 
         assertEquals(1, modelRepository.resumeDownloadsCount)
     }
@@ -354,6 +384,7 @@ class MainViewModelTest {
 
         viewModel.onIntent(MainIntent.TryAgain)
         viewModel.onIntent(MainIntent.StartFresh)
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
 
         assertEquals(1, modelRepository.resumeDownloadsCount)
     }
@@ -370,7 +401,7 @@ class MainViewModelTest {
     @Test
     fun `entering and leaving before the first screen is known do not build the model session`() = runTest {
         val session = lazy { readySession() }
-        val viewModel = viewModel(designStorage = SilentDesignStorage(), modelSession = session)
+        val viewModel = viewModel(designStorage = SilentDesignStorage(), modelSession = session, waitsForStart = false)
 
         viewModel.onIntent(MainIntent.EnterApp)
         viewModel.onIntent(MainIntent.LeaveApp)
@@ -397,16 +428,14 @@ class MainViewModelTest {
         val session = readySession()
         session.leaveApp()
         val storage = FakeDesignStorage().apply { openMillis = 1_000 }
-        val viewModel = viewModel(designStorage = storage, modelSession = lazy { session })
+        val viewModel = viewModel(designStorage = storage, modelSession = lazy { session }, waitsForStart = false)
         viewModel.onIntent(MainIntent.EnterApp)
         val reply = async { session.replyToFeed() }
         runCurrent()
         val eventsBefore = engine.events.toList()
 
-        advanceUntilIdle()
-
-        assertEquals(emptyList(), eventsBefore)
         assertEquals(engine.defaultReply, reply.await())
+        assertEquals(emptyList(), eventsBefore)
     }
 
     @Test
@@ -414,14 +443,12 @@ class MainViewModelTest {
         val session = readySession()
         session.leaveApp()
         val storage = FakeDesignStorage().apply { openMillis = 1_000 }
-        val viewModel = viewModel(designStorage = storage, modelSession = lazy { session })
+        val viewModel = viewModel(designStorage = storage, modelSession = lazy { session }, waitsForStart = false)
         viewModel.onIntent(MainIntent.EnterApp)
         viewModel.onIntent(MainIntent.LeaveApp)
         val page = launch { session.replyToFeed() }
 
-        advanceUntilIdle()
-
-        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
         assertEquals(emptyList(), engine.events)
         page.cancel()
     }
@@ -476,7 +503,7 @@ class MainViewModelTest {
 
     @Test
     fun `nothing is deleted while the storage is not open`() = runTest {
-        viewModel(designStorage = SilentDesignStorage()).onIntent(MainIntent.FirstFrameShown)
+        viewModel(designStorage = SilentDesignStorage(), waitsForStart = false).onIntent(MainIntent.FirstFrameShown)
         viewModel(designStorage = unreadableStorage()).onIntent(MainIntent.FirstFrameShown)
 
         assertEquals(0, designs.deleteOldCount)
@@ -488,10 +515,111 @@ class MainViewModelTest {
         viewModel.onIntent(MainIntent.FirstFrameShown)
 
         viewModel.onIntent(MainIntent.StartFresh)
+        viewModel.awaitStartScreen(StartScreen.CHOOSE_MODEL)
         viewModel.onIntent(MainIntent.FirstFrameShown)
 
         assertEquals(1, designs.deleteOldCount)
     }
+
+    @Test
+    fun `a cold start on a new day starts the day before the first screen is known`() = runTest {
+        designs.writeMillis = 1_000
+        val viewModel = viewModel(waitsForStart = false)
+        val pagesAtFirstScreen = async {
+            viewModel.state.first { it.startScreen != null }
+            designs.newDayPages.size
+        }
+
+        assertEquals(1, pagesAtFirstScreen.await())
+        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+    }
+
+    @Test
+    fun `a day that can't be started opens the app as before and the next opening tries again`() = runTest {
+        designs.failsWrites = true
+        val session = readySession()
+        val viewModel = viewModel(modelSession = lazy { session })
+        assertEquals(StartScreen.CHOOSE_MODEL, viewModel.state.value.startScreen)
+        assertEquals(emptyList(), designs.newDayPages)
+
+        designs.failsWrites = false
+        viewModel.onIntent(MainIntent.LeaveApp)
+        viewModel.onIntent(MainIntent.EnterApp)
+        session.replyToFeed()
+
+        assertEquals(1, designs.newDayPages.size)
+    }
+
+    @Test
+    fun `coming back on the next day starts the day before a page goes on`() = runTest {
+        val session = readySession()
+        val viewModel = viewModel(modelSession = lazy { session })
+        viewModel.onIntent(MainIntent.EnterApp)
+        viewModel.onIntent(MainIntent.LeaveApp)
+        val daysAtReply = async {
+            session.replyToFeed()
+            designs.newDayPages.size
+        }
+        runCurrent()
+        assertEquals(1, designs.newDayPages.size)
+
+        today = LocalDate(2026, 12, 31)
+        designs.writeMillis = 1_000
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        assertEquals(2, daysAtReply.await())
+    }
+
+    @Test
+    fun `leaving again while the day starts keeps a page paused`() = runTest {
+        val session = readySession()
+        val viewModel = viewModel(modelSession = lazy { session })
+        viewModel.onIntent(MainIntent.LeaveApp)
+        today = LocalDate(2026, 12, 31)
+        designs.writeMillis = 100
+        viewModel.onIntent(MainIntent.EnterApp)
+        viewModel.onIntent(MainIntent.LeaveApp)
+        val page = launch { session.replyToFeed() }
+
+        viewModel.viewModelScope.coroutineContext.job.children.first { it.isCancelled }.join()
+        runCurrent()
+
+        assertEquals(2, designs.newDayPages.size)
+        assertEquals(emptyList(), engine.events)
+        page.cancel()
+    }
+
+    @Test
+    fun `a turn after midnight starts no day`() = runTest {
+        val session = readySession()
+        val viewModel = viewModel(modelSession = lazy { session })
+        viewModel.onIntent(MainIntent.EnterApp)
+
+        today = LocalDate(2026, 12, 31)
+        viewModel.onIntent(MainIntent.EnterApp)
+        session.replyToFeed()
+
+        assertEquals(1, designs.newDayPages.size)
+    }
+
+    @Test
+    fun `during onboarding and with an unreadable database no day starts`() = runTest {
+        val session = readySession()
+        val welcome = FakeTasteSettingsRepository(OnboardingStep.WELCOME)
+        val onboarding = viewModel(tasteSettings = welcome, modelSession = lazy { session })
+        val unreadable = viewModel(designStorage = unreadableStorage(), modelSession = lazy { session })
+
+        listOf(onboarding, unreadable).forEach { viewModel ->
+            viewModel.onIntent(MainIntent.LeaveApp)
+            viewModel.onIntent(MainIntent.EnterApp)
+            session.replyToFeed()
+        }
+
+        assertEquals(emptyList(), designs.newDayPages)
+    }
+
+    private suspend fun MainViewModel.awaitStartScreen(startScreen: StartScreen) =
+        state.first { it.startScreen == startScreen }
 
     private suspend fun ModelSession.replyToFeed() =
         reply(EngineSettings(), "a page", seed = 1, requestedBy = RequestedBy.FEED)

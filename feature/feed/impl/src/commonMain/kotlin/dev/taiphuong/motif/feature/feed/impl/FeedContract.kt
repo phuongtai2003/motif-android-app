@@ -29,12 +29,15 @@ internal data class FeedUiState(
     val mix: MixState = MixState.READY,
     val hasModel: Boolean = false,
     val loadMore: LoadMoreState = LoadMoreState.Ready,
+    val feedNumber: Long? = null,
 ) {
-    val isLoading: Boolean get() = firstDesign == null && mix != MixState.FAILED
+    val isLoading: Boolean get() = (feedNumber == null || firstDesign == null) && mix != MixState.FAILED
 }
 
 internal sealed interface FeedIntent {
     data object Shown : FeedIntent
+    data object Left : FeedIntent
+    data class Seen(val id: DesignId) : FeedIntent
     data class OpenDesign(val id: DesignId) : FeedIntent
     data class SetSaved(val id: DesignId, val isSaved: Boolean) : FeedIntent
     data class AddToCollection(val id: DesignId) : FeedIntent
@@ -54,5 +57,4 @@ internal sealed interface FeedEffect {
     data class OfferUndo(val id: DesignId, val hasUndoFailed: Boolean) : FeedEffect
     data object ShowHideFailure : FeedEffect
     data object ShowStartAgainFailure : FeedEffect
-    data object ShowTop : FeedEffect
 }
