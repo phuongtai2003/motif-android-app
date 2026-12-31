@@ -8,8 +8,8 @@ Criteria and shared decisions are in `plan.md`. After each part both apps build 
 |---|---|---|---|---|
 | 1 | Load more makes a page with the model | AC-1 to 10 | Nothing | Done |
 | 2 | A new day starts with new designs, and History keeps the old ones | AC-11 to 13 | Part 1 | Done |
-| 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Built, AC-19 waits for the vivo |
-| 4 | New designs every night on an iPhone | AC-20 | Part 3 | Built, AC-21 waits for an iPhone |
+| 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Done, AC-19 waits for a night on the vivo |
+| 4 | New designs every night on an iPhone | AC-20 | Part 3 | Done, AC-21 waits for an iPhone |
 
 One after the other. Part 2 needs nothing that part 1 builds, but both change `FeedViewModel` and the grid. The milestone is done after part 4. AC-21, a night on a real iPhone, stays an open point until there is one.
 
@@ -37,7 +37,7 @@ Three pull requests, each about 400 changed lines without tests:
 - First `DailyDropWorker` with `MakeNightlyDesigns`, so that the vivo can try it for a night while the rest is built. Then the switch in Settings and the notification.
 - `FolderRulesTest` and `conventions.md` learn that the worker's name stays.
 - **Decide in the plan:** what happens to the night's designs when Feed has to start again because of changed tastes. And where `MakeNightlyDesigns` goes, because `usecase/` of `:domain:generation` has 12 files after part 1.
-- **At the end:** a night on the vivo for AC-19.
+- **At the end:** the vivo for AC-19.
 
 ## Part 4: the night on an iPhone
 

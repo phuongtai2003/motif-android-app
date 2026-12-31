@@ -1,6 +1,6 @@
 # Milestone 8, part 3: new designs every night on Android, plan
 
-Status: Built on the developer's word "take the recommended one". Open: a night on the vivo (T-18)
+Status: Done. Built on the developer's word "take the recommended one". Open: a night on the vivo (Decision 6)
 
 Issue #378. With a new switch in Settings on, the phone makes up to 20 designs with the model while it charges at night. They are at the top of Feed the next time Motif is opened.
 
@@ -111,7 +111,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 ### Pull request 3: `milestone-8/3c-nightly-switch`, on top of the second
 - [x] 7. `SettingsSwitchRow.kt`, `ic_bedtime.xml` (new), `MotifIcons.kt`. `component/NotificationPermission.kt` with both platforms (new) asks. `aimodels/component/NotificationQuestion.kt` keeps `withNotificationQuestion` for AI models and Choose a model, now only in shared code. T-13
 - [x] 8. `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt` (new), `SettingsContent.kt`, `SettingsPreview.kt`, `SettingsEntry.kt`, `SettingsFeatureModule.kt`, `strings.xml`. The tests that draw Settings: `SettingsPicture.kt`, `SettingsScreenTest.kt`, `KoinWithFakes.kt`. T-14 to T-16
-- [ ] 9. T-17, T-18. `docs/motif.md` 7.2 and 10, `docs/project-overview.md`, ticks here and in `parts.md`
+- [x] 9. T-17, T-18 as a short run. `docs/motif.md` 7.2 and 10, `docs/project-overview.md`, ticks here and in `parts.md`
 
 ### Pull request 4: `milestone-8/5-background-hint`, after a short run on the vivo
 - [x] 10. In `:feature:settings:impl`: `component/PhoneSettings.kt` with both platforms (new), `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `SettingsContent.kt`, `strings.xml`. T-16, T-19
@@ -147,7 +147,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 3. **The night designs leave Feed after changed tastes,** unseen ones too.
 4. **A deleted model leaves the job in place.** The switch shows "off" and can't be moved, and with a new model it is on again.
 5. **The iPhone is part 4.**
-6. **#378 stays open until the vivo had its night** (T-18). So no pull request of this part says "Closes".
+6. **The milestone is closed before the vivo had its night** (T-18, AC-19). The developer decided that on 31 December, after a short run that worked. A fix from the night gets its own pull request.
 7. **Settings on Android says what to do when no designs come,** on every phone. It names no setting, because each brand has its own names.
 8. **After a tap on the notification, Back closes Motif's screen,** as Android does for each app that its icon didn't open. A running page of Load more ends then, and its designs stay.
 
