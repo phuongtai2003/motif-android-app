@@ -105,7 +105,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 
 ## Risks
 
-- **It uses more battery, and memory more often.** The model holds about 0.9 GB while a page runs and up to a minute after it. A page took 95 seconds on the GPU of the vivo, and the CPU needs longer. Only scrolling brings the next one, and heat and battery saver end it.
+- **It uses more battery, and memory more often.** The model holds up to 1.7 GB on the CPU while a page runs and up to a minute after it (0.9 GB on the GPU). A page took 95 seconds on the GPU of the vivo, and the CPU needs longer. Only scrolling brings the next one, and heat and battery saver end it.
 - **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back.
 - **A fast scroll still reaches the end first.** The first design took 23 seconds on the GPU of the vivo with a cold model.
 
