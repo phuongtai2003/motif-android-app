@@ -7,9 +7,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.text.TextLayoutResult
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.resolved
 import kotlin.test.assertEquals
 import org.junit.Rule

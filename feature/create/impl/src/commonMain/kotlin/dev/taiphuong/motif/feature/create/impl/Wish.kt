@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.create.impl
 
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import org.jetbrains.compose.resources.DrawableResource

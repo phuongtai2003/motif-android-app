@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.taste.rule
 
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette

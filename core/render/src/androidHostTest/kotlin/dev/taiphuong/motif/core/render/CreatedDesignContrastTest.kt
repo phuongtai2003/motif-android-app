@@ -13,7 +13,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.RawRecipe
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.SlotSpec

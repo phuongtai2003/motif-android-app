@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.design.rule
 
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.RawRecipe
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.SlotSpec

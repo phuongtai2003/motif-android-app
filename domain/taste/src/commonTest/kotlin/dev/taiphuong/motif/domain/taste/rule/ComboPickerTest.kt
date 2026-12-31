@@ -1,11 +1,11 @@
 package dev.taiphuong.motif.domain.taste.rule
 
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.TextTheme
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tag

@@ -19,7 +19,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.MotifBusyProgressBar
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.feature.create.impl.CreateIntent
 import dev.taiphuong.motif.feature.create.impl.CreateProblem

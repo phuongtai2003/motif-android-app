@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.design.model
 
+import dev.taiphuong.motif.core.model.ComponentType
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals

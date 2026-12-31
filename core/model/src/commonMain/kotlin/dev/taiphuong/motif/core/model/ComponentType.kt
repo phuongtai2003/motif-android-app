@@ -1,4 +1,4 @@
-package dev.taiphuong.motif.domain.design.model
+package dev.taiphuong.motif.core.model
 
 enum class ComponentType {
     CARD,

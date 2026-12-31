@@ -3,9 +3,9 @@ package dev.taiphuong.motif.core.testing.fake
 import androidx.paging.LoadState
 import androidx.paging.LoadStates
 import androidx.paging.PagingData
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -57,6 +57,9 @@ class FakeDesignRepository(
     override fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?> =
         designsOfFeed(type).map { it.firstOrNull()?.id }
 
+    override fun observeFeedIds(type: ComponentType?): Flow<List<DesignId>> =
+        designsOfFeed(type).map { designs -> designs.map { it.id } }
+
     override fun observeFeedNumber(): Flow<Long?> = storedDesigns.map { feedNumberOf(it) }
 
     override suspend fun unseenInFeed(): Int? =
@@ -65,11 +68,11 @@ class FakeDesignRepository(
     override suspend fun unseenNightlyDesigns(): Int? =
         if (failsReads) null else storedDesigns.value.count { it.isUnseenInFeed && it.source == DesignSource.DAILY }
 
-    override fun history(): Flow<PagingData<Design>> = storedDesigns.map { stored ->
-        val seen = stored.filter { it.isSeen && !it.isInFeed && !it.isHidden }
-            .sortedWith(compareByDescending<StoredDesign> { it.visitNumber }.thenByDescending { it.design.id.value })
-        PagingData.from(seen.map { it.design }, sourceLoadStates = everythingLoaded)
-    }
+    override fun history(): Flow<PagingData<Design>> =
+        designsOfHistory().map { PagingData.from(it, sourceLoadStates = everythingLoaded) }
+
+    override fun observeHistoryIds(): Flow<List<DesignId>> =
+        designsOfHistory().map { designs -> designs.map { it.id } }
 
     override suspend fun newestOfFeed(count: Int): List<Design> = storedDesigns.value
         .filter { it.isInFeed || it.isSeen }
@@ -175,6 +178,12 @@ class FakeDesignRepository(
         stored.filter { it.isInFeed && !it.isHidden }
             .map { it.design }
             .filter { type == null || typeOf(it) == type }
+    }
+
+    private fun designsOfHistory(): Flow<List<Design>> = storedDesigns.map { stored ->
+        stored.filter { it.isSeen && !it.isInFeed && !it.isHidden }
+            .sortedWith(compareByDescending<StoredDesign> { it.visitNumber }.thenByDescending { it.design.id.value })
+            .map { it.design }
     }
 
     private fun typeOf(design: Design): ComponentType? = templates.find { it.id == design.recipe.template }?.type

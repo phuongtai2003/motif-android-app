@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.design.rule
 
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.PromptSegment.Phrase
 import dev.taiphuong.motif.domain.design.model.PromptSegment.Plain
 import dev.taiphuong.motif.domain.design.model.Recipe

@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.feature.benchmark.impl
 
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.largeModel
 import dev.taiphuong.motif.core.testing.fixture.smallModel
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.generation.engine.Backend
 import dev.taiphuong.motif.domain.generation.engine.FailureReason

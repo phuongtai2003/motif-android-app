@@ -44,6 +44,16 @@ interface DesignDao {
     )
     fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?>
 
+    @Query(
+        """
+        SELECT id FROM designs
+        WHERE feedId IS NOT NULL AND hiddenAt IS NULL AND (:componentType IS NULL OR componentType = :componentType)
+            AND $IS_KEPT
+        ORDER BY feedId, position
+        """,
+    )
+    fun observeFeedIds(componentType: String?, oldestCreatedAt: Long): Flow<List<Long>>
+
     @Query("SELECT MAX(feedId) FROM designs")
     fun observeFeedNumber(): Flow<Long?>
 
@@ -73,6 +83,15 @@ interface DesignDao {
         """,
     )
     fun historyPages(oldestCreatedAt: Long): PagingSource<Int, FeedRow>
+
+    @Query(
+        """
+        SELECT id FROM designs
+        WHERE seenAt IS NOT NULL AND feedId IS NULL AND hiddenAt IS NULL AND createdAt >= :oldestCreatedAt
+        ORDER BY seenAt DESC, id DESC
+        """,
+    )
+    fun observeHistoryIds(oldestCreatedAt: Long): Flow<List<Long>>
 
     @Query("SELECT * FROM designs WHERE feedId IS NOT NULL OR seenAt IS NOT NULL ORDER BY id DESC LIMIT :count")
     suspend fun newestOfFeed(count: Int): List<DesignEntity>
