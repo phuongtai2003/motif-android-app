@@ -121,6 +121,15 @@ class ReelViewModelTest {
     }
 
     @Test
+    fun `the next design that Create makes takes the place of the one before`() {
+        val viewModel = reel(opened = 5, list = DesignList.OnlyThisOne)
+
+        viewModel.onIntent(ReelIntent.Open(DesignId(4)))
+
+        assertEquals(listOf<Long>(4), viewModel.state.value.idNumbers())
+    }
+
+    @Test
     fun `the reel closes when its only design is gone before it opens`() = runTest {
         val viewModel = reel(opened = 9, list = DesignList.OnlyThisOne)
 

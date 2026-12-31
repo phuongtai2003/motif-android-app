@@ -98,7 +98,7 @@ internal class DetailViewModel(
 
             AddToCollection -> addToCollection()
 
-            GoBack -> if (state.value.isChanged) askToKeepChanges(true) else send(DetailEffect.GoBack)
+            GoBack -> goBack()
 
             StayWithChanges -> askToKeepChanges(false)
 
@@ -156,12 +156,23 @@ internal class DetailViewModel(
         if (shownDesign != null) send(DetailEffect.Navigate(AddToCollectionNavKey(shownDesign)))
     }
 
+    private fun goBack() {
+        viewModelScope.launch {
+            write?.join()
+            if (state.value.isChanged) askToKeepChanges(true) else send(DetailEffect.GoBack)
+        }
+    }
+
     private fun askToKeepChanges(asks: Boolean) = _state.update { it.copy(asksToKeepChanges = asks) }
 
     private fun keepChanges() = launchWrite { design, recipe ->
         askToKeepChanges(false)
-        when (rateDesign(DesignRating.SaveCopy(design.id, recipe))) {
-            is DesignWriteResult.Written -> send(DetailEffect.GoBack)
+        when (val result = rateDesign(DesignRating.SaveCopy(design.id, recipe))) {
+            is DesignWriteResult.Written -> {
+                _state.update { it.copy(design = Design(result.id, recipe, isSaved = true)) }
+                send(DetailEffect.GoBack)
+            }
+
             DesignWriteResult.Failed -> showMessage(DetailMessage.COULD_NOT_SAVE)
         }
     }

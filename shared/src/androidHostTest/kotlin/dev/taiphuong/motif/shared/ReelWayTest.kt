@@ -45,6 +45,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+private const val MILLIS_INTO_SWIPE = 320L
+private const val MILLIS_UNTIL_SWIPE_RESTS = 416L
+
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp")
 class ReelWayTest {
@@ -141,6 +144,43 @@ class ReelWayTest {
 
         assertShows(3)
         assertEquals(listOf(DesignId(6)), runBlocking { designs.observeSavedDesigns().first() }.map { it.id })
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a tap on Library while a swipe in Feed still moves leaves the reel of Library as it was`() {
+        runBlocking { listOf(5L, 4L).forEach { designs.save(DesignId(it)) } }
+        openApp()
+        composeRule.onNode(hasText("Library") and isSelectable()).performClick()
+        page(4).assertIsDisplayed()
+        composeRule.onNode(hasText("Feed") and isSelectable()).performClick()
+        page(1).assertIsDisplayed()
+
+        composeRule.mainClock.autoAdvance = false
+        page(1).performTouchInput { swipeUp(startY = height * 0.6f, endY = height * 0.4f, durationMillis = 60) }
+        composeRule.mainClock.advanceTimeBy(MILLIS_INTO_SWIPE)
+        composeRule.onNode(hasText("Library") and isSelectable()).performClick()
+        composeRule.mainClock.autoAdvance = true
+
+        cell(4).assertIsSelected()
+        page(4).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a tap on another design in the frame where a swipe comes to rest shows that design`() {
+        openApp()
+        cell(1).performClick()
+        page(1).assertIsDisplayed()
+
+        composeRule.mainClock.autoAdvance = false
+        page(1).performTouchInput { swipeUp(startY = height * 0.6f, endY = height * 0.4f, durationMillis = 60) }
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_SWIPE_RESTS)
+        cell(4).performClick()
+        composeRule.mainClock.autoAdvance = true
+
+        cell(4).assertIsSelected()
+        page(4).assertIsDisplayed()
     }
 
     private fun openApp() = composeRule.setContent {

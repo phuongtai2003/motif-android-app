@@ -1,9 +1,15 @@
 package dev.taiphuong.motif.feature.detail.impl.reel.component
 
+import androidx.compose.animation.core.snap
+import androidx.compose.foundation.gestures.TargetedFlingBehavior
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -15,6 +21,16 @@ import androidx.compose.ui.input.pointer.pointerInput
 
 private const val NEXT = 1
 private const val PREVIOUS = -1
+
+@Composable
+internal fun pageFling(pagerState: PagerState): TargetedFlingBehavior {
+    val animationScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    return if (animationScale == 0f) {
+        PagerDefaults.flingBehavior(pagerState, snapAnimationSpec = snap())
+    } else {
+        PagerDefaults.flingBehavior(pagerState)
+    }
+}
 
 internal fun Modifier.onPageKey(onMove: (Int) -> Unit): Modifier = onPreviewKeyEvent { event ->
     val direction = when (event.key) {

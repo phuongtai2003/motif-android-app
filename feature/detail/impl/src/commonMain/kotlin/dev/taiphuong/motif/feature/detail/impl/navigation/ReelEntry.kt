@@ -14,7 +14,7 @@ fun EntryProviderScope<NavKey>.reelEntry(navigator: Navigator) {
         ReelScreen(
             viewModel = koinViewModel<ReelViewModel> { parametersOf(key) },
             openedDesign = key.designId,
-            onKeepPlace = { id -> navigator.changeKey(ReelNavKey(id, key.list)) },
+            onKeepPlace = { id -> navigator.changeKey(from = key, to = ReelNavKey(id, key.list)) },
             onNavigate = navigator::navigate,
             onGoBack = navigator::goBack,
             onLeaveMissingDesign = { navigator.goBackFrom(key) },

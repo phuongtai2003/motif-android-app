@@ -37,7 +37,7 @@ class ObserveIdsOfList(designs: DesignRepository, collections: CollectionReposit
 
 // :core:navigation, Navigator
 fun showDetail(key: NavKey)              // changed: with a key of this class below, drops what is above it and replaces it
-fun changeKey(key: NavKey)               // replaces the key of this class, and leaves what is above it
+fun changeKey(from: NavKey, to: NavKey)  // replaces exactly this key on any stack, and leaves what is above it
 fun lastKeyAbove(key: NavKey): NavKey?   // the key above, or the one that Back just closed
 
 // :core:render
@@ -54,7 +54,7 @@ val LocalOnStatusBarColor: ProvidableCompositionLocal<(Color?) -> Unit>
 
 // :feature:detail:impl, reel/
 data class ReelUiState(val ids: List<DesignId>, val shown: Int, val designs: Map<DesignId, ReelDesign?>)
-sealed interface ReelIntent { Open(id), Show(page), ToggleSave, ShowPrompt, Customize, Left, GoBack }
+sealed interface ReelIntent { Open(id), Show(page, from), ToggleSave, ShowPrompt, Customize, Left, GoBack }
 sealed interface ReelEffect { KeepPlace(id), Navigate(key), ShowSaveFailure, GoBack, LeaveMissingDesign }
 
 // :feature:feed:api, third pull request

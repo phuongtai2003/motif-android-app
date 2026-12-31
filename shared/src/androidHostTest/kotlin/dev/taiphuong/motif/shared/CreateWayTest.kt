@@ -2,7 +2,9 @@ package dev.taiphuong.motif.shared
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -265,6 +267,23 @@ class CreateWayTest {
         waitForDonePanel()
 
         composeRule.onNode(hasContentDescription("Expand")).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = TWO_PANES_WINDOW)
+    fun `the reel of Create holds only the newest design after Make it again`() {
+        startRequest()
+        finishRequest()
+        waitForReel()
+
+        tap(hasText("Make it again"))
+        waitForMadeDesigns(count = 2)
+        waitForDonePanel()
+
+        val nextDesign = SemanticsMatcher("has another page") { node ->
+            node.config.getOrNull(SemanticsActions.CustomActions).orEmpty().any { it.label == "Next design" }
+        }
+        composeRule.onAllNodes(nextDesign).assertCountEquals(0)
     }
 
     @Test

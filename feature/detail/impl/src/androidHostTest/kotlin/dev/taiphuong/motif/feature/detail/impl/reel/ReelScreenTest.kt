@@ -2,8 +2,10 @@ package dev.taiphuong.motif.feature.detail.impl.reel
 
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
@@ -14,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
@@ -25,12 +28,15 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performMouseInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.swipeDown
@@ -60,14 +66,21 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val STATUS_BAR_DP = 24
 private const val PLAY_BUTTON_DP = 56f
+private const val FRAMES_TO_REST = 4
+
+private class ChangeableMotion : MotionDurationScale {
+    override var scaleFactor by mutableFloatStateOf(1f)
+}
 
 @OptIn(ExperimentalTestApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xhdpi")
 class ReelScreenTest {
+    private val motion = ChangeableMotion()
+
     @get:Rule
-    val composeRule = createAndroidComposeRule<ComponentActivity>()
+    val composeRule = createAndroidComposeRule<ComponentActivity>(ComposeUiTestConfig(effectContext = motion))
 
     private val fiveDesigns = (1L..5).map { sampleDesign(it, "Design $it") }
     private val designs = FakeDesignRepository(fiveDesigns)
@@ -107,6 +120,24 @@ class ReelScreenTest {
             swipeDown(startY = height * 0.1f, endY = height * 0.9f, durationMillis = 40)
         }
         assertShows(3)
+    }
+
+    @Test
+    fun `without animations a quick swipe and a slow drag each show the next design at once`() {
+        motion.scaleFactor = 0f
+        show()
+        val topAtRest = topOf(page(3))
+        composeRule.mainClock.autoAdvance = false
+
+        composeRule.onRoot().performTouchInput {
+            swipeUp(startY = height * 0.6f, endY = height * 0.4f, durationMillis = 60)
+        }
+        assertShowsAtOnce(4, topAtRest)
+
+        composeRule.onRoot().performTouchInput {
+            swipeUp(startY = height * 0.9f, endY = height * 0.3f, durationMillis = 2_000)
+        }
+        assertShowsAtOnce(5, topAtRest)
     }
 
     @Test
@@ -293,6 +324,23 @@ class ReelScreenTest {
     }
 
     @Test
+    fun `an accessibility action on Save of a page that still moves asks when its design is in a collection`() {
+        val next = DesignId(4)
+        designs.setDesigns(fiveDesigns.map { if (it.id == next) it.copy(isSaved = true, collectionCount = 1) else it })
+        show()
+        composeRule.mainClock.autoAdvance = false
+        composeRule.onRoot().performTouchInput {
+            swipeUp(startY = height * 0.6f, endY = height * 0.4f, durationMillis = 60)
+        }
+        composeRule.mainClock.advanceTimeBy(200)
+
+        composeRule.onAllNodesWithContentDescription("Save").onLast().performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.mainClock.autoAdvance = true
+
+        composeRule.onNodeWithText("It also leaves its collection.").assertIsDisplayed()
+    }
+
+    @Test
     fun `a failed save shows a message`() {
         designs.failsWrites = true
         show()
@@ -340,6 +388,17 @@ class ReelScreenTest {
         assertTrue(360 * scale * density <= screenWidth + 1)
         assertTrue(play.bottom <= button("Save").bounds().top)
     }
+
+    private fun assertShowsAtOnce(design: Long, topAtRest: Float) {
+        repeat(FRAMES_TO_REST) {
+            composeRule.mainClock.advanceTimeByFrame()
+            composeRule.waitForIdle()
+        }
+        assertEquals(topAtRest, topOf(page(design)))
+        assertEquals(DesignId(design), openedDesign)
+    }
+
+    private fun topOf(page: SemanticsNodeInteraction) = page.fetchSemanticsNode().positionInRoot.y
 
     private fun assertShows(design: Long) {
         composeRule.waitForIdle()

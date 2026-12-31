@@ -56,7 +56,7 @@ internal class ReelViewModel(
     fun onIntent(intent: ReelIntent) {
         when (intent) {
             is ReelIntent.Open -> open(intent.id)
-            is ReelIntent.Show -> show(intent.page)
+            is ReelIntent.Show -> if (intent.from == null || intent.from == state.value.shownId) show(intent.page)
             ReelIntent.ToggleSave -> toggleSave()
             ReelIntent.ShowPrompt -> withShownDesign { send(ReelEffect.Navigate(PromptNavKey(it.id))) }
             ReelIntent.Customize -> withShownDesign { send(ReelEffect.Navigate(DetailNavKey(it.id))) }
@@ -99,7 +99,13 @@ internal class ReelViewModel(
         if (id == state.value.shownId) return
         openedDesign = id
         if (id !in state.value.designs) openedDesignToRead = id
-        _state.update { if (it.ids.isEmpty()) it else it.showing(id) }
+        _state.update {
+            when {
+                it.ids.isEmpty() -> it
+                key.list == DesignList.OnlyThisOne -> it.copy(ids = listOf(id), shown = 0)
+                else -> it.showing(id)
+            }
+        }
     }
 
     private fun show(page: Int) {

@@ -704,6 +704,36 @@ class DetailViewModelTest {
         assertNull(after.highlightedToken)
     }
 
+    @Test
+    fun `Back while a changed design is still being saved does not lead to a second copy`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(Shuffle)
+        designs.writeMillis = 100
+
+        viewModel.onIntent(ToggleSave)
+        viewModel.onIntent(GoBack)
+        advanceUntilIdle()
+        if (viewModel.state.value.asksToKeepChanges) viewModel.onIntent(KeepChanges)
+        advanceUntilIdle()
+
+        assertEquals(1, savedDesigns().size)
+    }
+
+    @Test
+    fun `Back while kept changes are still being saved does not ask again`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(Shuffle)
+        viewModel.onIntent(GoBack)
+        designs.writeMillis = 100
+
+        viewModel.onIntent(KeepChanges)
+        viewModel.onIntent(GoBack)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertEquals(1, savedDesigns().size)
+    }
+
     private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {
         viewModelScope.launch { effects.toList(it) }
     }

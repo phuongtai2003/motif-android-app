@@ -161,31 +161,41 @@ class NavigatorTest {
     }
 
     @Test
-    fun `a changed key takes the place of its kind and leaves what is above it`() {
+    fun `a changed key takes the place of the old one and leaves what is above it`() {
         navigator.showDetail(ItemKey(1))
         navigator.navigate(CustomizeKey)
 
-        navigator.changeKey(ItemKey(2))
+        navigator.changeKey(ItemKey(1), ItemKey(2))
 
         assertEquals(listOf(HomeKey, ItemKey(2), CustomizeKey), homeStack)
     }
 
     @Test
-    fun `a changed key without one of its kind on the selected stack changes nothing`() {
+    fun `a changed key takes the place of the old one on the stack of another tab`() {
         navigator.showDetail(ItemKey(1))
         navigator.selectDestination(LibraryKey)
+        navigator.showDetail(ItemKey(3))
 
-        navigator.changeKey(ItemKey(2))
+        navigator.changeKey(ItemKey(1), ItemKey(2))
 
-        assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
-        assertEquals(listOf<NavKey>(LibraryKey), libraryStack)
+        assertEquals(listOf(HomeKey, ItemKey(2)), homeStack)
+        assertEquals(listOf(LibraryKey, ItemKey(3)), libraryStack)
+    }
+
+    @Test
+    fun `a changed key whose old one is on no stack changes nothing`() {
+        navigator.showDetail(ItemKey(3))
+
+        navigator.changeKey(ItemKey(1), ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(3)), homeStack)
     }
 
     @Test
     fun `the last key above a list is the open one, and after Back the closed one`() {
         assertNull(navigator.lastKeyAbove(HomeKey))
         navigator.showDetail(ItemKey(1))
-        navigator.changeKey(ItemKey(2))
+        navigator.changeKey(ItemKey(1), ItemKey(2))
         assertEquals(ItemKey(2), navigator.lastKeyAbove(HomeKey))
         navigator.navigate(CustomizeKey)
 

@@ -29,7 +29,7 @@ internal fun ReelUiState.idsAroundShown(): List<DesignId> =
 internal sealed interface ReelIntent {
     data class Open(val id: DesignId) : ReelIntent
 
-    data class Show(val page: Int) : ReelIntent
+    data class Show(val page: Int, val from: DesignId? = null) : ReelIntent
 
     data object ToggleSave : ReelIntent
 

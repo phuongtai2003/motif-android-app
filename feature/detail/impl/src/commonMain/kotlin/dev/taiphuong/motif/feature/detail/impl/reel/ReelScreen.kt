@@ -35,6 +35,7 @@ import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_could_not_save
@@ -45,6 +46,7 @@ import dev.taiphuong.motif.feature.detail.impl.reel.component.ReelBarHeight
 import dev.taiphuong.motif.feature.detail.impl.reel.component.ReelPage
 import dev.taiphuong.motif.feature.detail.impl.reel.component.onPageKey
 import dev.taiphuong.motif.feature.detail.impl.reel.component.onWheelStep
+import dev.taiphuong.motif.feature.detail.impl.reel.component.pageFling
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -115,16 +117,22 @@ internal fun ReelContent(
     onIntent: (ReelIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var asksToUnsave by rememberSaveable { mutableStateOf(false) }
-    val shownDesign = state.shownDesign?.design
-    val collectionsToLeave = if (shownDesign?.isSaved == true) shownDesign.collectionCount else 0
+    var designToUnsave by rememberSaveable { mutableStateOf<Long?>(null) }
+    val idToUnsave = designToUnsave?.let(::DesignId)
+    val collectionsToLeave = state.designs[idToUnsave]?.design?.collectionsToLeave() ?: 0
     Box(modifier.fillMaxSize()) {
         if (state.ids.isNotEmpty()) {
             ReelPages(
                 state = state,
                 showsBack = showsBack,
                 onIntent = onIntent,
-                onSaveClick = { if (collectionsToLeave > 0) asksToUnsave = true else onIntent(ReelIntent.ToggleSave) },
+                onSaveClick = { design ->
+                    if (design.collectionsToLeave() > 0) {
+                        designToUnsave = design.id.value
+                    } else {
+                        onIntent(ReelIntent.ToggleSave)
+                    }
+                },
             )
         }
         SnackbarHost(
@@ -132,24 +140,27 @@ internal fun ReelContent(
             modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = ReelBarHeight),
         )
     }
-    if (asksToUnsave && collectionsToLeave > 0) {
+    if (idToUnsave != null && collectionsToLeave > 0) {
         RemoveFromSavedDialog(
             collectionCount = collectionsToLeave,
             onConfirm = {
-                asksToUnsave = false
+                designToUnsave = null
+                onIntent(ReelIntent.Show(state.ids.indexOf(idToUnsave)))
                 onIntent(ReelIntent.ToggleSave)
             },
-            onDismiss = { asksToUnsave = false },
+            onDismiss = { designToUnsave = null },
         )
     }
 }
+
+private fun Design.collectionsToLeave(): Int = if (isSaved) collectionCount else 0
 
 @Composable
 private fun ReelPages(
     state: ReelUiState,
     showsBack: Boolean,
     onIntent: (ReelIntent) -> Unit,
-    onSaveClick: () -> Unit,
+    onSaveClick: (Design) -> Unit,
 ) {
     val pagerState = rememberPagerAt(state, onIntent)
     val focusRequester = remember { FocusRequester() }
@@ -172,6 +183,7 @@ private fun ReelPages(
             }
             .focusRequester(focusRequester)
             .focusTarget(),
+        flingBehavior = pageFling(pagerState),
     ) { page ->
         val id = state.ids[page]
         val showThisPage = { if (page != state.shown) onIntent(ReelIntent.Show(page)) }
@@ -189,7 +201,7 @@ private fun ReelPages(
                     },
                     onSaveClick = {
                         showThisPage()
-                        onSaveClick()
+                        onSaveClick(reelDesign.design)
                     },
                 )
 
@@ -202,12 +214,15 @@ private fun ReelPages(
 @Composable
 private fun rememberPagerAt(state: ReelUiState, onIntent: (ReelIntent) -> Unit): PagerState {
     val pageCount by rememberUpdatedState(state.ids.size)
+    val shownId by rememberUpdatedState(state.shownId)
     val currentOnIntent by rememberUpdatedState(onIntent)
     val pagerState = remember { PagerState(currentPage = state.shown) { pageCount } }
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.drop(1).collect { currentOnIntent(ReelIntent.Show(it)) }
+        snapshotFlow { pagerState.settledPage }.drop(1).collect {
+            currentOnIntent(ReelIntent.Show(it, from = shownId))
+        }
     }
-    LaunchedEffect(pagerState, state.shown) {
+    LaunchedEffect(pagerState, state.shownId) {
         if (pagerState.settledPage != state.shown) pagerState.scrollToPage(state.shown)
     }
     return pagerState

@@ -394,7 +394,7 @@ class PaneScenesTest {
         show()
         open(reelKey(1))
         composeRule.onNodeWithText("Changes: 0").performClick()
-        composeRule.runOnIdle { navigator.changeKey(reelKey(2)) }
+        composeRule.runOnIdle { navigator.changeKey(reelKey(1), reelKey(2)) }
         open(DetailNavKey(DesignId(2)))
         composeRule.onNodeWithTag(CUSTOMIZE).assertIsDisplayed()
 
@@ -414,7 +414,7 @@ class PaneScenesTest {
     fun `Back from Customize beside the list shows the same design of the reel, then Back closes the app`() {
         show()
         open(reelKey(1))
-        composeRule.runOnIdle { navigator.changeKey(reelKey(2)) }
+        composeRule.runOnIdle { navigator.changeKey(reelKey(1), reelKey(2)) }
         open(DetailNavKey(DesignId(2)))
         composeRule.onNodeWithTag(CUSTOMIZE).assertIsDisplayed()
         composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
@@ -475,7 +475,7 @@ class PaneScenesTest {
 
         lists.forEach { list ->
             composeRule.runOnIdle { navigator.showDetail(ReelNavKey(DesignId(1), list)) }
-            composeRule.runOnIdle { navigator.changeKey(ReelNavKey(DesignId(2), list)) }
+            composeRule.runOnIdle { navigator.changeKey(ReelNavKey(DesignId(1), list), ReelNavKey(DesignId(2), list)) }
 
             restoration.emulateSavedInstanceStateRestore()
 
