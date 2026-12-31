@@ -311,7 +311,7 @@ Writing costs about 45 ms a token, so the reply for a template is one line of fl
 
 - Unknown template: reject. Unknown tokens, slots or blocks: drop.
 - Numbers are clamped, wrong colors and options get the default, texts are trimmed and cut.
-- `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white. In colors that Gemma picks it needs 7:1, and code moves `bg` and `surface` for that.
+- `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white. In colors that Gemma picks it needs 9:1, and code moves `bg` and `surface` for that.
 - From Milestone 8, same template and nearly the same colors as one of the last 30 designs of Feed: invalid for Load more.
 
 ### 7.7 Reading a request or a picture

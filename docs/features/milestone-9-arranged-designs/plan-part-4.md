@@ -94,8 +94,8 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] Fix: a name from Gemma has at most 60 characters.
 - [x] Fix: with Gemma, a component counts only when the request names it. `NamedComponent.kt`, `ReadDesignRequest.kt`.
 - [x] Fix: a screen with a field is offered a button, and the hint asks for one line for each field. `PartsPrompt.kt`, `ArrangePrompt.kt`.
-- [x] Fix: a repeated button or block goes. `ArrangedReply.kt`.
-- [x] Fix: text has 7:1 in Gemma's colors, 4.5:1 left medium colors hard to read. `ReadableTokens.kt`, `CreateDesign.kt`.
+- [x] Fix: a repeated button or block goes, and a link with the text of a button. `ArrangedReply.kt`.
+- [x] Fix: text has 9:1 in Gemma's colors, because 4.5:1 leaves soft texts on medium colors hard to read. `ReadableTokens.kt`, `CreateDesign.kt`.
 
 ## Test cases
 
@@ -154,4 +154,5 @@ Pull request 2:
 - [x] Review: ready, 31 December 2026, 1e12c91f. Its problem with pale buttons is fixed. A second one is accepted: a request without a type that Gemma read as a screen stays a screen after a change to a small model
 - [x] Security testing: ready, 31 December 2026, 1e12c91f, for both pull requests. Its two low findings are fixed
 - [x] Testing: ready, 31 December 2026, 33e1eaae on Android, 3c98739f on the iOS simulator
-- [ ] Review and testing of the last four fixes
+- [x] Review of the last four fixes: ready, 31 December 2026, b6ce0d26. Its two problems are fixed, soft texts on medium colors and a link that removed the button
+- [ ] Testing of the last four fixes
