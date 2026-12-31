@@ -28,7 +28,13 @@ tasks.test {
     inputs.files(
         fileTree(rootDir) {
             include("**/*.kt", "**/*.kts", "**/*.java", "**/src/**/strings.xml", "data/generation/models.json")
-            include("gradle/libs.versions.toml", "**/*.pro", "**/*.keep", "**/src/**/AndroidManifest.xml")
+            include(
+                "gradle/libs.versions.toml",
+                "litert-gpu/build.sh",
+                "**/*.pro",
+                "**/*.keep",
+                "**/src/**/AndroidManifest.xml",
+            )
             include("**/*.swift", "**/project.pbxproj", "**/*.def")
             include("**/src/screenshots/**/*.png")
             include("**/*.plist", "**/*.xcconfig", "**/*.entitlements")

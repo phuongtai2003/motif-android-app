@@ -91,6 +91,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+litert-gpu = { module = "com.google.ai.edge.litert:litert-gpu", version = { strictly = "2.5.0-gentle" } }
 litertlm-android = { module = "com.google.ai.edge.litertlm:litertlm-android", version.ref = "litertlm" }
 guava = { module = "com.google.guava:guava", version.ref = "guava" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
