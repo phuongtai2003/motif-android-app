@@ -2,7 +2,10 @@ package dev.taiphuong.motif.domain.design.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.samplePresets
+import dev.taiphuong.motif.core.testing.fixture.variedPresets
+import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -43,6 +46,8 @@ class ShuffleTest {
         ),
     )
     private val twoTonePresets = Presets(listOf(brutalist, glass), listOf(warm, midnight))
+
+    private val blockPresets = twoTonePresets.copy(styles = twoTonePresets.styles + variedPresets.styles)
 
     private val sampler = musicCard03.copy(
         id = "sampler_01",
@@ -291,5 +296,55 @@ class ShuffleTest {
         val tagged = recipe.copy(tags = listOf("calm", "ocean", "harbor", "night"))
 
         assertEquals(listOf("brutalist", "warm", "calm", "ocean"), shuffled(tagged).tags)
+    }
+
+    @Test
+    fun `100 shuffles of a design made of blocks keep its rows and stay readable`() = sampleBlocks.forEach { sample ->
+        repeat(100) { seed ->
+            val result = shuffled(sample.recipe, presets = blockPresets, seed = seed)
+
+            val blocks = checkNotNull(result.blocks)
+            assertEquals(sample.arrangement.rows, blocks.rows)
+            assertEquals(blocks.kinds, blocks.looks.keys)
+            assertEquals(sharedTokens.keys, result.tokens.keys)
+            assertTrue(result.tokens.all { (name, value) -> sharedTokens.getValue(name).accepts(value) }, "$result")
+            assertTrue(result.textContrast() >= MIN_TEXT_CONTRAST, "$result")
+            val hasLoudStyle = result.tags.first() in listOf("brutalist", "retro", "playful")
+            assertTrue(hasLoudStyle || blocks.looks.values.none { it.isLoud }, "$result")
+        }
+    }
+
+    @Test
+    fun `locked looks and colors stay and an open text gets readable on them`() = sampleBlocks.forEach { sample ->
+        val gray = TokenValue.Color("#777777")
+        val onGray = sample.recipe.copy(tokens = sample.recipe.tokens + mapOf("bg" to gray, "surface" to gray))
+        val locks = ShuffleLocks(setOf("bg", "surface"), areLooksLocked = true)
+        val shownColors = sample.arrangement.toManifest(sample.title).tokens.keys.intersect(locks.tokens)
+
+        seeds.forEach { seed ->
+            val result = shuffled(onGray, locks, blockPresets, seed)
+
+            assertEquals(onGray.blocks, result.blocks)
+            shownColors.forEach { assertEquals(gray, result.tokens[it], "$it of $result") }
+            assertTrue(result.textContrast() >= MIN_TEXT_CONTRAST, "$result")
+        }
+    }
+
+    @Test
+    fun `a design made of blocks changes until its looks and all its shown tokens are locked`() {
+        val sample = sampleBlocks.first()
+        val shownTokens = sample.arrangement.toManifest(sample.title).tokens.keys
+
+        val lockedTokens = shuffle(sample.recipe, ShuffleLocks(shownTokens))
+        val everythingLocked = shuffle(sample.recipe, ShuffleLocks(shownTokens, areLooksLocked = true))
+
+        val recipe = assertIs<ShuffleResult.Shuffled>(lockedTokens).recipe
+        shownTokens.forEach { assertEquals(sample.recipe.tokens[it], recipe.tokens[it], it) }
+        assertEquals(ShuffleResult.EverythingLocked, everythingLocked)
+    }
+
+    private fun Recipe.textContrast(): Double {
+        val (text, page) = listOf("text", "bg").map { (tokens.getValue(it) as TokenValue.Color).hex }
+        return minOf(contrastRatio(text, page), contrastRatio(text, checkNotNull(colorBehindText(tokens))))
     }
 }

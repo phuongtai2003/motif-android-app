@@ -12,7 +12,11 @@ import kotlin.random.Random
 
 private const val CONTRAST_WITHOUT_TEXT = 21.0
 
-data class ShuffleLocks(val tokens: Set<String> = emptySet(), val isTemplateLocked: Boolean = true)
+data class ShuffleLocks(
+    val tokens: Set<String> = emptySet(),
+    val isTemplateLocked: Boolean = true,
+    val areLooksLocked: Boolean = false,
+)
 
 sealed interface ShuffleResult {
     data class Shuffled(val recipe: Recipe, val manifest: TemplateManifest) : ShuffleResult
@@ -26,15 +30,39 @@ fun shuffleRecipe(
     templates: List<TemplateManifest>,
     presets: Presets,
     random: Random,
+): ShuffleResult =
+    if (recipe.blocks == null) {
+        shuffleTemplate(recipe, locks, templates, presets, random)
+    } else {
+        shuffleBlocks(recipe, recipe.blocks, locks, presets, random)
+    }
+
+private fun shuffleTemplate(
+    recipe: Recipe,
+    locks: ShuffleLocks,
+    templates: List<TemplateManifest>,
+    presets: Presets,
+    random: Random,
 ): ShuffleResult {
     val templateChoices = templateChoices(recipe, locks, templates)
     val manifest = templateChoices.random(random)
     val openTokens = manifest.tokens.keys.filter { recipe.isOpen(it, locks) }.toSet()
     if (openTokens.isEmpty() && templateChoices.size == 1) return ShuffleResult.EverythingLocked
 
-    val shuffle = Shuffle(recipe, manifest, openTokens, random)
-    val candidate = shuffle.pickCandidate(presets)
-    return ShuffleResult.Shuffled(shuffle.recipeOf(candidate, presets), manifest)
+    val candidates = candidatesOf(recipe, manifest.tokens.keys, openTokens, presets, random)
+    val candidate = candidates.firstOrNull { it.textContrast() >= MIN_TEXT_CONTRAST }
+        ?: mostReadable(candidates, openTokens)
+    val shuffled = recipe.copy(
+        template = manifest.id,
+        slots = if (manifest.id == recipe.template) recipe.slots else manifest.slots.mapValues { it.value.default },
+        tokens = candidate.tokens,
+        tags = recipe.tagsWith(
+            newStyle = candidate.style.takeIf { style -> openTokens.any { it in style.ranges } },
+            newTone = candidate.tone.takeIf { openTokens.any { it in colorTokens } },
+            presets = presets,
+        ),
+    )
+    return ShuffleResult.Shuffled(shuffled, manifest)
 }
 
 private fun templateChoices(
@@ -46,12 +74,12 @@ private fun templateChoices(
     return if (locks.isTemplateLocked) listOf(current) else templates.filter { it.type == current.type }
 }
 
-private fun Recipe.isOpen(token: String, locks: ShuffleLocks): Boolean {
+internal fun Recipe.isOpen(token: String, locks: ShuffleLocks): Boolean {
     val isNew = token !in tokens
     return isNew || (token !in locks.tokens && usesToken(token))
 }
 
-private data class Candidate(val style: StylePreset, val tone: TonePreset, val tokens: Map<String, TokenValue>) {
+internal data class Candidate(val style: StylePreset, val tone: TonePreset, val tokens: Map<String, TokenValue>) {
     fun textContrast(): Double {
         val text = tokens["text"] as? TokenValue.Color ?: return CONTRAST_WITHOUT_TEXT
         val behind = colorBehindText(tokens) ?: return CONTRAST_WITHOUT_TEXT
@@ -64,49 +92,32 @@ private data class Candidate(val style: StylePreset, val tone: TonePreset, val t
     }
 }
 
-private class Shuffle(
-    private val recipe: Recipe,
-    private val manifest: TemplateManifest,
-    private val openTokens: Set<String>,
-    private val random: Random,
-) {
-    fun pickCandidate(presets: Presets): Candidate {
-        val candidates = presets.styles
-            .flatMap { style -> presets.tones.map { tone -> candidateOf(style, tone) } }
-            .shuffled(random)
-        return candidates.firstOrNull { it.textContrast() >= MIN_TEXT_CONTRAST }
-            ?: mostReadable(candidates)
-    }
+private fun mostReadable(candidates: List<Candidate>, openTokens: Set<String>): Candidate =
+    if ("text" in openTokens) candidates.first().withReadableText() else candidates.maxBy { it.textContrast() }
 
-    fun recipeOf(candidate: Candidate, presets: Presets): Recipe = recipe.copy(
-        template = manifest.id,
-        slots = if (manifest.id == recipe.template) recipe.slots else manifest.slots.mapValues { it.value.default },
-        tokens = candidate.tokens,
-        tags = tagsOf(candidate, presets),
-    )
-
-    private fun mostReadable(candidates: List<Candidate>): Candidate =
-        if ("text" in openTokens) candidates.first().withReadableText() else candidates.maxBy { it.textContrast() }
-
-    private fun candidateOf(style: StylePreset, tone: TonePreset): Candidate {
-        val palette = tone.palettes.random(random)
-        val tokens = manifest.tokens.keys.associateWith { token ->
-            if (token in openTokens) newValue(token, style, palette, random) else recipe.tokens.getValue(token)
+internal fun candidatesOf(
+    recipe: Recipe,
+    tokenNames: Set<String>,
+    openTokens: Set<String>,
+    presets: Presets,
+    random: Random,
+): List<Candidate> {
+    val candidates = presets.styles.flatMap { style ->
+        presets.tones.map { tone ->
+            val palette = tone.palettes.random(random)
+            val tokens = tokenNames.associateWith { token ->
+                if (token in openTokens) newValue(token, style, palette, random) else recipe.tokens.getValue(token)
+            }
+            Candidate(style, tone, tokens)
         }
-        return Candidate(style, tone, tokens)
     }
+    return candidates.shuffled(random)
+}
 
-    private fun tagsOf(candidate: Candidate, presets: Presets): List<String> {
-        val hasStyleValue = openTokens.any { it in candidate.style.ranges }
-        val hasToneColor = openTokens.any { it in colorTokens }
-        val newTags = listOfNotNull(
-            candidate.style.name.takeIf { hasStyleValue },
-            candidate.tone.name.takeIf { hasToneColor },
-        )
-        val replacedTags = buildSet {
-            if (hasStyleValue) addAll(presets.styles.map { it.name })
-            if (hasToneColor) addAll(presets.tones.map { it.name })
-        }
-        return (newTags + (recipe.tags - replacedTags)).take(MAX_TAGS)
+internal fun Recipe.tagsWith(newStyle: StylePreset?, newTone: TonePreset?, presets: Presets): List<String> {
+    val replacedTags = buildSet {
+        if (newStyle != null) addAll(presets.styles.map { it.name })
+        if (newTone != null) addAll(presets.tones.map { it.name })
     }
+    return (listOfNotNull(newStyle?.name, newTone?.name) + (tags - replacedTags)).take(MAX_TAGS)
 }
