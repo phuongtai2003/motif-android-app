@@ -102,3 +102,4 @@ The strategy is in `docs/project-overview.md`.
 - Colors or texts written directly in a composable.
 - `GridCells.Adaptive`, `RemoteMediator`, or generation while scrolling, except by `LoadMore`.
 - Anything on the "Do not build" list of `docs/motif.md`.
+- Workarounds: a wait or retry that hides a race, an error caught and forgotten, reflection, a suppressed warning, a loosened test, a library held back. Fix the cause instead. When it lies in a library or a phone, ask first, keep the workaround in one place with a test, and list it under "Known gaps" in `docs/project-overview.md` with what would end it.
