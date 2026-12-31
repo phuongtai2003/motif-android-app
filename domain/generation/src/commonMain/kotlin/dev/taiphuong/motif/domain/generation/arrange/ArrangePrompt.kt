@@ -136,7 +136,7 @@ private fun hintOf(kind: BlockKind): String = when (kind) {
 
     BlockKind.SECOND_BUTTON -> "link: second action"
 
-    BlockKind.FIELD -> "input: hint"
+    BlockKind.FIELD -> "input: what to type, such as Your email   (one line for each field)"
 
     BlockKind.SWITCH -> "switch: text | on or off"
 

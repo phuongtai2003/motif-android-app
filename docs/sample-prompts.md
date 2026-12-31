@@ -104,7 +104,7 @@ You write it as short lines of text. Each line is one block: "kind: value | valu
 title: heading
 label: small caption
 text: one or two sentences to read
-input: hint
+input: what to type, such as Your email   (one line for each field)
 button: main action
 link: second action
 
