@@ -2,7 +2,6 @@ package dev.taiphuong.motif.domain.taste.rule
 
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.StylePreset
-import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.rule.newValue
@@ -18,18 +17,18 @@ private val calmPressMillis = 400..600
 private val mediumPressMillis = 200..350
 
 internal fun newTokens(
-    manifest: TemplateManifest,
+    tokens: Map<String, TokenValue>,
     style: StylePreset,
     palette: Palette,
     feel: Feel,
     random: Random,
-): Map<String, TokenValue> = manifest.tokens.mapValues { (token, valueOfTemplate) ->
+): Map<String, TokenValue> = tokens.mapValues { (token, valueBefore) ->
     val randomOfToken = Random(random.nextInt())
     when (token) {
         "radius" -> valueNearSlider(style.rangeOf(token), feel.sharpness, randomOfToken)
         "space" -> valueNearSlider(style.rangeOf(token), feel.density, randomOfToken)
         "pressEase" -> pressEase(feel.energy)
-        "pressDuration" -> pressDuration(feel.energy, valueOfTemplate, randomOfToken)
+        "pressDuration" -> pressDuration(feel.energy, valueBefore, randomOfToken)
         else -> newValue(token, style, palette, randomOfToken)
     }
 }
@@ -45,8 +44,8 @@ private fun valueNearSlider(range: TokenSpec, slider: Float, random: Random): To
 private fun pressEase(energy: Float): TokenValue =
     TokenValue.Option(if (energy > MOST_MEDIUM_ENERGY) "spring" else "smooth")
 
-private fun pressDuration(energy: Float, valueOfTemplate: TokenValue, random: Random): TokenValue = when {
+private fun pressDuration(energy: Float, valueBefore: TokenValue, random: Random): TokenValue = when {
     energy < LEAST_MEDIUM_ENERGY -> TokenValue.Number(calmPressMillis.random(random))
     energy <= MOST_MEDIUM_ENERGY -> TokenValue.Number(mediumPressMillis.random(random))
-    else -> valueOfTemplate
+    else -> valueBefore
 }

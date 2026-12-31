@@ -65,7 +65,7 @@ private fun TextTheme.textsOf(template: TemplateManifest, index: Int): Map<Strin
 private fun TemplateManifest.tokensOf(look: SampleLook, feel: Feel, random: Random): Map<String, TokenValue> {
     val palette = look.tone?.palettes?.first() ?: ownPalette()
     if (look.style == null) return tokens + palette.colors
-    return newTokens(this, look.style, palette, feel, random)
+    return newTokens(tokens, look.style, palette, feel, random)
 }
 
 private fun TemplateManifest.ownPalette(): Palette = Palette(
