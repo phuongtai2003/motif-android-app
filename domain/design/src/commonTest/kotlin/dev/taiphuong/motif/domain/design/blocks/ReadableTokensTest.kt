@@ -10,6 +10,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
+private val mediumColors = listOf(
+    Triple("#007ACC", "#FFFFFF", "#FFD700"),
+    Triple("#E0F7FA", "#2D9288", "#111111"),
+    Triple("#2D8B9B", "#1A535C", "#FFFFFF"),
+    Triple("#1E90FF", "#FFFFFF", "#111111"),
+    Triple("#87CEEB", "#1E90FF", "#FFFFFF"),
+)
+
 class ReadableTokensTest {
     @Test
     fun `the text of 100 random color sets can be read on the page and on a panel`() {
@@ -39,6 +47,41 @@ class ReadableTokensTest {
 
         assertEquals(paleText["surface"], readableTokens(paleText)["surface"])
         assertNotEquals(blackAndWhite["surface"], readableTokens(blackAndWhite)["surface"])
+    }
+
+    @Test
+    fun `medium colors get text at 7 on the page and the panel and stay at the second call`() {
+        mediumColors.forEach { (page, panel, text) ->
+            listOf(100, 60, 14).forEach { opacity ->
+                val tokens = tokensOf(page, panel, opacity, text)
+
+                val clear = readableTokens(tokens, CLEAR_TEXT_CONTRAST)
+
+                assertTrue(lowestContrast(clear) >= 7.0, "$tokens became $clear")
+                assertEquals(clear, readableTokens(clear, CLEAR_TEXT_CONTRAST))
+                assertEquals(clear, readableTokens(clear))
+            }
+        }
+    }
+
+    @Test
+    fun `random colors get text at 7 too`() {
+        val random = Random(9)
+        repeat(100) {
+            val tokens = tokensOf(randomColor(random), randomColor(random), random.nextInt(5, 101), randomColor(random))
+
+            assertTrue(lowestContrast(readableTokens(tokens, CLEAR_TEXT_CONTRAST)) >= 7.0, "$tokens")
+        }
+    }
+
+    @Test
+    fun `colors with text at 7 stay as they are and the page never moves for text at 4 and a half`() {
+        val clear = tokensOf(page = "#fff4ec", panel = "#FFFFFF", opacity = 100, text = "#2B1712")
+
+        assertEquals(clear, readableTokens(clear, CLEAR_TEXT_CONTRAST))
+        mediumColors.forEach { (page, panel, text) ->
+            assertEquals(TokenValue.Color(page), readableTokens(tokensOf(page, panel, 100, text))["bg"])
+        }
     }
 
     @Test

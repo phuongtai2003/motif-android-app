@@ -279,6 +279,21 @@ class CreateDesignTest {
     }
 
     @Test
+    fun `medium colors of the model end with text at 7 on the page and the panel`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Low Tide\ncolors: #007ACC #2D9288 #FFD700 #FF9F1C #FFFFFF\nbutton: Ring at low tide")
+
+        create(DesignWishes(ComponentType.BUTTON))
+
+        val tokens = savedDesigns().single().recipe.tokens
+        val text = assertIs<TokenValue.Color>(tokens["text"]).hex
+        val page = assertIs<TokenValue.Color>(tokens["bg"]).hex
+        listOf(page, checkNotNull(colorBehindText(tokens))).forEach { background ->
+            assertTrue(contrastRatio(text, background) >= 7.0, "$text on $background")
+        }
+    }
+
+    @Test
     fun `without a wished tone and without colors of the model a planned palette is used and not tagged`() = runTest {
         useArrangingModel()
         queueReplies("name: Low Tide\nbutton: Ring at low tide")
