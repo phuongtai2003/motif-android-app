@@ -50,7 +50,7 @@ internal sealed interface ReelIntent {
 }
 
 internal sealed interface ReelEffect {
-    data class KeepPlace(val id: DesignId) : ReelEffect
+    data class KeepPlace(val id: DesignId, val isOnLastPage: Boolean = false) : ReelEffect
 
     data class Navigate(val key: NavKey) : ReelEffect
 

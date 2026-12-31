@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -11,10 +12,12 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -153,6 +156,36 @@ class LoadMoreTest {
         assertEquals(20 * TRIES_FOR_A_DESIGN, engine.prompts.size)
     }
 
+    @Test
+    fun `a flick down on the text of the last page goes one design back`() {
+        showApp()
+        tap(hasContentDescription("Slow Harbor 1, card"))
+        waitFor(hasContentDescription("Customize"))
+        swipeReel(times = 20)
+        waitFor(hasText("More are on the way"))
+
+        composeRule.onRoot().performTouchInput {
+            swipeDown(startY = height * 0.45f, endY = height * 0.6f, durationMillis = 60)
+        }
+
+        composeRule.onNode(hasContentDescription("Slow Harbor 20, Card")).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-mdpi")
+    fun `in two panes a tap on the last design in Feed leaves the last page`() {
+        showApp()
+        scrollToTheEnd()
+        tap(hasContentDescription("Slow Harbor 20, card"))
+        waitFor(hasContentDescription("Slow Harbor 20, Card"))
+        composeRule.onNode(hasContentDescription("Slow Harbor 20, Card")).performTouchInput { swipeUp() }
+        waitFor(hasText("More are on the way"))
+
+        tap(hasContentDescription("Slow Harbor 20, card"))
+
+        composeRule.onNode(hasContentDescription("Slow Harbor 20, Card")).assertIsDisplayed()
+    }
+
     private fun swipeReel(times: Int) = repeat(times) {
         composeRule.onRoot().performTouchInput { swipeUp() }
         composeRule.waitForIdle()
@@ -160,7 +193,7 @@ class LoadMoreTest {
 
     private fun scrollToTheEnd() {
         waitFor(isGrid)
-        composeRule.onNode(isGrid).performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } }
+        composeRule.onAllNodes(isGrid).onFirst().performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } }
     }
 
     private fun waitUntil(condition: () -> Boolean) = composeRule.waitUntil(WAIT_MILLIS) {

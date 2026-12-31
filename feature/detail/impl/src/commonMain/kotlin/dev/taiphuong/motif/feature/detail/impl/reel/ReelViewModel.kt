@@ -111,7 +111,7 @@ internal class ReelViewModel(
         templateRepository.template(recipe.template)?.let { ReelDesign(copy(recipe = recipe.resolved(it)), it) }
 
     private fun open(id: DesignId) {
-        if (id == state.value.keptId) return
+        if (id == state.value.shownId) return
         openedDesign = id
         if (id !in state.value.designs) openedDesignToRead = id
         _state.update {
@@ -130,7 +130,7 @@ internal class ReelViewModel(
         if (id != null) seenDesigns += id
         if (page == before.shown) return
         _state.update { it.copy(shown = page) }
-        if (id != null) send(ReelEffect.KeepPlace(id))
+        state.value.keptId?.let { send(ReelEffect.KeepPlace(it, isOnLastPage = id == null)) }
     }
 
     private fun toggleSave() = withShownDesign { design ->

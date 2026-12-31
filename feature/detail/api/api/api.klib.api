@@ -59,16 +59,19 @@ final class dev.taiphuong.motif.feature.detail.api/PromptNavKey : androidx.navig
 }
 
 final class dev.taiphuong.motif.feature.detail.api/ReelNavKey : androidx.navigation3.runtime/NavKey { // dev.taiphuong.motif.feature.detail.api/ReelNavKey|null[0]
-    constructor <init>(dev.taiphuong.motif.core.model/DesignId, dev.taiphuong.motif.core.model/DesignList) // dev.taiphuong.motif.feature.detail.api/ReelNavKey.<init>|<init>(dev.taiphuong.motif.core.model.DesignId;dev.taiphuong.motif.core.model.DesignList){}[0]
+    constructor <init>(dev.taiphuong.motif.core.model/DesignId, dev.taiphuong.motif.core.model/DesignList, kotlin/Boolean = ...) // dev.taiphuong.motif.feature.detail.api/ReelNavKey.<init>|<init>(dev.taiphuong.motif.core.model.DesignId;dev.taiphuong.motif.core.model.DesignList;kotlin.Boolean){}[0]
 
     final val designId // dev.taiphuong.motif.feature.detail.api/ReelNavKey.designId|{}designId[0]
         final fun <get-designId>(): dev.taiphuong.motif.core.model/DesignId // dev.taiphuong.motif.feature.detail.api/ReelNavKey.designId.<get-designId>|<get-designId>(){}[0]
+    final val isOnLastPage // dev.taiphuong.motif.feature.detail.api/ReelNavKey.isOnLastPage|{}isOnLastPage[0]
+        final fun <get-isOnLastPage>(): kotlin/Boolean // dev.taiphuong.motif.feature.detail.api/ReelNavKey.isOnLastPage.<get-isOnLastPage>|<get-isOnLastPage>(){}[0]
     final val list // dev.taiphuong.motif.feature.detail.api/ReelNavKey.list|{}list[0]
         final fun <get-list>(): dev.taiphuong.motif.core.model/DesignList // dev.taiphuong.motif.feature.detail.api/ReelNavKey.list.<get-list>|<get-list>(){}[0]
 
     final fun component1(): dev.taiphuong.motif.core.model/DesignId // dev.taiphuong.motif.feature.detail.api/ReelNavKey.component1|component1(){}[0]
     final fun component2(): dev.taiphuong.motif.core.model/DesignList // dev.taiphuong.motif.feature.detail.api/ReelNavKey.component2|component2(){}[0]
-    final fun copy(dev.taiphuong.motif.core.model/DesignId = ..., dev.taiphuong.motif.core.model/DesignList = ...): dev.taiphuong.motif.feature.detail.api/ReelNavKey // dev.taiphuong.motif.feature.detail.api/ReelNavKey.copy|copy(dev.taiphuong.motif.core.model.DesignId;dev.taiphuong.motif.core.model.DesignList){}[0]
+    final fun component3(): kotlin/Boolean // dev.taiphuong.motif.feature.detail.api/ReelNavKey.component3|component3(){}[0]
+    final fun copy(dev.taiphuong.motif.core.model/DesignId = ..., dev.taiphuong.motif.core.model/DesignList = ..., kotlin/Boolean = ...): dev.taiphuong.motif.feature.detail.api/ReelNavKey // dev.taiphuong.motif.feature.detail.api/ReelNavKey.copy|copy(dev.taiphuong.motif.core.model.DesignId;dev.taiphuong.motif.core.model.DesignList;kotlin.Boolean){}[0]
     final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.detail.api/ReelNavKey.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.detail.api/ReelNavKey.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // dev.taiphuong.motif.feature.detail.api/ReelNavKey.toString|toString(){}[0]

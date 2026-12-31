@@ -60,6 +60,7 @@ import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.feed.api.LastPageOfFeed
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -98,6 +99,7 @@ class ReelScreenTest {
     private val fiveDesigns = (1L..5).map { sampleDesign(it, "Design $it") }
     private val designs = FakeDesignRepository(fiveDesigns)
     private var openedDesign by mutableStateOf(DesignId(3))
+    private var isOnLastPage by mutableStateOf(false)
     private val keptPlaces = mutableListOf<Long>()
     private var isCustomizeOpen by mutableStateOf(false)
     private var timesLeft = 0
@@ -225,7 +227,7 @@ class ReelScreenTest {
     }
 
     @Test
-    fun `a swipe past the last design of Feed shows the last page with Back alone, and a swipe goes back`() {
+    fun `the last page of Feed has Back alone, stays after a turn, and a swipe goes back to the last design`() {
         openedDesign = DesignId(5)
         show()
 
@@ -236,11 +238,18 @@ class ReelScreenTest {
         composeRule.onAllNodes(hasClickAction()).assertCountEquals(1)
         button("Back").assertIsDisplayed()
         page(5).assertDoesNotExist()
-        assertEquals(emptyList(), keptPlaces)
+        assertEquals(listOf<Long>(5), keptPlaces)
+        assertTrue(isOnLastPage)
+
+        isCustomizeOpen = true
+        composeRule.waitForIdle()
+        isCustomizeOpen = false
+        composeRule.onNodeWithText(LAST_PAGE).assertIsDisplayed()
 
         composeRule.onRoot().performTouchInput { swipeDown() }
 
         assertShows(5)
+        assertFalse(isOnLastPage)
         composeRule.onNodeWithText(LAST_PAGE).assertDoesNotExist()
     }
 
@@ -493,10 +502,12 @@ class ReelScreenTest {
                     ReelScreen(
                         viewModel = viewModel,
                         openedDesign = openedDesign,
+                        isOnLastPage = isOnLastPage,
                         lastPageOfFeed = FakeLastPage,
-                        onKeepPlace = {
-                            keptPlaces += it.value
-                            openedDesign = it
+                        onKeepPlace = { id, isLastPage ->
+                            keptPlaces += id.value
+                            openedDesign = id
+                            isOnLastPage = isLastPage
                         },
                         onNavigate = {},
                         onGoBack = {},

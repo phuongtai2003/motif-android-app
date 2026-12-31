@@ -40,9 +40,14 @@ internal fun LastPageContent(
     onIntent: (LastPageIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = rememberScrollState()
+    val canScroll = scrollState.canScrollForward || scrollState.canScrollBackward
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
-            modifier = Modifier.widthIn(max = LargestWidth).verticalScroll(rememberScrollState()).padding(24.dp),
+            modifier = Modifier
+                .widthIn(max = LargestWidth)
+                .verticalScroll(scrollState, enabled = canScroll)
+                .padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

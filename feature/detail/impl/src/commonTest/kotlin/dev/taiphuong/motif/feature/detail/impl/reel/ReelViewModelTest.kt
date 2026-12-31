@@ -342,18 +342,22 @@ class ReelViewModelTest {
         assertEquals(listOf<Long>(1, 2, 3, 4, 5, 6, 7), state.idNumbers())
         assertEquals(DesignId(6), state.shownId)
         assertEquals("New", state.shownDesign?.design?.title)
-        assertEquals(listOf<ReelEffect>(ReelEffect.KeepPlace(DesignId(6))), effects)
+        val expected = listOf<ReelEffect>(
+            ReelEffect.KeepPlace(DesignId(5), isOnLastPage = true),
+            ReelEffect.KeepPlace(DesignId(6)),
+        )
+        assertEquals(expected, effects)
         assertEquals(listOf(setOf(DesignId(5), DesignId(6))), designs.seenWrites.toList())
     }
 
     @Test
-    fun `a turn on the last page keeps it`() {
+    fun `a tap on the last design leaves the last page`() {
         val viewModel = reel(opened = 5)
         viewModel.onIntent(ReelIntent.Show(page = 5))
 
         viewModel.onIntent(ReelIntent.Open(DesignId(5)))
 
-        assertTrue(viewModel.state.value.isOnLastPage)
+        assertEquals("Design 5", viewModel.shownTitle())
     }
 
     @Test

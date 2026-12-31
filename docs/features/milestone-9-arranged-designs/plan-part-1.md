@@ -10,7 +10,7 @@ AC-14 to AC-17 of `requirements.md`. AC-18 (smooth on the vivo) is measured at t
 
 ## Approach
 
-- **The key is the owner of the place.** `ReelNavKey` holds the shown design and its list. Each swipe replaces the key, but the screen keeps its ViewModel, because the name of the entry comes from the list alone. So a turn, a fold, an app kill, the mark in the grid and the way back all read one value.
+- **The key is the owner of the place.** `ReelNavKey` holds the shown design, its list, and whether the last page after it shows. Each swipe replaces the key, but the screen keeps its ViewModel, because the name of the entry comes from the list alone. So a turn, a fold, an app kill, the mark in the grid and the way back all read one value.
 - **The list is a list of ids,** read once from the same queries as the grids. Each page reads its own design. Paging lost, because it drops and loads pages during a swipe.
 - **Prompt is a sheet with its own key,** like "Add to collection". Customize is `DetailNavKey` as today, on top of the reel.
 - **Tried with the real app code** on 31 December 2026 (thrown away again): the ViewModel survives the changed key and a turn, and a tap in the grid closes Customize. In two panes, today's Back in Customize would close the app, so the pane scenes need the change below.
@@ -32,7 +32,7 @@ interface DesignRepository { /* and */ fun observeFeedIds(type: ComponentType?):
 class ObserveIdsOfList(designs: DesignRepository, collections: CollectionRepository) { operator fun invoke(list: DesignList): Flow<List<DesignId>> }
 
 // :feature:detail:api
-@Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList) : NavKey
+@Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList, val isOnLastPage: Boolean = false) : NavKey
 @Serializable data class PromptNavKey(val designId: DesignId) : NavKey
 
 // :core:navigation, Navigator
@@ -55,7 +55,7 @@ val LocalOnStatusBarColor: ProvidableCompositionLocal<(Color?) -> Unit>
 // :feature:detail:impl, reel/
 data class ReelUiState(val ids: List<DesignId>, val shown: Int, val designs: Map<DesignId, ReelDesign?>)
 sealed interface ReelIntent { Open(id), Show(page, from), ToggleSave, ShowPrompt, Customize, Left, GoBack }
-sealed interface ReelEffect { KeepPlace(id), Navigate(key), ShowSaveFailure, GoBack, LeaveMissingDesign }
+sealed interface ReelEffect { KeepPlace(id, isOnLastPage), Navigate(key), ShowSaveFailure, GoBack, LeaveMissingDesign }
 
 // :feature:feed:api, third pull request
 interface LastPageOfFeed {

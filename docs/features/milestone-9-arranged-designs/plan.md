@@ -56,7 +56,7 @@ sealed interface DesignList {
 }
 
 // :feature:detail:api
-@Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList) : NavKey
+@Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList, val isOnLastPage: Boolean = false) : NavKey
 
 // :domain:design
 data class Recipe(val title: String, val content: DesignContent, val tokens: Map<String, TokenValue>, val tags: List<String>)

@@ -57,8 +57,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ReelScreen(
     viewModel: ReelViewModel,
     openedDesign: DesignId,
+    isOnLastPage: Boolean,
     lastPageOfFeed: LastPageOfFeed?,
-    onKeepPlace: (DesignId) -> Unit,
+    onKeepPlace: (DesignId, Boolean) -> Unit,
     onNavigate: (NavKey) -> Unit,
     onGoBack: () -> Unit,
     onLeaveMissingDesign: () -> Unit,
@@ -66,7 +67,9 @@ internal fun ReelScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     ReelEffects(viewModel, snackbarHostState, onKeepPlace, onNavigate, onGoBack, onLeaveMissingDesign)
-    LaunchedEffect(viewModel, openedDesign) { viewModel.onIntent(ReelIntent.Open(openedDesign)) }
+    LaunchedEffect(viewModel, openedDesign, isOnLastPage) {
+        if (!isOnLastPage) viewModel.onIntent(ReelIntent.Open(openedDesign))
+    }
     LifecycleStartEffect(viewModel) {
         onStopOrDispose { viewModel.onIntent(ReelIntent.Left) }
     }
@@ -97,7 +100,7 @@ private fun StatusBarFollows(recipe: Recipe?) {
 private fun ReelEffects(
     viewModel: ReelViewModel,
     snackbarHostState: SnackbarHostState,
-    onKeepPlace: (DesignId) -> Unit,
+    onKeepPlace: (DesignId, Boolean) -> Unit,
     onNavigate: (NavKey) -> Unit,
     onGoBack: () -> Unit,
     onLeaveMissingDesign: () -> Unit,
@@ -106,7 +109,7 @@ private fun ReelEffects(
     val snackbarScope = rememberCoroutineScope()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is ReelEffect.KeepPlace -> onKeepPlace(effect.id)
+            is ReelEffect.KeepPlace -> onKeepPlace(effect.id, effect.isOnLastPage)
             is ReelEffect.Navigate -> onNavigate(effect.key)
             ReelEffect.ShowSaveFailure -> snackbarScope.showMessage(snackbarHostState, saveFailure)
             ReelEffect.GoBack -> onGoBack()
