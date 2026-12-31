@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.domain.generation.di
 
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
@@ -21,6 +22,7 @@ import org.koin.dsl.module
 val generationDomainModule: Module = module {
     single { ModelSession(get(), get()) }
     single { LoadMore(get(), get()) }
+    factoryOf(::ArrangeDesign)
     factoryOf(::CreateDesign)
     factoryOf(::DeleteModel)
     factoryOf(::DownloadModel)

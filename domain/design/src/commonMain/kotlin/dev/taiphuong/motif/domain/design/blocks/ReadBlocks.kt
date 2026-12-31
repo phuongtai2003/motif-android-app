@@ -40,6 +40,21 @@ fun readBlocks(lines: String, type: ComponentType): BlockArrangement? {
     return if (rows.isEmpty()) null else BlockArrangement(type, rows)
 }
 
+fun BlockArrangement.toLines(): List<String> = rows.flatMap { row ->
+    val mark = if (row.isOnPanel && type != ComponentType.CARD) "$PANEL_MARK " else ""
+    val lineCount = row.blocks.maxOf { it.lines.size }
+    (0 until lineCount).map { index -> mark + row.blocks.joinToString(" $BESIDE_MARK ") { it.lineText(index) } }
+}
+
+private fun Block.lineText(index: Int): String {
+    val values = lines[index]
+    return when (kind) {
+        BlockKind.CHAT -> "${values[0]}: ${values[1]}"
+        BlockKind.BARS, BlockKind.CURVE -> "${kind.lineKeys.first()}: ${values.joinToString(" ")}"
+        else -> "${kind.lineKeys.first()}: ${values.joinToString(" | ")}"
+    }
+}
+
 private fun readRow(line: String, type: ComponentType): BlockRow? {
     val blocks = line.split(BESIDE_MARK)
         .mapNotNull { part -> readBlock(part.trim().removePrefix(PANEL_MARK)) }

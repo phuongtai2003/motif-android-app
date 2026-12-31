@@ -1,0 +1,108 @@
+package dev.taiphuong.motif.domain.generation.arrange
+
+import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.testing.fixture.placementProblems
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
+import dev.taiphuong.motif.domain.design.blocks.toLines
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.ReplyStats
+import dev.taiphuong.motif.domain.generation.engine.RequestedBy
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+private const val LIMIT_OF_THE_REAL_REPLIES = 220
+
+class ArrangedReplyTest {
+    @Test
+    fun `each of the 52 real replies for Create gives a design with five colors that fits its page`() {
+        val replies = firstScreens + moreScreens + components
+        assertEquals(52, replies.size)
+
+        replies.forEach { real ->
+            val design = checkNotNull(real.read(asksForColors = true)) { real.text }
+
+            assertEquals(colorNames, design.colors.keys.toList(), real.text)
+            assertEquals(emptyList(), placementProblems(design.blocks, pageSizeOf(real.type)), real.text)
+        }
+    }
+
+    @Test
+    fun `each of the 8 real replies for Feed gives a screen that fits its page`() {
+        assertEquals(8, screensOfFeed.size)
+
+        screensOfFeed.forEach { real ->
+            val design = checkNotNull(real.read(asksForColors = false)) { real.text }
+
+            assertEquals(emptyMap(), design.colors, real.text)
+            assertEquals(emptyList(), placementProblems(design.blocks, pageSizeOf(real.type)), real.text)
+        }
+    }
+
+    @Test
+    fun `a second name ends the reply also when it is on a panel`() {
+        val reply = "> name: Tide\n> title: Low\n> big: 1 m\n> text: Go.\n> name: Tide\n> text: Again."
+
+        val design = read(reply)
+
+        assertEquals("Tide", design?.name)
+        assertEquals(listOf("> title: Low", "> big: 1 m", "> text: Go."), design?.blocks?.toLines())
+    }
+
+    @Test
+    fun `a second heading ends the reply also when it is beside a picture`() {
+        val reply = "name: Tide\nart: 🌊 || title: Low\nbig: 1 m\nart: 🌙 || title: High\ntext: Again."
+
+        assertEquals(listOf("art: 🌊 || title: Low", "big: 1 m"), read(reply)?.blocks?.toLines())
+    }
+
+    @Test
+    fun `a reply at its limit loses its last line and one below it or without numbers keeps it`() {
+        val text = "name: Tide\ntitle: Low\nbutton: Set an al"
+
+        assertEquals("name: Tide\ntitle: Low", EngineReply.Text(text, stats(outputTokens = 110)).wholeLines(110))
+        assertEquals(text, EngineReply.Text(text, stats(outputTokens = 109)).wholeLines(110))
+        assertEquals(text, EngineReply.Text(text, stats = null).wholeLines(110))
+    }
+
+    @Test
+    fun `a reply without a name or with two blocks or without the main block of its type is refused`() {
+        assertNull(read("title: Low\nbig: 1 m\ntext: Go."))
+        assertNull(read("name:\ntitle: Low\nbig: 1 m\ntext: Go."))
+        assertNull(read("name: Tide\ntitle: Low\nbig: 1 m"))
+        assertNull(read("name: Tide\ntitle: Low\nbig: 1 m\ntext: Go.", ComponentType.BUTTON))
+        assertNull(read("I can't design that."))
+    }
+
+    @Test
+    fun `a component keeps only the blocks of its type and one kind of rows`() {
+        val packingList = components.first { it.type == ComponentType.LIST }
+
+        val design = packingList.read(asksForColors = true)
+
+        assertEquals(setOf(BlockKind.CAPTION, BlockKind.LIST), design?.blocks?.kinds)
+    }
+
+    @Test
+    fun `the first five colors are read in their order and fewer than five are none`() {
+        val blocks = "title: Low\nbig: 1 m\ntext: Go."
+        val colors = "#000001 #000002 #000003 #000004 #000005"
+        val expected = colorNames.zip(colors.split(' ').map { TokenValue.Color(it) }).toMap()
+
+        assertEquals(expected, read("name: Tide\ncolors: $colors #000006\n$blocks", asksForColors = true)?.colors)
+        assertEquals(emptyMap(), read("name: Tide\ncolors: #000001 red\n$blocks", asksForColors = true)?.colors)
+    }
+
+    private fun RealReply.read(asksForColors: Boolean) = read(
+        EngineReply.Text(reply, stats(outputTokens)).wholeLines(LIMIT_OF_THE_REAL_REPLIES),
+        type,
+        asksForColors,
+    )
+
+    private fun read(reply: String, type: ComponentType = ComponentType.SCREEN, asksForColors: Boolean = false) =
+        readArrangedReply(reply, ArrangeRequest(type, "the tide", asksForColors, RequestedBy.USER))
+
+    private fun stats(outputTokens: Int) = ReplyStats(outputTokens, tokensPerSecond = 20.0, firstTokenMillis = 1)
+}

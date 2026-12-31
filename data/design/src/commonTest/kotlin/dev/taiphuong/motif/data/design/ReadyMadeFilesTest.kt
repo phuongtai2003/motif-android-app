@@ -9,10 +9,10 @@ import dev.taiphuong.motif.data.design.mapper.list
 import dev.taiphuong.motif.data.design.mapper.parseReadyMade
 import dev.taiphuong.motif.data.design.mapper.parseThemeTexts
 import dev.taiphuong.motif.domain.design.blocks.Block
-import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.fitIntoPage
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
+import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.ReadyMade
 import dev.taiphuong.motif.domain.design.rule.blocks
 import kotlin.random.Random
@@ -171,19 +171,4 @@ class ReadyMadeFilesTest {
     }
 
     private fun ReadyMade.blockList(): List<Block> = blocks.rows.flatMap { it.blocks }
-
-    private fun BlockArrangement.toLines(): List<String> = rows.flatMap { row ->
-        val mark = if (row.isOnPanel && type != ComponentType.CARD) "> " else ""
-        val lineCount = row.blocks.maxOf { it.lines.size }
-        (0 until lineCount).map { index -> mark + row.blocks.joinToString(" || ") { it.lineText(index) } }
-    }
-
-    private fun Block.lineText(index: Int): String {
-        val values = lines[index]
-        return when (kind) {
-            BlockKind.CHAT -> "${values[0]}: ${values[1]}"
-            BlockKind.BARS, BlockKind.CURVE -> "${kind.lineKeys.first()}: ${values.joinToString(" ")}"
-            else -> "${kind.lineKeys.first()}: ${values.joinToString(" | ")}"
-        }
-    }
 }
