@@ -88,7 +88,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 | T-8 | AC-24, 25 | Running, after Cancel, battery saver, memory in light and dark, the sizes of today / pictures on both platforms | `FeedScreenScreenshotTest`, `FeedSizesScreenshotTest` |
 | T-9 | AC-22, 23 | The whole app with fakes / opened / no model call. Scrolled / a page without a tap. Detail opened near the end, the page ends / no second page | `LoadMoreTest` (`:shared`) |
 | T-10 | AC-22 | The emulator on the Mac with the real model / Feed scrolled / the page starts and designs come in | By hand |
-| T-11 | AC-28, 29 | Feed, the user, the test screen and the night ask / the model loads / the night starts on the GPU first, the others on the CPU, and a loaded engine serves all. CPU first without room for its cache / a start / the GPU | `ModelSessionTest`, `BackendFallbackTest` |
+| T-11 | AC-22 | The night has loaded the model / the user asks / the same engine answers. The GPU works, or fails / a start / the GPU, or the CPU | `ModelSessionTest`, `BackendFallbackTest` |
 
 ## Decisions
 
@@ -98,7 +98,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 4. **A page ends with another chip.** Today it goes on, because the user asked for it. Now nobody did, and the footer would count designs of another type.
 5. **Without a model Quick mix stays a button.** The request was about "Load more". Quick mix could start by itself too, because it needs no model and no power.
 6. **Heat ends nothing any more,** as the developer decided on 31 December. The vivo reported "moderate" in the middle of a page while it didn't feel hot, and Feed then waited for a tap. Android still slows the phone down by itself.
-7. **Create follows Feed to the CPU,** as the developer decided on 31 December, although a design then takes longer. The test screen follows Create, because it measures what Create does. The night stays on the GPU.
+7. **The model starts on the GPU everywhere,** and on the CPU only when the GPU fails. Feed and Create went to the CPU on 31 December and came back the same day, because the developer wants the faster model and a better way to deal with the freeze.
 8. **The reel does the same,** as the developer asked on 31 December. That comes with the third pull request of issue #393, which uses `LoadMore` and the same limit.
 
 ## Needs approval

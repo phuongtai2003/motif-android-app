@@ -16,7 +16,6 @@ import com.google.ai.edge.litertlm.SamplerConfig
 import com.google.ai.edge.litertlm.SpeculativeDecodingConfig
 import com.google.ai.edge.litertlm.SpeculativeDecodingMode
 import com.google.ai.edge.litertlm.ThinkingConfig
-import dev.taiphuong.motif.domain.generation.engine.Backend as DomainBackend
 import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
@@ -51,16 +50,13 @@ internal class LiteRtModelEngine(
     private var modelName = ""
     private var settings = EngineSettings()
 
-    override suspend fun load(
-        modelFile: ModelFile,
-        settings: EngineSettings,
-        firstBackend: DomainBackend,
-    ): EngineLoadResult = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            closeEngine()
-            openEngine(modelFile, settings, firstBackend)
+    override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult =
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                closeEngine()
+                openEngine(modelFile, settings)
+            }
         }
-    }
 
     override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply =
         withContext(Dispatchers.IO) {
@@ -111,11 +107,7 @@ internal class LiteRtModelEngine(
         }
     }
 
-    private fun openEngine(
-        modelFile: ModelFile,
-        settings: EngineSettings,
-        firstBackend: DomainBackend,
-    ): EngineLoadResult {
+    private fun openEngine(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult {
         ExperimentalFlags.enableBenchmark = true
         ExperimentalFlags.enableConversationConstrainedDecoding = settings.replyFormat == ReplyFormat.JSON_SCHEMA
         val speculativeDecoding = SpeculativeDecodingConfig(
@@ -137,7 +129,6 @@ internal class LiteRtModelEngine(
                     space.requireRoomForCache(modelFile.info)
                     start(Backend.CPU())
                 },
-                first = firstBackend,
             )
         ) {
             is FallbackResult.Started -> {
