@@ -4,7 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
@@ -26,7 +26,7 @@ private val LargestTagRadius = 16.dp
 @Composable
 internal fun TagsBlock(block: Block, look: BlockLook, tokens: DesignTokens, colors: BlockColors) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth().wrapContentHeight(Alignment.Top, unbounded = true),
+        modifier = Modifier.fillMaxSize().wrapContentHeight(Alignment.Top, unbounded = true),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {

@@ -97,7 +97,7 @@ private fun ChoiceChips(
     val shape = tokens.shape(LargestChipRadius)
     FlowRow(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
             .wrapContentHeight(Alignment.Top, unbounded = true)
             .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
