@@ -42,6 +42,7 @@ Two pull requests:
 1. The subjects with their arrangements, sheets to look at, and the test with 100 shuffles each. The developer sees the sheets before the second one.
 2. Pages with types and subjects, for a first Feed, Quick mix, a new day and a changed taste, and the chip "Screens".
 
+- Every ready-made arrangement needs a value for each token that an arrangement can use, because a look that is picked later may need it.
 - **Decide in the plan:** whether the onboarding shows arranged designs too. The recommendation is no, because its questions need equal designs that differ in one thing.
 
 ## Part 4: Gemma arranges
