@@ -13,6 +13,7 @@ import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.DesignSource
@@ -142,6 +143,24 @@ class FillFeedPageArrangedTest {
     }
 
     @Test
+    fun `a small model that is picked after 5 designs gets the other 15 ready-made ones in one write`() = runTest {
+        val planned = plannedPage(ComponentType.CHART)
+        val bothModels = listOf(arrangingModel, smallModel)
+        val models = FakeModelRepository(bothModels, allModels = bothModels)
+        val steps = mutableListOf<FillStep>()
+
+        fillFeedPage(models = models)(ComponentType.CHART, Random(SEED)).collect { step ->
+            steps += step
+            if (steps.size == 5) models.pick(smallModel.id)
+        }
+
+        assertEquals<List<FillStep>>(List(5) { FillStep.Stored(it + 1) } + FillStep.Stored(20), steps)
+        assertEquals(5, engine.prompts.size)
+        assertEquals(planned.drop(5), designs.addedPages.last())
+        assertEquals(DesignSource.SHUFFLE, designs.addedSources.last())
+    }
+
+    @Test
     fun `a model that fails ends the page with its reason and keeps the designs before it`() = runTest {
         val reply = EngineReply.Text(REPLY_FOR_EVERY_TYPE, stats = null)
         engine.queueReplies(reply, reply, EngineReply.Failed(FailureReason.OUT_OF_MEMORY, "no memory"))
@@ -211,8 +230,10 @@ class FillFeedPageArrangedTest {
         assertEquals(List(3) { DesignSource.DAILY }, designs.addedSources)
     }
 
-    private fun TestScope.fillFeedPage(modelEngine: ModelEngine = engine): FillFeedPage {
-        val models = FakeModelRepository(listOf(arrangingModel), allModels = listOf(arrangingModel))
+    private fun TestScope.fillFeedPage(
+        modelEngine: ModelEngine = engine,
+        models: FakeModelRepository = FakeModelRepository(listOf(arrangingModel), allModels = listOf(arrangingModel)),
+    ): FillFeedPage {
         val session = ModelSession(modelEngine, models, backgroundScope)
         val readTastes = ReadTastes(FakeTasteRepository(), FakeTasteSettingsRepository())
         return FillFeedPage(

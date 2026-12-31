@@ -52,20 +52,18 @@ class FillFeedPage(
         count: Int = DESIGNS_IN_A_PAGE,
         requestedBy: RequestedBy = RequestedBy.FEED,
     ): Flow<FillStep> = flow {
-        val canArrange = modelRepository.canArrange()
-        val page = planFeedPage(type, random, isForModel = !canArrange)?.take(count)
+        val page = planFeedPage(type, random, isForModel = !modelRepository.canArrange())?.take(count)
         val newest = designRepository.newestOfFeed(DESIGNS_TO_LOOK_UNLIKE)
         if (page == null || newest == null) {
             emit(FillStep.NotStored)
         } else {
-            fill(page.toMutableList(), newest.map { it.recipe }, canArrange, random, requestedBy)
+            fill(page.toMutableList(), newest.map { it.recipe }, random, requestedBy)
         }
     }
 
     private suspend fun FlowCollector<FillStep>.fill(
         page: MutableList<Recipe>,
         newestOfFeed: List<Recipe>,
-        canArrange: Boolean,
         random: Random,
         requestedBy: RequestedBy,
     ) {
@@ -73,7 +71,7 @@ class FillFeedPage(
         var place = 0
         while (place < page.size) {
             val runLength = page.drop(place).takeWhile { it.blocks != null }.size
-            if (runLength > 0 && !canArrange) {
+            if (runLength > 0 && !modelRepository.canArrange()) {
                 exchangeUsedSubjects(page, place until place + runLength, random)
                 val readyMade = page.subList(place, place + runLength).toList()
                 val source = sourceOf(isByModel = false, requestedBy)
