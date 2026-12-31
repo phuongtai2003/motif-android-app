@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
@@ -221,7 +222,7 @@ internal class DetailViewModel(
     }
 
     private suspend fun open(design: Design) {
-        val manifest = templateRepository.template(design.recipe.template)
+        val manifest = templateRepository.manifestOf(design.recipe)
         _state.update {
             if (manifest == null) {
                 DetailUiState(isLoading = false)

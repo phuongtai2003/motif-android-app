@@ -8,6 +8,7 @@ import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
@@ -278,8 +279,8 @@ internal class FeedViewModel(
     }
 
     private suspend fun hasCell(id: DesignId): Boolean {
-        val template = designRepository.observeDesign(id).first()?.recipe?.template
-        return templateRepository.templates().any { it.id == template }
+        val recipe = designRepository.observeDesign(id).first()?.recipe ?: return false
+        return templateRepository.manifestOf(recipe) != null
     }
 
     private fun fillIfEmpty() {

@@ -16,6 +16,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.core.ui.DesignCell
@@ -131,6 +132,17 @@ class FeedViewModelTest {
 
         assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON, ComponentType.LOADER), state.types)
         assertNull(state.selectedType)
+    }
+
+    @Test
+    fun `a screen in the feed has a cell but the types don't name it`() = runTest {
+        val screen = Design(DesignId(3), sampleBlocks.first().recipe)
+
+        val viewModel = viewModelOf(FakeDesignRepository(listOf(screen, tidalGlass)))
+
+        assertEquals(listOf(ComponentType.SCREEN, ComponentType.CARD), viewModel.shownCells().map { it.type })
+        assertFalse(viewModel.state.value.firstHasNoCell)
+        assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON), viewModel.state.value.types)
     }
 
     @Test
