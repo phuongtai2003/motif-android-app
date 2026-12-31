@@ -5,4 +5,9 @@
     <string name="download_saved_mb">%1$d MB of %2$.1f GB</string>
     <string name="download_checking">Checking the file</string>
     <string name="download_stop">Stop</string>
+    <string name="nightly_channel">New designs</string>
+    <plurals name="nightly_ready">
+        <item quantity="one">%1$d new design is ready</item>
+        <item quantity="other">%1$d new designs are ready</item>
+    </plurals>
 </resources>

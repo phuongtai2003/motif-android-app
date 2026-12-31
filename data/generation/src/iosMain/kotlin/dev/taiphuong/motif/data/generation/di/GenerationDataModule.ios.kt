@@ -13,6 +13,7 @@ import dev.taiphuong.motif.data.generation.download.UrlSessionModelTransfer
 import dev.taiphuong.motif.data.generation.engine.EngineSpace
 import dev.taiphuong.motif.data.generation.engine.LiteRtModelEngine
 import dev.taiphuong.motif.data.generation.ioDispatcher
+import dev.taiphuong.motif.data.generation.nightly.NoNightlySchedule
 import dev.taiphuong.motif.data.generation.repository.FileBenchmarkRepository
 import dev.taiphuong.motif.data.generation.repository.HuggingFaceModelRepository
 import dev.taiphuong.motif.data.generation.repository.ModelCatalog
@@ -24,6 +25,7 @@ import dev.taiphuong.motif.data.generation.storage.createRunHistoryDataStore
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.PhoneCondition
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
+import dev.taiphuong.motif.domain.generation.nightly.NightlySchedule
 import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import kotlinx.coroutines.CoroutineScope
@@ -66,4 +68,5 @@ val generationDataModule: Module = module {
     factory { UrlSessionModelTransfer() } bind ModelTransfer::class
     factoryOf(::DownloadRun)
     single { CoroutineDownloadJobs(get(), get(), get(), get(), get(generationScope)) } bind DownloadJobs::class
+    factory { NoNightlySchedule() } bind NightlySchedule::class
 }

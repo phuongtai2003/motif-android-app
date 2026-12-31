@@ -4,7 +4,8 @@ import kotlin.test.assertEquals
 import org.junit.Test
 
 private const val MOST_FILES_IN_A_FOLDER = 12
-private const val WORKER = "dev.taiphuong.motif.data.generation.ModelDownloadWorker"
+private const val DOWNLOAD_WORKER = "dev.taiphuong.motif.data.generation.ModelDownloadWorker"
+private const val NIGHT_WORKER = "dev.taiphuong.motif.data.generation.DailyDropWorker"
 private const val DATABASE = "dev.taiphuong.motif.core.database.MotifDatabase"
 private const val GENERATION_IN_COMMON = "data/generation/src/commonMain/kotlin/dev/taiphuong/motif/data/generation"
 private const val GENERATION_ON_ANDROID = "data/generation/src/androidMain/kotlin/dev/taiphuong/motif/data/generation"
@@ -23,12 +24,14 @@ class FolderRulesTest {
     }
 
     @Test
-    fun `the download worker and the database keep their full class name`() {
+    fun `the two workers and the database keep their full class name`() {
+        val names = listOf(DOWNLOAD_WORKER, NIGHT_WORKER, DATABASE)
         assertEquals(
-            listOf(WORKER, DATABASE),
-            fullNamesOf(WORKER, code) + fullNamesOf(DATABASE, code),
-            "WorkManager keeps the full name of ModelDownloadWorker on the phone, and Room names its schema folder " +
-                "after the one of MotifDatabase. Put the class back into the package of its module.",
+            names,
+            names.flatMap { fullNamesOf(it, code) },
+            "WorkManager keeps the full names of ModelDownloadWorker and DailyDropWorker on the phone, and Room " +
+                "names its schema folder after the one of MotifDatabase. Put the class back into the package of " +
+                "its module.",
         )
     }
 
@@ -50,27 +53,36 @@ class FolderRulesTest {
         val files = mapOf(
             "$GENERATION_ON_ANDROID/download/ModelDownloadWorker.android.kt" to
                 "package dev.taiphuong.motif.data.generation.download\n\ninternal class ModelDownloadWorker(",
+            "$GENERATION_ON_ANDROID/nightly/DailyDropWorker.android.kt" to
+                "package dev.taiphuong.motif.data.generation.nightly\n\ninternal class DailyDropWorker(",
             "core/database/src/commonMain/kotlin/MotifDatabase.kt" to
                 "package dev.taiphuong.motif.core.database.room\n\ninternal abstract class MotifDatabase :",
         )
 
         assertEquals(
             listOf("dev.taiphuong.motif.data.generation.download.ModelDownloadWorker"),
-            fullNamesOf(WORKER, files),
+            fullNamesOf(DOWNLOAD_WORKER, files),
+        )
+        assertEquals(
+            listOf("dev.taiphuong.motif.data.generation.nightly.DailyDropWorker"),
+            fullNamesOf(NIGHT_WORKER, files),
         )
         assertEquals(listOf("dev.taiphuong.motif.core.database.room.MotifDatabase"), fullNamesOf(DATABASE, files))
     }
 
     @Test
     fun `a renamed worker is missed, and its use in another file does not stand in for it`() {
-        val files = mapOf(
-            "$GENERATION_ON_ANDROID/ModelDownloadWorker.android.kt" to
-                "package dev.taiphuong.motif.data.generation\n\ninternal class ModelDownloadWorkerForAll(",
-            "$GENERATION_ON_ANDROID/di/GenerationDataModule.android.kt" to
-                "package dev.taiphuong.motif.data.generation.di\n\nval module = module { workerOf(::ModelDownloadWorker) }",
-        )
+        listOf(DOWNLOAD_WORKER, NIGHT_WORKER).forEach { worker ->
+            val name = worker.substringAfterLast('.')
+            val files = mapOf(
+                "$GENERATION_ON_ANDROID/$name.android.kt" to
+                    "package dev.taiphuong.motif.data.generation\n\ninternal class ${name}ForAll(",
+                "$GENERATION_ON_ANDROID/di/GenerationDataModule.android.kt" to
+                    "package dev.taiphuong.motif.data.generation.di\n\nval module = module { workerOf(::$name) }",
+            )
 
-        assertEquals(emptyList(), fullNamesOf(WORKER, files))
+            assertEquals(emptyList(), fullNamesOf(worker, files))
+        }
     }
 
     private fun crowdedFolders(paths: Collection<String>): List<String> =
