@@ -2,6 +2,8 @@ package dev.taiphuong.motif.domain.generation.arrange
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.placementProblems
+import dev.taiphuong.motif.core.testing.fixture.screenSizes
+import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.blocks.toLines
@@ -18,7 +20,7 @@ private const val LIMIT_OF_THE_REAL_REPLIES = 220
 
 class ArrangedReplyTest {
     @Test
-    fun `each of the 52 real replies for Create gives a design with five colors that fits its page`() {
+    fun `each of the 52 real replies for Create gives a design with five colors that fits each screen`() {
         val replies = firstScreens + moreScreens + components
         assertEquals(52, replies.size)
 
@@ -26,19 +28,19 @@ class ArrangedReplyTest {
             val design = checkNotNull(real.read(asksForColors = true)) { real.text }
 
             assertEquals(colorNames, design.colors.keys.toList(), real.text)
-            assertEquals(emptyList(), placementProblems(design.blocks, pageSizeOf(real.type)), real.text)
+            assertEquals(emptyList(), problemsOnEachScreen(design.blocks), real.text)
         }
     }
 
     @Test
-    fun `each of the 8 real replies for Feed gives a screen that fits its page`() {
+    fun `each of the 8 real replies for Feed gives a design that fits each screen`() {
         assertEquals(8, screensOfFeed.size)
 
         screensOfFeed.forEach { real ->
             val design = checkNotNull(real.read(asksForColors = false)) { real.text }
 
             assertEquals(emptyMap(), design.colors, real.text)
-            assertEquals(emptyList(), placementProblems(design.blocks, pageSizeOf(real.type)), real.text)
+            assertEquals(emptyList(), problemsOnEachScreen(design.blocks), real.text)
         }
     }
 
@@ -106,6 +108,9 @@ class ArrangedReplyTest {
         assertEquals(expected, read("name: Tide\ncolors: $colors #000006\n$blocks", asksForColors = true)?.colors)
         assertEquals(emptyMap(), read("name: Tide\ncolors: #000001 red\n$blocks", asksForColors = true)?.colors)
     }
+
+    private fun problemsOnEachScreen(blocks: BlockArrangement): List<String> =
+        (screenSizes + pageSizeOf(blocks.type)).distinct().flatMap { placementProblems(blocks, it) }
 
     private fun RealReply.read(asksForColors: Boolean) = read(
         EngineReply.Text(reply, stats(outputTokens)).wholeLines(LIMIT_OF_THE_REAL_REPLIES),

@@ -102,7 +102,7 @@ class EngineBenchmarkTest {
     }
 
     private suspend fun ModelEngine.timeToEndCancelledReply(cancelAfter: Duration): Duration = coroutineScope {
-        val reply = async(ioDispatcher) { reply(LONG_REQUEST, seed = 1) }
+        val reply = async(ioDispatcher) { reply(LONG_REQUEST, seed = 1, MOST_TOKENS) }
         NSThread.sleepForTimeInterval(cancelAfter.toDouble(DurationUnit.SECONDS))
         measureTime { reply.cancelAndJoin() }
     }
