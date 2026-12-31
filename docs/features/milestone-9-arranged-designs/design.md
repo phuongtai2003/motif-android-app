@@ -73,7 +73,7 @@ It uses the footer of Feed, with the same progress, Cancel and reasons to stop. 
 | Save fails | The message of Feed |
 | Unsave from a list that it would leave | `RemoveFromSavedDialog`, and the page stays until the reel closes |
 | Model without arrangements, in Create | "This model can't make a screen", with "Open AI models" |
-| Nothing usable in two replies, in Create | The error of today, with "Try again" |
+| Nothing usable in two replies, in Create | The error of today, with "Retry" |
 
 ## Styles
 

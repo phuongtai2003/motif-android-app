@@ -96,7 +96,7 @@ class LoadMore { val state: StateFlow<LoadMoreState>; fun start(type: ComponentT
 **Gemma**
 
 - **Usable** means at least three blocks for a screen, or the main block of its type for a component. Otherwise one more try, then the error in Create or the ready-made design in Feed.
-- **The reply stops** after 14 lines, at an empty line after the blocks, or at the token limit, which belongs to one reply and so needs no new load of the model.
+- **The reply ends at a token limit,** which belongs to one reply and so needs no new load of the model. Code ignores what comes after 14 lines, or after an empty line behind the blocks. Stopping the model earlier needs streaming on both platforms, so part 4 adds that only if AC-5 fails without it.
 - **`models.json` says which models can arrange:** the two Gemmas. With a small model, Load more keeps filling the templates and takes ready-made arrangements as they are. Create goes on making cards and buttons as today, and says for everything else that this model can't, with "Open AI models".
 
 **Feed**
@@ -123,8 +123,9 @@ class LoadMore { val state: StateFlow<LoadMoreState>; fun start(type: ComponentT
 5. **The final test of AC-2 uses 10 of the 20 screens below and 10 new ones,** so that the wording isn't tuned to a list.
 6. **Create opens the reel too,** with this one design. So a tap on a design does the same everywhere.
 7. **Existing Feeds aren't changed.** The new types come with the next page, or the next day.
+8. **In Feed, colors come from code,** although the brief says that Gemma writes them. AC-12 needs the tone to be right.
 
-The parts change the lines of the brief that say otherwise (1 and 2).
+The parts change the lines of the brief that say otherwise (1, 2 and 8).
 
 ## Needs approval
 
@@ -155,7 +156,7 @@ The parts change the lines of the brief that say otherwise (1 and 2).
 | AC-1, AC-4 | Unit tests of reader, `ArrangeDesign` and Create with `FakeModelEngine` and saved replies of the real model |
 | AC-2, AC-3 | The real model on a computer: 20 screens and 20 components, drawn by the app's own code and judged once. The developer sees the sheets |
 | AC-5, AC-18 | The vivo, once |
-| AC-6, AC-9, AC-10 | Unit tests over every ready-made arrangement with random colors and shuffles, 100 each |
+| AC-6, AC-9, AC-10 | Unit tests with random colors and shuffles, 100 each. In part 2 over sample arrangements that use every block, in part 3 over every ready-made one |
 | AC-7, AC-8 | Pictures on phone, foldable and tablet on both platforms, a UI test in Robolectric for the press |
 | AC-11 to AC-13 | Unit tests of planned pages with fixed seeds, for no taste, one and several |
 | AC-14 to AC-17 | ViewModel tests, tests of the reel in Robolectric, pictures on both platforms |
