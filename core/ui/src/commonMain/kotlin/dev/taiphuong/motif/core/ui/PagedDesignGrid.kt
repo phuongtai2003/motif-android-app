@@ -2,13 +2,17 @@ package dev.taiphuong.motif.core.ui
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridLayoutInfo
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.layout.onVisibilityChanged
@@ -18,10 +22,13 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.domain.generation.loadmore.DESIGNS_LEFT_FOR_NEXT_PAGE
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 private const val FOOTER = "footer"
 private const val FOOTER_WITHOUT_CELLS = "footer without cells"
+private const val FOOTER_COUNT = 1
 private const val MILLIS_UNTIL_ASKED_AGAIN = 50L
 private const val MILLIS_UNTIL_SEEN = 1_000L
 private const val VISIBLE_PART_OF_SEEN = 0.5f
@@ -42,14 +49,19 @@ fun PagedDesignGrid(
     footer: (@Composable () -> Unit)? = null,
     footerWithoutCells: Boolean = false,
     onSeen: ((DesignId) -> Unit)? = null,
+    onNearEnd: (() -> Unit)? = null,
 ) {
     val gapMotion = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     val showsLoneFooter = footerWithoutCells && cells.wereRead()
     val headerKeys = if (header != null) listOf(HEADER) else emptyList()
     val boundsBetweenBars = remember { LayoutBoundsHolder() }
+    val place = rememberDesignGridPlace(
+        headerKeys + cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
+    )
+    if (onNearEnd != null) ReportNearEnd(place.gridState, onNearEnd)
     DesignGridFrame(
-        itemKeys = headerKeys + cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
+        place = place,
         loadedCells = cells.itemSnapshotList.items,
         onDesignClick = onDesignClick,
         onSavedChange = onSavedChange,
@@ -105,6 +117,21 @@ private fun AskAgainUntilLoaded(cells: LazyPagingItems<DesignCell>, index: Int) 
             if (index < cells.itemCount) cells[index]
         }
     }
+}
+
+@Composable
+private fun ReportNearEnd(gridState: LazyGridState, onNearEnd: () -> Unit) {
+    val currentOnNearEnd by rememberUpdatedState(onNearEnd)
+    LaunchedEffect(gridState) {
+        snapshotFlow { gridState.layoutInfo.isNearEnd() }.first { isNear -> isNear }
+        currentOnNearEnd()
+    }
+}
+
+private fun LazyGridLayoutInfo.isNearEnd(): Boolean {
+    val lastVisible = visibleItemsInfo.lastOrNull() ?: return false
+    val lastDesign = totalItemsCount - 1 - FOOTER_COUNT
+    return lastDesign - lastVisible.index < DESIGNS_LEFT_FOR_NEXT_PAGE
 }
 
 private fun Modifier.reportSeen(boundsBetweenBars: LayoutBoundsHolder, onSeen: (() -> Unit)?): Modifier =

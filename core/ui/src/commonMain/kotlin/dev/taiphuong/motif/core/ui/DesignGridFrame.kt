@@ -25,7 +25,7 @@ import dev.taiphuong.motif.core.model.DesignId
 
 @Composable
 internal fun DesignGridFrame(
-    itemKeys: List<Any>,
+    place: DesignGridPlace,
     loadedCells: List<DesignCell>,
     onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
@@ -37,7 +37,6 @@ internal fun DesignGridFrame(
     boundsBetweenBars: LayoutBoundsHolder? = null,
     content: LazyGridScope.(onDesignClick: (DesignId) -> Unit, onSavedChange: (DesignCell, Boolean) -> Unit) -> Unit,
 ) {
-    val place = rememberDesignGridPlace(itemKeys)
     ShowDesignOnce(place, designToShow, ids, hasSelection = selectedDesign != null)
     val openWithoutScroll = { id: DesignId ->
         place.lastShownDesign = id

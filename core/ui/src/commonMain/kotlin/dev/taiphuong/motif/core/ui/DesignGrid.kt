@@ -24,7 +24,7 @@ fun DesignGrid(
 ) {
     val headerKeys = if (header != null) listOf(HEADER) else emptyList()
     DesignGridFrame(
-        itemKeys = headerKeys + cells.map { it.id.value },
+        place = rememberDesignGridPlace(headerKeys + cells.map { it.id.value }),
         loadedCells = cells,
         onDesignClick = onDesignClick,
         onSavedChange = onSavedChange,

@@ -57,6 +57,7 @@ import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.PagedDesignGrid
 import dev.taiphuong.motif.core.ui.SelectFirstDesign
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.feature.feed.impl.component.AfterLoadingWait
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
@@ -207,6 +208,7 @@ private fun FeedDesigns(
                         footer = { Footer(state, onIntent) },
                         footerWithoutCells = state.firstHasNoCell,
                         onSeen = { onIntent(FeedIntent.Seen(it)) },
+                        onNearEnd = if (state.startsNextPageByItself) ({ onIntent(FeedIntent.NearEnd) }) else null,
                     )
                 }
             }
@@ -253,8 +255,10 @@ private fun FeedUiState.lastResult(): StringResource? {
     val reason = if (hasModel) loadMore.reasonLine() else null
     return when {
         mix == MixState.FAILED -> Res.string.feed_mix_failed
+        mix == MixState.WORKING -> null
+        mix == MixState.ADDED -> Res.string.feed_mix_added
         reason != null -> reason
-        mix == MixState.ADDED || loadMore is LoadMoreState.Done -> Res.string.feed_mix_added
+        loadMore is LoadMoreState.Done -> Res.string.feed_mix_added
         else -> null
     }
 }
