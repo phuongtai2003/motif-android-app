@@ -14,6 +14,7 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
+private const val WEIGHT_WITHOUT_TASTE = 1.0
 private val design = DesignId(4)
 private val music = Tag(TagKind.THEME, "music")
 private val retro = Tag(TagKind.STYLE, "retro")
@@ -100,6 +101,29 @@ class RoomTasteRepositoryTest {
     }
 
     @Test
+    fun `a new round of answers keeps the picks and the lessons that came after the last round`() = runTest {
+        repository.replaceAnswers(listOf(retro, music))
+        repository.learnFrom(design, setOf(retro), Lesson.SAVED)
+        repository.setPicked(retro, isPicked = true)
+        assertEquals(12.5, weightOf(retro))
+
+        repository.replaceAnswers(listOf(neon, music, music))
+
+        assertEquals(Picks(listOf(retro)), repository.picks())
+        assertEquals(mapOf(retro to 12.0, neon to 1.5, music to 2.0), repository.weights())
+    }
+
+    @Test
+    fun `a tag that is no longer picked keeps its answer`() = runTest {
+        repository.replaceAnswers(listOf(retro))
+        repository.setPicked(retro, isPicked = true)
+
+        repository.setPicked(retro, isPicked = false)
+
+        assertEquals(mapOf(retro to 1.5), repository.weights())
+    }
+
+    @Test
     fun `without picks and answers what was learned stays`() = runTest {
         repository.learnFrom(design, setOf(retro), Lesson.SAVED)
         repository.setPicked(retro, isPicked = true)
@@ -108,7 +132,8 @@ class RoomTasteRepositoryTest {
         assertEquals(TasteWriteResult.Written, repository.removePicks())
 
         assertEquals(Picks(), repository.picks())
-        assertEquals(mapOf(retro to 2.0), repository.weights())
+        assertEquals(2.0, weightOf(retro))
+        assertEquals(WEIGHT_WITHOUT_TASTE, weightOf(neon))
     }
 
     @Test
@@ -165,4 +190,7 @@ class RoomTasteRepositoryTest {
         tasteDao.failsReads = true
         assertNull(repository.picks())
     }
+
+    private suspend fun weightOf(tag: Tag): Double =
+        checkNotNull(repository.weights()).getOrElse(tag) { WEIGHT_WITHOUT_TASTE }
 }

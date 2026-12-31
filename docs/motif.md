@@ -330,13 +330,13 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 |---|---|
 | `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source, parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath, blocksJson |
 | `collections`, `collection_designs` | id, name, createdAt; collectionId, designId, addedAt |
-| `tag_weights` | kind, tag, pickedAt, learned |
+| `tag_weights` | kind, tag, pickedAt, learned, answered |
 | `design_lessons` | designId, amount |
 | `guess_attempts` (Milestone 10) | id, designId, guess, score, missedJson, createdAt |
 
 Later: `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
 
-- **Weights:** `max(0.1, 1 + (10 if picked) + learned)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 in a row of its own (`STYLE_ANSWER`, `TONE_ANSWER`), so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
+- **Weights:** `max(0.1, 1 + (10 if picked) + learned + answered)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 to `answered`, so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
 - **Clean-up:** from Milestone 6, unsaved designs go after 30 days, unless a saved design has them as its parent.
 - **Collection name:** 1 to 30 characters, unique without case, no invisible characters. `checkCollectionName` holds the rule.
 - **Network:** only for model downloads, from Milestone 11 for the weather of a widget, and from Milestone 12 for the backup.

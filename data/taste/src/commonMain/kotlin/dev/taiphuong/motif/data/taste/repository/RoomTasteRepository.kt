@@ -18,8 +18,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
 private const val LEARNED_FROM_AN_ANSWER = 0.5
-private val TagKind.nameOfAnswers: String get() = "${name}_ANSWER"
-private val kindsOfAnswers = TagKind.entries.map { it.nameOfAnswers }
 
 internal class RoomTasteRepository(
     private val tasteDao: TasteDao,
@@ -29,9 +27,8 @@ internal class RoomTasteRepository(
 
     override suspend fun weights(): Map<Tag, Double>? = readOrNull {
         tasteDao.tagWeights()
-            .mapNotNull { row -> row.toTag()?.let { tag -> tag to row } }
-            .groupBy({ (tag, _) -> tag }, { (_, row) -> row })
-            .mapValues { (_, rowsOfTag) -> weightOf(rowsOfTag) }
+            .mapNotNull { row -> row.toTag()?.let { tag -> tag to weightOf(row) } }
+            .toMap()
     }
 
     override suspend fun picks(): Picks? = readOrNull { picksOf(tasteDao.tagWeights()) }
@@ -46,19 +43,19 @@ internal class RoomTasteRepository(
 
     override suspend fun replaceAnswers(tags: List<Tag>): TasteWriteResult = write {
         val rows = tags.groupingBy { it }.eachCount().map { (tag, count) ->
-            TagWeightEntity(tag.kind.nameOfAnswers, tag.name, learned = count * LEARNED_FROM_AN_ANSWER)
+            TagWeightEntity(tag.kind.name, tag.name, answered = count * LEARNED_FROM_AN_ANSWER)
         }
-        tasteDao.replaceAnswers(kindsOfAnswers, rows)
+        tasteDao.replaceAnswers(rows)
     }
 
-    override suspend fun removePicks(): TasteWriteResult = write { tasteDao.removePicksAndAnswers(kindsOfAnswers) }
+    override suspend fun removePicks(): TasteWriteResult = write { tasteDao.removePicksAndAnswers() }
 
     override suspend fun replacePicks(picks: Picks): TasteWriteResult = write {
         val firstPickedAt = currentTimeMillis()
         val rows = picks.tags.mapIndexed { index, tag ->
             TagWeightEntity(tag.kind.name, tag.name, pickedAt = firstPickedAt + index)
         }
-        tasteDao.replacePicks(kindsOfAnswers, rows)
+        tasteDao.replacePicks(rows)
     }
 
     override suspend fun forgetEverything(): TasteWriteResult = write { tasteDao.forgetEverything() }
@@ -76,11 +73,10 @@ internal class RoomTasteRepository(
     private fun picksOf(rows: List<TagWeightEntity>): Picks =
         Picks(rows.filter { it.pickedAt != null }.sortedBy { it.pickedAt }.mapNotNull { it.toTag() })
 
-    private fun weightOf(rows: List<TagWeightEntity>): Double =
-        tagWeight(isPicked = rows.any { it.pickedAt != null }, learned = rows.sumOf { it.learned })
+    private fun weightOf(row: TagWeightEntity): Double =
+        tagWeight(isPicked = row.pickedAt != null, learned = row.learned + row.answered)
 
-    private fun TagWeightEntity.toTag(): Tag? =
-        TagKind.entries.find { kind == it.name || kind == it.nameOfAnswers }?.let { Tag(it, tag) }
+    private fun TagWeightEntity.toTag(): Tag? = TagKind.entries.find { it.name == kind }?.let { Tag(it, tag) }
 
     private inline fun <Result> readOrNull(read: () -> Result): Result? = try {
         read()

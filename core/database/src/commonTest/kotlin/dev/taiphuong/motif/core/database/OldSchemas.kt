@@ -23,13 +23,19 @@ private val tablesOfVersionOne = listOf(
 internal val versionOneSchema = tablesOfVersionOne +
     versionSchema(version = 1, identityHash = "84aeb22cdf04d316979ab5951d7b987c")
 
-internal val versionTwoSchema = tablesOfVersionOne + listOf(
+private val tablesOfVersionTwo = tablesOfVersionOne + listOf(
     "CREATE TABLE IF NOT EXISTS `tag_weights` (`kind` TEXT NOT NULL, `tag` TEXT NOT NULL, `pickedAt` " +
         "INTEGER, `learned` REAL NOT NULL, PRIMARY KEY(`kind`, `tag`))",
     "CREATE TABLE IF NOT EXISTS `design_lessons` (`designId` INTEGER NOT NULL, `amount` REAL NOT NULL, " +
         "PRIMARY KEY(`designId`), FOREIGN KEY(`designId`) REFERENCES `designs`(`id`) ON UPDATE NO ACTION " +
         "ON DELETE CASCADE )",
-) + versionSchema(version = 2, identityHash = "ccadea2d527a6d7ad23b5cfdd600b8ce")
+)
+
+internal val versionTwoSchema = tablesOfVersionTwo +
+    versionSchema(version = 2, identityHash = "ccadea2d527a6d7ad23b5cfdd600b8ce")
+
+internal val versionThreeSchema = tablesOfVersionTwo + "ALTER TABLE `designs` ADD COLUMN `blocksJson` TEXT" +
+    versionSchema(version = 3, identityHash = "2667abd1156c2b12331ef78708fd7094")
 
 private fun versionSchema(version: Int, identityHash: String) = listOf(
     "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
