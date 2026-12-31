@@ -15,10 +15,4 @@ dependencies {
     "implementation"(lib("androidx-compose-ui-tooling-preview"))
     "implementation"(lib("compose-resources"))
     "debugImplementation"(lib("androidx-compose-ui-tooling"))
-
-    constraints {
-        "implementation"(lib("androidx-graphics-shapes")) {
-            because("Koin brings in 1.1.0, which draws the round and flower shapes differently")
-        }
-    }
 }

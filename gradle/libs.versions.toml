@@ -3,7 +3,6 @@ agp = "9.5.3"
 kotlin = "2.4.21" # part 2 of Milestone 5 decides about 2.5.0, see docs/motif.md "Still open"
 ksp = "2.3.16"
 composeBom = "2026.12.00"
-graphicsShapes = { strictly = "1.0.1" }
 activityCompose = "1.13.1"
 coreKtx = "1.20.0"
 lifecycle = "2.11.1"
@@ -47,7 +46,6 @@ androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
-androidx-graphics-shapes = { module = "androidx.graphics:graphics-shapes", version.ref = "graphicsShapes" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
