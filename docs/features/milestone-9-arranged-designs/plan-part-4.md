@@ -124,7 +124,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 
 ### Pull request 2: Create makes every type
 
-- [ ] 8. "screen" in the sorting. `SortingPrompt.kt`, `WishParser.kt`, `ReadDesignRequest.kt`, `SortingCases.kt`.
+- [x] 8. "screen" in the sorting. `SortingPrompt.kt`, `WishParser.kt`, `ReadDesignRequest.kt`.
 - [x] 9. `planArranged` in `PagePlan.kt`, and `CreateDesign.kt` arranges with Gemma (AC-1).
 - [x] 10. An icon for each type, from Material Symbols like the others: `composeResources/drawable/ic_type_*.xml` (11 files), `MotifIcons.kt`.
 - [x] 11. `CreateContract.kt`, `CreateViewModel.kt`, `FoundWishes.kt`, `component/Chooser.kt`, `ChoiceCard.kt`, `TilePicture.kt`, `RequestPanel.kt`, `Examples.kt`, `RequestBox.kt`, `strings.xml`. The drawn card and button go.
