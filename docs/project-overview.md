@@ -149,6 +149,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 **Models**
 - Leaving the app while a model loads can freeze it half loaded until the app is opened again.
 - A right SHA-256 says which file it is, not that it is harmless.
+- On the vivo the nightly job runs only after two changed phone settings, and only while Motif is still open in the background. A whole night was not tried.
 
 **iOS**
 - Only simulators were tried: no real speed, GPU, memory, locked Keychain or store review.

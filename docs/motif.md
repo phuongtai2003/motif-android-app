@@ -14,7 +14,7 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - [x] 5: the app on iOS
 - [x] 6: tastes, onboarding (F1), combo picker, paged Feed
 - [x] 7: Gemma in the app's flow, Create (F4)
-- [ ] 8: Load more with Gemma, daily worker, notification (F2)
+- [x] 8: Load more with Gemma, daily worker, notification (F2)
 - [ ] 9: components and screens that Gemma arranges (F17), reel (F23)
 - [ ] 10: F7, F8, F9, F10, F16
 - [ ] 11: F11, F12, F13, F14
