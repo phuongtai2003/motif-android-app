@@ -1,0 +1,208 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a drum machine", "title": "Rhythm Forge",
+      "lines": [
+        "label: Session 4, take 2",
+        "title: The kick is a little late",
+        "item: 🥁 | Kick | Deep and dry | 100",
+        "item: 🔔 | Hi-hat | Soft, every eighth | 50",
+        "keys: 1 | 2 | 3",
+        "keys: 4 | 5 | 6",
+        "keys: 7 | 8 | 9",
+        "> slider: Tempo | 64",
+        "button: Play the loop"
+      ]
+    },
+    {
+      "type": "screen", "subject": "karaoke with the words", "title": "Second Verse",
+      "lines": [
+        "label: Karaoke, song 7 of 12",
+        "title: The Milk Was Cold",
+        "lines: We left the light on in the hall | and danced until the milk was cold | the neighbors knew the words by then",
+        "player: 46 | 1:32 | 3:20",
+        "tags: Duet | Slow | Key of G",
+        "button: Pass the microphone"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a record on a turntable", "title": "Side B",
+      "lines": [
+        "art: 💿",
+        "label: Side B, track 2",
+        "title: Window Seat",
+        "text: The Umbrellas, recorded in a kitchen in 1974",
+        "player: 62 | 2:04 | 3:19",
+        "slider: Volume | 40",
+        "nav: 🎵 Now | 📀 Shelf | 🔍 Find"
+      ]
+    },
+    {
+      "type": "screen", "subject": "tickets for a small concert", "title": "Third Row",
+      "lines": [
+        "art: 🎷 || title: Low Tide Trio",
+        "cells: Row | Seat | Doors open",
+        "cells: 3 | 14 and 15 | 19:30",
+        "big: 2 | Tickets, both paid",
+        "> text: Bring a jacket. The ferry has no windows since the last encore.",
+        "switch: Remind me an hour before | on",
+        "button: Show the tickets"
+      ]
+    },
+    {
+      "type": "card", "subject": "a song of the week", "title": "Loud Kettle",
+      "lines": [
+        "art: 🎧",
+        "title: Line 14",
+        "label: Night Market Tapes, 4:05",
+        "player: 30 | 1:14 | 4:05"
+      ]
+    },
+    {
+      "type": "card", "subject": "a band that needs a singer", "title": "Voice Wanted",
+      "lines": [
+        "label: Wanted",
+        "title: Loud band, no voice yet",
+        "text: We rehearse on Thursdays. The neighbors have already moved.",
+        "tags: Garage | No covers",
+        "button: Sing for us"
+      ]
+    },
+    {
+      "type": "button", "subject": "starting a rehearsal", "title": "Count In",
+      "lines": [
+        "button: Count us in",
+        "link: Tune first"
+      ]
+    },
+    {
+      "type": "button", "subject": "turning the amplifier up", "title": "Louder Knob",
+      "lines": [
+        "label: The knob says ten",
+        "button: Make it eleven"
+      ]
+    },
+    {
+      "type": "input", "subject": "a melody to remember", "title": "Hum Catcher",
+      "lines": [
+        "label: Stuck in your head?",
+        "input: Da da dum, dadum",
+        "button: Find the song"
+      ]
+    },
+    {
+      "type": "input", "subject": "a name for a new band", "title": "Band Namer",
+      "lines": [
+        "input: The Wet Socks",
+        "tags: Loud | Moody | Taken"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a metronome", "title": "Steady Click",
+      "lines": [
+        "switch: Click on every beat | on",
+        "label: 92 beats a minute"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "quiet hours in the rehearsal room", "title": "Quiet Hours",
+      "lines": [
+        "label: It is 22:40",
+        "choice: Loud | Soft | Asleep"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a music player", "title": "Groove Bar",
+      "lines": [
+        "nav: 🎧 Play | 💿 Albums | 🎤 Lyrics"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a choir", "title": "Choir Dock",
+      "lines": [
+        "nav: 🎼 Notes | 🗓️ Dates | 🥨 Snacks | 🧣 Lost"
+      ]
+    },
+    {
+      "type": "list", "subject": "songs for a rainy bus ride", "title": "Rainy Bus Songs",
+      "lines": [
+        "title: For a rainy bus ride",
+        "item: 🎧 | Window Seat | Low Tide Radio | 3:12",
+        "item: ☔ | Two Stops Early | The Umbrellas | 2:48",
+        "item: 🚌 | Line 14 | Night Market Tapes | 4:05"
+      ]
+    },
+    {
+      "type": "list", "subject": "the songs of a concert", "title": "Set List",
+      "lines": [
+        "label: The Boathouse, doors at eight",
+        "cells: Song | Key | Length",
+        "cells: Line 14 | G | 4:05",
+        "cells: Window Seat | E minor | 3:19",
+        "cells: Encore, maybe | C | 6:00"
+      ]
+    },
+    {
+      "type": "chart", "subject": "minutes of practice", "title": "Scale Climber",
+      "lines": [
+        "title: You practiced on five days",
+        "bars: 10 25 0 40 35 0 60",
+        "label: Sunday was loud"
+      ]
+    },
+    {
+      "type": "chart", "subject": "how loud a party got", "title": "Party Decibels",
+      "lines": [
+        "curve: 58 61 64 63 72 88 97 94",
+        "title: Someone found the drums",
+        "big: 97 dB | At 23:43, just before the neighbors"
+      ]
+    },
+    {
+      "type": "loader", "subject": "tuning a guitar", "title": "Nearly Tuned",
+      "lines": [
+        "loader: The B string is thinking about it"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a tape that rewinds", "title": "Rewind Song",
+      "lines": [
+        "label: Side A, once more",
+        "loader: Rewinding to the good part"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "the visit of a piano tuner", "title": "Piano Day",
+      "lines": [
+        "label: The piano tuner comes",
+        "days: March | 11",
+        "button: Dust the piano"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a night with an open stage", "title": "Open Stage",
+      "lines": [
+        "days: November | 22",
+        "button: Put my name down"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no playlists", "title": "Silent Shelf",
+      "lines": [
+        "art: 📻",
+        "title: Nothing but static",
+        "text: Add a first song and the shelf starts humming.",
+        "button: Add a song"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a band that is late", "title": "Late Band",
+      "lines": [
+        "title: The stage is empty",
+        "art: 🎻",
+        "text: The band is still looking for a place to park.",
+        "button: Hum something"
+      ]
+    }
+  ]
+}

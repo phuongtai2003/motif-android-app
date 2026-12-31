@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 
 const val ARRANGED_TEMPLATE = "arranged"
 
-internal val defaultTokens = linkedMapOf(
+val defaultTokens: Map<String, TokenValue> = linkedMapOf(
     "bg" to TokenValue.Color("#FFF4EC"),
     "surface" to TokenValue.Color("#FFFFFF"),
     "surfaceAlpha" to TokenValue.Number(100),

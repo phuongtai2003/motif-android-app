@@ -43,7 +43,7 @@ internal fun parseTokenWording(json: String): Map<String, TokenWording> =
         }
     }
 
-private fun componentType(name: String): ComponentType =
+internal fun componentType(name: String): ComponentType =
     requireNotNull(ComponentType.entries.find { it.name.lowercase() == name }) { "unknown type \"$name\"" }
 
 private fun slotSpec(slot: JsonObject) = SlotSpec(

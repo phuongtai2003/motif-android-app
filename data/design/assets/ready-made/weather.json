@@ -1,0 +1,203 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "high and low tide", "title": "Tide Table",
+      "lines": [
+        "label: Harbor of Elie, today",
+        "art: 🌊 || title: High water at four",
+        "> big: 2.4 m | High tide || big: 0.6 m | Low tide",
+        "> curve: 3 7 9 8 5 2 1 3 6 9",
+        "tags: Calm | Good for swimming",
+        "button: Warn me before the tide"
+      ]
+    },
+    {
+      "type": "screen", "subject": "wind for a kite", "title": "Kite Wind",
+      "lines": [
+        "label: The long beach, 15:00",
+        "art: 🪁 || title: Good wind, bad hair",
+        "> versus: Now | 18 km/h | At four | 26 km/h",
+        "slider: Gusts | 45",
+        "check: The long string | done",
+        "check: A second kite | open",
+        "button: Go before dinner"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a morning with snow", "title": "Snow Hour",
+      "lines": [
+        "big: 14 cm | Snow until noon",
+        "bars: 0 1 2 4 3 3 1",
+        "label: By the hour, from 05:00",
+        "choice: School | Sled | Blanket",
+        "text: The first bus is canceled. The hill behind the school is not.",
+        "button: Find the sled"
+      ]
+    },
+    {
+      "type": "screen", "subject": "the sky of the next days", "title": "Four Skies",
+      "lines": [
+        "title: Two good days out of four",
+        "cells: Day | Sky | High",
+        "cells: Mon | Gray | 11°",
+        "cells: Tue | Rain | 9°",
+        "cells: Wed | Sun | 17°",
+        "cells: Thu | Sun | 19°",
+        "tags: Laundry: Wed | Picnic: Thu",
+        "nav: 🌤️ Days | 📍 Here | 🧣 Wear"
+      ]
+    },
+    {
+      "type": "card", "subject": "an umbrella warning", "title": "Umbrella Note",
+      "lines": [
+        "art: 🌧️",
+        "title: Take the big umbrella",
+        "text: Rain from 15:10 until you are home. Then sun.",
+        "switch: Tell me every morning | on"
+      ]
+    },
+    {
+      "type": "card", "subject": "frost on a car", "title": "Early Frost",
+      "lines": [
+        "title: Frost on the car by six",
+        "label: Tonight, minus 3",
+        "art: 🧊",
+        "text: An old library card scrapes best."
+      ]
+    },
+    {
+      "type": "button", "subject": "opening the windows after rain", "title": "Fresh Air",
+      "lines": [
+        "button: Open the windows",
+        "link: Not while it rains"
+      ]
+    },
+    {
+      "type": "button", "subject": "a gap in the clouds", "title": "Sun Alarm",
+      "lines": [
+        "label: Sun in 4 minutes",
+        "button: Get the chairs"
+      ]
+    },
+    {
+      "type": "input", "subject": "the weather somewhere else", "title": "Sky Search",
+      "lines": [
+        "label: Weather where?",
+        "input: Grandma's balcony",
+        "button: Look outside"
+      ]
+    },
+    {
+      "type": "input", "subject": "a cloud with a shape", "title": "Cloud Namer",
+      "lines": [
+        "input: A duck with a hat",
+        "label: What is that cloud?"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a warning before thunder", "title": "Thunder Watch",
+      "lines": [
+        "switch: Warn me of thunder | on",
+        "label: The dog asked for it"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "two ways to read a thermometer", "title": "Degree Switch",
+      "lines": [
+        "label: 21 or 70 degrees?",
+        "choice: Celsius | Fahrenheit"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a weather report", "title": "Sky Dock",
+      "lines": [
+        "nav: ☀️ Today | 🌙 Night | 🌈 Week"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a warning service for storms", "title": "Storm Bar",
+      "lines": [
+        "nav: ⛈️ Radar | 💨 Wind | 🌊 Sea | 🔔 Alerts"
+      ]
+    },
+    {
+      "type": "list", "subject": "winds and what they take", "title": "Wind Manners",
+      "lines": [
+        "label: Winds with a character",
+        "item: 🍃 | Breeze | lifts a curtain | 8 km/h",
+        "item: 🎩 | Gust | takes the hat | 45 km/h",
+        "item: 🪑 | Storm | takes the chairs | 90 km/h"
+      ]
+    },
+    {
+      "type": "list", "subject": "a plan for rain at a party", "title": "Rain Plan",
+      "lines": [
+        "title: If it rains on Saturday",
+        "check: Move the cake inside | done",
+        "check: Borrow the big tent | done",
+        "check: Tell the band | open"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a barrel that collects rain", "title": "Rain Barrel",
+      "lines": [
+        "ring: 96 | 192 of 200 liters",
+        "title: Almost full again",
+        "label: After four rainy days"
+      ]
+    },
+    {
+      "type": "chart", "subject": "the warmest hour of a day", "title": "Warm Curve",
+      "lines": [
+        "label: Today, 06:00 to 20:00",
+        "curve: 9 11 15 19 22 23 21 18",
+        "big: 23° | At four, in the shade"
+      ]
+    },
+    {
+      "type": "loader", "subject": "fog in the harbor", "title": "Fog Wait",
+      "lines": [
+        "loader: Waiting for the fog to lift"
+      ]
+    },
+    {
+      "type": "loader", "subject": "clouds before a clear night", "title": "Cloud Count",
+      "lines": [
+        "label: Stars tonight?",
+        "loader: Counting the last clouds"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a dry day for a picnic", "title": "Picnic Day",
+      "lines": [
+        "label: The driest Saturday",
+        "days: May | 19",
+        "button: Invite everybody"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a guess about the first snow", "title": "First Snow",
+      "lines": [
+        "days: December | 6",
+        "label: My guess for snow"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a sky without clouds", "title": "Plain Blue",
+      "lines": [
+        "art: 🌞",
+        "title: Not a cloud in sight",
+        "text: Nothing to report. Go outside."
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no rain on the way", "title": "Dry Radar",
+      "lines": [
+        "art: ☔",
+        "title: No rain on the radar",
+        "text: We keep looking until somebody washes a car.",
+        "button: Check again"
+      ]
+    }
+  ]
+}

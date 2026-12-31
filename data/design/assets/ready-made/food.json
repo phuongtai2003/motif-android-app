@@ -1,0 +1,207 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a ramen timer", "title": "Broth Buddy",
+      "lines": [
+        "progress: 50 | Step 3 of 6 | 18 min left",
+        "art: 🍜",
+        "title: Rest the eggs in ice water",
+        "text: Two minutes are enough. The shell comes off in one piece, and the yolk stays soft.",
+        "stepper: Eggs | 4",
+        "button: Next step"
+      ]
+    },
+    {
+      "type": "screen", "subject": "an order at a taco truck", "title": "Taco Window",
+      "lines": [
+        "label: Order 27, pick up at the window",
+        "title: Two tacos and a problem",
+        "item: 🌮 | Slow pork | with extra lime | 4.50",
+        "item: 🌶️ | The hot one | you were warned | 4.50",
+        "item: 🥤 | Hibiscus water | large | 3.00",
+        "> big: 12.00 | To pay || big: 6 min | Ready in",
+        "button: Pay at the window",
+        "link: Make it less hot"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a fridge that knows what is left", "title": "Fridge Light",
+      "lines": [
+        "title: Eat this first",
+        "> art: 🥬 || big: 1 day | Spinach, left drawer",
+        "item: 🥛 | Milk | opened on Monday | 2 days",
+        "item: 🍓 | Strawberries | eight of them | 2 days",
+        "item: 🧀 | Old cheddar | older than planned | 3 weeks",
+        "switch: Remind me at dinner time | on",
+        "button: Cook with these"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a table for tonight", "title": "Corner Table",
+      "lines": [
+        "label: Osteria Bruna, tonight",
+        "title: The corner table is free",
+        "stepper: Guests | 2",
+        "choice: 18:30 | 19:15 | 20:45",
+        "tags: Quiet | By the window | Dogs welcome",
+        "text: The kitchen closes at ten, and the tiramisu is usually gone by nine.",
+        "button: Keep the table"
+      ]
+    },
+    {
+      "type": "card", "subject": "a soup of the day", "title": "Ladle Note",
+      "lines": [
+        "label: Soup of the day",
+        "art: 🍲",
+        "title: Hot tomato, rain expected",
+        "text: Comes with bread. The bread comes with butter.",
+        "button: Save me a bowl"
+      ]
+    },
+    {
+      "type": "card", "subject": "a rating for a bakery", "title": "Crumb Report",
+      "lines": [
+        "art: 🥐",
+        "title: Top croissant on the street",
+        "stars: 4",
+        "text: One star is missing because I had to share."
+      ]
+    },
+    {
+      "type": "button", "subject": "ordering another round of dumplings", "title": "Dumpling Call",
+      "lines": [
+        "button: Six more dumplings",
+        "link: I was only looking"
+      ]
+    },
+    {
+      "type": "button", "subject": "taking the pie out of the oven", "title": "Oven Mitt",
+      "lines": [
+        "label: It smells done",
+        "button: Take out the pie"
+      ]
+    },
+    {
+      "type": "input", "subject": "a search for recipes", "title": "Pantry Search",
+      "lines": [
+        "label: What is in your kitchen?",
+        "input: Rice, eggs, onion",
+        "tags: Quick | One pan | No oven"
+      ]
+    },
+    {
+      "type": "input", "subject": "a note for the kitchen", "title": "Kitchen Whisper",
+      "lines": [
+        "label: A note for the kitchen",
+        "input: No coriander. None.",
+        "button: Tell the cook"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "an extra spicy order", "title": "Heat Switch",
+      "lines": [
+        "switch: Extra spicy | on",
+        "label: Milk is on shelf two"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a coffee machine that starts early", "title": "Early Roast",
+      "lines": [
+        "switch: Coffee at 06:45 | on",
+        "switch: Also on Sundays | off"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a recipe app", "title": "Spoon Bar",
+      "lines": [
+        "nav: 🍳 Cook | 🛒 Shop | 📖 Recipes | 🔥 Saved"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a pizza place", "title": "Slice Bar",
+      "lines": [
+        "nav: 🍕 Pizza | 🥗 Salad | 🍨 Sweets"
+      ]
+    },
+    {
+      "type": "list", "subject": "a shopping list", "title": "Market Run",
+      "lines": [
+        "title: Before the market closes",
+        "check: Lemons, the ugly ones | done",
+        "check: Basil in a pot | done",
+        "check: Good olive oil | open",
+        "check: Something for Grandma | open"
+      ]
+    },
+    {
+      "type": "list", "subject": "a menu for a small dinner", "title": "Three Courses",
+      "lines": [
+        "title: Dinner for six",
+        "cells: Course | Dish | Ready at",
+        "cells: First | Fennel salad | 19:00",
+        "cells: Main | Lemon chicken | 19:40",
+        "cells: Sweet | Burnt custard | 20:30"
+      ]
+    },
+    {
+      "type": "chart", "subject": "cups of coffee in a week", "title": "Bean Counter",
+      "lines": [
+        "label: Coffee this week",
+        "title: 19 cups",
+        "bars: 3 4 2 3 5 1 1"
+      ]
+    },
+    {
+      "type": "chart", "subject": "how hot the oven is", "title": "Oven Curve",
+      "lines": [
+        "title: The oven is nearly there",
+        "curve: 20 60 110 150 178 192 201 208",
+        "big: 208° | Goal: 220°"
+      ]
+    },
+    {
+      "type": "loader", "subject": "bread that is rising", "title": "Slow Dough",
+      "lines": [
+        "loader: The dough is rising. Don't poke it."
+      ]
+    },
+    {
+      "type": "loader", "subject": "a kettle", "title": "Kettle Song",
+      "lines": [
+        "label: Tea for two",
+        "loader: Waiting for the whistle"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a cake that must be ordered", "title": "Cake Day",
+      "lines": [
+        "days: June | 21",
+        "button: Order the cake"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a cooking class", "title": "Pasta Class",
+      "lines": [
+        "label: Next pasta class",
+        "days: October | 9"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no recipes saved", "title": "Empty Pot",
+      "lines": [
+        "art: 🥘",
+        "title: Nothing on the stove",
+        "text: Save a recipe and it waits here until you are hungry.",
+        "button: Find a recipe"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no leftovers", "title": "Clean Plate",
+      "lines": [
+        "art: 🍽️",
+        "title: No leftovers today",
+        "text: Somebody finished the lasagna. Nobody saw who."
+      ]
+    }
+  ]
+}

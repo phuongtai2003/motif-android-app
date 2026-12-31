@@ -9,15 +9,18 @@ val generateAssetConstants = tasks.register("generateAssetConstants") {
     outputs.dir(generatedSources)
     doLast {
         fun textOf(file: File) = "\"\"\"${file.readText().replace("$", "\${'$'}")}\"\"\""
-        val templates = assets.dir("templates").asFile.listFiles { file -> file.extension == "json" }.orEmpty()
+        fun textsByFile(
+            folder: String,
+        ) = assets.dir(folder).asFile.listFiles { file -> file.extension == "json" }.orEmpty()
             .sortedBy { it.name }
-            .joinToString("") { "    \"${it.name}\" to ${textOf(it)},\n" }
+            .joinToString("", prefix = "mapOf(\n", postfix = ")") { "    \"${it.name}\" to ${textOf(it)},\n" }
         generatedSources.get().file("AssetJson.kt").asFile.writeText(
             "package dev.taiphuong.motif.data.design\n\n" +
                 "internal const val TOKENS_JSON = ${textOf(assets.file("tokens.json").asFile)}\n\n" +
                 "internal const val PRESETS_JSON = ${textOf(assets.file("presets.json").asFile)}\n\n" +
                 "internal const val THEME_TEXTS_JSON = ${textOf(assets.file("theme-texts.json").asFile)}\n\n" +
-                "internal val TEMPLATE_JSON_BY_FILE: Map<String, String> = mapOf(\n$templates)\n",
+                "internal val TEMPLATE_JSON_BY_FILE: Map<String, String> = ${textsByFile("templates")}\n\n" +
+                "internal val READY_MADE_JSON_BY_FILE: Map<String, String> = ${textsByFile("ready-made")}\n",
         )
     }
 }
