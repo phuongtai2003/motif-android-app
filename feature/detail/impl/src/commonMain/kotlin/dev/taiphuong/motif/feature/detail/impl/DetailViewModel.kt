@@ -3,9 +3,12 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.manifestOf
+import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TokenWording
 import dev.taiphuong.motif.domain.design.model.resolved
@@ -27,6 +30,8 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLook
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLooksLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
@@ -93,6 +98,10 @@ internal class DetailViewModel(
 
             is SetTemplateLocked -> _state.update { it.copy(isTemplateLocked = intent.isLocked) }
 
+            is SetLook -> _state.update { it.withLook(intent.look) }
+
+            is SetLooksLocked -> _state.update { it.copy(areLooksLocked = intent.isLocked) }
+
             Shuffle -> shuffle()
 
             ToggleSave -> toggleSave()
@@ -126,8 +135,9 @@ internal class DetailViewModel(
         val shown = state.value
         val recipe = shown.recipe ?: return
         if (shuffle?.isActive == true) return
+        val locks = ShuffleLocks(shown.lockedTokens, shown.isTemplateLocked, shown.areLooksLocked)
         shuffle = viewModelScope.launch {
-            when (val result = shuffleDesign(recipe, ShuffleLocks(shown.lockedTokens, shown.isTemplateLocked))) {
+            when (val result = shuffleDesign(recipe, locks)) {
                 is ShuffleResult.Shuffled -> _state.update { it.withShuffled(result) }
                 ShuffleResult.EverythingLocked -> showMessage(DetailMessage.EVERYTHING_LOCKED)
             }
@@ -216,7 +226,7 @@ internal class DetailViewModel(
     }
 
     private fun openCopy(copy: Design) {
-        _state.update { it.copy(design = copy, swatches = copy.recipe.distinctColors()) }
+        _state.update { it.copy(design = copy, swatches = it.manifest?.let(copy.recipe::colorsShownBy).orEmpty()) }
         showMessage(DetailMessage.SAVED_AS_NEW)
         observe(copy.id)
     }
@@ -232,7 +242,7 @@ internal class DetailViewModel(
                     design = design,
                     recipe = recipe,
                     manifest = manifest,
-                    swatches = recipe.distinctColors(),
+                    swatches = recipe.colorsShownBy(manifest),
                     isLoading = false,
                 ).withCompiledPrompt()
             }
@@ -247,12 +257,21 @@ internal class DetailViewModel(
 
     private fun DetailUiState.withShuffled(result: ShuffleResult.Shuffled): DetailUiState {
         if (design == null) return this
-        return copy(
-            recipe = result.recipe,
-            manifest = result.manifest,
-            highlightedToken = highlightedToken?.takeIf { it in result.manifest.tokens },
-        ).withCompiledPrompt()
+        return withDesign(result.recipe, result.manifest)
     }
+
+    private fun DetailUiState.withLook(look: BlockLook): DetailUiState {
+        val blocks = recipe?.blocks ?: return this
+        if (look.kind !in blocks.kinds) return this
+        val newBlocks = blocks.copy(looks = blocks.looks + (look.kind to look))
+        return withDesign(recipe.copy(blocks = newBlocks), newBlocks.toManifest(recipe.title))
+    }
+
+    private fun DetailUiState.withDesign(recipe: Recipe, manifest: TemplateManifest): DetailUiState = copy(
+        recipe = recipe,
+        manifest = manifest,
+        highlightedToken = highlightedToken?.takeIf { it in manifest.tokens },
+    ).withCompiledPrompt()
 
     private fun DetailUiState.withCompiledPrompt(): DetailUiState {
         if (recipe == null || manifest == null) return this

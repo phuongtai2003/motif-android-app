@@ -76,6 +76,11 @@ private val exampleLines = mapOf(
     BlockKind.LOADER to "loader: Heating the oven",
 )
 
+private val narrowLines = mapOf(
+    BlockKind.RING to "ring: 82 | 7 h || title: Sleep",
+    BlockKind.CALENDAR to "days: May | 14 || text: The bells ring at noon.",
+)
+
 private val longTexts = """
     title: The complete plan for the summer party at the old harbor warehouse
     text: Everybody brings one thing to eat and one thing to sit on. The music starts when the first boat is back, and it stops when the last neighbor asks for quiet.
@@ -90,9 +95,10 @@ private val longTexts = """
 
 internal val blocksPictures: List<BlocksPicture> =
     listOf(
-        lookSheet("looks_to_read", BlockKind.HEADING..BlockKind.CHAT, BlocksStyle.PLAYFUL, warm),
-        lookSheet("looks_with_numbers", BlockKind.BARS..BlockKind.STARS, BlocksStyle.MINIMAL, cool),
-        lookSheet("looks_to_touch", BlockKind.BUTTON..BlockKind.LOADER, BlocksStyle.PLAYFUL, pastel),
+        lookSheet("looks_to_read", kindsBetween(BlockKind.HEADING, BlockKind.CHAT), BlocksStyle.PLAYFUL, warm),
+        lookSheet("looks_with_numbers", kindsBetween(BlockKind.BARS, BlockKind.STARS), BlocksStyle.MINIMAL, cool),
+        lookSheet("looks_to_touch", kindsBetween(BlockKind.BUTTON, BlockKind.LOADER), BlocksStyle.PLAYFUL, pastel),
+        lookSheet("looks_side_by_side", narrowLines.keys, BlocksStyle.PLAYFUL, warm, narrowLines),
     ) +
         sampleRecipes.map { recipe ->
             val size = pageSizeOf(checkNotNull(recipe.blocks).type)
@@ -134,11 +140,15 @@ private fun longTextsPicture(name: String, style: BlocksStyle, palette: BlocksPa
         density = 2f,
     )
 
+private fun kindsBetween(first: BlockKind, last: BlockKind): Set<BlockKind> =
+    BlockKind.entries.filter { it in first..last }.toSet()
+
 private fun lookSheet(
     name: String,
-    kinds: ClosedRange<BlockKind>,
+    kinds: Set<BlockKind>,
     style: BlocksStyle,
     palette: BlocksPalette,
+    lines: Map<BlockKind, String> = exampleLines,
 ): BlocksPicture {
     val looks = BlockLook.entries.filter { it.kind in kinds }
     val rows = (looks.size + SHEET_COLUMNS - 1) / SHEET_COLUMNS
@@ -149,14 +159,14 @@ private fun lookSheet(
         density = 1.5f,
     ) { modifier ->
         FlowRow(modifier.fillMaxSize().background(Color.White), maxItemsInEachRow = SHEET_COLUMNS) {
-            looks.forEach { look -> LookCell(look, style, palette) }
+            looks.forEach { look -> LookCell(look, style, palette, lines.getValue(look.kind)) }
         }
     }
 }
 
 @Composable
-private fun LookCell(look: BlockLook, style: BlocksStyle, palette: BlocksPalette) {
-    val arrangement = readBlocks(exampleLines.getValue(look.kind), ComponentType.LIST)
+private fun LookCell(look: BlockLook, style: BlocksStyle, palette: BlocksPalette, lines: String) {
+    val arrangement = readBlocks(lines, ComponentType.LIST)
         ?.let { BlockArrangement(it.type, it.rows, looks = mapOf(look.kind to look)) }
     Column(Modifier.size(SHEET_CELL_WIDTH.dp, SHEET_CELL_HEIGHT.dp)) {
         Text(look.name, Modifier.padding(horizontal = 24.dp, vertical = 4.dp), Color.Black, fontSize = 13.sp)

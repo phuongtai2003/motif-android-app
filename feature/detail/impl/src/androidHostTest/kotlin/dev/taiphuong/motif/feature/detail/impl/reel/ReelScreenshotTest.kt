@@ -42,6 +42,13 @@ class ReelScreenshotTest {
     fun twoPanes() = capture(reelOf(cardPage.saved()), darkTheme = false, showsBack = false)
 
     @Test
+    fun blocks() = capture(reelOf(blocksPage), darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun blocksWide() = capture(reelOf(blocksPage), darkTheme = false)
+
+    @Test
     fun notFoundLight() = capture(pageWithoutDesign, darkTheme = false)
 
     @Test

@@ -90,7 +90,7 @@ private fun Day(
     val size = if (isTile) {
         Modifier.fillMaxSize().padding(vertical = 1.5.dp)
     } else {
-        Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true)
+        Modifier.aspectRatio(1f)
     }
     Box(modifier, contentAlignment = Alignment.Center) {
         Box(

@@ -128,7 +128,7 @@ internal class BlockHeights(private val countLines: CountLines) {
     }
 
     private fun ringHeight(block: Block, look: BlockLook, width: Float): BlockHeight = when {
-        width < NARROW_BLOCK -> BlockHeight(84f)
+        width < NARROW_BLOCK -> BlockHeight(if (block.value(1).isEmpty()) 84f else 108f)
 
         look == BlockLook.RING_GAUGE ->
             BlockHeight(128f + textHeight(block.value(1), smallStyle, width, mostLines = 1))

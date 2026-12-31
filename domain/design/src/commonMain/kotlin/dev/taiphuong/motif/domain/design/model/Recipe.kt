@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.design.model
 
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
+import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 
 data class Recipe(
     val template: String,
@@ -18,7 +19,8 @@ data class Recipe(
 
 fun Recipe.resolved(manifest: TemplateManifest): Recipe = copy(
     slots = manifest.slots.mapValues { it.value.default } + slots,
-    tokens = manifest.tokens + tokens,
+    tokens = (if (blocks == null) manifest.tokens else defaultTokens) + tokens,
+    blocks = blocks?.let { it.copy(looks = it.kinds.associateWith(it::lookOf)) },
 )
 
 fun Recipe.usesToken(name: String): Boolean =

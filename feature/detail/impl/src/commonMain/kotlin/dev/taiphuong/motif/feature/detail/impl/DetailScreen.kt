@@ -61,6 +61,8 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLook
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLooksLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
@@ -75,6 +77,7 @@ import dev.taiphuong.motif.feature.detail.impl.component.ShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColor
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColorSaver
 import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
+import dev.taiphuong.motif.feature.detail.impl.component.panel.BlocksPanel
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelGap
 import dev.taiphuong.motif.feature.detail.impl.component.panel.TemplatePanel
@@ -352,7 +355,15 @@ private fun Panels(
         modifier = modifier.padding(bottom = RoomForShuffleButton),
         verticalArrangement = Arrangement.spacedBy(PanelGap),
     ) {
-        if (state.manifest != null) {
+        val blocks = state.recipe?.blocks
+        if (blocks != null) {
+            BlocksPanel(
+                blocks = blocks,
+                isLocked = state.areLooksLocked,
+                onLockedChange = { onIntent(SetLooksLocked(it)) },
+                onLookSelect = { onIntent(SetLook(it)) },
+            )
+        } else if (state.manifest != null) {
             TemplatePanel(
                 component = state.manifest.component,
                 isLocked = state.isTemplateLocked,

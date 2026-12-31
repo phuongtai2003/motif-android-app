@@ -113,6 +113,29 @@ class DetailScreenScreenshotTest {
     @Test
     fun questionDark() = captureQuestion(darkTheme = true)
 
+    @Test
+    fun blocksScreen() = capture(brothBuddyState, darkTheme = false)
+
+    @Test
+    fun blocksLocked() = capture(brothBuddyWithLockedLooks, darkTheme = false)
+
+    @Test
+    fun blocksDark() = capture(brothBuddyAtMidnight, darkTheme = true)
+
+    @Test
+    fun blocksButton() = capture(ringRingState, darkTheme = false)
+
+    @Test
+    fun blocksTablet() = capture(brothBuddyState.copy(size = DesignSize.TABLET), darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w412dp-h1500dp-xhdpi", fontScale = 2f)
+    fun blocksLargeFont() = capture(brothBuddyState, darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun blocksWide() = capture(brothBuddyState, darkTheme = false)
+
     private fun openPrimaryColor() {
         composeRule.onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         composeRule.onNodeWithText("Accent").performScrollTo()

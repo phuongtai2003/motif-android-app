@@ -11,7 +11,7 @@ import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.design.rule.strongestTextColor
 
-private val textColors = listOf(NEAR_BLACK, NEAR_WHITE, BLACK, WHITE)
+internal val textColors = listOf(NEAR_BLACK, NEAR_WHITE, BLACK, WHITE)
 
 fun readableTokens(tokens: Map<String, TokenValue>): Map<String, TokenValue> {
     val text = tokens["text"] as? TokenValue.Color ?: return tokens

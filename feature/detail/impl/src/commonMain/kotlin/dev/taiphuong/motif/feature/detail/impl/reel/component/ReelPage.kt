@@ -24,12 +24,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.render.LiveDesign
 import dev.taiphuong.motif.core.render.designPageSize
 import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelIntent
@@ -65,6 +67,23 @@ internal fun ReelPage(
 
 @Composable
 private fun FittingDesign(reelDesign: ReelDesign, modifier: Modifier = Modifier) {
+    if (reelDesign.design.recipe.blocks == null) {
+        FittingTemplate(reelDesign, modifier)
+    } else {
+        FittingBlocks(reelDesign.design.recipe, modifier)
+    }
+}
+
+@Composable
+private fun FittingBlocks(recipe: Recipe, modifier: Modifier) {
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+    BoxWithConstraints(modifier.windowInsetsPadding(insets)) {
+        LiveDesign(recipe, size = DpSize(maxWidth, maxHeight), Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun FittingTemplate(reelDesign: ReelDesign, modifier: Modifier) {
     val statusBarHeight = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
     val size = designPageSize(reelDesign.manifest.type)
     BoxWithConstraints(modifier) {
