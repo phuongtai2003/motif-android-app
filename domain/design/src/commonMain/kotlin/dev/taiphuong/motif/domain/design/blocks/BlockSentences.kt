@@ -154,10 +154,10 @@ internal fun Block.sentence(look: BlockLook): String = when (look) {
 
     BlockLook.CHOICE_ROWS -> "rows to pick one from, ${allQuoted()}, each with a round {primary} mark"
 
-    BlockLook.CALENDAR_CIRCLE -> "a calendar of ${value(0)} with day ${value(1)} picked on a {primary} circle"
+    BlockLook.CALENDAR_CIRCLE -> "a calendar of ${quoted(0)} with day ${value(1)} picked on a {primary} circle"
 
     BlockLook.CALENDAR_TILES ->
-        "a calendar of ${value(0)} with a small tile in the panel color for each day " +
+        "a calendar of ${quoted(0)} with a small tile in the panel color for each day " +
             "and day ${value(1)} picked in {primary}"
 
     BlockLook.NAVIGATION_PILL ->
@@ -176,7 +176,9 @@ internal fun Block.sentence(look: BlockLook): String = when (look) {
     BlockLook.LOADER_WAVE -> "a wavy {primary} line that keeps moving above the text ${quoted(0)}"
 }
 
-internal fun quote(text: String): String = "“$text”"
+private val quoteMarks = Regex("[“”]")
+
+internal fun quote(text: String): String = "“${text.replace(quoteMarks, "'")}”"
 
 private fun Block.quoted(index: Int): String = quote(value(index))
 
