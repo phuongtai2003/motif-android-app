@@ -27,7 +27,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.render.LiveDesign
-import dev.taiphuong.motif.core.render.reelPageSize
+import dev.taiphuong.motif.core.render.designPageSize
 import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
@@ -66,7 +66,7 @@ internal fun ReelPage(
 @Composable
 private fun FittingDesign(reelDesign: ReelDesign, modifier: Modifier = Modifier) {
     val statusBarHeight = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
-    val size = reelPageSize(reelDesign.manifest.type)
+    val size = designPageSize(reelDesign.manifest.type)
     BoxWithConstraints(modifier) {
         val heightBetweenBars = maxHeight - statusBarHeight * 2
         LiveDesign(

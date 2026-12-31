@@ -74,7 +74,7 @@ internal class BlockHeights(private val countLines: CountLines) {
         BlockKind.CHOICE -> fixed(choiceHeight(block, look, width))
         BlockKind.CALENDAR -> weeksInMonth(block.value(0)).let { BlockHeight(54f + it * 32, 54f + it * 44) }
         BlockKind.NAVIGATION -> fixed(68)
-        BlockKind.LOADER -> fixed(if (look == BlockLook.LOADER_RING) 104 else 68)
+        BlockKind.LOADER -> fixed(loaderHeight(block, look, width))
     }
 
     private fun fixed(height: Int) = BlockHeight(height.toFloat())
@@ -195,6 +195,11 @@ internal class BlockHeights(private val countLines: CountLines) {
         BlockLook.CHOICE_ROWS -> block.lines.first().size * 44
         BlockLook.CHOICE_CHIPS -> chipRows(block.lines.first(), width, CHOICE_PADDING) * 48 - CHIP_GAP
         else -> 46
+    }
+
+    private fun loaderHeight(block: Block, look: BlockLook, width: Float): Int {
+        val pictureHeight = if (look == BlockLook.LOADER_RING) 84 else 48
+        return pictureHeight + textHeight(block.value(0), rowTitleStyle, width, mostLines = 2)
     }
 
     private fun chipRows(words: List<String>, width: Float, padding: Int): Int {
