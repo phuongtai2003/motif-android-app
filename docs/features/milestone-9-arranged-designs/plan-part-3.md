@@ -99,12 +99,12 @@ Check for each step: the tests of the changed module. At the end of each pull re
 
 ### Pull request 2: mixed Feed
 
-- [ ] 7. `newTokens` takes tokens instead of a manifest. `PagePlan.kt` keeps `planPage`, now with types and subjects (AC-11 to AC-13). The planner of templates moves unchanged into `TemplatePlan.kt`.
-- [ ] 8. `PlanFeedPage`, and through it Quick mix, a new day, Start again and a changed taste.
-- [ ] 9. `FillFeedPage.kt`: a ready-made design is stored as it is, templates go to the model. `MakeNightlyDesigns` needs no change.
-- [ ] 10. `FeedViewModel.kt`, `FeedContract.kt`, `FeedScreen.kt`, `FeedPreview.kt`, `strings.xml` (AC-13).
-- [ ] 11. Pictures of Feed on Android, then on iOS on the Mac.
-- [ ] 12. `docs/motif.md`: the lines on F2, the footer and F17 that are then wrong. `parts.md`: the status.
+- [x] 7. `newTokens` takes tokens instead of a manifest. `PagePlan.kt` keeps `planPage`, now with types and subjects (AC-11 to AC-13). The planner of templates moves unchanged into `TemplatePlan.kt`, together with `DesignNames.kt`, so that `rule/` keeps 12 files.
+- [x] 8. `PlanFeedPage`, and through it Quick mix, a new day, Start again and a changed taste.
+- [x] 9. `FillFeedPage.kt`: a ready-made design is stored as it is, templates go to the model. `MakeNightlyDesigns` needs no change.
+- [x] 10. `FeedViewModel.kt`, `FeedContract.kt`, `FeedScreen.kt`, `FeedPreview.kt`, `TypeBar.kt`, `strings.xml` (AC-13). `LoadMoreTest` in `:shared` picks "Cards", because on "All" the model writes only 4.
+- [ ] 11. Pictures of Feed on Android (done), then on iOS on the Mac.
+- [x] 12. `docs/motif.md`: the lines on F2, the footer and F17 that are then wrong. `parts.md`: the status.
 
 ## Test cases
 
@@ -126,7 +126,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 | T-14 | Model | Unit | Load more on a mixed page: the model is asked 4 times, 20 are stored in the order of the page. With "Charts": never asked, 20 stored | `FillFeedPageTest` |
 | T-15 | Model | Unit | Battery saver on: ready-made places before the first card are stored, the rest is mixed in one write. The model fails: what was stored stays | `FillFeedPageTest` |
 | T-16 | AC-11 | Unit | Quick mix, a new day, Start again and a changed taste: each stores a mixed page | `AddQuickMixTest`, `StartNewDayTest`, `StartFeedAgainTest` |
-| T-17 | AC-13 | Unit | The bar offers all 11 types. A type without a design in Feed fills itself with 20 | `FeedViewModelTest` |
+| T-17 | AC-13 | Unit | The bar offers all 11 types. A type without a design in Feed fills itself with 20 | `FeedScreenTest`, `FeedViewModelTest` |
 | T-18 | AC-11, AC-13 | Pictures | Feed mixed in light and dark, "Screens" picked, two panes, 200% font | `FeedScreenScreenshotTest` |
 | T-19 | Scrolling | Measured once | Feed on the Android emulator, before and after: no more slow frames than today | `scripts/frame_times.py feed` |
 
