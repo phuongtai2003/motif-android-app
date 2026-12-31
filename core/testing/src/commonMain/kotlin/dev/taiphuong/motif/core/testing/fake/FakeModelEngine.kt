@@ -35,7 +35,6 @@ class FakeModelEngine(
     val seeds = mutableListOf<Int?>()
     val loadedFiles = mutableListOf<ModelFile>()
     val loadedSettings = mutableListOf<EngineSettings>()
-    val firstBackends = mutableListOf<Backend>()
     val events = mutableListOf<String>()
     var mostRepliesAtOnce = 0
         private set
@@ -48,15 +47,10 @@ class FakeModelEngine(
         queuedReplies.addAll(replies)
     }
 
-    override suspend fun load(
-        modelFile: ModelFile,
-        settings: EngineSettings,
-        firstBackend: Backend,
-    ): EngineLoadResult {
+    override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult {
         events += "load"
         loadedFiles += modelFile
         loadedSettings += settings
-        firstBackends += firstBackend
         if (isOpen) loadsWhileOpen++
         isOpen = false
         delay(loadMillis)

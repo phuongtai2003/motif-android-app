@@ -49,9 +49,7 @@ class ModelSession(
     private var hungReply: Job? = null
     private val isHung get() = hungReply?.isCompleted == false
 
-    suspend fun load(settings: EngineSettings): SessionLoadResult = runForUser {
-        loadPickedModel(settings, Backend.CPU)
-    }
+    suspend fun load(settings: EngineSettings): SessionLoadResult = runForUser { loadPickedModel(settings) }
 
     suspend fun reply(
         settings: EngineSettings,
@@ -60,9 +58,8 @@ class ModelSession(
         jsonSchema: String? = null,
         requestedBy: RequestedBy = RequestedBy.USER,
     ): EngineReply {
-        val firstBackend = if (requestedBy == RequestedBy.NIGHT) Backend.GPU else Backend.CPU
         val request = suspend {
-            when (val load = loadPickedModel(settings, firstBackend)) {
+            when (val load = loadPickedModel(settings)) {
                 is SessionLoadResult.Failed -> EngineReply.Failed(load.reason, load.detail)
                 is SessionLoadResult.Loaded -> replyInTime { engine.reply(prompt, seed, jsonSchema) }
             }
@@ -172,7 +169,7 @@ class ModelSession(
         }
     }
 
-    private suspend fun loadPickedModel(settings: EngineSettings, firstBackend: Backend): SessionLoadResult {
+    private suspend fun loadPickedModel(settings: EngineSettings): SessionLoadResult {
         if (isHung) return SessionLoadResult.Failed(FailureReason.ENGINE_HUNG, ENGINE_HUNG_DETAIL)
         val modelFile = modelRepository.pickedFile()
         val loaded = loadedEngine
@@ -181,24 +178,21 @@ class ModelSession(
         }
         closeLoadedEngine()
         if (modelFile == null) return SessionLoadResult.Failed(FailureReason.MODEL_MISSING, "No model is ready.")
-        return loadEngine(modelFile, settings, firstBackend)
+        return loadEngine(modelFile, settings)
     }
 
-    private suspend fun loadEngine(
-        modelFile: ModelFile,
-        settings: EngineSettings,
-        firstBackend: Backend,
-    ): SessionLoadResult = withContext(NonCancellable) {
-        when (val load = engine.load(modelFile, settings, firstBackend)) {
-            is EngineLoadResult.Failed -> SessionLoadResult.Failed(load.reason, load.detail)
+    private suspend fun loadEngine(modelFile: ModelFile, settings: EngineSettings): SessionLoadResult =
+        withContext(NonCancellable) {
+            when (val load = engine.load(modelFile, settings)) {
+                is EngineLoadResult.Failed -> SessionLoadResult.Failed(load.reason, load.detail)
 
-            is EngineLoadResult.Loaded -> {
-                val loaded = LoadedEngine(modelFile, settings, load)
-                loadedEngine = loaded
-                loaded.toResult(wasAlreadyLoaded = false)
+                is EngineLoadResult.Loaded -> {
+                    val loaded = LoadedEngine(modelFile, settings, load)
+                    loadedEngine = loaded
+                    loaded.toResult(wasAlreadyLoaded = false)
+                }
             }
         }
-    }
 
     private suspend fun closeBeforeIdle() {
         idleClose?.cancel()
