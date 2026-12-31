@@ -76,16 +76,14 @@ internal fun ReelScreen(
     val showsTwoPanes = LocalShowsTwoPanes.current
     if (!showsTwoPanes) StatusBarFollows(state.shownDesign?.design?.recipe)
     val feed = state.feedWithLastPage
-    val lastDesign = state.ids.lastOrNull()
+    val lastDesign = state.lastStoredDesign
     if (feed != null && lastDesign != null) lastPageOfFeed?.LoadByItself(feed, state.designsLeft, lastDesign)
     ReelContent(
         state = state,
         snackbarHostState = snackbarHostState,
         showsBack = !showsTwoPanes,
         onIntent = viewModel::onIntent,
-        lastPage = { pageActions ->
-            if (feed != null && lastDesign != null) lastPageOfFeed?.Content(feed, lastDesign, pageActions)
-        },
+        lastPage = { pageActions -> if (feed != null) lastPageOfFeed?.Content(feed, pageActions) },
     )
 }
 

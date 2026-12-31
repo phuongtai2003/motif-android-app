@@ -89,6 +89,16 @@ class ReelViewModelTest {
     }
 
     @Test
+    fun `the end of the stored Feed moves when its last design is hidden and stays in the reel`() = runTest {
+        val reel = reel(opened = 5)
+
+        designs.hide(DesignId(5))
+
+        assertEquals(listOf<Long>(1, 2, 3, 4, 5), reel.state.value.idNumbers())
+        assertEquals(DesignId(4), reel.state.value.lastStoredDesign)
+    }
+
+    @Test
     fun `a design that is not saved any more keeps its place and shows it`() = runTest {
         listOf<Long>(1, 2, 3).forEach { designs.save(DesignId(it)) }
         val viewModel = reel(opened = 2, list = saved)

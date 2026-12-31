@@ -313,7 +313,7 @@ class FeedWithoutCellsTest {
             tasteSettings,
             models,
             addQuickMix,
-            LoadMore(fillFeedPage),
+            LoadMore(fillFeedPage, repository),
             startFeedAgain,
             rateDesign,
         )

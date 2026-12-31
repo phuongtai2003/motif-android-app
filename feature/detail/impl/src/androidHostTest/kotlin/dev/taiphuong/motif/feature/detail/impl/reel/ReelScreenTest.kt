@@ -82,7 +82,7 @@ private object FakeLastPage : LastPageOfFeed {
     override fun LoadByItself(list: DesignList.Feed, designsLeft: Int, lastDesign: DesignId) = Unit
 
     @Composable
-    override fun Content(list: DesignList.Feed, lastDesign: DesignId, pageActions: List<CustomAccessibilityAction>) =
+    override fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>) =
         Text(LAST_PAGE, Modifier.semantics { customActions = pageActions })
 }
 

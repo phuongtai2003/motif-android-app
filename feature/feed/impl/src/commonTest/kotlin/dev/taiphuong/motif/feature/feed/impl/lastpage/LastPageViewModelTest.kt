@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.feature.feed.impl.lastpage
 
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -48,7 +47,7 @@ private const val MILLIS_OF_SOME_REPLIES = 5_500L
 class LastPageViewModelTest {
     private val templates = FakeTemplateRepository(listOf(musicCard03, ctaButton01))
     private val designs = FakeDesignRepository(
-        listOf(sampleDesign(1, "Tidal Glass")),
+        listOf(sampleDesign(1, "Tidal Glass").let { it.copy(recipe = it.recipe.copy(template = ctaButton01.id)) }),
         templates = listOf(musicCard03, ctaButton01),
     )
     private val engine = FakeModelEngine(
@@ -91,7 +90,7 @@ class LastPageViewModelTest {
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
         assertFalse(viewModel.state.value.isMoreOnTheWay)
 
-        viewModel.onIntent(LastPageIntent.LoadMore(lastDesign()))
+        viewModel.onIntent(LastPageIntent.LoadMore)
         runCurrent()
         assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
         assertTrue(viewModel.state.value.isMoreOnTheWay)
@@ -111,7 +110,7 @@ class LastPageViewModelTest {
         assertFalse(viewModel.state.value.isMoreOnTheWay)
 
         engine.defaultReply = EngineReply.Text("no recipe", stats = null)
-        viewModel.onIntent(LastPageIntent.LoadMore(lastDesign()))
+        viewModel.onIntent(LastPageIntent.LoadMore)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
         assertEquals(20, designs.addedPages.size)
     }
@@ -158,12 +157,12 @@ class LastPageViewModelTest {
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
 
         designs.failsWrites = false
-        viewModel.onIntent(LastPageIntent.LoadMore(lastDesign()))
+        viewModel.onIntent(LastPageIntent.LoadMore)
         assertEquals(MixState.READY, viewModel.state.value.mix)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
     }
 
-    private fun lastDesign() = DesignId(designs.addedPages.size + 1L)
+    private suspend fun lastDesign() = designs.observeFeedIds(ComponentType.BUTTON).first().last()
 
     private fun templatesOfAddedPages(): List<List<String>> =
         designs.addedPages.map { page -> page.map { it.template } }
@@ -179,7 +178,7 @@ class LastPageViewModelTest {
         val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
         val fillFeedPage = FillFeedPage(planFeedPage, templates, designs, generateRecipe, FakePhoneCondition())
         return LastPageViewModel(
-            loadMore = LoadMore(fillFeedPage, backgroundScope),
+            loadMore = LoadMore(fillFeedPage, designs, backgroundScope),
             addQuickMix = AddQuickMix(designs, planFeedPage),
             modelRepository = models,
             list = DesignList.Feed(ComponentType.BUTTON),

@@ -36,7 +36,7 @@ internal class LastPageViewModel(
     fun onIntent(intent: LastPageIntent) {
         when (intent) {
             is LastPageIntent.NearEnd -> startNextPage(intent.lastDesign)
-            is LastPageIntent.LoadMore -> startTappedPage(intent.lastDesign)
+            LastPageIntent.LoadMore -> startTappedPage()
             LastPageIntent.CancelLoadMore -> loadMore.pause()
             LastPageIntent.QuickMix -> quickMix()
         }
@@ -55,13 +55,14 @@ internal class LastPageViewModel(
     }
 
     private fun startNextPage(lastDesign: DesignId) {
-        if (state.value.startsNextPageByItself) loadMore.startByItself(list.type, lastDesign)
+        if (!state.value.startsNextPageByItself) return
+        viewModelScope.launch { loadMore.startByItself(list.type, lastDesign) }
     }
 
-    private fun startTappedPage(lastDesign: DesignId?) {
+    private fun startTappedPage() {
         if (state.value.mix == MixState.WORKING) return
         _state.update { it.copy(mix = MixState.READY) }
-        loadMore.start(list.type, lastDesign)
+        loadMore.start(list.type)
     }
 
     private fun quickMix() {

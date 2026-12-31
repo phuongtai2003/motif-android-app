@@ -18,7 +18,7 @@ internal data class LastPageUiState(
 
 internal sealed interface LastPageIntent {
     data class NearEnd(val lastDesign: DesignId) : LastPageIntent
-    data class LoadMore(val lastDesign: DesignId?) : LastPageIntent
+    data object LoadMore : LastPageIntent
     data object CancelLoadMore : LastPageIntent
     data object QuickMix : LastPageIntent
 }

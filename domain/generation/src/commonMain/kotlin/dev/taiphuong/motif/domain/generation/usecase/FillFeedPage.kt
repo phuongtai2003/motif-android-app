@@ -76,6 +76,7 @@ class FillFeedPage(
             val reasonToRest = phoneCondition.reasonToRest()
             if (reasonToRest != null) {
                 if (requestedBy == RequestedBy.NIGHT) return
+                exchangeUsedSubjects(page, place until page.size, random)
                 return storeMixed(page.drop(place), ready = page.size, reasonToRest)
             }
             val planned = page[place]
@@ -95,11 +96,11 @@ class FillFeedPage(
         }
     }
 
-    private suspend fun exchangeUsedSubjects(page: MutableList<Recipe>, run: IntRange, random: Random) {
+    private suspend fun exchangeUsedSubjects(page: MutableList<Recipe>, places: IntRange, random: Random) {
         val newest = designRepository.newestOfFeed(DESIGNS_UNTIL_A_SUBJECT_IS_RESTED).orEmpty()
         val usedTitles = newest.map { it.title }.toSet()
         val otherDesigns = mutableMapOf<ComponentType, List<Recipe>>()
-        for (place in run.filter { page[it].title in usedTitles }) {
+        for (place in places.filter { page[it].title in usedTitles }) {
             val type = page[place].blocks?.type ?: continue
             otherDesigns.getOrPut(type) { planFeedPage(type, random).orEmpty() }
                 .find { it.blocks != null && it.title !in usedTitles + page.map(Recipe::title) }

@@ -415,6 +415,26 @@ class FillFeedPageTest {
         }
     }
 
+    @Test
+    fun `a quick mix before battery saver goes on brings no subject of the rest of the page`() = runTest {
+        repeat(20) { seed ->
+            designs = FakeDesignRepository(templates = templates)
+            phoneCondition.reason = null
+            queueGoodReplies(1..4)
+            val material = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+            val readTastes = ReadTastes(tastes, FakeTasteSettingsRepository())
+            val addQuickMix = AddQuickMix(designs, PlanFeedPage(designs, material, readTastes))
+
+            fillFeedPage(readyMade = sampleReadyMade)(type = null, Random(seed)).collect {
+                if (phoneCondition.reason == null) addQuickMix(type = null, Random(seed + 100))
+                phoneCondition.reason = RestReason.BATTERY_SAVER
+            }
+
+            val subjects = designs.addedPages.flatten().filter { it.blocks != null }.map { it.title }
+            assertEquals(subjects.distinct(), subjects, "seed $seed")
+        }
+    }
+
     private fun TestScope.fillFeedPage(
         modelEngine: ModelEngine = engine,
         repository: DesignRepository = designs,

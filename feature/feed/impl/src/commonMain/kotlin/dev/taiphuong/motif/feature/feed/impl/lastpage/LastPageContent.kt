@@ -24,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
-import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.feature.feed.impl.Res
 import dev.taiphuong.motif.feature.feed.impl.component.FeedFooter
 import dev.taiphuong.motif.feature.feed.impl.component.FooterLine
@@ -42,7 +41,6 @@ internal fun LastPageContent(
     state: LastPageUiState,
     onIntent: (LastPageIntent) -> Unit,
     pageActions: List<CustomAccessibilityAction> = emptyList(),
-    lastDesign: DesignId? = null,
 ) {
     val scrollState = rememberScrollState()
     val canScroll = scrollState.canScrollForward || scrollState.canScrollBackward
@@ -71,19 +69,19 @@ internal fun LastPageContent(
                 style = MaterialTheme.typography.titleLarge,
             )
             if (state.isMoreOnTheWay) FooterLine(stringResource(Res.string.feed_last_page_more_hint))
-            LastPageFooter(state, lastDesign, onIntent)
+            LastPageFooter(state, onIntent)
         }
     }
 }
 
 @Composable
-private fun LastPageFooter(state: LastPageUiState, lastDesign: DesignId?, onIntent: (LastPageIntent) -> Unit) {
+private fun LastPageFooter(state: LastPageUiState, onIntent: (LastPageIntent) -> Unit) {
     val onQuickMix = { onIntent(LastPageIntent.QuickMix) }
     if (state.hasModel) {
         LoadMoreFooter(
             mix = state.mix,
             loadMore = state.loadMore,
-            onLoadMore = { onIntent(LastPageIntent.LoadMore(lastDesign)) },
+            onLoadMore = { onIntent(LastPageIntent.LoadMore) },
             onQuickMix = onQuickMix,
             onCancel = { onIntent(LastPageIntent.CancelLoadMore) },
         )

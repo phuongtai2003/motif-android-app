@@ -12,6 +12,7 @@ internal data class ReelDesign(val design: Design, val manifest: TemplateManifes
 
 internal data class ReelUiState(
     val ids: List<DesignId> = emptyList(),
+    val lastStoredDesign: DesignId? = null,
     val shown: Int = 0,
     val designs: Map<DesignId, ReelDesign?> = emptyMap(),
     val feedWithLastPage: DesignList.Feed? = null,
@@ -25,7 +26,8 @@ internal data class ReelUiState(
     val shownDesign: ReelDesign? get() = shownId?.let(designs::get)
 }
 
-internal fun ReelUiState.withNewIds(newIds: List<DesignId>) = copy(ids = ids + (newIds - ids.toSet()))
+internal fun ReelUiState.withNewIds(newIds: List<DesignId>) =
+    copy(ids = ids + (newIds - ids.toSet()), lastStoredDesign = newIds.lastOrNull())
 
 internal fun ReelUiState.showing(id: DesignId): ReelUiState =
     if (id in ids) copy(shown = ids.indexOf(id)) else copy(ids = listOf(id) + ids, shown = 0)

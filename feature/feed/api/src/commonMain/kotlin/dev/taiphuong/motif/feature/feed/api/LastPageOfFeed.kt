@@ -10,5 +10,5 @@ interface LastPageOfFeed {
     fun LoadByItself(list: DesignList.Feed, designsLeft: Int, lastDesign: DesignId)
 
     @Composable
-    fun Content(list: DesignList.Feed, lastDesign: DesignId, pageActions: List<CustomAccessibilityAction>)
+    fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>)
 }

@@ -446,11 +446,24 @@ class FeedViewModelTest {
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         runCurrent()
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
-        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
+        viewModel.onIntent(FeedIntent.NearEnd(repository.observeFeedIds(ComponentType.CARD).first().last()))
         engine.answerFor(designs = 20)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
 
         assertEquals(List(2) { ctaButton01.id } + List(20) { musicCard03.id }, repository.templateOfEachPage())
+    }
+
+    @Test
+    fun `another chip right after the end came near starts no page of the old type`() = runTest {
+        useQueuedMain()
+        val viewModel = viewModelOf(repositoryWithBothTypes())
+        runCurrent()
+
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
+        runCurrent()
+
+        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
     }
 
     @Test
@@ -1322,7 +1335,7 @@ class FeedViewModelTest {
         val planFeedPage = PlanFeedPage(repository, templates, readTastes)
         val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
         val fillFeedPage = FillFeedPage(planFeedPage, templates, repository, generateRecipe, phoneCondition)
-        return LoadMore(fillFeedPage, backgroundScope)
+        return LoadMore(fillFeedPage, repository, backgroundScope)
     }
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }

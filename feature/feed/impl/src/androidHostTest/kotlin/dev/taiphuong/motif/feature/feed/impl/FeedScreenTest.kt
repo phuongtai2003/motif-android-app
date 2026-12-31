@@ -929,7 +929,7 @@ class FeedScreenTest {
             tasteSettings,
             models,
             AddQuickMix(designs, planFeedPage),
-            LoadMore(fillFeedPage),
+            LoadMore(fillFeedPage, designs),
             StartFeedAgain(designs, planFeedPage, tasteSettings, OneTasteChangeAtATime()),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )

@@ -58,6 +58,7 @@ internal class FeedViewModel(
     private val _effects = Channel<FeedEffect>(Channel.BUFFERED)
     val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
     private var emptyCheck: Job? = null
+    private var nextPage: Job? = null
     private val seenDesigns = mutableSetOf<DesignId>()
 
     init {
@@ -94,6 +95,7 @@ internal class FeedViewModel(
 
     private fun selectType(type: ComponentType?) {
         if (type == state.value.selectedType) return
+        nextPage?.cancel()
         loadMore.stop()
         val cells = newCellsOf(type)
         _state.update {
@@ -110,13 +112,15 @@ internal class FeedViewModel(
     }
 
     private fun startNextPage(lastDesign: DesignId) {
-        if (state.value.startsNextPageByItself) loadMore.startByItself(state.value.selectedType, lastDesign)
+        if (!state.value.startsNextPageByItself) return
+        val type = state.value.selectedType
+        nextPage = viewModelScope.launch { loadMore.startByItself(type, lastDesign) }
     }
 
     private fun startTappedPage() {
         if (state.value.mix == MixState.WORKING) return
         _state.update { it.copy(mix = MixState.READY) }
-        loadMore.start(state.value.selectedType, state.value.ids.lastOrNull())
+        loadMore.start(state.value.selectedType)
     }
 
     private suspend fun followLoadMore() {
@@ -190,6 +194,7 @@ internal class FeedViewModel(
             return
         }
         emptyCheck?.cancel()
+        nextPage?.cancel()
         val cells = newCellsOf(type = null)
         _state.update {
             val changesType = it.selectedType != null

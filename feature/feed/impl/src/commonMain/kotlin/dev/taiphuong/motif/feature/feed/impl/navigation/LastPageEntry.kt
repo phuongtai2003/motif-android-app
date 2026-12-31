@@ -27,10 +27,10 @@ internal class LastPageEntry : LastPageOfFeed {
     }
 
     @Composable
-    override fun Content(list: DesignList.Feed, lastDesign: DesignId, pageActions: List<CustomAccessibilityAction>) {
+    override fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>) {
         val viewModel = lastPageViewModel(list)
         val state by viewModel.state.collectAsStateWithLifecycle()
-        LastPageContent(state, viewModel::onIntent, pageActions, lastDesign)
+        LastPageContent(state, viewModel::onIntent, pageActions)
     }
 
     @Composable
