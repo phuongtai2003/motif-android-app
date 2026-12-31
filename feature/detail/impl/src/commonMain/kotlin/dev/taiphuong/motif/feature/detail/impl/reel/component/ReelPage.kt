@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ColorClouds
 import dev.taiphuong.motif.core.render.LiveDesign
@@ -66,15 +67,24 @@ internal fun ReelPage(
 @Composable
 private fun FittingDesign(reelDesign: ReelDesign, modifier: Modifier = Modifier) {
     val statusBarHeight = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
+    val recipe = reelDesign.design.recipe
     val size = designPageSize(reelDesign.manifest.type)
     BoxWithConstraints(modifier) {
-        val heightBetweenBars = maxHeight - statusBarHeight * 2
-        LiveDesign(
-            recipe = reelDesign.design.recipe,
-            size = size,
-            modifier = Modifier.fillMaxSize(),
-            largestScale = (heightBetweenBars / size.height).coerceIn(SMALLEST_SCALE, LARGEST_SCALE),
-        )
+        if (recipe.blocks != null) {
+            LiveDesign(
+                recipe = recipe,
+                size = DpSize(maxWidth, maxHeight - statusBarHeight),
+                modifier = Modifier.padding(top = statusBarHeight).fillMaxSize(),
+            )
+        } else {
+            val heightBetweenBars = maxHeight - statusBarHeight * 2
+            LiveDesign(
+                recipe = recipe,
+                size = size,
+                modifier = Modifier.fillMaxSize(),
+                largestScale = (heightBetweenBars / size.height).coerceIn(SMALLEST_SCALE, LARGEST_SCALE),
+            )
+        }
     }
 }
 
