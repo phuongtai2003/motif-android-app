@@ -25,6 +25,7 @@ What the developer wants. These win over `conventions.md`.
 - Material 3 Expressive, colorful, a little cartoon-like, light and dark. One theme list for each mode. iOS looks the same.
 - Feed has a type bar and a button instead of automatic loading.
 - `DesignTokens` may change when a template needs it.
+- A feature or part that needs a design is proposed with pictures first, and built only after the developer agrees.
 
 **Docs**
 - Short and clean. Say each thing once, and only what the code can't say.
