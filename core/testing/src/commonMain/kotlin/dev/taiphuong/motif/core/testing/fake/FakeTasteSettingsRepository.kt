@@ -47,7 +47,7 @@ class FakeTasteSettingsRepository(
 
     override suspend fun feedDay(): LocalDate? = feedDay
 
-    override suspend fun setFeedDay(day: LocalDate): TasteWriteResult = write { feedDay = day }
+    override suspend fun setFeedDay(day: LocalDate?): TasteWriteResult = write { feedDay = day }
 
     private fun write(change: () -> Unit): TasteWriteResult {
         if (failsWrites) return TasteWriteResult.Failed

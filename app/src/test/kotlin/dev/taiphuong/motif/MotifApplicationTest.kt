@@ -19,6 +19,7 @@ import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipeBatch
 import dev.taiphuong.motif.domain.generation.usecase.IsModelChoicePending
+import dev.taiphuong.motif.domain.generation.usecase.MakeNightlyDesigns
 import dev.taiphuong.motif.domain.generation.usecase.PickModel
 import dev.taiphuong.motif.domain.generation.usecase.RunModelBenchmark
 import dev.taiphuong.motif.domain.settings.AppearanceRepository
@@ -70,6 +71,7 @@ private val useCases: List<KClass<*>> = listOf(
     GenerateRecipe::class,
     GenerateRecipeBatch::class,
     IsModelChoicePending::class,
+    MakeNightlyDesigns::class,
     MakeTasteDesigns::class,
     PickModel::class,
     PlanFeedPage::class,

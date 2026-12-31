@@ -60,7 +60,10 @@ class FakeDesignRepository(
     override fun observeFeedNumber(): Flow<Long?> = storedDesigns.map { feedNumberOf(it) }
 
     override suspend fun unseenInFeed(): Int? =
-        if (failsReads) null else storedDesigns.value.count { it.isInFeed && !it.isHidden && !it.isSeen }
+        if (failsReads) null else storedDesigns.value.count { it.isUnseenInFeed }
+
+    override suspend fun unseenNightlyDesigns(): Int? =
+        if (failsReads) null else storedDesigns.value.count { it.isUnseenInFeed && it.source == DesignSource.DAILY }
 
     override fun history(): Flow<PagingData<Design>> = storedDesigns.map { stored ->
         val seen = stored.filter { it.isSeen && !it.isInFeed && !it.isHidden }
@@ -202,6 +205,7 @@ class FakeDesignRepository(
     ) {
         val isInFeed: Boolean get() = feedNumber != null
         val isSeen: Boolean get() = visitNumber != null
+        val isUnseenInFeed: Boolean get() = isInFeed && !isHidden && !isSeen
 
         fun withSaved(isSaved: Boolean, saveNumber: Int) =
             copy(design = design.copy(isSaved = isSaved), saveNumber = saveNumber)

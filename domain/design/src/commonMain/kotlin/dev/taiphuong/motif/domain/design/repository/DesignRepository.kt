@@ -17,6 +17,8 @@ interface DesignRepository {
 
     suspend fun unseenInFeed(): Int?
 
+    suspend fun unseenNightlyDesigns(): Int?
+
     fun history(): Flow<PagingData<Design>>
 
     suspend fun newestOfFeed(count: Int): List<Design>?

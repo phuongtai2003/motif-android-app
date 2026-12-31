@@ -18,6 +18,7 @@ import dev.taiphuong.motif.domain.generation.model.GenerationResult
 import dev.taiphuong.motif.domain.generation.model.requestName
 import dev.taiphuong.motif.domain.generation.rule.completedWith
 import dev.taiphuong.motif.domain.generation.rule.filledWith
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import kotlin.random.Random
 import kotlinx.coroutines.NonCancellable
@@ -35,13 +36,18 @@ class FillFeedPage(
     private val generateRecipe: GenerateRecipe,
     private val phoneCondition: PhoneCondition,
 ) {
-    operator fun invoke(type: ComponentType?, random: Random = Random.Default): Flow<FillStep> = flow {
-        val page = planFeedPage(type, random)
+    operator fun invoke(
+        type: ComponentType?,
+        random: Random = Random.Default,
+        count: Int = DESIGNS_IN_A_PAGE,
+        requestedBy: RequestedBy = RequestedBy.FEED,
+    ): Flow<FillStep> = flow {
+        val page = planFeedPage(type, random)?.take(count)
         val newest = designRepository.newestOfFeed(DESIGNS_TO_LOOK_UNLIKE)
         if (page == null || newest == null) {
             emit(FillStep.NotStored)
         } else {
-            fill(page.toMutableList(), newest.map { it.recipe }, random)
+            fill(page.toMutableList(), newest.map { it.recipe }, random, requestedBy)
         }
     }
 
@@ -49,23 +55,25 @@ class FillFeedPage(
         page: MutableList<Recipe>,
         newestOfFeed: List<Recipe>,
         random: Random,
+        requestedBy: RequestedBy,
     ) {
         val templates = templateRepository.templates().associateBy { it.id }
         var newest = newestOfFeed
         for (place in page.indices) {
             val reasonToRest = phoneCondition.reasonToRest()
-            if (reasonToRest != null) return storeMixed(page.drop(place), ready = page.size, reasonToRest)
+            if (reasonToRest != null) {
+                if (requestedBy == RequestedBy.NIGHT) return
+                return storeMixed(page.drop(place), ready = page.size, reasonToRest)
+            }
             val planned = page[place]
             val template = templates.getValue(planned.template).filledWith(planned)
             val seed = random.nextInt(1, Int.MAX_VALUE)
-            val result = askModel(page, place, template, newest, seed)
+            val result = askModel(page, place, template, newest, seed, requestedBy)
             if (result is GenerationResult.Failure && result.reason != FailureReason.INVALID_OUTPUT) {
                 return emit(FillStep.ModelFailed(result.reason))
             }
-            val (recipe, source) = when (result) {
-                is GenerationResult.Success -> planned.completedWith(result.recipe) to DesignSource.FEED
-                is GenerationResult.Failure -> planned to DesignSource.SHUFFLE
-            }
+            val recipe = if (result is GenerationResult.Success) planned.completedWith(result.recipe) else planned
+            val source = sourceOf(result, requestedBy)
             if (store(listOf(recipe), source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
             page[place] = recipe
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
@@ -86,16 +94,22 @@ class FillFeedPage(
         template: TemplateManifest,
         newest: List<Recipe>,
         seed: Int,
+        requestedBy: RequestedBy,
     ): GenerationResult {
         val planned = page[place]
         val otherNames = page.filterIndexed { index, _ -> index != place }.map { it.title }
-        val request = requestOf(planned, template, namesSoFar = page.take(place).map { it.title })
+        val request = requestOf(planned, template, namesSoFar = page.take(place).map { it.title }, requestedBy)
         return generateRecipe(request, listOf(template), seed) { reply ->
             problemOf(planned.completedWith(reply), otherNames, newest)
         }
     }
 
-    private fun requestOf(planned: Recipe, template: TemplateManifest, namesSoFar: List<String>): GenerationRequest {
+    private fun requestOf(
+        planned: Recipe,
+        template: TemplateManifest,
+        namesSoFar: List<String>,
+        requestedBy: RequestedBy,
+    ): GenerationRequest {
         val (theme, style, tone) = planned.tags
         return GenerationRequest(
             component = template.type.requestName,
@@ -103,12 +117,18 @@ class FillFeedPage(
             theme = theme,
             tone = tone,
             recentTitles = namesSoFar,
-            requestedBy = RequestedBy.FEED,
+            requestedBy = requestedBy,
         )
     }
 
     private suspend fun store(recipes: List<Recipe>, source: DesignSource): FeedWriteResult =
         withContext(NonCancellable) { designRepository.addToFeed(recipes, source) }
+}
+
+private fun sourceOf(result: GenerationResult, requestedBy: RequestedBy): DesignSource = when {
+    requestedBy == RequestedBy.NIGHT -> DesignSource.DAILY
+    result is GenerationResult.Success -> DesignSource.FEED
+    else -> DesignSource.SHUFFLE
 }
 
 private fun problemOf(design: Recipe, otherNames: List<String>, newest: List<Recipe>): String? = when {

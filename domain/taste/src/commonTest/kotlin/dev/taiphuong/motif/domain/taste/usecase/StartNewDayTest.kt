@@ -9,6 +9,7 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import kotlin.test.Test
@@ -76,6 +77,21 @@ class StartNewDayTest {
         assertEquals(FeedWriteResult.Written, startNewDay())
 
         assertEquals(15, designRepository.newDayPages.single().size)
+        assertEquals(today, tasteSettingsRepository.feedDay())
+    }
+
+    @Test
+    fun `a day that was forgotten starts again on the same date with the night designs first`() = runTest {
+        feedWithUnseen(count = 5)
+        tasteSettingsRepository.setFeedDay(today)
+        val nightDesigns = List(2) { sampleDesign(it + 50L, title = "Night $it").recipe }
+        designRepository.addToFeed(nightDesigns, DesignSource.DAILY)
+        tasteSettingsRepository.setFeedDay(null)
+
+        assertEquals(FeedWriteResult.Written, startNewDay())
+
+        val first = designRepository.observeFirstOfFeed(type = null).first()
+        assertEquals("Night 0", first?.let { designRepository.design(it) }?.title)
         assertEquals(today, tasteSettingsRepository.feedDay())
     }
 

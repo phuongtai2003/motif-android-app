@@ -42,6 +42,9 @@ class ModelSessionTest {
     private suspend fun ModelSession.replyToFeed(prompt: String) =
         reply(settings, prompt, SEED, requestedBy = RequestedBy.FEED)
 
+    private suspend fun ModelSession.replyToNight(prompt: String) =
+        reply(settings, prompt, SEED, requestedBy = RequestedBy.NIGHT)
+
     private fun hangEngine(replyMillis: Long = 600_000) {
         engine.ignoresCancel = true
         engine.replyMillis = replyMillis
@@ -442,6 +445,30 @@ class ModelSessionTest {
         session.leaveApp()
 
         assertEquals(engine.defaultReply, session.replyTo("a prompt"))
+    }
+
+    @Test
+    fun `a request of the night is answered while the app is in the background`() = runTest {
+        val session = modelSession()
+        session.leaveApp()
+
+        assertEquals(engine.defaultReply, session.replyToNight("a prompt"))
+    }
+
+    @Test
+    fun `a request of the user goes before one of the night that waited longer`() = runTest {
+        val session = modelSession()
+        session.leaveApp()
+        engine.replyMillis = 1_000
+        launch { session.replyToNight("night 1") }
+        runCurrent()
+        launch { session.replyToNight("night 2") }
+        runCurrent()
+        launch { session.replyTo("user") }
+        advanceUntilIdle()
+
+        assertEquals(listOf("night 1", "user", "night 2"), engine.prompts)
+        assertEquals(1, engine.mostRepliesAtOnce)
     }
 
     @Test

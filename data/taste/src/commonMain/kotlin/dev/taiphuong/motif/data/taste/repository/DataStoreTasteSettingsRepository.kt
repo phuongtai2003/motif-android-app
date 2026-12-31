@@ -62,7 +62,9 @@ internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore
 
     override suspend fun feedDay(): LocalDate? = observe(ifUnreadable = null) { it.feedDay() }.first()
 
-    override suspend fun setFeedDay(day: LocalDate): TasteWriteResult = write { it[feedDayKey] = day.toString() }
+    override suspend fun setFeedDay(day: LocalDate?): TasteWriteResult = write {
+        if (day == null) it.remove(feedDayKey) else it[feedDayKey] = day.toString()
+    }
 
     private fun <Value> observe(ifUnreadable: Value, valueOf: (Preferences) -> Value): Flow<Value> =
         dataStore.data.map(valueOf).catch { error -> if (error is IOException) emit(ifUnreadable) else throw error }
