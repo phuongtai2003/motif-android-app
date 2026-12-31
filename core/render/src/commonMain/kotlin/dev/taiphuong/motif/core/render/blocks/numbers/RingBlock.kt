@@ -64,7 +64,7 @@ private fun SmallRing(percent: Int, caption: String, size: Dp, isThick: Boolean,
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(contentAlignment = Alignment.Center) {
             RingLine(percent, lineWidth = if (isThick) 12.dp else 8.dp, isThick, colors, Modifier.size(size))
-            Percent(percent, size = 19f, lineHeight = 24f, colors)
+            Percent(percent, size = size.value * 0.22f, lineHeight = size.value * 0.26f, colors)
         }
         CaptionBelow(caption, colors)
     }
