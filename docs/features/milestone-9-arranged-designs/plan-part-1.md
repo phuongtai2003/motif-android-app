@@ -1,6 +1,6 @@
 # Milestone 9, part 1: the reel, plan
 
-Status: Approved
+Status: Done
 
 A tap on a design opens it in full screen, a swipe up or down shows the next or previous one of the same list, and today's controls open only from "Customize". Three pull requests. Pictures: `reel-flow.png`, `reel-states.png` and `reel-wide.png`, drawn by the app's own code with today's templates.
 
@@ -177,6 +177,6 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 ## Checks
 
-- [ ] Review (navigation and shared grids)
-- [ ] Testing
-- [ ] Security testing
+- [x] Review (navigation and shared grids)
+- [x] Testing
+- [x] Security testing
