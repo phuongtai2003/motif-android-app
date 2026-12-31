@@ -129,7 +129,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 9. `planArranged` in `PagePlan.kt`, and `CreateDesign.kt` arranges with Gemma (AC-1).
 - [x] 10. An icon for each type, from Material Symbols like the others: `composeResources/drawable/ic_type_*.xml` (11 files), `MotifIcons.kt`.
 - [x] 11. `CreateContract.kt`, `CreateViewModel.kt`, `FoundWishes.kt`, `component/Chooser.kt`, `ChoiceCard.kt`, `TilePicture.kt`, `RequestPanel.kt`, `Examples.kt`, `RequestBox.kt`, `strings.xml`. The drawn card and button go.
-- [ ] 12. Pictures of Create on Android, then on iOS on the Mac.
+- [x] 12. Pictures of Create on Android, then on iOS on the Mac.
 - [x] 13. A real Android phone, at most 15 minutes, after the developer's typed yes right before it (AC-5, AC-18). Screens took 4.0 to 6.1 s, components 2.6 to 4.1 s, sorting included. The first one, which loads the model, took 9.9 s. Frames within 32 ms: 99.9% in the reel, 99.6% in Feed, 100% in Feed during Load more.
 - [x] 14. `docs/motif.md` (F2, F4, 5.4, 7.7, the row of Milestone 9), `docs/history.md`, `parts.md`, and line 59 of `requirements.md`: code ignores what comes after 14 lines, it doesn't stop the model there.
 - [x] Fix: Create moves Gemma's `primary` toward the text color until it has 1.9:1 against the page and the panel.
@@ -199,4 +199,4 @@ Pull request 2:
 
 - [x] Review: ready, 31 December 2026, 1e12c91f. Its problem with pale buttons is fixed. A second one is accepted: a request without a type that Gemma read as a screen stays a screen after a change to a small model
 - [x] Security testing: ready, 31 December 2026, 1e12c91f, for both pull requests. Its two low findings are fixed
-- [ ] Testing
+- [x] Testing: ready, 31 December 2026, 33e1eaae on Android, 3c98739f on the iOS simulator, only documents changed after that. AC-3 is met only for a named or chosen type, which the developer accepted on the same day
