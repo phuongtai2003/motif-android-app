@@ -14,6 +14,7 @@ class SchemaFileTest {
     private val tablesOfVersion1 = tablesOfVersion(1)
     private val tablesOfVersion2 = tablesOfVersion(2)
     private val tablesOfVersion3 = tablesOfVersion(3)
+    private val tablesOfVersion4 = tablesOfVersion(4)
 
     @Test
     fun `version 1 has the three tables`() {
@@ -66,6 +67,19 @@ class SchemaFileTest {
         assertEquals(tablesOfVersion2.getValue("designs").columnNames() + "blocksJson", designs.columnNames())
         assertEquals("TEXT", blocks.getValue("affinity").jsonPrimitive.content)
         assertTrue("notNull" !in blocks)
+    }
+
+    @Test
+    fun `version 4 only adds a column for the answers of a tag that starts at 0`() {
+        val tagWeights = tablesOfVersion4.getValue("tag_weights")
+        val answered = tagWeights.getValue("fields").jsonArray.map { it.jsonObject }
+            .single { it.getValue("columnName").jsonPrimitive.content == "answered" }
+
+        assertEquals(tablesOfVersion3 - "tag_weights", tablesOfVersion4 - "tag_weights")
+        assertEquals(tablesOfVersion3.getValue("tag_weights").columnNames() + "answered", tagWeights.columnNames())
+        assertEquals("REAL", answered.getValue("affinity").jsonPrimitive.content)
+        assertEquals("true", answered.getValue("notNull").jsonPrimitive.content)
+        assertEquals("0", answered.getValue("defaultValue").jsonPrimitive.content)
     }
 
     private fun tablesOfVersion(version: Int): Map<String, JsonObject> {

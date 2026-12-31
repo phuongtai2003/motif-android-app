@@ -45,13 +45,18 @@ internal class FakeTasteDao : TasteDao {
         rows = rows.map { if (it.kind == kind && it.tag == tag) it.copy(pickedAt = pickedAt) else it }
     }
 
-    override suspend fun clearPicks() {
-        rows = rows.map { it.copy(pickedAt = null) }
+    override suspend fun updateAnswered(kind: String, tag: String, answered: Double) {
+        rows = rows.map { if (it.kind == kind && it.tag == tag) it.copy(answered = answered) else it }
     }
 
-    override suspend fun deleteKinds(kinds: List<String>) {
+    override suspend fun clearAnswers() {
         checkWritable()
-        rows = rows.filter { it.kind !in kinds }
+        rows = rows.map { it.copy(answered = 0.0) }
+    }
+
+    override suspend fun removePicksAndAnswers() {
+        checkWritable()
+        rows = rows.map { it.copy(pickedAt = null, answered = 0.0) }
     }
 
     override suspend fun deleteTagWeights() {

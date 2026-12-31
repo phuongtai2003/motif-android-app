@@ -24,8 +24,34 @@ private val versionOneRows = mapOf(
 )
 
 private val versionTwoRows = versionOneRows + mapOf(
-    "tag_weights" to listOf("'STYLE', 'minimal', 600, 1.5"),
     "design_lessons" to listOf("2, 0.5"),
+    "tag_weights" to listOf(
+        "'STYLE', 'minimal', 600, 1.5",
+        "'THEME', 'music', NULL, 0.0",
+        "'THEME_ANSWER', 'travel', NULL, 0.5",
+        "'STYLE_ANSWER', 'neon', NULL, 0.5",
+        "'TONE', 'neon', NULL, 2.0",
+        "'TONE', 'warm', 610, -0.25",
+        "'TONE_ANSWER', 'warm', NULL, 1.0",
+        "'MOOD_ANSWER', 'calm', NULL, 0.5",
+    ),
+)
+
+private val versionThreeRows = versionTwoRows + mapOf(
+    "designs" to versionOneRows.getValue("designs").map { "$it, NULL" } +
+        (
+            "4, 'arranged', 'SCREEN', 'Arranged', '{}', '{}', '[]', 'CREATED', " +
+                "NULL, 'a calm screen', NULL, NULL, 320, 330, 340, NULL, NULL, '[{\"kind\":\"title\"}]'"
+            ),
+)
+
+private val tagWeightsWithAnswers = listOf(
+    listOf("STYLE", "minimal", "600", "1.5", "0.0"),
+    listOf("STYLE", "neon", null, "0.0", "0.5"),
+    listOf("THEME", "music", null, "0.0", "0.0"),
+    listOf("THEME", "travel", null, "0.0", "0.5"),
+    listOf("TONE", "neon", null, "2.0", "0.0"),
+    listOf("TONE", "warm", "610", "-0.25", "1.0"),
 )
 
 class MigrationTest {
@@ -37,26 +63,40 @@ class MigrationTest {
 
     @Test
     fun `a file of version 1 keeps every row and gets two empty tables`() = runTest {
-        assertEveryRowStays(versionOneSchema, versionOneRows)
+        assertOtherRowsStay(versionOneSchema, versionOneRows, newColumnsOfDesigns = listOf(null))
 
         assertEquals(emptyList(), rowsOf("tag_weights"))
         assertEquals(emptyList(), rowsOf("design_lessons"))
     }
 
     @Test
-    fun `a file of version 2 keeps every row and its designs have no blocks`() = runTest {
-        assertEveryRowStays(versionTwoSchema, versionTwoRows)
+    fun `a file of version 2 keeps every row and its answers move to their tags`() = runTest {
+        assertOtherRowsStay(versionTwoSchema, versionTwoRows, newColumnsOfDesigns = listOf(null))
+
+        assertEquals(tagWeightsWithAnswers, rowsOf("tag_weights"))
     }
 
-    private suspend fun assertEveryRowStays(schema: List<String>, rows: Map<String, List<String>>) {
+    @Test
+    fun `a file of version 3 keeps every row and its answers move to their tags`() = runTest {
+        assertOtherRowsStay(versionThreeSchema, versionThreeRows, newColumnsOfDesigns = emptyList())
+
+        assertEquals(tagWeightsWithAnswers, rowsOf("tag_weights"))
+    }
+
+    private suspend fun assertOtherRowsStay(
+        schema: List<String>,
+        rows: Map<String, List<String>>,
+        newColumnsOfDesigns: List<String?>,
+    ) {
         createFile(schema, rows)
-        val rowsBefore = rows.keys.associateWith(::rowsOf)
-        assertEquals(rows.mapValues { it.value.size }, rowsBefore.mapValues { it.value.size })
+        val otherTables = rows.keys - "tag_weights"
+        val rowsBefore = otherTables.associateWith(::rowsOf)
+        assertEquals(otherTables.associateWith { rows.getValue(it).size }, rowsBefore.mapValues { it.value.size })
 
         openAndCloseDatabase()
 
-        val designsWithoutBlocks = rowsBefore.getValue("designs").map { it + null }
-        assertEquals(rowsBefore + ("designs" to designsWithoutBlocks), rows.keys.associateWith(::rowsOf))
+        val designs = rowsBefore.getValue("designs").map { it + newColumnsOfDesigns }
+        assertEquals(rowsBefore + ("designs" to designs), otherTables.associateWith(::rowsOf))
     }
 
     private fun createFile(schema: List<String>, rowsOfTables: Map<String, List<String>>) = useFile { connection ->
@@ -73,7 +113,7 @@ class MigrationTest {
     }
 
     private fun rowsOf(table: String): List<List<String?>> = useFile { connection ->
-        connection.prepare("SELECT * FROM $table ORDER BY 1").use { statement ->
+        connection.prepare("SELECT * FROM $table ORDER BY 1, 2").use { statement ->
             buildList { while (statement.step()) add(statement.row()) }
         }
     }

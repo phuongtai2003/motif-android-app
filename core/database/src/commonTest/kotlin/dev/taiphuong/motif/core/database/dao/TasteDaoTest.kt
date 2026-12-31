@@ -77,17 +77,18 @@ class TasteDaoTest {
     @Test
     fun `new answers replace the ones of the round before and nothing else`() = runTest {
         dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
-        val kinds = listOf("STYLE_ANSWER", "TONE_ANSWER")
-        dao.replaceAnswers(kinds, listOf(TagWeightEntity("STYLE_ANSWER", "neon", learned = 1.0)))
-        val secondRound = TagWeightEntity("TONE_ANSWER", "warm", learned = 0.5)
+        dao.setPickedAt("THEME", "music", pickedAt = 5)
+        dao.replaceAnswers(listOf(TagWeightEntity("STYLE", "neon", answered = 1.0)))
 
-        dao.replaceAnswers(kinds, listOf(secondRound))
+        dao.replaceAnswers(
+            listOf(TagWeightEntity("THEME", "music", answered = 1.0), TagWeightEntity("TONE", "warm", answered = 0.5)),
+        )
 
         assertEquals(
             setOf(
-                TagWeightEntity("THEME", "music", learned = 1.0),
+                TagWeightEntity("THEME", "music", pickedAt = 5, learned = 1.0, answered = 1.0),
                 TagWeightEntity("STYLE", "neon", learned = 1.0),
-                secondRound,
+                TagWeightEntity("TONE", "warm", answered = 0.5),
             ),
             dao.tagWeights().toSet(),
         )
@@ -97,12 +98,15 @@ class TasteDaoTest {
     fun `picks and answers are removed and what was learned stays`() = runTest {
         dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
         dao.setPickedAt("THEME", "music", pickedAt = 5)
-        dao.replaceAnswers(listOf("TONE_ANSWER"), listOf(TagWeightEntity("TONE_ANSWER", "warm", learned = 0.5)))
+        dao.replaceAnswers(
+            listOf(TagWeightEntity("STYLE", "neon", answered = 1.0), TagWeightEntity("TONE", "warm", answered = 0.5)),
+        )
 
-        dao.removePicksAndAnswers(listOf("STYLE_ANSWER", "TONE_ANSWER"))
+        dao.removePicksAndAnswers()
 
-        assertEquals(mapOf("music" to null, "neon" to null), pickedAtByTag())
-        assertEquals(mapOf("music" to 1.0, "neon" to 1.0), learnedByTag())
+        assertEquals(mapOf("music" to null, "neon" to null, "warm" to null), pickedAtByTag())
+        assertEquals(mapOf("music" to 1.0, "neon" to 1.0, "warm" to 0.0), learnedByTag())
+        assertEquals(mapOf("music" to 0.0, "neon" to 0.0, "warm" to 0.0), answeredByTag())
     }
 
     @Test
@@ -110,16 +114,17 @@ class TasteDaoTest {
         dao.learnFrom(DesignLessonEntity(insertDesign(), amount = 1.0), tags)
         dao.setPickedAt("THEME", "music", pickedAt = 5)
         dao.setPickedAt("TONE", "warm", pickedAt = 6)
-        dao.replaceAnswers(listOf("TONE_ANSWER"), listOf(TagWeightEntity("TONE_ANSWER", "neon", learned = 0.5)))
+        dao.replaceAnswers(listOf(TagWeightEntity("STYLE", "neon", answered = 0.5)))
         val newPicks = listOf(
             TagWeightEntity("STYLE", "neon", pickedAt = 8),
             TagWeightEntity("THEME", "travel", pickedAt = 7),
         )
 
-        dao.replacePicks(listOf("STYLE_ANSWER", "TONE_ANSWER"), newPicks)
+        dao.replacePicks(newPicks)
 
         assertEquals(mapOf("music" to null, "neon" to 8L, "warm" to null, "travel" to 7L), pickedAtByTag())
         assertEquals(mapOf("music" to 1.0, "neon" to 1.0, "warm" to 0.0, "travel" to 0.0), learnedByTag())
+        assertEquals(setOf(0.0), answeredByTag().values.toSet())
     }
 
     @Test
@@ -152,6 +157,8 @@ class TasteDaoTest {
     private suspend fun insertDesign(): Long = database.designDao().insert(designRow(title = "Design"))
 
     private suspend fun learnedByTag(): Map<String, Double> = dao.tagWeights().associate { it.tag to it.learned }
+
+    private suspend fun answeredByTag(): Map<String, Double> = dao.tagWeights().associate { it.tag to it.answered }
 
     private suspend fun pickedAtByTag(): Map<String, Long?> = dao.tagWeights().associate { it.tag to it.pickedAt }
 }

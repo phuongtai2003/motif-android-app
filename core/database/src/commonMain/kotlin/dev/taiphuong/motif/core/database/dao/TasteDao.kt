@@ -33,20 +33,15 @@ interface TasteDao {
     }
 
     @Transaction
-    suspend fun replaceAnswers(kinds: List<String>, answers: List<TagWeightEntity>) {
-        deleteKinds(kinds)
+    suspend fun replaceAnswers(answers: List<TagWeightEntity>) {
+        clearAnswers()
         insertWhenNew(answers)
+        answers.forEach { updateAnswered(it.kind, it.tag, it.answered) }
     }
 
     @Transaction
-    suspend fun removePicksAndAnswers(kindsOfAnswers: List<String>) {
-        deleteKinds(kindsOfAnswers)
-        clearPicks()
-    }
-
-    @Transaction
-    suspend fun replacePicks(kindsOfAnswers: List<String>, picks: List<TagWeightEntity>) {
-        removePicksAndAnswers(kindsOfAnswers)
+    suspend fun replacePicks(picks: List<TagWeightEntity>) {
+        removePicksAndAnswers()
         insertWhenNew(picks)
         picks.forEach { updatePickedAt(it.kind, it.tag, it.pickedAt) }
     }
@@ -72,11 +67,14 @@ interface TasteDao {
     @Query("UPDATE tag_weights SET pickedAt = :pickedAt WHERE kind = :kind AND tag = :tag")
     suspend fun updatePickedAt(kind: String, tag: String, pickedAt: Long?)
 
-    @Query("UPDATE tag_weights SET pickedAt = NULL")
-    suspend fun clearPicks()
+    @Query("UPDATE tag_weights SET answered = :answered WHERE kind = :kind AND tag = :tag")
+    suspend fun updateAnswered(kind: String, tag: String, answered: Double)
 
-    @Query("DELETE FROM tag_weights WHERE kind IN (:kinds)")
-    suspend fun deleteKinds(kinds: List<String>)
+    @Query("UPDATE tag_weights SET answered = 0")
+    suspend fun clearAnswers()
+
+    @Query("UPDATE tag_weights SET pickedAt = NULL, answered = 0")
+    suspend fun removePicksAndAnswers()
 
     @Query("DELETE FROM tag_weights")
     suspend fun deleteTagWeights()
