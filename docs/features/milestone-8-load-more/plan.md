@@ -138,7 +138,7 @@ Parts 1 and 2 change the lines of the brief that say otherwise (2 and 3).
   | The same, and with the names used before | 20 | 0 | 0 | 0 |
 
   The model invented all texts and at least 93 of 100 colors itself. Part 1 starts from the third wording. It was one run each, and the last column counts cards whose background, surface and main color differ by less than 12 (distance in Lab).
-- **The model and the grid share the graphics chip** on the vivo only when the CPU has no room for its cache or a request of the user has just loaded the model. Otherwise Load more uses the CPU. If AC-10 fails, the next design waits until the grid stands still.
+- **The model and the grid share the graphics chip** on the vivo only when the CPU has no room for its cache. Otherwise Load more uses the CPU. If AC-10 fails, the next design waits until the grid stands still.
 - **The vivo may not start the job.** Phones of this brand stop background work of many apps, and [dontkillmyapp.com](https://dontkillmyapp.com/vivo) names "Autostart" and battery settings that the user must change. Only a night can tell. So part 3 builds the job first, and Settings says what to change if it is needed.
 - **The iPhone job may fail in ways that no test shows,** such as too little memory for the model in the background, or a start that iOS never gives. AC-21 finds that out.
 - **The system can end the app at night,** because the model needs about 0.9 GB. What is stored stays.
