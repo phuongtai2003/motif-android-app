@@ -62,7 +62,7 @@ sealed interface DetailIntent { /* and */ data class SetLook(val look: BlockLook
 
 - One line for each block, `big: 2.4 m | High tide`. `>` puts it on a panel, `||` puts two side by side. Lines of one kind that follow each other become one block, such as the rows of a list.
 - Dropped: unknown kinds, lines with too few values, a line that is there twice, and everything after 14 lines. `{` and `}` leave the texts, because the prompt uses them. A value ends after 160 characters.
-- Numbers are repaired: percent to 0 to 100, stars to 0 to 5, at most 12 bars. The first row of a table is a header only if it has no digit.
+- Numbers are repaired: percent to 0 to 100, stars to 0 to 5, at most 12 bars. `1,200` is one number, and a minus belongs to it. The first row of a table is a header only if it has no digit.
 - Nothing readable gives `null`.
 
 **Placing**
@@ -70,8 +70,8 @@ sealed interface DetailIntent { /* and */ data class SetLook(val look: BlockLook
 - **Page:** 360 dp wide, small controls 280 dp, margin 24. The page grows up to 1.5 times and shrinks when its blocks are higher than the room.
 - **Screens:** headings and captions at the start stay at the top. Buttons and navigation at the end go to the bottom, in a chat also the field. The rest is between them.
 - **Free room** first goes to blocks that can grow (picture, bars, curve, ring, keys, calendar, lists), then up to 16 dp to each gap.
-- **Wider than high:** a screen gets two columns, cut where both are most equal, never inside a block. A component stays one column.
-- **Too much:** rows leave from the end until the design is drawn at 75% of its size or more, with the widest font, any space and the highest looks. So no later Shuffle makes it smaller than that.
+- **Wider than high:** a screen with more than two rows gets two columns, cut where both are most equal, never inside a block. Smaller screens and components stay one column.
+- **Too much:** lines leave from the end, such as the last rows of a list, until the design is drawn at 75% of its size or more, with the widest font, any space and the highest looks. So no later Shuffle makes it smaller than that.
 - **In a grid,** a screen shows its top in the full width of the cell, and a component shows all of itself.
 - The font size of the phone changes nothing, and a heading ends after three lines.
 
@@ -89,7 +89,7 @@ sealed interface DetailIntent { /* and */ data class SetLook(val look: BlockLook
 
 **Prompt**
 
-- One sentence for type, title, page, text and font, one for each block in its order, then panels, shapes and press. The last sentence, about screen sizes, names the two columns for a screen, and the largest width for a component.
+- One sentence for type, title, page, text and font, one for each block in its order, then panels, shapes and press. The last sentence, about screen sizes, names the two columns for a screen that can have them, and the largest width for everything else.
 - A block's sentence depends on its look, so a changed look changes the prompt. A tap on a phrase marks the blocks that use it, as today.
 
 **Shuffle and Customize**

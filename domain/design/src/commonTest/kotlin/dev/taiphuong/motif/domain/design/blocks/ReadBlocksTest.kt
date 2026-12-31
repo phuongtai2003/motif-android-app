@@ -108,6 +108,38 @@ class ReadBlocksTest {
     }
 
     @Test
+    fun `one written number stays one value of a chart`() {
+        val written = mapOf(
+            "curve: 1.085 1.092 1.101" to listOf("1.085", "1.092", "1.101"),
+            "bars: 1,200 900 1,450.5" to listOf("1200", "900", "1450.5"),
+            "bars: 1,200,000 12,45 7,1234" to listOf("1200000", "12", "45", "7", "1234"),
+            "curve: -5°C 0 -2.5" to listOf("-5", "0", "-2.5"),
+            "curve: 3-5" to listOf("3", "5"),
+        )
+
+        written.forEach { (line, values) -> assertEquals(values, valuesOf(line), line) }
+    }
+
+    @Test
+    fun `percent and stars start at 0 and stars have at most 4 characters`() {
+        assertEquals(listOf("0"), valuesOf("ring: -20%"))
+        assertEquals(listOf("Tempo", "0"), valuesOf("slider: Tempo | -3"))
+        assertEquals(listOf("0"), valuesOf("stars: -2"))
+        assertEquals(listOf("4.13"), valuesOf("stars: 4.12789"))
+        assertEquals(listOf("5"), valuesOf("stars: 4.99999"))
+    }
+
+    @Test
+    fun `a number with very many digits stays a number that can be drawn`() {
+        val digits = "9".repeat(150)
+
+        assertEquals(listOf("999999999", "-999999999"), valuesOf("curve: $digits | -$digits"))
+        assertEquals(listOf("100"), valuesOf("ring: $digits"))
+        assertEquals(listOf("5"), valuesOf("stars: $digits"))
+        assertEquals(true, valuesOf("bars: 1.$digits 2")?.first()?.toFloat()?.isFinite())
+    }
+
+    @Test
     fun `nothing readable gives no arrangement`() {
         assertNull(readBlocks("", ComponentType.SCREEN))
         assertNull(readBlocks("I can't design that.\n\n{}", ComponentType.SCREEN))

@@ -9,7 +9,6 @@ private const val SMALL_BLOCK_WIDTH = 76f
 private const val SMALL_BLOCK_GAP = 14f
 private const val EQUAL_BLOCK_GAP = 12f
 private const val MOST_EXTRA_GAP = 16f
-private const val MOST_ROWS_IN_ONE_COLUMN = 2
 
 private val introKinds = setOf(BlockKind.HEADING, BlockKind.CAPTION)
 private val closingKinds = setOf(BlockKind.BUTTON, BlockKind.SECOND_BUTTON, BlockKind.NAVIGATION)
@@ -53,10 +52,9 @@ fun placeBlocks(
         heights.heightOf(block, arrangement.lookOf(block.kind), blockWidth)
     }
     val planner = PagePlanner(arrangement, ruler, width, height)
-    val isScreen = arrangement.type == ComponentType.SCREEN
     return when {
-        !isScreen -> planner.component()
-        width > height && arrangement.rows.size > MOST_ROWS_IN_ONE_COLUMN -> planner.screenWithTwoColumns()
+        arrangement.type != ComponentType.SCREEN -> planner.component()
+        width > height && arrangement.hasTwoColumnsWhenWide -> planner.screenWithTwoColumns()
         else -> planner.screenWithOneColumn()
     }
 }

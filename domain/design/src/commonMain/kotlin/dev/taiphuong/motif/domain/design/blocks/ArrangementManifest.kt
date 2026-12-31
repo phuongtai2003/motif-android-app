@@ -114,7 +114,7 @@ private fun BlockArrangement.panelSentence(): String? = when {
 }
 
 private fun BlockArrangement.responsivePrompt(): String =
-    if (type == ComponentType.SCREEN) {
+    if (hasTwoColumnsWhenWide) {
         "On screens that are wider than high, show the same parts in two columns side by side."
     } else {
         val width = pageSizeOf(type).width.roundToInt()

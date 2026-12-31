@@ -14,11 +14,14 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.data.design.readManifests
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -26,6 +29,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.collectLatest
@@ -492,6 +496,21 @@ class RoomDesignRepositoryTest {
 
         val texts = (1L..3L).map { id -> repository.design(DesignId(id))?.recipe?.tokens?.get("text") }
         assertEquals(listOf(TokenValue.Color("#111111"), TokenValue.Color("#111111"), white), texts)
+    }
+
+    @Test
+    fun `an arranged design without a text color is readable with the default one`() = runTest {
+        val black = TokenValue.Color("#111111")
+        val sample = sampleBlocks.first().recipe
+        val designDao = FakeDesignDao(emptyList())
+        val repository = repositoryOf(designDao)
+
+        repository.saveCreated(sample.copy(tokens = mapOf("bg" to black, "surface" to black)), "drums")
+
+        val recipe = checkNotNull(repository.design(DesignId(1))).recipe
+        val shown = recipe.resolved(checkNotNull(templates.manifestOf(recipe))).tokens
+        val contrast = contrastRatio((shown.getValue("text") as TokenValue.Color).hex, black.hex)
+        assertTrue(contrast >= 4.5, "$contrast with $shown")
     }
 
     @Test

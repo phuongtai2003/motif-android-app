@@ -55,13 +55,53 @@ class FitIntoPageTest {
     }
 
     @Test
-    fun `one row always stays and a look leaves with its block`() {
-        val keys = (1..14).joinToString("\n") { "keys: $it | a | b" }
+    fun `a list that is too long keeps its first rows and 75 percent of its size`() {
+        val songs = (1..12).map { "item: 🎧 | Window Seat $it | Low Tide Radio | 3:$it" }
+        val withHeading = listOf("title: For a rainy bus ride") + songs.take(7)
+
+        listOf(withHeading, songs).forEach { lines ->
+            val fitted = checkNotNull(readBlocks(lines.joinToString("\n"), ComponentType.LIST)).fitIntoPage()
+
+            val page = pageSizeOf(ComponentType.LIST)
+            val scale = placeBlocks(fitted, 20, page.width, page.height, guessLinesInWidestFont).scale
+            assertTrue(BlockKind.LIST in fitted.kinds, "${lines.size} lines became $fitted")
+            assertTrue(scale >= 0.75f, "${lines.size} lines have the scale $scale")
+        }
+    }
+
+    @Test
+    fun `lines leave from the end before the block above them and take their look along`() {
+        val keys = (1..13).joinToString("\n") { "keys: $it | a | b" }
         val endless = checkNotNull(readBlocks("$keys\nbutton: Call", ComponentType.BUTTON))
-        val crowded = checkNotNull(readBlocks("$crowdedLines\nbutton: Go", ComponentType.SCREEN))
             .let { it.copy(looks = it.kinds.associateWith(BlockKind::defaultLook)) }
 
-        assertEquals(listOf(BlockKind.KEYS), endless.fitIntoPage().kinds.toList())
-        assertEquals(crowded.fitIntoPage().kinds, crowded.fitIntoPage().looks.keys)
+        val fitted = endless.fitIntoPage()
+
+        val keysLeft = fitted.rows.single().blocks.single().lines
+        assertTrue(keysLeft.size in 2..12, "$keysLeft")
+        assertEquals(endless.rows.first().blocks.single().lines.take(keysLeft.size), keysLeft)
+        assertEquals(setOf(BlockKind.KEYS), fitted.looks.keys)
+    }
+
+    @Test
+    fun `the first line stays also when it is too high`() {
+        val choice = "choice: " + (1..14).joinToString(" | ") { "Day $it" }
+        val crowded = checkNotNull(readBlocks("$choice\nbutton: Call", ComponentType.BUTTON))
+
+        assertEquals(crowded.rows.take(1), crowded.fitIntoPage().rows)
+    }
+
+    @Test
+    fun `a table never keeps only its header row`() {
+        val table = "cells: Coach | Berth\ncells: 14 | 32\ncells: 15 | 7\ncells: 16 | 9"
+        val linesOfTables = (1..10).map { count ->
+            val songs = (1..count).joinToString("\n") { "item: 🎧 | Window Seat $it | Low Tide Radio | 3:$it" }
+            val fitted = checkNotNull(readBlocks("$songs\n$table", ComponentType.LIST)).fitIntoPage()
+            fitted.rows.flatMap { it.blocks }.find { it.kind == BlockKind.TABLE }?.lines?.size ?: 0
+        }
+
+        assertTrue(1 !in linesOfTables, "$linesOfTables")
+        assertTrue(linesOfTables.containsAll(listOf(4, 0)), "$linesOfTables")
+        assertTrue(linesOfTables.any { it in 2..3 }, "$linesOfTables")
     }
 }

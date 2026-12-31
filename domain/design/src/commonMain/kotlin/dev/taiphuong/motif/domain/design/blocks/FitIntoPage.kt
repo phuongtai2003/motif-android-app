@@ -15,10 +15,23 @@ fun BlockArrangement.fitIntoPage(): BlockArrangement {
     val page = pageSizeOf(type)
     val mostHeight = page.height / SMALLEST_SCALE
     val rulers = spaces.map { space -> RowRuler(page.columnWidth, space, ::highestLook) }
-    val rowsThatFit = (rows.size downTo 2).firstOrNull { count ->
-        rulers.all { it.heightOnPage(rows.take(count)) <= mostHeight }
-    }
-    return withFirstRows(rowsThatFit ?: 1)
+    val everSmaller = generateSequence(this) { it.withoutLastLine() }
+    return everSmaller.firstOrNull { smaller -> rulers.all { it.heightOnPage(smaller.rows) <= mostHeight } }
+        ?: everSmaller.last()
+}
+
+private fun BlockArrangement.withoutLastLine(): BlockArrangement? {
+    val remainingRows = rows.dropLast(1) + listOfNotNull(rows.last().withoutLastLine())
+    if (remainingRows.isEmpty()) return null
+    val smaller = BlockArrangement(type, remainingRows)
+    return smaller.copy(looks = looks.filterKeys { it in smaller.kinds })
+}
+
+private fun BlockRow.withoutLastLine(): BlockRow? {
+    val block = blocks.singleOrNull() ?: return null
+    val fewestLines = if (block.hasHeaderRow) 2 else 1
+    if (block.lines.size <= fewestLines) return null
+    return copy(blocks = listOf(block.copy(lines = block.lines.dropLast(1))))
 }
 
 private fun highestLook(block: Block, width: Float): BlockHeight =

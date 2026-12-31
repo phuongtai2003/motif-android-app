@@ -42,6 +42,17 @@ class PlaceBlocksTest {
     }
 
     @Test
+    fun `a wide screen with two rows stays in one column and its prompt says so`() {
+        val screen = checkNotNull(readBlocks("title: Songs\nitem: 🎧 | Window Seat", ComponentType.SCREEN))
+
+        assertEquals(
+            "Keep the phone screen at most 360px wide and centered on larger screens.",
+            screen.toManifest("Songs").responsivePrompt,
+        )
+        assertEquals(1, columnsOf(screen, PageSize(1280f, 800f)))
+    }
+
+    @Test
     fun `a heading is at the top and buttons are at the bottom`() {
         val page = placeOnPhone("title: Last night\ntext: Two minutes.\nbutton: Set the alarm\nlink: Not now")
 

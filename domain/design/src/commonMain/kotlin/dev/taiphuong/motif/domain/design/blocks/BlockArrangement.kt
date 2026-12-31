@@ -3,6 +3,7 @@ package dev.taiphuong.motif.domain.design.blocks
 import dev.taiphuong.motif.core.model.ComponentType
 
 internal const val MOST_BLOCKS_IN_ROW = 2
+private const val MOST_ROWS_IN_ONE_COLUMN = 2
 
 data class BlockArrangement(
     val type: ComponentType,
@@ -17,12 +18,10 @@ data class BlockArrangement(
 
     val kinds: Set<BlockKind> get() = rows.flatMap { row -> row.blocks.map { it.kind } }.toSet()
 
-    fun lookOf(kind: BlockKind): BlockLook = looks[kind] ?: kind.defaultLook
+    internal val hasTwoColumnsWhenWide: Boolean
+        get() = type == ComponentType.SCREEN && rows.size > MOST_ROWS_IN_ONE_COLUMN
 
-    fun withFirstRows(count: Int): BlockArrangement {
-        val firstRows = copy(rows = rows.take(count), looks = emptyMap())
-        return firstRows.copy(looks = looks.filterKeys { it in firstRows.kinds })
-    }
+    fun lookOf(kind: BlockKind): BlockLook = looks[kind] ?: kind.defaultLook
 }
 
 data class BlockRow(val blocks: List<Block>, val isOnPanel: Boolean) {

@@ -108,11 +108,12 @@ class ArrangementManifestTest {
     fun `a component is named with its type and its largest width`() {
         val button = manifestOf("button: Answer", ComponentType.BUTTON)
         val input = manifestOf("input: Leaf", ComponentType.INPUT)
+        val screen = manifestOf("title: Olive\ntext: Gray\nbutton: Call", ComponentType.SCREEN)
 
         assertEquals("date picker", manifestOf("days: May | 14", ComponentType.DATE_PICKER).component)
         assertTrue(input.prompt.startsWith("Design an input “Olive”"), input.prompt)
         assertEquals("Keep the button at most 280px wide and centered on larger screens.", button.responsivePrompt)
-        assertTrue("two columns" in manifestOf("title: Olive", ComponentType.SCREEN).responsivePrompt)
+        assertTrue("two columns" in screen.responsivePrompt)
     }
 
     @Test
