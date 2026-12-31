@@ -38,6 +38,7 @@ internal class SettingsViewModel(
             SettingsIntent.OpenAppearance -> send(SettingsEffect.Navigate(AppearanceNavKey))
             SettingsIntent.OpenAiModels -> send(SettingsEffect.Navigate(AiModelsNavKey))
             is SettingsIntent.TurnNightlyDesigns -> turnNightlyDesigns(intent.isOn)
+            SettingsIntent.OpenPhoneSettings -> send(SettingsEffect.OpenPhoneSettings)
             SettingsIntent.GoBack -> send(SettingsEffect.GoBack)
         }
     }

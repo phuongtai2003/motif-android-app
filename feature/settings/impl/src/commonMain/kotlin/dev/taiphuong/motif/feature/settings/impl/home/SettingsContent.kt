@@ -14,6 +14,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -27,13 +29,16 @@ import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.component.ContentMaxWidth
+import dev.taiphuong.motif.feature.settings.impl.component.canOpenPhoneSettings
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models
 import dev.taiphuong.motif.feature.settings.impl.settings_ai_models_description
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance
 import dev.taiphuong.motif.feature.settings.impl.settings_appearance_description
 import dev.taiphuong.motif.feature.settings.impl.settings_nightly
 import dev.taiphuong.motif.feature.settings.impl.settings_nightly_description
+import dev.taiphuong.motif.feature.settings.impl.settings_nightly_hint
 import dev.taiphuong.motif.feature.settings.impl.settings_nightly_needs_model
+import dev.taiphuong.motif.feature.settings.impl.settings_nightly_open_phone_settings
 import dev.taiphuong.motif.feature.settings.impl.settings_tastes
 import dev.taiphuong.motif.feature.settings.impl.settings_tastes_description
 import dev.taiphuong.motif.feature.settings.impl.settings_title
@@ -110,6 +115,9 @@ private fun SettingsRows(
         }
         if (nightlySwitch != null) {
             NightlyRow(nightlySwitch) { onIntent(SettingsIntent.TurnNightlyDesigns(it)) }
+            if (nightlySwitch.isOn && canOpenPhoneSettings) {
+                NightlyHint { onIntent(SettingsIntent.OpenPhoneSettings) }
+            }
         }
     }
 }
@@ -132,5 +140,20 @@ private fun NightlyRow(nightlySwitch: NightlySwitch, onChange: (Boolean) -> Unit
             shape = StickerShape.COOKIE,
             color = MaterialTheme.colorScheme.primaryContainer,
         )
+    }
+}
+
+@Composable
+private fun NightlyHint(onOpenPhoneSettings: () -> Unit) {
+    Column(modifier = Modifier.padding(start = 4.dp)) {
+        Text(
+            text = stringResource(Res.string.settings_nightly_hint),
+            modifier = Modifier.padding(start = 12.dp),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onOpenPhoneSettings) {
+            Text(stringResource(Res.string.settings_nightly_open_phone_settings))
+        }
     }
 }

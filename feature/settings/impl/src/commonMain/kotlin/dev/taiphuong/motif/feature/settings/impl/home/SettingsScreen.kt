@@ -11,6 +11,7 @@ import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.component.rememberNotificationQuestion
+import dev.taiphuong.motif.feature.settings.impl.component.rememberPhoneSettings
 import dev.taiphuong.motif.feature.settings.impl.settings_nightly_not_allowed
 import dev.taiphuong.motif.feature.settings.impl.settings_save_failure
 import kotlinx.coroutines.flow.Flow
@@ -41,11 +42,13 @@ private fun SettingsEffects(
     val saveFailure = stringResource(Res.string.settings_save_failure)
     val notAllowed = stringResource(Res.string.settings_nightly_not_allowed)
     val snackbarScope = rememberCoroutineScope()
+    val openPhoneSettings = rememberPhoneSettings()
     CollectEffects(effects) { effect ->
         when (effect) {
             is SettingsEffect.Navigate -> onNavigate(effect.key)
             SettingsEffect.ShowSaveFailure -> snackbarScope.showMessage(snackbarHostState, saveFailure)
             SettingsEffect.ShowNotAllowed -> snackbarScope.showMessage(snackbarHostState, notAllowed)
+            SettingsEffect.OpenPhoneSettings -> openPhoneSettings()
             SettingsEffect.GoBack -> onGoBack()
         }
     }
