@@ -30,11 +30,7 @@ internal class AndroidDevice(private val context: Context) {
 
     fun reasonToRest(): RestReason? {
         val powerManager = context.getSystemService(PowerManager::class.java)
-        return when {
-            powerManager.isPowerSaveMode -> RestReason.BATTERY_SAVER
-            powerManager.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE -> RestReason.TOO_HOT
-            else -> null
-        }
+        return if (powerManager.isPowerSaveMode) RestReason.BATTERY_SAVER else null
     }
 
     fun deviceInfo() = DeviceInfo(model = Build.MODEL, android = Build.VERSION.RELEASE, sdk = Build.VERSION.SDK_INT)

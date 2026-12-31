@@ -213,18 +213,18 @@ class FillFeedPageTest {
     }
 
     @Test
-    fun `a phone that gets too hot after 5 designs gets the other 15 mixed in one write`() = runTest {
+    fun `battery saver that goes on after 5 designs has the other 15 mixed in one write`() = runTest {
         val planned = plannedPage(type = null)
         queueGoodReplies(1..5)
         val steps = mutableListOf<FillStep>()
 
         fillFeedPage()(type = null, Random(SEED)).collect { step ->
             steps += step
-            if (steps.size == 5) phoneCondition.reason = RestReason.TOO_HOT
+            if (steps.size == 5) phoneCondition.reason = RestReason.BATTERY_SAVER
         }
 
         val stored = List(5) { FillStep.Stored(it + 1) }
-        assertEquals<List<FillStep>>(stored + FillStep.Stored(20, RestReason.TOO_HOT), steps)
+        assertEquals<List<FillStep>>(stored + FillStep.Stored(20, RestReason.BATTERY_SAVER), steps)
         assertEquals(planned.drop(5), designs.addedPages.last())
         assertEquals(List(5) { DesignSource.FEED } + DesignSource.SHUFFLE, designs.addedSources)
         assertEquals(5, engine.prompts.size)
@@ -247,27 +247,22 @@ class FillFeedPageTest {
 
     @Test
     fun `a night ends without a mix or another request when the phone has to rest`() = runTest {
-        RestReason.entries.forEach { reason ->
-            designs = FakeDesignRepository(templates = templates)
-            phoneCondition.reason = null
-            engine.prompts.clear()
-            queueGoodReplies(1..3)
-            val steps = mutableListOf<FillStep>()
+        queueGoodReplies(1..3)
+        val steps = mutableListOf<FillStep>()
 
-            fillNight(count = 7).collect { step ->
-                steps += step
-                if (steps.size == 3) phoneCondition.reason = reason
-            }
-
-            assertEquals<List<FillStep>>(List(3) { FillStep.Stored(it + 1) }, steps)
-            assertEquals(List(3) { DesignSource.DAILY }, designs.addedSources)
-            assertEquals(3, engine.prompts.size)
+        fillNight(count = 7).collect { step ->
+            steps += step
+            if (steps.size == 3) phoneCondition.reason = RestReason.BATTERY_SAVER
         }
+
+        assertEquals<List<FillStep>>(List(3) { FillStep.Stored(it + 1) }, steps)
+        assertEquals(List(3) { DesignSource.DAILY }, designs.addedSources)
+        assertEquals(3, engine.prompts.size)
     }
 
     @Test
     fun `a mixed rest that can't be written ends the page`() = runTest {
-        phoneCondition.reason = RestReason.TOO_HOT
+        phoneCondition.reason = RestReason.BATTERY_SAVER
         designs.failsWrites = true
 
         assertEquals(listOf<FillStep>(FillStep.NotStored), fill())

@@ -4,4 +4,4 @@ fun interface PhoneCondition {
     fun reasonToRest(): RestReason?
 }
 
-enum class RestReason { BATTERY_SAVER, TOO_HOT }
+enum class RestReason { BATTERY_SAVER }

@@ -108,7 +108,7 @@ private data class FooterState(
 )
 
 private const val READY_LINE = "Load more asks the model for 20 new designs, one by one. Quick mix adds 20 at once."
-private const val TOO_HOT_LINE = "The phone is too hot, so the rest was mixed without the model."
+private const val BATTERY_SAVER_LINE = "The phone is saving battery, so the rest was mixed without the model."
 private const val NOT_STORED_LINE = "Couldn't add designs. Check the free space on this phone."
 
 private val lineOfEachFooter: Map<FooterState, String> = mapOf(
@@ -117,15 +117,13 @@ private val lineOfEachFooter: Map<FooterState, String> = mapOf(
     FooterState(MixState.ADDED) to READY_LINE,
     FooterState(MixState.FAILED) to NOT_STORED_LINE,
     FooterState(MixState.WORKING, LoadMoreState.Working(7)) to "7 of 20 designs ready",
-    FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.TOO_HOT)) to TOO_HOT_LINE,
+    FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.BATTERY_SAVER)) to BATTERY_SAVER_LINE,
 ) + mapOf(
     LoadMoreState.Ready to "0 of 20 designs ready",
     LoadMoreState.Working(0) to "0 of 20 designs ready",
     LoadMoreState.Working(7) to "7 of 20 designs ready",
     LoadMoreState.Done(null) to "0 of 20 designs ready",
-    LoadMoreState.Done(RestReason.BATTERY_SAVER) to
-        "The phone is saving battery, so the rest was mixed without the model.",
-    LoadMoreState.Done(RestReason.TOO_HOT) to TOO_HOT_LINE,
+    LoadMoreState.Done(RestReason.BATTERY_SAVER) to BATTERY_SAVER_LINE,
     LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY) to
         "Not enough free memory for the model. Close other apps and try again.",
     LoadMoreState.Failed(FailureReason.NO_SPACE) to
@@ -616,7 +614,7 @@ class FeedScreenTest {
 
         val designsAdded = listOf(
             FooterState(mix = MixState.ADDED),
-            FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.TOO_HOT)),
+            FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.BATTERY_SAVER)),
             FooterState(loadMore = LoadMoreState.Done(mixedBecause = null)),
         )
         val nothingToSay = listOf(

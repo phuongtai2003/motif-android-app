@@ -604,13 +604,11 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(repository)
         runCurrent()
 
-        RestReason.entries.forEach { reason ->
-            phoneCondition.reason = reason
-            viewModel.onIntent(FeedIntent.LoadMore)
-            viewModel.awaitLoadMore(LoadMoreState.Done(reason))
-        }
+        phoneCondition.reason = RestReason.BATTERY_SAVER
+        viewModel.onIntent(FeedIntent.LoadMore)
+        viewModel.awaitLoadMore(LoadMoreState.Done(RestReason.BATTERY_SAVER))
 
-        assertEquals(listOf(20, 20), repository.addedPages.map { it.size })
+        assertEquals(listOf(20), repository.addedPages.map { it.size })
     }
 
     @Test
@@ -627,7 +625,7 @@ class FeedViewModelTest {
             viewModel.onIntent(FeedIntent.LoadMore)
             viewModel.awaitLoadMore(LoadMoreState.Failed(reason))
         }
-        phoneCondition.reason = RestReason.TOO_HOT
+        phoneCondition.reason = RestReason.BATTERY_SAVER
         repository.failsWrites = true
         viewModel.onIntent(FeedIntent.LoadMore)
         viewModel.awaitLoadMore(LoadMoreState.NotStored)

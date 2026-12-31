@@ -9,12 +9,12 @@ Feed asks the model for the next 20 designs before the user reaches the end. "Lo
 - **AC-22** With a model on the phone, the next page starts by itself as soon as fewer than 10 designs are left below the screen. It asks for the selected type, or all.
 - **AC-23** One page at a time, so this never gets more than 29 designs ahead. Without scrolling, no second page starts. Nothing starts while Feed isn't on screen.
 - **AC-24** Who reaches the end earlier sees "7 of 20 designs ready", the bar, "Cancel" and "Quick mix". Nothing on screen moves when a design comes in.
-- **AC-25** After "Cancel", a failure, a full storage, battery saver or a phone that is too hot, no page starts by itself. The end of Feed then shows "Load more", "Quick mix" and the line of today that says why. A tap on "Load more" makes a page, and if that goes well, the next ones start by themselves again.
+- **AC-25** After "Cancel", a failure, a full storage or battery saver, no page starts by itself. The end of Feed then shows "Load more", "Quick mix" and the line of today that says why. A tap on "Load more" makes a page, and if that goes well, the next ones start by themselves again.
 - **AC-26** Another type chip ends a running page. What is stored stays, and the new type gets its own page when it needs one.
 - **AC-27** Without a model everything stays as it is.
 - **AC-28** On the vivo no frame takes longer than 100 ms while a page starts and runs.
 
-They replace AC-9 of `plan.md` and the part of AC-2 about another chip. All others stay: the page pauses in the background, requests of the user go first, and battery saver and heat mix the rest of the page without the model.
+They replace AC-9 of `plan.md` and the part of AC-2 about another chip. All others stay: the page pauses in the background, requests of the user go first, and battery saver mixes the rest of the page without the model. The check for heat of parts 1 and 3 is gone, for a page and for the night.
 
 ## Approach
 
@@ -78,7 +78,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 | ID | Covers | Given / when / then | Test file |
 |---|---|---|---|
 | T-1 | AC-22, 23 | Ready / near the end twice / one page of that type. After it, near again / the next one | `LoadMoreTest` (`:domain:generation`) |
-| T-2 | AC-25 | Paused, each failure, not stored, battery saver, heat / near the end / nothing. A tap that goes well, then near / a page each | `LoadMoreTest` |
+| T-2 | AC-25 | Paused, each failure, not stored, battery saver / near the end / nothing. A tap that goes well, then near / a page each | `LoadMoreTest` |
 | T-3 | AC-26 | A page runs / `stop()` / the model stops, designs stay, Ready. A failure / `stop()` / the failure stays | `LoadMoreTest` |
 | T-4 | AC-22, 23 | 20 designs at 412 dp / shown / not called. Scrolled until 9 are left / called once. Null and back while near / called again. Empty / never. A footer without cells / called | `PagedDesignGridTest` |
 | T-5 | AC-22, 25 to 27 | Near the end, Cancel, another chip, a fresh Feed, no model, a running quick mix / the state and the pages in the repository | `FeedViewModelTest` |
@@ -92,11 +92,12 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 ## Decisions
 
 1. **10 designs before the end.** On a phone, Feed starts a new day with 20 designs and shows about 6, so opening the app alone never loads the model. The first swipes do. A limit of 20 would load it at every opening.
-2. **After a problem only a tap goes on,** also when the phone is cool again. So a phone that got warm rests until the user asks.
+2. **After a problem only a tap goes on,** also when the problem is over, so that nothing fails again and again without being asked for.
 3. **Quick mix stays beside "Cancel".** Otherwise nobody with a model would see it any more. It is also the quick way out for who scrolls faster than the model writes.
 4. **A page ends with another chip.** Today it goes on, because the user asked for it. Now nobody did, and the footer would count designs of another type.
 5. **Without a model Quick mix stays a button.** The request was about "Load more". Quick mix could start by itself too, because it needs no model and no power.
-6. **The reel does the same,** as the developer asked on 31 December. That comes with the third pull request of issue #393, which uses `LoadMore` and the same limit.
+6. **Heat ends nothing any more,** as the developer decided on 31 December. The vivo reported "moderate" in the middle of a page while it didn't feel hot, and Feed then waited for a tap. Android still slows the phone down by itself.
+7. **The reel does the same,** as the developer asked on 31 December. That comes with the third pull request of issue #393, which uses `LoadMore` and the same limit.
 
 ## Needs approval
 

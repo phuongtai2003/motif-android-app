@@ -22,14 +22,12 @@ import platform.Foundation.NSFileSystemFreeSize
 import platform.Foundation.NSLocale
 import platform.Foundation.NSNumber
 import platform.Foundation.NSProcessInfo
-import platform.Foundation.NSProcessInfoThermalState
 import platform.Foundation.NSSearchPathDirectory
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.lowPowerModeEnabled
-import platform.Foundation.thermalState
 import platform.posix.uname
 import platform.posix.utsname
 
@@ -57,10 +55,8 @@ internal class IosDevice(
 
     fun totalMemoryBytes(): Long = NSProcessInfo.processInfo.physicalMemory.toLong()
 
-    fun reasonToRest(): RestReason? {
-        val processInfo = NSProcessInfo.processInfo
-        return restReasonFor(processInfo.lowPowerModeEnabled, processInfo.thermalState)
-    }
+    fun reasonToRest(): RestReason? =
+        if (NSProcessInfo.processInfo.lowPowerModeEnabled) RestReason.BATTERY_SAVER else null
 
     fun deviceInfo(): DeviceInfo {
         val version = NSProcessInfo.processInfo.operatingSystemVersion.useContents {
@@ -93,12 +89,6 @@ internal class IosDevice(
             error = null,
         )
     }
-}
-
-internal fun restReasonFor(isBatterySaverOn: Boolean, heat: NSProcessInfoThermalState): RestReason? = when {
-    isBatterySaverOn -> RestReason.BATTERY_SAVER
-    heat >= NSProcessInfoThermalState.NSProcessInfoThermalStateSerious -> RestReason.TOO_HOT
-    else -> null
 }
 
 @OptIn(ExperimentalForeignApi::class)
