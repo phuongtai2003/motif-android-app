@@ -69,7 +69,7 @@ The recipe is the single source of truth. A slider changes a token, and design a
 Done when: about a minute, can be skipped, continues where it was left, ends with 5 matching designs without a model.
 
 **F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). Load more asks Gemma, and up to 20 designs are made each night. Saves and "Not for me" change the tag weights.
-Done when: Load more adds designs one by one, a type filters grid and Load more, the grid is never empty, and only a tap or the nightly job generates.
+Done when: Load more adds designs one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed coming near, a tap or the nightly job generates.
 
 **F3. Interactive design and live prompt.** Built. Controls edit tokens, the prompt follows, a tap on a phrase outlines its part, a size switch shows phone, foldable and tablet.
 
@@ -151,12 +151,12 @@ Onboarding, Feed, Detail, Create, Library, Practice, Choose a model, Settings. T
 
 ### 4.2 Main grid
 
-Room holds the designs, Paging reads them, and only a tap or the nightly job makes more. There is no `RemoteMediator`.
+Room holds the designs, Paging reads them, and only the end coming near, a tap or the nightly job makes more. There is no `RemoteMediator`.
 
 - **Paging** (`RoomDesignRepository`): pages of 20, first read 40, `maxSize` 120, placeholders on. With 100 the app could crash at a write, and without placeholders a save moved the list.
 - **Columns:** `AtLeastColumns`, never `GridCells.Adaptive`, which can drop to 1.
 - **Cells:** 4:5, drawn at 360 x 450 dp and scaled. They don't react to touch inside the design.
-- **Footer:** Quick mix adds 20 shuffled designs. With a model, Load more adds 20 one by one, with progress and Cancel.
+- **Footer:** Quick mix adds 20 shuffled designs. With a model, 20 more come one by one as soon as fewer than 10 are left below the screen, with progress and Cancel. Load more is a button only after Cancel or a problem.
 - **Never empty:** an empty Feed or type gets a shuffled page at once.
 - **New designs come at the end,** so nothing moves while the user looks.
 - **New day** (`StartNewDay`): the first opening on another date starts Feed again from the top. Seen designs (half visible for 1 second) move to Library > History, and shuffle fills up to 20 unseen ones. This never happens while the app is in use.

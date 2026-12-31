@@ -100,5 +100,5 @@ The strategy is in `docs/project-overview.md`.
 
 - A mocking library, and end-to-end tests.
 - Colors or texts written directly in a composable.
-- `GridCells.Adaptive`, `RemoteMediator`, or generation while scrolling.
+- `GridCells.Adaptive`, `RemoteMediator`, or generation while scrolling, except by `LoadMore`.
 - Anything on the "Do not build" list of `docs/motif.md`.

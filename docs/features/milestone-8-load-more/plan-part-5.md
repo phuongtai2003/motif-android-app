@@ -68,7 +68,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 - [x] 2. `DesignGridFrame.kt`, `DesignGrid.kt`, `PagedDesignGrid.kt`, `build.gradle.kts` of `:core:ui`. T-4
 - [x] 3. `FeedContract.kt`, `FeedViewModel.kt`. T-5, T-6
 - [x] 4. `FeedScreen.kt`, `component/LoadMoreFooter.kt`. T-7, T-8
-- [ ] 5. T-9. Docs: `docs/motif.md` F2 and 4.2, `plan.md` AC-2 and AC-9, `parts.md`, `conventions.md` ("generation while scrolling"), `preferences.md` ("a button instead of automatic loading")
+- [x] 5. T-9, and more designs in `CreateWayTest`, so that Feed asks nothing there. Docs: `docs/motif.md` F2 and 4.2, `plan.md` AC-2 and AC-9, `parts.md`, `conventions.md` ("generation while scrolling"), `preferences.md` ("a button instead of automatic loading")
 
 ## Test cases
 

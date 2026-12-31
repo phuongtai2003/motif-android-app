@@ -76,7 +76,7 @@ private class GatedEngine(private val engine: FakeModelEngine) : ModelEngine by 
 class CreateWayTest {
     private val realTemplates = koinApplication { modules(designDataModule) }.koin.get<TemplateRepository>()
     private val designs = FakeDesignRepository(
-        designs = listOf(sampleDesign(1, "Slow Harbor")),
+        designs = List(40) { sampleDesign(it + 1L, "Slow Harbor ${it + 1}") },
         templates = runBlocking { realTemplates.templates() },
     )
     private val models = FakeModelRepository()
