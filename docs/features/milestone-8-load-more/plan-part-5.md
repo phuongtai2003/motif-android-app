@@ -102,16 +102,17 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 ## Needs approval
 
 - The two rules in `conventions.md` and `preferences.md` change, because they forbid this today.
-- **The vivo, about 10 minutes,** only with your own yes and after its night to 1 January was checked: scrolling while the model loads and writes. An emulator runs the model on the CPU, so it can't show this. The merge doesn't wait for it.
 
 ## Risks
 
-- **It uses more battery, and memory more often.** The model holds up to 1.7 GB on the CPU while a page runs and up to a minute after it (0.9 GB on the GPU). A page took 95 seconds on the GPU of the vivo, and the CPU needs longer. Only scrolling brings the next one, and heat and battery saver end it.
-- **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back.
+- **It uses more battery, and memory more often.** The app holds up to 1.9 GB while a page runs on the CPU and up to a minute after it (1 GB on the GPU). A page took 95 seconds on the GPU of the vivo, and the CPU needs about two minutes. The vivo gets warm meanwhile ("moderate" after about a minute). Only scrolling brings the next page, and battery saver ends it.
+- **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back. Two threads instead of the engine's own number are smooth too, but need 9.6 seconds for a design, and the vivo still reached "moderate".
 - **A fast scroll still reaches the end first.** The first design took 23 seconds on the GPU of the vivo with a cold model.
 
 ## Checks
 
 - [x] Review: one small problem, fixed in step 6 (31 December, `ea17b9b`, fix `c705c17`)
-- [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`). Scrolling while the model loads is not measured, it needs a phone
+- [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`)
 - [x] Security testing: ready, no problem (31 December, `9ce7f3e1`)
+- [x] AC-28 on the vivo: the longest frame was 69 ms while the model loaded and wrote three designs, 1,500 ms on the GPU. A whole page was measured with two threads only: 24 ms (31 December)
+- [x] Review of the start on the CPU: one problem, the room for the cache in a download, fixed (31 December, `710a2757`)
