@@ -1,7 +1,10 @@
 package dev.taiphuong.motif.domain.generation.arrange
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.addRow
 import dev.taiphuong.motif.domain.design.blocks.fitIntoPage
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.TokenValue
@@ -15,6 +18,7 @@ private const val NAME_KEY = "name"
 private const val HEADING_KEY = "title"
 private const val COLORS_KEY = "colors"
 
+private val actions = setOf(BlockKind.BUTTON, BlockKind.SECOND_BUTTON)
 private val hexColor = Regex("#[0-9A-Fa-f]{6}")
 
 internal fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
@@ -25,7 +29,8 @@ internal fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
 internal fun readArrangedReply(reply: String, request: ArrangeRequest): ArrangeResult.Arranged? {
     val lines = linesOfFirstDesign(reply)
     val name = lines.valueOf(NAME_KEY)?.cutTo(LONGEST_NAME)?.ifEmpty { null } ?: return null
-    val blocks = readBlocks(lines.joinToString("\n"), request.type)?.onlyBlocksOfType()?.fitIntoPage() ?: return null
+    val blocks = readBlocks(lines.joinToString("\n"), request.type)
+        ?.withoutRepeats()?.onlyBlocksOfType()?.fitIntoPage() ?: return null
     if (request.type == ComponentType.SCREEN && blocks.blockCount() < FEWEST_BLOCKS_OF_A_SCREEN) return null
     return ArrangeResult.Arranged(name, if (request.asksForColors) colorsIn(lines) else emptyMap(), blocks)
 }
@@ -49,5 +54,16 @@ private fun colorsIn(lines: List<String>): Map<String, TokenValue> {
     val colors = hexColor.findAll(lines.valueOf(COLORS_KEY).orEmpty()).map { TokenValue.Color(it.value) }.toList()
     return if (colors.size < colorNames.size) emptyMap() else colorNames.zip(colors).toMap()
 }
+
+private fun BlockArrangement.withoutRepeats(): BlockArrangement {
+    val seen = mutableSetOf<Any>()
+    val rowsWithoutRepeats = rows.mapNotNull { row ->
+        val newBlocks = row.blocks.filter { seen.add(it.content) }
+        if (newBlocks.isEmpty()) null else row.copy(blocks = newBlocks)
+    }
+    return copy(rows = rowsWithoutRepeats.fold(emptyList(), ::addRow))
+}
+
+private val Block.content: Any get() = if (kind in actions) value(0).lowercase() else this
 
 private fun BlockArrangement.blockCount(): Int = rows.sumOf { it.blocks.size }

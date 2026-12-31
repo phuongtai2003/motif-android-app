@@ -113,7 +113,7 @@ private fun rowOf(values: List<String>): List<String> {
     return row.take(2) + details.cutTo(LONGEST_VALUE) + row.last()
 }
 
-internal fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
+fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
     val block = row.blocks.singleOrNull()
     val blockBefore = rows.lastOrNull()?.takeIf { it.isOnPanel == row.isOnPanel }?.blocks?.singleOrNull()
     if (block == null || !block.kind.isRepeated || block.kind != blockBefore?.kind) return rows + row
