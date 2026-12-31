@@ -15,6 +15,8 @@ import kotlin.test.assertIs
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 
+private const val MOST_TOKENS = 512
+
 class LiteRtModelEngineTest {
     private val folder = newTestFolder()
     private val files = ModelFiles(cacheFolder = { folder }, filesFolder = { folder })
@@ -31,7 +33,7 @@ class LiteRtModelEngineTest {
         val missingFile = ModelFile(smallModel, path = (folder / smallModel.fileName).toString())
 
         val load = engine.load(missingFile, EngineSettings())
-        val reply = engine.reply("What color is grass?", seed = 1)
+        val reply = engine.reply("What color is grass?", seed = 1, MOST_TOKENS)
         engine.close()
 
         assertEquals(FailureReason.UNKNOWN, assertIs<EngineLoadResult.Failed>(load).reason)
@@ -44,7 +46,7 @@ class LiteRtModelEngineTest {
         val missingFile = ModelFile(smallModel, path = (folder / smallModel.fileName).toString())
 
         val load = fullPhone.load(missingFile, EngineSettings())
-        val reply = fullPhone.reply("What color is grass?", seed = 1)
+        val reply = fullPhone.reply("What color is grass?", seed = 1, MOST_TOKENS)
 
         assertEquals(FailureReason.NO_SPACE, assertIs<EngineLoadResult.Failed>(load).reason)
         assertEquals(EngineReply.Failed(FailureReason.UNKNOWN, "The model is not loaded."), reply)

@@ -873,11 +873,11 @@ private class WatchedEngine(private val engine: ModelEngine) : ModelEngine by en
     var runningReplies = 0
         private set
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply {
         startedReplies.update { it + 1 }
         runningReplies++
         try {
-            return engine.reply(prompt, seed, jsonSchema)
+            return engine.reply(prompt, seed, maxOutputTokens, jsonSchema)
         } finally {
             runningReplies--
         }

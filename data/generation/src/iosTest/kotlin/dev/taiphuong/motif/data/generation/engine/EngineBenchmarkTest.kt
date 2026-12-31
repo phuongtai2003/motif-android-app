@@ -44,6 +44,7 @@ import okio.Path.Companion.toPath
 import platform.Foundation.NSThread
 import platform.posix.getenv
 
+private const val MOST_TOKENS = 512
 private const val LONG_REQUEST = "Write a very long story about the sea, 500 words."
 private const val COLOR_SCHEMA =
     """{"type":"object","properties":{"color":{"type":"string"}},"required":["color"],"additionalProperties":false}"""
@@ -77,10 +78,10 @@ class EngineBenchmarkTest {
     fun `a cancelled reply ends early and the next reply works`() = runWithModel { modelFile, device ->
         val engine = engineOn(device)
         assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings()))
-        val wholeTime = measureTime { assertIs<EngineReply.Text>(engine.reply(LONG_REQUEST, seed = 1)) }
+        val wholeTime = measureTime { assertIs<EngineReply.Text>(engine.reply(LONG_REQUEST, seed = 1, MOST_TOKENS)) }
 
         val endTimes = (earlyCancels + wholeTime / 4).associateWith { engine.timeToEndCancelledReply(cancelAfter = it) }
-        val nextReply = engine.reply("Answer with one word: what color is grass?", seed = 2)
+        val nextReply = engine.reply("Answer with one word: what color is grass?", seed = 2, MOST_TOKENS)
         engine.close()
 
         println("whole reply $wholeTime, time from each cancel to the end $endTimes, then $nextReply")
@@ -93,7 +94,7 @@ class EngineBenchmarkTest {
         val engine = engineOn(device)
         assertIs<EngineLoadResult.Loaded>(engine.load(modelFile, EngineSettings(replyFormat = ReplyFormat.JSON_SCHEMA)))
 
-        val reply = engine.reply("What color is grass?", seed = 1, jsonSchema = COLOR_SCHEMA)
+        val reply = engine.reply("What color is grass?", seed = 1, MOST_TOKENS, jsonSchema = COLOR_SCHEMA)
         engine.close()
 
         println("reply with a schema: $reply")

@@ -333,9 +333,14 @@ class FillFeedPageTest {
         engine.replyMillis = 1_000
         val replyStarted = CompletableDeferred<Unit>()
         val watchedEngine = object : ModelEngine by engine {
-            override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+            override suspend fun reply(
+                prompt: String,
+                seed: Int?,
+                maxOutputTokens: Int,
+                jsonSchema: String?,
+            ): EngineReply {
                 replyStarted.complete(Unit)
-                return engine.reply(prompt, seed, jsonSchema)
+                return engine.reply(prompt, seed, maxOutputTokens, jsonSchema)
             }
         }
         val session = ModelSession(watchedEngine, FakeModelRepository(), backgroundScope)
@@ -357,7 +362,12 @@ class FillFeedPageTest {
         val replyStarted = CompletableDeferred<Unit>()
         val replyStopped = CompletableDeferred<Unit>()
         val endlessEngine = object : ModelEngine by engine {
-            override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply = try {
+            override suspend fun reply(
+                prompt: String,
+                seed: Int?,
+                maxOutputTokens: Int,
+                jsonSchema: String?,
+            ): EngineReply = try {
                 replyStarted.complete(Unit)
                 awaitCancellation()
             } finally {

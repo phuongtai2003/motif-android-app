@@ -1362,7 +1362,7 @@ private class EngineOfRefusedReplies(private val engine: FakeModelEngine = FakeM
     var promptCount = 0
         private set
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply {
         promptCount++
         answers.receive()
         return reply

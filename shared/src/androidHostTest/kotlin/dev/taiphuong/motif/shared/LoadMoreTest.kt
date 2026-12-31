@@ -55,7 +55,7 @@ private class RefusingEngine(private val engine: FakeModelEngine = FakeModelEngi
     private val answers = Channel<Unit>(Channel.UNLIMITED)
     val prompts = CopyOnWriteArrayList<String>()
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply {
         prompts += prompt
         answers.receive()
         return EngineReply.Text("no recipe", stats = null)
