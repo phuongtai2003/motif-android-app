@@ -16,6 +16,7 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        maven("litert-gpu/maven") { content { includeVersion("com.google.ai.edge.litert", "litert-gpu", "2.5.0-gentle") } }
         google()
         mavenCentral()
     }

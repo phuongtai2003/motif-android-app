@@ -107,8 +107,8 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 
 ## Risks
 
-- **It uses more battery, and memory more often.** The app holds up to 1.9 GB while a page runs on the CPU and up to a minute after it (1 GB on the GPU). A page took 95 seconds on the GPU of the vivo, and the CPU needs about two minutes. The vivo gets warm meanwhile ("moderate" after about a minute). Only scrolling brings the next page, and battery saver ends it.
-- **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back. Two threads instead of the engine's own number are smooth too, but need 9.6 seconds for a design, and the vivo still reached "moderate".
+- **It uses more battery, and memory more often.** The app holds about 0.9 GB while a page runs and up to a minute after it. A page took 95 seconds on the vivo, which gets warm meanwhile ("moderate" after about a minute). Only scrolling brings the next page, and battery saver ends it.
+- **Our build of the GPU library has to be made again for each new version of the engine,** see `litert-gpu/README.md`. If the GPU fails, the CPU is used: about 6 seconds for a design instead of 4, up to 1.9 GB, and a cache of 0.8 GB.
 - **A fast scroll still reaches the end first.** The first design took 23 seconds on the GPU of the vivo with a cold model.
 
 ## Checks

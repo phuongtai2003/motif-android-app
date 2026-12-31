@@ -134,6 +134,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0), Robolectric 4.19-beta-1 (4.18.1 leaves pictures empty) and `graphics-shapes` 1.0.1 (1.1.0 changes 105 pictures).
 - `./gradlew assemble` fails in `:data:generation`. `check`, `assembleDebug` and `assembleRelease` work.
 - The release build uses the public fake key. Never publish it.
+- The GPU library of the model engine is our own build, because Google's freezes the screen while a model loads. It ends when Google fixes [issue 4315](https://github.com/google-ai-edge/LiteRT-LM/issues/4315). A new engine version needs a new build, see `litert-gpu/README.md`.
 - Four R8 keep rules are in `rules.keep`. A library with reflection can fail only in a release build, so start one after adding it.
 - Vulnerabilities of libraries are checked by hand (osv.dev, last on 27 December 2026).
 - Architecture rules go by known names. Reflection or text built at runtime gets past them.

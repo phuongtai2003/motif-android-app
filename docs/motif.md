@@ -270,7 +270,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.2 LiteRT-LM
 
-- Android tries the GPU, then the CPU. A start on the GPU freezes the screen for about 1.5 seconds on the vivo. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
+- Android tries the GPU, then the CPU. The GPU library is our own build (`litert-gpu/`), because Google's freezes the screen for about 1.6 seconds while a model loads. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
 - Requests of the user go before Load more and before the nightly job. Load more waits while the app is in the background, the nightly job does not.
