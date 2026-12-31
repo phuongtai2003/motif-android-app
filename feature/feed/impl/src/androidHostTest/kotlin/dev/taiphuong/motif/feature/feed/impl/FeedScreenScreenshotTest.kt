@@ -88,7 +88,7 @@ class FeedScreenScreenshotTest {
     fun hiddenDark() = captureHidden(darkTheme = true)
 
     @Test
-    fun loadMorePausedLight() = captureLoadMore(LoadMoreState.Paused, darkTheme = false)
+    fun loadMorePausedLight() = captureLoadMore(LoadMoreState.Paused, darkTheme = false, canArrange = true)
 
     @Test
     fun loadMorePausedDark() = captureLoadMore(LoadMoreState.Paused, darkTheme = true)
@@ -111,8 +111,8 @@ class FeedScreenScreenshotTest {
     @Test
     fun loadMoreNoMemoryDark() = captureLoadMore(LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = true)
 
-    private fun captureLoadMore(loadMore: LoadMoreState, darkTheme: Boolean) {
-        composeRule.showEndOfFeed(cellsOfTenDesigns, darkTheme, loadMore)
+    private fun captureLoadMore(loadMore: LoadMoreState, darkTheme: Boolean, canArrange: Boolean = false) {
+        composeRule.showEndOfFeed(cellsOfTenDesigns, darkTheme, loadMore, canArrange)
         composeRule.onRoot().captureRoboImage()
     }
 

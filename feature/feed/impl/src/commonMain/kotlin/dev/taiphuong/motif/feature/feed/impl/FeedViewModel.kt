@@ -16,6 +16,7 @@ import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.repository.canArrange
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
@@ -258,7 +259,8 @@ internal class FeedViewModel(
 
     private suspend fun followModels() {
         modelRepository.models.collect { models ->
-            _state.update { it.copy(hasModel = models.any { model -> model.state == ModelState.Ready }) }
+            val hasModel = models.any { it.state == ModelState.Ready }
+            _state.update { it.copy(hasModel = hasModel, canArrange = models.canArrange()) }
         }
     }
 

@@ -73,7 +73,8 @@ class FeedScreenScreenshotTest {
     fun hiddenDark() = capture("hiddenDark", cellsOfTenDesigns, darkTheme = true, offersUndo = true)
 
     @Test
-    fun loadMorePausedLight() = captureLoadMore("loadMorePausedLight", LoadMoreState.Paused, darkTheme = false)
+    fun loadMorePausedLight() =
+        captureLoadMore("loadMorePausedLight", LoadMoreState.Paused, darkTheme = false, canArrange = true)
 
     @Test
     fun loadMorePausedDark() = captureLoadMore("loadMorePausedDark", LoadMoreState.Paused, darkTheme = true)
@@ -102,7 +103,12 @@ class FeedScreenScreenshotTest {
     fun loadMoreNoMemoryDark() =
         captureLoadMore("loadMoreNoMemoryDark", LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = true)
 
-    private fun captureLoadMore(name: String, loadMore: LoadMoreState, darkTheme: Boolean) = iosPicture(
+    private fun captureLoadMore(
+        name: String,
+        loadMore: LoadMoreState,
+        darkTheme: Boolean,
+        canArrange: Boolean = false,
+    ) = iosPicture(
         name = "${this::class.qualifiedName}.$name",
         widthDp = 412,
         heightDp = 915,
@@ -110,7 +116,7 @@ class FeedScreenScreenshotTest {
         stoppedAtMillis = MILLIS_UNTIL_BAR_MOVED,
         beforePicture = { onRoot().performTouchInput { repeat(SWIPES_TO_THE_END) { swipeUp() } } },
     ) {
-        FeedPicture(cellsOfTenDesigns, darkTheme, loadMore = loadMore)
+        FeedPicture(cellsOfTenDesigns, darkTheme, loadMore = loadMore, canArrange = canArrange)
     }
 
     private fun captureFooter(name: String, mix: MixState, darkTheme: Boolean) =

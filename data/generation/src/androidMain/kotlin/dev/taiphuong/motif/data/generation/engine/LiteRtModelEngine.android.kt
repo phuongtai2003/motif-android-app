@@ -58,13 +58,14 @@ internal class LiteRtModelEngine(
             }
         }
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply =
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply =
         withContext(Dispatchers.IO) {
             mutex.withLock {
                 val engine =
                     engine ?: return@withLock EngineReply.Failed(FailureReason.UNKNOWN, "The model is not loaded.")
                 try {
-                    engine.createConversation(conversationConfig(seed, jsonSchema != null)).use { conversation ->
+                    val config = conversationConfig(seed, maxOutputTokens, jsonFormat = jsonSchema != null)
+                    engine.createConversation(config).use { conversation ->
                         val message = sendCancellable(conversation, prompt, jsonSchema)
                         EngineReply.Text(message.text(), conversation.replyStats())
                     }
@@ -82,9 +83,9 @@ internal class LiteRtModelEngine(
         mutex.withLock { closeEngine() }
     }
 
-    private fun conversationConfig(seed: Int?, jsonFormat: Boolean) = ConversationConfig(
+    private fun conversationConfig(seed: Int?, maxOutputTokens: Int, jsonFormat: Boolean) = ConversationConfig(
         samplerConfig = SamplerConfig(topKFor(seed, settings), settings.topP, settings.temperature, seed ?: 0),
-        maxOutputToken = settings.maxOutputTokens,
+        maxOutputToken = maxOutputTokens,
         thinkingConfig = ThinkingConfig(enableThinking = false, thinkingTokenBudget = 0),
         enableResponseFormat = jsonFormat,
     )

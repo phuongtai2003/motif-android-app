@@ -66,9 +66,9 @@ private const val MADE_DESIGN = "Tidal Glass"
 private class GatedEngine(private val engine: FakeModelEngine) : ModelEngine by engine {
     var gate = CompletableDeferred<Unit>()
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply {
         gate.await()
-        return engine.reply(prompt, seed, jsonSchema)
+        return engine.reply(prompt, seed, maxOutputTokens, jsonSchema)
     }
 }
 

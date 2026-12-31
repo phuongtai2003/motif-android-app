@@ -23,6 +23,7 @@ import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
@@ -30,6 +31,7 @@ import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.engine.RequestedBy
 import dev.taiphuong.motif.domain.generation.engine.RestReason
 import dev.taiphuong.motif.domain.generation.model.FillStep
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.rule.PageWish
@@ -333,9 +335,14 @@ class FillFeedPageTest {
         engine.replyMillis = 1_000
         val replyStarted = CompletableDeferred<Unit>()
         val watchedEngine = object : ModelEngine by engine {
-            override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+            override suspend fun reply(
+                prompt: String,
+                seed: Int?,
+                maxOutputTokens: Int,
+                jsonSchema: String?,
+            ): EngineReply {
                 replyStarted.complete(Unit)
-                return engine.reply(prompt, seed, jsonSchema)
+                return engine.reply(prompt, seed, maxOutputTokens, jsonSchema)
             }
         }
         val session = ModelSession(watchedEngine, FakeModelRepository(), backgroundScope)
@@ -357,7 +364,12 @@ class FillFeedPageTest {
         val replyStarted = CompletableDeferred<Unit>()
         val replyStopped = CompletableDeferred<Unit>()
         val endlessEngine = object : ModelEngine by engine {
-            override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply = try {
+            override suspend fun reply(
+                prompt: String,
+                seed: Int?,
+                maxOutputTokens: Int,
+                jsonSchema: String?,
+            ): EngineReply = try {
                 replyStarted.complete(Unit)
                 awaitCancellation()
             } finally {
@@ -439,7 +451,8 @@ class FillFeedPageTest {
         modelEngine: ModelEngine = engine,
         repository: DesignRepository = designs,
         usedTemplates: List<TemplateManifest> = templates,
-        session: ModelSession = ModelSession(modelEngine, FakeModelRepository(), backgroundScope),
+        models: ModelRepository = FakeModelRepository(),
+        session: ModelSession = ModelSession(modelEngine, models, backgroundScope),
         readyMade: List<ReadyMade> = emptyList(),
     ): FillFeedPage {
         val templateRepository =
@@ -451,6 +464,8 @@ class FillFeedPageTest {
             repository,
             GenerateRecipe(session),
             phoneCondition,
+            models,
+            ArrangeDesign(session, templateRepository),
         )
     }
 

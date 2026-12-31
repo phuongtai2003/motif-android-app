@@ -18,6 +18,7 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignStorageState
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
@@ -232,7 +233,15 @@ class MakeNightlyDesignsTest {
             tasteSettings,
             models,
             StartFeedAgain(designs, planFeedPage, tasteSettings, oneAtATime, today = { today }),
-            FillFeedPage(planFeedPage, templateRepository, designs, GenerateRecipe(session), FakePhoneCondition()),
+            FillFeedPage(
+                planFeedPage,
+                templateRepository,
+                designs,
+                GenerateRecipe(session),
+                FakePhoneCondition(),
+                models,
+                ArrangeDesign(session, templateRepository),
+            ),
             session,
         )
         return night.launch { makeNightlyDesigns { toldNumbers += it } }

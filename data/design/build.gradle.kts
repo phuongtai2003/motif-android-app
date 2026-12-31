@@ -42,6 +42,7 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
+            implementation(projects.domain.generation)
             implementation(projects.domain.taste)
             implementation(libs.androidx.paging.testing)
             implementation(libs.kotlin.test)

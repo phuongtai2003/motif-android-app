@@ -9,9 +9,12 @@ import dev.taiphuong.motif.core.testing.fake.FakePhoneCondition
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
@@ -76,6 +79,19 @@ class LastPageViewModelTest {
         runCurrent()
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
         assertEquals(40, designs.addedPages.size)
+    }
+
+    @Test
+    fun `the state follows whether the picked model can arrange`() = runTest {
+        val readyModels = listOf(smallModel, arrangingModel)
+        val models = FakeModelRepository(readyModels, allModels = readyModels)
+        val viewModel = viewModel(models)
+        assertFalse(viewModel.state.value.canArrange)
+
+        models.pick(arrangingModel.id)
+        runCurrent()
+
+        assertTrue(viewModel.state.value.canArrange)
     }
 
     @Test
@@ -175,8 +191,16 @@ class LastPageViewModelTest {
     private fun TestScope.viewModel(models: FakeModelRepository = FakeModelRepository()): LastPageViewModel {
         val planFeedPage =
             PlanFeedPage(designs, templates, ReadTastes(FakeTasteRepository(), FakeTasteSettingsRepository()))
-        val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
-        val fillFeedPage = FillFeedPage(planFeedPage, templates, designs, generateRecipe, FakePhoneCondition())
+        val session = ModelSession(engine, models, backgroundScope)
+        val fillFeedPage = FillFeedPage(
+            planFeedPage,
+            templates,
+            designs,
+            GenerateRecipe(session),
+            FakePhoneCondition(),
+            models,
+            ArrangeDesign(session, templates),
+        )
         return LastPageViewModel(
             loadMore = LoadMore(fillFeedPage, designs, backgroundScope),
             addQuickMix = AddQuickMix(designs, planFeedPage),

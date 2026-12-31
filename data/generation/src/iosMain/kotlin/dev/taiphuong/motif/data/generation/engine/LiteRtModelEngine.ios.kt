@@ -132,10 +132,17 @@ internal class LiteRtModelEngine(
         }
     }
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply = withEngineLock {
+    override suspend fun reply(
+        prompt: String,
+        seed: Int?,
+        maxOutputTokens: Int,
+        jsonSchema: String?,
+    ): EngineReply = withEngineLock {
         val model = loadedModel
             ?: return@withEngineLock EngineReply.Failed(FailureReason.UNKNOWN, "The model is not loaded.")
-        resultOf(onFailure = EngineReply::Failed) { replyInNewConversation(model, prompt, seed, jsonSchema) }
+        resultOf(onFailure = EngineReply::Failed) {
+            replyInNewConversation(model, prompt, seed, maxOutputTokens, jsonSchema)
+        }
     }
 
     override suspend fun close() = withEngineLock { closeModel() }
@@ -154,9 +161,10 @@ internal class LiteRtModelEngine(
         model: LoadedModel,
         prompt: String,
         seed: Int?,
+        maxOutputTokens: Int,
         jsonSchema: String?,
     ): EngineReply {
-        val conversation = createConversation(model, seed, jsonFormat = jsonSchema != null)
+        val conversation = createConversation(model, seed, maxOutputTokens, jsonFormat = jsonSchema != null)
         try {
             val text = sendCancellable(conversation, prompt, jsonSchema)
             return EngineReply.Text(text, replyStats(conversation))
@@ -238,10 +246,12 @@ private fun MemScope.speculativeDecoding(isOn: Boolean): CPointer<LiteRtLmSpecul
 private fun createConversation(
     model: LoadedModel,
     seed: Int?,
+    maxOutputTokens: Int,
     jsonFormat: Boolean,
 ): CPointer<LiteRtLmConversation> = memScoped {
     val config = temporary(::litert_lm_conversation_config_delete, ::litert_lm_conversation_config_create)
-    litert_lm_conversation_config_set_session_config(config, sessionConfig(model.settings, seed)).orThrow()
+    val session = sessionConfig(model.settings, seed, maxOutputTokens)
+    litert_lm_conversation_config_set_session_config(config, session).orThrow()
     litert_lm_conversation_config_set_thinking_config(config, thinkingOff()).orThrow()
     if (jsonFormat) {
         litert_lm_conversation_config_set_enable_constrained_decoding(config, true).orThrow()
@@ -251,10 +261,14 @@ private fun createConversation(
     pointerFrom { litert_lm_conversation_create(model.engine, config, it) }
 }
 
-private fun MemScope.sessionConfig(settings: EngineSettings, seed: Int?): CPointer<LiteRtLmSessionConfig> {
+private fun MemScope.sessionConfig(
+    settings: EngineSettings,
+    seed: Int?,
+    maxOutputTokens: Int,
+): CPointer<LiteRtLmSessionConfig> {
     val config = temporary(::litert_lm_session_config_delete, ::litert_lm_session_config_create)
     litert_lm_session_config_set_sampler_params(config, sampler(settings, seed)).orThrow()
-    litert_lm_session_config_set_max_output_tokens(config, settings.maxOutputTokens).orThrow()
+    litert_lm_session_config_set_max_output_tokens(config, maxOutputTokens).orThrow()
     return config
 }
 

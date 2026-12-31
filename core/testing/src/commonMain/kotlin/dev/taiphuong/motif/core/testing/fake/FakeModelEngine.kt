@@ -33,6 +33,7 @@ class FakeModelEngine(
     val prompts = mutableListOf<String>()
     val schemas = mutableListOf<String?>()
     val seeds = mutableListOf<Int?>()
+    val tokenLimits = mutableListOf<Int>()
     val loadedFiles = mutableListOf<ModelFile>()
     val loadedSettings = mutableListOf<EngineSettings>()
     val events = mutableListOf<String>()
@@ -58,10 +59,11 @@ class FakeModelEngine(
         return loadResult
     }
 
-    override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply {
         events += "reply"
         prompts += prompt
         seeds += seed
+        tokenLimits += maxOutputTokens
         schemas += jsonSchema
         repliesRunning++
         mostRepliesAtOnce = maxOf(mostRepliesAtOnce, repliesRunning)

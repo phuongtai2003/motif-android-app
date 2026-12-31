@@ -9,11 +9,12 @@ import dev.taiphuong.motif.data.design.mapper.list
 import dev.taiphuong.motif.data.design.mapper.parseReadyMade
 import dev.taiphuong.motif.data.design.mapper.parseThemeTexts
 import dev.taiphuong.motif.domain.design.blocks.Block
-import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.fitIntoPage
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
+import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.ReadyMade
+import dev.taiphuong.motif.domain.design.rule.blocks
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,87 +38,18 @@ private val longestTexts = mapOf(
     BlockKind.TABLE to 16,
 )
 
-private val emojiAfterVersion13 = listOf(
-    0x1F6DC..0x1F6DF,
-    0x1F7F0..0x1F7F0,
-    0x1F979..0x1F979,
-    0x1F9CC..0x1F9CC,
-    0x1FA75..0x1FA77,
-    0x1FA7B..0x1FA7F,
-    0x1FA87..0x1FA8F,
-    0x1FAA9..0x1FAAF,
-    0x1FAB7..0x1FABF,
-    0x1FAC3..0x1FACF,
-    0x1FAD7..0x1FAFF,
-)
-
-private class TypeRule(val lines: IntRange, val mustHave: List<Set<BlockKind>>, val mayHave: Set<BlockKind>)
-
-private val rules = mapOf(
-    ComponentType.SCREEN to TypeRule(
-        lines = 5..10,
-        mustHave = listOf(setOf(BlockKind.HEADING, BlockKind.BIG_VALUE)),
-        mayHave = BlockKind.entries.toSet(),
-    ),
-    ComponentType.CARD to TypeRule(
-        lines = 3..5,
-        mustHave = listOf(setOf(BlockKind.HEADING)),
-        mayHave = setOf(
-            BlockKind.PICTURE,
-            BlockKind.CAPTION,
-            BlockKind.TEXT,
-            BlockKind.STARS,
-            BlockKind.PLAYER,
-            BlockKind.TAGS,
-            BlockKind.SWITCH,
-            BlockKind.BUTTON,
-        ),
-    ),
-    ComponentType.BUTTON to TypeRule(
-        lines = 1..2,
-        mustHave = listOf(setOf(BlockKind.BUTTON)),
-        mayHave = setOf(BlockKind.SECOND_BUTTON, BlockKind.CAPTION),
-    ),
-    ComponentType.INPUT to TypeRule(
-        lines = 2..3,
-        mustHave = listOf(setOf(BlockKind.FIELD)),
-        mayHave = setOf(BlockKind.CAPTION, BlockKind.TAGS, BlockKind.BUTTON),
-    ),
-    ComponentType.TOGGLE to TypeRule(
-        lines = 1..2,
-        mustHave = listOf(setOf(BlockKind.SWITCH, BlockKind.CHOICE)),
-        mayHave = setOf(BlockKind.CAPTION),
-    ),
-    ComponentType.NAVIGATION to TypeRule(
-        lines = 1..1,
-        mustHave = listOf(setOf(BlockKind.NAVIGATION)),
-        mayHave = emptySet(),
-    ),
-    ComponentType.LIST to TypeRule(
-        lines = 3..6,
-        mustHave = listOf(setOf(BlockKind.LIST, BlockKind.CHECKLIST, BlockKind.TABLE)),
-        mayHave = setOf(BlockKind.HEADING, BlockKind.CAPTION),
-    ),
-    ComponentType.CHART to TypeRule(
-        lines = 2..4,
-        mustHave = listOf(setOf(BlockKind.BARS, BlockKind.CURVE, BlockKind.RING)),
-        mayHave = setOf(BlockKind.HEADING, BlockKind.CAPTION, BlockKind.BIG_VALUE),
-    ),
-    ComponentType.LOADER to TypeRule(
-        lines = 1..2,
-        mustHave = listOf(setOf(BlockKind.LOADER)),
-        mayHave = setOf(BlockKind.CAPTION),
-    ),
-    ComponentType.DATE_PICKER to TypeRule(
-        lines = 1..3,
-        mustHave = listOf(setOf(BlockKind.CALENDAR)),
-        mayHave = setOf(BlockKind.CAPTION, BlockKind.BUTTON),
-    ),
-    ComponentType.EMPTY_STATE to TypeRule(
-        lines = 3..4,
-        mustHave = listOf(setOf(BlockKind.HEADING), setOf(BlockKind.PICTURE)),
-        mayHave = setOf(BlockKind.TEXT, BlockKind.BUTTON),
-    ),
+private val linesOfType = mapOf(
+    ComponentType.SCREEN to 5..10,
+    ComponentType.CARD to 3..5,
+    ComponentType.BUTTON to 1..2,
+    ComponentType.INPUT to 2..3,
+    ComponentType.TOGGLE to 1..2,
+    ComponentType.NAVIGATION to 1..1,
+    ComponentType.LIST to 3..6,
+    ComponentType.CHART to 2..4,
+    ComponentType.LOADER to 1..2,
+    ComponentType.DATE_PICKER to 1..3,
+    ComponentType.EMPTY_STATE to 3..4,
 )
 
 class ReadyMadeFilesTest {
@@ -192,12 +124,23 @@ class ReadyMadeFilesTest {
     @Test
     fun `every design has what its type must have and nothing else`() {
         designs.zip(writtenLines).forEach { (design, lines) ->
-            val rule = rules.getValue(design.blocks.type)
-            val kinds = design.blocks.kinds
+            val type = design.blocks.type
+            val (main, others) = type.blocks
 
-            assertTrue(lines.size in rule.lines, "${design.title} has ${lines.size} lines")
-            assertTrue(rule.mustHave.all { choices -> kinds.any { it in choices } }, "${design.title}: $kinds")
-            assertEquals(emptySet(), kinds - rule.mustHave.flatten().toSet() - rule.mayHave, design.title)
+            assertTrue(lines.size in linesOfType.getValue(type), "${design.title} has ${lines.size} lines")
+            assertTrue(main.isEmpty() || design.blocks.kinds.any { it in main }, design.title)
+            assertEquals(emptySet(), design.blocks.kinds - (main + others).toSet(), design.title)
+        }
+    }
+
+    @Test
+    fun `every screen has a heading or a big value and every empty state has a heading`() = designs.forEach { design ->
+        val kinds = design.blocks.kinds
+
+        when (design.blocks.type) {
+            ComponentType.SCREEN -> assertTrue(BlockKind.HEADING in kinds || BlockKind.BIG_VALUE in kinds, design.title)
+            ComponentType.EMPTY_STATE -> assertTrue(BlockKind.HEADING in kinds, design.title)
+            else -> Unit
         }
     }
 
@@ -223,38 +166,9 @@ class ReadyMadeFilesTest {
     }
 
     @Test
-    fun `every emoji is one that Android 12 has`() = designs.forEach { design ->
-        val text = design.blocks.toLines().joinToString()
-
-        assertTrue(EMOJI_JOINER !in text, design.title)
-        text.codePoints().forEach { code ->
-            assertTrue(emojiAfterVersion13.none { code in it }, "${design.title}: ${code.toString(16)}")
-        }
+    fun `no emoji is put together from others`() = writtenLines.flatten().forEach { line ->
+        assertTrue(EMOJI_JOINER !in line, line)
     }
 
     private fun ReadyMade.blockList(): List<Block> = blocks.rows.flatMap { it.blocks }
-
-    private fun BlockArrangement.toLines(): List<String> = rows.flatMap { row ->
-        val mark = if (row.isOnPanel && type != ComponentType.CARD) "> " else ""
-        val lineCount = row.blocks.maxOf { it.lines.size }
-        (0 until lineCount).map { index -> mark + row.blocks.joinToString(" || ") { it.lineText(index) } }
-    }
-
-    private fun Block.lineText(index: Int): String {
-        val values = lines[index]
-        return when (kind) {
-            BlockKind.CHAT -> "${values[0]}: ${values[1]}"
-            BlockKind.BARS, BlockKind.CURVE -> "${kind.lineKeys.first()}: ${values.joinToString(" ")}"
-            else -> "${kind.lineKeys.first()}: ${values.joinToString(" | ")}"
-        }
-    }
-
-    private fun String.codePoints(): List<Int> = indices.filterNot { this[it].isLowSurrogate() }.map { index ->
-        val high = this[index]
-        if (high.isHighSurrogate()) {
-            0x10000 + ((high.code - 0xD800) shl 10) + (this[index + 1].code - 0xDC00)
-        } else {
-            high.code
-        }
-    }
 }

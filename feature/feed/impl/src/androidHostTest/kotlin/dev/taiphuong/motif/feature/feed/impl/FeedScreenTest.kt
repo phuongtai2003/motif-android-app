@@ -73,6 +73,7 @@ import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.engine.RestReason
@@ -105,15 +106,19 @@ private const val START_AGAIN_FAILURE = "Couldn't fill Feed again. Your designs 
 private data class FooterState(
     val mix: MixState = MixState.READY,
     val loadMore: LoadMoreState = LoadMoreState.Paused,
+    val canArrange: Boolean = false,
 )
 
 private const val READY_LINE =
     "Load more adds 20 new designs, some of them written by the model. Quick mix adds 20 at once."
+private const val ARRANGED_READY_LINE =
+    "Load more lets the model make 20 new designs, one by one. Quick mix adds 20 at once."
 private const val BATTERY_SAVER_LINE = "The phone is saving battery, so the rest was mixed without the model."
 private const val NOT_STORED_LINE = "Couldn't add designs. Check the free space on this phone."
 
 private val lineOfEachFooter: Map<FooterState, String> = mapOf(
     FooterState() to READY_LINE,
+    FooterState(canArrange = true) to ARRANGED_READY_LINE,
     FooterState(MixState.WORKING) to "Mixing 20 designs",
     FooterState(MixState.ADDED) to READY_LINE,
     FooterState(MixState.FAILED) to NOT_STORED_LINE,
@@ -637,6 +642,7 @@ class FeedScreenTest {
         )
         val nothingToSay = listOf(
             FooterState(),
+            FooterState(canArrange = true),
             FooterState(mix = MixState.WORKING),
             FooterState(MixState.WORKING, LoadMoreState.Working(7)),
             FooterState(loadMore = LoadMoreState.Ready),
@@ -664,7 +670,7 @@ class FeedScreenTest {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
                 MotifTheme {
                     val size = Modifier.requiredWidth(width.dp).testTag("footer")
-                    LoadMoreFooter(footer.mix, footer.loadMore, {}, {}, {}, size)
+                    LoadMoreFooter(footer.mix, footer.loadMore, footer.canArrange, {}, {}, {}, size)
                 }
             }
         }
@@ -921,8 +927,16 @@ class FeedScreenTest {
         val taste = FakeTasteRepository()
         val planFeedPage = PlanFeedPage(designs, templates, ReadTastes(taste, tasteSettings))
         val models = FakeModelRepository(readyModels = emptyList())
-        val generateRecipe = GenerateRecipe(ModelSession(FakeModelEngine(), models))
-        val fillFeedPage = FillFeedPage(planFeedPage, templates, designs, generateRecipe, FakePhoneCondition())
+        val session = ModelSession(FakeModelEngine(), models)
+        val fillFeedPage = FillFeedPage(
+            planFeedPage,
+            templates,
+            designs,
+            GenerateRecipe(session),
+            FakePhoneCondition(),
+            models,
+            ArrangeDesign(session, templates),
+        )
         return FeedViewModel(
             designs,
             templates,
@@ -988,8 +1002,9 @@ class FeedScreenTest {
         val cells = listOf(tidalGlass, lemonPress)
         composeRule.mainClock.autoAdvance = false
         composeRule.setContent {
+            val (mix, loadMore, canArrange) = footer.value
             val state = feedStateOf(cells)
-                .copy(hasModel = true, mix = footer.value.mix, loadMore = footer.value.loadMore)
+                .copy(hasModel = true, canArrange = canArrange, mix = mix, loadMore = loadMore)
             Feed(state, cells)
         }
         composeRule.mainClock.advanceTimeByFrame()

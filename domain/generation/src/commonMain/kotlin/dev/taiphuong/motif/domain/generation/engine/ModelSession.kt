@@ -57,11 +57,12 @@ class ModelSession(
         seed: Int?,
         jsonSchema: String? = null,
         requestedBy: RequestedBy = RequestedBy.USER,
+        maxOutputTokens: Int = settings.maxOutputTokens,
     ): EngineReply {
         val request = suspend {
             when (val load = loadPickedModel(settings)) {
                 is SessionLoadResult.Failed -> EngineReply.Failed(load.reason, load.detail)
-                is SessionLoadResult.Loaded -> replyInTime { engine.reply(prompt, seed, jsonSchema) }
+                is SessionLoadResult.Loaded -> replyInTime { engine.reply(prompt, seed, maxOutputTokens, jsonSchema) }
             }
         }
         return when (requestedBy) {

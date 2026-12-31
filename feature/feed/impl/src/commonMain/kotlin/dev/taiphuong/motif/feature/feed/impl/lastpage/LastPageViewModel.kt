@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelState
+import dev.taiphuong.motif.domain.generation.repository.canArrange
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.feature.feed.impl.MixState
 import dev.taiphuong.motif.feature.feed.impl.after
@@ -44,7 +45,8 @@ internal class LastPageViewModel(
 
     private suspend fun followModels() {
         modelRepository.models.collect { models ->
-            _state.update { it.copy(hasModel = models.any { model -> model.state == ModelState.Ready }) }
+            val hasModel = models.any { it.state == ModelState.Ready }
+            _state.update { it.copy(hasModel = hasModel, canArrange = models.canArrange()) }
         }
     }
 

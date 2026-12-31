@@ -43,7 +43,7 @@ private fun String.hasInvisibleCharacter(): Boolean {
     }
 }
 
-private fun String.wholeCharacters(): List<String> = indices
+internal fun String.wholeCharacters(): List<String> = indices
     .filterNot { index -> hasSurrogatePairAt(index - 1) }
     .map { index -> if (hasSurrogatePairAt(index)) substring(index, index + 2) else substring(index, index + 1) }
 

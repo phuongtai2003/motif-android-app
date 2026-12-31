@@ -224,6 +224,7 @@ private fun Footer(state: FeedUiState, onIntent: (FeedIntent) -> Unit) {
         LoadMoreFooter(
             mix = state.mix,
             loadMore = state.loadMore,
+            canArrange = state.canArrange,
             onLoadMore = { onIntent(FeedIntent.LoadMore) },
             onQuickMix = onQuickMix,
             onCancel = { onIntent(FeedIntent.CancelLoadMore) },

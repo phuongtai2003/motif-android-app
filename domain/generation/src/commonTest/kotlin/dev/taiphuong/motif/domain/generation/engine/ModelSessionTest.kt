@@ -78,6 +78,17 @@ class ModelSessionTest {
     }
 
     @Test
+    fun `two replies with different limits get each one from the engine that is loaded once`() = runTest {
+        val session = modelSession()
+        session.reply(settings, "short", SEED, maxOutputTokens = 40)
+        session.reply(settings, "long", SEED, maxOutputTokens = 220)
+        session.replyTo("as set")
+
+        assertEquals(listOf(40, 220, settings.maxOutputTokens), engine.tokenLimits)
+        assertEquals(listOf("load", "reply", "reply", "reply"), engine.events)
+    }
+
+    @Test
     fun `a request of the user uses the engine that the night loaded`() = runTest {
         val session = modelSession()
         session.replyToNight("night")

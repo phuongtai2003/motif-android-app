@@ -57,6 +57,7 @@ internal fun FeedPicture(
     onModelBenchmarkClick: (() -> Unit)? = null,
     offersUndo: Boolean = false,
     loadMore: LoadMoreState? = null,
+    canArrange: Boolean = false,
     selectedType: ComponentType? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -67,6 +68,7 @@ internal fun FeedPicture(
                 selectedType = selectedType,
                 mix = mix,
                 hasModel = loadMore != null,
+                canArrange = canArrange,
                 loadMore = loadMore ?: LoadMoreState.Ready,
             ),
             cells = cells.asLoadedPages(),

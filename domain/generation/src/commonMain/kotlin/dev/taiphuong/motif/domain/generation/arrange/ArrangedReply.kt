@@ -1,0 +1,51 @@
+package dev.taiphuong.motif.domain.generation.arrange
+
+import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
+import dev.taiphuong.motif.domain.design.blocks.fitIntoPage
+import dev.taiphuong.motif.domain.design.blocks.readBlocks
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.onlyBlocksOfType
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+
+private const val FEWEST_BLOCKS_OF_A_SCREEN = 3
+private const val NAME_KEY = "name"
+private const val HEADING_KEY = "title"
+private const val COLORS_KEY = "colors"
+
+private val hexColor = Regex("#[0-9A-Fa-f]{6}")
+
+internal fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
+    val isCut = stats != null && stats.outputTokens >= maxOutputTokens
+    return if (isCut) text.lines().dropLast(1).joinToString("\n") else text
+}
+
+internal fun readArrangedReply(reply: String, request: ArrangeRequest): ArrangeResult.Arranged? {
+    val lines = linesOfFirstDesign(reply)
+    val name = lines.valueOf(NAME_KEY)?.ifEmpty { null } ?: return null
+    val blocks = readBlocks(lines.joinToString("\n"), request.type)?.onlyBlocksOfType()?.fitIntoPage() ?: return null
+    if (request.type == ComponentType.SCREEN && blocks.blockCount() < FEWEST_BLOCKS_OF_A_SCREEN) return null
+    return ArrangeResult.Arranged(name, if (request.asksForColors) colorsIn(lines) else emptyMap(), blocks)
+}
+
+private fun linesOfFirstDesign(reply: String): List<String> {
+    val lines = reply.lines()
+    val secondStarts = listOf(NAME_KEY, HEADING_KEY).mapNotNull { key ->
+        lines.indices.filter { key in keysOf(lines[it]) }.getOrNull(1)
+    }
+    return lines.take(secondStarts.minOrNull() ?: lines.size)
+}
+
+private fun keysOf(line: String): List<String> = line.split("||").map(::keyOf)
+
+private fun keyOf(part: String): String = part.trim().removePrefix(">").substringBefore(':').trim().lowercase()
+
+private fun List<String>.valueOf(key: String): String? =
+    find { keyOf(it) == key }?.substringAfter(':', missingDelimiterValue = "")?.trim()
+
+private fun colorsIn(lines: List<String>): Map<String, TokenValue> {
+    val colors = hexColor.findAll(lines.valueOf(COLORS_KEY).orEmpty()).map { TokenValue.Color(it.value) }.toList()
+    return if (colors.size < colorNames.size) emptyMap() else colorNames.zip(colors).toMap()
+}
+
+private fun BlockArrangement.blockCount(): Int = rows.sumOf { it.blocks.size }

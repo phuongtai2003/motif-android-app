@@ -196,7 +196,12 @@ class CreateDesignTest {
     fun `a cancel during the reply ends the request without a result and nothing is stored`() = runTest {
         val replyStarted = CompletableDeferred<Unit>()
         val endlessEngine = object : ModelEngine by engine {
-            override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+            override suspend fun reply(
+                prompt: String,
+                seed: Int?,
+                maxOutputTokens: Int,
+                jsonSchema: String?,
+            ): EngineReply {
                 replyStarted.complete(Unit)
                 awaitCancellation()
             }

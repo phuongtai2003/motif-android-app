@@ -13,6 +13,7 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
@@ -251,9 +252,18 @@ class LoadMoreTest {
     private fun TestScope.loadMore(repository: DesignRepository = designs): LoadMore {
         val templateRepository = FakeTemplateRepository(templates)
         val readTastes = ReadTastes(FakeTasteRepository(), FakeTasteSettingsRepository())
-        val generateRecipe = GenerateRecipe(ModelSession(engine, FakeModelRepository(), backgroundScope))
+        val models = FakeModelRepository()
+        val session = ModelSession(engine, models, backgroundScope)
         val planFeedPage = PlanFeedPage(designs, templateRepository, readTastes)
-        val fillFeedPage = FillFeedPage(planFeedPage, templateRepository, designs, generateRecipe, phoneCondition)
+        val fillFeedPage = FillFeedPage(
+            planFeedPage,
+            templateRepository,
+            designs,
+            GenerateRecipe(session),
+            phoneCondition,
+            models,
+            ArrangeDesign(session, templateRepository),
+        )
         return LoadMore(fillFeedPage, repository, backgroundScope)
     }
 }

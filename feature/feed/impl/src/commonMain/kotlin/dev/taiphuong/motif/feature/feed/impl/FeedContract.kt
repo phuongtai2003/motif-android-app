@@ -27,6 +27,7 @@ internal data class FeedUiState(
     val firstHasNoCell: Boolean = false,
     val mix: MixState = MixState.READY,
     val hasModel: Boolean = false,
+    val canArrange: Boolean = false,
     val loadMore: LoadMoreState = LoadMoreState.Ready,
     val feedNumber: Long? = null,
 ) {

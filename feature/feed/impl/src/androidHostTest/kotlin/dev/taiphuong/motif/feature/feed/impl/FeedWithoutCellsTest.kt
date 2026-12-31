@@ -46,6 +46,7 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
@@ -304,9 +305,17 @@ class FeedWithoutCellsTest {
         val startFeedAgain =
             StartFeedAgain(repository, planFeedPage, tasteSettings, OneTasteChangeAtATime())
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
-        val generateRecipe = GenerateRecipe(ModelSession(engine, models))
+        val session = ModelSession(engine, models)
         val fillFeedPage =
-            FillFeedPage(planFeedPage, templateRepository, repository, generateRecipe, FakePhoneCondition())
+            FillFeedPage(
+                planFeedPage,
+                templateRepository,
+                repository,
+                GenerateRecipe(session),
+                FakePhoneCondition(),
+                models,
+                ArrangeDesign(session, templateRepository),
+            )
         val viewModel = FeedViewModel(
             repository,
             templateRepository,
