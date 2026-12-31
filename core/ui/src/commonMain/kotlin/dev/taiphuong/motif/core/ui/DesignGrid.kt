@@ -18,6 +18,7 @@ fun DesignGrid(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selectedDesign: DesignId? = null,
+    designToShow: DesignId? = null,
     onRemoveFromCollection: ((DesignId) -> Unit)? = null,
     header: (@Composable () -> Unit)? = null,
 ) {
@@ -25,10 +26,14 @@ fun DesignGrid(
     DesignGridFrame(
         itemKeys = headerKeys + cells.map { it.id.value },
         loadedCells = cells,
+        onDesignClick = onDesignClick,
         onSavedChange = onSavedChange,
         contentPadding = contentPadding,
+        selectedDesign = selectedDesign,
+        designToShow = designToShow,
+        ids = cells.map { it.id },
         modifier = modifier,
-    ) { askOrChangeSaved ->
+    ) { openWithoutScroll, askOrChangeSaved ->
         if (header != null) {
             item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
         }
@@ -36,7 +41,7 @@ fun DesignGrid(
             DesignGridCell(
                 cell = cell,
                 isSelected = cell.id == selectedDesign,
-                onClick = { onDesignClick(cell.id) },
+                onClick = { openWithoutScroll(cell.id) },
                 onSavedChange = { isSaved -> askOrChangeSaved(cell, isSaved) },
                 onAddToCollection = { onAddToCollection(cell.id) },
                 onRemoveFromCollection = onRemoveFromCollection?.let { remove -> { remove(cell.id) } },

@@ -76,6 +76,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val HEADER_TEXT = "Views"
 private const val FOOTER = "Quick mix"
+private const val MILLIS_UNTIL_LOADED = 200L
 private const val FRAMES_OF_A_FADE = 20
 private const val FRAMES_OF_A_SLIDE = 60
 
@@ -105,6 +106,9 @@ class PagedDesignGridTest {
     private var pages = newPages()
     private var timesFooterWasShown = 0
     private val designsNotForMe = mutableListOf<DesignId>()
+    private var designToShow by mutableStateOf<DesignId?>(null)
+    private var idsOfList = (1L..200).map(::DesignId)
+    private var isGridAway by mutableStateOf(false)
 
     @After
     fun stopReading() = scope.cancel()
@@ -341,6 +345,76 @@ class PagedDesignGridTest {
     }
 
     @Test
+    fun `the grid shows design 151 when it comes back, and a turn and a turn back keep it`() {
+        composeRule.setContent { GridThatGoesAway() }
+
+        comeBackWith(151)
+        assertDesign151IsWhereTheFirstRowStarts()
+        val placeBeforeTurn = boundsOf(cell(151))
+        changeSize(landscape)
+        assertDesign151IsWhereTheFirstRowStarts()
+        changeSize(portrait)
+
+        assertEquals(placeBeforeTurn, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `the grid shows design 151 below its header and when the list has designs that cannot be read`() {
+        idsOfList = listOf(1_001L, 1_002L, 1_003L).map(::DesignId) + idsOfList
+        composeRule.setContent { GridThatGoesAway(header = { Text(HEADER_TEXT, Modifier.fillMaxWidth()) }) }
+
+        comeBackWith(151)
+
+        assertDesign151IsWhereTheFirstRowStarts()
+    }
+
+    @Test
+    fun `the grid stays at its place when the design to show is visible already`() {
+        composeRule.setContent { GridThatGoesAway() }
+        val placeBefore = scrollToDesign151()
+
+        comeBackWith(153)
+
+        assertEquals(placeBefore, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `the grid stays at its place when the design to show is not in its list`() {
+        composeRule.setContent { GridThatGoesAway() }
+        val placeBefore = scrollToDesign151()
+
+        comeBackWith(999)
+
+        assertEquals(placeBefore, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `the grid stays where the user scrolled when the screen is made again after it showed a design`() {
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { Grid() }
+        designToShow = DesignId(20)
+        cell(20).assertIsDisplayed()
+        val placeBefore = scrollToDesign151()
+
+        restoration.emulateSavedInstanceStateRestore()
+
+        assertEquals(placeBefore, boundsOf(cell(151)))
+    }
+
+    @Test
+    fun `a tap on a design that is half visible does not move the grid`() {
+        composeRule.setContent { Grid() }
+        val halfVisible = (1..200).first { boundsOf(cell(it)).height < boundsOf(cell(1)).height }
+        val placesBefore = placesOfVisibleDesigns()
+
+        cell(halfVisible).performClick()
+        designToShow = DesignId(halfVisible.toLong())
+
+        composeRule.waitForIdle()
+        assertEquals(placesBefore, placesOfVisibleDesigns())
+    }
+
+    @Test
     fun `the footer is the last row over all columns`() {
         composeRule.setContent { Grid() }
 
@@ -441,8 +515,28 @@ class PagedDesignGridTest {
                     Text(FOOTER, Modifier.fillMaxWidth())
                 },
                 footerWithoutCells = footerWithoutCells,
+                designToShow = designToShow,
+                ids = idsOfList,
             )
         }
+    }
+
+    @Composable
+    private fun GridThatGoesAway(header: (@Composable () -> Unit)? = null) {
+        val savedStates = rememberSaveableStateHolder()
+        Box(Modifier.size(gridSize)) {
+            if (!isGridAway) savedStates.SaveableStateProvider("grid") { Grid(header = header) }
+        }
+    }
+
+    private fun comeBackWith(design: Long) {
+        isGridAway = true
+        composeRule.waitForIdle()
+        designToShow = DesignId(design)
+        isGridAway = false
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_LOADED)
+        composeRule.waitForIdle()
     }
 
     private fun newPages() = Pager(feedPaging) { SuspendingPages(sources(), mayRead) }.flow.cachedIn(scope)
@@ -472,6 +566,11 @@ class PagedDesignGridTest {
             .map { it.boundsInRoot }
             .filter { it.height > 0 }
         assertEquals(visibleCells.minOf { it.top }, boundsOf(cell(151)).top)
+    }
+
+    private fun assertDesign151IsWhereTheFirstRowStarts() {
+        cell(151).assertIsDisplayed()
+        assertEquals(16.dp.inPixels(), boundsOf(cell(151)).top)
     }
 
     private fun placesOfVisibleDesigns(): Map<List<String>, Rect> =

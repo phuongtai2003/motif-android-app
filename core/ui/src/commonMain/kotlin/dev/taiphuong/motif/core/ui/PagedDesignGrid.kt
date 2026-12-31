@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,9 +18,11 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import dev.taiphuong.motif.core.model.DesignId
+import kotlinx.coroutines.delay
 
 private const val FOOTER = "footer"
 private const val FOOTER_WITHOUT_CELLS = "footer without cells"
+private const val MILLIS_UNTIL_ASKED_AGAIN = 50L
 private const val MILLIS_UNTIL_SEEN = 1_000L
 private const val VISIBLE_PART_OF_SEEN = 0.5f
 
@@ -33,6 +36,8 @@ fun PagedDesignGrid(
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
     selectedDesign: DesignId? = null,
+    designToShow: DesignId? = null,
+    ids: List<DesignId> = emptyList(),
     header: (@Composable () -> Unit)? = null,
     footer: (@Composable () -> Unit)? = null,
     footerWithoutCells: Boolean = false,
@@ -46,11 +51,15 @@ fun PagedDesignGrid(
     DesignGridFrame(
         itemKeys = headerKeys + cells.itemSnapshotList.mapIndexed { index, cell -> cell?.id?.value ?: index },
         loadedCells = cells.itemSnapshotList.items,
+        onDesignClick = onDesignClick,
         onSavedChange = onSavedChange,
         contentPadding = contentPadding,
+        selectedDesign = selectedDesign,
+        designToShow = designToShow,
+        ids = ids,
         modifier = modifier,
         boundsBetweenBars = boundsBetweenBars.takeIf { onSeen != null },
-    ) { askOrChangeSaved ->
+    ) { openWithoutScroll, askOrChangeSaved ->
         if (header != null) {
             item(key = HEADER, span = { GridItemSpan(maxLineSpan) }, contentType = HEADER) { header() }
         }
@@ -61,12 +70,13 @@ fun PagedDesignGrid(
         ) { index ->
             val cell = cells[index]
             if (cell == null) {
+                AskAgainUntilLoaded(cells, index)
                 EmptyGridCell()
             } else {
                 DesignGridCell(
                     cell = cell,
                     isSelected = cell.id == selectedDesign,
-                    onClick = { onDesignClick(cell.id) },
+                    onClick = { openWithoutScroll(cell.id) },
                     onSavedChange = { isSaved -> askOrChangeSaved(cell, isSaved) },
                     onAddToCollection = { onAddToCollection(cell.id) },
                     onRemoveFromCollection = null,
@@ -83,6 +93,16 @@ fun PagedDesignGrid(
         if (footer != null && (hasCells || showsLoneFooter)) {
             val key = if (hasCells) FOOTER else FOOTER_WITHOUT_CELLS
             item(key = key, span = { GridItemSpan(maxLineSpan) }, contentType = FOOTER) { footer() }
+        }
+    }
+}
+
+@Composable
+private fun AskAgainUntilLoaded(cells: LazyPagingItems<DesignCell>, index: Int) {
+    LaunchedEffect(cells, index) {
+        while (index < cells.itemCount) {
+            delay(MILLIS_UNTIL_ASKED_AGAIN)
+            if (index < cells.itemCount) cells[index]
         }
     }
 }

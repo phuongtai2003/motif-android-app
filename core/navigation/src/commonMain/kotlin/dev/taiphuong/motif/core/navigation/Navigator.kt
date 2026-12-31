@@ -2,6 +2,7 @@ package dev.taiphuong.motif.core.navigation
 
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.navigation3.runtime.NavKey
 
@@ -10,6 +11,8 @@ class Navigator(private val backStacks: Map<NavKey, MutableList<NavKey>>, select
 
     var destination: NavKey by selected
         private set
+
+    private var lastClosed: NavKey? by mutableStateOf(null)
 
     val currentKey: NavKey
         get() = currentBackStack.last()
@@ -21,13 +24,15 @@ class Navigator(private val backStacks: Map<NavKey, MutableList<NavKey>>, select
         get() = backStacks.getValue(destination)
 
     fun navigate(key: NavKey) {
+        lastClosed = null
         if (currentKey != key) currentBackStack.add(key)
     }
 
     fun goBack() {
         if (currentBackStack.size > 1) {
-            currentBackStack.removeAt(currentBackStack.lastIndex)
+            lastClosed = currentBackStack.removeAt(currentBackStack.lastIndex)
         } else {
+            lastClosed = null
             destination = home
         }
     }
@@ -37,10 +42,20 @@ class Navigator(private val backStacks: Map<NavKey, MutableList<NavKey>>, select
     }
 
     fun showDetail(key: NavKey) {
-        if (currentKey::class == key::class) replaceCurrent(key) else navigate(key)
+        val index = indexOfSameKind(key)
+        if (index == -1) return navigate(key)
+        lastClosed = null
+        keepFirstScreens(index + 1)
+        replaceCurrent(key)
+    }
+
+    fun changeKey(key: NavKey) {
+        val index = indexOfSameKind(key)
+        if (index != -1) currentBackStack[index] = key
     }
 
     fun showAsFirstScreen(key: NavKey) {
+        lastClosed = null
         currentBackStack[0] = key
         goToFirstScreen()
     }
@@ -55,9 +70,14 @@ class Navigator(private val backStacks: Map<NavKey, MutableList<NavKey>>, select
         return backStack.getOrNull(backStack.indexOf(key) + 1)
     }
 
+    fun lastKeyAbove(key: NavKey): NavKey? = keyAbove(key) ?: lastClosed
+
     fun selectDestination(destination: NavKey) {
+        lastClosed = null
         if (destination == this.destination) goToFirstScreen() else this.destination = destination
     }
+
+    private fun indexOfSameKind(key: NavKey): Int = currentBackStack.indexOfFirst { it::class == key::class }
 
     private fun goToFirstScreen() = keepFirstScreens(1)
 

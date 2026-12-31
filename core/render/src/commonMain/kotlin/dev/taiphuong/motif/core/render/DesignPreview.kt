@@ -10,9 +10,23 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Recipe
 
 private val CellSize = DpSize(360.dp, 450.dp)
+private val SmallControlSize = DpSize(280.dp, 350.dp)
+
+fun reelPageSize(type: ComponentType): DpSize = when (type) {
+    ComponentType.BUTTON,
+    ComponentType.INPUT,
+    ComponentType.TOGGLE,
+    ComponentType.NAVIGATION,
+    ComponentType.LOADER,
+    ComponentType.DATE_PICKER,
+    -> SmallControlSize
+
+    ComponentType.CARD, ComponentType.LIST, ComponentType.CHART, ComponentType.EMPTY_STATE -> CellSize
+}
 
 @Composable
 fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier, size: DpSize = CellSize) {
@@ -22,7 +36,7 @@ fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier, size: DpSize = 
 }
 
 @Composable
-fun LiveDesign(recipe: Recipe, size: DpSize, modifier: Modifier = Modifier) {
+fun LiveDesign(recipe: Recipe, size: DpSize, modifier: Modifier = Modifier, largestScale: Float = 1f) {
     val densityWithNormalFontSize = Density(LocalDensity.current.density, fontScale = 1f)
     CompositionLocalProvider(LocalDensity provides densityWithNormalFontSize) {
         DesignFrame(
@@ -31,6 +45,7 @@ fun LiveDesign(recipe: Recipe, size: DpSize, modifier: Modifier = Modifier) {
             height = size.height,
             highlightedToken = null,
             modifier = modifier,
+            largestScale = largestScale,
         )
     }
 }

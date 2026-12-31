@@ -73,6 +73,8 @@ object MotifIcons {
 
     val Tune: DrawableResource = Res.drawable.ic_tune
 
+    val Prompt: DrawableResource = Res.drawable.ic_prompt
+
     val Style: DrawableResource = Res.drawable.ic_style
 
     val Draw: DrawableResource = Res.drawable.ic_draw
