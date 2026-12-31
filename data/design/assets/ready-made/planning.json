@@ -1,0 +1,207 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a day with too many meetings", "title": "Soft Monday",
+      "lines": [
+        "label: Monday, May 14",
+        "title: Four things, then nothing",
+        "item: ☕ | Coffee with Jo | the corner place | 09:30",
+        "item: 📞 | Call the landlord | about the radiator | 11:00",
+        "item: 🦷 | Dentist | bring courage | 14:15",
+        "progress: 25 | 1 of 4 done | Free at 15:00",
+        "input: One more, if you must",
+        "nav: 📅 Day | 🗓️ Week | ✅ Done"
+      ]
+    },
+    {
+      "type": "screen", "subject": "moving to a new apartment", "title": "Moving Boxes",
+      "lines": [
+        "title: Twelve boxes, one van",
+        "> progress: 75 | 9 of 12 full | Van at two",
+        "check: Kitchen | done",
+        "check: Books, far too many | done",
+        "check: Kevin, the cactus | open",
+        "check: Kettle, pack it last | open",
+        "stepper: Helpers | 4",
+        "button: Order the pizza"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a call between two time zones", "title": "Two Clocks",
+      "lines": [
+        "label: Call with Mina",
+        "title: Breakfast here, dinner there",
+        "versus: Lisbon | 09:00 | Tokyo | 18:00",
+        "choice: Thu | Fri | Mon",
+        "text: She will be awake. You will be holding a mug.",
+        "switch: Kettle on at 08:50 | on",
+        "button: Send the invite"
+      ]
+    },
+    {
+      "type": "screen", "subject": "small habits of a week", "title": "Small Habits",
+      "lines": [
+        "title: Better than last week",
+        "big: 15 | Of 21 small things",
+        "bars: 2 2 1 3 2 3 2",
+        "item: 🦷 | Floss | nobody checked | 5 of 7",
+        "item: 📖 | Ten pages | mostly in bed | 6 of 7",
+        "item: 🌵 | Look after Kevin | he noticed | 4 of 7",
+        "link: Add a habit"
+      ]
+    },
+    {
+      "type": "card", "subject": "a tool that was borrowed", "title": "Borrowed Drill",
+      "lines": [
+        "label: From you, last May",
+        "title: Give back the drill",
+        "text: It has lived with you for two summers now.",
+        "switch: Ask again on Sunday | on"
+      ]
+    },
+    {
+      "type": "card", "subject": "a free Friday", "title": "Long Weekend",
+      "lines": [
+        "art: ⛺",
+        "title: Friday is free",
+        "text: Nobody has filled it yet. Be quick, or be lazy.",
+        "tags: Lake | Sleep | Both"
+      ]
+    },
+    {
+      "type": "button", "subject": "the end of a working day", "title": "Pencil Down",
+      "lines": [
+        "button: Call it a day",
+        "link: One last email"
+      ]
+    },
+    {
+      "type": "button", "subject": "a free hour in the calendar", "title": "Nap Slot",
+      "lines": [
+        "label: Free until 15:00",
+        "button: Book a nap"
+      ]
+    },
+    {
+      "type": "input", "subject": "a quick thought", "title": "Sticky Thought",
+      "lines": [
+        "input: A smaller calendar",
+        "tags: Today | Someday | Never"
+      ]
+    },
+    {
+      "type": "input", "subject": "sharing the work for a party", "title": "Party Task",
+      "lines": [
+        "label: Who brings what?",
+        "input: Noor, the chairs",
+        "button: Hand it out"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "an hour without interruptions", "title": "Focus Door",
+      "lines": [
+        "switch: Do not disturb | on",
+        "label: Except for cake"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a day or a whole week", "title": "Later View",
+      "lines": [
+        "choice: Day | Week | Later",
+        "label: Later is popular"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a tidy desk", "title": "Desk Bar",
+      "lines": [
+        "nav: 📝 Notes | ✅ Tasks | ☕ Break"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a family calendar", "title": "Family Dock",
+      "lines": [
+        "nav: 🗓️ Week | 🛒 Shop | 🚗 Rides | 🎂 Dates"
+      ]
+    },
+    {
+      "type": "list", "subject": "things to finish", "title": "Friday Pile",
+      "lines": [
+        "title: Off the desk by Friday",
+        "check: Reply to Hanna | done",
+        "check: Water the office plant | done",
+        "check: The tax letter | open"
+      ]
+    },
+    {
+      "type": "list", "subject": "the hours of a birthday party", "title": "Party Clock",
+      "lines": [
+        "title: The party, hour by hour",
+        "cells: When | What | Who",
+        "cells: 17:00 | Lights | Bo",
+        "cells: 18:00 | Cake | Ana",
+        "cells: 19:00 | Dancing | all of us"
+      ]
+    },
+    {
+      "type": "chart", "subject": "emails that are left", "title": "Inbox Slope",
+      "lines": [
+        "big: 3 | Emails left, all about cake",
+        "curve: 84 71 66 40 28 9 3",
+        "title: Nearly at zero"
+      ]
+    },
+    {
+      "type": "chart", "subject": "hours in meetings", "title": "Meeting Hours",
+      "lines": [
+        "label: Hours in meetings",
+        "bars: 3 5 2 4 1",
+        "title: Fridays are safe"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a week that changes", "title": "Week Shuffle",
+      "lines": [
+        "loader: Moving Monday to Tuesday"
+      ]
+    },
+    {
+      "type": "loader", "subject": "time to concentrate", "title": "Quiet Timer",
+      "lines": [
+        "label: 25 min of focus",
+        "loader: The phone is in the drawer"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a bike repair", "title": "Bell Day",
+      "lines": [
+        "days: May | 14",
+        "button: Pick up my bike"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a visit from a plumber", "title": "Plumber Day",
+      "lines": [
+        "label: Between 8 and 18",
+        "days: February | 12",
+        "button: Stay at home"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "an evening without plans", "title": "Open Evening",
+      "lines": [
+        "art: 🌇",
+        "title: Nothing planned tonight",
+        "text: A rare sight. Don't touch anything."
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no tasks left", "title": "Clear Desk",
+      "lines": [
+        "art: 🗂️",
+        "title: All done, it seems",
+        "text: Check under the keyboard to be sure.",
+        "button: Plan tomorrow"
+      ]
+    }
+  ]
+}

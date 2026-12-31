@@ -1,0 +1,211 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a score of a basketball game", "title": "Fourth Quarter",
+      "lines": [
+        "label: Third quarter, 4:15 left",
+        "title: Three points and a loud gym",
+        "versus: Owls | 58 | Foxes | 55",
+        "curve: 2 5 4 8 7 11 9 5 3",
+        "choice: Q1 | Q2 | Q3 | Q4",
+        "item: 🏀 | Mia Torres | Owls, number 9 | 22",
+        "item: 🏀 | Sam Okafor | Foxes, number 4 | 18",
+        "button: Next quarter"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a slow game of chess", "title": "Slow Chess",
+      "lines": [
+        "label: Move 23, your turn",
+        "title: The horse looks nervous",
+        "> versus: You took | 2 days | Jo took | 4 min",
+        "them: Take your time. I made tea.",
+        "me: That was on Tuesday.",
+        "choice: Knight | Bishop | Panic",
+        "button: Make the move",
+        "link: Offer a draw"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a game with letters", "title": "Letter Tiles",
+      "lines": [
+        "label: Round 4, 31 tiles left",
+        "big: 22 | Points for QUIZ",
+        "keys: Q | U | I | Z",
+        "keys: E | R | T | A",
+        "text: Grandma has the last S. She is smiling.",
+        "button: Play QUIZ",
+        "link: Swap two tiles"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a bag full of treasure", "title": "Dungeon Bag",
+      "lines": [
+        "title: No room for the crown",
+        "ring: 93 | 14 of 15 kg",
+        "item: 🗡️ | Rusty sword | older than you | 4 kg",
+        "item: 🧪 | Green potion | smells of mint | 1 kg",
+        "item: 🧀 | Cheese wheel | for emergencies | 9 kg",
+        "> slider: Health | 35",
+        "button: Drop the cheese",
+        "link: Never the cheese"
+      ]
+    },
+    {
+      "type": "card", "subject": "a boss that was beaten", "title": "Last Boss",
+      "lines": [
+        "art: 🐉",
+        "title: The dragon gave up",
+        "stars: 5",
+        "label: 41 tries, one sandwich",
+        "button: Fight it again"
+      ]
+    },
+    {
+      "type": "card", "subject": "an evening of board games", "title": "Game Night",
+      "lines": [
+        "label: Friday, kitchen table",
+        "title: Bring dice and a snack",
+        "text: We play the long one. The short one is also long.",
+        "tags: 4 players | 3 hours",
+        "button: I am in"
+      ]
+    },
+    {
+      "type": "button", "subject": "a second chance", "title": "Good Rematch",
+      "lines": [
+        "button: Rematch",
+        "link: Shake hands first"
+      ]
+    },
+    {
+      "type": "button", "subject": "the last heart", "title": "Extra Heart",
+      "lines": [
+        "label: 1 heart left",
+        "button: Use the potion"
+      ]
+    },
+    {
+      "type": "input", "subject": "a name for a player", "title": "Player Name",
+      "lines": [
+        "label: Who is playing?",
+        "input: Captain Noodle",
+        "button: Start the game"
+      ]
+    },
+    {
+      "type": "input", "subject": "a riddle with one word", "title": "Riddle Box",
+      "lines": [
+        "input: Rhymes with moon",
+        "tags: Hint | Letter | Skip"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a game that is too hard", "title": "Easy Mode",
+      "lines": [
+        "switch: Easy mode | on",
+        "label: Nobody is watching"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "picking a team", "title": "Team Pick",
+      "lines": [
+        "label: Who do you play?",
+        "choice: Cats | Moles | Crabs"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "an arcade", "title": "Arcade Bar",
+      "lines": [
+        "nav: 🕹️ Play | 🏆 Scores | 👾 Skins"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a club for board games", "title": "Board Dock",
+      "lines": [
+        "nav: 🎲 Games | 🤝 Crew | 📜 Rules | 🍿 Snacks"
+      ]
+    },
+    {
+      "type": "list", "subject": "the best scores of a family", "title": "High Scores",
+      "lines": [
+        "title: Nobody beats Aunt Lou",
+        "cells: Rank | Name | Score",
+        "cells: 1 | Lou | 98,200",
+        "cells: 2 | You | 41,050",
+        "cells: 3 | The cat | 120"
+      ]
+    },
+    {
+      "type": "list", "subject": "tasks of a hero", "title": "Quest Log",
+      "lines": [
+        "title: Quests for tonight",
+        "check: Find the key | done",
+        "check: Feed the ghost | done",
+        "check: Return the ghost | open",
+        "check: Save the game | open"
+      ]
+    },
+    {
+      "type": "chart", "subject": "tries at a hard level", "title": "Level Curve",
+      "lines": [
+        "label: Level 9, seven tries",
+        "curve: 8 14 12 30 45 44 71",
+        "big: 71% | Of the level, best so far"
+      ]
+    },
+    {
+      "type": "chart", "subject": "rolls of a die", "title": "Dice Report",
+      "lines": [
+        "bars: 9 7 8 6 8 2",
+        "title: Sixes are rare today",
+        "label: 40 rolls, from one to six"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a level that is built", "title": "Level Load",
+      "lines": [
+        "loader: Hiding the treasure again"
+      ]
+    },
+    {
+      "type": "loader", "subject": "dice on the table", "title": "Rolling Dice",
+      "lines": [
+        "label: For the whole game",
+        "loader: The dice are still rolling"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "the final of a tournament", "title": "Roof Final",
+      "lines": [
+        "label: The final, on a roof",
+        "days: July | 23",
+        "button: Bring the flag"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "the release of a game", "title": "Release Day",
+      "lines": [
+        "days: October | 27",
+        "label: Sleep before this day"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no games installed", "title": "Quiet Arcade",
+      "lines": [
+        "art: 🕹️",
+        "title: No games in here",
+        "text: Suspiciously quiet. Add one and lose an evening.",
+        "button: Add a game"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no trophies", "title": "Ready Shelf",
+      "lines": [
+        "art: 🏆",
+        "title: No trophies so far",
+        "text: One small win would look good here."
+      ]
+    }
+  ]
+}

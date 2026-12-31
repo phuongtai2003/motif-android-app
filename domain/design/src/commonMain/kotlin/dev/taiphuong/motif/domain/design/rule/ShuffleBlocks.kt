@@ -46,7 +46,7 @@ internal fun shuffleBlocks(
     return ShuffleResult.Shuffled(shuffled, manifest)
 }
 
-private fun BlockArrangement.withRandomLooks(style: StylePreset, random: Random): BlockArrangement {
+fun BlockArrangement.withRandomLooks(style: StylePreset, random: Random): BlockArrangement {
     val allowsLoud = style.name in loudStyles
     return copy(looks = kinds.associateWith { kind -> kind.looks.filter { allowsLoud || !it.isLoud }.random(random) })
 }

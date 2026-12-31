@@ -1,0 +1,203 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "the space station passing over", "title": "Six Minutes Up",
+      "lines": [
+        "label: Tonight, clear sky",
+        "title: Look west at 21:47",
+        "ring: 67 | bright for 4 of 6 min",
+        "> versus: Rises | 21:47 | Sets | 21:53",
+        "item: 🛰️ | Highest point | above the church tower | 62°",
+        "item: 🌙 | Moon | thin, in the south | 12%",
+        "switch: Wake me for the early pass | off",
+        "button: Set a reminder"
+      ]
+    },
+    {
+      "type": "screen", "subject": "the weather on Mars", "title": "Red Morning",
+      "lines": [
+        "label: Mars, day 214, in the crater",
+        "title: Cold, with pink dust",
+        "versus: Day | -8° | Night | -74°",
+        "item: 🤖 | The rover | asleep until sunrise | 41%",
+        "item: 🥔 | Not a potato | sadly, just a rock | 2 kg",
+        "switch: Let it sleep longer | on",
+        "button: Say good morning"
+      ]
+    },
+    {
+      "type": "screen", "subject": "the last minutes before a launch", "title": "Launch Pad",
+      "lines": [
+        "big: 09:40 | Until the engines start",
+        "text: Everyone is quiet except the coffee machine.",
+        "progress: 80 | 4 of 5 checks | Wind is open",
+        "keys: Fuel | Crew | Doors",
+        "keys: Wind | Hold | Go",
+        "button: Close the hatch"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a night at a telescope", "title": "Dome Night",
+      "lines": [
+        "art: 🔭",
+        "title: The telescope is free",
+        "days: November | 8",
+        "choice: 20:00 | 22:00 | 02:00",
+        "text: Dress for the inside of a fridge.",
+        "button: Book the dome"
+      ]
+    },
+    {
+      "type": "card", "subject": "a greeting from Saturn", "title": "Ringed Hello",
+      "lines": [
+        "art: 🪐",
+        "title: Saturn says hello",
+        "label: Rings still on"
+      ]
+    },
+    {
+      "type": "card", "subject": "a night of shooting stars", "title": "Wish Hour",
+      "lines": [
+        "label: Tonight after midnight",
+        "title: Sixty wishes an hour",
+        "tags: Blanket | Thermos | No moon",
+        "switch: Nudge me at half past | on"
+      ]
+    },
+    {
+      "type": "button", "subject": "a capsule before docking", "title": "Soft Docking",
+      "lines": [
+        "button: Dock the capsule",
+        "link: Fly one more orbit"
+      ]
+    },
+    {
+      "type": "button", "subject": "a door into space", "title": "Airlock Check",
+      "lines": [
+        "label: Helmet on?",
+        "button: Open the airlock"
+      ]
+    },
+    {
+      "type": "input", "subject": "a star without a name", "title": "Star Namer",
+      "lines": [
+        "label: You found a star",
+        "input: Little Potato",
+        "button: Make it official"
+      ]
+    },
+    {
+      "type": "input", "subject": "a diary on a space station", "title": "Crew Log",
+      "lines": [
+        "input: Day 12, no spoons",
+        "tags: Science | Gossip"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "life without gravity", "title": "Gravity Switch",
+      "lines": [
+        "switch: Gravity | off",
+        "label: Hold on to your soup"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "what to see in the sky", "title": "Night Filter",
+      "lines": [
+        "choice: Stars | Planets | All",
+        "label: Facing south"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a tour of the planets", "title": "Orbit Bar",
+      "lines": [
+        "nav: 🌍 Earth | 🌕 Moon | 🔴 Mars"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a small spaceship", "title": "Crew Dock",
+      "lines": [
+        "nav: 🚀 Ship | 👥 Crew | 📡 Radio | 🍲 Food"
+      ]
+    },
+    {
+      "type": "list", "subject": "dinner on a space station", "title": "Orbit Menu",
+      "lines": [
+        "label: Dinner in orbit, table two",
+        "item: 🍝 | Pasta | catch it yourself | 19:00",
+        "item: 🍓 | Dry strawberries | mind the crumbs | 19:20",
+        "item: ☕ | Coffee in a bag | don't squeeze | 19:40"
+      ]
+    },
+    {
+      "type": "list", "subject": "the moon in one month", "title": "Moon Table",
+      "lines": [
+        "label: The moon in June",
+        "cells: Moon | Night | Rises",
+        "cells: Half | 10 | at noon",
+        "cells: Full | 17 | at sunset",
+        "cells: Half | 24 | at midnight"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a probe that gets louder", "title": "Louder Probe",
+      "lines": [
+        "title: The probe speaks up",
+        "curve: 22 35 31 48 63 80 94",
+        "big: 94% | Signal, after a new antenna"
+      ]
+    },
+    {
+      "type": "chart", "subject": "meteors in one night", "title": "Meteor Count",
+      "lines": [
+        "label: Meteors an hour, from 22:00",
+        "bars: 4 7 12 31 58 40 16",
+        "title: Stay up until two"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a signal from a probe", "title": "Far Signal",
+      "lines": [
+        "label: 22 light hours away",
+        "loader: Listening for an answer"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a map of the sky", "title": "Star Sorter",
+      "lines": [
+        "loader: Sorting the stars by size"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "the return of a comet", "title": "Comet Night",
+      "lines": [
+        "label: Back after 71 years",
+        "days: August | 12"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "an eclipse of the sun", "title": "Dark Noon",
+      "lines": [
+        "days: June | 29",
+        "label: Eclipse at 12:06",
+        "button: Find the glasses"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "nothing in orbit", "title": "Empty Orbit",
+      "lines": [
+        "art: 🛰️",
+        "title: Nothing up there yet",
+        "text: Launch something small. A satellite, or a wish.",
+        "button: Start a countdown"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no answer from space", "title": "Polite Silence",
+      "lines": [
+        "art: 👽",
+        "title: Nobody has answered",
+        "text: We asked 412 planets. One may be typing."
+      ]
+    }
+  ]
+}

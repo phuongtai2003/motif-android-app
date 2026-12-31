@@ -1,0 +1,205 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "reading in a book club", "title": "Chapter Nine",
+      "lines": [
+        "label: Book club, Thursday at eight",
+        "title: Read up to chapter nine",
+        "ring: 64 | 212 of 331 pages",
+        "them: Who else cried on page 180?",
+        "me: On the tram. In front of everybody.",
+        "input: Write to the club"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a story to fall asleep to", "title": "Pillow Story",
+      "lines": [
+        "art: 🌙",
+        "label: Chapter 12, read by Ida Brandt",
+        "title: The Lighthouse Cook",
+        "player: 35 | 14:00 | 40:00",
+        "choice: 0.8x | 1x | 1.5x",
+        "stepper: Chapters left | 2",
+        "switch: Stop when I snore | on"
+      ]
+    },
+    {
+      "type": "screen", "subject": "writing a first novel", "title": "Slow Novel",
+      "lines": [
+        "label: Draft 3, nobody may see it",
+        "big: 1,204 | Words today",
+        "bars: 300 0 850 420 0 90 1204",
+        "text: The detective still has no name. She is starting to ask.",
+        "input: Write the next line",
+        "button: Save the draft"
+      ]
+    },
+    {
+      "type": "screen", "subject": "books to pick up at the library", "title": "Kind Librarian",
+      "lines": [
+        "label: City library, closes at seven",
+        "title: Three books wait for you",
+        "item: 📕 | The Salt Road | behind the ferns | Fri",
+        "item: 📗 | Soup for Ghosts | ask at the desk | Fri",
+        "item: 📘 | How to Nap | has a coffee stain | Mon",
+        "> progress: 75 | 3 of 4 here | 1 is late",
+        "button: Pick them up",
+        "link: Keep them a week longer"
+      ]
+    },
+    {
+      "type": "card", "subject": "a borrowed book", "title": "Lent Out",
+      "lines": [
+        "art: 📚",
+        "title: Your book is at Mira's",
+        "text: Since March. She says she is nearly done.",
+        "button: Ask nicely"
+      ]
+    },
+    {
+      "type": "card", "subject": "the end of a long book", "title": "Last Page",
+      "lines": [
+        "stars: 5",
+        "title: You finished the thick one",
+        "text: 842 pages, two missed trains and one new lamp.",
+        "button: Tell somebody"
+      ]
+    },
+    {
+      "type": "button", "subject": "reading late at night", "title": "Next Chapter",
+      "lines": [
+        "button: One more chapter",
+        "link: It is already two"
+      ]
+    },
+    {
+      "type": "button", "subject": "a book that is late", "title": "Quiet Return",
+      "lines": [
+        "label: 3 weeks late",
+        "button: Return it quietly"
+      ]
+    },
+    {
+      "type": "input", "subject": "a sentence worth keeping", "title": "Quote Keeper",
+      "lines": [
+        "label: A line worth keeping",
+        "input: Nobody reads maps",
+        "tags: Funny | Sad | True"
+      ]
+    },
+    {
+      "type": "input", "subject": "a book without a title", "title": "Cover Search",
+      "lines": [
+        "input: Blue, one whale",
+        "label: You know the cover",
+        "button: Find that book"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "hiding the end of a story", "title": "Spoiler Guard",
+      "lines": [
+        "switch: Hide the endings | on",
+        "label: Jo has read ahead"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "light for reading", "title": "Page Light",
+      "lines": [
+        "label: For tired eyes",
+        "choice: Paper | Dusk | Night"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a shelf of books", "title": "Shelf Bar",
+      "lines": [
+        "nav: 📚 Shelf | 🔖 Marks | 🕯️ Read"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a public library", "title": "Library Dock",
+      "lines": [
+        "nav: 🏛️ Home | 🔎 Find | 📥 Loans | 🪑 Rooms"
+      ]
+    },
+    {
+      "type": "list", "subject": "books for a summer by the lake", "title": "Summer Stack",
+      "lines": [
+        "title: For two weeks by the lake",
+        "item: 📙 | The Ferry Thief | short chapters | 240 p",
+        "item: 📗 | Moss, a History | heavier than moss | 610 p",
+        "item: 📓 | Empty notebook | just in case | 96 p"
+      ]
+    },
+    {
+      "type": "list", "subject": "a vote for the next book", "title": "Club Votes",
+      "lines": [
+        "title: The club has voted",
+        "cells: Book | Yes | No",
+        "cells: The Salt Road | 6 | 2",
+        "cells: Soup for Ghosts | 5 | 3",
+        "cells: Phone book | 1 | 7"
+      ]
+    },
+    {
+      "type": "chart", "subject": "pages read in a week", "title": "Page Curve",
+      "lines": [
+        "label: Pages a day, since Monday",
+        "curve: 12 18 9 30 44 71",
+        "big: 71 | On Saturday, in one go"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a shelf of unread books", "title": "Shelf Ring",
+      "lines": [
+        "title: The shelf looks back",
+        "ring: 37 | 11 of 30 read",
+        "label: Nobody has to know"
+      ]
+    },
+    {
+      "type": "loader", "subject": "an ending that changes", "title": "Plot Twist",
+      "lines": [
+        "loader: The author is changing the ending"
+      ]
+    },
+    {
+      "type": "loader", "subject": "printing a short story", "title": "Slow Printer",
+      "lines": [
+        "label: Page 1 of 96",
+        "loader: The printer is warming up"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "an evening of stories", "title": "Story Night",
+      "lines": [
+        "label: Stories by the fire",
+        "days: January | 19",
+        "button: Bring a cushion"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "the day to return books", "title": "Due Back",
+      "lines": [
+        "days: June | 3",
+        "label: All three are due"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a shelf without books", "title": "Brave Shelf",
+      "lines": [
+        "art: 📖",
+        "title: A shelf without books",
+        "text: It is holding up well. One good story would help.",
+        "button: Add a book"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no bookmarks", "title": "Lost Corner",
+      "lines": [
+        "title: You remember every page?",
+        "art: 🔖",
+        "text: Save a spot and come back to it after dinner."
+      ]
+    }
+  ]
+}

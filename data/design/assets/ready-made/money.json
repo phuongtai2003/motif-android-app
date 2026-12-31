@@ -1,0 +1,204 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a bill to split", "title": "Fair Share",
+      "lines": [
+        "label: Pizza at Nino's, 4 people",
+        "big: 18.50 | For each of you",
+        "stepper: People | 4",
+        "cells: Who | Had | Pays",
+        "cells: Ana | Two beers | 18.50",
+        "cells: Bo | Half a salad | 18.50",
+        "cells: Kim | The rest | 18.50",
+        "button: Ask for the money",
+        "link: Bo pays less"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a stall at a flea market", "title": "Flea Stall",
+      "lines": [
+        "label: Stall 9, closing time",
+        "big: 86.00 | Earned today",
+        "bars: 4 12 22 18 9 21",
+        "item: 🖼️ | The ugly painting | after a long talk | 18.00",
+        "item: 🧸 | One-eyed bear | has a home now | 4.00",
+        "button: Count the coins"
+      ]
+    },
+    {
+      "type": "screen", "subject": "prices in another country", "title": "Lunch Rate",
+      "lines": [
+        "title: What does lunch cost?",
+        "choice: Yen | Euro | Peso",
+        "big: 1,650 | Yen, about 10.00 euros",
+        "keys: 1 | 2 | 3",
+        "keys: 4 | 5 | 6",
+        "keys: 7 | 8 | 9",
+        "link: Turn it around"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a jar of coins for a kayak", "title": "Kayak Jar",
+      "lines": [
+        "label: The jar by the door",
+        "title: Enough for half a kayak",
+        "ring: 48 | 120 of 250",
+        "stepper: Coins a day | 2",
+        "text: At two a day, you paddle in 65 days.",
+        "button: Drop in two"
+      ]
+    },
+    {
+      "type": "card", "subject": "a coin in an old coat", "title": "Coat Coin",
+      "lines": [
+        "art: 🧥",
+        "label: A small surprise",
+        "title: 2.00 in the winter coat",
+        "text: Interest since last March: one button."
+      ]
+    },
+    {
+      "type": "card", "subject": "a month without surprises", "title": "Calm June",
+      "lines": [
+        "title: June is all paid",
+        "text: There is even ice cream money left.",
+        "tags: Rent | Phone | Power",
+        "switch: Tell me if it changes | on"
+      ]
+    },
+    {
+      "type": "button", "subject": "sharing the price of a dinner", "title": "Four Ways",
+      "lines": [
+        "button: Split it by four",
+        "link: I only had soup"
+      ]
+    },
+    {
+      "type": "button", "subject": "coins for a piggy bank", "title": "Pig Snack",
+      "lines": [
+        "label: 3.00 in change",
+        "button: Feed the pig"
+      ]
+    },
+    {
+      "type": "input", "subject": "what was bought today", "title": "Bun Note",
+      "lines": [
+        "input: 4.20, a good bun",
+        "tags: Food | Fun | Needed"
+      ]
+    },
+    {
+      "type": "input", "subject": "a present from everybody", "title": "Gift Pot",
+      "lines": [
+        "label: A gift for Hanna",
+        "input: 5.00 from each",
+        "button: Ask the group"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "saving the small change", "title": "Round Up",
+      "lines": [
+        "switch: Round up to 1.00 | on",
+        "label: Cents become a trip"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "what was spent and when", "title": "Spending View",
+      "lines": [
+        "label: Coffee and other needs",
+        "choice: Day | Week | Year"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a small purse", "title": "Purse Bar",
+      "lines": [
+        "nav: 👛 Purse | 🎯 Goals | 🧾 Bills"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "selling old things", "title": "Market Dock",
+      "lines": [
+        "nav: 🏷️ Sell | 🛍️ Buy | 💬 Chat | 📦 Mine"
+      ]
+    },
+    {
+      "type": "list", "subject": "shopping for a shared kitchen", "title": "Kitchen Kitty",
+      "lines": [
+        "title: The kitchen kitty",
+        "item: 🧻 | Paper towels | Ana paid | 4.80",
+        "item: 🧈 | Butter, twice | Bo paid | 6.20",
+        "item: 🕯️ | A scented candle | nobody admits it | 9.00"
+      ]
+    },
+    {
+      "type": "list", "subject": "money that was not spent", "title": "Small Wins",
+      "lines": [
+        "label: 47.30 not spent this week",
+        "cells: Instead | Saved",
+        "cells: Packed lunch | 9.50",
+        "cells: Fixed the lamp | 35.00",
+        "cells: Walked home | 2.80"
+      ]
+    },
+    {
+      "type": "chart", "subject": "saving for a bike", "title": "Bike Fund",
+      "lines": [
+        "title: The bike is getting closer",
+        "ring: 72 | 540 of 750 saved",
+        "label: Ready in about nine weeks"
+      ]
+    },
+    {
+      "type": "chart", "subject": "cups of lemonade sold", "title": "Lemonade Stand",
+      "lines": [
+        "bars: 6 4 5 7 9 14 22",
+        "big: 67 | Cups, and one very hot Sunday"
+      ]
+    },
+    {
+      "type": "loader", "subject": "counting coins", "title": "Coin Counter",
+      "lines": [
+        "loader: Counting the very small coins"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a receipt that is too long", "title": "Long Receipt",
+      "lines": [
+        "label: One coffee",
+        "loader: Printing a very long receipt"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "the day the salary comes", "title": "Pizza Friday",
+      "lines": [
+        "days: March | 28",
+        "label: Pizza is on me"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a sale in the yard", "title": "Yard Sale",
+      "lines": [
+        "label: Everything must go",
+        "days: September | 13",
+        "button: Set up a table"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a savings jar with nothing in it", "title": "Light Jar",
+      "lines": [
+        "art: 🏺",
+        "title: The jar is light",
+        "text: One coin makes a nice sound. Two make a plan.",
+        "button: Add a coin"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a day without spending", "title": "Free Day",
+      "lines": [
+        "art: 🧾",
+        "title: Nothing bought today",
+        "text: The day was free of charge."
+      ]
+    }
+  ]
+}

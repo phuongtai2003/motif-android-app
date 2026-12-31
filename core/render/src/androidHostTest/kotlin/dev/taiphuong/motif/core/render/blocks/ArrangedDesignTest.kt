@@ -1,17 +1,20 @@
 package dev.taiphuong.motif.core.render.blocks
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -28,10 +31,13 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.DesignFrame
 import dev.taiphuong.motif.core.render.DesignView
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -113,6 +119,34 @@ class ArrangedDesignTest {
 
         assertContentEquals(pixels, pixels())
     }
+
+    @Test
+    @Config(qualifiers = "w1200dp-h1200dp-xhdpi")
+    fun `every tag and every choice in two rows is drawn at any density`() {
+        val words =
+            listOf("Quiet corner", "By the window", "Dogs welcome", "Before the crowd", "After the last number", "Any")
+        val lines = "tags: ${words.take(3).joinToString(" | ")}\nchoice: ${words.drop(3).joinToString(" | ")}"
+        val arrangement = checkNotNull(readBlocks(lines, ComponentType.SCREEN))
+            .copy(looks = mapOf(BlockKind.CHOICE to BlockLook.CHOICE_CHIPS))
+        val recipe = arrangedRecipe(arrangement, BlocksStyle.RETRO, warm)
+        var density by mutableFloatStateOf(1f)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(density)) {
+                DesignFrame(recipe, 360.dp, 740.dp, highlightedToken = null, Modifier.size(360.dp, 740.dp))
+            }
+        }
+
+        listOf(1f, 1.5f, 2.625f, 3f).forEach { next ->
+            density = next
+            composeRule.waitForIdle()
+
+            words.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+            assertTrue(topOf("Dogs welcome") > topOf("Quiet corner"))
+            assertTrue(topOf("After the last number") > topOf("Before the crowd"))
+        }
+    }
+
+    private fun topOf(word: String): Float = composeRule.onNodeWithText(word).fetchSemanticsNode().positionInRoot.y
 
     private fun showBlocks(lines: String) = composeRule.setContent {
         val arrangement = checkNotNull(readBlocks(lines, ComponentType.SCREEN))

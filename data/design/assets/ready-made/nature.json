@@ -1,0 +1,208 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "which bird is singing", "title": "Dawn Chorus",
+      "lines": [
+        "label: Heard at 05:12, behind the shed",
+        "art: 🐦",
+        "title: Probably a blackbird",
+        "progress: 91 | How sure | 91%",
+        "player: 24 | 0:07 | 0:29",
+        "text: It sings from the highest place it can find, and starts an hour before sunrise.",
+        "button: Keep the song"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a hedgehog in the garden at night", "title": "Hedgehog Camera",
+      "lines": [
+        "art: 🦔",
+        "label: Garden camera, last night",
+        "title: Four visits, one dinner",
+        "bars: 0 1 2 1 0 0",
+        "item: 🐌 | 01:20, came for snails | left with a leaf | 6 min",
+        "item: 🐈 | 02:05, met the cat | both looked away | 2 min",
+        "switch: Record again tonight | on"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a tomato plant that grows", "title": "Tomato Diary",
+      "lines": [
+        "label: Balcony, day 46",
+        "title: The first one turns red",
+        "curve: 4 9 15 26 41 58 73",
+        "> big: 73 cm | Tall || big: 1 red | Of eleven",
+        "slider: How red it is | 35",
+        "input: A note for tomorrow",
+        "button: Write it down"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a walk to a waterfall", "title": "Moss Trail",
+      "lines": [
+        "title: Halfway, at the waterfall",
+        "progress: 50 | 4 of 8 km | 1 h to go",
+        "cells: Place | Km | Bench",
+        "cells: Old mill | 2.5 | yes",
+        "cells: Waterfall | 4.0 | wet",
+        "cells: Fox rock | 6.5 | no",
+        "text: The yellow signs are right. The wooden one was somebody's joke.",
+        "tags: Shade | Dogs | Mud",
+        "button: Keep walking"
+      ]
+    },
+    {
+      "type": "card", "subject": "an owl in the neighborhood", "title": "Owl Post",
+      "lines": [
+        "title: An owl lives on the school",
+        "art: 🦉",
+        "player: 40 | 0:06 | 0:15",
+        "label: Heard by Hanna, 22:15"
+      ]
+    },
+    {
+      "type": "card", "subject": "swapping seeds with neighbors", "title": "Seed Swap",
+      "lines": [
+        "title: Swap seeds on the bench",
+        "text: Take one, leave one. The beans are from 1998 and still keen.",
+        "tags: Beans | Dill | Mystery",
+        "button: I bring dill"
+      ]
+    },
+    {
+      "type": "button", "subject": "a hotel for wild bees", "title": "Bee Door",
+      "lines": [
+        "button: Open the bee inn",
+        "link: They are asleep"
+      ]
+    },
+    {
+      "type": "button", "subject": "a leaf nobody knows", "title": "Leaf Question",
+      "lines": [
+        "label: It has five points",
+        "button: Name this leaf"
+      ]
+    },
+    {
+      "type": "input", "subject": "a name for a plant", "title": "Plant Namer",
+      "lines": [
+        "label: Name your plant",
+        "input: Sir Leafs-a-lot",
+        "tags: Proper | Silly"
+      ]
+    },
+    {
+      "type": "input", "subject": "a paw print in the mud", "title": "Track Finder",
+      "lines": [
+        "label: Whose paw is this?",
+        "input: Small, four toes",
+        "button: Compare tracks"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a garden for moths", "title": "Night Garden",
+      "lines": [
+        "switch: Lights in the garden | off",
+        "label: Moths like the moon"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "watering before sunrise", "title": "Dawn Sprinkler",
+      "lines": [
+        "switch: Water at dawn | on",
+        "choice: Lawn | Beds | Frog"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "walks in the forest", "title": "Forest Bar",
+      "lines": [
+        "nav: 🌲 Trails | 🍄 Finds | 🦊 Tracks"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a vegetable garden", "title": "Garden Dock",
+      "lines": [
+        "nav: 🌱 Sow | 💧 Water | 🧺 Pick | 📔 Notes"
+      ]
+    },
+    {
+      "type": "list", "subject": "plants that need water", "title": "Thirsty Leaves",
+      "lines": [
+        "title: Water these today",
+        "item: 🌵 | Kevin | a little is enough | 20 ml",
+        "item: 🌿 | The fern by the bath | it is being dramatic | 300 ml",
+        "item: 🌻 | Balcony sunflower | until it runs out below | 1 l"
+      ]
+    },
+    {
+      "type": "list", "subject": "animals in a pond", "title": "Pond Census",
+      "lines": [
+        "title: Who lives in the pond",
+        "cells: Who | Count | Mood",
+        "cells: Frogs | 7 | loud",
+        "cells: Newts | 3 | shy",
+        "cells: Duck | 1 | in charge"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a race of sunflowers", "title": "Sunflower Race",
+      "lines": [
+        "title: Mia's is winning",
+        "bars: 120 164 98 143",
+        "big: 164 cm | Now taller than Mia"
+      ]
+    },
+    {
+      "type": "chart", "subject": "flowers in a meadow", "title": "Meadow Ring",
+      "lines": [
+        "ring: 45 | 9 of 20 in bloom",
+        "label: The meadow, first week of May"
+      ]
+    },
+    {
+      "type": "loader", "subject": "seeds under the soil", "title": "Seed Wait",
+      "lines": [
+        "loader: Something green is about to happen"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a snail on the path", "title": "Snail Crossing",
+      "lines": [
+        "label: Path closed",
+        "loader: A snail is crossing"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "picking apples", "title": "Apple Day",
+      "lines": [
+        "label: The apples are ready",
+        "days: October | 18",
+        "button: Bring a ladder"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a walk under a full moon", "title": "Moon Walk",
+      "lines": [
+        "days: February | 25",
+        "label: Full moon, no lamp"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no birds yet", "title": "Quiet Branch",
+      "lines": [
+        "art: 🐤",
+        "title: No birds yet",
+        "text: The first one usually comes around breakfast.",
+        "button: Add a bird"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a pot without a plant", "title": "Free Pot",
+      "lines": [
+        "art: 🌿",
+        "title: This pot is free",
+        "text: Basil is easy. Basil forgives.",
+        "button: Plant something"
+      ]
+    }
+  ]
+}

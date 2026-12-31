@@ -1,0 +1,208 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a night train", "title": "Sleeper Fox",
+      "lines": [
+        "label: Night train 482",
+        "title: Sleep your way to Bergen",
+        "> versus: Oslo | 22:05 | Bergen | 06:51",
+        "> cells: Coach | Berth | Track",
+        "> cells: 14 | 32, lower | 19",
+        "> progress: 20 | Boarding | In 25 min",
+        "switch: Wake me before Voss | on",
+        "button: Show the ticket"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a packing list for Lisbon", "title": "Lisbon Bag",
+      "lines": [
+        "title: A week in Lisbon",
+        "progress: 60 | 3 of 5 packed | Flight on Friday",
+        "check: Passport and tickets | done",
+        "check: Shoes for steep streets | done",
+        "check: Charger with a round plug | done",
+        "check: Swimsuit | open",
+        "check: The good sunglasses | open",
+        "button: Share the list"
+      ]
+    },
+    {
+      "type": "screen", "subject": "waiting for a suitcase", "title": "Carousel Four",
+      "lines": [
+        "label: Carousel 4, flight from Porto",
+        "title: Not your suitcase either",
+        "loader: 38 bags so far, all of them black",
+        "item: 🧳 | The one with a sock out | third time around",
+        "item: 🎸 | A guitar in bubble wrap | nobody claims it",
+        "switch: Buzz when mine drops | on",
+        "link: Ask at the desk"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a ferry pass for the islands", "title": "Island Week",
+      "lines": [
+        "title: Three islands, one pass",
+        "days: July | 8",
+        "choice: Naxos | Paros | Milos",
+        "stepper: Nights there | 3",
+        "> big: 96.00 | Ferry pass || big: 32.00 | Per island",
+        "button: Reserve the pass"
+      ]
+    },
+    {
+      "type": "card", "subject": "a postcard from a hike", "title": "Postcard Home",
+      "lines": [
+        "label: Day 3, somewhere in Crete",
+        "title: The goat ate the map",
+        "art: 🐐",
+        "text: We are not lost. We are with the goat."
+      ]
+    },
+    {
+      "type": "card", "subject": "a review of a small hotel", "title": "Bakery Room",
+      "lines": [
+        "title: Room 12, by the bakery",
+        "stars: 5",
+        "tags: Sea view | Bread at six",
+        "switch: Wake me for the bread | on"
+      ]
+    },
+    {
+      "type": "button", "subject": "boarding a plane", "title": "Boarding Call",
+      "lines": [
+        "button: Board with group 4",
+        "link: Pretzel first"
+      ]
+    },
+    {
+      "type": "button", "subject": "choosing a seat by the window", "title": "Window Please",
+      "lines": [
+        "label: Row 23, two seats left",
+        "button: Take the window"
+      ]
+    },
+    {
+      "type": "input", "subject": "a search for a room", "title": "Pillow Search",
+      "lines": [
+        "label: Where to wake up?",
+        "input: Harbor and bakery",
+        "button: Look for rooms"
+      ]
+    },
+    {
+      "type": "input", "subject": "a phrase in another language", "title": "Lost Phrase",
+      "lines": [
+        "label: How do you say it?",
+        "input: Where is cake?",
+        "tags: Polite | Loud | Mimed"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a phone in the clouds", "title": "Cloud Mode",
+      "lines": [
+        "switch: Airplane mode | on",
+        "label: The clouds have time"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a way to the old town", "title": "Town Ride",
+      "lines": [
+        "label: To the old town",
+        "choice: Walk | Tram | Boat"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a city guide", "title": "Map Pocket",
+      "lines": [
+        "nav: 🗺️ Map | 🍝 Eat | 🏛️ See | 🛏️ Sleep"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a hostel", "title": "Hostel Dock",
+      "lines": [
+        "nav: 🛎️ Desk | 🛏️ Rooms | 🧺 Wash | 🍳 Eat"
+      ]
+    },
+    {
+      "type": "list", "subject": "the last trains of the night", "title": "Last Trains",
+      "lines": [
+        "label: The last trains to the coast",
+        "cells: Leaves | Track | Seats",
+        "cells: 21:12 | 4 | plenty",
+        "cells: 22:40 | 4 | a few",
+        "cells: 23:58 | 1 | hurry"
+      ]
+    },
+    {
+      "type": "list", "subject": "small things to bring home", "title": "Small Souvenirs",
+      "lines": [
+        "title: Things that fit in the bag",
+        "item: 🧂 | Salt from the harbor | for Mom | 6.00",
+        "item: 🧦 | Socks with sardines | for me | 9.00",
+        "item: 🐚 | One nice shell | for the window | free"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a walk up to a castle", "title": "Uphill City",
+      "lines": [
+        "title: Mostly stairs today",
+        "curve: 12 40 35 78 110 96 142",
+        "big: 142 m | The castle, finally"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a drive to the sea", "title": "Road Ring",
+      "lines": [
+        "label: Road trip, day 5",
+        "ring: 83 | 1,245 of 1,500 km",
+        "title: The sea is 255 km away"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a boat that is on its way", "title": "Ferry Wait",
+      "lines": [
+        "loader: The ferry is turning around"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a line at the border", "title": "Passport Line",
+      "lines": [
+        "label: Passport control",
+        "loader: The line is moving. A little."
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a flight to the sea", "title": "Sea Day",
+      "lines": [
+        "label: When to see the sea?",
+        "days: August | 17",
+        "button: Look for flights"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a cabin in the winter", "title": "Cabin Week",
+      "lines": [
+        "days: December | 27",
+        "label: Cabin, first night",
+        "button: Bring firewood"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no trips planned", "title": "Folded Map",
+      "lines": [
+        "art: 🧳",
+        "title: No trips planned",
+        "text: Even a bus to the next town counts.",
+        "button: Pick a town"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no stamps collected", "title": "First Stamp",
+      "lines": [
+        "art: 📮",
+        "title: No stamps yet",
+        "text: The first page is always the hardest to fill."
+      ]
+    }
+  ]
+}

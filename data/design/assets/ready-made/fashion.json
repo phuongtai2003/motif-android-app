@@ -1,0 +1,207 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "what to wear today", "title": "Coat Weather",
+      "lines": [
+        "label: 9 degrees, windy",
+        "art: 🧥",
+        "title: The blue coat, finally",
+        "item: 👖 | Wide jeans | clean since Sunday",
+        "item: 👢 | Old boots | they know the way",
+        "tags: Warm | Two pockets",
+        "choice: Office | Party | Couch",
+        "button: I wear this"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a line for new shoes", "title": "Shoe Queue",
+      "lines": [
+        "art: 🥿",
+        "title: You are number 212",
+        "loader: The door opens at ten",
+        "choice: 38 | 39 | 40",
+        "text: The red pair sells out first. The green pair is nicer anyway.",
+        "button: Stay in line"
+      ]
+    },
+    {
+      "type": "screen", "subject": "swapping clothes with friends", "title": "Blazer Swap",
+      "lines": [
+        "label: Clothes swap at Ida's",
+        "title: Noor wants your blazer",
+        "art: 🧥 || text: Blue wool, worn to one wedding.",
+        "them: Does it still have all buttons?",
+        "me: All but one. It adds character.",
+        "tags: Size M | Swap for boots",
+        "input: Write to Noor"
+      ]
+    },
+    {
+      "type": "screen", "subject": "sewing a shirt", "title": "Linen Shirt",
+      "lines": [
+        "title: Cut the sleeves last",
+        "progress: 50 | Step 3 of 6 | Pins out",
+        "cells: Part | Pieces | Cloth",
+        "cells: Front | 2 | linen",
+        "cells: Sleeve | 2 | linen",
+        "cells: Pocket | 1 | stripes",
+        "stepper: Buttons | 7",
+        "button: Thread the needle",
+        "link: Where is the thimble?"
+      ]
+    },
+    {
+      "type": "card", "subject": "a glove on a tram", "title": "Lost Glove",
+      "lines": [
+        "art: 🚋",
+        "title: Left glove, all alone",
+        "tags: Red wool | Tram 6",
+        "button: That is mine"
+      ]
+    },
+    {
+      "type": "card", "subject": "socks after the laundry", "title": "Sock Report",
+      "lines": [
+        "title: Eleven socks, no pairs",
+        "stars: 2",
+        "label: The dryer is to blame",
+        "switch: Mismatch on purpose | on"
+      ]
+    },
+    {
+      "type": "button", "subject": "a jacket on a cold day", "title": "Zip Up",
+      "lines": [
+        "button: Zip it up",
+        "link: The bus is heated"
+      ]
+    },
+    {
+      "type": "button", "subject": "an outfit for a dinner", "title": "Velvet Hour",
+      "lines": [
+        "label: Dinner in 20 minutes",
+        "button: Wear the velvet"
+      ]
+    },
+    {
+      "type": "input", "subject": "something missing in the closet", "title": "Closet Search",
+      "lines": [
+        "label: Where did it go?",
+        "input: Striped scarf",
+        "button: Search the hall"
+      ]
+    },
+    {
+      "type": "input", "subject": "a word for a color", "title": "Color Name",
+      "lines": [
+        "input: Green, but sad",
+        "tags: Moss | Olive | Pea"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "washing a sweater", "title": "Wool Mood",
+      "lines": [
+        "switch: Gentle wash | on",
+        "label: The sweater is moody"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "what to wear on your feet", "title": "Kitchen Feet",
+      "lines": [
+        "label: For the kitchen party",
+        "choice: Boots | Socks | Bare"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a closet", "title": "Closet Bar",
+      "lines": [
+        "nav: 👕 Tops | 👖 Pants | 👟 Shoes | 🎩 Hats"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a tailor", "title": "Tailor Dock",
+      "lines": [
+        "nav: 🧵 Sew | 📐 Cut | 🧷 Mend"
+      ]
+    },
+    {
+      "type": "list", "subject": "clothes for a wedding weekend", "title": "Wedding Bag",
+      "lines": [
+        "label: Wedding, two days, one bag",
+        "check: The yellow dress | done",
+        "check: Shoes that can dance | done",
+        "check: Shoes that can walk | open",
+        "check: Something for rain | open"
+      ]
+    },
+    {
+      "type": "list", "subject": "clothes that need a needle", "title": "Repair Pile",
+      "lines": [
+        "title: Waiting for a needle",
+        "item: 🧦 | Left sock | the toe looks out | 5 min",
+        "item: 👖 | Old jeans | the knee gave up | 30 min",
+        "item: 🧥 | Winter coat | one button short | 10 min",
+        "label: 45 minutes, one podcast"
+      ]
+    },
+    {
+      "type": "chart", "subject": "the favorite sweater", "title": "Gray Winner",
+      "lines": [
+        "bars: 2 5 3 19 4 1",
+        "title: The gray sweater wins",
+        "label: Times worn this winter"
+      ]
+    },
+    {
+      "type": "chart", "subject": "the colors in a closet", "title": "Mostly Black",
+      "lines": [
+        "ring: 71 | 17 of 24 are black",
+        "big: 1 | Pink hat, for balance"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a dryer with a secret", "title": "Dryer Song",
+      "lines": [
+        "loader: One sock is already missing"
+      ]
+    },
+    {
+      "type": "loader", "subject": "ironing shirts", "title": "Iron Steam",
+      "lines": [
+        "label: Shirt 1 of 5",
+        "loader: The iron is getting hot"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a dress from the tailor", "title": "Fitting Day",
+      "lines": [
+        "label: The dress is ready",
+        "days: April | 24",
+        "button: Pick it up"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a clothes swap in November", "title": "Swap Sunday",
+      "lines": [
+        "days: November | 11",
+        "label: Bring three, take two"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a closet with nothing in it", "title": "Empty Hanger",
+      "lines": [
+        "art: 👔",
+        "title: Nothing to wear",
+        "text: This time it is true. Everything is in the wash.",
+        "button: Start the dryer"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no single socks", "title": "Tidy Drawer",
+      "lines": [
+        "title: Every sock has a partner",
+        "art: 🧦",
+        "text: Take a picture. It won't last until Friday."
+      ]
+    }
+  ]
+}

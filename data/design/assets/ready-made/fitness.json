@@ -1,0 +1,205 @@
+{
+  "designs": [
+    {
+      "type": "screen", "subject": "a running week", "title": "Porridge Miles",
+      "lines": [
+        "label: Week 14",
+        "title: Three runs, one hill",
+        "bars: 5 0 8 0 0 0 12",
+        "> big: 25 km | This week || big: 5:42 | Per km",
+        "item: 🏃 | Sunday, long run | against the wind | 12 km",
+        "item: ⛰️ | Wednesday, the hill | twice, on purpose | 8 km",
+        "button: Start a run"
+      ]
+    },
+    {
+      "type": "screen", "subject": "laps in a swimming pool", "title": "Lane Three",
+      "lines": [
+        "label: Lane 3, 25 m pool",
+        "ring: 70 | 28 of 40 laps",
+        "> big: 700 m | So far || big: 1:52 | Per 100 m",
+        "stepper: Laps to go | 12",
+        "text: The man in lane two hums when he turns. It helps.",
+        "button: Count this lap"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a route on a climbing wall", "title": "Chalk Hands",
+      "lines": [
+        "art: 🧗 || title: The yellow route",
+        "tags: Overhang | Slippery top",
+        "stars: 3",
+        "text: Everything is fine until the green corner. Then reach left and hope.",
+        "check: Fell at the start | done",
+        "check: Fell at the top | done",
+        "check: Did not fall | open",
+        "button: Try once more"
+      ]
+    },
+    {
+      "type": "screen", "subject": "a stretch in the morning", "title": "Rusty Hinge",
+      "lines": [
+        "label: Morning stretch",
+        "lines: Roll your shoulders | Touch your toes, or wave | Stand like a tree",
+        "big: 0:45 | Hold it",
+        "progress: 40 | 4 of 10 min | Then the tree",
+        "slider: Stiffness | 72",
+        "button: I am a tree"
+      ]
+    },
+    {
+      "type": "card", "subject": "old running shoes", "title": "Loose Laces",
+      "lines": [
+        "title: These shoes ran 612 km",
+        "art: 👟",
+        "text: The left one has opinions. A new pair would be kind.",
+        "button: Look at new ones"
+      ]
+    },
+    {
+      "type": "card", "subject": "yoga on a roof", "title": "Roof Yoga",
+      "lines": [
+        "label: Saturday, 08:00",
+        "title: Slow yoga, fast clouds",
+        "tags: Beginners | Bring a mat",
+        "switch: Save me a spot | off"
+      ]
+    },
+    {
+      "type": "button", "subject": "the end of a workout", "title": "Last Round",
+      "lines": [
+        "button: One more round",
+        "link: Water first"
+      ]
+    },
+    {
+      "type": "button", "subject": "a short run after work", "title": "Start Line",
+      "lines": [
+        "label: 3 km, flat, no rain",
+        "button: Lace up and go"
+      ]
+    },
+    {
+      "type": "input", "subject": "a reason to stay home", "title": "Excuse Log",
+      "lines": [
+        "label: Why not today?",
+        "input: The cat sat on me",
+        "button: Accepted"
+      ]
+    },
+    {
+      "type": "input", "subject": "a goal for spring", "title": "Spring Goal",
+      "lines": [
+        "input: 10 pushups by May",
+        "tags: Easy | Bold | Silly"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "a rest day", "title": "Couch Mode",
+      "lines": [
+        "switch: Today is a rest day | on",
+        "label: The stairs still count"
+      ]
+    },
+    {
+      "type": "toggle", "subject": "how fast to go", "title": "Pace Picker",
+      "lines": [
+        "choice: Stroll | Jog | Run",
+        "label: Chosen by your knees"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a small gym", "title": "Gym Dock",
+      "lines": [
+        "nav: 🏋️ Lift | 🏃 Run | 🧘 Rest"
+      ]
+    },
+    {
+      "type": "navigation", "subject": "a soccer team", "title": "Team Bar",
+      "lines": [
+        "nav: ⚽ Match | 👕 Team | 🍊 Snacks | 🚌 Bus"
+      ]
+    },
+    {
+      "type": "list", "subject": "a workout in the living room", "title": "Tiny Workout",
+      "lines": [
+        "title: Eight minutes, no gear",
+        "item: 🪑 | Chair dips | mind the wheels | 12",
+        "item: 🧱 | Wall sit | think of lunch | 0:45",
+        "item: 🐻 | Bear crawl | to the kitchen | twice"
+      ]
+    },
+    {
+      "type": "list", "subject": "a bag for the match", "title": "Match Bag",
+      "lines": [
+        "label: Match on Saturday",
+        "check: Shin guards | done",
+        "check: The lucky socks, unwashed | done",
+        "check: Orange slices | open",
+        "check: A whistle | open"
+      ]
+    },
+    {
+      "type": "chart", "subject": "a heart rate", "title": "Quiet Pulse",
+      "lines": [
+        "label: Resting pulse",
+        "big: 58 | Slower than in March",
+        "curve: 66 65 63 64 61 60 58"
+      ]
+    },
+    {
+      "type": "chart", "subject": "learning a pull-up", "title": "Pull Up",
+      "lines": [
+        "title: From zero to six",
+        "bars: 0 0 1 1 3 4 6",
+        "label: Pull-ups, weeks 1 to 7"
+      ]
+    },
+    {
+      "type": "loader", "subject": "legs that wake up", "title": "Leg Start",
+      "lines": [
+        "loader: Waiting for your legs to agree"
+      ]
+    },
+    {
+      "type": "loader", "subject": "a break at halftime", "title": "Water Break",
+      "lines": [
+        "label: Halftime",
+        "loader: Refilling all the bottles"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a run over the bridges", "title": "Bridge Run",
+      "lines": [
+        "label: Three bridges, 10 km",
+        "days: September | 21",
+        "button: Sign me up"
+      ]
+    },
+    {
+      "type": "date_picker", "subject": "a tennis court", "title": "Court Two",
+      "lines": [
+        "days: April | 6",
+        "label: Court 2, after work"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "a week without a workout", "title": "Couch Week",
+      "lines": [
+        "art: 🛋️",
+        "title: No workouts this week",
+        "text: The couch says thank you.",
+        "button: Take a short walk"
+      ]
+    },
+    {
+      "type": "empty_state", "subject": "no medals won", "title": "Medal Hook",
+      "lines": [
+        "title: This hook is for medals",
+        "art: 🥇",
+        "text: An egg race counts.",
+        "button: Add the first one"
+      ]
+    }
+  ]
+}
