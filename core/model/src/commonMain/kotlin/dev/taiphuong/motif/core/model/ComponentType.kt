@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.core.model
 
 enum class ComponentType {
+    SCREEN,
     CARD,
     BUTTON,
     INPUT,

@@ -56,6 +56,11 @@ class WishParserTest {
     }
 
     @Test
+    fun `a screen is not a component that can be asked for`() {
+        assertEquals(allWishes.copy(component = null), parse(WHOLE_REPLY.replace("date picker", "screen")))
+    }
+
+    @Test
     fun `a missing key empties only that wish`() {
         assertEquals(allWishes.copy(theme = null), parse(WHOLE_REPLY.replace(""""theme":"travel",""", "")))
     }

@@ -19,7 +19,7 @@ class SortingPromptTest {
     }
 
     @Test
-    fun `every component type is in the prompt with its hint`() {
+    fun `every component type except a screen is in the prompt with its hint`() {
         val line = buildSortingPrompt("a card", choices).lines().single { it.startsWith("component:") }
 
         assertEquals(

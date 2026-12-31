@@ -14,9 +14,9 @@ class SortingCasesTest {
     }
 
     @Test
-    fun `there are two requests for each component type`() {
+    fun `there are two requests for each component type and none for a screen`() {
         val requestsOfType = ComponentType.entries.associateWith { type -> sortingCases.count { it.component == type } }
 
-        assertEquals(ComponentType.entries.associateWith { 2 }, requestsOfType)
+        assertEquals(sortableTypes.associateWith { 2 } + (ComponentType.SCREEN to 0), requestsOfType)
     }
 }

@@ -496,6 +496,18 @@ class CreateViewModelTest {
     }
 
     @Test
+    fun `only the types with a template can be picked and none is a screen`() = runTest {
+        engine.queueReplies(musicReply)
+
+        val types = doneViewModel().found().choicesFor(Wish.TYPE)
+
+        assertEquals(
+            listOf(Choice.Type(ComponentType.CARD), Choice.Type(ComponentType.BUTTON), Choice.FromTastes(Wish.TYPE)),
+            types,
+        )
+    }
+
+    @Test
     fun `Style stays open and takes three styles and none`() = runTest {
         val presets = variedPresets.copy(styles = variedPresets.styles + StylePreset("editorial", emptyMap()))
         val templates = FakeTemplateRepository(listOf(musicCard03, sampler01, ctaButton01), presets = presets)

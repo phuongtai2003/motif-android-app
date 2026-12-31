@@ -44,6 +44,7 @@ import dev.taiphuong.motif.feature.detail.impl.detail_type_input
 import dev.taiphuong.motif.feature.detail.impl.detail_type_list
 import dev.taiphuong.motif.feature.detail.impl.detail_type_loader
 import dev.taiphuong.motif.feature.detail.impl.detail_type_navigation
+import dev.taiphuong.motif.feature.detail.impl.detail_type_screen
 import dev.taiphuong.motif.feature.detail.impl.detail_type_toggle
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelIntent
@@ -131,6 +132,7 @@ private fun ReelDesign.tagName(kind: TagKind): String? =
     design.recipe.tags.firstNotNullOfOrNull(kind.displayNames::get)?.let { stringResource(it).lowercase() }
 
 private fun ComponentType.labelResource(): StringResource = when (this) {
+    ComponentType.SCREEN -> Res.string.detail_type_screen
     ComponentType.CARD -> Res.string.detail_type_card
     ComponentType.BUTTON -> Res.string.detail_type_button
     ComponentType.INPUT -> Res.string.detail_type_input
