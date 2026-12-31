@@ -15,7 +15,7 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - [x] 6: tastes, onboarding (F1), combo picker, paged Feed
 - [x] 7: Gemma in the app's flow, Create (F4)
 - [x] 8: Load more with Gemma, daily worker, notification (F2)
-- [ ] 9: components and screens that Gemma arranges (F17), reel (F23)
+- [x] 9: components and screens that Gemma arranges (F17), reel (F23)
 - [ ] 10: F7, F8, F9, F10, F16
 - [ ] 11: F11, F12, F13, F14
 - [ ] 12: backup with Google sign-in (F18)
@@ -45,7 +45,6 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - **iPhone:** no real one was tried. The app has no signing team.
 - **Small phones:** no real phone with 4 GB was tried.
 - **Kotlin stays at 2.4.21,** not 2.5.0. Neither was tested by JetBrains with Xcode 27.3.
-- **Milestone 9:** how long Gemma needs for a screen on the test phone (F17, about 9 seconds expected), and whether blocks use stable APIs or wrapped experimental Material parts.
 - **F13 and F22** each start with a measurement on the test phone.
 - **Ask first** before encrypting DataStore or thumbnails, and before an export to a file.
 
@@ -68,12 +67,12 @@ The recipe is the single source of truth. A slider changes a token, and design a
 **F1. Onboarding.** A short visual journey: themes, style, tone, feel, "this or that". Everything stays on the phone.
 Done when: about a minute, can be skipped, continues where it was left, ends with 5 matching designs without a model.
 
-**F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). A page mixes screens and components. Load more stores ready-made designs and asks Gemma for the cards and buttons, and up to 20 designs are made each night the same way. Saves and "Not for me" change the tag weights.
+**F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). A page mixes screens and components. With a Gemma model, Load more arranges every design for its subject, and up to 20 designs are made each night the same way. A small model only fills the cards and buttons, and the other designs are ready-made. Saves and "Not for me" change the tag weights.
 Done when: Load more adds the designs of Gemma one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed or of its reel coming near, a tap or the nightly job generates.
 
 **F3. Interactive design and live prompt.** Built. Controls edit tokens, the prompt follows, a tap on a phrase outlines its part, a size switch shows phone, foldable and tablet.
 
-**F4. Create (AI).** A text box, progress and cancel. Gemma first sorts the request into the app's lists (7.7), and the chips "Card, Weather, Minimal, Earthy" show it and can be changed. The user's words win over the tastes.
+**F4. Create (AI).** A text box, progress and cancel. The model first sorts the request into the app's lists (7.7), and four tiles show the type, theme, style and colors and can be changed. The user's words win over the tastes. A Gemma model makes a screen or any component, and a request without a type becomes a screen. A small model makes cards and buttons.
 Done when: one valid design or a clear error with retry. Of 20 test requests, Gemma 4 E2B finds the right component in 18, and sorting takes under 3 seconds.
 
 **F5. Bookmarks and collections.** Built. A design in a collection is saved, and one that loses its save mark leaves its collections after a question. Saving a changed design stores a copy.
@@ -255,7 +254,9 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 - A **block** is a composable and its description in Kotlin: its values, a few looks with a prompt sentence each, and a height. An **arrangement** is the ordered list of blocks of one design. Blocks can stand side by side or on a panel, but a panel holds no other panel.
 - Gemma writes one short line for each block, such as `big: 2.4 m | High tide`, at most 14. JSON with nesting broke too often.
-- Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects.
+- `ArrangeDesign` asks Gemma, for Create, Load more and the night. For a screen it first names 2 to 5 parts, a component skips that. Then it writes the lines with only these blocks, after two ready-made examples of the same type. The reply begins with a name, otherwise Gemma repeats the design.
+- Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects. Create without a wished tone takes Gemma's five colors, everything else a palette.
+- At most 220 tokens for a screen, 110 for a component, 40 for the parts. `canArrange` in `models.json` says which models do this.
 - Broken lines are dropped, and numbers and colors repaired. What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored. Other sizes scale it.
 - Shuffle and the controls change tokens and looks, never the arrangement. So these designs have no template lock (F6).
 - Screens have the type `screen`. Feed shows the top 450 dp, drawn at 360 x 740 dp.
@@ -271,7 +272,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 ### 7.2 LiteRT-LM
 
 - Android tries the GPU, then the CPU. The GPU library is our own build (`litert-gpu/`), because Google's freezes the screen for about 1.6 seconds while a model loads. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
-- A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
+- A new conversation for each recipe. `maxOutputToken` 512, less for an arranged design (6.9), thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
 - Requests of the user go before Load more and before the nightly job. Load more waits while the app is in the background, the nightly job does not.
 - On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A start on the CPU without room for it fails. On iOS it is in `Library/Caches/engine`, which the system may empty, and the free-space check of a download counts it. iOS repeats a cancel until the reply ends, because the library can miss an early one.
@@ -295,7 +296,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.4 Generating one recipe
 
-For a template. An arranged design (6.9) has the request or a subject and the offered blocks in step 2, and lines in place of JSON in step 3.
+For a template, so only with a small model, and for the few templates in Feed. An arranged design is in 6.9.
 
 1. `ComboPicker` picks theme, style, tone and component. Create fills in only what the request leaves open.
 2. Code picks one matching template. It goes into the prompt, with ranges narrowed by the presets.
@@ -310,12 +311,12 @@ Writing costs about 45 ms a token, so the reply for a template is one line of fl
 
 - Unknown template: reject. Unknown tokens, slots or blocks: drop.
 - Numbers are clamped, wrong colors and options get the default, texts are trimmed and cut.
-- `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white.
+- `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white. In colors that Gemma picks it needs 9:1, and code moves `bg` and `surface` for that.
 - From Milestone 8, same template and nearly the same colors as one of the last 30 designs of Feed: invalid for Load more.
 
 ### 7.7 Reading a request or a picture
 
-A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with "none" for what is not said. Values outside the lists are dropped. It can't fail a request: a broken reply means empty wishes. The user's text still goes into the prompt of 7.5. For a picture, code puts the picture's colors in place of Gemma's.
+A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with "none" for what is not said. Values outside the lists are dropped. It can't fail a request: a broken reply means empty wishes. With a Gemma model, code keeps a component only when the request names it in English, such as "card" or "graph". Otherwise it becomes a screen. The user's text still goes into the prompt of 7.5. For a picture, code puts the picture's colors in place of Gemma's.
 
 ## 8. Rendering
 

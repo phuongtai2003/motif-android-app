@@ -9,10 +9,13 @@ import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.samplePresets
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampler01
+import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.StylePreset
@@ -22,6 +25,7 @@ import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.rule.blendColors
 import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
@@ -32,6 +36,7 @@ import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
@@ -46,14 +51,17 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 
 private const val TEXT = " a player for\nmy \"cat\" "
+private const val COLORS = "colors: #0E2A33 #17404D #2EC4B6 #FF9F1C #123B47"
 
 class CreateDesignTest {
     private val engine = FakeModelEngine()
-    private val models = FakeModelRepository()
+    private var models = FakeModelRepository()
     private val designs = FakeDesignRepository()
     private val tastes = FakeTasteRepository()
-    private val templates = FakeTemplateRepository(listOf(musicCard03, sampler01, ctaButton01))
+    private val templates =
+        FakeTemplateRepository(listOf(musicCard03, sampler01, ctaButton01), readyMade = sampleReadyMade)
     private val musicWish = DesignWishes(theme = "music")
+    private val warmColors = samplePresets.tones.single().palettes.single().colors
     private val badReply = EngineReply.Text("Sure! Here you go:", stats = null)
 
     @Test
@@ -130,10 +138,9 @@ class CreateDesignTest {
             savedDesigns().maxBy { it.id.value }.recipe.tokens
         }
 
-        val warm = samplePresets.tones.single().palettes.single().colors
         val replyBackground = TokenValue.Color("#0E2A33")
         assertEquals(replyBackground, tokensByReadTone.getValue("warm")["bg"])
-        assertEquals(warm, tokensByReadTone.getValue(null).filterKeys { it in warm })
+        assertEquals(warmColors, tokensByReadTone.getValue(null).filterKeys { it in warmColors })
     }
 
     @Test
@@ -168,10 +175,11 @@ class CreateDesignTest {
     }
 
     @Test
-    fun `a chart has no template and the model is not asked`() = runTest {
-        val result = create(DesignWishes(ComponentType.CHART))
+    fun `a chart and a screen have no template and a small model is not asked`() = runTest {
+        listOf(ComponentType.CHART, ComponentType.SCREEN).forEach { type ->
+            assertEquals(CreateDesignResult.NoTemplate(type), create(DesignWishes(type)))
+        }
 
-        assertEquals(CreateDesignResult.NoTemplate(ComponentType.CHART), result)
         assertEquals(emptyList(), engine.events)
         assertNothingStored()
     }
@@ -217,6 +225,136 @@ class CreateDesignTest {
         assertNothingStored()
     }
 
+    @Test
+    fun `a model that arranges makes a saved design of each type with its request and its wished style`() = runTest {
+        useArrangingModel()
+        val linesOfTypes = mapOf(
+            ComponentType.SCREEN to "title: Low at noon\nring: 40 | of the way\nbutton: Remind me",
+            ComponentType.CARD to "title: Low at noon\ntext: The sea is back at six.",
+            ComponentType.BUTTON to "button: Ring at low tide",
+            ComponentType.INPUT to "input: Name of your beach",
+            ComponentType.TOGGLE to "switch: Tide alarm | on",
+            ComponentType.NAVIGATION to "nav: 🌊 Tides | 🐚 Finds | ⛵ Boats",
+            ComponentType.LIST to "item: 🐚 | Shells | on the sand | 12\nitem: 🦀 | Crabs | in the pools | 3",
+            ComponentType.CHART to "bars: 2 4 3 5 1",
+            ComponentType.LOADER to "loader: Waiting for the tide",
+            ComponentType.DATE_PICKER to "days: June | 14",
+            ComponentType.EMPTY_STATE to "art: 🐚\ntitle: No shells yet",
+        )
+        assertEquals(ComponentType.entries.toSet(), linesOfTypes.keys)
+
+        linesOfTypes.forEach { (type, lines) ->
+            if (type == ComponentType.SCREEN) queueReplies("Look: ring")
+            queueReplies("name: Low Tide\n$COLORS\n$lines")
+            val wishes = DesignWishes(type, "nature", listOf("brutalist"))
+
+            val id = assertIs<CreateDesignResult.Created>(create(wishes), "$type").id
+
+            val recipe = savedDesigns().single { it.id == id }.recipe
+            assertEquals(TEXT, designs.userPromptOf(id))
+            assertEquals("Low Tide", recipe.title)
+            assertEquals(type, recipe.blocks?.type)
+            assertEquals(lines.lines(), recipe.blocks?.toLines())
+            assertEquals(listOf("nature", "brutalist"), recipe.tags)
+            assertEquals(TokenValue.Option("mono"), recipe.tokens["font"])
+        }
+    }
+
+    @Test
+    fun `without a wished tone the colors of the model are made readable and no tone is tagged or learned`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Low Tide\n$COLORS\nbutton: Ring at low tide")
+
+        create(DesignWishes(ComponentType.BUTTON, theme = "music"))
+
+        val recipe = savedDesigns().single().recipe
+        val colors = listOf("bg", "primary", "accent").map { recipe.tokens[it] }
+        assertEquals(listOf("#0E2A33", "#2EC4B6", "#FF9F1C").map(TokenValue::Color), colors)
+        val text = assertIs<TokenValue.Color>(recipe.tokens["text"]).hex
+        listOf("#0E2A33", checkNotNull(colorBehindText(recipe.tokens))).forEach { background ->
+            assertTrue(contrastRatio(text, background) >= 4.5, "$text on $background")
+        }
+        assertEquals(listOf("music", "brutalist"), recipe.tags)
+        assertEquals(setOf("music", "brutalist"), tastes.weights().orEmpty().keys.map { it.name }.toSet())
+    }
+
+    @Test
+    fun `medium colors of the model end with text at 9 on the page and the panel`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Low Tide\ncolors: #007ACC #2D9288 #FFD700 #FF9F1C #FFFFFF\nbutton: Ring at low tide")
+
+        create(DesignWishes(ComponentType.BUTTON))
+
+        val tokens = savedDesigns().single().recipe.tokens
+        val text = assertIs<TokenValue.Color>(tokens["text"]).hex
+        val page = assertIs<TokenValue.Color>(tokens["bg"]).hex
+        listOf(page, checkNotNull(colorBehindText(tokens))).forEach { background ->
+            assertTrue(contrastRatio(text, background) >= 9.0, "$text on $background")
+        }
+    }
+
+    @Test
+    fun `without a wished tone and without colors of the model a planned palette is used and not tagged`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Low Tide\nbutton: Ring at low tide")
+
+        create(DesignWishes(ComponentType.BUTTON))
+
+        val recipe = savedDesigns().single().recipe
+        assertEquals(warmColors, recipe.tokens.filterKeys { it in warmColors })
+        assertEquals(listOf("brutalist"), recipe.tags)
+    }
+
+    @Test
+    fun `a wished tone gives one of its palettes and its tag and the model is not asked for colors`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Low Tide\n$COLORS\nbutton: Ring at low tide")
+
+        create(DesignWishes(ComponentType.BUTTON, tone = "warm"))
+
+        val recipe = savedDesigns().single().recipe
+        assertEquals(warmColors, recipe.tokens.filterKeys { it in warmColors })
+        assertEquals(listOf("brutalist", "warm"), recipe.tags)
+        assertFalse("colors:" in engine.prompts.single())
+    }
+
+    @Test
+    fun `a changed theme and a changed type reach the model that arranges`() = runTest {
+        useArrangingModel()
+        val read = DesignWishes(ComponentType.CARD, theme = "music")
+        val button = "name: Low Tide\nbutton: Ring at low tide"
+        queueReplies(button, button, button)
+
+        create(read.copy(component = ComponentType.BUTTON), read)
+        create(DesignWishes(ComponentType.BUTTON, theme = "travel"), read)
+        create(DesignWishes(ComponentType.BUTTON), read)
+
+        val tasks = engine.prompts.map { it.lines().first() }
+        val sameTheme = "You are a designer. Design one button: a player for my 'cat'"
+        assertEquals(listOf(sameTheme, "$sameTheme, but about travel"), tasks.take(2))
+        assertTrue(tasks.last().startsWith("$sameTheme, but about "), tasks.last())
+    }
+
+    @Test
+    fun `two replies that can't be arranged fail with their reason and nothing is stored`() = runTest {
+        useArrangingModel()
+        engine.queueReplies(badReply, badReply)
+
+        assertEquals(
+            CreateDesignResult.Failed(FailureReason.INVALID_OUTPUT),
+            create(DesignWishes(ComponentType.BUTTON)),
+        )
+        assertEquals(2, engine.prompts.size)
+        assertNothingStored()
+    }
+
+    private fun useArrangingModel() {
+        models = FakeModelRepository(listOf(arrangingModel), allModels = listOf(arrangingModel))
+    }
+
+    private fun queueReplies(vararg replies: String) =
+        engine.queueReplies(*replies.map { EngineReply.Text(it, stats = null) }.toTypedArray())
+
     private suspend fun TestScope.create(
         wishes: DesignWishes = musicWish,
         read: DesignWishes = wishes,
@@ -228,6 +366,8 @@ class CreateDesignTest {
         templates,
         ReadTastes(tastes, FakeTasteSettingsRepository()),
         GenerateRecipe(session),
+        ArrangeDesign(session, templates),
+        models,
         RateDesign(designs, FakeCollectionRepository(), templates, tastes),
     )
 

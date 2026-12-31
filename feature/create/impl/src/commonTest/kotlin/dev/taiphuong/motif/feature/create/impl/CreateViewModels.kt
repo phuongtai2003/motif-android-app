@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
@@ -29,6 +30,8 @@ internal fun createViewModelWith(
             templates,
             ReadTastes(tastes, FakeTasteSettingsRepository()),
             GenerateRecipe(session),
+            ArrangeDesign(session, templates),
+            models,
             RateDesign(designs, FakeCollectionRepository(), templates, tastes),
         ),
     )

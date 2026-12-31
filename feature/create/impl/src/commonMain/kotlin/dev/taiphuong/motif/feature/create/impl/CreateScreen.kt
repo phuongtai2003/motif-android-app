@@ -193,7 +193,7 @@ private fun RequestParts(
                 banner = { onBannerIntent -> DoneBanner(state.copy(openTile = null), onBannerIntent) },
             )
         }
-        if (state.showsExamples && !window.isKeyboardOpen) Examples(onIntent)
+        if (state.hasRoomForExamples && !window.isKeyboardOpen) Examples(state, onIntent)
     }
 }
 

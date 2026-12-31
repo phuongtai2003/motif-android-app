@@ -7,8 +7,6 @@ data class SortingCase(val text: String, val component: ComponentType)
 val ComponentType.requestName: String
     get() = name.lowercase().replace('_', ' ')
 
-internal val sortableTypes: List<ComponentType> = ComponentType.entries - ComponentType.SCREEN
-
 val sortingCases: List<SortingCase> = listOf(
     SortingCase("a music player for late night radio", ComponentType.CARD),
     SortingCase("something that shows my next flight", ComponentType.CARD),

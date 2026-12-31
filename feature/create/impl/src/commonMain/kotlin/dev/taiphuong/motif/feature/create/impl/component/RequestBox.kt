@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.maxTextLength
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -31,6 +32,8 @@ import dev.taiphuong.motif.feature.create.impl.Res
 import dev.taiphuong.motif.feature.create.impl.create_make
 import dev.taiphuong.motif.feature.create.impl.create_make_again
 import dev.taiphuong.motif.feature.create.impl.create_placeholder
+import dev.taiphuong.motif.feature.create.impl.create_placeholder_every_type
+import dev.taiphuong.motif.feature.create.impl.create_text_box
 import dev.taiphuong.motif.feature.create.impl.create_text_length
 import org.jetbrains.compose.resources.stringResource
 
@@ -45,6 +48,7 @@ internal fun RequestBox(
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val label = stringResource(Res.string.create_text_box)
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
@@ -57,15 +61,27 @@ internal fun RequestBox(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f, fill = fillsHeight)
-                    .semantics { maxTextLength = LONGEST_TEXT },
+                    .semantics {
+                        maxTextLength = LONGEST_TEXT
+                        if (state.hasModel == null) contentDescription = label
+                    },
                 enabled = !state.isRunning,
-                placeholder = { Text(stringResource(Res.string.create_placeholder)) },
+                placeholder = { Placeholder(state) },
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 minLines = if (fillsHeight) 1 else FEWEST_LINES,
                 colors = colorsWithoutContainer(),
             )
             LengthAndButton(state, isKeyboardOpen, onIntent)
         }
+    }
+}
+
+@Composable
+private fun Placeholder(state: CreateUiState) {
+    when {
+        state.hasModel == null -> Unit
+        state.canArrange -> Text(stringResource(Res.string.create_placeholder_every_type))
+        else -> Text(stringResource(Res.string.create_placeholder))
     }
 }
 

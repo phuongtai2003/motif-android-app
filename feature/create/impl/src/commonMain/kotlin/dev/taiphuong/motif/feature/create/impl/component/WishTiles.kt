@@ -121,6 +121,7 @@ private fun TilesOrChooser(
             Chooser(
                 wish = chooser,
                 found = found,
+                canArrange = state.canArrange,
                 hadTitleFocus = hadTitleFocus,
                 onIntent = onSingleTapIntent,
                 modifier = Modifier.wrapContentHeight(Alignment.Top).onFocusChanged { hasChooserFocus = it.hasFocus },
@@ -195,7 +196,7 @@ private fun LabelAndTiles(
             Wish.entries.forEachIndexed { index, wish ->
                 WishTile(
                     wish = wish,
-                    look = tileLook(wish, request?.found, isReading),
+                    look = tileLook(wish, request?.found, state.canArrange, isReading),
                     isSmall = isOneRow,
                     focusRequester = tileFocus.getValue(wish),
                     onChange = {

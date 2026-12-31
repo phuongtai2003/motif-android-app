@@ -39,14 +39,15 @@ private val ChooserPadding = 16.dp
 
 private val Wish.columns: Int
     get() = when (this) {
-        Wish.TYPE, Wish.COLORS -> 2
-        Wish.THEME, Wish.STYLE -> 3
+        Wish.COLORS -> 2
+        Wish.TYPE, Wish.THEME, Wish.STYLE -> 3
     }
 
 @Composable
 internal fun Chooser(
     wish: Wish,
     found: FoundWishes,
+    canArrange: Boolean,
     hadTitleFocus: MutableState<Boolean>,
     onIntent: (CreateIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -63,7 +64,7 @@ internal fun Chooser(
                     .then(if (wish == Wish.STYLE) Modifier else Modifier.selectableGroup()),
                 narrowestCell = NarrowestChoice,
             ) {
-                found.choicesFor(wish).forEach { choice ->
+                found.choicesFor(wish, canArrange).forEach { choice ->
                     ChoiceCard(choice, found, onPick = { onIntent(CreateIntent.Pick(choice)) })
                 }
             }

@@ -2,8 +2,13 @@ package dev.taiphuong.motif.core.render.blocks
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import dev.taiphuong.motif.core.render.DesignTokens
 import dev.taiphuong.motif.core.render.toDesignTokens
+import dev.taiphuong.motif.domain.design.blocks.CLEAR_TEXT_CONTRAST
+import dev.taiphuong.motif.domain.design.blocks.readableTokens
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -23,6 +28,26 @@ class BlockColorsTest {
             circles.forEach { circle -> assertReadable(colors.onPage.text, circle) }
         }
     }
+
+    @Test
+    fun `the soft text on a filled field is clear in repaired medium colors`() {
+        val sample = sampleRecipes.first()
+        val mediumColors = mapOf(
+            "bg" to TokenValue.Color("#E0F7FA"),
+            "surface" to TokenValue.Color("#2D9288"),
+            "surfaceAlpha" to TokenValue.Number(100),
+            "text" to TokenValue.Color("#111111"),
+        )
+        val repaired = sample.copy(tokens = readableTokens(sample.tokens + mediumColors, CLEAR_TEXT_CONTRAST))
+        val colors = repaired.toDesignTokens().pageColors().onPage
+
+        val contrast = contrastRatio(hexOf(colors.quietOnFill), hexOf(colors.fill.compositeOver(colors.behind)))
+
+        assertTrue(contrast >= 5.0, "$contrast")
+    }
+
+    private fun hexOf(color: Color): String =
+        "#" + (color.toArgb() and 0xFFFFFF).toString(16).padStart(6, '0')
 
     private fun assertReadable(colors: BlockColors, backgrounds: List<Color>) {
         backgrounds.forEach { background ->

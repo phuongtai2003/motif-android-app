@@ -91,6 +91,51 @@ class ArrangedReplyTest {
     }
 
     @Test
+    fun `an action with a text that is already there goes and another one stays`() {
+        val once = listOf("title: Cockpit", "big: 12 km", "button: Thrust")
+
+        assertEquals(once, linesOf("button: Thrust\n> button: THRUST"))
+        assertEquals(once, linesOf("button: Thrust || button: Thrust"))
+        assertEquals(once, linesOf("button: Thrust\nlink: thrust"))
+        assertEquals(once + "link: Land", linesOf("button: Thrust\nlink: Land"))
+        assertEquals(once.dropLast(1) + "button: Thrust || button: Land", linesOf("button: Thrust || button: Land"))
+    }
+
+    @Test
+    fun `a link before the button with its text goes and the button stays`() {
+        val button = read("name: Taco\nlink: Order\nbutton: Order", ComponentType.BUTTON)
+        val input = read("name: Note\ninput: Your name\nlink: Send\nbutton: Send", ComponentType.INPUT)
+
+        assertEquals(listOf("button: Order"), button?.blocks?.toLines())
+        assertEquals(listOf("input: Your name", "button: Send"), input?.blocks?.toLines())
+        assertEquals(listOf("title: Cockpit", "big: 12 km", "button: Thrust"), linesOf("link: thrust\nbutton: Thrust"))
+        assertEquals(listOf("title: Cockpit", "big: 12 km", "link: Land"), linesOf("link: Land\n> link: LAND"))
+    }
+
+    @Test
+    fun `a block that is already there goes and the rows around it stay one list`() {
+        val lines = linesOf("item: 🌊 | Tide\n> big: 12 km\nitem: 🌙 | Moon\ntext: Go. || big: 12 km")
+
+        assertEquals(listOf("title: Cockpit", "big: 12 km", "item: 🌊 | Tide", "item: 🌙 | Moon", "text: Go."), lines)
+        val list = read("name: A\nbig: 1\nitem: 🌊 | Tide\n> big: 1\nitem: 🌙 | Moon\ntext: Go.")?.blocks?.rows?.get(1)
+        assertEquals(2, list?.blocks?.single()?.lines?.size)
+    }
+
+    @Test
+    fun `equal rows inside one table stay`() {
+        val lines = linesOf("cells: Oxygen | 80\ncells: Oxygen |80\nbutton: Thrust")
+
+        assertEquals(2, lines?.count { it == "cells: Oxygen | 80" })
+    }
+
+    @Test
+    fun `a long name is cut to 60 characters`() {
+        val reply = "name: ${"Tide ".repeat(40)}\ntitle: Low\nbig: 1 m\ntext: Go."
+
+        assertEquals("Tide ".repeat(12).trim(), read(reply)?.name)
+    }
+
+    @Test
     fun `a component keeps only the blocks of its type and one kind of rows`() {
         val packingList = components.first { it.type == ComponentType.LIST }
 
@@ -108,6 +153,9 @@ class ArrangedReplyTest {
         assertEquals(expected, read("name: Tide\ncolors: $colors #000006\n$blocks", asksForColors = true)?.colors)
         assertEquals(emptyMap(), read("name: Tide\ncolors: #000001 red\n$blocks", asksForColors = true)?.colors)
     }
+
+    private fun linesOf(lines: String): List<String>? =
+        read("name: Ship\ntitle: Cockpit\nbig: 12 km\n$lines")?.blocks?.toLines()
 
     private fun problemsOnEachScreen(blocks: BlockArrangement): List<String> =
         (screenSizes + pageSizeOf(blocks.type)).distinct().flatMap { placementProblems(blocks, it) }

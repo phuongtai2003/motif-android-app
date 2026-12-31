@@ -20,19 +20,24 @@ internal data class FoundWishes(
 ) {
     val styleSample: Recipe? get() = wishes.styles.firstOrNull()?.let(choices.styleSamples::get)
     val palettes: List<Palette> get() = choices.tones.find { it.name == wishes.tone }?.palettes.orEmpty()
-    val hasTemplate: Boolean get() = wishes.component == null || wishes.component in choices.types
+
+    fun canMakeType(canArrange: Boolean): Boolean =
+        wishes.component == null || wishes.component in choices.typesFor(canArrange)
 }
 
 internal data class TileChoices(
-    val types: List<ComponentType>,
+    val typesOfTemplates: List<ComponentType>,
     val themes: List<String>,
     val styleSamples: Map<String, Recipe>,
     val tones: List<TonePreset>,
-)
+) {
+    fun typesFor(canArrange: Boolean): List<ComponentType> =
+        if (canArrange) ComponentType.entries else typesOfTemplates
+}
 
-internal fun FoundWishes.choicesFor(wish: Wish): List<Choice> {
+internal fun FoundWishes.choicesFor(wish: Wish, canArrange: Boolean): List<Choice> {
     val choicesOfApp = when (wish) {
-        Wish.TYPE -> choices.types.map(Choice::Type)
+        Wish.TYPE -> choices.typesFor(canArrange).map(Choice::Type)
         Wish.THEME -> choices.themes.map(Choice::Theme)
         Wish.STYLE -> choices.styleSamples.keys.map(Choice::Style)
         Wish.COLORS -> choices.tones.map { Choice.Tone(it.name) }
@@ -45,7 +50,7 @@ internal fun DesignMaterial.foundWishes(text: String, read: DesignWishes, wishes
     read = read,
     wishes = wishes,
     choices = TileChoices(
-        types = ComponentType.entries.filter { type -> templates.any { it.type == type } },
+        typesOfTemplates = ComponentType.entries.filter { type -> templates.any { it.type == type } },
         themes = texts.themes.map { it.name },
         styleSamples = styleSamples(wishes),
         tones = presets.tones,

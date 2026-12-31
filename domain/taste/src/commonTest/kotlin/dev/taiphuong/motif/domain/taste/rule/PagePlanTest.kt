@@ -10,6 +10,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -30,6 +31,7 @@ import kotlin.test.assertTrue
 private const val SEED = 7
 private const val LONGEST_WORD = 8
 private const val PAGES = 100
+private const val DESIGNS_TO_ARRANGE = 400
 private const val WEIGHT_OF_A_PICK = 11.0
 private val loudStyles = setOf("brutalist", "retro", "playful")
 
@@ -272,6 +274,35 @@ class PagePlanTest {
             assertEquals(if (type == ComponentType.CARD || type == ComponentType.BUTTON) 20 else 0, templates, "$type")
         }
     }
+
+    @Test
+    fun `an arranged design has its wished type and theme and style and tone against tastes far from them`() {
+        val wishes = DesignWishes(ComponentType.CHART, "travel", listOf("glassmorphism", "editorial"), "cool")
+
+        val designs = arrangedDesigns(wishes, severalTastes)
+
+        val coolPalettes = manyPresets.tones.single { it.name == "cool" }.palettes.map { it.colors }
+        assertEquals(setOf(ComponentType.CHART), designs.map { it.blocks?.type }.toSet())
+        assertEquals(setOf("travel"), designs.map { it.tags[0] }.toSet())
+        assertEquals(setOf("glassmorphism", "editorial"), designs.map { it.tags[1] }.toSet())
+        assertEquals(setOf("cool"), designs.map { it.tags[2] }.toSet())
+        assertTrue(designs.all { colorsOf(it) in coolPalettes && it.tokens.keys == defaultTokens.keys })
+    }
+
+    @Test
+    fun `without wishes an arranged design has a type like a page of Feed and follows the tastes`() {
+        val designs = arrangedDesigns(DesignWishes(), severalTastes)
+
+        val types = designs.groupingBy { it.blocks?.type }.eachCount()
+        assertEquals(ComponentType.entries.toSet<ComponentType?>(), types.keys)
+        assertEquals(ComponentType.SCREEN, types.maxBy { it.value }.key)
+        TagKind.entries.forEachIndexed { place, kind ->
+            assertTrue(designs.count { it.tags[place] in severalPicks.namesOf(kind) } > designs.size / 2, "$kind")
+        }
+    }
+
+    private fun arrangedDesigns(wishes: DesignWishes, tastes: Tastes): List<Recipe> =
+        List(DESIGNS_TO_ARRANGE) { seed -> planArranged(mixedMaterial, wishes, tastes, Random(seed)) }
 
     private fun mixedPages(
         count: Int,

@@ -67,7 +67,7 @@ You write it as short lines of text. Each line is one block: "kind: value | valu
 title: heading
 label: small caption
 text: one or two sentences to read
-input: hint
+input: what to type, such as Your email   (one line for each field)
 
 Write || between blocks to put them side by side. Start a line with > to put it on a panel.
 
@@ -199,6 +199,18 @@ class ArrangePromptTest {
         assertEquals(listOf(BlockKind.BIG_VALUE, BlockKind.CHAT), readParts(reply))
         assertEquals(5, readParts("art, item, check, cells, lines, text").size)
         assertEquals(emptyList(), readParts("I can't say."))
+    }
+
+    @Test
+    fun `a screen with a field is offered a button and names it and other parts stay`() {
+        val parts = readParts("Look: text. Touch: input")
+
+        val prompt = buildArrangePrompt(request(ComponentType.SCREEN, "a login"), parts, emptyList())
+
+        assertTrue("\nbutton: main action\n" in prompt, prompt)
+        assertTrue("text and input and button among them" in prompt, prompt)
+        assertEquals(listOf(BlockKind.BUTTON, BlockKind.FIELD), readParts("Touch: button, input"))
+        assertEquals(listOf(BlockKind.BARS, BlockKind.KEYS), readParts("Look: bars. Touch: keys"))
     }
 
     @Test

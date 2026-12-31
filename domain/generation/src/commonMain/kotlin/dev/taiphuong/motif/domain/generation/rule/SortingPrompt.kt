@@ -2,7 +2,6 @@ package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.generation.model.requestName
-import dev.taiphuong.motif.domain.generation.model.sortableTypes
 
 internal const val MOST_STYLES = 2
 
@@ -25,6 +24,8 @@ private val sortingExamples = """
     {"component":"toggle","theme":"none","styles":["none"],"tone":"pastel"}
     Request: "minimal calendar to plan my week"
     {"component":"date picker","theme":"planning","styles":["minimal"],"tone":"none"}
+    Request: "remote control for the TV, neon"
+    {"component":"screen","theme":"none","styles":["none"],"tone":"neon"}
     Request: "something about hiking"
     {"component":"none","theme":"nature","styles":["none"],"tone":"none"}
 """.trimIndent()
@@ -32,7 +33,7 @@ private val sortingExamples = """
 internal data class WishChoices(val themes: List<String>, val styles: List<String>, val tones: List<String>)
 
 internal fun buildSortingPrompt(text: String, choices: WishChoices): String = buildString {
-    val components = sortableTypes.joinToString { withHint(it.requestName, hintOf(it)) }
+    val components = ComponentType.entries.joinToString { withHint(it.requestName, hintOf(it)) }
     val tones = choices.tones.joinToString { withHint(it, toneHints[it]) }
     appendLine("Sort a request for a UI design. Write down only what the request says. Never guess.")
     appendLine("component: $components.")
@@ -54,15 +55,27 @@ internal fun asOneLineWithoutQuotes(text: String): String =
 internal fun withHint(name: String, hint: String?): String = if (hint == null) name else "$name ($hint)"
 
 private fun hintOf(component: ComponentType): String? = when (component) {
-    ComponentType.SCREEN -> null
-    ComponentType.CARD -> "one thing with its details, such as a song, a flight or the weather"
-    ComponentType.BUTTON -> null
+    ComponentType.SCREEN ->
+        "a whole page with several parts, such as a login, a game, a calculator, a vote, a menu, " +
+            "a control panel or a chat"
+
+    ComponentType.CARD -> "one small card with a few details, such as a song, a flight or the weather"
+
+    ComponentType.BUTTON -> "one button alone"
+
     ComponentType.INPUT -> "a text or search field"
+
     ComponentType.TOGGLE -> "an on and off switch"
+
     ComponentType.NAVIGATION -> "a bar or tabs"
-    ComponentType.LIST -> "many rows"
+
+    ComponentType.LIST -> "only rows, nothing else"
+
     ComponentType.CHART -> null
+
     ComponentType.LOADER -> "a waiting animation"
+
     ComponentType.DATE_PICKER -> "chooses a day"
+
     ComponentType.EMPTY_STATE -> "a screen without content"
 }

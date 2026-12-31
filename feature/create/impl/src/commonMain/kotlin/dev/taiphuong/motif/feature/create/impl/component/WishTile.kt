@@ -81,15 +81,15 @@ internal sealed interface TileLook {
     data object Empty : TileLook
     data object Loading : TileLook
     data object Open : TileLook
-    data class Found(val names: List<StringResource>, val wishes: FoundWishes, val hasTemplate: Boolean) : TileLook
+    data class Found(val names: List<StringResource>, val wishes: FoundWishes, val canMakeType: Boolean) : TileLook
 }
 
-internal fun tileLook(wish: Wish, found: FoundWishes?, isReading: Boolean): TileLook {
+internal fun tileLook(wish: Wish, found: FoundWishes?, canArrange: Boolean, isReading: Boolean): TileLook {
     if (isReading) return TileLook.Loading
     if (found == null) return TileLook.Empty
     val names = found.namesOf(wish)
     if (names.isEmpty()) return TileLook.Open
-    return TileLook.Found(names, found, hasTemplate = found.hasTemplate)
+    return TileLook.Found(names, found, canMakeType = found.canMakeType(canArrange))
 }
 
 private fun FoundWishes.namesOf(wish: Wish): List<StringResource> = when (wish) {
@@ -133,7 +133,7 @@ internal fun WishTile(
         null -> Modifier.semantics(mergeDescendants = true) {}
         else -> Modifier.changes(focusRequester, onChange)
     }
-    val ground = if (look is TileLook.Found) wish.ground(look.hasTemplate) else null
+    val ground = if (look is TileLook.Found) wish.ground(look.canMakeType) else null
     val content = if (ground == null) MaterialTheme.colorScheme.onSurfaceVariant else contentColorFor(ground)
     CompositionLocalProvider(LocalContentColor provides content) {
         Box(modifier.then(if (ground == null) Modifier.openGround() else Modifier.foundGround(ground))) {
@@ -219,10 +219,10 @@ private fun FittingText(
 }
 
 @Composable
-internal fun Wish.ground(hasTemplate: Boolean = true): Color {
+internal fun Wish.ground(canMakeType: Boolean = true): Color {
     val colors = MaterialTheme.colorScheme
     return when (this) {
-        Wish.TYPE -> if (hasTemplate) colors.tertiaryContainer else colors.errorContainer
+        Wish.TYPE -> if (canMakeType) colors.tertiaryContainer else colors.errorContainer
         Wish.THEME -> colors.surfaceContainerHighest
         Wish.STYLE -> colors.secondaryContainer
         Wish.COLORS -> colors.primaryContainer

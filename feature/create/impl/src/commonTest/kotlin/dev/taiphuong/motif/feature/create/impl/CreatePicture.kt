@@ -3,18 +3,9 @@ package dev.taiphuong.motif.feature.create.impl
 import androidx.compose.runtime.Composable
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 
 internal const val MILLIS_UNTIL_BAR_MOVED = 700L
-
-private val chartRequest = DesignWishes(ComponentType.CHART, theme = "fitness", styles = listOf("minimal"))
-
-private val chartWishes = previewWishes.copy(
-    text = "A simple chart of my running distance",
-    read = chartRequest,
-    wishes = chartRequest,
-)
 
 internal fun stateWith(request: CreateRequest) = CreateUiState(request.text, hasModel = true, request)
 
@@ -30,19 +21,20 @@ internal fun stateWithChooser(wish: Wish, styles: List<String> = previewWishes.w
 }
 
 internal enum class CreatePictureState(val state: CreateUiState, val isKeyboardOpen: Boolean = false) {
-    START(CreateUiState(hasModel = true)),
+    START(CreateUiState(hasModel = true, canArrange = true)),
+    START_SMALL_MODEL(CreateUiState(hasModel = true)),
     KEYBOARD(CreateUiState(previewWishes.text, hasModel = true), isKeyboardOpen = true),
     KEYBOARD_AFTER_DONE(previewDone, isKeyboardOpen = true),
     READING(stateWith(CreateRequest.Reading(previewWishes.text))),
-    MAKING(stateWith(CreateRequest.Making(previewWishes))),
-    DONE(previewDone),
-    DISMISSED(previewDismissed),
-    CHANGED(previewDone.copy(text = "A simple weather card for a sunny morning")),
+    MAKING(loginMaking),
+    DONE(loginDone),
+    DISMISSED(loginDismissed),
+    CHANGED(loginDone.copy(text = "A login screen for a flower shop")),
     CANCELED(stateWith(CreateRequest.Canceled(previewWishes))),
     FAILED(stateWith(failedWith(previewWishes, CreateProblem.Model(FailureReason.TIMED_OUT)))),
-    NO_TEMPLATE(stateWith(failedWith(chartWishes, CreateProblem.NoTemplate(ComponentType.CHART)))),
+    NO_TEMPLATE(stateWith(failedWith(loginWishes, CreateProblem.NoTemplate(ComponentType.SCREEN)))),
     NO_MODEL(CreateUiState(hasModel = false)),
-    CHOOSER_TYPE(stateWithChooser(Wish.TYPE)),
+    CHOOSER_TYPE(loginDone.copy(openTile = Wish.TYPE)),
     CHOOSER_THEME(stateWithChooser(Wish.THEME)),
     CHOOSER_STYLE(stateWithChooser(Wish.STYLE, styles = listOf("minimal", "retro"))),
     CHOOSER_COLORS(stateWithChooser(Wish.COLORS)),
@@ -102,6 +94,10 @@ internal val sizePictures: List<CreatePictureCase> =
         casesOf(
             listOf(CreatePictureState.CHOOSER_STYLE),
             turnedAndLargeFontLooks + CreateLook.WIDTH_360 + CreateLook.PANE_800,
+        ) +
+        casesOf(
+            listOf(CreatePictureState.CHOOSER_TYPE),
+            listOf(CreateLook.LARGE_FONT, CreateLook.WIDTH_360, CreateLook.PANE_800),
         )
 
 private fun casesOf(states: List<CreatePictureState>, looks: List<CreateLook>) =

@@ -71,11 +71,12 @@ internal fun buildPartsPrompt(text: String): String = buildString {
 
 internal fun readParts(reply: String): List<BlockKind> {
     val kindsByName = (partsToLookAt.keys + partsToTouch.keys).associateBy { it.partName }
-    return word.findAll(reply.trim().substringBefore("\n\n").lowercase())
+    val parts = word.findAll(reply.trim().substringBefore("\n\n").lowercase())
         .mapNotNull { kindsByName[it.value] }
         .distinct()
         .take(MOST_PARTS)
         .toList()
+    return if (BlockKind.FIELD in parts) (parts + BlockKind.BUTTON).distinct() else parts
 }
 
 private val BlockKind.partName: String get() = if (this == BlockKind.CHAT) "chat" else lineKeys.first()
