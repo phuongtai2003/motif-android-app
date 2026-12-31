@@ -131,7 +131,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 11. `CreateContract.kt`, `CreateViewModel.kt`, `FoundWishes.kt`, `component/Chooser.kt`, `ChoiceCard.kt`, `TilePicture.kt`, `RequestPanel.kt`, `Examples.kt`, `RequestBox.kt`, `strings.xml`. The drawn card and button go.
 - [ ] 12. Pictures of Create on Android, then on iOS on the Mac.
 - [x] 13. A real Android phone, at most 15 minutes, after the developer's typed yes right before it (AC-5, AC-18). Screens took 4.0 to 6.1 s, components 2.6 to 4.1 s, sorting included. The first one, which loads the model, took 9.9 s. Frames within 32 ms: 99.9% in the reel, 99.6% in Feed, 100% in Feed during Load more.
-- [ ] 14. `docs/motif.md` (F2, F4, 5.4, 7.7, the row of Milestone 9), `docs/history.md`, `parts.md`, and line 59 of `requirements.md`: code ignores what comes after 14 lines, it doesn't stop the model there.
+- [x] 14. `docs/motif.md` (F2, F4, 5.4, 7.7, the row of Milestone 9), `docs/history.md`, `parts.md`, and line 59 of `requirements.md`: code ignores what comes after 14 lines, it doesn't stop the model there.
 - [x] Fix: Create moves Gemma's `primary` toward the text color until it has 1.9:1 against the page and the panel.
 - [x] Fix: a value can't leave its quotes in the copied prompt, and the month of a calendar has quotes.
 - [x] Fix: a name from Gemma has at most 60 characters.

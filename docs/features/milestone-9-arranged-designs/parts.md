@@ -9,7 +9,7 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 | 1 | The reel: designs in full screen, one swipe apart | AC-14 to 17 | Nothing | Done |
 | 2 | Blocks: draw, shuffle and describe an arrangement | AC-6 to 10 | The first pull request of part 1 | Done |
 | 3 | Feed mixes ready-made screens and components | AC-11 to 13, and the 100 shuffles | Parts 1 and 2 | Done |
-| 4 | Gemma arranges, in Create, Load more and at night | AC-1 to 5, AC-18 | Part 3 | To do |
+| 4 | Gemma arranges, in Create, Load more and at night | AC-1 to 5, AC-18 | Part 3 | Done |
 
 Parts 1 and 2 can run at the same time once `ComponentType` has moved. After part 1 the reel works with the designs of today. Part 2 changes nothing that the user sees. After part 3 the new designs are there, also without a model. The milestone is done after part 4.
 
