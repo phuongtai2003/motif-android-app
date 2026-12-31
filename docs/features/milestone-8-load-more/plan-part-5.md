@@ -116,5 +116,4 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 - [x] Review: one small problem, fixed in step 6 (31 December, `ea17b9b`, fix `c705c17`)
 - [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`)
 - [x] Security testing: ready, no problem (31 December, `9ce7f3e1`)
-- [x] AC-28 on the vivo: the longest frame was 69 ms while the model loaded and wrote three designs, 1,500 ms on the GPU. A whole page was measured with two threads only: 24 ms (31 December)
-- [x] Review of the start on the CPU: one problem, the room for the cache in a download, fixed (31 December, `710a2757`)
+- [x] AC-28 and AC-29 on the vivo with our build: the longest frame while the model loaded was 57 ms in Feed and 81 ms in Create, and 85 ms while it wrote. With Google's library it was 1,650 ms. A model loads in 4.9 seconds instead of 4.6 (31 December, `d5d21d06`)
