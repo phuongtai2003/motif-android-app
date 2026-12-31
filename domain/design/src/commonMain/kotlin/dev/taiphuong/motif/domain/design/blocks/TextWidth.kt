@@ -12,7 +12,7 @@ fun interface CountLines {
     operator fun invoke(text: String, size: Float, width: Float, isBold: Boolean): Int
 }
 
-internal val guessLinesInWidestFont = CountLines { text, size, width, _ ->
+val guessLinesInWidestFont = CountLines { text, size, width, _ ->
     val space = widthOf(" ", size)
     var lines = 1
     var used = 0f

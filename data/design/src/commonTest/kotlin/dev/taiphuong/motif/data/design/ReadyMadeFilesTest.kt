@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.testing.fixture.placementProblems
+import dev.taiphuong.motif.core.testing.fixture.screenSizes
 import dev.taiphuong.motif.data.design.mapper.asObject
 import dev.taiphuong.motif.data.design.mapper.asText
 import dev.taiphuong.motif.data.design.mapper.list
@@ -10,7 +12,9 @@ import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.fitIntoPage
+import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.model.ReadyMade
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -169,6 +173,20 @@ class ReadyMadeFilesTest {
     @Test
     fun `every design fits on its page as it is written`() = designs.forEach { design ->
         assertEquals(design.blocks, design.blocks.fitIntoPage(), design.title)
+    }
+
+    @Test
+    fun `no block overlaps another or leaves the page on a phone and foldable and tablet and turned phone`() {
+        val misplaced = designs.flatMap { design ->
+            val random = Random(design.title.hashCode())
+            val randomLooks = design.blocks.copy(looks = design.blocks.kinds.associateWith { it.looks.random(random) })
+            (screenSizes + pageSizeOf(design.blocks.type)).distinct().flatMap { size ->
+                listOf(design.blocks, randomLooks).flatMap { placementProblems(it, size) }
+                    .map { "${design.title}: $it" }
+            }
+        }
+
+        assertEquals(emptyList(), misplaced)
     }
 
     @Test

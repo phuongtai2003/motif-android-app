@@ -1,7 +1,9 @@
 package dev.taiphuong.motif.domain.design.blocks
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.testing.fixture.placementProblems
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
+import dev.taiphuong.motif.core.testing.fixture.screenSizes
 import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.test.Test
@@ -13,12 +15,6 @@ private const val ROUNDING = 0.1f
 class PlaceBlocksTest {
     private val screens = sampleBlocks.map { it.arrangement }.filter { it.type == ComponentType.SCREEN }
     private val components = sampleBlocks.map { it.arrangement }.filter { it.type != ComponentType.SCREEN }
-    private val screenSizes = listOf(
-        PageSize(360f, 740f),
-        PageSize(670f, 840f),
-        PageSize(1280f, 800f),
-        PageSize(800f, 360f),
-    )
 
     @Test
     fun `no block of a screen overlaps another or leaves the page at any size`() {
@@ -80,23 +76,9 @@ class PlaceBlocksTest {
 
     private fun assertEverythingHasItsPlace(arrangement: BlockArrangement, size: PageSize) {
         val random = Random(size.width.toInt())
-        listOf(8, 20, 32).forEach { space ->
-            val looks = arrangement.withRandomLooks(random)
-            val page = placeBlocks(looks, space, size.width, size.height, guessLinesInWidestFont)
-            val problem = "$size, space $space: $page"
-            assertEquals(arrangement.rows.flatMap { it.blocks }, page.blocks.map { it.block }, problem)
-            val framesOnPage = page.panels + page.blocks.filter { !it.isOnPanel }.map { it.frame }
-            val wholePage = Frame(0f, 0f, size.width / page.scale, size.height / page.scale)
-            assertTrue(framesOnPage.all { it.isInside(wholePage) }, problem)
-            assertNoOverlap(framesOnPage, problem)
-            val framesOnPanels = page.blocks.filter { it.isOnPanel }.map { it.frame }
-            assertTrue(framesOnPanels.all { frame -> page.panels.any { frame.isInside(it) } }, problem)
-            assertNoOverlap(framesOnPanels, problem)
+        repeat(3) {
+            assertEquals(emptyList(), placementProblems(arrangement.withRandomLooks(random), size))
         }
-    }
-
-    private fun assertNoOverlap(frames: List<Frame>, problem: String) = frames.forEachIndexed { index, frame ->
-        frames.drop(index + 1).forEach { other -> assertTrue(!frame.overlaps(other), "$frame and $other in $problem") }
     }
 
     private fun columnsOf(arrangement: BlockArrangement, size: PageSize): Int {
@@ -113,14 +95,5 @@ class PlaceBlocksTest {
 
     private fun BlockPage.frameOf(kind: BlockKind): Frame = blocks.single { it.block.kind == kind }.frame
 
-    private val Frame.right: Float get() = x + width
     private val Frame.bottom: Float get() = y + height
-
-    private fun Frame.isInside(other: Frame): Boolean =
-        x >= other.x - ROUNDING && y >= other.y - ROUNDING &&
-            right <= other.right + ROUNDING && bottom <= other.bottom + ROUNDING
-
-    private fun Frame.overlaps(other: Frame): Boolean =
-        x < other.right - ROUNDING && other.x < right - ROUNDING &&
-            y < other.bottom - ROUNDING && other.y < bottom - ROUNDING
 }

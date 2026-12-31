@@ -111,7 +111,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 | ID | Covers | Level | Given, when, then | Test file |
 |---|---|---|---|---|
 | T-1 | Files | Unit | Each theme has 4 screens and 2 designs of each other type. Titles and subjects are unique. Every line is read, and nothing is cut, neither lines nor values | `ReadyMadeFilesTest` |
-| T-2 | AC-7 | Unit | Each design as written equals its own `fitIntoPage()`, has what its type must have and nothing that it may not, and stays within the lengths of `ready-made.md` | `ReadyMadeFilesTest` |
+| T-2 | AC-7 | Unit | Each design as written equals its own `fitIntoPage()`, has its place without overlap on phone, foldable, tablet and turned phone, has what its type must have and nothing that it may not, and stays within the lengths of `ready-made.md` | `ReadyMadeFilesTest` |
 | T-3 | AC-6, AC-10 | Unit | 100 shuffles of each design: rows stay, tokens are valid, text has 4.5:1 on page and panel | `ReadyMadeShuffleTest` |
 | T-4 | AC-9 | Unit | The same shuffles: the prompt names each block once, in its order | `ReadyMadeShuffleTest` |
 | T-5 | AC-7 | UI | Tags and choices in two rows, at four densities of the screen: every word is drawn | `ArrangedDesignTest` |
