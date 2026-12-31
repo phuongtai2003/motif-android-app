@@ -60,7 +60,7 @@ sealed interface ReelEffect { KeepPlace(id, isOnLastPage), Navigate(key), ShowSa
 // :feature:feed:api, third pull request
 interface LastPageOfFeed {
     @Composable fun LoadByItself(list: DesignList.Feed, designsLeft: Int)   // draws nothing, asks for the next page near the end
-    @Composable fun Content(list: DesignList.Feed, modifier: Modifier)
+    @Composable fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>)   // the actions go onto the title
 }
 ```
 

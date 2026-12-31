@@ -8,7 +8,7 @@ public final class dev/taiphuong/motif/feature/feed/api/FeedNavKey : androidx/na
 }
 
 public abstract interface class dev/taiphuong/motif/feature/feed/api/LastPageOfFeed {
-	public abstract fun Content (Ldev/taiphuong/motif/core/model/DesignList$Feed;Landroidx/compose/ui/Modifier;Landroidx/compose/runtime/Composer;I)V
+	public abstract fun Content (Ldev/taiphuong/motif/core/model/DesignList$Feed;Ljava/util/List;Landroidx/compose/runtime/Composer;I)V
 	public abstract fun LoadByItself (Ldev/taiphuong/motif/core/model/DesignList$Feed;ILandroidx/compose/runtime/Composer;I)V
 }
 

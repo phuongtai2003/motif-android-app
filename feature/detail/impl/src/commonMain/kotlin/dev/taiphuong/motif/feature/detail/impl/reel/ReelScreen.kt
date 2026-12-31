@@ -82,7 +82,7 @@ internal fun ReelScreen(
         snackbarHostState = snackbarHostState,
         showsBack = !showsTwoPanes,
         onIntent = viewModel::onIntent,
-        lastPage = { modifier -> if (feed != null) lastPageOfFeed?.Content(feed, modifier) },
+        lastPage = { pageActions -> if (feed != null) lastPageOfFeed?.Content(feed, pageActions) },
     )
 }
 
@@ -125,7 +125,7 @@ internal fun ReelContent(
     showsBack: Boolean,
     onIntent: (ReelIntent) -> Unit,
     modifier: Modifier = Modifier,
-    lastPage: @Composable (Modifier) -> Unit = {},
+    lastPage: @Composable (List<CustomAccessibilityAction>) -> Unit = {},
 ) {
     var designToUnsave by rememberSaveable { mutableStateOf<Long?>(null) }
     val idToUnsave = designToUnsave?.let(::DesignId)
@@ -172,7 +172,7 @@ private fun ReelPages(
     showsBack: Boolean,
     onIntent: (ReelIntent) -> Unit,
     onSaveClick: (Design) -> Unit,
-    lastPage: @Composable (Modifier) -> Unit,
+    lastPage: @Composable (List<CustomAccessibilityAction>) -> Unit,
 ) {
     val pagerState = rememberPagerAt(state, onIntent)
     val focusRequester = remember { FocusRequester() }

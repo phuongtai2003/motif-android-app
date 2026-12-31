@@ -100,7 +100,7 @@ internal fun LastPage(
     showsBack: Boolean,
     pageActions: List<CustomAccessibilityAction>,
     onBack: () -> Unit,
-    content: @Composable (Modifier) -> Unit,
+    content: @Composable (List<CustomAccessibilityAction>) -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         ColorClouds(Modifier.matchParentSize())
@@ -112,7 +112,7 @@ internal fun LastPage(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
                     ),
             ) {
-                content(Modifier.semantics(mergeDescendants = true) { customActions = pageActions })
+                content(pageActions)
             }
             BarRow(showsBack, onBack) { }
         }

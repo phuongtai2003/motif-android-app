@@ -15,10 +15,13 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -79,7 +82,8 @@ private object FakeLastPage : LastPageOfFeed {
     override fun LoadByItself(list: DesignList.Feed, designsLeft: Int) = Unit
 
     @Composable
-    override fun Content(list: DesignList.Feed, modifier: Modifier) = Text(LAST_PAGE, modifier)
+    override fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>) =
+        Text(LAST_PAGE, Modifier.semantics { customActions = pageActions })
 }
 
 private class ChangeableMotion : MotionDurationScale {

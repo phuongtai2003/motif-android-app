@@ -15,7 +15,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -38,11 +40,11 @@ private val LargestWidth = 480.dp
 internal fun LastPageContent(
     state: LastPageUiState,
     onIntent: (LastPageIntent) -> Unit,
-    modifier: Modifier = Modifier,
+    pageActions: List<CustomAccessibilityAction> = emptyList(),
 ) {
     val scrollState = rememberScrollState()
     val canScroll = scrollState.canScrollForward || scrollState.canScrollBackward
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             modifier = Modifier
                 .widthIn(max = LargestWidth)
@@ -58,7 +60,10 @@ internal fun LastPageContent(
                 text = stringResource(
                     if (state.isMoreOnTheWay) Res.string.feed_last_page_more else Res.string.feed_last_page_end,
                 ),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                modifier = Modifier.semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    customActions = pageActions
+                },
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.titleLarge,

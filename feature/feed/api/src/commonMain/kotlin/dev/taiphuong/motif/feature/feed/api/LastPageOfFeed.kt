@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.feature.feed.api
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import dev.taiphuong.motif.core.model.DesignList
 
 interface LastPageOfFeed {
@@ -9,5 +9,5 @@ interface LastPageOfFeed {
     fun LoadByItself(list: DesignList.Feed, designsLeft: Int)
 
     @Composable
-    fun Content(list: DesignList.Feed, modifier: Modifier)
+    fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>)
 }

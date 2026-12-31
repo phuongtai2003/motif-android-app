@@ -3,7 +3,7 @@ package dev.taiphuong.motif.feature.feed.impl.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.domain.generation.loadmore.DESIGNS_LEFT_FOR_NEXT_PAGE
@@ -26,10 +26,10 @@ internal class LastPageEntry : LastPageOfFeed {
     }
 
     @Composable
-    override fun Content(list: DesignList.Feed, modifier: Modifier) {
+    override fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>) {
         val viewModel = lastPageViewModel(list)
         val state by viewModel.state.collectAsStateWithLifecycle()
-        LastPageContent(state, viewModel::onIntent, modifier)
+        LastPageContent(state, viewModel::onIntent, pageActions)
     }
 
     @Composable
