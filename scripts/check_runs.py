@@ -7,7 +7,7 @@ from typing import List
 
 from benchmark_results import CannotRun, Run, is_color, read_run, read_template
 
-REQUIRED_BACKEND = "GPU"
+REQUIRED_BACKEND = "CPU"
 REQUIRED_VALID_RECIPES = 8
 RECIPE_LIMIT_MILLIS = 15000
 ALLOWED_REPAIRS = 2

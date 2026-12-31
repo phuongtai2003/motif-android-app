@@ -30,7 +30,7 @@ def saved_row(number, reply):
     }
 
 
-def write_result_file(folder, reply=json.dumps(RECIPE), backend="GPU", model_file="small.model"):
+def write_result_file(folder, reply=json.dumps(RECIPE), backend="CPU", model_file="small.model"):
     path = Path(folder) / f"{model_file}-{backend}.json"
     path.write_text(json.dumps({
         "modelFile": {"name": model_file},
@@ -51,7 +51,7 @@ class ReadRunTest(unittest.TestCase):
     def test_a_result_file_gives_its_model_backend_load_time_and_rows(self):
         path = write_result_file(self.folder)
         run = read_run(path)
-        self.assertEqual(("small.model", "GPU", 4562), (run.model_file, run.backend, run.load_millis))
+        self.assertEqual(("small.model", "CPU", 4562), (run.model_file, run.backend, run.load_millis))
         self.assertEqual(list(range(1, 11)), [row.number for row in run.rows])
 
     def test_a_reply_in_a_code_block_is_read(self):
