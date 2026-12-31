@@ -185,6 +185,14 @@ Approved on 31 December 2026:
 
 ## Checks
 
-- [ ] Review, for each pull request
-- [ ] Testing, for each pull request
-- [ ] Security testing, once at the end: typed text goes into two more prompts
+Pull request 1:
+
+- [x] Review: ready, 31 December 2026, dff352f1. Its four problems are fixed
+- [x] Testing: ready, 31 December 2026, 58130c91 on Android, eae8cb6b on the iOS simulator. By a second look 16 of the 20 screens and 19 of the 20 components show what was asked
+- [x] Security testing: ready, 31 December 2026, together with pull request 2
+
+Pull request 2:
+
+- [ ] Review
+- [ ] Testing
+- [ ] Security testing
