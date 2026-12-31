@@ -155,4 +155,4 @@ Pull request 2:
 - [x] Security testing: ready, 31 December 2026, 1e12c91f, for both pull requests. Its two low findings are fixed
 - [x] Testing: ready, 31 December 2026, 33e1eaae on Android, 3c98739f on the iOS simulator
 - [x] Review of the last four fixes: ready, 31 December 2026, b6ce0d26. Its two problems are fixed, soft texts on medium colors and a link that removed the button
-- [ ] Testing of the last four fixes
+- [x] Testing of the last four fixes: ready, 31 December 2026, 22253063 on Android and the iOS simulator
