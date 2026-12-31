@@ -3,6 +3,9 @@ package dev.taiphuong.motif.data.design.mapper
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.repository.sampleRecipes
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import kotlin.test.Test
@@ -29,6 +32,44 @@ class DesignRowsTest {
         )
         assertEquals("""{"title":"Slow Harbor","subtitle":"Evening Mix"}""", row.slotsJson)
         assertEquals("""["glassmorphism","calm","ocean"]""", row.tagsJson)
+    }
+
+    @Test
+    fun `a row holds its blocks as JSON and is empty for a template`() {
+        val arrangement = readBlocks("> big: 2.4 m | High tide", ComponentType.SCREEN)
+            ?.copy(looks = mapOf(BlockKind.BIG_VALUE to BlockLook.BIG_VALUE_PLAIN))
+
+        val arranged = sampleRecipes.first().copy(blocks = arrangement)
+            .toRow(ComponentType.SCREEN, DesignSource.FEED, createdAt = 5)
+
+        assertEquals(
+            """{"type":"SCREEN","rows":[{"isOnPanel":true,"blocks":[{"kind":"BIG_VALUE",""" +
+                """"lines":[["2.4 m","High tide"]]}]}],"looks":{"BIG_VALUE":"BIG_VALUE_PLAIN"}}""",
+            arranged.blocksJson,
+        )
+        assertNull(row.blocksJson)
+    }
+
+    @Test
+    fun `blocks that can't be read give no design`() {
+        val blocks = """{"type":"CARD","rows":[{"isOnPanel":true,"blocks":[{"kind":"TEXT","lines":[["Hi"]]}]}],""" +
+            """"looks":{"TEXT":"TEXT_QUOTE"}}"""
+        val changes = listOf(
+            "CARD" to "HOLOGRAM",
+            "true" to "\"true\"",
+            "\"kind\":\"TEXT\"" to "\"kind\":\"VIDEO\"",
+            "[[\"Hi\"]]" to "[]",
+            "[[\"Hi\"]]" to "[[]]",
+            "[[\"Hi\"]]" to "[[7]]",
+            "TEXT_QUOTE" to "BUTTON_FILLED",
+            "TEXT_QUOTE" to "TEXT_GOLDEN",
+            "looks" to "faces",
+        )
+
+        assertEquals(true, row.copy(blocksJson = blocks).toDesign() != null)
+        changes.forEach { (old, new) ->
+            assertNull(row.copy(blocksJson = blocks.replace(old, new)).toDesign(), "$old became $new")
+        }
     }
 
     @Test

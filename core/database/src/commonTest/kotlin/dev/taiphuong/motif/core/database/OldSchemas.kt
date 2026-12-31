@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.core.database
 
-internal val versionOneSchema = listOf(
+private val tablesOfVersionOne = listOf(
     "CREATE TABLE IF NOT EXISTS `designs` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
         "`templateId` TEXT NOT NULL, `componentType` TEXT NOT NULL, `title` TEXT NOT NULL, `tokensJson` " +
         "TEXT NOT NULL, `slotsJson` TEXT NOT NULL, `tagsJson` TEXT NOT NULL, `source` TEXT NOT NULL, " +
@@ -18,8 +18,21 @@ internal val versionOneSchema = listOf(
         "FOREIGN KEY(`designId`) REFERENCES `designs`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
     "CREATE INDEX IF NOT EXISTS `index_collection_designs_designId` ON `collection_designs` " +
         "(`designId`)",
+)
+
+internal val versionOneSchema = tablesOfVersionOne +
+    versionSchema(version = 1, identityHash = "84aeb22cdf04d316979ab5951d7b987c")
+
+internal val versionTwoSchema = tablesOfVersionOne + listOf(
+    "CREATE TABLE IF NOT EXISTS `tag_weights` (`kind` TEXT NOT NULL, `tag` TEXT NOT NULL, `pickedAt` " +
+        "INTEGER, `learned` REAL NOT NULL, PRIMARY KEY(`kind`, `tag`))",
+    "CREATE TABLE IF NOT EXISTS `design_lessons` (`designId` INTEGER NOT NULL, `amount` REAL NOT NULL, " +
+        "PRIMARY KEY(`designId`), FOREIGN KEY(`designId`) REFERENCES `designs`(`id`) ON UPDATE NO ACTION " +
+        "ON DELETE CASCADE )",
+) + versionSchema(version = 2, identityHash = "ccadea2d527a6d7ad23b5cfdd600b8ce")
+
+private fun versionSchema(version: Int, identityHash: String) = listOf(
     "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-    "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, " +
-        "'84aeb22cdf04d316979ab5951d7b987c')",
-    "PRAGMA user_version = 1",
+    "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '$identityHash')",
+    "PRAGMA user_version = $version",
 )

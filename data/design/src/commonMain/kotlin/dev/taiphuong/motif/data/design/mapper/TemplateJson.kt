@@ -70,9 +70,9 @@ internal fun <T> namingFailuresAfter(owner: String, parse: () -> T): T = try {
     throw IllegalArgumentException("$owner: ${e.message}", e)
 }
 
-private fun JsonObject.member(name: String): JsonElement = requireNotNull(this[name]) { "\"$name\" is missing" }
+internal fun JsonObject.member(name: String): JsonElement = requireNotNull(this[name]) { "\"$name\" is missing" }
 
-private fun JsonObject.text(name: String): String = member(name).asText(name)
+internal fun JsonObject.text(name: String): String = member(name).asText(name)
 
 internal fun JsonObject.obj(name: String): JsonObject = member(name).asObject(name)
 

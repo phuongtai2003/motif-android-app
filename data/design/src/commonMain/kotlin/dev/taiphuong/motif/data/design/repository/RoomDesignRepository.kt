@@ -14,6 +14,8 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.mapper.toDesign
 import dev.taiphuong.motif.data.design.mapper.toDesigns
 import dev.taiphuong.motif.data.design.mapper.toRow
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
+import dev.taiphuong.motif.domain.design.blocks.readableTokens
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -158,7 +160,7 @@ internal class RoomDesignRepository(
 
     override suspend fun saveCreated(recipe: Recipe, userPrompt: String): DesignWriteResult =
         writeOr(DesignWriteResult.Failed) {
-            val type = templateRepository.template(recipe.template)?.type ?: return DesignWriteResult.Failed
+            val type = templateRepository.manifestOf(recipe)?.type ?: return DesignWriteResult.Failed
             val createdId = designDao.insert(createdRow(type, recipe, userPrompt))
             DesignWriteResult.Written(DesignId(createdId))
         }
@@ -179,10 +181,15 @@ internal class RoomDesignRepository(
     private fun FeedRow.toDesign(): Design? = design.toDesign()?.copy(collectionCount = collectionCount)
 
     private suspend fun newRows(recipes: List<Recipe>, source: DesignSource): List<DesignEntity> {
-        val types = templateRepository.templates().associate { it.id to it.type }
         val now = currentTimeMillis()
-        return recipes.map { it.toRow(types.getValue(it.template), source, createdAt = now) }
+        return recipes.map { recipe ->
+            val manifest = checkNotNull(templateRepository.manifestOf(recipe)) { "Unknown template ${recipe.template}" }
+            recipe.withReadableText().toRow(manifest.type, source, createdAt = now)
+        }
     }
+
+    private fun Recipe.withReadableText(): Recipe =
+        if (blocks == null) this else copy(tokens = readableTokens(tokens))
 
     private fun componentTypeOf(row: DesignEntity): ComponentType? =
         ComponentType.entries.find { it.name == row.componentType }
@@ -195,7 +202,7 @@ internal class RoomDesignRepository(
 
     private fun createdRow(type: ComponentType, recipe: Recipe, userPrompt: String): DesignEntity {
         val now = currentTimeMillis()
-        return recipe.toRow(type, DesignSource.PROMPT, createdAt = now)
+        return recipe.withReadableText().toRow(type, DesignSource.PROMPT, createdAt = now)
             .copy(userPrompt = userPrompt, bookmarkedAt = now)
     }
 }
