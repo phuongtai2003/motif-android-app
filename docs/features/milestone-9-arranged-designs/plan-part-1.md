@@ -171,7 +171,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 ## Risks
 
 - **What makes this safe:** one screen is added, and Detail, the grids and the database keep their behavior. T-12 proves the one changed rule for Back.
-- **Status bar on iPhone:** Compose has no way for it that isn't deprecated. The way to try is the mode of the window, with Motif's own mode kept on its view. If that doesn't work on the simulator, the icons follow the app's mode as today, and the pull request says so.
+- **Status bar on iPhone:** Compose has no way for it that isn't deprecated. `StatusBarViewController` holds the screens and says how the icons look, and SwiftUI asks it.
 - **Two live designs with blur during a swipe.** Feed draws more of them today. AC-18 checks it on the vivo in part 4.
 - **The other thread changes Feed at the same time.** This part touches only its entry, the ids in its state and one parameter of the grid.
 

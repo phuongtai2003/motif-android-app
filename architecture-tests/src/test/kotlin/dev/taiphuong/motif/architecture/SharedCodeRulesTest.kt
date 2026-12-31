@@ -263,12 +263,27 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `the view controller of the iOS app names only itself and the mode of the app`() {
+    fun `the view controller of the iOS app names only itself, the status bar and the mode of the app`() {
         assertEquals(
-            setOf("UIViewController", "UIUserInterfaceStyle"),
+            setOf(
+                "NSLayoutConstraint",
+                "UIStatusBarStyle",
+                "UIStatusBarStyleDarkContent",
+                "UIStatusBarStyleDefault",
+                "UIStatusBarStyleLightContent",
+                "UIUserInterfaceStyle",
+                "UIViewController",
+                "addChildViewController",
+                "bottomAnchor",
+                "didMoveToParentViewController",
+                "leadingAnchor",
+                "topAnchor",
+                "trailingAnchor",
+                "translatesAutoresizingMaskIntoConstraints",
+            ),
             namesOfUiKit(readAll(productionCodeFiles).getValue(IOS_START_VIEW)),
             "The rest of UIKit also reads the clipboard and the device. MainViewController.ios.kt needs only the " +
-                "view controller and the light or dark mode.",
+                "view controller around the screens, the icons of the status bar and the light or dark mode.",
         )
     }
 
