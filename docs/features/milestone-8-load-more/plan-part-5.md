@@ -88,7 +88,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 | T-8 | AC-24, 25 | Running, after Cancel, battery saver, memory in light and dark, the sizes of today / pictures on both platforms | `FeedScreenScreenshotTest`, `FeedSizesScreenshotTest` |
 | T-9 | AC-22, 23 | The whole app with fakes / opened / no model call. Scrolled / a page without a tap. Detail opened near the end, the page ends / no second page | `LoadMoreTest` (`:shared`) |
 | T-10 | AC-22 | The emulator on the Mac with the real model / Feed scrolled / the page starts and designs come in | By hand |
-| T-11 | AC-28, 29 | Feed, the user, the test screen and the night ask / the model loads / the night starts on the GPU first, the others on the CPU, and a loaded engine serves all. CPU first without room for its cache / a start / the GPU | `ModelSessionTest`, `BackendFallbackTest` |
+| T-11 | AC-22 | The night has loaded the model / the user asks / the same engine answers. The GPU works, or fails / a start / the GPU, or the CPU | `ModelSessionTest`, `BackendFallbackTest` |
 
 ## Decisions
 
@@ -98,7 +98,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 4. **A page ends with another chip.** Today it goes on, because the user asked for it. Now nobody did, and the footer would count designs of another type.
 5. **Without a model Quick mix stays a button.** The request was about "Load more". Quick mix could start by itself too, because it needs no model and no power.
 6. **Heat ends nothing any more,** as the developer decided on 31 December. The vivo reported "moderate" in the middle of a page while it didn't feel hot, and Feed then waited for a tap. Android still slows the phone down by itself.
-7. **Create follows Feed to the CPU,** as the developer decided on 31 December, although a design then takes longer. The test screen follows Create, because it measures what Create does. The night stays on the GPU.
+7. **The model starts on the GPU everywhere,** and on the CPU only when the GPU fails. Feed and Create went to the CPU on 31 December and came back the same day, because the developer wants the faster model and a better way to deal with the freeze.
 8. **The reel does the same,** as the developer asked on 31 December. That comes with the third pull request of issue #393, which uses `LoadMore` and the same limit.
 
 ## Needs approval
@@ -107,8 +107,8 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 
 ## Risks
 
-- **It uses more battery, and memory more often.** The app holds up to 1.9 GB while a page runs on the CPU and up to a minute after it (1 GB on the GPU). A page took 95 seconds on the GPU of the vivo, and the CPU needs about two minutes. The vivo gets warm meanwhile ("moderate" after about a minute). Only scrolling brings the next page, and battery saver ends it.
-- **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back. Two threads instead of the engine's own number are smooth too, but need 9.6 seconds for a design, and the vivo still reached "moderate".
+- **It uses more battery, and memory more often.** While a page runs and up to a minute after it, Android counts about 0.9 GB for the app, and up to 1.5 GB of graphics memory that this mostly leaves out. A page took 95 seconds on the vivo, which gets warm meanwhile ("moderate" after about a minute). Only scrolling brings the next page, and battery saver ends it.
+- **Our build of the GPU library has to be made again for each new version of the engine,** see `litert-gpu/README.md`. If the GPU fails, the CPU is used: about 6 seconds for a design instead of 4 to 5, up to 1.9 GB, and a cache of 0.8 GB.
 - **A fast scroll still reaches the end first.** The first design took 23 seconds on the GPU of the vivo with a cold model.
 
 ## Checks
@@ -116,5 +116,4 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 - [x] Review: one small problem, fixed in step 6 (31 December, `ea17b9b`, fix `c705c17`)
 - [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`)
 - [x] Security testing: ready, no problem (31 December, `9ce7f3e1`)
-- [x] AC-28 on the vivo: the longest frame was 69 ms while the model loaded and wrote three designs, 1,500 ms on the GPU. A whole page was measured with two threads only: 24 ms (31 December)
-- [x] Review of the start on the CPU: one problem, the room for the cache in a download, fixed (31 December, `710a2757`)
+- [x] AC-28 and AC-29 on the vivo with our build: the longest frame while the model loaded was 57 ms in Feed and 81 ms in Create, and 85 ms while it wrote. With Google's library it was 1,650 ms. A model loads in 4.9 seconds instead of 4.6 (31 December, `d5d21d06`)

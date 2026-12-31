@@ -1,0 +1,187 @@
+diff --git a/ml_drift/cl/cl_operation.cc b/ml_drift/cl/cl_operation.cc
+--- a/ml_drift/cl/cl_operation.cc
++++ b/ml_drift/cl/cl_operation.cc
+@@ -16,6 +16,8 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <chrono>
++#include <cmath>
+ #include <cstddef>
+ #include <cstdint>
+ #include <limits>
+@@ -90,6 +92,72 @@
+   ABSL_RETURN_IF_ERROR(cl_args_.Bind(kernel_.kernel()));
+   return queue->Dispatch(kernel_, operation_->GetWorkGroupsCount(),
+                          operation_->work_group_size_, event);
++}
++
++absl::Status PiecesRun::FinishPiece(CLCommandQueue* queue) {
++  if (bytes_in_piece == 0) return absl::OkStatus();
++  ABSL_RETURN_IF_ERROR(queue->WaitForCompletion());
++  const double ms = std::chrono::duration<double, std::milli>(
++                        std::chrono::steady_clock::now() - piece_start)
++                        .count();
++  longest_ms = std::max(longest_ms, ms);
++  ++pieces;
++  bytes_in_piece = 0;
++  bytes_per_piece = std::clamp(
++      bytes_per_piece * std::clamp(target_ms / ms, 0.1, 2.0), min_bytes,
++      max_bytes);
++  return absl::OkStatus();
++}
++
++ABSL_ATTRIBUTE_NO_SANITIZE_CFI absl::Status ClOperation::RunInPieces(
++    CLCommandQueue* queue, double src_bytes, PiecesRun* run) {
++  ABSL_RETURN_IF_ERROR(cl_args_.Bind(kernel_.kernel()));
++  std::array<size_t, 3> local;
++  std::array<size_t, 3> groups;
++  int split = 0;
++  for (int i = 0; i < 3; ++i) {
++    local[i] = operation_->work_group_size_[i];
++    groups[i] = operation_->GetWorkGroupsCount()[i];
++    if (groups[i] > groups[split]) split = i;
++  }
++  // These numbers don't know the offset of a piece, so a kernel that uses them
++  // runs in one piece.
++  const std::string& code = operation_->code_;
++  const bool can_split = !code.empty() &&
++                         code.find("get_group_id") == std::string::npos &&
++                         code.find("get_num_groups") == std::string::npos &&
++                         code.find("get_global_size") == std::string::npos;
++  const double bytes_per_group = std::max(1.0, src_bytes / groups[split]);
++  size_t done = 0;
++  while (done < groups[split]) {
++    if (run->bytes_in_piece == 0) {
++      run->piece_start = std::chrono::steady_clock::now();
++    }
++    size_t count = groups[split] - done;
++    if (can_split) {
++      const double bytes_left = run->bytes_per_piece - run->bytes_in_piece;
++      count = std::min(
++          count, static_cast<size_t>(std::ceil(bytes_left / bytes_per_group)));
++    }
++    std::array<size_t, 3> offset = {0, 0, 0};
++    std::array<size_t, 3> global;
++    for (int i = 0; i < 3; ++i) global[i] = groups[i] * local[i];
++    offset[split] = done * local[split];
++    global[split] = count * local[split];
++    const int error_code = clEnqueueNDRangeKernel(
++        queue->queue(), kernel_.kernel(), 3, offset.data(), global.data(),
++        local.data(), 0, nullptr, nullptr);
++    if (error_code != CL_SUCCESS) {
++      return absl::UnknownError(absl::StrCat(
++          "Failed to run a piece - ", CLErrorCodeToString(error_code)));
++    }
++    done += count;
++    run->bytes_in_piece += count * bytes_per_group;
++    if (run->bytes_in_piece >= run->bytes_per_piece) {
++      ABSL_RETURN_IF_ERROR(run->FinishPiece(queue));
++    }
++  }
++  return absl::OkStatus();
+ }
+ 
+ ABSL_ATTRIBUTE_NO_SANITIZE_CFI absl::Status ClOperation::AddToCommandBuffer(
+diff --git a/ml_drift/cl/cl_operation.h b/ml_drift/cl/cl_operation.h
+--- a/ml_drift/cl/cl_operation.h
++++ b/ml_drift/cl/cl_operation.h
+@@ -15,6 +15,7 @@
+ #ifndef ML_DRIFT_CL_CL_OPERATION_H_
+ #define ML_DRIFT_CL_CL_OPERATION_H_
+ 
++#include <chrono>
+ #include <cstdint>
+ #include <memory>
+ #include <string>
+@@ -41,6 +42,21 @@
+ namespace ml_drift {
+ namespace cl {
+ 
++// State of a run in pieces, see ClOperation::RunInPieces.
++struct PiecesRun {
++  double target_ms = 10;
++  double min_bytes = 2 << 20;
++  double max_bytes = 6 << 20;
++  double bytes_per_piece = 3 << 20;
++  double bytes_in_piece = 0;
++  std::chrono::steady_clock::time_point piece_start;
++  int pieces = 0;
++  double longest_ms = 0;
++
++  // Waits for the piece and adapts the size of the next one to its time.
++  absl::Status FinishPiece(CLCommandQueue* queue);
++};
++
+ class ClOperation {
+  public:
+   ClOperation() = default;
+@@ -83,6 +99,11 @@
+   absl::Status SetDstBuffer(int index, Buffer* buffer);
+ 
+   absl::Status AddToQueue(CLCommandQueue* queue, CLEvent* event = nullptr);
++  // Runs the operation in pieces and waits after each one, so that other work
++  // of the GPU gets a turn in between. Small operations share a piece, so the
++  // caller has to finish the last one. `src_bytes` is the size of the input.
++  absl::Status RunInPieces(CLCommandQueue* queue, double src_bytes,
++                           PiecesRun* run);
+   absl::Status AddToCommandBuffer(cl_command_buffer_khr cb);
+   absl::Status AddToQueueForProfiling(ProfilingCommandQueue* queue, int n = 1,
+                                       int flush_period = 0);
+diff --git a/ml_drift/cl/inference_context.cc b/ml_drift/cl/inference_context.cc
+--- a/ml_drift/cl/inference_context.cc
++++ b/ml_drift/cl/inference_context.cc
+@@ -620,6 +620,21 @@
+   return absl::OkStatus();
+ }
+ 
++absl::Status InferenceContext::RunInPieces(CLCommandQueue* queue,
++                                           PiecesRun* run) {
++  for (auto& node : nodes_) {
++    if (absl::c_any_of(node.optional_tag,
++                       [&](int t) { return !enabled_tags_.contains(t); })) {
++      continue;
++    }
++    const Tensor* src =
++        node.inputs.empty() ? nullptr : GetTensor(node.inputs[0]);
++    const double src_bytes = src ? src->GetMemorySizeInBytes() : 0;
++    ABSL_RETURN_IF_ERROR(node.cl_operation.RunInPieces(queue, src_bytes, run));
++  }
++  return run->FinishPiece(queue);
++}
++
+ absl::StatusOr<int> InferenceContext::AddToQueue(CLCommandQueue* queue,
+                                                  int offset, int count,
+                                                  CLEvent* event) {
+diff --git a/ml_drift/cl/inference_context.h b/ml_drift/cl/inference_context.h
+--- a/ml_drift/cl/inference_context.h
++++ b/ml_drift/cl/inference_context.h
+@@ -107,6 +107,9 @@
+   // event will be used with last enqueue operation.
+   absl::Status AddToQueue(CLCommandQueue* queue, CLEvent* event = nullptr);
+ 
++  // Runs all operations in pieces and waits after each piece.
++  absl::Status RunInPieces(CLCommandQueue* queue, PiecesRun* run);
++
+   // Experimental API.
+   // This version of AddToQueue adds kernels one by one without any flush or
+   // command buffer optimizations.
+diff --git a/ml_drift/common/kernels/conv_weights_converter.cc b/ml_drift/common/kernels/conv_weights_converter.cc
+--- a/ml_drift/common/kernels/conv_weights_converter.cc
++++ b/ml_drift/common/kernels/conv_weights_converter.cc
+@@ -291,10 +291,11 @@
+ 
+ std::string GetLinearIndex() {
+   std::string c;
+-  c += "  int group_id = ucl::GetGroupId<1>() * args.groups_per_x + "
+-       "ucl::GetGroupId<0>();\n";
+-  c += "  int linear_index = group_id * ucl::GetGroupSize<0>() + "
+-       "ucl::GetLocalId<0>();\n";
++  // The work groups are (N, 1, 1), so this is the same number as with
++  // get_group_id(), but it also holds when the kernel runs in pieces with an
++  // offset.
++  c += "  int linear_index = ucl::GetGlobalId<1>() * args.groups_per_x * "
++       "ucl::GetGroupSize<0>() + ucl::GetGlobalId<0>();\n";
+   return c;
+ }
+ 

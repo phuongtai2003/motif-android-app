@@ -155,6 +155,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - `PagedDesignGrid` asks for an empty cell again every 50 ms, because Paging 3.5.3 forgets a request that comes before the list is connected. 3.6.0-alpha01 does too.
 - `LiteRtModelEngine` on iOS repeats a cancel every 100 ms, and `ModelSession` gives up on a reply after 60 s or 10 s after a cancel, because the engine can miss a cancel or hang.
 - `HttpModelTransfer` repeats `disconnect` until the read ends, because `HttpURLConnection` has no cancel. An HTTP library would end it.
+- The GPU library of the engine is our own build in `litert-gpu/`, because Google's freezes the screen while a model loads. A fix of [issue 4315](https://github.com/google-ai-edge/LiteRT-LM/issues/4315) would end it. `EngineBuildTest` fails when the engine gets a new version without a new build.
 - Guava is raised to 33.7.2 in `:data:generation`, until the engine brings a version without GHSA-xxph-c9ww-hj94.
 
 **iOS**
