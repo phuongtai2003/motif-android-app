@@ -3,7 +3,6 @@ package dev.taiphuong.motif.data.generation.download
 import dev.taiphuong.motif.data.generation.repository.ModelCatalog
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -67,20 +66,10 @@ internal class CoroutineDownloadJobs(
     private fun launchJob(info: ModelInfo, isFirstRunOfJob: Boolean) {
         show(info.id, DownloadJobState.Waiting)
         coroutines[info.id] = scope.launch {
-            runAndReportFailure(info, isFirstRunOfJob)
-            activeDownload.forget(info.id)
-            showIdle(info.id)
-        }
-    }
-
-    private suspend fun runAndReportFailure(info: ModelInfo, isFirstRunOfJob: Boolean) {
-        try {
             val ending = runUntilDone(info, isFirstRunOfJob)
             if (ending is RunEnding.Failed) failures.report(info.id, ending.reason)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            return
+            activeDownload.forget(info.id)
+            showIdle(info.id)
         }
     }
 

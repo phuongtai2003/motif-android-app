@@ -19,8 +19,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -112,6 +114,20 @@ class DataStoreTasteSettingsRepositoryTest {
         assertEquals(OnboardingStep.DONE, repository.observeStep().first())
         assertEquals(Feel(), repository.feel())
         assertFalse(repository.wantsFreshFeed())
+    }
+
+    @Test
+    fun `a step saved after a read error shows in the same flow`() = runTest {
+        FileSystem.SYSTEM.createDirectory(file)
+        val repository = openRepository()
+        val shownSteps = Channel<OnboardingStep>(Channel.UNLIMITED)
+        backgroundScope.launch { repository.observeStep().collect(shownSteps::send) }
+        assertEquals(OnboardingStep.DONE, shownSteps.receive())
+
+        FileSystem.SYSTEM.delete(file)
+        repository.setStep(OnboardingStep.TONES)
+
+        assertEquals(OnboardingStep.TONES, shownSteps.receive())
     }
 
     @Test

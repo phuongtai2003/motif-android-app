@@ -52,7 +52,7 @@
     <string name="settings_model_no_space">Not enough space. Free up %1$s.</string>
     <string name="settings_model_no_access">The server refused the download.</string>
     <string name="settings_model_check_failed">The file was damaged and was removed.</string>
-    <string name="settings_model_server_error">The download failed. Try again.</string>
+    <string name="settings_model_failed">The download failed. Try again.</string>
     <string name="settings_model_download">Download</string>
     <string name="settings_model_download_name">Download %1$s</string>
     <string name="settings_model_continue">Continue</string>

@@ -10,7 +10,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 
@@ -98,5 +100,19 @@ class ModelChoiceStoreTest {
         FileSystem.SYSTEM.createDirectory(file)
 
         assertFalse(ModelChoiceStore(openDataStore(file)).isAnswered.first())
+    }
+
+    @Test
+    fun `an answer saved after a read error shows in the same flow`() = runTest {
+        FileSystem.SYSTEM.createDirectory(file)
+        val store = ModelChoiceStore(openDataStore(file))
+        val shownAnswers = Channel<Boolean>(Channel.UNLIMITED)
+        backgroundScope.launch { store.isAnswered.collect(shownAnswers::send) }
+        assertFalse(shownAnswers.receive())
+
+        FileSystem.SYSTEM.delete(file)
+        store.saveAnswer()
+
+        assertTrue(shownAnswers.receive())
     }
 }

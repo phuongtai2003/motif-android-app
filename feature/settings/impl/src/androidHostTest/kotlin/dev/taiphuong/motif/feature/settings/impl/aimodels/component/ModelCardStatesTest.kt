@@ -109,8 +109,8 @@ class ModelCardStatesTest {
     }
 
     @Test
-    fun `a server error is read politely by a screen reader and has Retry`() {
-        showCard(ModelState.Failed(DownloadFailure.ServerError, savedBytes = 0))
+    fun `a failed download is read politely by a screen reader and has Retry`() {
+        showCard(ModelState.Failed(DownloadFailure.Other, savedBytes = 0))
 
         composeRule.onNodeWithText("The download failed. Try again.")
             .assertIsDisplayed()

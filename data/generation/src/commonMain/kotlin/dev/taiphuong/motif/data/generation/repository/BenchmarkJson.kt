@@ -10,7 +10,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-internal data class DeviceInfo(val model: String, val android: String, val sdk: Int)
+internal data class DeviceInfo(val model: String, val system: String)
 
 private val prettyJson = Json { prettyPrint = true }
 
@@ -22,8 +22,7 @@ internal fun benchmarkJsonObject(report: BenchmarkReport, savedAt: String, devic
         put("savedAt", savedAt)
         putJsonObject("device") {
             put("model", device.model)
-            put("android", device.android)
-            put("sdk", device.sdk)
+            put("system", device.system)
         }
         putJsonObject("modelFile") {
             put("name", report.modelFile.info.fileName)

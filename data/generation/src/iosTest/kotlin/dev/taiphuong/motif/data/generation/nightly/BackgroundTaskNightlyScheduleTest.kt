@@ -14,7 +14,9 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.IOException
@@ -94,6 +96,20 @@ class BackgroundTaskNightlyScheduleTest {
         assertEquals(NightlyScheduleResult.Failed, failingSchedule.turnOff())
         assertEquals(localTime(day = 30, hour = 22), queue.begin)
         assertTrue(failingSchedule.observeIsOn().first())
+    }
+
+    @Test
+    fun `a night turned on after a read error shows in the same flow`() = runTest {
+        FileSystem.SYSTEM.createDirectory(file)
+        val schedule = schedule(openDataStore(file))
+        val shownValues = Channel<Boolean>(Channel.UNLIMITED)
+        backgroundScope.launch { schedule.observeIsOn().collect(shownValues::send) }
+        assertFalse(shownValues.receive())
+
+        FileSystem.SYSTEM.delete(file)
+        schedule.turnOn()
+
+        assertTrue(shownValues.receive())
     }
 
     @Test

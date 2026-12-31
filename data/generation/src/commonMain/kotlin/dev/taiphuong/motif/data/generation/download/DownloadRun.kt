@@ -4,7 +4,10 @@ import dev.taiphuong.motif.data.generation.storage.ModelFiles
 import dev.taiphuong.motif.data.generation.storage.RunHistoryStore
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okio.IOException
 import okio.Path
@@ -34,6 +37,19 @@ internal class DownloadRun(
         info: ModelInfo,
         isFirstRunOfJob: Boolean,
         show: suspend (DownloadProgress) -> Unit,
+    ): RunEnding = try {
+        loadUnlessInstalled(info, isFirstRunOfJob, show)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        currentCoroutineContext().ensureActive()
+        RunEnding.Failed(DownloadFailure.Other)
+    }
+
+    private suspend fun loadUnlessInstalled(
+        info: ModelInfo,
+        isFirstRunOfJob: Boolean,
+        show: suspend (DownloadProgress) -> Unit,
     ): RunEnding {
         if (isFirstRunOfJob) runHistory.startJob(info.id, files.partialBytes(info))
         if (files.readyFile(info) != null) return RunEnding.Installed
@@ -49,7 +65,7 @@ internal class DownloadRun(
         partialFile: Path,
         show: suspend (DownloadProgress) -> Unit,
     ): RunEnding {
-        if (hasLoadedTooMuch(info)) return RunEnding.Failed(DownloadFailure.ServerError)
+        if (hasLoadedTooMuch(info)) return RunEnding.Failed(DownloadFailure.Other)
         val listener = RunListener(show)
         val madeProgress: Boolean
         val result = try {
@@ -61,7 +77,7 @@ internal class DownloadRun(
             TransferResult.Complete -> checkFile(info, partialFile, show)
 
             TransferResult.Interrupted -> when {
-                hasLoadedTooMuch(info) -> RunEnding.Failed(DownloadFailure.ServerError)
+                hasLoadedTooMuch(info) -> RunEnding.Failed(DownloadFailure.Other)
                 madeProgress -> RunEnding.TryAgain
                 else -> endRunWithoutProgress(info)
             }
@@ -70,7 +86,7 @@ internal class DownloadRun(
 
             TransferResult.Refused -> RunEnding.Failed(DownloadFailure.NoAccess)
 
-            TransferResult.ServerError -> RunEnding.Failed(DownloadFailure.ServerError)
+            TransferResult.ServerError -> RunEnding.Failed(DownloadFailure.Other)
         }
     }
 
@@ -86,7 +102,7 @@ internal class DownloadRun(
     private suspend fun endRunWithoutProgress(info: ModelInfo): RunEnding {
         val runs = runHistory.addRunWithoutProgress(info.id)
         val mayTryAgain = runs != null && runs < MAX_RUNS_WITHOUT_PROGRESS_IN_A_ROW
-        return if (mayTryAgain) RunEnding.TryAgain else RunEnding.Failed(DownloadFailure.ServerError)
+        return if (mayTryAgain) RunEnding.TryAgain else RunEnding.Failed(DownloadFailure.Other)
     }
 
     private suspend fun checkFile(

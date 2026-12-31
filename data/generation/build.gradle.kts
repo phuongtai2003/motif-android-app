@@ -45,6 +45,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(generateModelList)
             dependencies {
+                implementation(projects.core.datastore)
                 implementation(projects.domain.generation)
                 implementation(projects.domain.design)
                 implementation(libs.androidx.datastore.preferences)
@@ -60,7 +61,6 @@ kotlin {
             implementation(libs.litertlm.android)
         }
         iosMain.dependencies {
-            implementation(projects.core.datastore)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {

@@ -78,8 +78,8 @@ class HuggingFaceModelRepositoryDownloadTest {
     fun `a failure shows its reason and the saved bytes until the next download`() = runTest {
         partialFile.writeModel(PARTIAL_BYTES)
         val repository = openRepository()
-        failures.report(first.id, DownloadFailure.ServerError)
-        assertEquals(ModelState.Failed(DownloadFailure.ServerError, PARTIAL_BYTES), repository.stateOfFirst())
+        failures.report(first.id, DownloadFailure.Other)
+        assertEquals(ModelState.Failed(DownloadFailure.Other, PARTIAL_BYTES), repository.stateOfFirst())
 
         repository.download(first.id)
 
@@ -89,7 +89,7 @@ class HuggingFaceModelRepositoryDownloadTest {
     @Test
     fun `a failure is forgotten after a restart`() = runTest {
         partialFile.writeModel(PARTIAL_BYTES)
-        failures.report(first.id, DownloadFailure.ServerError)
+        failures.report(first.id, DownloadFailure.Other)
 
         val restarted = openRepository(failures = DownloadFailures())
 

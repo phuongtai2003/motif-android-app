@@ -11,6 +11,7 @@ import dev.taiphuong.motif.feature.settings.impl.Res
 import dev.taiphuong.motif.feature.settings.impl.settings_model_check_failed
 import dev.taiphuong.motif.feature.settings.impl.settings_model_checking
 import dev.taiphuong.motif.feature.settings.impl.settings_model_downloading
+import dev.taiphuong.motif.feature.settings.impl.settings_model_failed
 import dev.taiphuong.motif.feature.settings.impl.settings_model_in_use
 import dev.taiphuong.motif.feature.settings.impl.settings_model_no_access
 import dev.taiphuong.motif.feature.settings.impl.settings_model_no_space
@@ -19,7 +20,6 @@ import dev.taiphuong.motif.feature.settings.impl.settings_model_paused
 import dev.taiphuong.motif.feature.settings.impl.settings_model_ready
 import dev.taiphuong.motif.feature.settings.impl.settings_model_saved_gb
 import dev.taiphuong.motif.feature.settings.impl.settings_model_saved_mb
-import dev.taiphuong.motif.feature.settings.impl.settings_model_server_error
 import dev.taiphuong.motif.feature.settings.impl.settings_model_size_and_memory
 import dev.taiphuong.motif.feature.settings.impl.settings_model_size_gb
 import dev.taiphuong.motif.feature.settings.impl.settings_model_size_mb
@@ -104,5 +104,5 @@ private fun failureText(reason: DownloadFailure): String = when (reason) {
 
     DownloadFailure.CheckFailed -> stringResource(Res.string.settings_model_check_failed)
 
-    DownloadFailure.ServerError -> stringResource(Res.string.settings_model_server_error)
+    DownloadFailure.Other -> stringResource(Res.string.settings_model_failed)
 }

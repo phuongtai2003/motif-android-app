@@ -33,7 +33,10 @@ internal class AndroidDevice(private val context: Context) {
         return if (powerManager.isPowerSaveMode) RestReason.BATTERY_SAVER else null
     }
 
-    fun deviceInfo() = DeviceInfo(model = Build.MODEL, android = Build.VERSION.RELEASE, sdk = Build.VERSION.SDK_INT)
+    fun deviceInfo() = DeviceInfo(
+        model = Build.MODEL,
+        system = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+    )
 
     fun saveTime(): SaveTime {
         val now = ZonedDateTime.now()

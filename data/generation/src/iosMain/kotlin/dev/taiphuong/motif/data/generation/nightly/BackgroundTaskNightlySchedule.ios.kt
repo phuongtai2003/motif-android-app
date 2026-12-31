@@ -3,35 +3,31 @@ package dev.taiphuong.motif.data.generation.nightly
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
+import dev.taiphuong.motif.core.datastore.SavedPreferences
 import dev.taiphuong.motif.domain.generation.nightly.NightlySchedule
 import dev.taiphuong.motif.domain.generation.nightly.NightlyScheduleResult
 import dev.taiphuong.motif.domain.generation.nightly.firstNight
 import dev.taiphuong.motif.domain.generation.nightly.nextNight
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import okio.IOException
 
 private val isOnKey = booleanPreferencesKey("nightly_designs")
 
 internal class BackgroundTaskNightlySchedule(
-    private val dataStore: DataStore<Preferences>,
+    dataStore: DataStore<Preferences>,
     private val queue: NightlyTaskQueue,
     private val askForNotifications: suspend () -> Unit,
     private val now: () -> Instant,
 ) : NightlySchedule {
+    private val preferences = SavedPreferences(dataStore)
     private val lock = Mutex()
 
-    override fun observeIsOn(): Flow<Boolean> = dataStore.data
-        .map { it[isOnKey] ?: false }
-        .catch { error -> if (error is IOException) emit(false) else throw error }
-        .distinctUntilChanged()
+    override fun observeIsOn(): Flow<Boolean> =
+        preferences.observe(ifUnreadable = false) { it[isOnKey] ?: false }.distinctUntilChanged()
 
     override suspend fun turnOn(): NightlyScheduleResult {
         askForNotifications()
@@ -64,10 +60,5 @@ internal class BackgroundTaskNightlySchedule(
         return NightlyScheduleResult.Failed
     }
 
-    private suspend fun saveIsOn(isOn: Boolean): Boolean = try {
-        dataStore.edit { it[isOnKey] = isOn }
-        true
-    } catch (_: IOException) {
-        false
-    }
+    private suspend fun saveIsOn(isOn: Boolean): Boolean = preferences.save { it[isOnKey] = isOn }
 }

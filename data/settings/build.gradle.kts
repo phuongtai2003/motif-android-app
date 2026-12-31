@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.domain.settings)
+            implementation(projects.core.datastore)
             implementation(projects.core.model)
             implementation(libs.androidx.datastore.preferences)
             implementation(libs.kotlinx.coroutines.core)
@@ -15,7 +16,6 @@ kotlin {
             implementation(libs.koin.android)
         }
         iosMain.dependencies {
-            implementation(projects.core.datastore)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {
