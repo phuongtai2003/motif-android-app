@@ -87,6 +87,29 @@ class ReadBlocksTest {
     }
 
     @Test
+    fun `a picture without an emoji is left out and a row without one keeps its text`() {
+        assertNull(valuesOf("art: bowl"))
+        assertNull(valuesOf("art: 🍜 bowl"))
+        assertNull(valuesOf("art: -"))
+        assertEquals(listOf("☕"), valuesOf("art: ☕"))
+        assertEquals(listOf("", "Rice", "2 cups"), valuesOf("item: Rice | 2 cups"))
+        assertEquals(listOf("", "Rice"), valuesOf("item: Rice"))
+        assertEquals(listOf("", "Rice"), valuesOf("item: | Rice"))
+        assertEquals(listOf("🍚", "Rice"), valuesOf("item: 🍚 | Rice"))
+    }
+
+    @Test
+    fun `an emoji that came after Android 12 is left out`() {
+        val face = "\uD83E\uDEE0"
+        val jellyfish = "\uD83E\uDEBC"
+
+        assertNull(valuesOf("art: $face"))
+        assertEquals(listOf("", "Sea"), valuesOf("item: $jellyfish | Sea"))
+        assertEquals(listOf("Sea", "🏠 Home"), valuesOf("nav: $jellyfish Sea | 🏠 Home"))
+        assertEquals(listOf("🫖"), valuesOf("art: 🫖"))
+    }
+
+    @Test
     fun `numbers and states are repaired`() {
         val repaired = mapOf(
             "ring: 300% | asleep" to listOf("100", "asleep"),

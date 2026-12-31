@@ -110,7 +110,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 
 - [x] 1. The limit for each reply. `ModelEngine.kt`, `ModelSession.kt`, `LiteRtModelEngine.android.kt`, `LiteRtModelEngine.ios.kt`, the fake engine.
 - [x] 2. `canArrange` and the new descriptions. `Model.kt`, `ModelCatalog.kt`, `models.json`, `ModelRepository.kt`.
-- [ ] 3. `rule/BlocksOfType.kt` in `:domain:design`, with the table that `ReadyMadeFilesTest` has today, and the pictures and emoji in `ReadBlocks.kt` (AC-1, AC-3).
+- [x] 3. `rule/BlocksOfType.kt` in `:domain:design`, with the table that `ReadyMadeFilesTest` has today, and the pictures and emoji in `ReadBlocks.kt` (AC-1, AC-3).
 - [ ] 4. `arrange/` in `:domain:generation`: `ArrangeDesign.kt`, `ArrangeRequest.kt`, `ArrangeResult.kt`, `PartsPrompt.kt`, `ArrangePrompt.kt`, `ArrangedReply.kt` (AC-1, AC-4).
 - [ ] 5. The wording with the real model (AC-2, AC-3): prompts and drawing by the app's code, 10 of the 20 screens new. `docs/sample-prompts.md`.
 - [ ] 6. `FillFeedPage.kt` arranges the ready-made places. `MakeNightlyDesigns.kt` needs no change.

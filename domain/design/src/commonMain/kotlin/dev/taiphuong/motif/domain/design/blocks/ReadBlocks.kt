@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.design.blocks
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.rule.cutTo
+import dev.taiphuong.motif.domain.design.rule.wholeCharacters
 import kotlin.math.roundToInt
 
 private const val PANEL_MARK = ">"
@@ -12,9 +13,24 @@ private const val MOST_NUMBERS = 12
 private const val LARGEST_NUMBER = 999_999_999
 private const val MOST_STARS = 5.0
 private const val PERCENT_WHEN_MISSING = 50
+private const val FIRST_CODE_POINT_OF_PAIRS = 0x10000
 
 private val number = Regex("""((?<![0-9])-)?[0-9]+(,[0-9]{3}(?![0-9]))*(\.[0-9]+)?""")
 private val kindsWithEmptyFirstValue = setOf(BlockKind.LIST, BlockKind.TABLE, BlockKind.KEYS)
+private val emojiCategories = setOf(CharCategory.SURROGATE, CharCategory.OTHER_SYMBOL)
+private val emojiAfterVersion13 = listOf(
+    0x1F6DC..0x1F6DF,
+    0x1F7F0..0x1F7F0,
+    0x1F979..0x1F979,
+    0x1F9CC..0x1F9CC,
+    0x1FA75..0x1FA77,
+    0x1FA7B..0x1FA7F,
+    0x1FA87..0x1FA8F,
+    0x1FAA9..0x1FAAF,
+    0x1FAB7..0x1FABF,
+    0x1FAC3..0x1FACF,
+    0x1FAD7..0x1FAFF,
+)
 
 fun readBlocks(lines: String, type: ComponentType): BlockArrangement? {
     val rows = lines.lines().map { it.trim() }.distinct()
@@ -43,9 +59,22 @@ private fun readBlock(part: String): Block? {
 }
 
 private fun cleanValue(value: String): String =
-    value.filterNot { it == '{' || it == '}' }.trim().cutTo(LONGEST_VALUE)
+    value.filterNot { it == '{' || it == '}' }.withoutNewEmoji().trim().cutTo(LONGEST_VALUE)
 
-private fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
+private fun String.withoutNewEmoji(): String =
+    wholeCharacters().filterNot { character -> emojiAfterVersion13.any { codePointOf(character) in it } }
+        .joinToString("")
+
+private fun codePointOf(wholeCharacter: String): Int {
+    if (wholeCharacter.length == 1) return wholeCharacter.single().code
+    val (high, low) = wholeCharacter.toList()
+    return FIRST_CODE_POINT_OF_PAIRS + ((high - Char.MIN_HIGH_SURROGATE) shl 10) + (low - Char.MIN_LOW_SURROGATE)
+}
+
+private fun isEmoji(value: String): Boolean =
+    value.any { it.category in emojiCategories } && value.none { it.isLetterOrDigit() }
+
+internal fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
     val block = row.blocks.singleOrNull()
     val blockBefore = rows.lastOrNull()?.takeIf { it.isOnPanel == row.isOnPanel }?.blocks?.singleOrNull()
     if (block == null || !block.kind.isRepeated || block.kind != blockBefore?.kind) return rows + row
@@ -54,6 +83,8 @@ private fun addRow(rows: List<BlockRow>, row: BlockRow): List<BlockRow> {
 }
 
 private fun repairValues(kind: BlockKind, key: String, values: List<String>): List<String> = when (kind) {
+    BlockKind.PICTURE -> values.takeIf { isEmoji(values.first()) }.orEmpty()
+    BlockKind.LIST -> if (values.first().isEmpty() || isEmoji(values.first())) values else listOf("") + values
     BlockKind.CHAT -> listOf(key, values.joinToString(" "))
     BlockKind.TWO_SIDES, BlockKind.LINES -> values.take(kind.fewestValues)
     BlockKind.TAGS, BlockKind.CHOICE, BlockKind.NAVIGATION -> values.filter { it.isNotEmpty() }
