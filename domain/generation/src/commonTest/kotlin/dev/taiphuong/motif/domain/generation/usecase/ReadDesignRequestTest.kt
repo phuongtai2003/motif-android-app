@@ -25,8 +25,8 @@ class ReadDesignRequestTest {
 
     private fun TestScope.session() = ModelSession(engine, models, backgroundScope)
 
-    private suspend fun TestScope.sort(canArrange: Boolean = false) =
-        ReadDesignRequest(session(), FakeTemplateRepository())("a card for a trip", canArrange)
+    private suspend fun TestScope.sort(canArrange: Boolean = false, text: String = "a card for a trip") =
+        ReadDesignRequest(session(), FakeTemplateRepository())(text, canArrange)
 
     @Test
     fun `a good reply gives its wishes after one call`() = runTest {
@@ -61,10 +61,24 @@ class ReadDesignRequestTest {
 
     @Test
     fun `a named type stays for a model that arranges`() = runTest {
-        engine.queueReplies(EngineReply.Text("""{"component":"button"}""", stats = null))
+        engine.queueReplies(EngineReply.Text("""{"component":"list"}""", stats = null))
 
-        assertEquals(ReadRequestResult.Read(DesignWishes(ComponentType.BUTTON)), sort(canArrange = true))
+        val result = sort(canArrange = true, "a checklist for moving house")
+
+        assertEquals(ReadRequestResult.Read(DesignWishes(ComponentType.LIST)), result)
     }
+
+    @Test
+    fun `a type that the request does not name is a screen for a model that arranges and stays for another`() =
+        runTest {
+            listOf(true to ComponentType.SCREEN, false to ComponentType.LIST).forEach { (canArrange, expected) ->
+                engine.queueReplies(EngineReply.Text("""{"component":"list"}""", stats = null))
+
+                val result = sort(canArrange, "the score of a darts game between friends")
+
+                assertEquals(ReadRequestResult.Read(DesignWishes(expected)), result)
+            }
+        }
 
     @Test
     fun `sorting asks without a seed`() = runTest {

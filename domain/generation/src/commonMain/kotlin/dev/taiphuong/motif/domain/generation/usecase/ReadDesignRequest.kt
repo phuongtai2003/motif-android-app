@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.model.ReadRequestResult
 import dev.taiphuong.motif.domain.generation.rule.WishChoices
 import dev.taiphuong.motif.domain.generation.rule.buildSortingPrompt
+import dev.taiphuong.motif.domain.generation.rule.isNamedIn
 import dev.taiphuong.motif.domain.generation.rule.parseWishes
 
 class ReadDesignRequest(
@@ -21,8 +22,8 @@ class ReadDesignRequest(
 
             is EngineReply.Text -> {
                 val wishes = parseWishes(reply.text, choices)
-                val typeOfOpenRequest = if (canArrange) ComponentType.SCREEN else null
-                ReadRequestResult.Read(wishes.copy(component = wishes.component ?: typeOfOpenRequest))
+                val namedComponent = wishes.component?.takeIf { it.isNamedIn(text) } ?: ComponentType.SCREEN
+                ReadRequestResult.Read(if (canArrange) wishes.copy(component = namedComponent) else wishes)
             }
         }
     }

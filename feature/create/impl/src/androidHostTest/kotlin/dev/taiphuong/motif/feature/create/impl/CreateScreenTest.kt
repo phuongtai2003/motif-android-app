@@ -473,10 +473,10 @@ class CreateScreenTest {
         )
         val viewModel = createViewModelWith(ModelSession(engine, models), models, FakeDesignRepository(), templates)
         composeRule.setContent { MotifTheme { CreateScreen(viewModel, onShowDetail = {}, onNavigate = {}) } }
-        composeRule.onNode(textBox).performTextInput("The tide")
+        composeRule.onNode(textBox).performTextInput("A card for the tide")
         composeRule.onNodeWithText("Make it").performClick()
         awaitText("Make it again")
-        assertEquals("You are a designer. Design one card: The tide", engine.prompts.last().lines().first())
+        assertEquals("You are a designer. Design one card: A card for the tide", engine.prompts.last().lines().first())
 
         composeRule.onNodeWithText("Type").performClick()
         composeRule.onNodeWithText("Screen").performClick()
@@ -484,7 +484,10 @@ class CreateScreenTest {
         composeRule.onNodeWithText("Make it again").performClick()
 
         awaitText("Make it again")
-        assertEquals("You are a designer. Design one phone screen: The tide", engine.prompts.last().lines().first())
+        assertEquals(
+            "You are a designer. Design one phone screen: A card for the tide",
+            engine.prompts.last().lines().first(),
+        )
     }
 
     @Test
