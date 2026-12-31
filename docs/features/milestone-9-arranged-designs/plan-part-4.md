@@ -22,41 +22,10 @@ AC-1 to AC-5 and AC-18. AC-6, AC-7 and AC-9 hold once more for what Gemma writes
 | Before building: 40 screens and 20 components | All usable. Weak: a chess clock, a calculator, seats in a cinema | Screens 7.5 s, 11 s, components 3 s, 7.5 s |
 | 20 screens by the app's own code, 10 of them new | 20 usable, 17 show what was asked. Weak: a queue number, a recipe, a translation. The karaoke screen copied words of the prompt, which is fixed | 6.6 s, 10 s |
 | 20 components by the app's own code, 10 of them new | 20 of the right type, all show what was asked | 3.1 s, 5 s |
-| The same 40, with the type that the sorting finds | All usable. 16 of 20 screens show what was asked, 8 of them as a component. Weak: a scoreboard, a countdown, a translation, a recipe. **Only 13 of 20 components get the type we expected,** mostly because the request names none. 17 of 20 show what was asked. Weak: a choice of units, a passport date, a planet spinner. So AC-3 holds when the type is named or chosen. Two other wordings were no better | As above |
-| Sorting | 18 of 20 components stay right, 15 of 20 screens become one. The other five get a component, such as a card for a boarding pass | up to 2.4 s, measured in Milestone 7 |
+| Finding the type, 40 requests that were not used while building | With the check in code 20 of 20 screens stay a screen, without it 14. 19 of 20 components are right, with and without it | 1.8 s |
+| Finding the type, the 60 older requests | 28 of 30 screens, before 20. Missed: a bank card and a tarot card. Of 30 components 19, before 22, because the others name no component, such as "something that shows my next flight", and are a screen now | |
+| 33 more screens, most of them forms, before and after the last fixes | A field without a button: 3 of 8, then 0 of 9. A form without fields: 2 of 13, then 0 of 13 | 6.1 s, 11 s |
 | Sorting by a small model, Qwen3 1.7B | Names no type for most requests, with today's wording and the new one. So one wording is enough | |
-
-## Signatures
-
-```kotlin
-// :domain:generation
-interface ModelEngine { suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String? = null): EngineReply }
-class ModelSession { suspend fun reply(/* as today, */ maxOutputTokens: Int = settings.maxOutputTokens): EngineReply }
-data class ModelInfo(/* as today, */ val canArrange: Boolean = false)            // "canArrange" in models.json
-suspend fun ModelRepository.canArrange(): Boolean                                 // of the picked model
-
-// :domain:generation, folder arrange/
-data class ArrangeRequest(val type: ComponentType, val text: String, val asksForColors: Boolean, val requestedBy: RequestedBy)
-class ArrangeDesign { suspend operator fun invoke(request: ArrangeRequest, readyMade: List<ReadyMade>, random: Random): ArrangeResult }
-sealed interface ArrangeResult {
-    data class Arranged(val name: String, val colors: Map<String, TokenValue>, val blocks: BlockArrangement) : ArrangeResult
-    data class Failed(val reason: FailureReason) : ArrangeResult
-}
-internal fun buildPartsPrompt(text: String): String
-internal fun readParts(reply: String): List<BlockKind>
-internal fun buildArrangePrompt(request: ArrangeRequest, kinds: List<BlockKind>, examples: List<ReadyMade>): String
-internal fun readArrangedReply(reply: String, request: ArrangeRequest): ArrangeResult.Arranged?
-
-// :domain:design, rule/
-data class BlocksOfType(val main: List<BlockKind>, val others: List<BlockKind>)
-val ComponentType.blocks: BlocksOfType                                            // moves out of ReadyMadeFilesTest
-fun BlockArrangement.onlyBlocksOfType(): BlockArrangement?
-
-// :domain:taste, rule/
-fun planArranged(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes, random: Random): Recipe
-```
-
-`CreateUiState` and `FeedUiState` get `canArrange`. `CreateDesignResult.NoTemplate` stays, for small models only.
 
 ## Behavior
 
@@ -71,7 +40,7 @@ fun planArranged(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes,
 
 **Create with Gemma**
 
-- The sorting knows "screen". A request that names no type becomes a screen, because a screen can show anything. The Type tile shows it and can change it. "From my tastes" there draws a type like a page of Feed.
+- The sorting knows "screen". A request that names no component becomes a screen, because a screen can show anything. Code checks this with a short list of English words for each type. The Type tile shows it and can change it. "From my tastes" there draws a type like a page of Feed.
 - Cards and buttons are arranged too, no longer filled into templates. So one type has more than a few layouts.
 - Colors: a wished or picked tone uses its palettes, the ones that the tile shows. Without a tone Gemma picks five colors that fit the subject, and the design gets no tone tag, so that a save teaches nothing wrong.
 
@@ -123,6 +92,10 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] Fix: Create moves Gemma's `primary` toward the text color until it has 1.9:1 against the page and the panel.
 - [x] Fix: a value can't leave its quotes in the copied prompt, and the month of a calendar has quotes.
 - [x] Fix: a name from Gemma has at most 60 characters.
+- [x] Fix: with Gemma, a component counts only when the request names it. `NamedComponent.kt`, `ReadDesignRequest.kt`.
+- [x] Fix: a screen with a field is offered a button, and the hint asks for one line for each field. `PartsPrompt.kt`, `ArrangePrompt.kt`.
+- [x] Fix: a repeated button or block goes. `ArrangedReply.kt`.
+- [x] Fix: text has 7:1 in Gemma's colors, 4.5:1 left medium colors hard to read. `ReadableTokens.kt`, `CreateDesign.kt`.
 
 ## Test cases
 
@@ -180,4 +153,5 @@ Pull request 2:
 
 - [x] Review: ready, 31 December 2026, 1e12c91f. Its problem with pale buttons is fixed. A second one is accepted: a request without a type that Gemma read as a screen stays a screen after a change to a small model
 - [x] Security testing: ready, 31 December 2026, 1e12c91f, for both pull requests. Its two low findings are fixed
-- [x] Testing: ready, 31 December 2026, 33e1eaae on Android, 3c98739f on the iOS simulator, only documents changed after that. AC-3 is met only for a named or chosen type, which the developer accepted on the same day
+- [x] Testing: ready, 31 December 2026, 33e1eaae on Android, 3c98739f on the iOS simulator
+- [ ] Review and testing of the last four fixes

@@ -311,12 +311,12 @@ Writing costs about 45 ms a token, so the reply for a template is one line of fl
 
 - Unknown template: reject. Unknown tokens, slots or blocks: drop.
 - Numbers are clamped, wrong colors and options get the default, texts are trimmed and cut.
-- `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white.
+- `text` needs 4.5:1 against the blended surface and `bg`, otherwise near-black or near-white. In colors that Gemma picks it needs 7:1, and code moves `bg` and `surface` for that.
 - From Milestone 8, same template and nearly the same colors as one of the last 30 designs of Feed: invalid for Load more.
 
 ### 7.7 Reading a request or a picture
 
-A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with "none" for what is not said. Values outside the lists are dropped. It can't fail a request: a broken reply means empty wishes. The user's text still goes into the prompt of 7.5. For a picture, code puts the picture's colors in place of Gemma's.
+A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with "none" for what is not said. Values outside the lists are dropped. It can't fail a request: a broken reply means empty wishes. With a Gemma model, code keeps a component only when the request names it in English, such as "card" or "graph". Otherwise it becomes a screen. The user's text still goes into the prompt of 7.5. For a picture, code puts the picture's colors in place of Gemma's.
 
 ## 8. Rendering
 
