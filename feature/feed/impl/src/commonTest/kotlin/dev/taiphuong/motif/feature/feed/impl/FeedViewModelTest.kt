@@ -18,6 +18,7 @@ import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.Design
@@ -123,26 +124,13 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `the types are the ones with a template in the order of ComponentType and none is selected`() = runTest {
-        val templates = FakeTemplateRepository(
-            listOf(musicCard03.copy(type = ComponentType.LOADER), buttonTemplate, musicCard03, musicCard03),
-        )
-
-        val state = viewModelOf(FakeDesignRepository(listOf(tidalGlass)), templates).state.value
-
-        assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON, ComponentType.LOADER), state.types)
-        assertNull(state.selectedType)
-    }
-
-    @Test
-    fun `a screen in the feed has a cell but the types don't name it`() = runTest {
+    fun `a screen in the feed has a cell`() = runTest {
         val screen = Design(DesignId(3), sampleBlocks.first().recipe)
 
         val viewModel = viewModelOf(FakeDesignRepository(listOf(screen, tidalGlass)))
 
         assertEquals(listOf(ComponentType.SCREEN, ComponentType.CARD), viewModel.shownCells().map { it.type })
         assertFalse(viewModel.state.value.firstHasNoCell)
-        assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON), viewModel.state.value.types)
     }
 
     @Test
@@ -735,6 +723,23 @@ class FeedViewModelTest {
         awaitEndOfMix(viewModel, MixState.ADDED)
 
         assertEquals(List(20) { buttonTemplate.id }, repository.addedPages.single().map { it.template })
+    }
+
+    @Test
+    fun `each type without a design in Feed fills itself with 20 of its own`() = runTest {
+        useQueuedMain()
+        ComponentType.entries.forEach { type ->
+            val otherType = if (type == ComponentType.CARD) lemonPress else tidalGlass
+            val repository = FakeDesignRepository(listOf(otherType), bothTemplates)
+            val viewModel = viewModelOf(repository, FakeTemplateRepository(bothTemplates, readyMade = sampleReadyMade))
+            runCurrent()
+
+            viewModel.onIntent(FeedIntent.SelectType(type))
+            awaitEndOfMix(viewModel, MixState.ADDED)
+
+            assertEquals(20, repository.addedPages.single().size)
+            assertEquals(List(20) { type }, viewModel.shownCells().map { it.type })
+        }
     }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
@@ -18,6 +19,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
     mix: MixState = MixState.READY,
     onModelBenchmarkClick: (() -> Unit)? = null,
     offersUndo: Boolean = false,
+    selectedType: ComponentType? = null,
 ) {
     val drawnFrame = mutableIntStateOf(0)
     setContent {
@@ -29,6 +31,7 @@ internal fun ComposeContentTestRule.showFeedWithSecondFrame(
             mix = mix,
             onModelBenchmarkClick = onModelBenchmarkClick,
             offersUndo = offersUndo,
+            selectedType = selectedType,
         )
     }
     waitForIdle()

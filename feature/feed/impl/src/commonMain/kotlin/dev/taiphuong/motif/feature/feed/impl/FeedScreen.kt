@@ -160,7 +160,7 @@ internal fun FeedContent(
             topBar = {
                 Column {
                     FeedTitleBar(scrollBehavior, { onIntent(FeedIntent.OpenSettings) }, onModelBenchmarkClick)
-                    TypeBar(state.types, state.selectedType, { onIntent(FeedIntent.SelectType(it)) })
+                    TypeBar(state.selectedType, { onIntent(FeedIntent.SelectType(it)) })
                 }
             },
             snackbarHost = { SnackbarHost(snackbarHostState) },

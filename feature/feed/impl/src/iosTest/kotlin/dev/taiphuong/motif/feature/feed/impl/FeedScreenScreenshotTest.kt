@@ -5,6 +5,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.RestReason
@@ -18,6 +19,28 @@ class FeedScreenScreenshotTest {
 
     @Test
     fun feedDark() = capture("feedDark", cellsOfThreeTypes, darkTheme = true)
+
+    @Test
+    fun mixedLight() = capture("mixedLight", cellsOfMixedFeed, darkTheme = false)
+
+    @Test
+    fun mixedDark() = capture("mixedDark", cellsOfMixedFeed, darkTheme = true)
+
+    @Test
+    fun screensPicked() = iosPicture("${this::class.qualifiedName}.screensPicked", 412, 915, density = 3f) {
+        FeedPicture(cellsOfScreens, darkTheme = false, selectedType = ComponentType.SCREEN)
+    }
+
+    @Test
+    fun mixedPane() = iosPicture("${this::class.qualifiedName}.mixedPane", 800, 1000, density = 1.5f) {
+        FeedPicture(cellsOfMixedFeed, darkTheme = false, selectedDesign = cellsOfMixedFeed.first().id)
+    }
+
+    @Test
+    fun mixedLargeFont() =
+        iosPicture("${this::class.qualifiedName}.mixedLargeFont", 412, 915, density = 3f, fontScale = 2f) {
+            FeedPicture(cellsOfMixedFeed, darkTheme = false)
+        }
 
     @Test
     fun emptyLight() = capture("emptyLight", emptyList(), darkTheme = false, MixState.FAILED)

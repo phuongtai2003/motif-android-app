@@ -61,7 +61,6 @@ internal class FeedViewModel(
     private val seenDesigns = mutableSetOf<DesignId>()
 
     init {
-        viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
         viewModelScope.launch { followIdsOfSelectedType() }
         viewModelScope.launch { followFeedNumber() }
@@ -254,11 +253,6 @@ internal class FeedViewModel(
         modelRepository.models.collect { models ->
             _state.update { it.copy(hasModel = models.any { model -> model.state == ModelState.Ready }) }
         }
-    }
-
-    private suspend fun showTypesWithTemplate() {
-        val typesWithTemplate = templateRepository.templates().map { it.type }
-        _state.update { it.copy(types = ComponentType.entries.filter { type -> type in typesWithTemplate }) }
     }
 
     private suspend fun followFirstDesignOfSelectedType() {

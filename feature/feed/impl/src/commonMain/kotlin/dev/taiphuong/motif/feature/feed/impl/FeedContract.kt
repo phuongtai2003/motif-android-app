@@ -20,7 +20,6 @@ internal fun MixState.after(loadMore: LoadMoreState): MixState = when (loadMore)
 }
 
 internal data class FeedUiState(
-    val types: List<ComponentType> = emptyList(),
     val selectedType: ComponentType? = null,
     val cells: Flow<PagingData<DesignCell>> = emptyFlow(),
     val ids: List<DesignId> = emptyList(),

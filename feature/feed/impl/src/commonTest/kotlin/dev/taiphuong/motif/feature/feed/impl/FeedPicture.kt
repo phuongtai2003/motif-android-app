@@ -42,7 +42,6 @@ internal val cellsOfTenDesigns = listOf(
 internal val cellsEndingWithLongestName = cellsOfTenDesigns.dropLast(1) + cardCell(10, "Electric Passport")
 
 internal fun feedStateOf(cells: List<DesignCell>) = FeedUiState(
-    types = listOf(ComponentType.CARD, ComponentType.BUTTON),
     firstDesign = cells.firstOrNull()?.id,
     feedNumber = 1,
 )
@@ -57,12 +56,14 @@ internal fun FeedPicture(
     onModelBenchmarkClick: (() -> Unit)? = null,
     offersUndo: Boolean = false,
     loadMore: LoadMoreState? = null,
+    selectedType: ComponentType? = null,
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     if (offersUndo) OfferUndo(snackbarHostState)
     MotifTheme(darkTheme = darkTheme) {
         FeedContent(
             state = feedStateOf(cells).copy(
+                selectedType = selectedType,
                 mix = mix,
                 hasModel = loadMore != null,
                 loadMore = loadMore ?: LoadMoreState.Ready,
