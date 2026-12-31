@@ -122,7 +122,11 @@ internal class LiteRtModelEngine(
     private val mutex = Mutex()
     private var loadedModel: LoadedModel? = null
 
-    override suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult = withEngineLock {
+    override suspend fun load(
+        modelFile: ModelFile,
+        settings: EngineSettings,
+        firstBackend: Backend,
+    ): EngineLoadResult = withEngineLock {
         closeModel()
         resultOf(onFailure = EngineLoadResult::Failed) {
             space.requireRoomForCache(modelFile.info)

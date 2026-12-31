@@ -9,11 +9,12 @@ Feed asks the model for the next 20 designs before the user reaches the end. "Lo
 - **AC-22** With a model on the phone, the next page starts by itself as soon as fewer than 10 designs are left below the screen. It asks for the selected type, or all.
 - **AC-23** One page at a time, so this never gets more than 29 designs ahead. Without scrolling, no second page starts. Nothing starts while Feed isn't on screen.
 - **AC-24** Who reaches the end earlier sees "7 of 20 designs ready", the bar, "Cancel" and "Quick mix". Nothing on screen moves when a design comes in.
-- **AC-25** After "Cancel", a failure, a full storage, battery saver or a phone that is too hot, no page starts by itself. The end of Feed then shows "Load more", "Quick mix" and the line of today that says why. A tap on "Load more" makes a page, and if that goes well, the next ones start by themselves again.
+- **AC-25** After "Cancel", a failure, a full storage or battery saver, no page starts by itself. The end of Feed then shows "Load more", "Quick mix" and the line of today that says why. A tap on "Load more" makes a page, and if that goes well, the next ones start by themselves again.
 - **AC-26** Another type chip ends a running page. What is stored stays, and the new type gets its own page when it needs one.
 - **AC-27** Without a model everything stays as it is.
+- **AC-28** On the vivo no frame takes longer than 100 ms while a page starts and runs.
 
-They replace AC-9 of `plan.md` and the part of AC-2 about another chip. All others stay: the page pauses in the background, requests of the user go first, and battery saver and heat mix the rest of the page without the model.
+They replace AC-9 of `plan.md` and the part of AC-2 about another chip. All others stay: the page pauses in the background, requests of the user go first, and battery saver mixes the rest of the page without the model. The check for heat of parts 1 and 3 is gone, for a page and for the night.
 
 ## Approach
 
@@ -77,7 +78,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 | ID | Covers | Given / when / then | Test file |
 |---|---|---|---|
 | T-1 | AC-22, 23 | Ready / near the end twice / one page of that type. After it, near again / the next one | `LoadMoreTest` (`:domain:generation`) |
-| T-2 | AC-25 | Paused, each failure, not stored, battery saver, heat / near the end / nothing. A tap that goes well, then near / a page each | `LoadMoreTest` |
+| T-2 | AC-25 | Paused, each failure, not stored, battery saver / near the end / nothing. A tap that goes well, then near / a page each | `LoadMoreTest` |
 | T-3 | AC-26 | A page runs / `stop()` / the model stops, designs stay, Ready. A failure / `stop()` / the failure stays | `LoadMoreTest` |
 | T-4 | AC-22, 23 | 20 designs at 412 dp / shown / not called. Scrolled until 9 are left / called once. Null and back while near / called again. Empty / never. A footer without cells / called | `PagedDesignGridTest` |
 | T-5 | AC-22, 25 to 27 | Near the end, Cancel, another chip, a fresh Feed, no model, a running quick mix / the state and the pages in the repository | `FeedViewModelTest` |
@@ -86,29 +87,32 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 | T-8 | AC-24, 25 | Running, after Cancel, battery saver, memory in light and dark, the sizes of today / pictures on both platforms | `FeedScreenScreenshotTest`, `FeedSizesScreenshotTest` |
 | T-9 | AC-22, 23 | The whole app with fakes / opened / no model call. Scrolled / a page without a tap. Detail opened near the end, the page ends / no second page | `LoadMoreTest` (`:shared`) |
 | T-10 | AC-22 | The emulator on the Mac with the real model / Feed scrolled / the page starts and designs come in | By hand |
+| T-11 | AC-28 | Feed, the user and the night ask / the model loads / Feed starts on the CPU first, the others on the GPU, and a loaded engine serves all. CPU first without room for its cache / a start / the GPU | `ModelSessionTest`, `BackendFallbackTest` |
 
 ## Decisions
 
 1. **10 designs before the end.** On a phone, Feed starts a new day with 20 designs and shows about 6, so opening the app alone never loads the model. The first swipes do. A limit of 20 would load it at every opening.
-2. **After a problem only a tap goes on,** also when the phone is cool again. So a phone that got warm rests until the user asks.
+2. **After a problem only a tap goes on,** also when the problem is over, so that nothing fails again and again without being asked for.
 3. **Quick mix stays beside "Cancel".** Otherwise nobody with a model would see it any more. It is also the quick way out for who scrolls faster than the model writes.
 4. **A page ends with another chip.** Today it goes on, because the user asked for it. Now nobody did, and the footer would count designs of another type.
 5. **Without a model Quick mix stays a button.** The request was about "Load more". Quick mix could start by itself too, because it needs no model and no power.
-6. **The reel does the same,** as the developer asked on 31 December. That comes with the third pull request of issue #393, which uses `LoadMore` and the same limit.
+6. **Heat ends nothing any more,** as the developer decided on 31 December. The vivo reported "moderate" in the middle of a page while it didn't feel hot, and Feed then waited for a tap. Android still slows the phone down by itself.
+7. **The reel does the same,** as the developer asked on 31 December. That comes with the third pull request of issue #393, which uses `LoadMore` and the same limit.
 
 ## Needs approval
 
 - The two rules in `conventions.md` and `preferences.md` change, because they forbid this today.
-- **The vivo, about 10 minutes,** only with your own yes and after its night to 1 January was checked: scrolling while the model loads and writes. An emulator runs the model on the CPU, so it can't show this. The merge doesn't wait for it.
 
 ## Risks
 
-- **It uses more battery, and memory more often.** The model holds about 0.9 GB while a page runs and up to a minute after it. A page took 95 seconds on the vivo. Only scrolling brings the next one, and heat and battery saver end it.
-- **Scrolling is close to its limit while the model writes:** 91.6% of the frames within 32 ms on the vivo, the goal is 90%. That is now the normal case. Scrolling while the model loads was never measured. If it is too slow, the next design waits until the grid stands still.
-- **A fast scroll still reaches the end first.** The first design took 23 seconds on the vivo with a cold model, the others about 4 each.
+- **It uses more battery, and memory more often.** The app holds up to 1.9 GB while a page runs on the CPU and up to a minute after it (1 GB on the GPU). A page took 95 seconds on the GPU of the vivo, and the CPU needs about two minutes. The vivo gets warm meanwhile ("moderate" after about a minute). Only scrolling brings the next page, and battery saver ends it.
+- **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back. Two threads instead of the engine's own number are smooth too, but need 9.6 seconds for a design, and the vivo still reached "moderate".
+- **A fast scroll still reaches the end first.** The first design took 23 seconds on the GPU of the vivo with a cold model.
 
 ## Checks
 
 - [x] Review: one small problem, fixed in step 6 (31 December, `ea17b9b`, fix `c705c17`)
-- [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`). Scrolling while the model loads is not measured, it needs a phone
+- [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`)
 - [x] Security testing: ready, no problem (31 December, `9ce7f3e1`)
+- [x] AC-28 on the vivo: the longest frame was 69 ms while the model loaded and wrote three designs, 1,500 ms on the GPU. A whole page was measured with two threads only: 24 ms (31 December)
+- [x] Review of the start on the CPU: one problem, the room for the cache in a download, fixed (31 December, `710a2757`)

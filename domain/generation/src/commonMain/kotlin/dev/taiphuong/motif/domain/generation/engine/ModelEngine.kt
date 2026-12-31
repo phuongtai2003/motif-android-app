@@ -3,7 +3,11 @@ package dev.taiphuong.motif.domain.generation.engine
 import dev.taiphuong.motif.domain.generation.model.ModelFile
 
 interface ModelEngine {
-    suspend fun load(modelFile: ModelFile, settings: EngineSettings): EngineLoadResult
+    suspend fun load(
+        modelFile: ModelFile,
+        settings: EngineSettings,
+        firstBackend: Backend = Backend.GPU,
+    ): EngineLoadResult
 
     suspend fun reply(prompt: String, seed: Int?, jsonSchema: String? = null): EngineReply
 

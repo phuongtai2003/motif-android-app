@@ -14,7 +14,7 @@ Load more:
 - **AC-2** The footer says how many of the 20 are ready. "Cancel" stops the model and keeps what is there. The page goes on during a turn and a visit to Detail, Create or Library. Another type chip ends it (AC-26 in `plan-part-5.md`).
 - **AC-3** Name, texts and colors come from the model, template, sizes and motion from the tastes, as in Quick mix. No name comes twice in a page. A design that looks almost like one of the last 30 (same template, nearly the same colors) counts as a bad reply.
 - **AC-4** After two bad replies the mixed design that code had planned takes that place, so a page always ends with 20.
-- **AC-5** With battery saver on, or a phone that is too hot, code mixes the rest of the page, and the footer says why. Without a model the footer stays as it is today.
+- **AC-5** With battery saver on, code mixes the rest of the page, and the footer says why. Without a model the footer stays as it is today.
 - **AC-6** When the model fails (memory, space, time), the page ends. The footer names the reason, and what is there stays.
 - **AC-7** When the user leaves the app, the design that is being written is still stored. Then the model closes, and the page goes on when the user is back.
 - **AC-8** Each step of a request in Create waits for at most one design of the page.
@@ -30,7 +30,7 @@ A new day:
 At night:
 
 - **AC-14** Settings has a switch "New designs every night". It is off until the user turns it on, and it needs a model.
-- **AC-15** With it on, the app makes designs once a night while the phone charges, nobody uses it and storage is not low. It stops after 9 minutes, or when the phone is used, unplugged or too hot. Each design is stored at once, and the model closes at the end.
+- **AC-15** With it on, the app makes designs once a night while the phone charges, nobody uses it and storage is not low. It stops after 9 minutes, or when the phone is used or unplugged. Each design is stored at once, and the model closes at the end.
 - **AC-16** The night fills up to 20 night designs that the user has not seen yet. After five nights without opening the app there are 20, not 100.
 - **AC-17** One silent notification says "{n} new designs are ready", and a tap opens Motif. If nothing was made, there is none. The switch asks for the permission, and without it the designs are made anyway.
 - **AC-18** The job works while the app is closed and the phone is locked. If the database can't be read, it changes nothing.
@@ -73,7 +73,7 @@ sealed interface FillStep {
     data class ModelFailed(val reason: FailureReason) : FillStep
     data object NotStored : FillStep
 }
-enum class RestReason { BATTERY_SAVER, TOO_HOT }
+enum class RestReason { BATTERY_SAVER }
 interface PhoneCondition { fun reasonToRest(): RestReason? }
 class MakeNightlyDesigns { suspend operator fun invoke(): Int }
 interface NightlySchedule { val isAvailable: Boolean; suspend fun turnOn(); suspend fun turnOff() }
@@ -105,7 +105,7 @@ interface NightlyDesignsRepository { /* one switch, saved and read like Appearan
 - **Both use the same `EngineSettings` as Create,** so the model isn't loaded again between them.
 - **Seen marks are written together,** when Feed leaves the screen. Each write makes the grid read its pages again.
 - **A new day** is a new date on the phone. Coming back from Detail or another tab after midnight changes nothing.
-- **At night heat ends the job** instead of mixing the rest. Only a design with two bad replies is replaced by a mixed one.
+- **At night battery saver ends the job** instead of mixing the rest. Only a design with two bad replies is replaced by a mixed one.
 - **Not before 22:00,** then as soon as the phone charges and rests. An interval of 24 hours would slip later each day, because WorkManager counts it from the end of the last run. So each run sets the time of the next one.
 - **An interrupted night goes on** when the phone charges and rests again. AC-16 keeps it at 20.
 
@@ -138,7 +138,7 @@ Parts 1 and 2 change the lines of the brief that say otherwise (2 and 3).
   | The same, and with the names used before | 20 | 0 | 0 | 0 |
 
   The model invented all texts and at least 93 of 100 colors itself. Part 1 starts from the third wording. It was one run each, and the last column counts cards whose background, surface and main color differ by less than 12 (distance in Lab).
-- **The model and the grid share the graphics chip** on the vivo, and nobody measured scrolling while the model writes. Each design takes 5.3 seconds there at most. If AC-10 fails, the next design waits until the grid stands still.
+- **The model and the grid share the graphics chip** on the vivo only when the CPU has no room for its cache or a request of the user has just loaded the model. Otherwise Load more uses the CPU. If AC-10 fails, the next design waits until the grid stands still.
 - **The vivo may not start the job.** Phones of this brand stop background work of many apps, and [dontkillmyapp.com](https://dontkillmyapp.com/vivo) names "Autostart" and battery settings that the user must change. Only a night can tell. So part 3 builds the job first, and Settings says what to change if it is needed.
 - **The iPhone job may fail in ways that no test shows,** such as too little memory for the model in the background, or a start that iOS never gives. AC-21 finds that out.
 - **The system can end the app at night,** because the model needs about 0.9 GB. What is stored stays.
