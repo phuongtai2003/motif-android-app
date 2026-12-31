@@ -41,7 +41,7 @@ graph TD
 | `:data:taste` | Picks, answers and what the app learned about themes, styles and tones, in Room. Sliders and the step of onboarding in DataStore |
 | `:core:model` | Small types that several domains share |
 | `:core:database` | Encrypted Room database, DAOs, passphrase |
-| `:core:datastore` | Folder of the DataStore files on iOS |
+| `:core:datastore` | `SavedPreferences`, which reads and saves DataStore values and goes on after a read error, and the folder of the files on iOS |
 | `:core:designsystem` | Theme, font, icons, shared components, blur |
 | `:core:render` | Draws a recipe, and the templates |
 | `:core:ui` | Grids of designs, cells, "Remove from saved?" |

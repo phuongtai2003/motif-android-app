@@ -5,10 +5,10 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.taiphuong.motif.core.datastore.SavedPreferences
 import dev.taiphuong.motif.domain.taste.model.Feel
 import dev.taiphuong.motif.domain.taste.model.FeelChange
 import dev.taiphuong.motif.domain.taste.model.OnboardingStep
@@ -16,11 +16,8 @@ import dev.taiphuong.motif.domain.taste.model.changedBy
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteWriteResult
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
-import okio.IOException
 
 private val stepKey = stringPreferencesKey("onboarding_step")
 private val energyKey = floatPreferencesKey("energy")
@@ -33,15 +30,18 @@ private val feedDayKey = stringPreferencesKey("feed_day")
 internal val damagedTasteFileHandler =
     ReplaceFileCorruptionHandler { preferencesOf(stepKey to OnboardingStep.DONE.name) }
 
-internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore<Preferences>) :
+internal class DataStoreTasteSettingsRepository(dataStore: DataStore<Preferences>) :
     TasteSettingsRepository {
-    override fun observeStep(): Flow<OnboardingStep> = observe(ifUnreadable = OnboardingStep.DONE) { it.step() }
+    private val preferences = SavedPreferences(dataStore)
+
+    override fun observeStep(): Flow<OnboardingStep> =
+        preferences.observe(ifUnreadable = OnboardingStep.DONE) { it.step() }
 
     override suspend fun setStep(step: OnboardingStep): TasteWriteResult = write { it[stepKey] = step.name }
 
     override suspend fun feel(): Feel = observeFeel().first()
 
-    override fun observeFeel(): Flow<Feel> = observe(ifUnreadable = Feel()) { it.feel() }
+    override fun observeFeel(): Flow<Feel> = preferences.observe(ifUnreadable = Feel()) { it.feel() }
 
     override suspend fun setFeel(feel: Feel): TasteWriteResult = write {
         it[energyKey] = feel.energy
@@ -57,26 +57,19 @@ internal class DataStoreTasteSettingsRepository(private val dataStore: DataStore
     override suspend fun wantsFreshFeed(): Boolean = observeWantsFreshFeed().first()
 
     override fun observeWantsFreshFeed(): Flow<Boolean> =
-        observe(ifUnreadable = false) { it[wantsFreshFeedKey] ?: false }
+        preferences.observe(ifUnreadable = false) { it[wantsFreshFeedKey] ?: false }
 
     override suspend fun setWantsFreshFeed(isWanted: Boolean): TasteWriteResult =
         write { it[wantsFreshFeedKey] = isWanted }
 
-    override suspend fun feedDay(): LocalDate? = observe(ifUnreadable = null) { it.feedDay() }.first()
+    override suspend fun feedDay(): LocalDate? = preferences.observe(ifUnreadable = null) { it.feedDay() }.first()
 
     override suspend fun setFeedDay(day: LocalDate?): TasteWriteResult = write {
         if (day == null) it.remove(feedDayKey) else it[feedDayKey] = day.toString()
     }
 
-    private fun <Value> observe(ifUnreadable: Value, valueOf: (Preferences) -> Value): Flow<Value> =
-        dataStore.data.map(valueOf).catch { error -> if (error is IOException) emit(ifUnreadable) else throw error }
-
-    private suspend fun write(change: (MutablePreferences) -> Unit): TasteWriteResult = try {
-        dataStore.edit { change(it) }
-        TasteWriteResult.Written
-    } catch (_: IOException) {
-        TasteWriteResult.Failed
-    }
+    private suspend fun write(change: (MutablePreferences) -> Unit): TasteWriteResult =
+        if (preferences.save(change)) TasteWriteResult.Written else TasteWriteResult.Failed
 }
 
 private fun Preferences.step(): OnboardingStep =

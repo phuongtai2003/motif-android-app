@@ -4,12 +4,12 @@ plugins {
 
 kotlin {
     sourceSets {
-        iosMain.dependencies {
+        commonMain.dependencies {
             implementation(libs.androidx.datastore.preferences)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.okio)
         }
-        iosTest.dependencies {
+        commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
