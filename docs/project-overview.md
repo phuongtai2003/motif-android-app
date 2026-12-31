@@ -131,7 +131,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 ## Known gaps
 
 **Build**
-- Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0), Robolectric 4.19-beta-1 (4.18.1 leaves pictures empty) and `graphics-shapes` 1.0.1 (1.1.0 changes 105 pictures).
+- Pinned on purpose: Kotlin 2.4.21, ktlint 1.8.0 (Spotless doesn't know 2.0.0) and Robolectric 4.19-beta-1 (4.18.1 leaves pictures empty).
 - `./gradlew assemble` fails in `:data:generation`. `check`, `assembleDebug` and `assembleRelease` work.
 - The release build uses the public fake key. Never publish it.
 - Four R8 keep rules are in `rules.keep`. A library with reflection can fail only in a release build, so start one after adding it.

@@ -56,12 +56,6 @@ roborazzi {
 
 dependencies {
     "androidRuntimeClasspath"(lib("compose-ui-tooling"))
-
-    constraints {
-        "androidMainImplementation"(lib("androidx-graphics-shapes")) {
-            because("Compose Multiplatform brings in 1.1.0, which draws the round and flower shapes differently")
-        }
-    }
 }
 
 tasks.register("recordRoborazziDebug") { dependsOn("recordRoborazziAndroidHostTest") }
