@@ -61,7 +61,7 @@ The plans, the design and how to measure on the vivo are at commit `964fc85f` in
 
 A tap on "Load more" makes 20 designs with the model, one after the other. While the phone charges at night it can make up to 20 more, on Android and iOS. The next day starts with them, and History in Library keeps the ones that were seen. To know for later changes:
 
-- On the vivo the nightly job doesn't start when Motif is closed. It needs "Autostart", "Allow background power usage" and Motif open in the background, and Settings has a hint for that.
+- On the vivo the nightly job doesn't start when Motif is closed. It worked with "Autostart" and "Allow background power usage" on and Motif open in the background, and Settings has a hint for that.
 - The vivo made 9 designs in one short run, then it got warm and stopped the job. A whole night was not tried yet (AC-19).
 - A real iPhone was not tried (AC-21).
 

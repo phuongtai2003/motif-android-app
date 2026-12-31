@@ -157,7 +157,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 ## Risks
 
-- **The vivo stops the job unless its user changes two settings:** "Autostart", and "Allow background power usage" under "Background power control". Without them the job ends seconds after Motif is left.
+- **The vivo stops the job until its user changes its settings.** It worked with "Autostart" and with "Allow background power usage" under "Background power control". "Autostart" alone wasn't enough, and the second alone was not tried. Without them the job ends seconds after Motif is left.
 - **On the vivo the job starts only while Motif is still open in the background,** also with both settings. Once its process has ended, no job runs until Motif is opened again. How long it lives in a real night is open (T-18), and [no fix in code is known](https://dontkillmyapp.com/vivo).
 - **The vivo also ends the job when it gets warm.** In the short run that came after 9 designs. The next run fills up to 20.
 - **On the emulator Motif crashes once when it is opened in the process of the job** (5 of 5 times, and 0 of 3 with the engine on the CPU only). Without OpenCL the engine tries OpenGL before Motif has a window, and then the emulator's own driver fails. The vivo starts no process for the job, so it can't happen there. No other phone was tried.
