@@ -91,6 +91,13 @@ class ArrangedReplyTest {
     }
 
     @Test
+    fun `a long name is cut to 60 characters`() {
+        val reply = "name: ${"Tide ".repeat(40)}\ntitle: Low\nbig: 1 m\ntext: Go."
+
+        assertEquals("Tide ".repeat(12).trim(), read(reply)?.name)
+    }
+
+    @Test
     fun `a component keeps only the blocks of its type and one kind of rows`() {
         val packingList = components.first { it.type == ComponentType.LIST }
 

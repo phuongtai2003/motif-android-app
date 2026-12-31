@@ -5,10 +5,12 @@ import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.fitIntoPage
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.cutTo
 import dev.taiphuong.motif.domain.design.rule.onlyBlocksOfType
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 
 private const val FEWEST_BLOCKS_OF_A_SCREEN = 3
+private const val LONGEST_NAME = 60
 private const val NAME_KEY = "name"
 private const val HEADING_KEY = "title"
 private const val COLORS_KEY = "colors"
@@ -22,7 +24,7 @@ internal fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
 
 internal fun readArrangedReply(reply: String, request: ArrangeRequest): ArrangeResult.Arranged? {
     val lines = linesOfFirstDesign(reply)
-    val name = lines.valueOf(NAME_KEY)?.ifEmpty { null } ?: return null
+    val name = lines.valueOf(NAME_KEY)?.cutTo(LONGEST_NAME)?.ifEmpty { null } ?: return null
     val blocks = readBlocks(lines.joinToString("\n"), request.type)?.onlyBlocksOfType()?.fitIntoPage() ?: return null
     if (request.type == ComponentType.SCREEN && blocks.blockCount() < FEWEST_BLOCKS_OF_A_SCREEN) return null
     return ArrangeResult.Arranged(name, if (request.asksForColors) colorsIn(lines) else emptyMap(), blocks)
