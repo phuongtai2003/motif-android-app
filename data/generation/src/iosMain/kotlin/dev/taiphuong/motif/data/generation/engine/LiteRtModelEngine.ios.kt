@@ -250,8 +250,8 @@ private fun createConversation(
     jsonFormat: Boolean,
 ): CPointer<LiteRtLmConversation> = memScoped {
     val config = temporary(::litert_lm_conversation_config_delete, ::litert_lm_conversation_config_create)
-    val sessionConfig = sessionConfig(model.settings, seed, maxOutputTokens)
-    litert_lm_conversation_config_set_session_config(config, sessionConfig).orThrow()
+    val session = sessionConfig(model.settings, seed, maxOutputTokens)
+    litert_lm_conversation_config_set_session_config(config, session).orThrow()
     litert_lm_conversation_config_set_thinking_config(config, thinkingOff()).orThrow()
     if (jsonFormat) {
         litert_lm_conversation_config_set_enable_constrained_decoding(config, true).orThrow()
