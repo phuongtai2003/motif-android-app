@@ -31,6 +31,7 @@ import dev.taiphuong.motif.core.render.LiveDesign
 import dev.taiphuong.motif.core.render.designPageSize
 import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelIntent
@@ -66,25 +67,33 @@ internal fun ReelPage(
 
 @Composable
 private fun FittingDesign(reelDesign: ReelDesign, modifier: Modifier = Modifier) {
+    if (reelDesign.design.recipe.blocks == null) {
+        FittingTemplate(reelDesign, modifier)
+    } else {
+        FittingBlocks(reelDesign.design.recipe, modifier)
+    }
+}
+
+@Composable
+private fun FittingBlocks(recipe: Recipe, modifier: Modifier) {
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+    BoxWithConstraints(modifier.windowInsetsPadding(insets)) {
+        LiveDesign(recipe, size = DpSize(maxWidth, maxHeight), Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun FittingTemplate(reelDesign: ReelDesign, modifier: Modifier) {
     val statusBarHeight = WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding()
-    val recipe = reelDesign.design.recipe
     val size = designPageSize(reelDesign.manifest.type)
     BoxWithConstraints(modifier) {
-        if (recipe.blocks != null) {
-            LiveDesign(
-                recipe = recipe,
-                size = DpSize(maxWidth, maxHeight - statusBarHeight),
-                modifier = Modifier.padding(top = statusBarHeight).fillMaxSize(),
-            )
-        } else {
-            val heightBetweenBars = maxHeight - statusBarHeight * 2
-            LiveDesign(
-                recipe = recipe,
-                size = size,
-                modifier = Modifier.fillMaxSize(),
-                largestScale = (heightBetweenBars / size.height).coerceIn(SMALLEST_SCALE, LARGEST_SCALE),
-            )
-        }
+        val heightBetweenBars = maxHeight - statusBarHeight * 2
+        LiveDesign(
+            recipe = reelDesign.design.recipe,
+            size = size,
+            modifier = Modifier.fillMaxSize(),
+            largestScale = (heightBetweenBars / size.height).coerceIn(SMALLEST_SCALE, LARGEST_SCALE),
+        )
     }
 }
 
