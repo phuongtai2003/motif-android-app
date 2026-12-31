@@ -7,9 +7,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import org.jetbrains.compose.resources.stringResource
 

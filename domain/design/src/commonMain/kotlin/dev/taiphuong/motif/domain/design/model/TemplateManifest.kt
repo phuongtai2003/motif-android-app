@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.domain.design.model
 
+import dev.taiphuong.motif.core.model.ComponentType
+
 internal val placeholder = Regex("""\{([^}]*)\}""")
 
 data class TemplateManifest(

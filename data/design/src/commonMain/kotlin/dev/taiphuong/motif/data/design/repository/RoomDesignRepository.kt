@@ -9,11 +9,11 @@ import dev.taiphuong.motif.core.database.dao.CollectionDao
 import dev.taiphuong.motif.core.database.dao.DesignDao
 import dev.taiphuong.motif.core.database.entity.DesignEntity
 import dev.taiphuong.motif.core.database.entity.FeedRow
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.mapper.toDesign
 import dev.taiphuong.motif.data.design.mapper.toDesigns
 import dev.taiphuong.motif.data.design.mapper.toRow
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -27,6 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
@@ -63,6 +64,12 @@ internal class RoomDesignRepository(
         oldestCreatedAt.flatMapLatest { designDao.observeFirstOfFeed(type?.name, it) }
             .map { id -> id?.let(::DesignId) }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeFeedIds(type: ComponentType?): Flow<List<DesignId>> =
+        oldestCreatedAt.flatMapLatest { designDao.observeFeedIds(type?.name, it) }
+            .distinctUntilChanged()
+            .map { ids -> ids.map(::DesignId) }
+
     override fun observeFeedNumber(): Flow<Long?> = designDao.observeFeedNumber()
 
     override suspend fun unseenInFeed(): Int? = try {
@@ -80,6 +87,10 @@ internal class RoomDesignRepository(
     override fun history(): Flow<PagingData<Design>> =
         Pager(feedPaging) { designDao.historyPages(thirtyDaysAgo()) }.flow
             .map { rows -> rows.flatMap { listOfNotNull(it.toDesign()) } }
+
+    override fun observeHistoryIds(): Flow<List<DesignId>> = designDao.observeHistoryIds(thirtyDaysAgo())
+        .distinctUntilChanged()
+        .map { ids -> ids.map(::DesignId) }
 
     override suspend fun newestOfFeed(count: Int): List<Design>? = try {
         designDao.newestOfFeed(count).mapNotNull { it.toDesign() }

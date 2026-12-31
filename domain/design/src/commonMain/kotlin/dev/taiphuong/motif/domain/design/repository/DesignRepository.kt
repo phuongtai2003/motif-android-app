@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.domain.design.repository
 
 import androidx.paging.PagingData
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -13,6 +13,8 @@ interface DesignRepository {
 
     fun observeFirstOfFeed(type: ComponentType?): Flow<DesignId?>
 
+    fun observeFeedIds(type: ComponentType?): Flow<List<DesignId>>
+
     fun observeFeedNumber(): Flow<Long?>
 
     suspend fun unseenInFeed(): Int?
@@ -20,6 +22,8 @@ interface DesignRepository {
     suspend fun unseenNightlyDesigns(): Int?
 
     fun history(): Flow<PagingData<Design>>
+
+    fun observeHistoryIds(): Flow<List<DesignId>>
 
     suspend fun newestOfFeed(count: Int): List<Design>?
 

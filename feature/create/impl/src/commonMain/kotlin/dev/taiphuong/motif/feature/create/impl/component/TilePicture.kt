@@ -25,11 +25,11 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.IconSticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.DesignPreview
 import dev.taiphuong.motif.core.ui.taste.PaletteBlocks
 import dev.taiphuong.motif.core.ui.taste.ThemeSticker
 import dev.taiphuong.motif.core.ui.taste.displayNames
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.create.impl.Wish

@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.generation.model
 
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 
 sealed interface CreateDesignResult {

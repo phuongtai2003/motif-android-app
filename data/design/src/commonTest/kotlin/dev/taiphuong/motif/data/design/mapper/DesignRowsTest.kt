@@ -1,8 +1,8 @@
 package dev.taiphuong.motif.data.design.mapper
 
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.repository.sampleRecipes
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import kotlin.test.Test

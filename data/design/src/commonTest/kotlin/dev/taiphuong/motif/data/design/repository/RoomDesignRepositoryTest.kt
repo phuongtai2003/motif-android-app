@@ -6,13 +6,13 @@ import androidx.paging.cachedIn
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.database.entity.CollectionDesignEntity
 import dev.taiphuong.motif.core.database.entity.DesignEntity
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.data.design.readManifests
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
@@ -561,6 +561,36 @@ class RoomDesignRepositoryTest {
         assertEquals(listOf(old, secondRow), designDao.rows)
         assertEquals(listOf(DesignId(2)), repository.feed(type = null).asSnapshot().map { it.id })
         assertEquals(DesignId(2), repository.observeFirstOfFeed(type = null).first())
+    }
+
+    @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun `the ids of Feed and History follow their pages and change only when an id does`() = runTest {
+        val day = THIRTY_DAYS / 30
+        val card = row(id = 5, title = "Slow Harbor").copy(componentType = ComponentType.CARD.name)
+        val old = row(id = 6, title = "Old").copy(createdAt = NOW - 31 * day)
+        val seen = row(id = 7, title = "Seen").copy(feedId = null, position = null, seenAt = 1)
+        val seenAndOld = seen.copy(id = 8, createdAt = NOW - 31 * day, bookmarkedAt = 5)
+        val repository = repositoryOf(FakeDesignDao(listOf(firstRow, card, old, secondRow, seen, seenAndOld)))
+        val feedIds = mutableListOf<List<Long>>()
+        val historyIds = mutableListOf<List<Long>>()
+        assertEquals(listOf(DesignId(5)), repository.observeFeedIds(ComponentType.CARD).first())
+        launch { repository.observeFeedIds(type = null).collect { ids -> feedIds += ids.map { it.value } } }
+        advanceUntilIdle()
+        assertEquals(repository.feed(type = null).asSnapshot().map { it.id.value }, feedIds.single())
+
+        repository.deleteOldDesigns()
+        launch { repository.observeHistoryIds().collect { ids -> historyIds += ids.map { it.value } } }
+        advanceUntilIdle()
+        assertEquals(repository.history().asSnapshot().map { it.id.value }, historyIds.single())
+        repository.save(DesignId(4))
+        advanceUntilIdle()
+        repository.hide(DesignId(5))
+        advanceUntilIdle()
+
+        assertEquals(listOf(listOf<Long>(4, 5, 2), listOf<Long>(4, 2)), feedIds)
+        assertEquals(listOf(listOf<Long>(7)), historyIds)
+        coroutineContext.cancelChildren()
     }
 
     private suspend fun addToCollections(design: Long, collections: List<Long>) = collections.forEach {

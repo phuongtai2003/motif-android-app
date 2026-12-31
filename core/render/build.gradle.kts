@@ -6,6 +6,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
+            implementation(projects.core.model)
             implementation(projects.domain.design)
         }
         getByName("androidHostTest").dependencies {

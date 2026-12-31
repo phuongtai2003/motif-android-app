@@ -7,8 +7,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.previewDesigns
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import kotlinx.coroutines.flow.MutableStateFlow
 
 @Preview(widthDp = 412, heightDp = 915)

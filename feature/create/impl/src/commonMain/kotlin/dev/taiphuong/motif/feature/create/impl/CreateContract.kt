@@ -1,9 +1,9 @@
 package dev.taiphuong.motif.feature.create.impl
 
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 

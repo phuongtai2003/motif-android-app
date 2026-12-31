@@ -46,8 +46,8 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.MotifLoadingIndicator
 import dev.taiphuong.motif.core.designsystem.text.WholeWordsAutoSize
 import dev.taiphuong.motif.core.designsystem.text.withRelativeLineHeight
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.taste.displayNames
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.create.impl.FoundWishes
 import dev.taiphuong.motif.feature.create.impl.Res

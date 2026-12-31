@@ -31,11 +31,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         return RecordedPages(pages, feedReads).also { feedSources.add(it) }
     }
 
-    override fun historyPages(oldestCreatedAt: Long): PagingSource<Int, FeedRow> = pagesOf(
-        rows.filter { it.seenAt != null && it.feedId == null && it.hiddenAt == null }
-            .filter { it.createdAt >= oldestCreatedAt }
-            .sortedWith(compareByDescending(DesignEntity::seenAt).thenByDescending { it.id }),
-    )
+    override fun historyPages(oldestCreatedAt: Long): PagingSource<Int, FeedRow> =
+        pagesOf(rowsOfHistory(rows, oldestCreatedAt))
+
+    override fun observeHistoryIds(oldestCreatedAt: Long): Flow<List<Long>> =
+        table.map { rows -> rowsOfHistory(rows, oldestCreatedAt).map { it.id } }
 
     override fun observeFeedNumber(): Flow<Long?> = table.map { rows -> rows.mapNotNull { it.feedId }.maxOrNull() }
 
@@ -52,6 +52,9 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override fun observeFirstOfFeed(componentType: String?, oldestCreatedAt: Long): Flow<Long?> =
         table.map { rows -> rowsOfFeed(rows, componentType, oldestCreatedAt).firstOrNull()?.id }
+
+    override fun observeFeedIds(componentType: String?, oldestCreatedAt: Long): Flow<List<Long>> =
+        table.map { rows -> rowsOfFeed(rows, componentType, oldestCreatedAt).map { it.id } }
 
     override suspend fun newestOfFeed(count: Int): List<DesignEntity> {
         checkReadable()
@@ -151,6 +154,11 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
         rows.filter { it.feedId != null && it.hiddenAt == null }
             .filter { componentType == null || it.componentType == componentType }
             .filter { it.isKept(rows, oldestCreatedAt) }
+
+    private fun rowsOfHistory(rows: List<DesignEntity>, oldestCreatedAt: Long) =
+        rows.filter { it.seenAt != null && it.feedId == null && it.hiddenAt == null }
+            .filter { it.createdAt >= oldestCreatedAt }
+            .sortedWith(compareByDescending(DesignEntity::seenAt).thenByDescending { it.id })
 
     private fun DesignEntity.isKept(rows: List<DesignEntity>, oldestCreatedAt: Long): Boolean =
         createdAt >= oldestCreatedAt || bookmarkedAt != null ||

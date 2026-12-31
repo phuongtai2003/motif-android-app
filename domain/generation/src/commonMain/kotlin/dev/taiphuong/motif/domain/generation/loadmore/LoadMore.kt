@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation.loadmore
 
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.generation.model.FillStep
 import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
