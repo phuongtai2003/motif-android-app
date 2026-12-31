@@ -1,6 +1,6 @@
 package dev.taiphuong.motif.domain.generation.model
 
-import dev.taiphuong.motif.domain.design.model.ComponentType
+import dev.taiphuong.motif.core.model.ComponentType
 
 data class SortingCase(val text: String, val component: ComponentType)
 

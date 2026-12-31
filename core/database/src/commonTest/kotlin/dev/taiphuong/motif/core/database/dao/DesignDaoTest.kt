@@ -486,6 +486,47 @@ class DesignDaoTest {
         assertEquals(pages, feedPages(componentType = null).flatten().map { it.design.id })
     }
 
+    @Test
+    fun `the ids of the feed are those of its pages for all types and for one`() = runTest {
+        insertRowsOfEveryKind()
+        dao.insertAll(
+            listOf(
+                designRow(title = "Button in feed 2", feedId = 2, position = 0).ofType(BUTTON),
+                designRow(title = "Card further down", position = 11).ofType(CARD),
+                designRow(title = "Card further up", position = 10).ofType(CARD),
+                designRow(title = "Hidden card", position = 9, hiddenAt = 5).ofType(CARD),
+            ).map { it.copy(createdAt = LIMIT) },
+        )
+
+        val ids = listOf(null, CARD, BUTTON).map { dao.observeFeedIds(it, oldestCreatedAt = LIMIT).first() }
+
+        val idsInPages = listOf(null, CARD, BUTTON).map { type ->
+            feedPages(type, oldestCreatedAt = LIMIT).flatten().map { it.design.id }
+        }
+        assertEquals(idsInPages, ids)
+        assertEquals(listOf<Long>(16, 15), ids[1])
+    }
+
+    @Test
+    fun `the ids of the history are those of its pages`() = runTest {
+        dao.insertAll(
+            listOf(
+                historyRow("Seen first").copy(seenAt = 10),
+                historyRow("Seen last, further up").copy(seenAt = 20),
+                historyRow("Seen last, further down").copy(seenAt = 20),
+                historyRow("Old, saved", bookmarkedAt = 5).copy(createdAt = LIMIT - 1),
+                historyRow("Hidden").copy(hiddenAt = 5),
+                historyRow("Not seen").copy(seenAt = null),
+                historyRow("Still in the feed").copy(feedId = 1, position = 0),
+            ),
+        )
+
+        val ids = dao.observeHistoryIds(oldestCreatedAt = LIMIT).first()
+
+        assertEquals(listOf<Long>(3, 2, 1), ids)
+        assertEquals(allPagesOf(dao.historyPages(oldestCreatedAt = LIMIT)).flatten().map { it.design.id }, ids)
+    }
+
     private suspend fun insertRowsOfEveryKind() = dao.insertAll(
         listOf(
             designRow(title = "Old, not saved", position = 0).copy(id = 3, createdAt = LIMIT - 1, source = "SHUFFLE"),

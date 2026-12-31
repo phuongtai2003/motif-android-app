@@ -1,10 +1,10 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
-import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
