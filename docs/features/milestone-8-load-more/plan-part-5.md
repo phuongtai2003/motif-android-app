@@ -12,6 +12,7 @@ Feed asks the model for the next 20 designs before the user reaches the end. "Lo
 - **AC-25** After "Cancel", a failure, a full storage, battery saver or a phone that is too hot, no page starts by itself. The end of Feed then shows "Load more", "Quick mix" and the line of today that says why. A tap on "Load more" makes a page, and if that goes well, the next ones start by themselves again.
 - **AC-26** Another type chip ends a running page. What is stored stays, and the new type gets its own page when it needs one.
 - **AC-27** Without a model everything stays as it is.
+- **AC-28** On the vivo no frame takes longer than 100 ms while a page starts and runs.
 
 They replace AC-9 of `plan.md` and the part of AC-2 about another chip. All others stay: the page pauses in the background, requests of the user go first, and battery saver and heat mix the rest of the page without the model.
 
@@ -86,6 +87,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 | T-8 | AC-24, 25 | Running, after Cancel, battery saver, memory in light and dark, the sizes of today / pictures on both platforms | `FeedScreenScreenshotTest`, `FeedSizesScreenshotTest` |
 | T-9 | AC-22, 23 | The whole app with fakes / opened / no model call. Scrolled / a page without a tap. Detail opened near the end, the page ends / no second page | `LoadMoreTest` (`:shared`) |
 | T-10 | AC-22 | The emulator on the Mac with the real model / Feed scrolled / the page starts and designs come in | By hand |
+| T-11 | AC-28 | Feed, the user and the night ask / the model loads / Feed starts on the CPU first, the others on the GPU, and a loaded engine serves all. CPU first without room for its cache / a start / the GPU | `ModelSessionTest`, `BackendFallbackTest` |
 
 ## Decisions
 
@@ -103,9 +105,9 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 
 ## Risks
 
-- **It uses more battery, and memory more often.** The model holds about 0.9 GB while a page runs and up to a minute after it. A page took 95 seconds on the vivo. Only scrolling brings the next one, and heat and battery saver end it.
-- **Scrolling is close to its limit while the model writes:** 91.6% of the frames within 32 ms on the vivo, the goal is 90%. That is now the normal case. Scrolling while the model loads was never measured. If it is too slow, the next design waits until the grid stands still.
-- **A fast scroll still reaches the end first.** The first design took 23 seconds on the vivo with a cold model, the others about 4 each.
+- **It uses more battery, and memory more often.** The model holds about 0.9 GB while a page runs and up to a minute after it. A page took 95 seconds on the GPU of the vivo, and the CPU needs longer. Only scrolling brings the next one, and heat and battery saver end it.
+- **A page starts on the CPU, because a start on the GPU froze the screen of the vivo for about 1.5 seconds.** The CPU needs about 6 seconds for a design instead of 4, keeps about 4 cores busy, and stores a cache of 0.8 GB. Without room for it the GPU is used, and the freeze is back.
+- **A fast scroll still reaches the end first.** The first design took 23 seconds on the GPU of the vivo with a cold model.
 
 ## Checks
 

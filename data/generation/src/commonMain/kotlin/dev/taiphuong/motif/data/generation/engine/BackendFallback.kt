@@ -10,19 +10,27 @@ internal sealed interface FallbackResult<out T> {
     data class Failed(val reason: FailureReason, val detail: String) : FallbackResult<Nothing>
 }
 
-internal fun <T> startWithFallback(startGpu: () -> T, startCpu: () -> T): FallbackResult<T> {
-    val gpuError = when (val gpu = tryStart(startGpu)) {
-        is StartAttempt.Started -> return FallbackResult.Started(gpu.value, Backend.GPU, gpuError = null)
-        is StartAttempt.Failed -> gpu.error
-    }
-    return when (val cpu = tryStart(startCpu)) {
-        is StartAttempt.Started -> FallbackResult.Started(cpu.value, Backend.CPU, gpuError.describe())
+internal fun <T> startWithFallback(
+    startGpu: () -> T,
+    startCpu: () -> T,
+    first: Backend = Backend.GPU,
+): FallbackResult<T> {
+    val order = if (first == Backend.GPU) listOf(Backend.GPU, Backend.CPU) else listOf(Backend.CPU, Backend.GPU)
+    val errors = mutableMapOf<Backend, Throwable>()
+    order.forEach { backend ->
+        when (val attempt = tryStart(if (backend == Backend.GPU) startGpu else startCpu)) {
+            is StartAttempt.Started ->
+                return FallbackResult.Started(attempt.value, backend, errors[Backend.GPU]?.describe())
 
-        is StartAttempt.Failed -> FallbackResult.Failed(
-            reason = cpu.error.toFailureReason(),
-            detail = "GPU: ${gpuError.describe()}. CPU: ${cpu.error.describe()}",
-        )
+            is StartAttempt.Failed -> errors[backend] = attempt.error
+        }
     }
+    val gpuError = errors.getValue(Backend.GPU)
+    val cpuError = errors.getValue(Backend.CPU)
+    return FallbackResult.Failed(
+        reason = cpuError.toFailureReason(),
+        detail = "GPU: ${gpuError.describe()}. CPU: ${cpuError.describe()}",
+    )
 }
 
 internal fun Throwable.toFailureReason(): FailureReason = when (this) {
