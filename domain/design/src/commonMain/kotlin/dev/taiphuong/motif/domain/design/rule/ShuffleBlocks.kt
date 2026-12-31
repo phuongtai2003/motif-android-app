@@ -22,7 +22,7 @@ internal fun shuffleBlocks(
     random: Random,
 ): ShuffleResult {
     val shownTokens = blocks.toManifest(recipe.title).tokens.keys
-    val openTokens = defaultTokens.keys.filter { it !in shownTokens || recipe.isOpen(it, locks) }.toSet()
+    val openTokens = defaultTokens.keys.filter { recipe.isOpen(it, locks) }.toSet()
     if (locks.areLooksLocked && shownTokens.none { it in openTokens }) return ShuffleResult.EverythingLocked
 
     val candidate = readableCandidate(

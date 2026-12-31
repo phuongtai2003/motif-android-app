@@ -226,7 +226,7 @@ internal class DetailViewModel(
     }
 
     private fun openCopy(copy: Design) {
-        _state.update { it.copy(design = copy, swatches = copy.recipe.distinctColors()) }
+        _state.update { it.copy(design = copy, swatches = it.manifest?.let(copy.recipe::colorsShownBy).orEmpty()) }
         showMessage(DetailMessage.SAVED_AS_NEW)
         observe(copy.id)
     }
@@ -242,7 +242,7 @@ internal class DetailViewModel(
                     design = design,
                     recipe = recipe,
                     manifest = manifest,
-                    swatches = recipe.distinctColors(),
+                    swatches = recipe.colorsShownBy(manifest),
                     isLoading = false,
                 ).withCompiledPrompt()
             }

@@ -343,6 +343,17 @@ class ShuffleTest {
         assertEquals(ShuffleResult.EverythingLocked, everythingLocked)
     }
 
+    @Test
+    fun `a locked token keeps its value while a look hides it`() = sampleBlocks.forEach { sample ->
+        val tokens = sample.recipe.tokens
+
+        seeds.forEach { seed ->
+            val result = shuffled(sample.recipe, ShuffleLocks(tokens.keys), blockPresets, seed)
+
+            assertEquals(tokens, result.tokens.filterKeys { it in tokens }, sample.title)
+        }
+    }
+
     private fun Recipe.textContrast(): Double {
         val (text, page) = listOf("text", "bg").map { (tokens.getValue(it) as TokenValue.Color).hex }
         return minOf(contrastRatio(text, page), contrastRatio(text, checkNotNull(colorBehindText(tokens))))

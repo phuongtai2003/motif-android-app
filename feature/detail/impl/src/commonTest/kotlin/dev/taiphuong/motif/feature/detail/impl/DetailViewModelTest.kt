@@ -767,6 +767,17 @@ class DetailViewModelTest {
     }
 
     @Test
+    fun `the swatches of a design made of blocks are only the colors that it shows`() {
+        designs.setDesigns(listOf(design.copy(recipe = ringRing)))
+
+        val state = viewModel().state.value
+
+        val shownTokens = checkNotNull(state.manifest).tokens
+        val shownColors = shownTokens.values.filterIsInstance<TokenValue.Color>().map { it.hex }.toSet()
+        assertEquals(shownColors, state.swatches.toSet())
+    }
+
+    @Test
     fun `after a picked look Back asks and Save makes a copy`() {
         designs.setDesigns(listOf(design.copy(recipe = ringRing)))
         val viewModel = viewModel()

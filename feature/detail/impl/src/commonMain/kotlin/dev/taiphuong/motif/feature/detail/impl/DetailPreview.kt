@@ -65,7 +65,7 @@ private fun previewStateOf(recipe: Recipe, manifest: TemplateManifest): DetailUi
         design = Design(previewCell.id, recipe, isSaved = true),
         recipe = resolvedRecipe,
         manifest = manifest,
-        swatches = resolvedRecipe.distinctColors(),
+        swatches = resolvedRecipe.colorsShownBy(manifest),
         prompt = compilePrompt(
             recipe = resolvedRecipe,
             manifest = manifest,

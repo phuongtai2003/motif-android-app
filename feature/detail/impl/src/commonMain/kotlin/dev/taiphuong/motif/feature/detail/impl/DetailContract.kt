@@ -58,6 +58,9 @@ internal fun Recipe.distinctColors(): List<String> = tokenLabels.keys
     .map { it.hex.uppercase() }
     .distinct()
 
+internal fun Recipe.colorsShownBy(manifest: TemplateManifest): List<String> =
+    copy(tokens = tokens.filterKeys { it in manifest.tokens }).distinctColors()
+
 internal sealed interface DetailIntent {
     data class SelectSize(val size: DesignSize) : DetailIntent
 
