@@ -89,7 +89,14 @@ internal class HttpModelTransfer(
 
 private suspend fun <T> HttpURLConnection.disconnectOnCancel(read: suspend HttpURLConnection.() -> T): T =
     coroutineScope {
-        val reading = async { read() }
+        val reading = async {
+            try {
+                read()
+            } catch (e: Exception) {
+                currentCoroutineContext().ensureActive()
+                throw e
+            }
+        }
         try {
             reading.await()
         } finally {

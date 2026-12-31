@@ -2,8 +2,11 @@ package dev.taiphuong.motif.data.generation.download
 
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import java.io.File
+import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLStreamHandler
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -28,6 +31,8 @@ import org.robolectric.RobolectricTestRunner
 private const val MODEL_BYTES = 300_000
 private const val HALF_OF_THE_BYTES = MODEL_BYTES / 2
 private const val ANDROID_HTTP = "android-http"
+private const val BROKEN_BY_DISCONNECT = "broken-by-disconnect"
+private const val BROKEN_BY_DISCONNECT_ADDRESS = "$BROKEN_BY_DISCONNECT://127.0.0.1"
 private val FAR_BELOW_THE_READ_TIMEOUT = 5.seconds
 
 @RunWith(RobolectricTestRunner::class)
@@ -41,14 +46,14 @@ class ModelTransferOnAndroidTest {
     @Test
     fun `a stop ends a reply that never starts`() = runTest {
         serverWith(ServerAnswer.InterimRepliesWithoutEnd).use { server ->
-            assertStopEndsDownload(server) { server.requests.isNotEmpty() }
+            assertStopEndsDownload(server.androidAddress) { server.requests.isNotEmpty() }
         }
     }
 
     @Test
     fun `a stop ends a reply that stands still and keeps the saved bytes`() = runTest {
         serverWith(ServerAnswer.StandStillAfter(HALF_OF_THE_BYTES)).use { server ->
-            assertStopEndsDownload(server) { partialFile.length() == HALF_OF_THE_BYTES.toLong() }
+            assertStopEndsDownload(server.androidAddress) { partialFile.length() == HALF_OF_THE_BYTES.toLong() }
 
             assertEquals(HALF_OF_THE_BYTES.toLong(), partialFile.length())
         }
@@ -66,6 +71,20 @@ class ModelTransferOnAndroidTest {
     }
 
     @Test
+    fun `a stop is a stop when the disconnect breaks the wait for the reply`() = runTest {
+        assertStopEndsDownload(BROKEN_BY_DISCONNECT_ADDRESS) { BrokenByDisconnectHandler.waitingReads.get() == 1 }
+    }
+
+    @Test
+    fun `the reply limit interrupts the download when the disconnect breaks the wait for the reply`() = runTest {
+        val transfer = HttpModelTransfer(BROKEN_BY_DISCONNECT_ADDRESS, replyTimeout = 200.milliseconds)
+
+        val result = transfer.download(model, partialFile.toOkioPath()) {}
+
+        assertEquals(TransferResult.Interrupted, result)
+    }
+
+    @Test
     fun `a cut connection keeps every byte that was sent`() = runTest {
         serverWith(ServerAnswer.CutAfter(HALF_OF_THE_BYTES)).use { server ->
             HttpModelTransfer(server.androidAddress).download(model, partialFile.toOkioPath()) {}
@@ -76,8 +95,8 @@ class ModelTransferOnAndroidTest {
 
     private fun serverWith(answer: ServerAnswer) = TestFileServer(ByteArray(MODEL_BYTES), answer)
 
-    private suspend fun CoroutineScope.assertStopEndsDownload(server: TestFileServer, isWaiting: () -> Boolean) {
-        val download = launch { HttpModelTransfer(server.androidAddress).download(model, partialFile.toOkioPath()) {} }
+    private suspend fun CoroutineScope.assertStopEndsDownload(address: String, isWaiting: () -> Boolean) {
+        val download = launch { HttpModelTransfer(address).download(model, partialFile.toOkioPath()) {} }
         withContext(Dispatchers.Default) { while (!isWaiting()) delay(10.milliseconds) }
 
         download.cancel()
@@ -93,8 +112,13 @@ class ModelTransferOnAndroidTest {
     companion object {
         @BeforeClass
         @JvmStatic
-        fun useTheHttpClientOfAndroid() =
-            URL.setURLStreamHandlerFactory { protocol -> if (protocol == ANDROID_HTTP) AndroidHttpHandler() else null }
+        fun registerTestProtocols() = URL.setURLStreamHandlerFactory { protocol ->
+            when (protocol) {
+                ANDROID_HTTP -> AndroidHttpHandler()
+                BROKEN_BY_DISCONNECT -> BrokenByDisconnectHandler
+                else -> null
+            }
+        }
     }
 }
 
@@ -104,4 +128,25 @@ private class AndroidHttpHandler : URLStreamHandler() {
 
     override fun openConnection(address: URL) =
         URL(null, address.toString().replaceFirst(ANDROID_HTTP, "http"), handler).openConnection()
+}
+
+private object BrokenByDisconnectHandler : URLStreamHandler() {
+    val waitingReads = AtomicInteger()
+
+    override fun openConnection(address: URL) = object : HttpURLConnection(address) {
+        private val disconnected = CountDownLatch(1)
+
+        override fun getResponseCode(): Int {
+            waitingReads.incrementAndGet()
+            disconnected.await()
+            waitingReads.decrementAndGet()
+            throw IllegalStateException("The connection is gone")
+        }
+
+        override fun disconnect() = disconnected.countDown()
+
+        override fun connect() = Unit
+
+        override fun usingProxy() = false
+    }
 }
