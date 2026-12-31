@@ -1,6 +1,6 @@
 # Our build of LiteRT's GPU library
 
-Version 2.5.0-gentle is Google's `com.google.ai.edge.litert:litert-gpu` 2.5.0 with one changed file, `libLiteRtClGlAccelerator.so` for arm64. On a phone with an Adreno chip, Google's library converts all weights of a model in one long job, and nothing can be drawn meanwhile: about 1.6 seconds on the vivo. Ours cuts that job into small pieces. Other chips convert on the CPU, so nothing changes there.
+Version 2.5.0-gentle is Google's `com.google.ai.edge.litert:litert-gpu` 2.5.0 with one changed file, `libLiteRtClGlAccelerator.so` for arm64. On a phone with an Adreno chip, Google's library converts all weights of a model in one long job, and nothing can be drawn meanwhile: about 1.6 seconds on the vivo. Ours cuts that job into small pieces. Mali, PowerVR and Broadcom chips convert on the CPU, so nothing changes there. Every other chip takes the new way too, for example Samsung's Xclipse, but only Adreno was tried.
 
 - `litert.patch` and `ml-drift.patch` hold every change, for the commits that `build.sh` names. LiteRT, LiteRT-LM and ML Drift are Apache 2.0, and the licenses are in the package.
 - `build.sh <empty folder>` builds the package again on a Mac. It needs about 15 GB and 15 minutes.
