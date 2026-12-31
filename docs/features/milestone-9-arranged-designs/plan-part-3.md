@@ -1,6 +1,6 @@
 # Milestone 9, part 3: ready-made designs and the mixed Feed, plan
 
-Status: Approved
+Status: Done
 
 Feed shows whole screens and all kinds of components, also without a model, and leans toward the tastes. Two pull requests: the designs, which nobody sees yet, and the mixed page. How the designs are written is in `ready-made.md`. Pictures: `1-feed.png` to `5-a-whole-page.png`, drawn by the app's own code with 63 sample designs.
 
@@ -168,6 +168,6 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Review (shared code of Feed, Quick mix, the night)
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: ready after two rounds, 31 December 2026, 8f44e2f9. Its five problems are fixed (step 13)
+- [x] Testing: ready, 31 December 2026, 8f44e2f9. Android and the iOS simulator. T-19 is inconclusive: within the project's limit, but with more slow frames than before in two runs each, so the vivo shows it at the end of part 4
+- [x] Security testing: ready, 31 December 2026, 346014c3
