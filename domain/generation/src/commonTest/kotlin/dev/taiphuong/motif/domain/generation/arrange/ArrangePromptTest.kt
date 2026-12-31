@@ -202,6 +202,18 @@ class ArrangePromptTest {
     }
 
     @Test
+    fun `a screen with a field is offered a button and names it and other parts stay`() {
+        val parts = readParts("Look: text. Touch: input")
+
+        val prompt = buildArrangePrompt(request(ComponentType.SCREEN, "a login"), parts, emptyList())
+
+        assertTrue("\nbutton: main action\n" in prompt, prompt)
+        assertTrue("text and input and button among them" in prompt, prompt)
+        assertEquals(listOf(BlockKind.BUTTON, BlockKind.FIELD), readParts("Touch: button, input"))
+        assertEquals(listOf(BlockKind.BARS, BlockKind.KEYS), readParts("Look: bars. Touch: keys"))
+    }
+
+    @Test
     fun `a screen is offered its parts and the fixed blocks and a component the blocks of its type`() {
         val fixed = listOf(BlockKind.HEADING, BlockKind.CAPTION)
         val buttons = listOf(BlockKind.BUTTON, BlockKind.SECOND_BUTTON)
