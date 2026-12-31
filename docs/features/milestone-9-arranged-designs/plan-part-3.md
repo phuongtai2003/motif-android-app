@@ -41,6 +41,8 @@ class PlanFeedPage { suspend operator fun invoke(type, random, firstDesigns = em
 
 - 8 screens, 3 cards and one of each of the 9 other types, in random order. With a picked type: 20 of that type.
 - After the onboarding, its 5 designs come first and count toward the types. Screens and the types that are still missing fill the other 15.
+- Each end of a list gets one page. The end is named by its last design, so a page that is written faster than the list is read starts no second one.
+- A Quick mix may come while the model writes. A subject of it that the page still brings is exchanged for a rested one, if there is one.
 - A new day takes as many designs as are missing for 20 unseen ones, from a page that is already in random order.
 
 **The subject**
@@ -105,6 +107,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] 10. `FeedViewModel.kt`, `FeedContract.kt`, `FeedScreen.kt`, `FeedPreview.kt`, `TypeBar.kt`, `strings.xml` (AC-13). `LoadMoreTest` in `:shared` picks "Cards", because on "All" the model writes only 4.
 - [ ] 11. Pictures of Feed on Android (done), then on iOS on the Mac.
 - [x] 12. `docs/motif.md`: the lines on F2, the footer and F17 that are then wrong. `parts.md`: the status.
+- [x] 13. Fix: one page for each end of Feed and of the reel (`LoadMore`, `PagedDesignGrid`, `LastPageOfFeed`, `FeedViewModel`), and no subject twice when a Quick mix comes between (`FillFeedPage`).
 
 ## Test cases
 

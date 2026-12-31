@@ -78,7 +78,7 @@ internal class FeedViewModel(
             is FeedIntent.UndoNotForMe -> bringBack(intent.id)
             is FeedIntent.SelectType -> selectType(intent.type)
             FeedIntent.QuickMix -> quickMix()
-            FeedIntent.NearEnd -> startNextPage()
+            is FeedIntent.NearEnd -> startNextPage(intent.lastDesign)
             FeedIntent.LoadMore -> startTappedPage()
             FeedIntent.CancelLoadMore -> loadMore.pause()
             FeedIntent.Shown, FeedIntent.StartAgain -> startAgainIfWanted()
@@ -100,6 +100,7 @@ internal class FeedViewModel(
             it.copy(
                 selectedType = type,
                 cells = cells,
+                ids = emptyList(),
                 firstDesign = null,
                 firstHasNoCell = false,
                 mix = it.mix.withoutLastResult(),
@@ -108,14 +109,14 @@ internal class FeedViewModel(
         fillIfEmpty()
     }
 
-    private fun startNextPage() {
-        if (state.value.startsNextPageByItself) loadMore.startByItself(state.value.selectedType)
+    private fun startNextPage(lastDesign: DesignId) {
+        if (state.value.startsNextPageByItself) loadMore.startByItself(state.value.selectedType, lastDesign)
     }
 
     private fun startTappedPage() {
         if (state.value.mix == MixState.WORKING) return
         _state.update { it.copy(mix = MixState.READY) }
-        loadMore.start(state.value.selectedType)
+        loadMore.start(state.value.selectedType, state.value.ids.lastOrNull())
     }
 
     private suspend fun followLoadMore() {
@@ -195,6 +196,7 @@ internal class FeedViewModel(
             it.copy(
                 selectedType = null,
                 cells = cells,
+                ids = emptyList(),
                 firstDesign = if (changesType) null else it.firstDesign,
                 firstHasNoCell = !changesType && it.firstHasNoCell,
                 mix = it.mix.withoutLastResult(),
@@ -266,8 +268,12 @@ internal class FeedViewModel(
     }
 
     private suspend fun followIdsOfSelectedType() {
-        state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
-            designRepository.observeFeedIds(type).collect { ids -> _state.update { it.copy(ids = ids) } }
+        state.map { it.selectedType to it.feedNumber }.distinctUntilChanged().collectLatest { (type, feedNumber) ->
+            designRepository.observeFeedIds(type).collect { ids ->
+                _state.update {
+                    if (it.selectedType == type && it.feedNumber == feedNumber) it.copy(ids = ids) else it
+                }
+            }
         }
     }
 

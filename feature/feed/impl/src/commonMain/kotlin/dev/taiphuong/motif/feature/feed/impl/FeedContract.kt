@@ -46,7 +46,7 @@ internal sealed interface FeedIntent {
     data class UndoNotForMe(val id: DesignId) : FeedIntent
     data class SelectType(val type: ComponentType?) : FeedIntent
     data object QuickMix : FeedIntent
-    data object NearEnd : FeedIntent
+    data class NearEnd(val lastDesign: DesignId) : FeedIntent
     data object LoadMore : FeedIntent
     data object CancelLoadMore : FeedIntent
     data object StartAgain : FeedIntent

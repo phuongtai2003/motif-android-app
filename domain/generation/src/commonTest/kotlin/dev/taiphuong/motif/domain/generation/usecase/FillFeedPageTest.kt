@@ -34,6 +34,7 @@ import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.rule.PageWish
 import dev.taiphuong.motif.domain.taste.rule.planPage
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.random.Random
@@ -392,6 +393,26 @@ class FillFeedPageTest {
 
         assertEquals(1, designs.addedPages.size)
         assertEquals(1, engine.prompts.size)
+    }
+
+    @Test
+    fun `a quick mix while the model writes brings no subject that the page still brings`() = runTest {
+        repeat(20) { seed ->
+            designs = FakeDesignRepository(templates = templates)
+            queueGoodReplies(1..4)
+            val material = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+            val readTastes = ReadTastes(tastes, FakeTasteSettingsRepository())
+            val addQuickMix = AddQuickMix(designs, PlanFeedPage(designs, material, readTastes))
+            var isMixed = false
+
+            fillFeedPage(readyMade = sampleReadyMade)(type = null, Random(seed)).collect {
+                if (!isMixed) addQuickMix(type = null, Random(seed + 100))
+                isMixed = true
+            }
+
+            val subjects = designs.addedPages.flatten().filter { it.blocks != null }.map { it.title }
+            assertEquals(subjects.distinct(), subjects, "seed $seed")
+        }
     }
 
     private fun TestScope.fillFeedPage(

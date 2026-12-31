@@ -30,7 +30,6 @@ import kotlin.test.assertTrue
 private const val SEED = 7
 private const val LONGEST_WORD = 8
 private const val PAGES = 100
-private const val DESIGNS_UNTIL_A_SUBJECT_IS_RESTED = 40
 private const val WEIGHT_OF_A_PICK = 11.0
 private val loudStyles = setOf("brutalist", "retro", "playful")
 

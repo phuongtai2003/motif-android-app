@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.feed.impl.lastpage
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -65,14 +66,14 @@ class LastPageViewModelTest {
     fun `near the end one page of the type of the list starts and after it the next one`() = runTest {
         val viewModel = viewModel()
 
-        repeat(2) { viewModel.onIntent(LastPageIntent.NearEnd) }
+        repeat(2) { viewModel.onIntent(LastPageIntent.NearEnd(lastDesign())) }
         runCurrent()
         assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
         runCurrent()
         assertEquals(List(20) { listOf(ctaButton01.id) }, templatesOfAddedPages())
 
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         runCurrent()
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
         assertEquals(40, designs.addedPages.size)
@@ -81,16 +82,16 @@ class LastPageViewModelTest {
     @Test
     fun `after Cancel only a tap starts a page`() = runTest {
         val viewModel = viewModel()
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         advanceTimeBy(MILLIS_OF_SOME_REPLIES)
 
         viewModel.onIntent(LastPageIntent.CancelLoadMore)
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         runCurrent()
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
         assertFalse(viewModel.state.value.isMoreOnTheWay)
 
-        viewModel.onIntent(LastPageIntent.LoadMore)
+        viewModel.onIntent(LastPageIntent.LoadMore(lastDesign()))
         runCurrent()
         assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
         assertTrue(viewModel.state.value.isMoreOnTheWay)
@@ -101,16 +102,16 @@ class LastPageViewModelTest {
         engine.defaultReply = EngineReply.Failed(FailureReason.OUT_OF_MEMORY, detail = "")
         val viewModel = viewModel()
         val failure = LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY)
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         viewModel.awaitLoadMore(failure)
 
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         runCurrent()
         assertEquals(failure, viewModel.state.value.loadMore)
         assertFalse(viewModel.state.value.isMoreOnTheWay)
 
         engine.defaultReply = EngineReply.Text("no recipe", stats = null)
-        viewModel.onIntent(LastPageIntent.LoadMore)
+        viewModel.onIntent(LastPageIntent.LoadMore(lastDesign()))
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
         assertEquals(20, designs.addedPages.size)
     }
@@ -119,7 +120,7 @@ class LastPageViewModelTest {
     fun `without a model no page starts and Quick mix adds 20 designs of the type`() = runTest {
         val viewModel = viewModel(FakeModelRepository(readyModels = emptyList()))
 
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         runCurrent()
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         assertFalse(viewModel.state.value.isMoreOnTheWay)
@@ -136,7 +137,7 @@ class LastPageViewModelTest {
         val viewModel = viewModel()
 
         repeat(2) { viewModel.onIntent(LastPageIntent.QuickMix) }
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         viewModel.awaitMix(MixState.ADDED)
@@ -151,16 +152,18 @@ class LastPageViewModelTest {
 
         viewModel.onIntent(LastPageIntent.QuickMix)
         viewModel.awaitMix(MixState.FAILED)
-        viewModel.onIntent(LastPageIntent.NearEnd)
+        viewModel.onIntent(LastPageIntent.NearEnd(lastDesign()))
         runCurrent()
         assertEquals(MixState.FAILED, viewModel.state.value.mix)
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
 
         designs.failsWrites = false
-        viewModel.onIntent(LastPageIntent.LoadMore)
+        viewModel.onIntent(LastPageIntent.LoadMore(lastDesign()))
         assertEquals(MixState.READY, viewModel.state.value.mix)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
     }
+
+    private fun lastDesign() = DesignId(designs.addedPages.size + 1L)
 
     private fun templatesOfAddedPages(): List<List<String>> =
         designs.addedPages.map { page -> page.map { it.template } }

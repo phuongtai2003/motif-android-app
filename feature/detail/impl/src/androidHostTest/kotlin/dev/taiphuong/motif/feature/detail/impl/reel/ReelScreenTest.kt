@@ -79,10 +79,10 @@ private const val LAST_PAGE = "That was the last one"
 
 private object FakeLastPage : LastPageOfFeed {
     @Composable
-    override fun LoadByItself(list: DesignList.Feed, designsLeft: Int) = Unit
+    override fun LoadByItself(list: DesignList.Feed, designsLeft: Int, lastDesign: DesignId) = Unit
 
     @Composable
-    override fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>) =
+    override fun Content(list: DesignList.Feed, lastDesign: DesignId, pageActions: List<CustomAccessibilityAction>) =
         Text(LAST_PAGE, Modifier.semantics { customActions = pageActions })
 }
 

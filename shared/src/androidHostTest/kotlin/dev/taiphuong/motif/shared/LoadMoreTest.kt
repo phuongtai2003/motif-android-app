@@ -3,6 +3,7 @@ package dev.taiphuong.motif.shared
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -184,6 +185,42 @@ class LoadMoreTest {
         tap(hasContentDescription("Slow Harbor 20, card"))
 
         composeRule.onNode(hasContentDescription("Slow Harbor 20, Card")).assertIsDisplayed()
+    }
+
+    @Test
+    fun `each time the end of Screens comes near in Feed one more page is added`() {
+        showApp()
+        tap(hasText("Screens"))
+        waitFor(startsWithName(firstStoredName()))
+
+        scrollToTheEnd()
+        waitUntil { designs.addedPages.size == 2 }
+        composeRule.waitForIdle()
+        scrollToTheEnd()
+
+        waitUntil { designs.addedPages.size == 3 }
+    }
+
+    @Test
+    fun `the end of Screens that comes near in the reel adds one page`() {
+        showApp()
+        tap(hasText("Screens"))
+        tap(startsWithName(firstStoredName()))
+        waitFor(hasContentDescription("Customize"))
+
+        swipeReel(times = 10)
+        waitUntil { loadMore.state.value == LoadMoreState.Done(mixedBecause = null) }
+
+        assertEquals(listOf(20, 20), designs.addedPages.map { it.size })
+    }
+
+    private fun firstStoredName(): String {
+        waitUntil { designs.addedPages.size == 1 }
+        return designs.addedPages.first().first().title
+    }
+
+    private fun startsWithName(name: String) = SemanticsMatcher("starts with $name") { node ->
+        node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("$name,") }
     }
 
     private fun swipeReel(times: Int) = repeat(times) {

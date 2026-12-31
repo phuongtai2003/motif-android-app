@@ -208,7 +208,7 @@ private fun FeedDesigns(
                         footer = { Footer(state, onIntent) },
                         footerWithoutCells = state.firstHasNoCell,
                         onSeen = { onIntent(FeedIntent.Seen(it)) },
-                        onNearEnd = if (state.startsNextPageByItself) ({ onIntent(FeedIntent.NearEnd) }) else null,
+                        onNearEnd = if (state.startsNextPageByItself) ({ onIntent(FeedIntent.NearEnd(it)) }) else null,
                     )
                 }
             }

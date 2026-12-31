@@ -42,6 +42,7 @@ internal val cellsOfTenDesigns = listOf(
 internal val cellsEndingWithLongestName = cellsOfTenDesigns.dropLast(1) + cardCell(10, "Electric Passport")
 
 internal fun feedStateOf(cells: List<DesignCell>) = FeedUiState(
+    ids = cells.map { it.id },
     firstDesign = cells.firstOrNull()?.id,
     feedNumber = 1,
 )

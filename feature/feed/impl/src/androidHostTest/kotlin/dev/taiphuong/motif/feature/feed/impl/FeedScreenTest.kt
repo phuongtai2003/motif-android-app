@@ -1072,7 +1072,7 @@ class FeedScreenTest {
             FeedIntent.StartAgain,
             -> error("Sent by FeedScreen only")
 
-            FeedIntent.NearEnd -> timesNearEnd++
+            is FeedIntent.NearEnd -> timesNearEnd++
 
             FeedIntent.QuickMix -> quickMixClicks++
 

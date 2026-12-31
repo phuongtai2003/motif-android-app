@@ -19,6 +19,7 @@ import dev.taiphuong.motif.domain.generation.model.requestName
 import dev.taiphuong.motif.domain.generation.rule.completedWith
 import dev.taiphuong.motif.domain.generation.rule.filledWith
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_UNTIL_A_SUBJECT_IS_RESTED
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import kotlin.random.Random
 import kotlinx.coroutines.NonCancellable
@@ -61,12 +62,14 @@ class FillFeedPage(
         var newest = newestOfFeed
         var place = 0
         while (place < page.size) {
-            val readyMade = page.drop(place).takeWhile { it.blocks != null }
-            if (readyMade.isNotEmpty()) {
+            val runLength = page.drop(place).takeWhile { it.blocks != null }.size
+            if (runLength > 0) {
+                exchangeUsedSubjects(page, place until place + runLength, random)
+                val readyMade = page.subList(place, place + runLength).toList()
                 val source = sourceOf(result = null, requestedBy)
                 if (store(readyMade, source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
                 newest = (readyMade.asReversed() + newest).take(DESIGNS_TO_LOOK_UNLIKE)
-                place += readyMade.size
+                place += runLength
                 emit(FillStep.Stored(ready = place))
                 continue
             }
@@ -89,6 +92,18 @@ class FillFeedPage(
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
             place++
             emit(FillStep.Stored(ready = place))
+        }
+    }
+
+    private suspend fun exchangeUsedSubjects(page: MutableList<Recipe>, run: IntRange, random: Random) {
+        val newest = designRepository.newestOfFeed(DESIGNS_UNTIL_A_SUBJECT_IS_RESTED).orEmpty()
+        val usedTitles = newest.map { it.title }.toSet()
+        val otherDesigns = mutableMapOf<ComponentType, List<Recipe>>()
+        for (place in run.filter { page[it].title in usedTitles }) {
+            val type = page[place].blocks?.type ?: continue
+            otherDesigns.getOrPut(type) { planFeedPage(type, random).orEmpty() }
+                .find { it.blocks != null && it.title !in usedTitles + page.map(Recipe::title) }
+                ?.let { page[place] = it }
         }
     }
 

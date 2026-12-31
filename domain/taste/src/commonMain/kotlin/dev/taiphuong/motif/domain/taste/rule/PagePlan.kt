@@ -18,7 +18,7 @@ import kotlin.random.Random
 
 const val DESIGNS_IN_A_PAGE = 20
 internal const val NEWEST_DESIGNS_TO_COMPARE = 200
-private const val DESIGNS_UNTIL_A_SUBJECT_IS_RESTED = 40
+const val DESIGNS_UNTIL_A_SUBJECT_IS_RESTED = 40
 private const val SCREENS_IN_A_PAGE = 8
 private const val CARDS_IN_A_PAGE = 3
 

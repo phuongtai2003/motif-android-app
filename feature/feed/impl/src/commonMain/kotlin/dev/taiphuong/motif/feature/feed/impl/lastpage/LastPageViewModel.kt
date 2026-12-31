@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.feed.impl.lastpage
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
@@ -34,8 +35,8 @@ internal class LastPageViewModel(
 
     fun onIntent(intent: LastPageIntent) {
         when (intent) {
-            LastPageIntent.NearEnd -> startNextPage()
-            LastPageIntent.LoadMore -> startTappedPage()
+            is LastPageIntent.NearEnd -> startNextPage(intent.lastDesign)
+            is LastPageIntent.LoadMore -> startTappedPage(intent.lastDesign)
             LastPageIntent.CancelLoadMore -> loadMore.pause()
             LastPageIntent.QuickMix -> quickMix()
         }
@@ -53,14 +54,14 @@ internal class LastPageViewModel(
         }
     }
 
-    private fun startNextPage() {
-        if (state.value.startsNextPageByItself) loadMore.startByItself(list.type)
+    private fun startNextPage(lastDesign: DesignId) {
+        if (state.value.startsNextPageByItself) loadMore.startByItself(list.type, lastDesign)
     }
 
-    private fun startTappedPage() {
+    private fun startTappedPage(lastDesign: DesignId?) {
         if (state.value.mix == MixState.WORKING) return
         _state.update { it.copy(mix = MixState.READY) }
-        loadMore.start(list.type)
+        loadMore.start(list.type, lastDesign)
     }
 
     private fun quickMix() {
