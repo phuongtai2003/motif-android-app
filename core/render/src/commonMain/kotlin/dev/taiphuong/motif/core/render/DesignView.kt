@@ -10,9 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.taiphuong.motif.core.designsystem.GlassBackdrop
+import dev.taiphuong.motif.core.render.blocks.ArrangedDesign
 import dev.taiphuong.motif.domain.design.model.Recipe
 
-private val designTextStyle = Typography().bodyLarge
+internal val designTextStyle = Typography().bodyLarge
 
 @Composable
 fun DesignView(
@@ -20,7 +21,9 @@ fun DesignView(
     highlightedToken: String?,
     modifier: Modifier = Modifier,
 ) {
-    val template = templateRegistry[recipe.template] ?: return
+    val blocks = recipe.blocks
+    val template = templateRegistry[recipe.template]
+    if (blocks == null && template == null) return
     val tokens = remember(recipe) { recipe.toDesignTokens() }
     val slots = remember(recipe.slots) { Slots(recipe.slots) }
     CompositionLocalProvider(
@@ -30,7 +33,7 @@ fun DesignView(
     ) {
         GlassBackdrop {
             Box(modifier) {
-                template(tokens, slots)
+                if (blocks != null) ArrangedDesign(blocks, tokens) else template?.invoke(tokens, slots)
             }
         }
     }

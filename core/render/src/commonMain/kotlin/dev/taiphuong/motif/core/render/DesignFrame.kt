@@ -1,7 +1,10 @@
 package dev.taiphuong.motif.core.render
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -15,6 +18,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.FontScaling
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Recipe
 
 internal val LocalDesignScale = compositionLocalOf { 1f }
@@ -29,6 +33,7 @@ fun DesignFrame(
     highlightedToken: String?,
     modifier: Modifier = Modifier,
     largestScale: Float = 1f,
+    keepsScreenShape: Boolean = true,
 ) {
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
         val screenDensity = LocalDensity.current
@@ -43,8 +48,22 @@ fun DesignFrame(
             LocalViewConfiguration provides designViewConfiguration,
             LocalDesignScale provides scale,
         ) {
-            DesignView(recipe, highlightedToken, Modifier.fillMaxSize().clipToBounds())
+            if (keepsScreenShape && recipe.blocks?.type == ComponentType.SCREEN) {
+                ScreenInItsShape(recipe, width, height, highlightedToken)
+            } else {
+                DesignView(recipe, highlightedToken, Modifier.fillMaxSize().clipToBounds())
+            }
         }
+    }
+}
+
+@Composable
+private fun ScreenInItsShape(recipe: Recipe, width: Dp, height: Dp, highlightedToken: String?) {
+    Box(
+        modifier = Modifier.fillMaxSize().clipToBounds().background(recipe.toDesignTokens().bg),
+        contentAlignment = Alignment.Center,
+    ) {
+        DesignView(recipe, highlightedToken, Modifier.requiredSize(width, height))
     }
 }
 
