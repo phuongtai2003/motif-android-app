@@ -22,6 +22,7 @@ import dev.taiphuong.motif.feature.feed.impl.feed_type_input
 import dev.taiphuong.motif.feature.feed.impl.feed_type_list
 import dev.taiphuong.motif.feature.feed.impl.feed_type_loader
 import dev.taiphuong.motif.feature.feed.impl.feed_type_navigation
+import dev.taiphuong.motif.feature.feed.impl.feed_type_screen
 import dev.taiphuong.motif.feature.feed.impl.feed_type_toggle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -47,6 +48,7 @@ internal fun TypeBar(
 
 private fun ComponentType?.labelResource(): StringResource = when (this) {
     null -> Res.string.feed_type_all
+    ComponentType.SCREEN -> Res.string.feed_type_screen
     ComponentType.CARD -> Res.string.feed_type_card
     ComponentType.BUTTON -> Res.string.feed_type_button
     ComponentType.INPUT -> Res.string.feed_type_input

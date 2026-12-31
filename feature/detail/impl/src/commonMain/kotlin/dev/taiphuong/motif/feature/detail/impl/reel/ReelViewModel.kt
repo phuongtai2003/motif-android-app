@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.DesignList
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
@@ -108,7 +109,7 @@ internal class ReelViewModel(
     }
 
     private suspend fun Design.toReelDesign(): ReelDesign? =
-        templateRepository.template(recipe.template)?.let { ReelDesign(copy(recipe = recipe.resolved(it)), it) }
+        templateRepository.manifestOf(recipe)?.let { ReelDesign(copy(recipe = recipe.resolved(it)), it) }
 
     private fun open(id: DesignId) {
         if (id == state.value.shownId) return

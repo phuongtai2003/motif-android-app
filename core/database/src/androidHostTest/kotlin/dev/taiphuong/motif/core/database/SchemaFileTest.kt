@@ -13,6 +13,7 @@ import org.junit.Test
 class SchemaFileTest {
     private val tablesOfVersion1 = tablesOfVersion(1)
     private val tablesOfVersion2 = tablesOfVersion(2)
+    private val tablesOfVersion3 = tablesOfVersion(3)
 
     @Test
     fun `version 1 has the three tables`() {
@@ -53,6 +54,18 @@ class SchemaFileTest {
         val createSql = tablesOfVersion2.getValue("design_lessons").getValue("createSql").jsonPrimitive.content
 
         assertTrue("ON DELETE CASCADE" in createSql)
+    }
+
+    @Test
+    fun `version 3 only adds a column for the blocks of a design that can be empty`() {
+        val designs = tablesOfVersion3.getValue("designs")
+        val blocks = designs.getValue("fields").jsonArray.map { it.jsonObject }
+            .single { it.getValue("columnName").jsonPrimitive.content == "blocksJson" }
+
+        assertEquals(tablesOfVersion2 - "designs", tablesOfVersion3 - "designs")
+        assertEquals(tablesOfVersion2.getValue("designs").columnNames() + "blocksJson", designs.columnNames())
+        assertEquals("TEXT", blocks.getValue("affinity").jsonPrimitive.content)
+        assertTrue("notNull" !in blocks)
     }
 
     private fun tablesOfVersion(version: Int): Map<String, JsonObject> {

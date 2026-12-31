@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.generation.model.requestName
+import dev.taiphuong.motif.domain.generation.model.sortableTypes
 
 internal const val MOST_STYLES = 2
 
@@ -31,7 +32,7 @@ private val sortingExamples = """
 internal data class WishChoices(val themes: List<String>, val styles: List<String>, val tones: List<String>)
 
 internal fun buildSortingPrompt(text: String, choices: WishChoices): String = buildString {
-    val components = ComponentType.entries.joinToString { withHint(it.requestName, hintOf(it)) }
+    val components = sortableTypes.joinToString { withHint(it.requestName, hintOf(it)) }
     val tones = choices.tones.joinToString { withHint(it, toneHints[it]) }
     appendLine("Sort a request for a UI design. Write down only what the request says. Never guess.")
     appendLine("component: $components.")
@@ -53,6 +54,7 @@ internal fun asOneLineWithoutQuotes(text: String): String =
 internal fun withHint(name: String, hint: String?): String = if (hint == null) name else "$name ($hint)"
 
 private fun hintOf(component: ComponentType): String? = when (component) {
+    ComponentType.SCREEN -> null
     ComponentType.CARD -> "one thing with its details, such as a song, a flight or the weather"
     ComponentType.BUTTON -> null
     ComponentType.INPUT -> "a text or search field"

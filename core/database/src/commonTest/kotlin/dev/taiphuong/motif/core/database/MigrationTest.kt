@@ -23,6 +23,11 @@ private val versionOneRows = mapOf(
     "collection_designs" to listOf("7, 2, 500"),
 )
 
+private val versionTwoRows = versionOneRows + mapOf(
+    "tag_weights" to listOf("'STYLE', 'minimal', 600, 1.5"),
+    "design_lessons" to listOf("2, 0.5"),
+)
+
 class MigrationTest {
     private val folder = newTestFolder()
     private val file = (folder / "motif.db").toString()
@@ -32,20 +37,31 @@ class MigrationTest {
 
     @Test
     fun `a file of version 1 keeps every row and gets two empty tables`() = runTest {
-        createVersionOneFile()
-        val rowsBefore = versionOneRows.keys.associateWith(::rowsOf)
-        assertEquals(versionOneRows.mapValues { it.value.size }, rowsBefore.mapValues { it.value.size })
+        assertEveryRowStays(versionOneSchema, versionOneRows)
 
-        openAndCloseDatabase()
-
-        assertEquals(rowsBefore, versionOneRows.keys.associateWith(::rowsOf))
         assertEquals(emptyList(), rowsOf("tag_weights"))
         assertEquals(emptyList(), rowsOf("design_lessons"))
     }
 
-    private fun createVersionOneFile() = useFile { connection ->
-        versionOneSchema.forEach(connection::execSQL)
-        versionOneRows.forEach { (table, rows) ->
+    @Test
+    fun `a file of version 2 keeps every row and its designs have no blocks`() = runTest {
+        assertEveryRowStays(versionTwoSchema, versionTwoRows)
+    }
+
+    private suspend fun assertEveryRowStays(schema: List<String>, rows: Map<String, List<String>>) {
+        createFile(schema, rows)
+        val rowsBefore = rows.keys.associateWith(::rowsOf)
+        assertEquals(rows.mapValues { it.value.size }, rowsBefore.mapValues { it.value.size })
+
+        openAndCloseDatabase()
+
+        val designsWithoutBlocks = rowsBefore.getValue("designs").map { it + null }
+        assertEquals(rowsBefore + ("designs" to designsWithoutBlocks), rows.keys.associateWith(::rowsOf))
+    }
+
+    private fun createFile(schema: List<String>, rowsOfTables: Map<String, List<String>>) = useFile { connection ->
+        schema.forEach(connection::execSQL)
+        rowsOfTables.forEach { (table, rows) ->
             rows.forEach { connection.execSQL("INSERT INTO $table VALUES ($it)") }
         }
     }

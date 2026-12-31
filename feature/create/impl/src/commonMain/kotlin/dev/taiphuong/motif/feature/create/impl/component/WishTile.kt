@@ -62,6 +62,7 @@ import dev.taiphuong.motif.feature.create.impl.create_type_input
 import dev.taiphuong.motif.feature.create.impl.create_type_list
 import dev.taiphuong.motif.feature.create.impl.create_type_loader
 import dev.taiphuong.motif.feature.create.impl.create_type_navigation
+import dev.taiphuong.motif.feature.create.impl.create_type_screen
 import dev.taiphuong.motif.feature.create.impl.create_type_toggle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -100,6 +101,7 @@ private fun FoundWishes.namesOf(wish: Wish): List<StringResource> = when (wish) 
 
 internal val ComponentType.displayName: StringResource
     get() = when (this) {
+        ComponentType.SCREEN -> Res.string.create_type_screen
         ComponentType.CARD -> Res.string.create_type_card
         ComponentType.BUTTON -> Res.string.create_type_button
         ComponentType.INPUT -> Res.string.create_type_input

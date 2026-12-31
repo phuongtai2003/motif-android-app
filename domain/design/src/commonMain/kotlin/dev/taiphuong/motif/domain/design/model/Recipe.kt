@@ -1,11 +1,14 @@
 package dev.taiphuong.motif.domain.design.model
 
+import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
+
 data class Recipe(
     val template: String,
     val title: String,
     val slots: Map<String, String>,
     val tokens: Map<String, TokenValue>,
     val tags: List<String>,
+    val blocks: BlockArrangement? = null,
 ) {
     init {
         require(template.isNotBlank()) { "A recipe needs a template id." }

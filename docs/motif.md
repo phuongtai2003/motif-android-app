@@ -53,7 +53,7 @@ Test phone: vivo V2352A (Snapdragon 8s Gen 3, 12 GB, Android 16).
 
 ## 2. How it works
 
-1. The app ships handwritten **templates**, and **blocks** from Milestone 9 on (6.9): a composable and a JSON manifest each.
+1. The app ships handwritten **templates**, a composable and a JSON manifest each, and **blocks** from Milestone 9 on (6.9), described in Kotlin.
 2. All templates share one set of **tokens**, such as `radius`, `primary` and `blur`.
 3. Code picks theme, style, color tone and component from the user's tastes. In Create, the request comes first.
 4. Gemma returns a **recipe**: template id or arranged blocks, token values, texts and tags.
@@ -253,7 +253,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 6.9 Blocks and arrangements (Milestone 9)
 
-- A **block** is a composable and a manifest: its values, tokens, a few looks and a prompt sentence. An **arrangement** is the ordered list of blocks of one design. Blocks can stand side by side or on a panel, but a panel holds no other panel.
+- A **block** is a composable and its description in Kotlin: its values, a few looks with a prompt sentence each, and a height. An **arrangement** is the ordered list of blocks of one design. Blocks can stand side by side or on a panel, but a panel holds no other panel.
 - Gemma writes one short line for each block, such as `big: 2.4 m | High tide`, at most 14. JSON with nesting broke too often.
 - Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects.
 - Broken lines are dropped, and numbers and colors repaired. What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored. Other sizes scale it.
@@ -328,13 +328,13 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 
 | Table | Main fields |
 |---|---|
-| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source, parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath |
+| `designs` | id, templateId, componentType, title, tokensJson, slotsJson, tagsJson, source, parentId, userPrompt, feedId, position, createdAt, seenAt, bookmarkedAt, hiddenAt, thumbnailPath, blocksJson |
 | `collections`, `collection_designs` | id, name, createdAt; collectionId, designId, addedAt |
 | `tag_weights` | kind, tag, pickedAt, learned |
 | `design_lessons` | designId, amount |
 | `guess_attempts` (Milestone 10) | id, designId, guess, score, missedJson, createdAt |
 
-Later: `blocksJson` (9), `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
+Later: `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
 
 - **Weights:** `max(0.1, 1 + (10 if picked) + learned)`. A save adds 1, "Not for me" takes 0.25, "this or that" adds 0.5 in a row of its own (`STYLE_ANSWER`, `TONE_ANSWER`), so a new round replaces the last one. `ComboPicker` follows them 80% of the time.
 - **Clean-up:** from Milestone 6, unsaved designs go after 30 days, unless a saved design has them as its parent.

@@ -186,7 +186,8 @@ class FakeDesignRepository(
             .map { it.design }
     }
 
-    private fun typeOf(design: Design): ComponentType? = templates.find { it.id == design.recipe.template }?.type
+    private fun typeOf(design: Design): ComponentType? =
+        design.recipe.blocks?.type ?: templates.find { it.id == design.recipe.template }?.type
 
     private suspend fun setSaved(id: DesignId, isSaved: Boolean): DesignWriteResult =
         change(id) { it.withSaved(isSaved, saveNumber = ++saveCount) }

@@ -8,8 +8,8 @@ import kotlin.math.roundToInt
 const val NEAR_BLACK = "#111111"
 const val NEAR_WHITE = "#F5F5F5"
 const val STRONGEST_ACCENT_SHAPE_OPACITY = 0.7
-private const val BLACK = "#000000"
-private const val WHITE = "#FFFFFF"
+internal const val BLACK = "#000000"
+internal const val WHITE = "#FFFFFF"
 
 fun contrastRatio(first: String, second: String): Double {
     val a = luminance(first)

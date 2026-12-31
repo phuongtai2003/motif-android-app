@@ -27,6 +27,7 @@ internal fun DesignEntity.toDesign(): Design? = try {
             slots = Json.decodeFromString(textsByName, slotsJson),
             tokens = parseTokens(tokensJson),
             tags = Json.decodeFromString(texts, tagsJson),
+            blocks = blocksJson?.let(::parseBlocks),
         ),
         isSaved = bookmarkedAt != null,
     )
@@ -51,6 +52,7 @@ internal fun Recipe.toRow(type: ComponentType, source: DesignSource, createdAt: 
     bookmarkedAt = null,
     hiddenAt = null,
     thumbnailPath = null,
+    blocksJson = blocks?.toJson(),
 )
 
 private fun parseTokens(json: String): Map<String, TokenValue> = Json.parseToJsonElement(json).asObject("tokens")

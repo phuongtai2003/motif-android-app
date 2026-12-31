@@ -11,13 +11,17 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.data.design.mapper.toRow
 import dev.taiphuong.motif.data.design.readManifests
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -25,6 +29,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.flow.collectLatest
@@ -455,6 +460,57 @@ class RoomDesignRepositoryTest {
         assertEquals(listOf(firstRow, unreadableRow, secondRow, created), designDao.rows)
         assertEquals(listOf(DesignId(5)), repository.observeSavedDesigns().first().map { it.id })
         assertEquals(listOf(DesignId(4), DesignId(2)), repository.feed(type = null).asSnapshot().map { it.id })
+    }
+
+    @Test
+    fun `arranged designs come back equal and broken blocks are left out`() = runTest {
+        val designDao = FakeDesignDao(emptyList())
+        val repository = repositoryOf(designDao)
+        val recipes = sampleBlocks.map { it.recipe }
+        repository.addToFeed(recipes, DesignSource.FEED)
+        designDao.rows.first().let { row ->
+            designDao.insert(row.copy(id = 0, blocksJson = "{"))
+            designDao.insert(row.copy(id = 0, blocksJson = row.blocksJson?.replace("KEYS", "HOLOGRAM")))
+        }
+
+        val stored = repository.feed(type = null).asSnapshot { scrollTo(recipes.lastIndex) }
+
+        assertEquals(recipes, stored.map { it.recipe })
+        assertEquals(recipes.size + 2, designDao.rows.size)
+        assertEquals(sampleBlocks.map { it.type.name }, designDao.rows.take(recipes.size).map { it.componentType })
+    }
+
+    @Test
+    fun `an arranged design is stored with a readable text but a copy keeps the picked colors`() = runTest {
+        val white = TokenValue.Color("#FFFFFF")
+        val sample = sampleBlocks.first().recipe
+        val unreadable = sample.copy(
+            tokens = sample.tokens + mapOf("bg" to white, "surface" to white, "text" to white),
+        )
+        val designDao = FakeDesignDao(emptyList())
+        val repository = repositoryOf(designDao)
+
+        repository.addToFeed(listOf(unreadable), DesignSource.FEED)
+        repository.saveCreated(unreadable, "drums")
+        repository.saveCopy(DesignId(1), unreadable)
+
+        val texts = (1L..3L).map { id -> repository.design(DesignId(id))?.recipe?.tokens?.get("text") }
+        assertEquals(listOf(TokenValue.Color("#111111"), TokenValue.Color("#111111"), white), texts)
+    }
+
+    @Test
+    fun `an arranged design without a text color is readable with the default one`() = runTest {
+        val black = TokenValue.Color("#111111")
+        val sample = sampleBlocks.first().recipe
+        val designDao = FakeDesignDao(emptyList())
+        val repository = repositoryOf(designDao)
+
+        repository.saveCreated(sample.copy(tokens = mapOf("bg" to black, "surface" to black)), "drums")
+
+        val recipe = checkNotNull(repository.design(DesignId(1))).recipe
+        val shown = recipe.resolved(checkNotNull(templates.manifestOf(recipe))).tokens
+        val contrast = contrastRatio((shown.getValue("text") as TokenValue.Color).hex, black.hex)
+        assertTrue(contrast >= 4.5, "$contrast with $shown")
     }
 
     @Test

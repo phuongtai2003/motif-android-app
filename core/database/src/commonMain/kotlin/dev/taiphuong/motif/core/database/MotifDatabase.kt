@@ -22,8 +22,8 @@ import dev.taiphuong.motif.core.database.entity.TagWeightEntity
         TagWeightEntity::class,
         DesignLessonEntity::class,
     ],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    version = 3,
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 @ConstructedBy(MotifDatabaseConstructor::class)
 internal abstract class MotifDatabase : RoomDatabase() {

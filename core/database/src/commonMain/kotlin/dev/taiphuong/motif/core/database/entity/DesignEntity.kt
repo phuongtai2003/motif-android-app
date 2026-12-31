@@ -26,4 +26,5 @@ data class DesignEntity(
     val bookmarkedAt: Long?,
     val hiddenAt: Long?,
     val thumbnailPath: String?,
+    val blocksJson: String? = null,
 )

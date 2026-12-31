@@ -45,6 +45,7 @@ import dev.taiphuong.motif.feature.create.impl.create_no_memory_text
 import dev.taiphuong.motif.feature.create.impl.create_no_model
 import dev.taiphuong.motif.feature.create.impl.create_no_model_text
 import dev.taiphuong.motif.feature.create.impl.create_no_navigation
+import dev.taiphuong.motif.feature.create.impl.create_no_screen
 import dev.taiphuong.motif.feature.create.impl.create_no_space
 import dev.taiphuong.motif.feature.create.impl.create_no_space_text
 import dev.taiphuong.motif.feature.create.impl.create_no_template_text
@@ -204,6 +205,7 @@ private fun FailureReason.texts(): PanelTexts = when (this) {
 
 private fun ComponentType.noTemplateTitle(): StringResource = when (this) {
     ComponentType.CARD, ComponentType.BUTTON -> Res.string.create_unknown
+    ComponentType.SCREEN -> Res.string.create_no_screen
     ComponentType.INPUT -> Res.string.create_no_input
     ComponentType.TOGGLE -> Res.string.create_no_toggle
     ComponentType.NAVIGATION -> Res.string.create_no_navigation

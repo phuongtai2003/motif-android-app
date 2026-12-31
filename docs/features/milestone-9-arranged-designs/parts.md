@@ -28,7 +28,7 @@ Three pull requests:
 
 Three pull requests, all hidden:
 
-1. The arrangement in `Recipe`, `blocks.json`, the reader of lines, the fit into a page, the repair of colors, the prompt, and version 3 of the database.
+1. The arrangement in `Recipe`, the kinds of blocks in Kotlin, the reader of lines, the fit into a page, the repair of colors, the prompt, and version 3 of the database.
 2. The drawing of all blocks and looks, in one and two columns, with pictures on both platforms.
 3. Looks in Shuffle and the panel "Blocks" in Detail.
 

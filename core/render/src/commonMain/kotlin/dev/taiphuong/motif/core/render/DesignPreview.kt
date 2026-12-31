@@ -13,10 +13,13 @@ import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Recipe
 
+private val ScreenSize = DpSize(360.dp, 740.dp)
 private val CellSize = DpSize(360.dp, 450.dp)
 private val SmallControlSize = DpSize(280.dp, 350.dp)
 
 fun reelPageSize(type: ComponentType): DpSize = when (type) {
+    ComponentType.SCREEN -> ScreenSize
+
     ComponentType.BUTTON,
     ComponentType.INPUT,
     ComponentType.TOGGLE,

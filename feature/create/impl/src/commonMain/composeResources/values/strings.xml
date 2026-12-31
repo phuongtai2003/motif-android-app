@@ -23,6 +23,7 @@
     <string name="create_close">Close</string>
     <string name="create_pick_most">Pick up to %1$s</string>
     <string name="create_from_tastes">From&#160;my&#160;tastes</string>
+    <string name="create_type_screen">Screen</string>
     <string name="create_type_card">Card</string>
     <string name="create_type_button">Button</string>
     <string name="create_type_input">Input</string>
@@ -44,6 +45,7 @@
     <string name="create_saved">Saved in Library</string>
     <string name="create_no_model">Create needs a model</string>
     <string name="create_no_model_text">Download one over Wi-Fi. After that, Create works offline.</string>
+    <string name="create_no_screen">Motif can't make a screen yet</string>
     <string name="create_no_input">Motif can't make an input yet</string>
     <string name="create_no_toggle">Motif can't make a toggle yet</string>
     <string name="create_no_navigation">Motif can't make a navigation bar yet</string>

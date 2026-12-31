@@ -86,6 +86,7 @@ val sampleTokenWording: Map<String, TokenWording> = mapOf(
     "radius" to numberWording("px", "very rounded corners ({value})"),
     "blur" to numberWording("px", "a strong background blur ({value})"),
     "space" to numberWording("px", "comfortable padding ({value})"),
+    "borderWidth" to numberWording("px", "a thin border ({value})"),
     "font" to optionWording(
         "sans" to "a clean sans-serif font",
         "serif" to "an elegant serif font",

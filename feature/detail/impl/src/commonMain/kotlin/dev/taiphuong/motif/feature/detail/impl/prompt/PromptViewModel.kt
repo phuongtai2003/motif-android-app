@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.detail.impl.prompt
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
@@ -42,7 +43,7 @@ internal class PromptViewModel(
 
     private suspend fun promptOfDesign(includeScreenSizes: Boolean): CompiledPrompt? {
         val recipe = designRepository.design(key.designId)?.recipe ?: return null
-        val manifest = templateRepository.template(recipe.template) ?: return null
+        val manifest = templateRepository.manifestOf(recipe) ?: return null
         return compilePrompt(recipe.resolved(manifest), manifest, templateRepository.tokenWording(), includeScreenSizes)
     }
 }

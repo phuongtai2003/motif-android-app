@@ -63,7 +63,7 @@ private fun repairSlots(
     }
 }
 
-private fun String.cutTo(maxLength: Int): String =
+internal fun String.cutTo(maxLength: Int): String =
     take(maxLength).dropLastWhile { it.isHighSurrogate() }.trimEnd()
 
 private fun repairTokens(

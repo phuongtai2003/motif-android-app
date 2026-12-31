@@ -10,7 +10,7 @@ AC-1 to AC-18 in `requirements.md`, and from the brief: 100 random shuffles of e
 
 ## Approach
 
-**A design is a template or an arrangement.** `Recipe` gets a sealed content with these two. An arrangement is a list of rows, a row holds one or two blocks, and rows that follow each other can share a panel. Each kind of block has a manifest in `blocks.json`: its values, looks, prompt sentence, hint for Gemma and the types that may use it.
+**A design is a template or an arrangement.** `Recipe` gets one more field for the arrangement. An arrangement is a list of rows, a row holds one or two blocks, and rows that follow each other can share a panel. Each kind of block is described in Kotlin: its values, looks, prompt sentence and height.
 
 **The rest of the app goes on working,** because code makes a `TemplateManifest` out of an arrangement. So the prompt, Shuffle, the controls in Detail and the validator read arrangements as they read templates. Looks are one more thing that Shuffle and the controls change. Order and texts never change.
 
@@ -59,20 +59,16 @@ sealed interface DesignList {
 @Serializable data class ReelNavKey(val designId: DesignId, val list: DesignList, val isOnLastPage: Boolean = false) : NavKey
 
 // :domain:design
-data class Recipe(val title: String, val content: DesignContent, val tokens: Map<String, TokenValue>, val tags: List<String>)
-sealed interface DesignContent {
-    data class Template(val id: String, val slots: Map<String, String>) : DesignContent
-    data class Arrangement(val type: ComponentType, val rows: List<BlockRow>) : DesignContent
-}
+data class Recipe(/* as today, */ val blocks: BlockArrangement? = null)   // template is "arranged", slots are empty
+data class BlockArrangement(val type: ComponentType, val rows: List<BlockRow>, val looks: Map<BlockKind, BlockLook>)
 data class BlockRow(val blocks: List<Block>, val isOnPanel: Boolean)
-data class Block(val kind: String, val look: String, val values: List<String>)
-data class BlockManifest(/* kind, values, looks with sentence and height, hint, types */)
+data class Block(val kind: BlockKind, val lines: List<List<String>>)
 data class ReadyMade(val type: ComponentType, val theme: String, val subject: String, val title: String, val rows: List<BlockRow>)
 
-fun readBlockLines(reply: String, offered: List<BlockManifest>): BlockLines
-fun fitIntoPage(arrangement: DesignContent.Arrangement, blocks: List<BlockManifest>): DesignContent.Arrangement
-fun columnsOf(arrangement: DesignContent.Arrangement, blocks: List<BlockManifest>): List<List<BlockRow>>
-interface BlockRepository { suspend fun blocks(): List<BlockManifest>; suspend fun readyMade(): List<ReadyMade> }
+fun readBlocks(lines: String, type: ComponentType): BlockArrangement?
+fun BlockArrangement.fitIntoPage(): BlockArrangement
+fun BlockArrangement.toManifest(title: String): TemplateManifest
+interface BlockRepository { suspend fun readyMade(): List<ReadyMade> }
 interface DesignRepository { /* as today, and */ suspend fun idsOf(list: DesignList): List<DesignId>? }
 
 // :domain:generation

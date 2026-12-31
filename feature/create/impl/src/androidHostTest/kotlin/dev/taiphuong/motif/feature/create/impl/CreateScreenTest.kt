@@ -239,6 +239,7 @@ class CreateScreenTest {
     @Test
     fun `each type without a template is named and offers a card and a button`() {
         val titles = mapOf(
+            ComponentType.SCREEN to "Motif can't make a screen yet",
             ComponentType.INPUT to "Motif can't make an input yet",
             ComponentType.TOGGLE to "Motif can't make a toggle yet",
             ComponentType.NAVIGATION to "Motif can't make a navigation bar yet",
