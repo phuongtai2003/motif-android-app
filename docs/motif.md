@@ -274,7 +274,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 - A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
 - Requests of the user go before Load more and before the nightly job. Load more waits while the app is in the background, the nightly job does not.
-- On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A start on the CPU without room for it fails. On iOS it is in `Library/Caches/engine`, which the system may empty, and the free-space check of a download counts it. A cancel is repeated until the reply ends, because the library can miss an early one.
+- On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A start on the CPU without room for it fails, and the free-space check of a download counts it. On iOS it is in `Library/Caches/engine`, which the system may empty. A cancel is repeated until the reply ends, because the library can miss an early one.
 - Picture input (F13) needs `visionBackend` and so a new load.
 
 ### 7.3 Models
