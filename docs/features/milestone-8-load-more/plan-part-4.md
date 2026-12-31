@@ -1,6 +1,6 @@
 # Milestone 8, part 4: new designs every night on an iPhone, plan
 
-Status: Done. Built on the developer's word "take the recommended one". Open: a real iPhone (AC-21)
+Status: Built on the developer's word "take the recommended one", without their review. They may still change what is under "Decisions". Open: a real iPhone (AC-21)
 
 Issue #379. Settings on iOS gets the switch "New designs every night". With it on, iOS may start Motif while the iPhone charges and rests, and Motif makes up to 20 designs, as on Android.
 
@@ -120,7 +120,7 @@ AC-16 and AC-18 (unreadable database, no model, unfinished onboarding) are share
 2. **If Background App Refresh is turned off later, the switch stays on** and no night runs. After it is allowed again, the next start of Motif asks iOS again.
 3. **No count of tries.** Android tries a night five times. Here a crash waits for the next night, and iOS decides how often an interrupted run goes on.
 4. **The row says the same as on Android,** without the hint that Android has below it. It doesn't say that iOS may never start the job.
-5. **One pull request,** which closes #379. #327 and the entry in `history.md` wait for the vivo (#378).
+5. **One pull request,** which closes #379. #327 stays open until the vivo had its night (#378), and the entry in `history.md` waits for that too.
 
 ## Needs approval
 
