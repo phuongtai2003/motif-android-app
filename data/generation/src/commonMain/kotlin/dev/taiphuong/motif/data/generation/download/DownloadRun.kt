@@ -6,6 +6,8 @@ import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okio.IOException
 import okio.Path
@@ -40,6 +42,7 @@ internal class DownloadRun(
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
+        currentCoroutineContext().ensureActive()
         RunEnding.Failed(DownloadFailure.Other)
     }
 

@@ -18,8 +18,13 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import okio.ByteString.Companion.toByteString
@@ -129,6 +134,18 @@ class DownloadRunTest {
         assertFailsWith<CancellationException> { run.runOnce(model) }
     }
 
+    @Test
+    fun `an unexpected error after a stop is not a failure`() = runTest {
+        var ending: RunEnding? = null
+        val transfer = TransferThatThrowsWhenStopped()
+        val download = launch { ending = downloadRun(transfer).runOnce(model) }
+        transfer.started.await()
+
+        download.cancelAndJoin()
+
+        assertNull(ending)
+    }
+
     private suspend fun DownloadRun.runOnce(info: ModelInfo) = run(info, isFirstRunOfJob = true) {}
 
     private suspend fun DownloadRun.runInARow(times: Int): List<RunEnding> =
@@ -161,4 +178,17 @@ private class TransferWithoutNetwork : ModelTransfer {
 
 private class TransferThatThrows(private val error: Exception) : ModelTransfer {
     override suspend fun download(info: ModelInfo, partialFile: Path, listener: TransferListener) = throw error
+}
+
+private class TransferThatThrowsWhenStopped : ModelTransfer {
+    val started = CompletableDeferred<Unit>()
+
+    override suspend fun download(info: ModelInfo, partialFile: Path, listener: TransferListener): TransferResult {
+        started.complete(Unit)
+        try {
+            awaitCancellation()
+        } catch (_: CancellationException) {
+            error("not expected")
+        }
+    }
 }
