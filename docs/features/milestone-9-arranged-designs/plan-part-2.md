@@ -136,7 +136,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 - [x] 12. `Shuffle.kt`: looks, their lock, and text that is readable on page and panel (AC-10).
 - [x] 13. `BlocksPanel.kt`, `BlockTexts.kt` with the names of kinds and looks, `DetailContract.kt`, `DetailViewModel.kt`, `DetailScreen.kt`, `DetailPreview.kt` (AC-10).
-- [ ] 14. Pictures of Detail on both platforms.
+- [ ] 14. Pictures of Detail on Android (done), then on iOS on the Mac.
 
 ## Test cases
 
@@ -162,7 +162,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 | T-18 | AC-10 | Unit | Looks locked: they stay. Everything locked: `EverythingLocked` | `ShuffleTest` |
 | T-19 | AC-10 | Unit | A look is picked: design and prompt change, order and texts don't, Back asks, Save makes a copy | `DetailViewModelTest` |
 | T-20 | AC-10 | UI | The panel shows only the kinds of the design, in their order, and no panel "Template" | `DetailScreenTest` |
-| T-21 | AC-7, AC-10 | Pictures | Customize with a screen, a button, the lock, Tablet picked, 200% font and a wide window. Light, and dark once | `DetailScreenScreenshotTest` |
+| T-21 | AC-7, AC-10 | Pictures | Customize with a screen, a button, the lock, Tablet picked, 200% font and a wide window. Light, and dark once. The reel with a screen on a phone and on a wide window | `DetailScreenScreenshotTest`, `ReelScreenshotTest` |
 
 ## Decisions
 

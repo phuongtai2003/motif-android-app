@@ -97,7 +97,7 @@ internal val ringRingState = blocksStateOf(
     tags = listOf("brutalist", "warm"),
     colors = listOf("#FFD8C2", "#FFF7F0", "#C2410C", "#E8587A", "#3A150A"),
     numbers = listOf(100, 0, 2, 18, 4),
-    font = "mono",
+    font = "sans",
     looks = listOf(BlockLook.BUTTON_SHADOW),
 )
 

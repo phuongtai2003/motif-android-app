@@ -13,6 +13,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.ui.previewDesigns
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyState
 
 private val card = sampleDesign(1, "Tidal Glass")
 private val button = previewDesigns[1]
@@ -26,6 +27,10 @@ internal val cardPage = ReelDesign(
 internal val buttonPage = ReelDesign(
     design = Design(button.id, button.recipe.copy(title = button.title, tags = listOf("food", "playful", "warm"))),
     manifest = ctaButton01,
+)
+internal val blocksPage = ReelDesign(
+    design = checkNotNull(brothBuddyState.design),
+    manifest = checkNotNull(brothBuddyState.manifest),
 )
 
 internal fun reelOf(vararg pages: ReelDesign, shown: Int = 0) =
