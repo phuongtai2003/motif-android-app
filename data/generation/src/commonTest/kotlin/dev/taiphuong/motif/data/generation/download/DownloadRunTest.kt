@@ -10,11 +10,13 @@ import dev.taiphuong.motif.data.generation.storage.openDataStore
 import dev.taiphuong.motif.data.generation.writeBytes
 import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.repository.DownloadFailure
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -76,7 +78,7 @@ class DownloadRunTest {
     }
 
     @Test
-    fun `the tenth run in a row without progress fails with a server error and keeps the saved bytes`() = runTest {
+    fun `the tenth run in a row without progress fails and keeps the saved bytes`() = runTest {
         val savedBytes = modelBytes.copyOf(SAVED_BYTES)
         files.partialFile(model).writeBytes(savedBytes)
 
@@ -84,7 +86,7 @@ class DownloadRunTest {
             val endings = downloadRun(modelTransfer(server.address)).runInARow(times = 10)
 
             assertEquals(List(9) { RunEnding.TryAgain }, endings.dropLast(1))
-            assertEquals(RunEnding.Failed(DownloadFailure.ServerError), endings.last())
+            assertEquals(RunEnding.Failed(DownloadFailure.Other), endings.last())
             assertContentEquals(savedBytes, files.partialFile(model).readBytes())
         }
     }
@@ -98,7 +100,7 @@ class DownloadRunTest {
             val endings = run.runInARow(times = 8)
 
             assertEquals(List(7) { RunEnding.TryAgain }, endings.dropLast(1))
-            assertEquals(RunEnding.Failed(DownloadFailure.ServerError), endings.last())
+            assertEquals(RunEnding.Failed(DownloadFailure.Other), endings.last())
             assertTrue(runHistory.loadedBytes(model.id) > 3 * MODEL_BYTES)
         }
 
@@ -111,6 +113,20 @@ class DownloadRunTest {
 
         assertEquals(List(11) { RunEnding.NoNetwork }, endings)
         assertEquals(1, runHistory.addRunWithoutProgress(model.id))
+    }
+
+    @Test
+    fun `an unexpected error fails instead of leaving the run`() = runTest {
+        val ending = downloadRun(TransferThatThrows(IllegalStateException("not expected"))).runOnce(model)
+
+        assertEquals(RunEnding.Failed(DownloadFailure.Other), ending)
+    }
+
+    @Test
+    fun `a stop is not a failure`() = runTest {
+        val run = downloadRun(TransferThatThrows(CancellationException("stopped")))
+
+        assertFailsWith<CancellationException> { run.runOnce(model) }
     }
 
     private suspend fun DownloadRun.runOnce(info: ModelInfo) = run(info, isFirstRunOfJob = true) {}
@@ -141,4 +157,8 @@ private class TransferThatStopsOneByteLaterEachTime(private val modelBytes: Byte
 private class TransferWithoutNetwork : ModelTransfer {
     override suspend fun download(info: ModelInfo, partialFile: Path, listener: TransferListener) =
         TransferResult.NoNetwork
+}
+
+private class TransferThatThrows(private val error: Exception) : ModelTransfer {
+    override suspend fun download(info: ModelInfo, partialFile: Path, listener: TransferListener) = throw error
 }

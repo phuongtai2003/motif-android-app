@@ -106,13 +106,13 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
-    fun `the tenth run in a row without progress fails with a server error and keeps the saved bytes`() = runTest {
+    fun `the tenth run in a row without progress fails and keeps the saved bytes`() = runTest {
         writePartialFile()
 
         val results = runWithoutProgress(attempts = 0..9)
 
         assertEquals(List(9) { Result.retry() }, results.dropLast(1))
-        assertFailedWith(DownloadFailure.ServerError, results.last())
+        assertFailedWith(DownloadFailure.Other, results.last())
         assertContentEquals(modelBytes.copyOf(SAVED_BYTES), partialFile.readBytes())
     }
 
@@ -125,7 +125,7 @@ class ModelDownloadWorkerTest {
         }
 
         assertEquals(List(11) { Result.retry() }, results.dropLast(1))
-        assertFailedWith(DownloadFailure.ServerError, results.last())
+        assertFailedWith(DownloadFailure.Other, results.last())
     }
 
     @Test
@@ -187,7 +187,7 @@ class ModelDownloadWorkerTest {
         val results = loadAgainUntilTheLimit()
 
         assertEquals(List(7) { Result.retry() }, results.dropLast(1))
-        assertFailedWith(DownloadFailure.ServerError, results.last())
+        assertFailedWith(DownloadFailure.Other, results.last())
         assertTrue(runHistory.loadedBytes(MODEL_ID) > 3 * MODEL_BYTES)
         assertEquals(SAVED_BYTES + 8L, partialFile.length())
     }
@@ -203,7 +203,7 @@ class ModelDownloadWorkerTest {
         TestFileServer(modelBytes).use { server ->
             val result = workerFor(server, runAttemptCount = 4).doWork()
 
-            assertFailedWith(DownloadFailure.ServerError, result)
+            assertFailedWith(DownloadFailure.Other, result)
             assertEquals(4L * MODEL_BYTES, runHistory.loadedBytes(MODEL_ID))
             assertTrue(server.requests.isEmpty())
         }
@@ -231,13 +231,13 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
-    fun `a count that cannot be saved fails with a server error`() = runTest {
+    fun `a count that cannot be saved fails`() = runTest {
         writePartialFile()
         historyFile.mkdir()
 
         val result = runWithoutProgress(attempts = 0..0).single()
 
-        assertFailedWith(DownloadFailure.ServerError, result)
+        assertFailedWith(DownloadFailure.Other, result)
     }
 
     @Test
@@ -251,12 +251,12 @@ class ModelDownloadWorkerTest {
     }
 
     @Test
-    fun `a reply 500 fails with a server error and keeps the saved bytes`() = runTest {
+    fun `a reply 500 fails and keeps the saved bytes`() = runTest {
         writePartialFile()
 
         val result = runWorker(ServerAnswer.Status(500))
 
-        assertFailedWith(DownloadFailure.ServerError, result)
+        assertFailedWith(DownloadFailure.Other, result)
         assertEquals(SAVED_BYTES.toLong(), partialFile.length())
     }
 

@@ -54,7 +54,7 @@ sealed interface DownloadFailure {
 
     data object CheckFailed : DownloadFailure
 
-    data object ServerError : DownloadFailure
+    data object Other : DownloadFailure
 }
 
 sealed interface ModelPickResult {

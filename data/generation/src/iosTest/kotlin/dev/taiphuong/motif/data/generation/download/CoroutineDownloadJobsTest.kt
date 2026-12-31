@@ -228,12 +228,13 @@ class CoroutineDownloadJobsTest {
     }
 
     @Test
-    fun `an unexpected error ends the job and leaves the scope of the app alone`() = runTest {
+    fun `an unexpected error fails the download and leaves the scope of the app alone`() = runTest {
         val app = App(this, transfer { _, _ -> error("not expected") })
 
         app.jobs.start(model.id)
         app.awaitIdle()
 
+        assertEquals(mapOf(model.id to DownloadFailure.Other), failures.byModel.value)
         app.assertNothingRunsAndNothingResumes()
         assertTrue(app.job.isActive)
     }

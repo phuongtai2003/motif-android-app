@@ -64,7 +64,7 @@ internal val errorCards = listOf(
     card(ModelState.Failed(DownloadFailure.NoSpace(missingBytes = 1_300_000_000), SAVED_BYTES)),
     card(ModelState.Failed(DownloadFailure.NoAccess, SAVED_BYTES)),
     card(ModelState.Failed(DownloadFailure.CheckFailed, savedBytes = 0)),
-    card(ModelState.Failed(DownloadFailure.ServerError, savedBytes = 0)),
+    card(ModelState.Failed(DownloadFailure.Other, savedBytes = 0)),
 )
 
 @Composable
