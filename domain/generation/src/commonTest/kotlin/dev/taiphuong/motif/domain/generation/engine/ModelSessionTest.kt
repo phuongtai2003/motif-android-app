@@ -78,6 +78,46 @@ class ModelSessionTest {
     }
 
     @Test
+    fun `a request of Feed asks for the CPU first`() = runTest {
+        modelSession().replyToFeed("page")
+
+        assertEquals(listOf(Backend.CPU), engine.firstBackends)
+    }
+
+    @Test
+    fun `a request of the user and one of the night and a load ask for the GPU first`() = runTest {
+        val session = modelSession()
+        session.replyTo("user")
+        session.close()
+        session.replyToNight("night")
+        session.close()
+        session.load(settings)
+
+        assertEquals(listOf(Backend.GPU, Backend.GPU, Backend.GPU), engine.firstBackends)
+    }
+
+    @Test
+    fun `a request of the user uses the engine that Feed loaded`() = runTest {
+        val session = modelSession()
+        engine.loadResult = EngineLoadResult.Loaded(Backend.CPU, gpuError = null)
+        session.replyToFeed("page")
+        session.replyTo("user")
+
+        assertEquals(listOf("load", "reply", "reply"), engine.events)
+        assertEquals(listOf(Backend.CPU), engine.firstBackends)
+    }
+
+    @Test
+    fun `a request of Feed uses the engine that the user loaded`() = runTest {
+        val session = modelSession()
+        session.replyTo("user")
+        session.replyToFeed("page")
+
+        assertEquals(listOf("load", "reply", "reply"), engine.events)
+        assertEquals(listOf(Backend.GPU), engine.firstBackends)
+    }
+
+    @Test
     fun `a request after another pick closes the engine and loads the new model`() = runTest {
         val session = modelSession()
         session.replyTo("first")

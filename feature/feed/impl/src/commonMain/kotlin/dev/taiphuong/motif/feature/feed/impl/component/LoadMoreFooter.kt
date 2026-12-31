@@ -42,7 +42,6 @@ import dev.taiphuong.motif.feature.feed.impl.feed_load_more_no_memory
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_no_space
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_progress
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_ready
-import dev.taiphuong.motif.feature.feed.impl.feed_load_more_too_hot
 import dev.taiphuong.motif.feature.feed.impl.feed_load_more_too_slow
 import dev.taiphuong.motif.feature.feed.impl.feed_mix
 import dev.taiphuong.motif.feature.feed.impl.feed_mix_failed
@@ -213,7 +212,6 @@ private fun lineOf(mix: MixState, loadMore: LoadMoreState): StringResource = whe
 
 private fun RestReason.lineResource(): StringResource = when (this) {
     RestReason.BATTERY_SAVER -> Res.string.feed_load_more_battery_saver
-    RestReason.TOO_HOT -> Res.string.feed_load_more_too_hot
 }
 
 private fun FailureReason.lineResource(): StringResource = when (this) {

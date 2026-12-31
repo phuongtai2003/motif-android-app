@@ -505,7 +505,7 @@ class FeedViewModelTest {
     fun `a quick mix that fails ends a running page`() = runTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
-        val writes = HeldSingleWrites(repository)
+        val writes = HeldWrites(repository, designsAtOnce = 1)
         val viewModel = viewModelOf(writes)
         runCurrent()
         viewModel.onIntent(FeedIntent.NearEnd)
@@ -528,7 +528,7 @@ class FeedViewModelTest {
     fun `a page goes on after the 20 designs of a quick mix and its end takes the result of the mix away`() = runTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
-        val writes = HeldSingleWrites(repository)
+        val writes = HeldWrites(repository, designsAtOnce = 1)
         val viewModel = viewModelOf(writes)
         runCurrent()
         viewModel.onIntent(FeedIntent.NearEnd)
@@ -573,10 +573,11 @@ class FeedViewModelTest {
     @Test
     fun `no page starts while a quick mix works`() = runTest {
         useQueuedMain()
-        val repository = repositoryWithBothTypes()
-        val viewModel = viewModelOf(repository)
+        val writes = HeldWrites(repositoryWithBothTypes(), designsAtOnce = 20)
+        val viewModel = viewModelOf(writes)
         runCurrent()
         viewModel.onIntent(FeedIntent.QuickMix)
+        writes.started.await()
 
         viewModel.onIntent(FeedIntent.LoadMore)
         viewModel.onIntent(FeedIntent.NearEnd)
@@ -584,6 +585,7 @@ class FeedViewModelTest {
 
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
+        writes.mayEnd.complete(Unit)
         awaitEndOfMix(viewModel, MixState.ADDED)
     }
 
@@ -591,7 +593,7 @@ class FeedViewModelTest {
     fun `an empty type is filled at once while the last design of a stopped page is written`() = runTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
-        val writes = HeldSingleWrites(repository)
+        val writes = HeldWrites(repository, designsAtOnce = 1)
         val viewModel = viewModelOf(writes)
         runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
@@ -616,13 +618,11 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(repository)
         runCurrent()
 
-        RestReason.entries.forEach { reason ->
-            phoneCondition.reason = reason
-            viewModel.onIntent(FeedIntent.LoadMore)
-            viewModel.awaitLoadMore(LoadMoreState.Done(reason))
-        }
+        phoneCondition.reason = RestReason.BATTERY_SAVER
+        viewModel.onIntent(FeedIntent.LoadMore)
+        viewModel.awaitLoadMore(LoadMoreState.Done(RestReason.BATTERY_SAVER))
 
-        assertEquals(listOf(20, 20), repository.addedPages.map { it.size })
+        assertEquals(listOf(20), repository.addedPages.map { it.size })
     }
 
     @Test
@@ -639,7 +639,7 @@ class FeedViewModelTest {
             viewModel.onIntent(FeedIntent.LoadMore)
             viewModel.awaitLoadMore(LoadMoreState.Failed(reason))
         }
-        phoneCondition.reason = RestReason.TOO_HOT
+        phoneCondition.reason = RestReason.BATTERY_SAVER
         repository.failsWrites = true
         viewModel.onIntent(FeedIntent.LoadMore)
         viewModel.awaitLoadMore(LoadMoreState.NotStored)
@@ -1332,12 +1332,15 @@ private class EngineOfRefusedReplies(private val engine: FakeModelEngine = FakeM
     fun answerFor(designs: Int) = repeat(designs * TRIES_FOR_A_DESIGN) { answers.trySend(Unit) }
 }
 
-private class HeldSingleWrites(private val repository: DesignRepository) : DesignRepository by repository {
+private class HeldWrites(
+    private val repository: DesignRepository,
+    private val designsAtOnce: Int,
+) : DesignRepository by repository {
     val started = CompletableDeferred<Unit>()
     val mayEnd = CompletableDeferred<Unit>()
 
     override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
-        if (recipes.size == 1) {
+        if (recipes.size == designsAtOnce) {
             started.complete(Unit)
             mayEnd.await()
         }

@@ -147,7 +147,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 
 1. **New designs push the footer down.** Nothing on screen may move, so after two or three designs the progress and "Cancel" are below the screen, and the user meets them again at the end of Feed. The developer chose this over a bar that stays at the bottom, as in Create.
 2. **The test screen for models uses the new wording too.** It has the same prompt, and it should measure the one that is really used. Old results stay, but can't be compared exactly.
-3. **"Too hot" starts at Android's level "moderate".** Android says that apps should ["reduce power immediately"](https://source.android.com/docs/core/power/thermal-mitigation) there. One page alone brought the vivo only to "light".
+3. **"Too hot" starts at Android's level "moderate".** Taken out again in part 5. Android says that apps should ["reduce power immediately"](https://source.android.com/docs/core/power/thermal-mitigation) there. One page alone brought the vivo only to "light".
 
 ## Needs approval
 

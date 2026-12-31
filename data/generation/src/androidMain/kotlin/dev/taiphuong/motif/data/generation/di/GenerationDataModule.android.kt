@@ -27,6 +27,7 @@ import dev.taiphuong.motif.data.generation.storage.createModelChoiceDataStore
 import dev.taiphuong.motif.data.generation.storage.createRunHistoryDataStore
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.PhoneCondition
+import dev.taiphuong.motif.domain.generation.model.ModelInfo
 import dev.taiphuong.motif.domain.generation.nightly.NightlySchedule
 import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
@@ -58,7 +59,7 @@ val generationDataModule: Module = module {
     }
     factory { ModelCatalog() }
     factory { EngineSpace(get(), get<AndroidDevice>()::freeBytes) }
-    factory { DownloadSpace(freeBytes = get<AndroidDevice>()::freeBytes) }
+    factory { DownloadSpace(cacheBytes = ModelInfo::cacheBytes, freeBytes = get<AndroidDevice>()::freeBytes) }
     factory { HttpModelTransfer() } bind ModelTransfer::class
     factoryOf(::DownloadRun)
     factory { WorkManagerDownloadJobs(inject()) } bind DownloadJobs::class
