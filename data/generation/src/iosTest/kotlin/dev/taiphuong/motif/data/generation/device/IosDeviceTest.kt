@@ -114,7 +114,7 @@ class IosDeviceTest {
             Regex("""\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}(Z|[+-]\d\d:\d\d)""").matches(time.withOffset),
             time.withOffset,
         )
-        assertTrue(Regex("""iOS \d+\.\d+\.\d+""").matches(device.deviceInfo().android), device.deviceInfo().android)
+        assertTrue(Regex("""iOS \d+\.\d+\.\d+""").matches(device.deviceInfo().system), device.deviceInfo().system)
         assertTrue(device.deviceInfo().model.isNotBlank())
     }
 

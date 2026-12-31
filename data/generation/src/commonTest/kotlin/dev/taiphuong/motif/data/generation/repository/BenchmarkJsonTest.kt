@@ -50,7 +50,7 @@ class BenchmarkJsonTest {
         rows = rows,
         summary = summarize(rows),
     )
-    private val device = DeviceInfo(model = "V2352A", android = "16", sdk = 36)
+    private val device = DeviceInfo(model = "V2352A", system = "Android 16 (API 36)")
 
     private val json: JsonObject =
         Json.parseToJsonElement(benchmarkJson(report, "2026-12-22T09:41:07+07:00", device)).jsonObject
@@ -63,8 +63,7 @@ class BenchmarkJsonTest {
     fun `the file holds the date and the phone and the model file`() {
         assertEquals("2026-12-22T09:41:07+07:00", json.text("savedAt"))
         assertEquals("V2352A", json.child("device").text("model"))
-        assertEquals("16", json.child("device").text("android"))
-        assertEquals("36", json.child("device").text("sdk"))
+        assertEquals("Android 16 (API 36)", json.child("device").text("system"))
         assertEquals("small.model", json.child("modelFile").text("name"))
         assertEquals("2480000000", json.child("modelFile").text("bytes"))
     }

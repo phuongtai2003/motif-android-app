@@ -62,7 +62,7 @@ internal class IosDevice(
         val version = NSProcessInfo.processInfo.operatingSystemVersion.useContents {
             "$majorVersion.$minorVersion.$patchVersion"
         }
-        return DeviceInfo(model = hardwareModel(), android = "iOS $version", sdk = 0)
+        return DeviceInfo(model = hardwareModel(), system = "iOS $version")
     }
 
     fun saveTime(): SaveTime {

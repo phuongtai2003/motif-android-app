@@ -44,6 +44,11 @@ class AndroidDeviceTest {
         }
     }
 
+    @Test
+    fun `the system is Android with its version and API level`() {
+        assertEquals("Android 17 (API 37)", AndroidDevice(RuntimeEnvironment.getApplication()).deviceInfo().system)
+    }
+
     private fun reasonToRestAt(level: Int, isBatterySaverOn: Boolean): RestReason? {
         val context = RuntimeEnvironment.getApplication()
         shadowOf(context.getSystemService(PowerManager::class.java)).apply {
