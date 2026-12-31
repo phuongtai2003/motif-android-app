@@ -151,6 +151,12 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 - A right SHA-256 says which file it is, not that it is harmless.
 - On the vivo the nightly job runs only after changed phone settings, and only while Motif is still open in the background. A whole night was not tried yet.
 
+**Workarounds that stay until a library is fixed**
+- `PagedDesignGrid` asks for an empty cell again every 50 ms, because Paging 3.5.3 forgets a request that comes before the list is connected. 3.6.0-alpha01 does too.
+- `LiteRtModelEngine` on iOS repeats a cancel every 100 ms, and `ModelSession` gives up on a reply after 60 s or 10 s after a cancel, because the engine can miss a cancel or hang.
+- `HttpModelTransfer` repeats `disconnect` until the read ends, because `HttpURLConnection` has no cancel. An HTTP library would end it.
+- Guava is raised to 33.7.2 in `:data:generation`, until the engine brings a version without GHSA-xxph-c9ww-hj94.
+
 **iOS**
 - Only simulators were tried: no real speed, GPU, memory, locked Keychain or store review.
 - Nobody has seen iOS start the nightly job. A simulator can't, and there is no iPhone yet.
