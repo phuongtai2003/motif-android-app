@@ -110,5 +110,5 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 ## Checks
 
 - [x] Review: one small problem, fixed in step 6 (31 December, `ea17b9b`, fix `c705c17`)
-- [ ] Testing
-- [ ] Security testing
+- [x] Testing: AC-22 to AC-27 pass, with tests on both platforms and by hand on the Android emulator (31 December, `19bed521`). Scrolling while the model loads is not measured, it needs a phone
+- [x] Security testing: ready, no problem (31 December, `9ce7f3e1`)
