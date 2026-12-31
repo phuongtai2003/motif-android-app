@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.grid.LazyGridScope
-import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,14 +25,23 @@ import dev.taiphuong.motif.core.model.DesignId
 
 @Composable
 internal fun DesignGridFrame(
-    gridState: LazyGridState,
+    place: DesignGridPlace,
     loadedCells: List<DesignCell>,
+    onDesignClick: (DesignId) -> Unit,
     onSavedChange: (DesignId, Boolean) -> Unit,
     contentPadding: PaddingValues,
+    selectedDesign: DesignId?,
+    designToShow: DesignId?,
+    ids: List<DesignId>,
     modifier: Modifier = Modifier,
     boundsBetweenBars: LayoutBoundsHolder? = null,
-    content: LazyGridScope.(onSavedChange: (DesignCell, Boolean) -> Unit) -> Unit,
+    content: LazyGridScope.(onDesignClick: (DesignId) -> Unit, onSavedChange: (DesignCell, Boolean) -> Unit) -> Unit,
 ) {
+    ShowDesignOnce(place, designToShow, ids, hasSelection = selectedDesign != null)
+    val openWithoutScroll = { id: DesignId ->
+        place.lastShownDesign = id
+        onDesignClick(id)
+    }
     var designToUnsave by rememberSaveable { mutableStateOf<Long?>(null) }
     val askOrChangeSaved = { cell: DesignCell, isSaved: Boolean ->
         if (!isSaved && cell.collectionCount > 0) {
@@ -49,12 +57,12 @@ internal fun DesignGridFrame(
         LazyVerticalGrid(
             columns = AtLeastColumns(),
             modifier = Modifier.fillMaxSize().hideAbove(contentPadding.calculateTopPadding()),
-            state = gridState,
+            state = place.gridState,
             contentPadding = contentPadding + PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            content(askOrChangeSaved)
+            content(openWithoutScroll, askOrChangeSaved)
         }
     }
     loadedCells.find { it.id.value == designToUnsave && it.collectionCount > 0 }?.let { cell ->

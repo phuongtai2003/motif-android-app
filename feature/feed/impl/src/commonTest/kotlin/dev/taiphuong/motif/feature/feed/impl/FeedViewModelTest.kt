@@ -893,6 +893,17 @@ class FeedViewModelTest {
     }
 
     @Test
+    fun `the state has the ids of the picked type in the order of Feed`() = runTest {
+        val repository = FakeDesignRepository(listOf(tidalGlass, lemonPress), bothTemplates)
+        val viewModel = viewModelOf(repository)
+        assertEquals(listOf(tidalGlass.id, lemonPress.id), viewModel.state.value.ids)
+
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+
+        assertEquals(listOf(lemonPress.id), viewModel.state.value.ids)
+    }
+
+    @Test
     fun `Add to collection asks for the sheet of that design`() = runTest {
         val viewModel = viewModelOf(FakeDesignRepository(listOf(tidalGlass)))
 

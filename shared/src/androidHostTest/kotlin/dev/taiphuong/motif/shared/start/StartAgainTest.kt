@@ -55,10 +55,10 @@ class StartAgainTest {
     private var startScreen by mutableStateOf(StartScreen.FEED)
 
     @Test
-    fun `a saved Detail gives way to Welcome when onboarding is not done`() {
+    fun `a saved reel gives way to Welcome when onboarding is not done`() {
         show(StartScreen.FEED)
         tap(hasContentDescription("Tidal Glass, card"))
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
 
         startAgain(StartScreen.ONBOARDING)
 
@@ -86,13 +86,13 @@ class StartAgainTest {
     }
 
     @Test
-    fun `a saved Detail stays when the start fits`() {
+    fun `a saved reel stays when the start fits`() {
         show(StartScreen.FEED)
         tap(hasContentDescription("Tidal Glass, card"))
 
         startAgain(StartScreen.FEED)
 
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
     }
 
     @Test

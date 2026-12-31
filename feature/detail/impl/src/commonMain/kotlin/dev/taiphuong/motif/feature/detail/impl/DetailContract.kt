@@ -22,6 +22,7 @@ internal data class DetailUiState(
     val isTemplateLocked: Boolean = true,
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
+    val asksToKeepChanges: Boolean = false,
 ) {
     val isChanged: Boolean get() = recipe != manifest?.let { design?.recipe?.resolved(it) }
 
@@ -79,6 +80,12 @@ internal sealed interface DetailIntent {
     data object AddToCollection : DetailIntent
 
     data object GoBack : DetailIntent
+
+    data object StayWithChanges : DetailIntent
+
+    data object DiscardChanges : DetailIntent
+
+    data object KeepChanges : DetailIntent
 }
 
 internal sealed interface DetailEffect {

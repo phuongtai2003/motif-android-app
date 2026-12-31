@@ -46,7 +46,7 @@ internal fun MotifShell(
         CompositionLocalProvider(LocalShowsTwoPanes provides (layout is PaneLayout.TwoPanes)) {
             NavDisplay(
                 entries = entries,
-                sceneStrategies = listOf(sheetStrategy, rememberPaneSceneStrategy(layout)),
+                sceneStrategies = listOf(sheetStrategy, rememberPaneSceneStrategy(layout, screenBelowSheets)),
                 onBack = navigator::goBack,
                 transitionSpec = { fade(fadeMotion) },
                 popTransitionSpec = { fade(fadeMotion) },

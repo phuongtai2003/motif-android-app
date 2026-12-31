@@ -10,20 +10,30 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.design.rule.strongestTextColor
 
+private const val SMALLEST_TEXT_CONTRAST = 4.5
+
 fun hexToColor(hex: String): Color = Color(0xFF000000 or hex.removePrefix("#").toLong(16))
+
+fun Recipe.textColorOnBackground(): Color {
+    val background = backgroundHex()
+    val text = textHex()
+    val isReadable = contrastRatio(text, background) >= SMALLEST_TEXT_CONTRAST
+    return hexToColor(if (isReadable) text else strongestTextColor(background))
+}
 
 fun Recipe.toDesignTokens(): DesignTokens {
     val primary = hex("primary", fallback = "#444444")
     return DesignTokens(
-        bg = hexToColor(hex("bg", fallback = "#F5F5F5")),
+        bg = hexToColor(backgroundHex()),
         surface = hexToColor(hex("surface", fallback = "#FFFFFF")),
         surfaceAlpha = number("surfaceAlpha", fallback = 100) / 100f,
         primary = hexToColor(primary),
         onPrimary = hexToColor(strongestTextColor(primary)),
         accent = hexToColor(hex("accent", fallback = "#888888")),
-        text = hexToColor(hex("text", fallback = "#111111")),
+        text = hexToColor(textHex()),
         radius = number("radius", fallback = 0).dp,
         blur = number("blur", fallback = 0).dp,
         space = number("space", fallback = 16).dp,
@@ -35,6 +45,10 @@ fun Recipe.toDesignTokens(): DesignTokens {
         ),
     )
 }
+
+private fun Recipe.backgroundHex(): String = hex("bg", fallback = "#F5F5F5")
+
+private fun Recipe.textHex(): String = hex("text", fallback = "#111111")
 
 private fun Recipe.hex(name: String, fallback: String): String =
     (tokens[name] as? TokenValue.Color)?.hex ?: fallback

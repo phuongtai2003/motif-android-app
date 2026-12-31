@@ -2,8 +2,9 @@ package dev.taiphuong.motif.feature.library.impl.navigation
 
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.core.navigation.Navigator
-import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.impl.collection.CollectionScreen
 import dev.taiphuong.motif.feature.library.impl.collection.CollectionViewModel
@@ -14,9 +15,10 @@ fun EntryProviderScope<NavKey>.collectionEntry(navigator: Navigator) {
     entry<CollectionNavKey> { key ->
         CollectionScreen(
             viewModel = koinViewModel<CollectionViewModel> { parametersOf(key) },
-            openDesign = (navigator.keyAbove(key) as? DetailNavKey)?.designId,
+            openDesign = (navigator.keyAbove(key) as? ReelNavKey)?.designId,
+            designToShow = (navigator.lastKeyAbove(key) as? ReelNavKey)?.designId,
             isOnTop = navigator.currentKey == key,
-            onShowDetail = { id -> navigator.showDetail(DetailNavKey(id)) },
+            onShowDetail = { id -> navigator.showDetail(ReelNavKey(id, DesignList.InCollection(key.collectionId))) },
             onNavigate = navigator::navigate,
             onGoBack = { navigator.goBackFrom(key) },
         )

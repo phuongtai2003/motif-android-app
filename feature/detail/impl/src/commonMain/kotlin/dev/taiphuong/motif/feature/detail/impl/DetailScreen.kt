@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -26,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -41,7 +39,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -53,31 +50,32 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import dev.taiphuong.motif.core.designsystem.component.Sticker
-import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.core.navigation.CollectEffects
-import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.detail.impl.component.DetailTopBar
+import dev.taiphuong.motif.feature.detail.impl.component.KeepChangesDialog
 import dev.taiphuong.motif.feature.detail.impl.component.LowWindowHeight
+import dev.taiphuong.motif.feature.detail.impl.component.NotFound
 import dev.taiphuong.motif.feature.detail.impl.component.RoomForShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.ShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColor
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColorSaver
 import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
 import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
-import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelCard
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelGap
 import dev.taiphuong.motif.feature.detail.impl.component.panel.TemplatePanel
 import dev.taiphuong.motif.feature.detail.impl.component.prompt.PromptPanel
@@ -111,19 +109,17 @@ internal fun DetailScreen(
     onLeaveMissingDesign: () -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val showsTwoPanes = LocalShowsTwoPanes.current
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = state.isExpanded && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
-        onBackCompleted = { viewModel.onIntent(SetExpanded(false)) },
+        isBackEnabled = (state.isExpanded || state.isChanged) && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
+        onBackCompleted = { viewModel.onIntent(if (state.isExpanded) SetExpanded(false) else GoBack) },
     )
     val snackbarHostState = remember { SnackbarHostState() }
     DetailEffects(viewModel.effects, snackbarHostState, onNavigate, onGoBack, onLeaveMissingDesign)
     DetailContent(
         state = state,
         snackbarHostState = snackbarHostState,
-        showsBack = !showsTwoPanes,
         tabletopFold = tabletopFold(),
         onIntent = viewModel::onIntent,
     )
@@ -166,7 +162,6 @@ private val DetailMessage.text: StringResource
 internal fun DetailContent(
     state: DetailUiState,
     snackbarHostState: SnackbarHostState,
-    showsBack: Boolean,
     tabletopFold: Rect?,
     onIntent: (DetailIntent) -> Unit,
     modifier: Modifier = Modifier,
@@ -182,11 +177,7 @@ internal fun DetailContent(
                     state = state,
                     onIntent = onIntent,
                     onSaveClick = { if (state.collectionsToLeave > 0) asksToUnsave = true else onIntent(ToggleSave) },
-                    onBack = if (showsBack) {
-                        { onIntent(GoBack) }
-                    } else {
-                        null
-                    },
+                    onBack = { onIntent(GoBack) },
                 )
             }
         },
@@ -200,6 +191,13 @@ internal fun DetailContent(
     ) { barPadding ->
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
         DesignAndPanels(state, onIntent, contentPadding = barPadding + screenPadding, tabletopFold)
+    }
+    if (state.asksToKeepChanges) {
+        KeepChangesDialog(
+            onSaveAsNew = { onIntent(KeepChanges) },
+            onDiscard = { onIntent(DiscardChanges) },
+            onDismiss = { onIntent(StayWithChanges) },
+        )
     }
     if (asksToUnsave && state.collectionsToLeave > 0) {
         RemoveFromSavedDialog(
@@ -371,23 +369,5 @@ private fun Panels(
             )
         }
         ControlPanels(state, openColor, onOpenColorChange, onIntent)
-    }
-}
-
-@Composable
-private fun NotFound(modifier: Modifier = Modifier) {
-    PanelCard(modifier) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
-            Text(
-                text = stringResource(Res.string.detail_not_found),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 }

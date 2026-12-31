@@ -151,6 +151,103 @@ class NavigatorTest {
     }
 
     @Test
+    fun `another detail below other screens comes to the top and closes them`() {
+        navigator.showDetail(ItemKey(1))
+        navigator.navigate(CustomizeKey)
+
+        navigator.showDetail(ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(2)), homeStack)
+    }
+
+    @Test
+    fun `a changed key takes the place of the old one and leaves what is above it`() {
+        navigator.showDetail(ItemKey(1))
+        navigator.navigate(CustomizeKey)
+
+        navigator.changeKey(ItemKey(1), ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(2), CustomizeKey), homeStack)
+    }
+
+    @Test
+    fun `a changed key takes the place of the old one on the stack of another tab`() {
+        navigator.showDetail(ItemKey(1))
+        navigator.selectDestination(LibraryKey)
+        navigator.showDetail(ItemKey(3))
+
+        navigator.changeKey(ItemKey(1), ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(2)), homeStack)
+        assertEquals(listOf(LibraryKey, ItemKey(3)), libraryStack)
+    }
+
+    @Test
+    fun `a changed key whose old one is on no stack changes nothing`() {
+        navigator.showDetail(ItemKey(3))
+
+        navigator.changeKey(ItemKey(1), ItemKey(2))
+
+        assertEquals(listOf(HomeKey, ItemKey(3)), homeStack)
+    }
+
+    @Test
+    fun `the last key above a list is the open one, and after Back the closed one`() {
+        assertNull(navigator.lastKeyAbove(HomeKey))
+        navigator.showDetail(ItemKey(1))
+        navigator.changeKey(ItemKey(1), ItemKey(2))
+        assertEquals(ItemKey(2), navigator.lastKeyAbove(HomeKey))
+        navigator.navigate(CustomizeKey)
+
+        navigator.goBack()
+        assertEquals(ItemKey(2), navigator.lastKeyAbove(HomeKey))
+        navigator.goBack()
+
+        assertEquals(ItemKey(2), navigator.lastKeyAbove(HomeKey))
+    }
+
+    @Test
+    fun `the closed key is forgotten after another tab`() {
+        closeADetail()
+
+        navigator.selectDestination(LibraryKey)
+        navigator.selectDestination(HomeKey)
+
+        assertNull(navigator.lastKeyAbove(HomeKey))
+    }
+
+    @Test
+    fun `the closed key is forgotten when Settings opens, and Settings takes its place after Back`() {
+        closeADetail()
+
+        navigator.navigate(SettingsKey)
+        navigator.goBack()
+
+        assertEquals(SettingsKey, navigator.lastKeyAbove(HomeKey))
+    }
+
+    @Test
+    fun `the key that was closed in another destination does not follow Back to home`() {
+        navigator.selectDestination(LibraryKey)
+        closeADetail()
+
+        navigator.goBack()
+
+        assertEquals(HomeKey, navigator.destination)
+        assertNull(navigator.lastKeyAbove(HomeKey))
+    }
+
+    @Test
+    fun `the closed key is forgotten when another first screen takes the place of the list`() {
+        navigator.selectDestination(LibraryKey)
+        closeADetail()
+
+        navigator.showAsFirstScreen(SettingsKey)
+
+        assertNull(navigator.lastKeyAbove(SettingsKey))
+    }
+
+    @Test
     fun `the key above a list is the screen that lies directly on it`() {
         navigator.navigate(ItemKey(1))
         navigator.navigate(ItemKey(2))
@@ -210,9 +307,18 @@ class NavigatorTest {
         assertEquals(listOf(HomeKey, ItemKey(1)), homeStack)
     }
 
+    private fun closeADetail() {
+        navigator.showDetail(ItemKey(1))
+        navigator.goBack()
+    }
+
     private data object HomeKey : NavKey
 
     private data object LibraryKey : NavKey
+
+    private data object SettingsKey : NavKey
+
+    private data object CustomizeKey : NavKey
 
     private data class ItemKey(val id: Int) : NavKey
 }

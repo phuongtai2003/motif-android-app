@@ -50,7 +50,7 @@ Reel:
 - **AC-14** A tap opens the design in full screen without any control for changing it.
 - **AC-15** One swipe moves by exactly one design, in the order and with the filter of the list it came from.
 - **AC-16** A design is always as high as the page, so a swipe never scrolls inside it.
-- **AC-17** A tap on Customize opens the controls of today, and leaving with changes works as today.
+- **AC-17** A tap on Customize opens the controls of today, and Back with changes asks whether to keep them as a new design.
 - **AC-18** Swiping stays smooth on the vivo: 90% of the frames within 32 ms.
 
 ## Constraints

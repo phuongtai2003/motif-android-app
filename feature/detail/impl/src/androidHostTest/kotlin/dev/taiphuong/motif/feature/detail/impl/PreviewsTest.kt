@@ -2,7 +2,10 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import dev.taiphuong.motif.feature.detail.impl.prompt.PromptPreview
+import dev.taiphuong.motif.feature.detail.impl.reel.ReelPreview
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -20,5 +23,19 @@ class PreviewsTest {
         composeRule.setContent { DetailPreview() }
 
         composeRule.onNodeWithText("Tidal Glass").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of the reel shows its design without Koin`() {
+        composeRule.setContent { ReelPreview() }
+
+        composeRule.onNodeWithContentDescription("Tidal Glass, Card, glassmorphism, cool").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of the prompt shows its text without Koin`() {
+        composeRule.setContent { PromptPreview() }
+
+        composeRule.onNodeWithText("Design a music player card", substring = true).assertIsDisplayed()
     }
 }

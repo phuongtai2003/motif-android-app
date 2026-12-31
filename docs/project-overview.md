@@ -27,7 +27,7 @@ graph TD
 | `:feature:onboarding` | Welcome, five steps, "Here's your taste". Tastes with its four screens and "Start over", which Settings opens |
 | `:feature:feed` | Grid with type bar, Quick mix and Load more |
 | `:feature:create` | A typed request, read and made into a saved design |
-| `:feature:detail` | One design with its controls, prompt, locks and Shuffle |
+| `:feature:detail` | The reel with its prompt sheet, and Customize: one design with its controls, prompt, locks and Shuffle |
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
 | `:feature:benchmark` | The test screen for the models, debug only |
@@ -52,13 +52,13 @@ graph TD
 
 ## How one feature works
 
-Feed opens Detail:
+Feed opens the reel, and the reel opens Detail:
 
 1. `MotifApp.kt` in `:shared` lists the entries of every feature.
 2. `FeedEntry.kt` gets `FeedViewModel` from Koin and calls `FeedScreen`, which collects its state and effects. `FeedContent` draws the state.
 3. `FeedViewModel` reads pages from `DesignRepository`, an interface in `:domain:design`. `RoomDesignRepository` in `:data:design` implements it.
-4. A tap sends the intent `OpenDesign`, the ViewModel answers with the effect `ShowDetail`, and the entry calls `navigator.showDetail(DetailNavKey(id))`. The key comes from `:feature:detail:api`, so Feed never sees Detail's `impl`.
-5. `DetailEntry.kt` passes the key to `DetailViewModel`. Every edit is one `SetToken` intent: check the value, change the recipe, compile the prompt again.
+4. A tap sends the intent `OpenDesign`, the ViewModel answers with the effect `ShowDetail`, and the entry calls `navigator.showDetail(ReelNavKey(id, list))`. The key comes from `:feature:detail:api`, so Feed never sees the `impl`.
+5. "Customize" in the reel opens `DetailNavKey(id)`. `DetailEntry.kt` passes the key to `DetailViewModel`. Every edit is one `SetToken` intent: check the value, change the recipe, compile the prompt again.
 
 ## Where to find things
 
@@ -141,7 +141,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 **App**
 - TalkBack says "20 designs added" again after each turn. Beyond that, TalkBack, VoiceOver and hardware keyboards were not tried.
 - Cold start on the vivo is between 300 and 420 ms, depending on the day. The goal is 300 ms, and the cause is not known.
-- Edits and locks in Detail are lost when the user leaves it without saving.
+- Edits and locks in Detail are lost when the app is closed, or when the user taps another design beside it.
 - A failed save from a cell shows no message. Detail does.
 - A slider moved during a Shuffle is overwritten.
 - The whole database is checked at each start. One damaged page brings the error screen, also when most designs could still be read. Damage that appears while the app runs ends it at the next read, and the next start shows that screen.

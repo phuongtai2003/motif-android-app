@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignStorage
@@ -92,19 +93,20 @@ class NewDayTest {
     }
 
     @Test
-    fun `back from Detail after midnight changes nothing`() {
+    fun `back from the reel after midnight changes nothing`() {
         showApp()
         waitFor(card(1))
         composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_SEEN)
         tap(card(1))
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
 
         today = LocalDate(2026, 12, 31)
         composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
 
         waitFor(card(1))
         assertEquals(1, designs.newDayPages.size)
-        assertEquals(1, designs.seenWrites.size)
+        assertEquals(2, designs.seenWrites.size)
+        assertEquals(setOf(DesignId(1)), designs.seenWrites.last())
     }
 
     private fun card(number: Int) = hasContentDescription("Harbor $number, card")

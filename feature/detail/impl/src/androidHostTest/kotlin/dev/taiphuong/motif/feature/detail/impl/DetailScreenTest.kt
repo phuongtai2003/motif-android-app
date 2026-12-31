@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import android.content.ClipboardManager
+import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
@@ -110,6 +111,7 @@ import kotlin.math.roundToInt
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -120,6 +122,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 private const val FRAMES_INTO_ANIMATION = 8
 private const val CUTOUT_WIDTH = 100
@@ -362,14 +365,16 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `as a pane there is no Back button, and the other three have 48 dp each`() {
-        show(musicCard(), showsBack = false)
+    @Config(qualifiers = "w344dp-h900dp-xhdpi")
+    fun `in a narrow pane there is Back too, and all four buttons have 48 dp each`() {
+        val back = hasContentDescription("Back")
+        show(musicCard())
 
-        composeRule.onNodeWithContentDescription("Back").assertDoesNotExist()
+        composeRule.onNode(back).assertIsDisplayed()
         composeRule.onNode(save).assertIsDisplayed()
         composeRule.onNode(addToCollection).assertIsDisplayed()
         composeRule.onNode(expand).assertIsDisplayed()
-        composeRule.assertControlsHaveRoomForAFinger(save or addToCollection or expand)
+        composeRule.assertControlsHaveRoomForAFinger(back or save or addToCollection or expand)
     }
 
     @Test
@@ -511,7 +516,6 @@ class DetailScreenTest {
             MotifTheme {
                 Content(
                     state = musicCard(),
-                    showsBack = false,
                     tabletopFold = fold,
                     modifier = Modifier.padding(start = 80.dp, top = 80.dp),
                 )
@@ -665,6 +669,95 @@ class DetailScreenTest {
 
         assertTrue(viewModel.state.value.isExpanded)
         assertEquals(1, backsOutsideDetail)
+    }
+
+    @Test
+    fun `Back with changes asks, from the button and from the phone, and a tap beside the question stays`() {
+        val viewModel = showWithChanges()
+        val changed = viewModel.state.value
+
+        listOf({ composeRule.onNodeWithContentDescription("Back").performClick() }, { pressBack() }).forEach { goBack ->
+            goBack()
+            composeRule.onNodeWithText("Keep your changes?").assertIsDisplayed()
+            composeRule.onNodeWithText("Motif saves them as a new design in Library.").assertIsDisplayed()
+            tapBesideQuestion()
+            composeRule.onNode(isDialog()).assertDoesNotExist()
+        }
+
+        assertEquals(changed, viewModel.state.value)
+        assertEquals(0, backTaps + backsOutsideDetail)
+    }
+
+    @Test
+    fun `Discard goes back and saves nothing`() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        showWithChanges(designs)
+
+        pressBack()
+        composeRule.onNodeWithText("Discard").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(1, backTaps)
+        assertEquals(emptyList(), savedIds(designs))
+    }
+
+    @Test
+    fun `Save as new saves a copy and goes back`() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        showWithChanges(designs)
+
+        pressBack()
+        composeRule.onNodeWithText("Save as new").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(1, backTaps)
+        assertEquals(listOf(DesignId(2)), savedIds(designs))
+    }
+
+    @Test
+    fun `Save as new that fails stays with the changes and shows a message`() {
+        val designs = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass")))
+        val viewModel = showWithChanges(designs)
+        val changed = viewModel.state.value
+        designs.failsWrites = true
+
+        pressBack()
+        composeRule.onNodeWithText("Save as new").performClick()
+
+        composeRule.onNodeWithText("Couldn't save").assertIsDisplayed()
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+        assertEquals(changed, viewModel.state.value)
+        assertEquals(0, backTaps)
+    }
+
+    @Test
+    fun `Back with changes closes the expanded view before it asks`() {
+        val viewModel = showWithChanges()
+        viewModel.onIntent(SetExpanded(true))
+        composeRule.waitForIdle()
+
+        pressBack()
+        assertFalse(viewModel.state.value.isExpanded)
+        composeRule.onNode(isDialog()).assertDoesNotExist()
+
+        pressBack()
+        composeRule.onNodeWithText("Keep your changes?").assertIsDisplayed()
+    }
+
+    private fun showWithChanges(
+        designs: FakeDesignRepository = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass"))),
+    ): DetailViewModel = showWithViewModel(designs).also {
+        it.onIntent(SetToken("radius", TokenValue.Number(31)))
+        composeRule.waitForIdle()
+    }
+
+    private fun savedIds(designs: FakeDesignRepository) =
+        runBlocking { designs.observeSavedDesigns().first() }.map { it.id }
+
+    private fun tapBesideQuestion() = composeRule.runOnUiThread {
+        listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP).forEach { action ->
+            ShadowDialog.getLatestDialog().onTouchEvent(MotionEvent.obtain(0, 0, action, -50f, -50f, 0))
+        }
     }
 
     @Test
@@ -1546,13 +1639,13 @@ class DetailScreenTest {
         }
     }
 
-    private fun show(shown: DetailUiState, showsBack: Boolean = true, tabletopFold: Rect? = null) {
+    private fun show(shown: DetailUiState, tabletopFold: Rect? = null) {
         state = shown
         composeRule.setContent {
             BackHandler { backsOutsideDetail++ }
             MotifTheme {
                 colors = MaterialTheme.colorScheme
-                Content(state, showsBack, tabletopFold)
+                Content(state, tabletopFold)
             }
         }
     }
@@ -1560,13 +1653,11 @@ class DetailScreenTest {
     @Composable
     private fun Content(
         state: DetailUiState,
-        showsBack: Boolean = true,
         tabletopFold: Rect? = null,
         modifier: Modifier = Modifier,
     ) = DetailContent(
         state = state,
         snackbarHostState = remember { SnackbarHostState() },
-        showsBack = showsBack,
         tabletopFold = tabletopFold,
         onIntent = intents::add,
         modifier = modifier,

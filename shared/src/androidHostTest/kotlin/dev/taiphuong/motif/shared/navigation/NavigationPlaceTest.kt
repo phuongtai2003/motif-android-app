@@ -4,9 +4,12 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
@@ -65,6 +68,14 @@ class NavigationPlaceTest {
     }
 
     @Test
+    fun `the reel shows the navigation only with two panes`() {
+        val reel = ReelNavKey(DesignId(1), DesignList.History)
+
+        assertFalse(showsNavigation(reel, PaneLayout.OnePane))
+        assertTrue(showsNavigation(reel, twoPanes))
+    }
+
+    @Test
     fun `every other screen never shows the navigation`() {
         val keys = listOf(
             OnboardingNavKey,
@@ -84,6 +95,7 @@ class NavigationPlaceTest {
         val detail = DetailNavKey(DesignId(1))
 
         assertEquals(detail, listOf(FeedNavKey, detail, AddToCollectionNavKey(DesignId(1))).screenBelowSheets())
+        assertEquals(detail, listOf(FeedNavKey, detail, PromptNavKey(DesignId(1))).screenBelowSheets())
     }
 
     @Test

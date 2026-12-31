@@ -80,13 +80,13 @@ class LoadMoreTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `a page goes on in Detail and Create, and a request there waits for one reply of it`() {
+    fun `a page goes on in the reel and Create, and a request there waits for one reply of it`() {
         showApp()
         scrollToTheEnd()
         waitFor(hasText("0 of 20 designs ready"))
 
         tap(hasContentDescription("Slow Harbor 20, card"))
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
         engine.answer(TRIES_FOR_A_DESIGN)
         waitUntil { designs.addedPages.size == 1 }
         composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
@@ -108,7 +108,7 @@ class LoadMoreTest {
     }
 
     @Test
-    fun `Feed asks no model when it opens, and a scroll makes one page also when Detail is opened over its end`() {
+    fun `Feed asks no model when it opens, and a scroll makes one page also when the reel is opened over its end`() {
         showApp()
         waitFor(hasContentDescription("Slow Harbor 1, card"))
         assertEquals(emptyList(), engine.prompts.toList())
@@ -116,7 +116,7 @@ class LoadMoreTest {
         scrollToTheEnd()
         waitUntil { engine.prompts.size == 1 }
         tap(hasContentDescription("Slow Harbor 20, card"))
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
         engine.answer(times = 100)
         waitUntil { loadMore.state.value == LoadMoreState.Done(mixedBecause = null) }
         composeRule.waitForIdle()

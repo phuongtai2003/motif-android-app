@@ -50,6 +50,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun CollectionScreen(
     viewModel: CollectionViewModel,
     openDesign: DesignId?,
+    designToShow: DesignId?,
     isOnTop: Boolean,
     onShowDetail: (DesignId) -> Unit,
     onNavigate: (NavKey) -> Unit,
@@ -66,6 +67,7 @@ internal fun CollectionScreen(
         state = state,
         snackbarHostState = snackbarHostState,
         selectedDesign = openDesign.takeIf { showsTwoPanes },
+        designToShow = designToShow,
         onIntent = viewModel::onIntent,
     )
 }
@@ -107,6 +109,7 @@ internal fun CollectionContent(
     selectedDesign: DesignId?,
     onIntent: (CollectionIntent) -> Unit,
     modifier: Modifier = Modifier,
+    designToShow: DesignId? = null,
 ) {
     var asksToDelete by rememberSaveable { mutableStateOf(false) }
     Box(modifier) {
@@ -124,7 +127,7 @@ internal fun CollectionContent(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
-            CollectionDesigns(state, selectedDesign, onIntent, barPadding)
+            CollectionDesigns(state, selectedDesign, designToShow, onIntent, barPadding)
         }
     }
     if (state.isRenaming) {
@@ -153,6 +156,7 @@ internal fun CollectionContent(
 private fun CollectionDesigns(
     state: CollectionUiState,
     selectedDesign: DesignId?,
+    designToShow: DesignId?,
     onIntent: (CollectionIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
@@ -170,6 +174,7 @@ private fun CollectionDesigns(
             onAddToCollection = { onIntent(CollectionIntent.AddToCollection(it)) },
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
+            designToShow = designToShow,
             onRemoveFromCollection = { id -> onIntent(CollectionIntent.RemoveDesign(id)) },
         )
     }

@@ -204,6 +204,7 @@ class HistoryScreenTest {
                     HistoryScreen(
                         viewModel = viewModel,
                         openDesign = null,
+                        designToShow = null,
                         isOnTop = true,
                         onShowDetail = openedDesigns::add,
                         onNavigate = {},

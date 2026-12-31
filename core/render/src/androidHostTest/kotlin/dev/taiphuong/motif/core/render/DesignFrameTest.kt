@@ -46,6 +46,12 @@ class DesignFrameTest {
     }
 
     @Test
+    fun `a design with a larger limit grows up to it`() {
+        assertEquals(412f / 360f, fitScale(412f, 1000f, 360f, 450f, largestScale = 1.5f))
+        assertEquals(1.5f, fitScale(1000f, 1000f, 360f, 450f, largestScale = 1.5f))
+    }
+
+    @Test
     fun `a design in a box of half its size is drawn at half its size and still reacts to touch`() {
         setContentAtHalfSize()
 
