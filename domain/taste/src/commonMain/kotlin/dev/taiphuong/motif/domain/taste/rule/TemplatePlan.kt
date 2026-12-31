@@ -57,7 +57,7 @@ private fun DesignMaterial.templatesFor(
     return templatesByThemeCount.getValue(if (wishes.theme == null) themeCounts.max() else themeCounts.min())
 }
 
-private fun Presets.onlyWished(wishes: DesignWishes) = Presets(
+internal fun Presets.onlyWished(wishes: DesignWishes) = Presets(
     styles = styles.filter { wishes.styles.isEmpty() || it.name in wishes.styles },
     tones = tones.filter { wishes.tone == null || it.name == wishes.tone },
 )

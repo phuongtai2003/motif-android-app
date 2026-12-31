@@ -4,6 +4,7 @@ import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.ReadyMade
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -51,6 +52,16 @@ fun planPage(
     }
     val planner = PagePlanner(material, wish, typesOfModel, random)
     return types.fold(firstDesigns) { page, type -> page + planner.planDesign(type, page) }
+}
+
+fun planArranged(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes, random: Random): Recipe {
+    val type = wishes.component ?: typesOfAPage.random(random)
+    val wishedMaterial = material.copy(templates = emptyList(), presets = material.presets.onlyWished(wishes))
+    val wish = PageWish(type, tastes, newestFirst = emptyList())
+    val planner = PagePlanner(wishedMaterial, wish, typesOfModel = emptySet(), random)
+    val recipe = planner.planDesign(type, page = emptyList())
+    val (theme, style, tone) = recipe.tags
+    return recipe.copy(tags = listOf(wishes.theme ?: theme, style, tone))
 }
 
 private fun DesignMaterial.typesOf(designs: List<Recipe>): List<ComponentType> =

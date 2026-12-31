@@ -1,14 +1,22 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
+import dev.taiphuong.motif.domain.design.blocks.readableTokens
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.rule.withRandomLooks
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeRequest
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeResult
+import dev.taiphuong.motif.domain.generation.engine.RequestedBy
 import dev.taiphuong.motif.domain.generation.model.CreateDesignResult
 import dev.taiphuong.motif.domain.generation.model.GenerationRequest
 import dev.taiphuong.motif.domain.generation.model.GenerationResult
 import dev.taiphuong.motif.domain.generation.model.requestName
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.canArrange
 import dev.taiphuong.motif.domain.generation.rule.completedWith
 import dev.taiphuong.motif.domain.generation.rule.filledWith
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
@@ -16,6 +24,7 @@ import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.repository.designMaterial
 import dev.taiphuong.motif.domain.taste.rule.PlannedDesign
+import dev.taiphuong.motif.domain.taste.rule.planArranged
 import dev.taiphuong.motif.domain.taste.rule.planDesign
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
@@ -27,6 +36,8 @@ class CreateDesign(
     private val templateRepository: TemplateRepository,
     private val readTastes: ReadTastes,
     private val generateRecipe: GenerateRecipe,
+    private val arrangeDesign: ArrangeDesign,
+    private val modelRepository: ModelRepository,
     private val rateDesign: RateDesign,
 ) {
     suspend operator fun invoke(
@@ -36,6 +47,53 @@ class CreateDesign(
         random: Random = Random.Default,
     ): CreateDesignResult {
         val material = templateRepository.designMaterial()
+        return if (modelRepository.canArrange()) {
+            arrange(material.copy(readyMade = templateRepository.readyMade()), text, wishes, read, random)
+        } else {
+            fillTemplate(material, text, wishes, read, random)
+        }
+    }
+
+    private suspend fun arrange(
+        material: DesignMaterial,
+        text: String,
+        wishes: DesignWishes,
+        read: DesignWishes,
+        random: Random,
+    ): CreateDesignResult {
+        val plan = withContext(Dispatchers.Default) {
+            planArranged(material, wishes, readTastes() ?: Tastes(), random)
+        }
+        val (theme, styleName) = plan.tags
+        val request = ArrangeRequest(
+            type = checkNotNull(plan.blocks).type,
+            text = if (wishes.theme == read.theme) text else "${text.trim()}, but about $theme",
+            asksForColors = wishes.tone == null,
+            requestedBy = RequestedBy.USER,
+        )
+        return when (val result = arrangeDesign(request, material.readyMade, random)) {
+            is ArrangeResult.Failed -> CreateDesignResult.Failed(result.reason)
+
+            is ArrangeResult.Arranged -> {
+                val style = material.presets.styles.first { it.name == styleName }
+                val recipe = plan.copy(
+                    title = result.name,
+                    tokens = readableTokens(plan.tokens + result.colors),
+                    tags = listOfNotNull(wishes.theme, styleName, wishes.tone),
+                    blocks = result.blocks.withRandomLooks(style, random),
+                )
+                save(recipe, text)
+            }
+        }
+    }
+
+    private suspend fun fillTemplate(
+        material: DesignMaterial,
+        text: String,
+        wishes: DesignWishes,
+        read: DesignWishes,
+        random: Random,
+    ): CreateDesignResult {
         val component = wishes.component
         if (component != null && material.templates.none { it.type == component }) {
             return CreateDesignResult.NoTemplate(component)
