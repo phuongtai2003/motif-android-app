@@ -76,14 +76,14 @@ class LoadMoreTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `a page goes on in Detail and Create, and a request there waits for one reply of it`() {
+    fun `a page goes on in the reel and Create, and a request there waits for one reply of it`() {
         showApp()
         scrollToTheEnd()
         tap(hasText("Load more"))
         waitFor(hasText("0 of 20 designs ready"))
 
         tap(hasContentDescription("Slow Harbor 4, card"))
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
         engine.answer(TRIES_FOR_A_DESIGN)
         waitUntil { designs.addedPages.size == 1 }
         composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }

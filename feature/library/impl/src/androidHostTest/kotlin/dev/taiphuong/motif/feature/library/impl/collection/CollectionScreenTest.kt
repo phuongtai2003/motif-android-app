@@ -199,6 +199,7 @@ class CollectionScreenTest {
                 CollectionScreen(
                     viewModel = viewModel,
                     openDesign = null,
+                    designToShow = null,
                     isOnTop = true,
                     onShowDetail = {},
                     onNavigate = {},

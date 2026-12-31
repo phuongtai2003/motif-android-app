@@ -22,7 +22,7 @@ Create ───────┘          (one design only)        └─ Customi
                      Load more or Quick mix
 ```
 
-Back in the reel returns to the list, scrolled to the design shown last. Back in Customize returns to the same page of the reel, and asks first when something changed, as today.
+Back in the reel returns to the list, scrolled to the design shown last. Back in Customize returns to the same page of the reel, and asks first when something changed: "Keep your changes?" with "Save as new" and "Discard".
 
 ## Screens
 

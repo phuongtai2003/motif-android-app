@@ -2,7 +2,10 @@ package dev.taiphuong.motif.shared
 
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
@@ -65,6 +68,8 @@ class IosGraphTest {
                 application.koin.get<Any>(definition.primaryType, definition.qualifier) {
                     parametersOf(
                         DetailNavKey(DesignId(1)),
+                        ReelNavKey(DesignId(1), DesignList.History),
+                        PromptNavKey(DesignId(1)),
                         AddToCollectionNavKey(DesignId(1)),
                         CollectionNavKey(CollectionId(1)),
                         ChangeTasteNavKey(TastePart.TONES),

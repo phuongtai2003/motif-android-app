@@ -805,7 +805,8 @@ class FeedScreenTest {
         var viewModel = newViewModel()
         restoration.setContent {
             MotifTheme {
-                FeedScreen(viewModel, openDesign = null, isOnTop = true, {}, {}, onModelBenchmarkClick = null)
+                FeedScreen(viewModel, openDesign = null, designToShow = null, isOnTop = true, { _, _ ->
+                }, {}, onModelBenchmarkClick = null)
             }
         }
         composeRule.waitUntil { designs.freshPages.size == 1 }
@@ -901,10 +902,11 @@ class FeedScreenTest {
                     FeedScreen(
                         viewModel = viewModel,
                         openDesign = openDesign,
+                        designToShow = openDesign,
                         isOnTop = openDesign == null,
-                        onShowDetail = {
-                            shownDetails += it
-                            openDesign = it
+                        onShowDetail = { id, _ ->
+                            shownDetails += id
+                            openDesign = id
                         },
                         onNavigate = {},
                         onModelBenchmarkClick = null,

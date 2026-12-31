@@ -33,7 +33,6 @@ internal val stateWithLocks = smoothPressState.copy(
 internal fun DetailPicture(
     state: DetailUiState,
     darkTheme: Boolean,
-    showsBack: Boolean = true,
     tabletopFold: Rect? = null,
 ) {
     MotifTheme(darkTheme = darkTheme) {
@@ -41,7 +40,6 @@ internal fun DetailPicture(
             DetailContent(
                 state = state,
                 snackbarHostState = remember { SnackbarHostState() },
-                showsBack = showsBack,
                 tabletopFold = tabletopFold,
                 onIntent = {},
             )

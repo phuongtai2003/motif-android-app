@@ -65,6 +65,7 @@ internal class FeedViewModel(
     init {
         viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
+        viewModelScope.launch { followIdsOfSelectedType() }
         viewModelScope.launch { followFeedNumber() }
         viewModelScope.launch { followModels() }
         viewModelScope.launch { endPageWhenTastesChange() }
@@ -265,6 +266,12 @@ internal class FeedViewModel(
                 _state.update { it.copy(firstDesign = firstDesign, firstHasNoCell = firstHasNoCell) }
                 if (firstDesign == null) fillIfEmpty()
             }
+        }
+    }
+
+    private suspend fun followIdsOfSelectedType() {
+        state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
+            designRepository.observeFeedIds(type).collect { ids -> _state.update { it.copy(ids = ids) } }
         }
     }
 

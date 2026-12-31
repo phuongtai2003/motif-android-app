@@ -58,4 +58,22 @@
     <string name="detail_hex_error">Use #RRGGBB</string>
     <string name="detail_swatches">From this design</string>
     <string name="detail_swatch">%1$s, %2$s</string>
+    <string name="detail_back">Back</string>
+    <string name="detail_keep_changes">Keep your changes?</string>
+    <string name="detail_keep_changes_hint">Motif saves them as a new design in Library.</string>
+    <string name="detail_save_as_new">Save as new</string>
+    <string name="detail_discard">Discard</string>
+    <string name="detail_customize">Customize</string>
+    <string name="detail_next_design">Next design</string>
+    <string name="detail_previous_design">Previous design</string>
+    <string name="detail_type_card">Card</string>
+    <string name="detail_type_button">Button</string>
+    <string name="detail_type_input">Input</string>
+    <string name="detail_type_toggle">Toggle</string>
+    <string name="detail_type_navigation">Navigation bar</string>
+    <string name="detail_type_list">List</string>
+    <string name="detail_type_chart">Chart</string>
+    <string name="detail_type_loader">Loader</string>
+    <string name="detail_type_date_picker">Date picker</string>
+    <string name="detail_type_empty_state">Empty state</string>
 </resources>

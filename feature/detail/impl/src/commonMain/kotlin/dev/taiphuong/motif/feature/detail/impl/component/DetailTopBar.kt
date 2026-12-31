@@ -32,15 +32,11 @@ internal fun DetailTopBar(
     state: DetailUiState,
     onIntent: (DetailIntent) -> Unit,
     onSaveClick: () -> Unit,
-    onBack: (() -> Unit)?,
+    onBack: () -> Unit,
 ) {
     TopAppBar(
         title = { FittingTitle(state.design?.title.orEmpty()) },
-        navigationIcon = {
-            if (onBack != null) {
-                BackButton(onClick = onBack)
-            }
-        },
+        navigationIcon = { BackButton(onClick = onBack) },
         actions = {
             if (state.recipe != null) {
                 SaveButton(isSaved = state.isSaved, onToggle = onSaveClick)

@@ -19,6 +19,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,10 +36,14 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
@@ -67,7 +72,8 @@ private const val COLLECTION_LIST = "Collection list"
 private const val COLLECTION = "Collection"
 private const val HISTORY = "History"
 private const val SHEET = "Sheet"
-private const val DETAIL = "Detail"
+private const val REEL = "Reel"
+private const val CUSTOMIZE = "Customize"
 private const val SETTINGS = "Settings screen"
 private const val PICK_A_DESIGN = "Pick a design"
 private const val YOUR_DESIGN_APPEARS_HERE = "Your design appears here"
@@ -85,27 +91,27 @@ class PaneScenesTest {
 
     @Test
     @Config(qualifiers = "w840dp-h900dp-mdpi")
-    fun `a window of 840 dp shows a list of 400 dp and Detail in the rest`() = assertPanes(listWidth = 400.dp)
+    fun `a window of 840 dp shows a list of 400 dp and the reel in the rest`() = assertPanes(listWidth = 400.dp)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp-mdpi")
-    fun `a window of 1280 dp shows a list of 600 dp and Detail in the rest`() = assertPanes(listWidth = 600.dp)
+    fun `a window of 1280 dp shows a list of 600 dp and the reel in the rest`() = assertPanes(listWidth = 600.dp)
 
     @Test
     @Config(qualifiers = "w1600dp-h1000dp-mdpi")
-    fun `a window of 1600 dp shows a list of 800 dp and Detail in the rest`() = assertPanes(listWidth = 800.dp)
+    fun `a window of 1600 dp shows a list of 800 dp and the reel in the rest`() = assertPanes(listWidth = 800.dp)
 
     @Test
     @Config(qualifiers = "w839dp-h900dp-mdpi")
-    fun `a narrow window shows only Detail, and Back shows the list`() = assertOnePane()
+    fun `a narrow window shows only the reel, and Back shows the list`() = assertOnePane()
 
     @Test
     @Config(qualifiers = "w840dp-h479dp-mdpi")
-    fun `a low window shows only Detail, and Back shows the list`() = assertOnePane()
+    fun `a low window shows only the reel, and Back shows the list`() = assertOnePane()
 
     @Test
     @Config(qualifiers = "w840dp-h900dp-mdpi")
-    fun `a list without a Detail lies beside Pick a design and is as wide as with one`() {
+    fun `a list without a reel lies beside Pick a design and is as wide as with one`() {
         show()
         waitForPickADesign()
 
@@ -129,18 +135,18 @@ class PaneScenesTest {
     }
 
     @Test
-    fun `Pick a design never shows when a Detail opens during its wait`() {
+    fun `Pick a design never shows when a reel opens during its wait`() {
         show()
 
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
         waitForPickADesign()
 
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
     }
 
     @Test
-    fun `Create without a design lies beside its own text, and its Detail takes that place`() {
+    fun `Create without a design lies beside its own text, and its reel takes that place`() {
         show()
         select(CreateNavKey)
         waitForPickADesign()
@@ -149,22 +155,22 @@ class PaneScenesTest {
         composeRule.onNodeWithText(YOUR_DESIGN_APPEARS_HERE).assertIsDisplayed()
         composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
 
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         composeRule.onNodeWithTag(CREATE_PANE).assertIsDisplayed()
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onNodeWithText(YOUR_DESIGN_APPEARS_HERE).assertDoesNotExist()
     }
 
     @Test
-    fun `an opened Detail takes the place of Pick a design`() {
+    fun `an opened reel takes the place of Pick a design`() {
         show()
         waitForPickADesign()
 
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
     }
 
@@ -181,9 +187,9 @@ class PaneScenesTest {
     }
 
     @Test
-    fun `Back on Feed with its Detail closes the app`() {
+    fun `Back on Feed with its reel closes the app`() {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         assertFalse(composeRule.activity.onBackPressedDispatcher.hasEnabledCallbacks())
         pressBack()
@@ -192,11 +198,11 @@ class PaneScenesTest {
     }
 
     @Test
-    fun `Back on Library with its Detail shows Feed with its own Detail`() {
+    fun `Back on Library with its reel shows Feed with its own reel`() {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
         select(LibraryNavKey)
-        open(DetailNavKey(DesignId(2)))
+        open(reelKey(2))
         composeRule.onNodeWithText("Design 2").assertIsDisplayed()
 
         pressBack()
@@ -210,11 +216,11 @@ class PaneScenesTest {
     @Test
     fun `the same design in Feed and in Library keeps two values`() {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
         composeRule.onNodeWithText("Changes: 0").performClick()
         select(LibraryNavKey)
 
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         composeRule.onNodeWithText("Changes: 0").assertIsDisplayed()
         select(FeedNavKey)
@@ -222,9 +228,9 @@ class PaneScenesTest {
     }
 
     @Test
-    fun `Detail keeps its value when the window turns to one pane and back`() {
+    fun `the reel keeps its value when the window turns to one pane and back`() {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
         composeRule.onNodeWithText("Changes: 0").performClick()
 
         turnTo(ONE_PANE_WINDOW)
@@ -240,23 +246,23 @@ class PaneScenesTest {
 
     @Test
     @Config(qualifiers = ONE_PANE_WINDOW)
-    fun `nothing in Detail gets the focus by itself when the window turns to two panes`() {
+    fun `nothing in the reel gets the focus by itself when the window turns to two panes`() {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         turnTo(TWO_PANES_WINDOW)
 
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onAllNodes(isFocused()).assertCountEquals(0)
     }
 
     @Test
-    fun `Back from a collection with its Detail shows Collections over the full width, then Feed`() {
+    fun `Back from a collection with its reel shows Collections over the full width, then Feed`() {
         show()
-        openCollectionWithDetail()
+        openCollectionWithReel()
         val collection = boundsOf(COLLECTION)
         assertEquals(600.dp, collection.width)
-        assertEquals(collection.right, boundsOf(DETAIL).left)
+        assertEquals(collection.right, boundsOf(REEL).left)
 
         pressBack()
         waitForPickADesign()
@@ -265,7 +271,7 @@ class PaneScenesTest {
         assertEquals(collection.left, collectionList.left)
         assertEquals(windowRight(), collectionList.right)
         composeRule.onNodeWithTag(COLLECTION).assertDoesNotExist()
-        composeRule.onNodeWithTag(DETAIL).assertDoesNotExist()
+        composeRule.onNodeWithTag(REEL).assertDoesNotExist()
         composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
         composeRule.onNodeWithText("Library").assertIsSelected()
 
@@ -277,7 +283,7 @@ class PaneScenesTest {
 
     @Test
     @Config(qualifiers = "w840dp-h900dp-mdpi")
-    fun `a collection without a Detail is a left pane of 400 dp`() {
+    fun `a collection without a reel is a left pane of 400 dp`() {
         show()
         showCollectionList()
 
@@ -294,10 +300,10 @@ class PaneScenesTest {
         select(LibraryNavKey)
         composeRule.runOnIdle { navigator.showAsFirstScreen(HistoryNavKey) }
 
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         assertEquals(600.dp, boundsOf(HISTORY).width)
-        assertEquals(boundsOf(HISTORY).right, boundsOf(DETAIL).left)
+        assertEquals(boundsOf(HISTORY).right, boundsOf(REEL).left)
         composeRule.onNodeWithText("Library").assertIsSelected()
 
         pressBack()
@@ -308,16 +314,16 @@ class PaneScenesTest {
 
     @Test
     @Config(qualifiers = PHONE_WINDOW)
-    fun `a phone shows only the Detail of a collection, and Back shows the collection`() {
+    fun `a phone shows only the reel of a collection, and Back shows the collection`() {
         show()
-        openCollectionWithDetail()
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        openCollectionWithReel()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onNodeWithTag(COLLECTION).assertDoesNotExist()
 
         pressBack()
 
         composeRule.onNodeWithTag(COLLECTION).assertIsDisplayed()
-        composeRule.onNodeWithTag(DETAIL).assertDoesNotExist()
+        composeRule.onNodeWithTag(REEL).assertDoesNotExist()
     }
 
     @Test
@@ -354,20 +360,20 @@ class PaneScenesTest {
     @Test
     fun `a sheet lies over both panes and the rail, and Back closes only the sheet`() {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         open(AddToCollectionNavKey(DesignId(1)))
 
         composeRule.onNodeWithTag(SHEET).assertIsDisplayed()
         composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onNodeWithText("Feed").assertIsDisplayed()
 
         pressBackOnSheet()
 
         composeRule.onNodeWithTag(SHEET).assertDoesNotExist()
         composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
     }
 
     @Test
@@ -382,6 +388,102 @@ class PaneScenesTest {
         composeRule.onNodeWithTag(LIBRARY_LIST).assertIsDisplayed()
     }
 
+    @Test
+    @Config(qualifiers = PHONE_WINDOW)
+    fun `Back from Customize shows the same design of the reel, then Back shows the list`() {
+        show()
+        open(reelKey(1))
+        composeRule.onNodeWithText("Changes: 0").performClick()
+        composeRule.runOnIdle { navigator.changeKey(reelKey(2)) }
+        open(DetailNavKey(DesignId(2)))
+        composeRule.onNodeWithTag(CUSTOMIZE).assertIsDisplayed()
+
+        pressBack()
+
+        composeRule.onNodeWithTag(CUSTOMIZE).assertDoesNotExist()
+        composeRule.onNodeWithText("Design 2").assertIsDisplayed()
+        composeRule.onNodeWithText("Changes: 1").assertIsDisplayed()
+
+        pressBack()
+
+        composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
+        assertFalse(composeRule.activity.isFinishing)
+    }
+
+    @Test
+    fun `Back from Customize beside the list shows the same design of the reel, then Back closes the app`() {
+        show()
+        open(reelKey(1))
+        composeRule.runOnIdle { navigator.changeKey(reelKey(2)) }
+        open(DetailNavKey(DesignId(2)))
+        composeRule.onNodeWithTag(CUSTOMIZE).assertIsDisplayed()
+        composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
+
+        pressBack()
+
+        composeRule.onNodeWithTag(CUSTOMIZE).assertDoesNotExist()
+        composeRule.onNodeWithText("Design 2").assertIsDisplayed()
+        assertFalse(composeRule.activity.isFinishing)
+
+        pressBack()
+
+        assertTrue(composeRule.activity.isFinishing)
+    }
+
+    @Test
+    fun `another design that is tapped in the list closes Customize and shows in the same reel`() {
+        show()
+        open(reelKey(1))
+        composeRule.onNodeWithText("Changes: 0").performClick()
+        open(DetailNavKey(DesignId(1)))
+
+        composeRule.runOnIdle { navigator.showDetail(reelKey(5)) }
+
+        composeRule.onNodeWithTag(CUSTOMIZE).assertDoesNotExist()
+        composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
+        composeRule.onNodeWithText("Design 5").assertIsDisplayed()
+        composeRule.onNodeWithText("Changes: 1").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = PHONE_WINDOW)
+    fun `the prompt lies over the reel, and Back closes only the prompt`() {
+        show()
+        open(reelKey(1))
+
+        open(PromptNavKey(DesignId(1)))
+        composeRule.onNodeWithTag(SHEET).assertIsDisplayed()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
+        pressBackOnSheet()
+
+        composeRule.onNodeWithTag(SHEET).assertDoesNotExist()
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the design that a swipe showed is there again after a restart, for each kind of list`() {
+        val lists = listOf(
+            DesignList.Feed(type = null),
+            DesignList.Feed(ComponentType.BUTTON),
+            DesignList.Saved("warm"),
+            DesignList.InCollection(CollectionId(3)),
+            DesignList.History,
+            DesignList.OnlyThisOne,
+        )
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent { MotifTheme(darkTheme = false) { StandInShell(onNavigator = { navigator = it }) } }
+
+        lists.forEach { list ->
+            composeRule.runOnIdle { navigator.showDetail(ReelNavKey(DesignId(1), list)) }
+            composeRule.runOnIdle { navigator.changeKey(ReelNavKey(DesignId(2), list)) }
+
+            restoration.emulateSavedInstanceStateRestore()
+
+            composeRule.onNodeWithText("Design 2").assertIsDisplayed()
+            composeRule.runOnIdle { assertEquals(ReelNavKey(DesignId(2), list), navigator.currentKey) }
+        }
+    }
+
     private fun waitForPickADesign() {
         composeRule.waitForIdle()
         composeRule.mainClock.advanceTimeBy(PickADesignWait.inWholeMilliseconds)
@@ -392,39 +494,41 @@ class PaneScenesTest {
         composeRule.runOnIdle { navigator.showAsFirstScreen(CollectionListNavKey) }
     }
 
-    private fun openCollectionWithDetail() {
+    private fun openCollectionWithReel() {
         showCollectionList()
         open(CollectionNavKey(CollectionId(1)))
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
     }
 
     private fun assertPanes(listWidth: Dp) {
         show()
-        open(DetailNavKey(DesignId(1)))
+        open(reelKey(1))
 
         val list = boundsOf(FEED_LIST)
-        val detail = boundsOf(DETAIL)
+        val reel = boundsOf(REEL)
 
         assertEquals(listWidth, list.width)
-        assertEquals(list.right, detail.left)
-        assertEquals(windowRight(), detail.right)
+        assertEquals(list.right, reel.left)
+        assertEquals(windowRight(), reel.right)
     }
 
     private fun assertOnePane() {
         show()
-        open(DetailNavKey(DesignId(1)))
-        composeRule.onNodeWithTag(DETAIL).assertIsDisplayed()
+        open(reelKey(1))
+        composeRule.onNodeWithTag(REEL).assertIsDisplayed()
         composeRule.onNodeWithTag(FEED_LIST).assertDoesNotExist()
 
         pressBack()
 
         composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
-        composeRule.onNodeWithTag(DETAIL).assertDoesNotExist()
+        composeRule.onNodeWithTag(REEL).assertDoesNotExist()
     }
 
     private fun boundsOf(tag: String) = composeRule.onNodeWithTag(tag).getUnclippedBoundsInRoot()
 
     private fun windowRight() = composeRule.onRoot().getUnclippedBoundsInRoot().right
+
+    private fun reelKey(design: Long) = ReelNavKey(DesignId(design), DesignList.Feed(type = null))
 
     private fun open(key: NavKey) = composeRule.runOnIdle { navigator.navigate(key) }
 
@@ -466,7 +570,9 @@ private fun StandInShell(onNavigator: (Navigator) -> Unit) {
             entry<CollectionNavKey> { StandIn(COLLECTION) }
             entry<HistoryNavKey> { StandIn(HISTORY) }
             entry<AddToCollectionNavKey> { StandIn(SHEET) }
-            entry<DetailNavKey> { StandInDetail(it) }
+            entry<DetailNavKey> { StandIn(CUSTOMIZE) }
+            entry<PromptNavKey> { StandIn(SHEET) }
+            entry<ReelNavKey>(clazzContentKey = { "reel ${it.list}" }) { StandInReel(it) }
             entry<SettingsNavKey> { StandIn(SETTINGS) }
         },
     )
@@ -476,8 +582,8 @@ private fun StandInShell(onNavigator: (Navigator) -> Unit) {
 private fun StandIn(name: String) = Box(Modifier.fillMaxSize().testTag(name))
 
 @Composable
-private fun StandInDetail(key: DetailNavKey, viewModel: StandInViewModel = viewModel()) {
-    Box(Modifier.fillMaxSize().testTag(DETAIL)) {
+private fun StandInReel(key: ReelNavKey, viewModel: StandInViewModel = viewModel()) {
+    Box(Modifier.fillMaxSize().testTag(REEL)) {
         Slider(value = 0f, onValueChange = {})
         Text("Design ${key.designId.value}")
         Button(onClick = { viewModel.changes++ }) { Text("Changes: ${viewModel.changes}") }

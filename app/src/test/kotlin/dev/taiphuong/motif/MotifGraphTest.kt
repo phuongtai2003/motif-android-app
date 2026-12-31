@@ -1,6 +1,8 @@
 package dev.taiphuong.motif
 
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
@@ -19,7 +21,14 @@ import org.koin.dsl.module
 import org.koin.test.verify.MissingKoinDefinitionException
 
 private val navKeys: List<KClass<*>> =
-    listOf(DetailNavKey::class, AddToCollectionNavKey::class, CollectionNavKey::class, ChangeTasteNavKey::class)
+    listOf(
+        DetailNavKey::class,
+        ReelNavKey::class,
+        PromptNavKey::class,
+        AddToCollectionNavKey::class,
+        CollectionNavKey::class,
+        ChangeTasteNavKey::class,
+    )
 
 private val typesOfTestConstructors: List<KClass<*>> =
     listOf(CoroutineScope::class, CoroutineDispatcher::class, TimeSource::class)

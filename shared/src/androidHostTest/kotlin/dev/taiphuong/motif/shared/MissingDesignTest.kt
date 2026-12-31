@@ -29,27 +29,27 @@ class MissingDesignTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `a Detail whose design goes shows Feed again`() {
-        openDetail()
+    fun `a Customize whose design goes gives way to the reel, and Back shows Feed again`() {
+        openCustomize()
 
         designs.setDesigns(listOf(lemonPress))
 
-        assertFeedIsShown()
+        assertBackFromTheReelShowsFeed()
     }
 
     @Test
-    fun `a Detail whose design goes takes the sheet above it away too`() {
-        openDetail()
+    fun `a Customize whose design goes takes the sheet above it away too`() {
+        openCustomize()
         composeRule.onNodeWithContentDescription("Add to collection").performClick()
         composeRule.onNodeWithText("New collection").assertIsDisplayed()
 
         designs.setDesigns(listOf(lemonPress))
 
         composeRule.onNodeWithText("New collection").assertDoesNotExist()
-        assertFeedIsShown()
+        assertBackFromTheReelShowsFeed()
     }
 
-    private fun openDetail() {
+    private fun openCustomize() {
         composeRule.setContent {
             MotifApp(
                 appearance = Appearance(),
@@ -60,11 +60,15 @@ class MissingDesignTest {
             )
         }
         composeRule.onNodeWithContentDescription("Tidal Glass, card").performClick()
+        composeRule.onNodeWithContentDescription("Customize").performClick()
         composeRule.onNodeWithContentDescription("Expand").assertIsDisplayed()
     }
 
-    private fun assertFeedIsShown() {
-        composeRule.onNodeWithContentDescription("Lemon Press, card").assertIsDisplayed()
+    private fun assertBackFromTheReelShowsFeed() {
         composeRule.onNodeWithContentDescription("Expand").assertDoesNotExist()
+        composeRule.onNodeWithText("This design no longer exists").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Back").performClick()
+        composeRule.onNodeWithContentDescription("Lemon Press, card").assertIsDisplayed()
+        composeRule.onNodeWithText("This design no longer exists").assertDoesNotExist()
     }
 }

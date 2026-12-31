@@ -24,6 +24,7 @@ internal data class FeedUiState(
     val types: List<ComponentType> = emptyList(),
     val selectedType: ComponentType? = null,
     val cells: Flow<PagingData<DesignCell>> = emptyFlow(),
+    val ids: List<DesignId> = emptyList(),
     val firstDesign: DesignId? = null,
     val firstHasNoCell: Boolean = false,
     val mix: MixState = MixState.READY,

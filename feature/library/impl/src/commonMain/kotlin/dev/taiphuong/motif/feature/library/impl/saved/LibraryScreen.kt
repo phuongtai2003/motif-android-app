@@ -30,24 +30,31 @@ import org.jetbrains.compose.resources.stringResource
 internal fun LibraryScreen(
     viewModel: LibraryViewModel,
     openDesign: DesignId?,
+    designToShow: DesignId?,
     isOnTop: Boolean,
-    onShowDetail: (DesignId) -> Unit,
+    onShowDetail: (DesignId, String?) -> Unit,
     onNavigate: (NavKey) -> Unit,
     onShowView: (NavKey) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val showsTwoPanes = LocalShowsTwoPanes.current
+    val showDetail = { id: DesignId -> onShowDetail(id, state.selectedTag) }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is LibraryEffect.ShowDetail -> onShowDetail(effect.id)
+            is LibraryEffect.ShowDetail -> showDetail(effect.id)
             is LibraryEffect.Navigate -> onNavigate(effect.key)
             is LibraryEffect.ShowView -> onShowView(effect.key)
         }
     }
     if (showsTwoPanes && isOnTop) {
-        SelectFirstDesign(firstDesign = state.cells.firstOrNull()?.id, onSelect = onShowDetail)
+        SelectFirstDesign(firstDesign = state.cells.firstOrNull()?.id, onSelect = showDetail)
     }
-    LibraryContent(state, selectedDesign = openDesign.takeIf { showsTwoPanes }, onIntent = viewModel::onIntent)
+    LibraryContent(
+        state = state,
+        selectedDesign = openDesign.takeIf { showsTwoPanes },
+        designToShow = designToShow,
+        onIntent = viewModel::onIntent,
+    )
 }
 
 @Composable
@@ -56,9 +63,10 @@ internal fun LibraryContent(
     selectedDesign: DesignId?,
     onIntent: (LibraryIntent) -> Unit,
     modifier: Modifier = Modifier,
+    designToShow: DesignId? = null,
 ) {
     LibraryScaffold(modifier) { barPadding ->
-        SavedDesigns(state, selectedDesign, onIntent, barPadding)
+        SavedDesigns(state, selectedDesign, designToShow, onIntent, barPadding)
     }
 }
 
@@ -66,6 +74,7 @@ internal fun LibraryContent(
 private fun SavedDesigns(
     state: LibraryUiState,
     selectedDesign: DesignId?,
+    designToShow: DesignId?,
     onIntent: (LibraryIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
@@ -86,6 +95,7 @@ private fun SavedDesigns(
             onAddToCollection = { onIntent(LibraryIntent.AddToCollection(it)) },
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
+            designToShow = designToShow,
             header = if (state.isLoading) {
                 null
             } else {
