@@ -63,13 +63,13 @@ private val CardSpacing = 12.dp
 internal fun CollectionListScreen(
     viewModel: CollectionListViewModel,
     onNavigate: (NavKey) -> Unit,
-    onShowSaved: () -> Unit,
+    onShowView: (NavKey) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is CollectionListEffect.Navigate -> onNavigate(effect.key)
-            CollectionListEffect.ShowSaved -> onShowSaved()
+            is CollectionListEffect.ShowView -> onShowView(effect.key)
         }
     }
     CollectionListContent(state, onIntent = viewModel::onIntent)
@@ -81,14 +81,14 @@ internal fun CollectionListContent(
     onIntent: (CollectionListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val onShowSaved = { onIntent(CollectionListIntent.ShowSaved) }
+    val onShowView = { key: NavKey -> onIntent(CollectionListIntent.ShowView(key)) }
     LibraryScaffold(
         modifier = modifier,
         floatingActionButton = { NewCollectionButton { onIntent(CollectionListIntent.StartNaming) } },
     ) { barPadding ->
         if (state.collections.isEmpty() && !state.isLoading) {
             Column(Modifier.padding(barPadding)) {
-                LibraryViewSwitch(LibraryView.COLLECTIONS, onShowSaved, Modifier.padding(16.dp))
+                LibraryViewSwitch(LibraryView.COLLECTIONS, onShowView, Modifier.padding(16.dp))
                 EmptyState(
                     title = stringResource(Res.string.library_collections_empty),
                     hint = stringResource(Res.string.library_collections_empty_hint),
@@ -98,7 +98,7 @@ internal fun CollectionListContent(
         } else {
             CollectionCards(
                 collections = state.collections,
-                onShowSaved = onShowSaved,
+                onShowView = onShowView,
                 onCollectionClick = { onIntent(CollectionListIntent.OpenCollection(it)) },
                 barPadding = barPadding,
             )
@@ -129,7 +129,7 @@ private fun NewCollectionButton(onClick: () -> Unit) {
 @Composable
 private fun CollectionCards(
     collections: List<DesignCollection>,
-    onShowSaved: () -> Unit,
+    onShowView: (NavKey) -> Unit,
     onCollectionClick: (CollectionId) -> Unit,
     barPadding: PaddingValues,
 ) {
@@ -144,7 +144,7 @@ private fun CollectionCards(
         horizontalArrangement = Arrangement.spacedBy(CardSpacing),
     ) {
         item(key = SWITCH, span = { GridItemSpan(maxLineSpan) }, contentType = SWITCH) {
-            LibraryViewSwitch(LibraryView.COLLECTIONS, onShowSaved)
+            LibraryViewSwitch(LibraryView.COLLECTIONS, onShowView)
         }
         items(collections, key = { it.id.value }, contentType = { "card" }) { collection ->
             CollectionCard(collection, onClick = { onCollectionClick(collection.id) })

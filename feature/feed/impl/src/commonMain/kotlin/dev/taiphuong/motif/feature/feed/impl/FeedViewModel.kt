@@ -4,12 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
-import androidx.paging.flatMap
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
 import dev.taiphuong.motif.domain.design.model.ComponentType
-import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
@@ -207,7 +205,7 @@ internal class FeedViewModel(
         val newJob = Job(viewModelScope.coroutineContext.job)
         cellsJob = newJob
         return designRepository.feed(type)
-            .map { designs -> designs.toCells() }
+            .map { designs -> designs.toCells(templateRepository) }
             .cachedIn(viewModelScope + newJob)
     }
 
@@ -257,10 +255,5 @@ internal class FeedViewModel(
         is FillStep.ModelFailed -> LoadMoreState.Failed(reason)
 
         FillStep.NotStored -> LoadMoreState.NotStored
-    }
-
-    private suspend fun PagingData<Design>.toCells(): PagingData<DesignCell> {
-        val templates = templateRepository.templates().associateBy { it.id }
-        return flatMap { design -> listOf(design).toCells(templates) }
     }
 }

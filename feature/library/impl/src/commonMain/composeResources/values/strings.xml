@@ -2,6 +2,7 @@
     <string name="library_title">Library</string>
     <string name="library_view_saved">Saved</string>
     <string name="library_view_collections">Collections</string>
+    <string name="library_view_history">History</string>
     <string name="library_tag_all">All</string>
     <string name="library_saved_empty">Nothing saved yet</string>
     <string name="library_saved_empty_hint">Tap the bookmark under a design to keep it.</string>
@@ -13,6 +14,10 @@
         <item quantity="one">%1$s design</item>
         <item quantity="other">%1$s designs</item>
     </plurals>
+    <string name="library_history_empty">No history yet.</string>
+    <string name="library_history_empty_hint">Designs you have seen in Feed come here the next day and stay until they are 30 days old.</string>
+    <string name="library_history_failed">Couldn't load your history.</string>
+    <string name="library_history_try_again">Try again</string>
     <string name="library_name">Name</string>
     <string name="library_name_length">%1$s/%2$s</string>
     <string name="library_name_create">Create</string>

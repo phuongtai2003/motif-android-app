@@ -40,7 +40,7 @@ interface DesignRepository { /* as today, and */
 // :core:ui
 fun PagedDesignGrid(..., onNotForMe: ((DesignId) -> Unit)?, header: (@Composable () -> Unit)? = null,
     onSeen: ((DesignId) -> Unit)? = null)
-suspend fun PagingData<Design>.toCells(templates): PagingData<DesignCell>   // moves here from FeedViewModel
+suspend fun PagingData<Design>.toCells(templateRepository): PagingData<DesignCell>   // moves here from FeedViewModel
 
 // :feature:library
 @Serializable data object HistoryNavKey : NavKey
@@ -92,9 +92,9 @@ Check for each step: the tests of the changed modules. For each pull request als
 - [x] 3. `usecase/StartNewDay.kt` (new), `StartFeedAgain.kt`, `TasteDomainModule.kt` and the tests that build them. T-5, T-6
 
 ### Pull request 2: `milestone-8/2b-history`, on top of the first. History is there, but still empty
-- [ ] 4. `PagedDesignGrid.kt`, `DesignCell.kt`, `FeedViewModel.kt`. Same behavior
-- [ ] 5. `HistoryNavKey.kt`, `history/HistoryContract.kt`, `HistoryViewModel.kt`, `HistoryScreen.kt`, `HistoryPreview.kt`, `navigation/HistoryEntry.kt` (all new), `LibraryFeatureModule.kt`, `LibraryViewSwitch.kt`, `EmptyState.kt`, `strings.xml`, contract, ViewModel, screen and entry of Saved and of Collections, the ABI dump. T-7, T-8
-- [ ] 6. `MotifApp.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, `NavKeys.ios.kt`. T-9, T-10. `docs/project-overview.md`: the line of `:feature:library`
+- [x] 4. `PagedDesignGrid.kt`, `DesignCell.kt`, `FeedViewModel.kt`. Same behavior
+- [x] 5. `HistoryNavKey.kt`, `history/HistoryContract.kt`, `HistoryViewModel.kt`, `HistoryScreen.kt`, `HistoryPreview.kt`, `navigation/HistoryEntry.kt` (all new), `LibraryFeatureModule.kt`, `LibraryViewSwitch.kt`, `EmptyState.kt`, `strings.xml`, contract, ViewModel, screen and entry of Saved and of Collections, the ABI dump. T-7, T-8
+- [x] 6. `MotifApp.kt`, `NavigationPlace.kt`, `PaneScenes.kt`, `NavKeys.ios.kt`. T-9, T-10. `docs/project-overview.md`: the line of `:feature:library`
 
 ### Pull request 3: `milestone-8/2c-new-day`, on top of the second, "Closes #377"
 - [ ] 7. `DesignGridFrame.kt`, `PagedDesignGrid.kt`, `FeedContract.kt`, `FeedViewModel.kt`, `FeedScreen.kt`. T-11 to T-13

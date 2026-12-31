@@ -28,7 +28,7 @@ graph TD
 | `:feature:feed` | Grid with type bar, Quick mix and Load more |
 | `:feature:create` | A typed request, read and made into a saved design |
 | `:feature:detail` | One design with its controls, prompt, locks and Shuffle |
-| `:feature:library` | Saved, Collections, a collection, the sheet Add to collection |
+| `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |

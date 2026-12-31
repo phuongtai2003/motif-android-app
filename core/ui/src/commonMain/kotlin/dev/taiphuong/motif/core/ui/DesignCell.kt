@@ -1,11 +1,14 @@
 package dev.taiphuong.motif.core.ui
 
+import androidx.paging.PagingData
+import androidx.paging.flatMap
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 
 data class DesignCell(
     val id: DesignId,
@@ -29,3 +32,8 @@ fun List<Design>.toCells(templates: Map<String, TemplateManifest>): List<DesignC
             )
         }
     }
+
+suspend fun PagingData<Design>.toCells(templateRepository: TemplateRepository): PagingData<DesignCell> {
+    val templates = templateRepository.templates().associateBy { it.id }
+    return flatMap { design -> listOf(design).toCells(templates) }
+}

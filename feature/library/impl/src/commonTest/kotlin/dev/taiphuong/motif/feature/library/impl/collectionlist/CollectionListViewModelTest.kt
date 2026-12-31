@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.design.repository.CollectionWriteResult
 import dev.taiphuong.motif.domain.design.rule.CollectionNameProblem
 import dev.taiphuong.motif.domain.design.usecase.CreateCollection
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -95,12 +96,12 @@ class CollectionListViewModelTest {
     }
 
     @Test
-    fun `Saved asks for the saved designs`() = runTest {
+    fun `another view is asked for by its key`() = runTest {
         val viewModel = viewModel()
 
-        viewModel.onIntent(CollectionListIntent.ShowSaved)
+        viewModel.onIntent(CollectionListIntent.ShowView(LibraryNavKey))
 
-        assertEquals(CollectionListEffect.ShowSaved, viewModel.effects.first())
+        assertEquals(CollectionListEffect.ShowView(LibraryNavKey), viewModel.effects.first())
     }
 
     private fun viewModel() = CollectionListViewModel(repository, CreateCollection(repository))

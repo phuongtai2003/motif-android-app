@@ -43,6 +43,7 @@ import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
+import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import dev.taiphuong.motif.shared.MotifShell
@@ -64,6 +65,7 @@ private const val CREATE_PANE = "Create pane"
 private const val LIBRARY_LIST = "Library list"
 private const val COLLECTION_LIST = "Collection list"
 private const val COLLECTION = "Collection"
+private const val HISTORY = "History"
 private const val SHEET = "Sheet"
 private const val DETAIL = "Detail"
 private const val SETTINGS = "Settings screen"
@@ -287,6 +289,24 @@ class PaneScenesTest {
     }
 
     @Test
+    fun `History is a list with its design beside it, and Back shows Feed`() {
+        show()
+        select(LibraryNavKey)
+        composeRule.runOnIdle { navigator.showAsFirstScreen(HistoryNavKey) }
+
+        open(DetailNavKey(DesignId(1)))
+
+        assertEquals(600.dp, boundsOf(HISTORY).width)
+        assertEquals(boundsOf(HISTORY).right, boundsOf(DETAIL).left)
+        composeRule.onNodeWithText("Library").assertIsSelected()
+
+        pressBack()
+
+        composeRule.onNodeWithTag(HISTORY).assertDoesNotExist()
+        composeRule.onNodeWithTag(FEED_LIST).assertIsDisplayed()
+    }
+
+    @Test
     @Config(qualifiers = PHONE_WINDOW)
     fun `a phone shows only the Detail of a collection, and Back shows the collection`() {
         show()
@@ -444,6 +464,7 @@ private fun StandInShell(onNavigator: (Navigator) -> Unit) {
             entry<LibraryNavKey> { StandIn(LIBRARY_LIST) }
             entry<CollectionListNavKey> { StandIn(COLLECTION_LIST) }
             entry<CollectionNavKey> { StandIn(COLLECTION) }
+            entry<HistoryNavKey> { StandIn(HISTORY) }
             entry<AddToCollectionNavKey> { StandIn(SHEET) }
             entry<DetailNavKey> { StandInDetail(it) }
             entry<SettingsNavKey> { StandIn(SETTINGS) }

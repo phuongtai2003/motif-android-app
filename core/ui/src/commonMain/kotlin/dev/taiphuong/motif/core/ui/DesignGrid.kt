@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.model.DesignId
 
-private const val HEADER = "header"
+internal const val HEADER = "header"
 
 @Composable
 fun DesignGrid(

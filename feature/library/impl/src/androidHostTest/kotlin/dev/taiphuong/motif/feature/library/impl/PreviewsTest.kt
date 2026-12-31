@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithText
 import dev.taiphuong.motif.feature.library.impl.addtocollection.AddToCollectionPreview
 import dev.taiphuong.motif.feature.library.impl.collection.CollectionPreview
 import dev.taiphuong.motif.feature.library.impl.collectionlist.CollectionListPreview
+import dev.taiphuong.motif.feature.library.impl.history.HistoryPreview
 import dev.taiphuong.motif.feature.library.impl.saved.LibraryPreview
 import org.junit.Rule
 import org.junit.Test
@@ -31,6 +32,13 @@ class PreviewsTest {
         composeRule.setContent { CollectionListPreview() }
 
         composeRule.onNodeWithText("Travel").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of History shows its designs without Koin`() {
+        composeRule.setContent { HistoryPreview() }
+
+        composeRule.onNodeWithText("Tidal Glass").assertIsDisplayed()
     }
 
     @Test

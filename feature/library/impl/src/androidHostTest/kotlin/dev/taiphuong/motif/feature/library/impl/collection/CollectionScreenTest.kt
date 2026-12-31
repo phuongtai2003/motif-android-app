@@ -47,6 +47,7 @@ import org.robolectric.annotation.Config
 
 private const val EMPTY_TITLE = "This collection is empty"
 private const val DELETE_TITLE = "Delete \"Music app\"?"
+private const val MILLIS_UNTIL_SNACKBAR_IS_GONE = 5_000L
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp-xhdpi")
@@ -212,6 +213,8 @@ class CollectionScreenTest {
 
         composeRule.runOnUiThread { viewModel.onIntent(CollectionIntent.RemoveDesign(DesignId(1))) }
         composeRule.onNodeWithText("Couldn't remove").assertIsDisplayed()
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_SNACKBAR_IS_GONE)
+        composeRule.onNodeWithText("Couldn't remove").assertDoesNotExist()
     }
 
     private fun pickFromMoreOptions(entry: String) {

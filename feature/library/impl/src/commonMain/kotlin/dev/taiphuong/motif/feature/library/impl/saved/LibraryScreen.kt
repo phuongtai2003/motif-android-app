@@ -33,7 +33,7 @@ internal fun LibraryScreen(
     isOnTop: Boolean,
     onShowDetail: (DesignId) -> Unit,
     onNavigate: (NavKey) -> Unit,
-    onShowCollections: () -> Unit,
+    onShowView: (NavKey) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val showsTwoPanes = LocalShowsTwoPanes.current
@@ -41,7 +41,7 @@ internal fun LibraryScreen(
         when (effect) {
             is LibraryEffect.ShowDetail -> onShowDetail(effect.id)
             is LibraryEffect.Navigate -> onNavigate(effect.key)
-            LibraryEffect.ShowCollections -> onShowCollections()
+            is LibraryEffect.ShowView -> onShowView(effect.key)
         }
     }
     if (showsTwoPanes && isOnTop) {
@@ -69,10 +69,10 @@ private fun SavedDesigns(
     onIntent: (LibraryIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
-    val onShowCollections = { onIntent(LibraryIntent.ShowCollections) }
+    val onShowView = { key: NavKey -> onIntent(LibraryIntent.ShowView(key)) }
     if (state.cells.isEmpty() && !state.isLoading) {
         Column(Modifier.padding(barPadding)) {
-            LibraryViewSwitch(LibraryView.SAVED, onShowCollections, Modifier.padding(16.dp))
+            LibraryViewSwitch(LibraryView.SAVED, onShowView, Modifier.padding(16.dp))
             EmptyState(
                 title = stringResource(Res.string.library_saved_empty),
                 hint = stringResource(Res.string.library_saved_empty_hint),
@@ -89,16 +89,16 @@ private fun SavedDesigns(
             header = if (state.isLoading) {
                 null
             } else {
-                { SavedHeader(state, { onIntent(LibraryIntent.SelectTag(it)) }, onShowCollections) }
+                { SavedHeader(state, { onIntent(LibraryIntent.SelectTag(it)) }, onShowView) }
             },
         )
     }
 }
 
 @Composable
-private fun SavedHeader(state: LibraryUiState, onTagSelect: (String?) -> Unit, onShowCollections: () -> Unit) {
+private fun SavedHeader(state: LibraryUiState, onTagSelect: (String?) -> Unit, onShowView: (NavKey) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        LibraryViewSwitch(LibraryView.SAVED, onShowCollections)
+        LibraryViewSwitch(LibraryView.SAVED, onShowView)
         ChoiceChips(
             choices = listOf(null) + state.tags,
             selectedChoice = state.selectedTag,

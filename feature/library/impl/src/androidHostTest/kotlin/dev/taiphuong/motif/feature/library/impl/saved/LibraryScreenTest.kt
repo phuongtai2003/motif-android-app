@@ -27,11 +27,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
+import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.impl.savedCells
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import org.junit.After
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,8 +63,11 @@ class LibraryScreenTest {
     private val savedChanges = mutableListOf<Pair<DesignId, Boolean>>()
     private val designsToAdd = mutableListOf<DesignId>()
     private val selectedTags = mutableListOf<String?>()
-    private var collectionsTaps = 0
+    private val shownViews = mutableListOf<NavKey>()
     private var checkColor = Color.Unspecified
+
+    @After
+    fun finishFrames() = composeRule.waitForIdle()
 
     @Test
     fun `the grid shows the saved designs`() {
@@ -136,7 +143,7 @@ class LibraryScreenTest {
     }
 
     @Test
-    fun `Saved is the selected view, and only a tap on Collections asks for the other one`() {
+    fun `Saved is the selected view, and a tap on another button asks for that view`() {
         show(twoSavedDesigns)
 
         assertSwitchShowsSaved()
@@ -222,9 +229,10 @@ class LibraryScreenTest {
 
     private fun assertSwitchShowsSaved() {
         composeRule.onNodeWithText("Saved").assert(isRadioButton).assertIsSelected().performClick()
-        assertEquals(0, collectionsTaps)
+        assertEquals(emptyList(), shownViews)
         composeRule.onNodeWithText("Collections").assert(isRadioButton).assertIsNotSelected().performClick()
-        assertEquals(1, collectionsTaps)
+        composeRule.onNodeWithText("History").assert(isRadioButton).assertIsNotSelected().performClick()
+        assertEquals(listOf(CollectionListNavKey, HistoryNavKey), shownViews)
     }
 
     private fun hasCheckIcon(label: String): Boolean {
@@ -249,7 +257,7 @@ class LibraryScreenTest {
             is LibraryIntent.SetSaved -> savedChanges += intent.id to intent.isSaved
             is LibraryIntent.AddToCollection -> designsToAdd += intent.id
             is LibraryIntent.SelectTag -> selectedTags += intent.tag
-            LibraryIntent.ShowCollections -> collectionsTaps++
+            is LibraryIntent.ShowView -> shownViews += intent.key
         }
     }
 }

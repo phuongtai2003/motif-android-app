@@ -18,7 +18,12 @@ import dev.taiphuong.motif.core.designsystem.component.Sticker
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 
 @Composable
-internal fun EmptyState(title: String, hint: String, modifier: Modifier = Modifier) {
+internal fun EmptyState(
+    title: String,
+    hint: String?,
+    modifier: Modifier = Modifier,
+    button: (@Composable () -> Unit)? = null,
+) {
     Column(
         modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
@@ -26,7 +31,8 @@ internal fun EmptyState(title: String, hint: String, modifier: Modifier = Modifi
     ) {
         Sticker(StickerShape.GHOST, MaterialTheme.colorScheme.primaryContainer, Modifier.size(96.dp))
         EmptyText(title)
-        EmptyText(hint)
+        if (hint != null) EmptyText(hint)
+        button?.invoke()
     }
 }
 
