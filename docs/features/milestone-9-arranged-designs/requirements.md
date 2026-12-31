@@ -56,7 +56,7 @@ Reel:
 ## Constraints
 
 - Gemma never writes code, and nothing is drawn with a WebView. Both stay as in `docs/motif.md`.
-- One level of grouping, and at most 14 lines. Code stops the model there.
+- One level of grouping, and at most 14 lines. Code ignores what comes after them.
 - What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored, because Gemma writes the most important block first. So the prompt (AC-9) names only what is shown.
 
 ## Feasibility

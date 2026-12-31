@@ -68,12 +68,12 @@ The recipe is the single source of truth. A slider changes a token, and design a
 **F1. Onboarding.** A short visual journey: themes, style, tone, feel, "this or that". Everything stays on the phone.
 Done when: about a minute, can be skipped, continues where it was left, ends with 5 matching designs without a model.
 
-**F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). A page mixes screens and components. Load more stores ready-made designs and asks Gemma for the cards and buttons, and up to 20 designs are made each night the same way. Saves and "Not for me" change the tag weights.
+**F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). A page mixes screens and components. With a Gemma model, Load more arranges every design for its subject, and up to 20 designs are made each night the same way. A small model only fills the cards and buttons, and the other designs are ready-made. Saves and "Not for me" change the tag weights.
 Done when: Load more adds the designs of Gemma one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed or of its reel coming near, a tap or the nightly job generates.
 
 **F3. Interactive design and live prompt.** Built. Controls edit tokens, the prompt follows, a tap on a phrase outlines its part, a size switch shows phone, foldable and tablet.
 
-**F4. Create (AI).** A text box, progress and cancel. Gemma first sorts the request into the app's lists (7.7), and the chips "Card, Weather, Minimal, Earthy" show it and can be changed. The user's words win over the tastes.
+**F4. Create (AI).** A text box, progress and cancel. The model first sorts the request into the app's lists (7.7), and four tiles show the type, theme, style and colors and can be changed. The user's words win over the tastes. A Gemma model makes a screen or any component, and a request without a type becomes a screen. A small model makes cards and buttons.
 Done when: one valid design or a clear error with retry. Of 20 test requests, Gemma 4 E2B finds the right component in 18, and sorting takes under 3 seconds.
 
 **F5. Bookmarks and collections.** Built. A design in a collection is saved, and one that loses its save mark leaves its collections after a question. Saving a changed design stores a copy.
@@ -255,7 +255,9 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 - A **block** is a composable and its description in Kotlin: its values, a few looks with a prompt sentence each, and a height. An **arrangement** is the ordered list of blocks of one design. Blocks can stand side by side or on a panel, but a panel holds no other panel.
 - Gemma writes one short line for each block, such as `big: 2.4 m | High tide`, at most 14. JSON with nesting broke too often.
-- Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects.
+- `ArrangeDesign` asks Gemma, for Create, Load more and the night. For a screen it first names 2 to 5 parts, a component skips that. Then it writes the lines with only these blocks, after two ready-made examples of the same type. The reply begins with a name, otherwise Gemma repeats the design.
+- Code picks the subject (Feed), the offered blocks and the looks. Gemma repeats itself when it invents subjects. Create without a wished tone takes Gemma's five colors, everything else a palette.
+- At most 220 tokens for a screen, 110 for a component, 40 for the parts. `canArrange` in `models.json` says which models do this.
 - Broken lines are dropped, and numbers and colors repaired. What doesn't fit on a page of 360 x 740 dp is left out from the end, once, before the design is stored. Other sizes scale it.
 - Shuffle and the controls change tokens and looks, never the arrangement. So these designs have no template lock (F6).
 - Screens have the type `screen`. Feed shows the top 450 dp, drawn at 360 x 740 dp.
@@ -271,7 +273,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 ### 7.2 LiteRT-LM
 
 - Android tries the GPU, then the CPU. The GPU library is our own build (`litert-gpu/`), because Google's freezes the screen for about 1.6 seconds while a model loads. iOS uses the CPU only, because the GPU ends the process in the simulator, and the GPU of a real iPhone was not tried.
-- A new conversation for each recipe. `maxOutputToken` 512, thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
+- A new conversation for each recipe. `maxOutputToken` 512, less for an arranged design (6.9), thinking off, temperature 1.0, topK 64, topP 0.95. Multi-token prediction and JSON schema are off, because both were slower.
 - Log only `Model loaded`, `Model closed` and `Model close failed` with the model's name. Never a prompt or a reply. A release build drops the log of Paging, which would write typed text.
 - Requests of the user go before Load more and before the nightly job. Load more waits while the app is in the background, the nightly job does not.
 - On the CPU the engine writes a cache, at most about as large as the model. `models.json` has its size. A start on the CPU without room for it fails. On iOS it is in `Library/Caches/engine`, which the system may empty, and the free-space check of a download counts it. iOS repeats a cancel until the reply ends, because the library can miss an early one.
@@ -295,7 +297,7 @@ New designs may move `radius` and `space` by up to 15% of the range. Shuffle in 
 
 ### 7.4 Generating one recipe
 
-For a template. An arranged design (6.9) has the request or a subject and the offered blocks in step 2, and lines in place of JSON in step 3.
+For a template, so only with a small model, and for the few templates in Feed. An arranged design is in 6.9.
 
 1. `ComboPicker` picks theme, style, tone and component. Create fills in only what the request leaves open.
 2. Code picks one matching template. It goes into the prompt, with ranges narrowed by the presets.

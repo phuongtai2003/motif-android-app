@@ -54,4 +54,4 @@ Two pull requests, and the final test:
 
 - **Decide in the plan:** whether the sorting can name the parts in the same reply, which would save the second step.
 - **Also there:** a picture that is no emoji, such as `art: bowl`, is left out while reading. Today the word is drawn.
-- **At the end:** 15 minutes on the vivo for AC-5 and AC-18, then the brief and the history are updated.
+- **At the end:** 15 minutes on a real Android phone for AC-5 and AC-18, then the brief and the history are updated.
