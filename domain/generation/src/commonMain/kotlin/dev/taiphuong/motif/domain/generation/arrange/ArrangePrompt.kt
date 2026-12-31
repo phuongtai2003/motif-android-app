@@ -103,7 +103,9 @@ private fun hintOf(kind: BlockKind): String = when (kind) {
 
     BlockKind.TWO_SIDES -> "versus: name | number | name | number"
 
-    BlockKind.LINES -> "lines: line before | line that is on now | next line   (the real words, once)"
+    BlockKind.LINES ->
+        "lines: Hold the light | until the morning | we are home   " +
+            "(three lines of the song, poem or steps, in your own words)"
 
     BlockKind.PICTURE -> "art: one emoji, drawn large"
 
