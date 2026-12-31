@@ -79,7 +79,7 @@ sealed interface DetailIntent { /* and */ data class SetLook(val look: BlockLook
 
 - When a design is stored, text that isn't readable on the page or on a panel becomes black or white. If no color can be read on both, the panel moves toward the page.
 - While drawing: text on the main and second color is black or white, quiet text and colored headings move toward the text color until they have 4.5:1.
-- A color that the user picks in Customize stays as picked, as today.
+- The prompt keeps a color that the user picks in Customize. A picked text color that can't be read is drawn in black or white (AC-6).
 - Colored circles lie behind panels only where these are see-through, softened as in the glass templates.
 
 **Touch**
