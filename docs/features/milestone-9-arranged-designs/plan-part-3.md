@@ -160,6 +160,14 @@ Approved on 31 December 2026:
 
 ## Checks
 
+Pull request 1:
+
+- Review: skipped, because nobody can reach the designs yet
+- [x] Testing: ready, 31 December 2026, 032a8d74. Android and the iOS simulator
+- Security testing: skipped, because it adds only texts that are built into the app
+
+Pull request 2:
+
 - [ ] Review (shared code of Feed, Quick mix, the night)
 - [ ] Testing
 - [ ] Security testing
