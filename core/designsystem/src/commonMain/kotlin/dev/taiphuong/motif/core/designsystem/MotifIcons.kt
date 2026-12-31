@@ -82,4 +82,26 @@ object MotifIcons {
     val Dashboard: DrawableResource = Res.drawable.ic_dashboard
 
     val Bedtime: DrawableResource = Res.drawable.ic_bedtime
+
+    val TypeScreen: DrawableResource = Res.drawable.ic_type_screen
+
+    val TypeCard: DrawableResource = Res.drawable.ic_type_card
+
+    val TypeButton: DrawableResource = Res.drawable.ic_type_button
+
+    val TypeInput: DrawableResource = Res.drawable.ic_type_input
+
+    val TypeToggle: DrawableResource = Res.drawable.ic_type_toggle
+
+    val TypeNavigation: DrawableResource = Res.drawable.ic_type_navigation
+
+    val TypeList: DrawableResource = Res.drawable.ic_type_list
+
+    val TypeChart: DrawableResource = Res.drawable.ic_type_chart
+
+    val TypeLoader: DrawableResource = Res.drawable.ic_type_loader
+
+    val TypeDatePicker: DrawableResource = Res.drawable.ic_type_date_picker
+
+    val TypeEmptyState: DrawableResource = Res.drawable.ic_type_empty_state
 }
