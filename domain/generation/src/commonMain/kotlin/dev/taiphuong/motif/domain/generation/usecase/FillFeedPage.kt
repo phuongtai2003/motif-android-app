@@ -42,7 +42,7 @@ class FillFeedPage(
         count: Int = DESIGNS_IN_A_PAGE,
         requestedBy: RequestedBy = RequestedBy.FEED,
     ): Flow<FillStep> = flow {
-        val page = planFeedPage(type, random)?.take(count)
+        val page = planFeedPage(type, random, isForModel = true)?.take(count)
         val newest = designRepository.newestOfFeed(DESIGNS_TO_LOOK_UNLIKE)
         if (page == null || newest == null) {
             emit(FillStep.NotStored)
@@ -59,7 +59,17 @@ class FillFeedPage(
     ) {
         val templates = templateRepository.templates().associateBy { it.id }
         var newest = newestOfFeed
-        for (place in page.indices) {
+        var place = 0
+        while (place < page.size) {
+            val readyMade = page.drop(place).takeWhile { it.blocks != null }
+            if (readyMade.isNotEmpty()) {
+                val source = sourceOf(result = null, requestedBy)
+                if (store(readyMade, source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
+                newest = (readyMade.asReversed() + newest).take(DESIGNS_TO_LOOK_UNLIKE)
+                place += readyMade.size
+                emit(FillStep.Stored(ready = place))
+                continue
+            }
             val reasonToRest = phoneCondition.reasonToRest()
             if (reasonToRest != null) {
                 if (requestedBy == RequestedBy.NIGHT) return
@@ -77,7 +87,8 @@ class FillFeedPage(
             if (store(listOf(recipe), source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
             page[place] = recipe
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
-            emit(FillStep.Stored(ready = place + 1))
+            place++
+            emit(FillStep.Stored(ready = place))
         }
     }
 
@@ -125,7 +136,7 @@ class FillFeedPage(
         withContext(NonCancellable) { designRepository.addToFeed(recipes, source) }
 }
 
-private fun sourceOf(result: GenerationResult, requestedBy: RequestedBy): DesignSource = when {
+private fun sourceOf(result: GenerationResult?, requestedBy: RequestedBy): DesignSource = when {
     requestedBy == RequestedBy.NIGHT -> DesignSource.DAILY
     result is GenerationResult.Success -> DesignSource.FEED
     else -> DesignSource.SHUFFLE
