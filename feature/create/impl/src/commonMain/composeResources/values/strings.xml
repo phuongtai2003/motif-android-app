@@ -2,6 +2,7 @@
     <string name="create_title">Create</string>
     <string name="create_placeholder">Describe a card or a button</string>
     <string name="create_placeholder_every_type">Describe a screen or a component</string>
+    <string name="create_text_box">Describe a design</string>
     <string name="create_text_length">%1$s/%2$s</string>
     <string name="create_make">Make it</string>
     <string name="create_make_again">Make it again</string>

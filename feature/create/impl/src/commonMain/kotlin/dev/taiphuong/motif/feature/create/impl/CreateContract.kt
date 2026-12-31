@@ -16,7 +16,7 @@ internal data class CreateUiState(
 ) {
     val shownRequest: CreateRequest? get() = request?.takeIf { it.text == text }
     val needsModel: Boolean get() = hasModel == false || shownRequest?.missedModel == true
-    val showsExamples: Boolean get() = text.isEmpty() && !needsModel
+    val hasRoomForExamples: Boolean get() = text.isEmpty() && !needsModel
     val isRunning: Boolean get() = request is CreateRequest.Reading || request is CreateRequest.Making
     val canMake: Boolean get() = text.isNotBlank() && hasModel == true && !isRunning
     val canChangeTiles: Boolean get() = shownRequest?.found != null && hasModel == true && !needsModel && !isRunning

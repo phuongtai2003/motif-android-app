@@ -2,6 +2,8 @@ package dev.taiphuong.motif.feature.create.impl
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,11 +11,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -35,6 +39,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
@@ -49,6 +54,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
@@ -129,6 +136,43 @@ class CreateScreenTest {
             assertEquals(CreateIntent.ChangeText(it), intents.last())
         }
         composeRule.onNodeWithText("A music player for late nights").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h1000dp-xhdpi")
+    fun `the parts keep their place when the texts for the model come`() {
+        var look by mutableStateOf(CreateLook.LIGHT)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, look.fontScale)) {
+                Box(Modifier.requiredSize(look.widthDp.dp, look.heightDp.dp)) { CreatePicture(state) }
+            }
+        }
+
+        CreateLook.entries.filterNot { it.isDark }.forEach { nextLook ->
+            look = nextLook
+            state = CreateUiState()
+            val placesBefore = placesAtStart()
+            listOf(false, true).forEach { canArrange ->
+                state = CreateUiState(hasModel = true, canArrange = canArrange)
+                assertEquals(placesBefore, placesAtStart(), "$nextLook, $canArrange")
+            }
+        }
+    }
+
+    @Test
+    fun `until the model is known the empty text box has only a label and no example is there`() {
+        show(CreateUiState())
+
+        composeRule.onNode(textBox and hasContentDescription("Describe a design")).assertIsDisplayed()
+        listOf("Describe a card or a button", "Try one", "A bold button for a game").forEach {
+            composeRule.onNodeWithText(it).assertDoesNotExist()
+        }
+
+        state = CreateUiState(hasModel = true)
+
+        composeRule.onNode(textBox and hasContentDescription("Describe a design")).assertDoesNotExist()
+        composeRule.onNodeWithText("Describe a card or a button").assertIsDisplayed()
+        composeRule.onNodeWithText("Try one").assertIsDisplayed()
     }
 
     @Test
@@ -836,6 +880,12 @@ class CreateScreenTest {
             composeRule.onAllNodesWithText(label).assertCountEquals(if (label == button) 1 else 0)
         }
     }
+
+    private fun placesAtStart(): Map<String, Rect> =
+        listOf("0/300", "Make it", "What Motif finds in your words", "Type", "Theme", "Style", "Colors").associateWith {
+            val node = composeRule.onNodeWithText(it).fetchSemanticsNode()
+            Rect(node.positionInRoot, node.size.toSize())
+        }
 
     private fun awaitText(text: String) = composeRule.waitUntil(WAIT_MILLIS) {
         composeRule.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
