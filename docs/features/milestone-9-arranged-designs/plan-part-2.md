@@ -1,6 +1,6 @@
 # Milestone 9, part 2: the blocks, plan
 
-Status: Approved
+Status: Done
 
 The app learns to draw, shuffle, describe and store designs that are made of blocks. Three pull requests, all hidden: no user gets such a design before part 3. The list of blocks with their lines and looks is `blocks.md`. Pictures: `1-customize-flow.png` to `6-sizes-and-long-texts.png`, drawn by a throwaway version of this plan's Compose code, and the screens around the designs by the real ones of the reel and Detail.
 
@@ -136,7 +136,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 - [x] 12. `Shuffle.kt`: looks, their lock, and text that is readable on page and panel (AC-10).
 - [x] 13. `BlocksPanel.kt`, `BlockTexts.kt` with the names of kinds and looks, `DetailContract.kt`, `DetailViewModel.kt`, `DetailScreen.kt`, `DetailPreview.kt` (AC-10).
-- [ ] 14. Pictures of Detail on Android (done), then on iOS on the Mac.
+- [x] 14. Pictures of Detail on Android, then on iOS on the Mac.
 
 ## Test cases
 
@@ -189,7 +189,6 @@ Approved on 31 December 2026:
 - **Fonts on iPhones** are wider. Nothing can overlap, but a design may be drawn smaller than 75%. T-13 runs on the simulator too.
 - **74 looks on two platforms** are a lot to draw and to look at. All of them exist in the throwaway code already, so the builder improves instead of inventing.
 - **Pictures are emoji.** One that is newer than the phone shows as an empty box. Parts 3 and 4 should offer only older ones.
-- **The reel is still open.** Its thread knows the shared files (`ReelViewModel`, `DetailViewModel`, `DetailScreen`, `DesignFrame`, `reelPageSize`).
 
 ## Checks
 
@@ -205,5 +204,5 @@ Pull request 2:
 
 Pull request 3:
 
-- [ ] Review
-- [ ] Testing
+- [x] Review: ready, its two problems are fixed, 31 December 2026, e67a2913
+- [x] Testing: ready on Android and the iOS simulator, 31 December 2026, 49a846cb
