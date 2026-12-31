@@ -74,7 +74,7 @@ internal fun LoadMoreFooter(
         modifier = modifier.fillMaxWidth().heightIn(min = MinimumFooterHeight),
         contentAlignment = Alignment.Center,
     ) {
-        val readyDesigns = readyDesignsOfPage(mix, loadMore)
+        val readyDesigns = readyDesignsOfPage(loadMore)
         if (readyDesigns != null) {
             OnlyKeepsRoom { ButtonsAndLine(MixState.READY, LoadMoreState.Paused, onLoadMore = {}, onQuickMix = {}) }
             PageProgress(readyDesigns, mix, onCancel, onQuickMix) { ProgressBar(readyDesigns) }
@@ -89,9 +89,9 @@ internal fun LoadMoreFooter(
     }
 }
 
-private fun readyDesignsOfPage(mix: MixState, loadMore: LoadMoreState): Int? = when {
+private fun readyDesignsOfPage(loadMore: LoadMoreState): Int? = when {
     loadMore is LoadMoreState.Working -> loadMore.readyDesigns
-    loadMore.startsByItself && mix != MixState.FAILED -> 0
+    loadMore.startsByItself -> 0
     else -> null
 }
 

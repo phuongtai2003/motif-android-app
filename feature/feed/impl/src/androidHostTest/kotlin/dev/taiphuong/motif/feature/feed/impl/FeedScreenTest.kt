@@ -116,7 +116,6 @@ private val lineOfEachFooter: Map<FooterState, String> = mapOf(
     FooterState(MixState.WORKING) to "Mixing 20 designs",
     FooterState(MixState.ADDED) to READY_LINE,
     FooterState(MixState.FAILED) to NOT_STORED_LINE,
-    FooterState(MixState.FAILED, LoadMoreState.Ready) to NOT_STORED_LINE,
     FooterState(MixState.WORKING, LoadMoreState.Working(7)) to "7 of 20 designs ready",
     FooterState(MixState.ADDED, LoadMoreState.Done(RestReason.TOO_HOT)) to TOO_HOT_LINE,
 ) + mapOf(

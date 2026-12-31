@@ -480,13 +480,36 @@ class FeedViewModelTest {
         assertFalse(viewModel.state.value.startsNextPageByItself)
         viewModel.onIntent(FeedIntent.NearEnd)
         runCurrent()
-        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
 
         repository.failsWrites = false
         viewModel.onIntent(FeedIntent.LoadMore)
         engine.answerFor(designs = 20)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
         assertTrue(viewModel.state.value.startsNextPageByItself)
+    }
+
+    @Test
+    fun `a quick mix that fails ends a running page`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val writes = HeldSingleWrites(repository)
+        val viewModel = viewModelOf(writes)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.NearEnd)
+        engine.answerFor(designs = 20)
+        writes.started.await()
+
+        repository.failsWrites = true
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.FAILED)
+        repository.failsWrites = false
+        writes.mayEnd.complete(Unit)
+        runCurrent()
+
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
+        assertEquals(MixState.FAILED, viewModel.state.value.mix)
+        assertEquals(1, repository.addedPages.size)
     }
 
     @Test

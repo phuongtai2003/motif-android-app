@@ -153,6 +153,7 @@ internal class FeedViewModel(
         _state.update { it.copy(mix = MixState.WORKING) }
         viewModelScope.launch {
             val result = mix()
+            if (result == MixState.FAILED) loadMore.pause()
             _state.update { it.copy(mix = result) }
             fillIfEmpty()
         }

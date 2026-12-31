@@ -28,7 +28,7 @@ They replace AC-9 of `plan.md` and the part of AC-2 about another chip. All othe
 // :domain:generation, folder loadmore/ (new). usecase/ is full
 sealed interface LoadMoreState {              // out of FeedContract.kt
     /* Ready, Working, Done, Failed, NotStored as today, and */
-    data object Paused : LoadMoreState        // after "Cancel"
+    data object Paused : LoadMoreState        // after "Cancel" or a quick mix that failed
 }
 val LoadMoreState.startsByItself: Boolean     // Ready, and Done without a reason
 const val DESIGNS_LEFT_FOR_NEXT_PAGE = 10
@@ -37,7 +37,7 @@ class LoadMore(fillFeedPage: FillFeedPage, scope: CoroutineScope) {   // a singl
     val state: StateFlow<LoadMoreState>
     fun start(type: ComponentType?)           // a tap. Nothing while a page runs
     fun startByItself(type: ComponentType?)   // the end is near. Only if state.startsByItself
-    fun pause()                               // "Cancel"
+    fun pause()                               // "Cancel", or a quick mix that failed
     fun stop()                                // ends a running page, then Ready. Other states stay
 }
 
@@ -46,7 +46,7 @@ PagedDesignGrid(..., onNearEnd: (() -> Unit)? = null)   // null: nobody waits fo
 
 // :feature:feed:impl
 FeedIntent.NearEnd
-FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItself, no quick mix runs or failed
+FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItself, no quick mix runs
 ```
 
 ## Behavior
@@ -54,7 +54,8 @@ FeedUiState.startsNextPageByItself: Boolean   // hasModel, loadMore.startsByItse
 - **Near the end:** `totalItemsCount - 2 - index of the last visible item < 10`, both from the same `layoutInfo`, so the footer is not counted. An empty grid is never near. A footer without cells is.
 - **`onNearEnd` is called once** for each time that it changes from null to a function. While a page runs it is null, and after the page the grid looks again.
 - **`stop()` is called** for another chip, a fresh start of Feed, changed tastes and in `onCleared`. A new day doesn't end a page, as today.
-- **Ready looks like "0 of 20 designs ready",** because its page starts within a moment. So the buttons don't flash. After a quick mix that failed the buttons and its line are there instead, and nothing starts by itself.
+- **Ready looks like "0 of 20 designs ready",** because its page starts within a moment. So the buttons don't flash.
+- **A quick mix that fails is a problem like the others.** It pauses the page, also one that runs, and only a tap on "Load more" goes on.
 - **The reason stays** until the next tap on "Load more", also after Quick mix or another chip, because until then nothing starts by itself. Only a new process of the app clears it.
 - **Quick mix during a page** adds its 20 at the end at once, and the page goes on after them.
 - **A screen reader** hears "20 designs added" after Quick mix, also while an older reason is shown.
@@ -69,6 +70,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 - [x] 3. `FeedContract.kt`, `FeedViewModel.kt`. T-5, T-6
 - [x] 4. `FeedScreen.kt`, `component/LoadMoreFooter.kt`. T-7, T-8
 - [x] 5. T-9, and more designs in `CreateWayTest`, so that Feed asks nothing there. Docs: `docs/motif.md` F2 and 4.2, `plan.md` AC-2 and AC-9, `parts.md`, `conventions.md` ("generation while scrolling"), `preferences.md` ("a button instead of automatic loading")
+- [x] 6. Fix: a failed Quick mix waits for a tap. `FeedContract.kt`, `FeedViewModel.kt`, `LoadMoreFooter.kt`
 
 ## Test cases
 

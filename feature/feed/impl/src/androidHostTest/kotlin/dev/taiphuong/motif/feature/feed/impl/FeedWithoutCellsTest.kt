@@ -48,6 +48,7 @@ import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
@@ -74,6 +75,7 @@ import org.robolectric.annotation.Config
 private const val MIX_TIMEOUT_MILLIS = 10_000L
 private const val MILLIS_UNTIL_SEEN = 1_500L
 private const val FRAMES_AFTER_A_TAP = 30
+private const val REPLY_MILLIS = 100L
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w412dp-h915dp")
@@ -91,6 +93,7 @@ class FeedWithoutCellsTest {
         design.copy(recipe = design.recipe.copy(template = deletedTemplate.id))
     }
 
+    private val engine = FakeModelEngine(replyMillis = REPLY_MILLIS)
     private var isAway by mutableStateOf(false)
     private val longFeed = List(200) { sampleDesign(it + 1L, "Design ${it + 1}") } +
         sampleDesign(1000, "Lemon Press").let { it.copy(recipe = it.recipe.copy(template = ctaButton01.id)) }
@@ -111,6 +114,30 @@ class FeedWithoutCellsTest {
 
         val firstNewButton = repository.addedPages.single().first().title
         composeRule.onNodeWithContentDescription("$firstNewButton, button").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a quick mix that works after one that failed starts no page of the model`() {
+        val repository = FakeDesignRepository(List(20) { sampleDesign(it + 1L, "Design ${it + 1}") }, templates)
+        val pageDone = LoadMoreState.Done(mixedBecause = null)
+        val viewModel = show(repository, FakeModelRepository())
+        waitForText("Design 1")
+        grid().performScrollToIndex(20)
+        waitUntil { viewModel.state.value.loadMore == pageDone }
+        val promptsOfFirstPage = engine.prompts.size
+
+        repository.failsWrites = true
+        composeRule.runOnIdle { viewModel.onIntent(FeedIntent.QuickMix) }
+        waitUntil { viewModel.state.value.mix == MixState.FAILED }
+        repository.failsWrites = false
+        grid().performScrollToIndex(40)
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Quick mix").performClick()
+        waitUntil { viewModel.state.value.mix == MixState.ADDED }
+        composeRule.waitForIdle()
+
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
+        assertEquals(promptsOfFirstPage, engine.prompts.size)
     }
 
     @Test
@@ -264,7 +291,10 @@ class FeedWithoutCellsTest {
         composeRule.waitForIdle()
     }
 
-    private fun show(repository: DesignRepository): FeedViewModel {
+    private fun show(
+        repository: DesignRepository,
+        models: FakeModelRepository = FakeModelRepository(readyModels = emptyList()),
+    ): FeedViewModel {
         val templateRepository = FakeTemplateRepository(templates)
         val tasteRepository = FakeTasteRepository()
         val tasteSettings = FakeTasteSettingsRepository()
@@ -274,8 +304,7 @@ class FeedWithoutCellsTest {
         val startFeedAgain =
             StartFeedAgain(repository, planFeedPage, tasteSettings, OneTasteChangeAtATime())
         val rateDesign = RateDesign(repository, FakeCollectionRepository(), templateRepository, tasteRepository)
-        val models = FakeModelRepository(readyModels = emptyList())
-        val generateRecipe = GenerateRecipe(ModelSession(FakeModelEngine(), models))
+        val generateRecipe = GenerateRecipe(ModelSession(engine, models))
         val fillFeedPage =
             FillFeedPage(planFeedPage, templateRepository, repository, generateRecipe, FakePhoneCondition())
         val viewModel = FeedViewModel(

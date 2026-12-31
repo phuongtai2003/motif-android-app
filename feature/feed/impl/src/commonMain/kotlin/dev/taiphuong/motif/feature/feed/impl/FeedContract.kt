@@ -25,7 +25,7 @@ internal data class FeedUiState(
 ) {
     val isLoading: Boolean get() = (feedNumber == null || firstDesign == null) && mix != MixState.FAILED
     val startsNextPageByItself: Boolean
-        get() = hasModel && loadMore.startsByItself && (mix == MixState.READY || mix == MixState.ADDED)
+        get() = hasModel && loadMore.startsByItself && mix != MixState.WORKING
 }
 
 internal sealed interface FeedIntent {
