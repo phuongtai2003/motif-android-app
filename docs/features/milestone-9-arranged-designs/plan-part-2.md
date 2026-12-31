@@ -130,7 +130,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 - [x] 9. `core/render/blocks/`: `ArrangedDesign.kt`, `BlockColors.kt`, `BlockText.kt`, `BlockShapes.kt`, `DrawBlock.kt`, and one file for each kind in `reading/` (12), `numbers/` (6) and `touching/` (11). Only Foundation and Canvas, no experimental Material parts (AC-6, AC-8).
 - [x] 10. `DesignView`, `DesignFrame`, `DesignPreview` and `designPageSize` (AC-7). `RenderRulesTest` covers `blocks/` too.
-- [ ] 11. Pictures on Android (done), then on iOS on the Mac.
+- [x] 11. Pictures on Android, then on iOS on the Mac.
 
 ### Pull request 3: looks
 
@@ -201,7 +201,7 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Testing
+- [x] Testing: ready on Android and the iOS simulator, 31 December 2026, 50725af3
 
 Pull request 3:
 
