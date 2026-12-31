@@ -1,6 +1,6 @@
 # Milestone 8: Load more and nightly designs, overall plan
 
-Status: Done. Open: a night on the vivo (AC-19) and on a real iPhone (AC-21)
+Status: Done. Open: a night on a real iPhone (AC-21)
 
 A tap on "Load more" makes 20 designs with the model, one after the other. While the phone charges at night, up to 20 more are made, and the next day starts with them. This plan holds what all parts share. The parts are in `parts.md`, and each one gets its own plan with steps and test cases just before it is built.
 
@@ -34,7 +34,7 @@ At night:
 - **AC-16** The night fills up to 20 night designs that the user has not seen yet. After five nights without opening the app there are 20, not 100.
 - **AC-17** One silent notification says "{n} new designs are ready", and a tap opens Motif. If nothing was made, there is none. The switch asks for the permission, and without it the designs are made anyway.
 - **AC-18** The job works while the app is closed and the phone is locked. If the database can't be read, it changes nothing.
-- **AC-19** After a night on the charger, the vivo shows new designs at the top of Feed. A short run worked, the night is open (`plan-part-3.md`, Decision 6 and "Risks").
+- **AC-19** After a night on the charger, the vivo shows new designs at the top of Feed. It needs changed settings and Motif open in the background (`plan-part-3.md`, "Risks").
 - **AC-20** iOS has the same switch, notification and nightly job, with `BGProcessingTask`. AC-14 to AC-18 hold there whenever iOS starts the job, which may be rare.
 - **AC-21** On a real iPhone, new designs are at the top of Feed after a night on the charger. This stays open until there is an iPhone.
 
@@ -159,4 +159,4 @@ Every part ends with all checks from scratch on both platforms.
 ## Checks
 
 - [x] Review and security testing: in the plans of the parts
-- [x] Testing: in the plans of the parts. AC-19 and AC-21 are open
+- [x] Testing: in the plans of the parts. AC-21 is open

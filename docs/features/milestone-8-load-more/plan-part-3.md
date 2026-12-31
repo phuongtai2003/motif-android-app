@@ -1,6 +1,6 @@
 # Milestone 8, part 3: new designs every night on Android, plan
 
-Status: Done. Built on the developer's word "take the recommended one". Open: a night on the vivo (Decision 6)
+Status: Done. Built on the developer's word "take the recommended one"
 
 Issue #378. With a new switch in Settings on, the phone makes up to 20 designs with the model while it charges at night. They are at the top of Feed the next time Motif is opened.
 
@@ -111,7 +111,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 ### Pull request 3: `milestone-8/3c-nightly-switch`, on top of the second
 - [x] 7. `SettingsSwitchRow.kt`, `ic_bedtime.xml` (new), `MotifIcons.kt`. `component/NotificationPermission.kt` with both platforms (new) asks. `aimodels/component/NotificationQuestion.kt` keeps `withNotificationQuestion` for AI models and Choose a model, now only in shared code. T-13
 - [x] 8. `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt` (new), `SettingsContent.kt`, `SettingsPreview.kt`, `SettingsEntry.kt`, `SettingsFeatureModule.kt`, `strings.xml`. The tests that draw Settings: `SettingsPicture.kt`, `SettingsScreenTest.kt`, `KoinWithFakes.kt`. T-14 to T-16
-- [x] 9. T-17, T-18 as a short run. `docs/motif.md` 7.2 and 10, `docs/project-overview.md`, ticks here and in `parts.md`
+- [x] 9. T-17, T-18. `docs/motif.md` 7.2 and 10, `docs/project-overview.md`, ticks here and in `parts.md`
 
 ### Pull request 4: `milestone-8/5-background-hint`, after a short run on the vivo
 - [x] 10. In `:feature:settings:impl`: `component/PhoneSettings.kt` with both platforms (new), `home/SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `SettingsContent.kt`, `strings.xml`. T-16, T-19
@@ -147,7 +147,7 @@ Check for each step: the tests of the changed modules. For each pull request als
 3. **The night designs leave Feed after changed tastes,** unseen ones too.
 4. **A deleted model leaves the job in place.** The switch shows "off" and can't be moved, and with a new model it is on again.
 5. **The iPhone is part 4.**
-6. **The milestone is closed before the vivo had its night** (T-18, AC-19). The developer decided that on 31 December, after a short run that worked. A fix from the night gets its own pull request.
+6. **The milestone was closed before the vivo had its night** (T-18, AC-19), as the developer decided. The night passed the same day and needed no fix.
 7. **Settings on Android says what to do when no designs come,** on every phone. It names no setting, because each brand has its own names.
 8. **After a tap on the notification, Back closes Motif's screen,** as Android does for each app that its icon didn't open. A running page of Load more ends then, and its designs stay.
 
@@ -158,8 +158,8 @@ Check for each step: the tests of the changed modules. For each pull request als
 ## Risks
 
 - **The vivo stops the job until its user changes its settings.** It worked with "Autostart" and with "Allow background power usage" under "Background power control". "Autostart" alone wasn't enough, and the second alone was not tried. Without them the job ends seconds after Motif is left.
-- **On the vivo the job starts only while Motif is still open in the background,** also with both settings. Once its process has ended, no job runs until Motif is opened again. How long it lives in a real night is open (T-18), and [no fix in code is known](https://dontkillmyapp.com/vivo).
-- **The vivo also ends the job when it gets warm.** In the short run that came after 9 designs. The next run fills up to 20.
+- **On the vivo the job starts only while Motif is still open in the background,** also with both settings. Once its process has ended, no job runs until Motif is opened again. In T-18 it stayed alive from the morning until the job at 22:01. [No fix in code is known](https://dontkillmyapp.com/vivo).
+- **The vivo also ends the job when it gets warm.** In the short run that came after 9 designs, at night it didn't happen. The next run fills up to 20.
 - **On the emulator Motif crashes once when it is opened in the process of the job** (5 of 5 times, and 0 of 3 with the engine on the CPU only). Without OpenCL the engine tries OpenGL before Motif has a window, and then the emulator's own driver fails. The vivo starts no process for the job, so it can't happen there. No other phone was tried.
 - **A model that crashes the app at night** is tried five times and then rests until the next night. Picking up the phone five times during the job ends the night as well.
 - **The notification stays** until it is tapped or swiped away, also when Motif was opened by its icon.
@@ -167,5 +167,5 @@ Check for each step: the tests of the changed modules. For each pull request als
 ## Checks
 
 - [x] Review: one problem, fixed (30 December, `3aa8dc52`)
-- [x] Testing: passes on Android, iOS and the emulator, except for the crash under "Risks" (31 December, `f97ca720`). A short run and scrolling pass on the vivo, the night is open
+- [x] Testing: passes on Android, iOS and the emulator, except for the crash under "Risks" (31 December, `f97ca720`). Scrolling, a short run and the night pass on the vivo
 - [x] Security testing: ready (30 December, `3aa8dc52`)
