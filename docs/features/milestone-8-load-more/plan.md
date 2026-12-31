@@ -11,14 +11,14 @@ F2 of the brief, cut into points that can be tested.
 Load more:
 
 - **AC-1** With a model on the phone, the end of Feed offers "Load more" beside "Quick mix". A tap makes 20 designs of the selected type, or of all. Each one shows at the end as soon as it is written, and nothing on screen moves.
-- **AC-2** The footer says how many of the 20 are ready. "Cancel" stops the model and keeps what is there. The page goes on during a turn, another type chip and a visit to Detail, Create or Library.
+- **AC-2** The footer says how many of the 20 are ready. "Cancel" stops the model and keeps what is there. The page goes on during a turn and a visit to Detail, Create or Library. Another type chip ends it (AC-26 in `plan-part-5.md`).
 - **AC-3** Name, texts and colors come from the model, template, sizes and motion from the tastes, as in Quick mix. No name comes twice in a page. A design that looks almost like one of the last 30 (same template, nearly the same colors) counts as a bad reply.
 - **AC-4** After two bad replies the mixed design that code had planned takes that place, so a page always ends with 20.
 - **AC-5** With battery saver on, or a phone that is too hot, code mixes the rest of the page, and the footer says why. Without a model the footer stays as it is today.
 - **AC-6** When the model fails (memory, space, time), the page ends. The footer names the reason, and what is there stays.
 - **AC-7** When the user leaves the app, the design that is being written is still stored. Then the model closes, and the page goes on when the user is back.
 - **AC-8** Each step of a request in Create waits for at most one design of the page.
-- **AC-9** Only a tap or the nightly job asks the model. Scrolling never does.
+- **AC-9** Replaced by AC-22 to AC-25 in `plan-part-5.md`: Feed asks the model by itself before the user reaches the end.
 - **AC-10** On the vivo, Feed scrolls with 90% of the frames within 32 ms while the model writes.
 
 A new day:

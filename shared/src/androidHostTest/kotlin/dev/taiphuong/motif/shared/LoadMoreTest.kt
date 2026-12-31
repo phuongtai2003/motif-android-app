@@ -23,6 +23,8 @@ import dev.taiphuong.motif.data.design.di.designDataModule
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.shared.start.StartScreen
 import java.util.concurrent.CopyOnWriteArrayList
@@ -33,6 +35,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.koin.core.context.GlobalContext
 import org.koin.dsl.koinApplication
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -40,7 +43,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val WAIT_MILLIS = 10_000L
 private const val WISH = "A music card for the harbor"
-private const val SWIPES_TO_THE_END = 4
+private const val SWIPES_TO_THE_END = 10
 private const val TRIES_FOR_A_DESIGN = 2
 
 private class RefusingEngine(private val engine: FakeModelEngine = FakeModelEngine()) : ModelEngine by engine {
@@ -62,10 +65,11 @@ private class RefusingEngine(private val engine: FakeModelEngine = FakeModelEngi
 class LoadMoreTest {
     private val realTemplates = koinApplication { modules(designDataModule) }.koin.get<TemplateRepository>()
     private val designs = FakeDesignRepository(
-        designs = List(4) { sampleDesign(it + 1L, "Slow Harbor ${it + 1}") },
+        designs = List(20) { sampleDesign(it + 1L, "Slow Harbor ${it + 1}") },
         templates = runBlocking { realTemplates.templates() },
     )
     private val engine = RefusingEngine()
+    private val loadMore by lazy { GlobalContext.get().get<LoadMore>() }
     private val isGrid = hasScrollToIndexAction() and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
@@ -79,10 +83,9 @@ class LoadMoreTest {
     fun `a page goes on in Detail and Create, and a request there waits for one reply of it`() {
         showApp()
         scrollToTheEnd()
-        tap(hasText("Load more"))
         waitFor(hasText("0 of 20 designs ready"))
 
-        tap(hasContentDescription("Slow Harbor 4, card"))
+        tap(hasContentDescription("Slow Harbor 20, card"))
         waitFor(hasContentDescription("Expand"))
         engine.answer(TRIES_FOR_A_DESIGN)
         waitUntil { designs.addedPages.size == 1 }
@@ -105,14 +108,22 @@ class LoadMoreTest {
     }
 
     @Test
-    fun `a scroll to the end of Feed without a tap asks no model`() {
+    fun `Feed asks no model when it opens, and a scroll makes one page also when Detail is opened over its end`() {
         showApp()
+        waitFor(hasContentDescription("Slow Harbor 1, card"))
+        assertEquals(emptyList(), engine.prompts.toList())
 
         scrollToTheEnd()
-        waitFor(hasText("Load more"))
+        waitUntil { engine.prompts.size == 1 }
+        tap(hasContentDescription("Slow Harbor 20, card"))
+        waitFor(hasContentDescription("Expand"))
+        engine.answer(times = 100)
+        waitUntil { loadMore.state.value == LoadMoreState.Done(mixedBecause = null) }
+        composeRule.waitForIdle()
 
-        assertEquals(emptyList(), engine.prompts.toList())
-        assertEquals(emptyList(), designs.addedPages)
+        assertEquals(LoadMoreState.Done(mixedBecause = null), loadMore.state.value)
+        assertEquals(20, designs.addedPages.size)
+        assertEquals(20 * TRIES_FOR_A_DESIGN, engine.prompts.size)
     }
 
     private fun scrollToTheEnd() {

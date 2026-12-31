@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.feed.impl
 
+import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
@@ -30,6 +31,8 @@ import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.engine.RestReason
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
@@ -358,7 +361,7 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `a scroll to the end without a tap adds nothing`() = runTest {
+    fun `reading the cells to the end adds nothing`() = runTest {
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
 
@@ -411,8 +414,8 @@ class FeedViewModelTest {
         runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
 
-        viewModel.onIntent(FeedIntent.LoadMore)
-        viewModel.onIntent(FeedIntent.LoadMore)
+        repeat(2) { viewModel.onIntent(FeedIntent.LoadMore) }
+        runCurrent()
         assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
         engine.answerFor(designs = 1)
         viewModel.awaitLoadMore(LoadMoreState.Working(1))
@@ -430,26 +433,108 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `a page goes on with its type after another chip`() = runTest {
+    fun `another chip ends a page and the new type gets its own near the end`() = runTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
         runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
-        viewModel.onIntent(FeedIntent.LoadMore)
+        viewModel.onIntent(FeedIntent.NearEnd)
         engine.answerFor(designs = 2)
         viewModel.awaitLoadMore(LoadMoreState.Working(2))
 
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
-        assertEquals(LoadMoreState.Working(2), viewModel.state.value.loadMore)
-        engine.answerFor(designs = 18)
+        runCurrent()
+        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
+        viewModel.onIntent(FeedIntent.NearEnd)
+        engine.answerFor(designs = 20)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
 
-        assertEquals(List(20) { ctaButton01.id }, repository.templateOfEachPage())
+        assertEquals(List(2) { ctaButton01.id } + List(20) { musicCard03.id }, repository.templateOfEachPage())
     }
 
     @Test
-    fun `Cancel is ready at once and keeps the designs and the next tap starts a new page`() = runTest {
+    fun `without a model no page starts near the end`() = runTest {
+        useQueuedMain()
+        models.show(smallModel, ModelState.NotInstalled())
+        val viewModel = viewModelOf(repositoryWithBothTypes())
+        runCurrent()
+
+        assertFalse(viewModel.state.value.startsNextPageByItself)
+        viewModel.onIntent(FeedIntent.NearEnd)
+        runCurrent()
+
+        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
+    }
+
+    @Test
+    fun `after a quick mix that failed no page starts until a tap`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+        repository.failsWrites = true
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.FAILED)
+
+        assertFalse(viewModel.state.value.startsNextPageByItself)
+        viewModel.onIntent(FeedIntent.NearEnd)
+        runCurrent()
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
+
+        repository.failsWrites = false
+        viewModel.onIntent(FeedIntent.LoadMore)
+        engine.answerFor(designs = 20)
+        viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
+        assertTrue(viewModel.state.value.startsNextPageByItself)
+    }
+
+    @Test
+    fun `a quick mix that fails ends a running page`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val writes = HeldSingleWrites(repository)
+        val viewModel = viewModelOf(writes)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.NearEnd)
+        engine.answerFor(designs = 20)
+        writes.started.await()
+
+        repository.failsWrites = true
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.FAILED)
+        repository.failsWrites = false
+        writes.mayEnd.complete(Unit)
+        runCurrent()
+
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
+        assertEquals(MixState.FAILED, viewModel.state.value.mix)
+        assertEquals(1, repository.addedPages.size)
+    }
+
+    @Test
+    fun `a page goes on after the 20 designs of a quick mix and its end takes the result of the mix away`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val writes = HeldSingleWrites(repository)
+        val viewModel = viewModelOf(writes)
+        runCurrent()
+        viewModel.onIntent(FeedIntent.NearEnd)
+        engine.answerFor(designs = 20)
+        writes.started.await()
+
+        viewModel.onIntent(FeedIntent.QuickMix)
+        awaitEndOfMix(viewModel, MixState.ADDED)
+        assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
+        writes.mayEnd.complete(Unit)
+        viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
+
+        assertEquals(listOf(20) + List(20) { 1 }, repository.addedPages.map { it.size })
+        assertEquals(MixState.READY, viewModel.state.value.mix)
+    }
+
+    @Test
+    fun `Cancel keeps the designs and only a tap starts a new page`() = runTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
@@ -459,11 +544,13 @@ class FeedViewModelTest {
         viewModel.awaitLoadMore(LoadMoreState.Working(3))
 
         viewModel.onIntent(FeedIntent.CancelLoadMore)
-        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         runCurrent()
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
+        assertFalse(viewModel.state.value.startsNextPageByItself)
         engine.answerFor(designs = 1)
+        viewModel.onIntent(FeedIntent.NearEnd)
         runCurrent()
-        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
+        assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
         assertEquals(5, viewModel.shownCells().size)
 
         viewModel.onIntent(FeedIntent.LoadMore)
@@ -472,7 +559,7 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `Load more does nothing while a quick mix works`() = runTest {
+    fun `no page starts while a quick mix works`() = runTest {
         useQueuedMain()
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
@@ -480,6 +567,8 @@ class FeedViewModelTest {
         viewModel.onIntent(FeedIntent.QuickMix)
 
         viewModel.onIntent(FeedIntent.LoadMore)
+        viewModel.onIntent(FeedIntent.NearEnd)
+        runCurrent()
 
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         assertEquals(MixState.WORKING, viewModel.state.value.mix)
@@ -487,31 +576,25 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `an empty type is filled at once while a page runs`() = runTest {
+    fun `an empty type is filled at once while the last design of a stopped page is written`() = runTest {
         useQueuedMain()
         val repository = FakeDesignRepository(listOf(tidalGlass), bothTemplates)
-        val designMayBeWritten = CompletableDeferred<Unit>()
-        val viewModel = viewModelOf(
-            object : DesignRepository by repository {
-                override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
-                    if (recipes.size == 1) designMayBeWritten.await()
-                    return repository.addToFeed(recipes, source)
-                }
-            },
-        )
+        val writes = HeldSingleWrites(repository)
+        val viewModel = viewModelOf(writes)
         runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         viewModel.onIntent(FeedIntent.LoadMore)
         engine.answerFor(designs = 20)
+        writes.started.await()
 
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
         awaitEndOfMix(viewModel, MixState.ADDED)
-        assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
         assertEquals(listOf(buttonTemplate.id), repository.templateOfEachPage())
 
-        designMayBeWritten.complete(Unit)
-        viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
-        assertEquals(21, repository.addedPages.size)
+        writes.mayEnd.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(buttonTemplate.id, musicCard03.id), repository.templateOfEachPage())
+        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
     }
 
     @Test
@@ -553,25 +636,29 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `the next tap on Load more or Quick mix or a chip takes the last result away`() = runTest {
+    fun `the reason of a failure stays after Quick mix and another chip until the next tap on Load more`() = runTest {
         useQueuedMain()
-        phoneCondition.reason = RestReason.BATTERY_SAVER
-        val viewModel = viewModelOf(repositoryWithBothTypes())
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
         runCurrent()
-        val result = LoadMoreState.Done(RestReason.BATTERY_SAVER)
-        viewModel.onIntent(FeedIntent.LoadMore)
-        viewModel.awaitLoadMore(result)
+        val failure = LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY)
+        engine.reply = EngineReply.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
+        engine.answerFor(designs = 1)
+        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.awaitLoadMore(failure)
 
         viewModel.onIntent(FeedIntent.QuickMix)
-        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
         awaitEndOfMix(viewModel, MixState.ADDED)
-        viewModel.onIntent(FeedIntent.LoadMore)
-        assertEquals(LoadMoreState.Working(0), viewModel.state.value.loadMore)
-        assertEquals(MixState.READY, viewModel.state.value.mix)
-        viewModel.awaitLoadMore(result)
+        viewModel.onIntent(FeedIntent.NearEnd)
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        viewModel.onIntent(FeedIntent.NearEnd)
+        runCurrent()
+        assertEquals(failure, viewModel.state.value.loadMore)
+        assertFalse(viewModel.state.value.startsNextPageByItself)
+        assertEquals(1, repository.addedPages.size)
 
-        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
+        viewModel.onIntent(FeedIntent.LoadMore)
+        viewModel.awaitLoadMore(LoadMoreState.Working(0))
     }
 
     @Test
@@ -1098,6 +1185,29 @@ class FeedViewModelTest {
     }
 
     @Test
+    fun `a running page ends when the ViewModel is cleared`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val loadMore = loadMoreOf(repository)
+        val viewModel = viewModelOf(repository, loadMore = loadMore)
+        val store = ViewModelStore().apply { put("feed", viewModel) }
+        runCurrent()
+        viewModel.onIntent(FeedIntent.NearEnd)
+        engine.answerFor(designs = 1)
+        viewModel.awaitLoadMore(LoadMoreState.Working(1))
+        runCurrent()
+        val promptsBefore = engine.promptCount
+
+        store.clear()
+        engine.answerFor(designs = 19)
+        runCurrent()
+
+        assertEquals(LoadMoreState.Ready, loadMore.state.value)
+        assertEquals(promptsBefore, engine.promptCount)
+        assertEquals(1, repository.addedPages.size)
+    }
+
+    @Test
     fun `designs that were seen are written once and together when the feed is left`() = runTest {
         val repository = repositoryWithBothTypes()
         val viewModel = viewModelOf(repository)
@@ -1141,19 +1251,29 @@ class FeedViewModelTest {
     private fun TestScope.viewModelOf(
         repository: DesignRepository,
         templates: FakeTemplateRepository = this@FeedViewModelTest.templates,
+        loadMore: LoadMore = loadMoreOf(repository, templates),
     ): FeedViewModel {
         val planFeedPage = PlanFeedPage(repository, templates, readTastes)
-        val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
         return FeedViewModel(
             repository,
             templates,
             tasteSettings,
             models,
             AddQuickMix(repository, planFeedPage),
-            FillFeedPage(planFeedPage, templates, repository, generateRecipe, phoneCondition),
+            loadMore,
             StartFeedAgain(repository, planFeedPage, tasteSettings, OneTasteChangeAtATime()),
             RateDesign(repository, FakeCollectionRepository(), templates, tasteRepository),
         )
+    }
+
+    private fun TestScope.loadMoreOf(
+        repository: DesignRepository,
+        templates: FakeTemplateRepository = this@FeedViewModelTest.templates,
+    ): LoadMore {
+        val planFeedPage = PlanFeedPage(repository, templates, readTastes)
+        val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
+        val fillFeedPage = FillFeedPage(planFeedPage, templates, repository, generateRecipe, phoneCondition)
+        return LoadMore(fillFeedPage, backgroundScope)
     }
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }
@@ -1177,13 +1297,29 @@ private const val TRIES_FOR_A_DESIGN = 2
 private class EngineOfRefusedReplies(private val engine: FakeModelEngine = FakeModelEngine()) : ModelEngine by engine {
     private val answers = Channel<Unit>(Channel.UNLIMITED)
     var reply: EngineReply = EngineReply.Text("no recipe", stats = null)
+    var promptCount = 0
+        private set
 
     override suspend fun reply(prompt: String, seed: Int?, jsonSchema: String?): EngineReply {
+        promptCount++
         answers.receive()
         return reply
     }
 
     fun answerFor(designs: Int) = repeat(designs * TRIES_FOR_A_DESIGN) { answers.trySend(Unit) }
+}
+
+private class HeldSingleWrites(private val repository: DesignRepository) : DesignRepository by repository {
+    val started = CompletableDeferred<Unit>()
+    val mayEnd = CompletableDeferred<Unit>()
+
+    override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
+        if (recipes.size == 1) {
+            started.complete(Unit)
+            mayEnd.await()
+        }
+        return repository.addToFeed(recipes, source)
+    }
 }
 
 private class HeldAnswers(

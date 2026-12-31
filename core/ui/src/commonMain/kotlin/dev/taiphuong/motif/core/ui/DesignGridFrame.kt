@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.grid.LazyGridScope
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -25,7 +26,7 @@ import dev.taiphuong.motif.core.model.DesignId
 
 @Composable
 internal fun DesignGridFrame(
-    itemKeys: List<Any>,
+    gridState: LazyGridState,
     loadedCells: List<DesignCell>,
     onSavedChange: (DesignId, Boolean) -> Unit,
     contentPadding: PaddingValues,
@@ -48,7 +49,7 @@ internal fun DesignGridFrame(
         LazyVerticalGrid(
             columns = AtLeastColumns(),
             modifier = Modifier.fillMaxSize().hideAbove(contentPadding.calculateTopPadding()),
-            state = rememberGridStateAtLastScroll(itemKeys),
+            state = gridState,
             contentPadding = contentPadding + PaddingValues(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

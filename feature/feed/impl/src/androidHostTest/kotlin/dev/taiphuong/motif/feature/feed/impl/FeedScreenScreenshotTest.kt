@@ -8,6 +8,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.RestReason
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,10 +60,10 @@ class FeedScreenScreenshotTest {
     fun hiddenDark() = captureHidden(darkTheme = true)
 
     @Test
-    fun loadMoreReadyLight() = captureLoadMore(LoadMoreState.Ready, darkTheme = false)
+    fun loadMorePausedLight() = captureLoadMore(LoadMoreState.Paused, darkTheme = false)
 
     @Test
-    fun loadMoreReadyDark() = captureLoadMore(LoadMoreState.Ready, darkTheme = true)
+    fun loadMorePausedDark() = captureLoadMore(LoadMoreState.Paused, darkTheme = true)
 
     @Test
     fun loadMoreWorkingLight() = captureLoadMore(LoadMoreState.Working(readyDesigns = 7), darkTheme = false)

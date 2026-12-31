@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 
 internal fun ComposeContentTestRule.showFeedWithSecondFrame(
     cells: List<DesignCell>,

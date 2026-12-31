@@ -10,6 +10,7 @@ import dev.taiphuong.motif.domain.design.usecase.CreateCollection
 import dev.taiphuong.motif.domain.design.usecase.RenameCollection
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
 import dev.taiphuong.motif.domain.generation.repository.BenchmarkRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
@@ -57,6 +58,7 @@ private val partsWithOneInstance: List<KClass<*>> = listOf(
     TasteSettingsRepository::class,
     RateDesign::class,
     ModelSession::class,
+    LoadMore::class,
 )
 
 private val useCases: List<KClass<*>> = listOf(

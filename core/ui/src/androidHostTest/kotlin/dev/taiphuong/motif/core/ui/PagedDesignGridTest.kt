@@ -104,6 +104,8 @@ class PagedDesignGridTest {
     private val mayRead = MutableStateFlow(true)
     private var pages = newPages()
     private var timesFooterWasShown = 0
+    private var timesNearEnd = 0
+    private var waitsForTheEnd by mutableStateOf(true)
     private val designsNotForMe = mutableListOf<DesignId>()
 
     @After
@@ -404,6 +406,60 @@ class PagedDesignGridTest {
     }
 
     @Test
+    fun `the end is near once as soon as only 9 designs are left below the screen`() {
+        feed.value = cellsOf(1..20)
+        composeRule.setContent { Grid() }
+        composeRule.waitForIdle()
+        assertEquals(0, timesNearEnd)
+
+        scrollUntilLastVisibleIs(10)
+        assertEquals(0, timesNearEnd)
+        feed.value = cellsOf(1..19)
+        composeRule.waitForIdle()
+        assertEquals(1, timesNearEnd)
+        grid().performScrollToIndex(19)
+        composeRule.waitForIdle()
+
+        assertEquals(1, timesNearEnd)
+    }
+
+    @Test
+    fun `the end is near again when somebody waits for it again and not before`() {
+        feed.value = cellsOf(1..20)
+        composeRule.setContent { Grid() }
+        grid().performScrollToIndex(20)
+        composeRule.waitForIdle()
+
+        waitsForTheEnd = false
+        composeRule.waitForIdle()
+        assertEquals(1, timesNearEnd)
+        waitsForTheEnd = true
+        composeRule.waitForIdle()
+        assertEquals(2, timesNearEnd)
+
+        waitsForTheEnd = false
+        feed.update { it + cellsOf(21..40) }
+        composeRule.waitForIdle()
+        waitsForTheEnd = true
+        composeRule.waitForIdle()
+        assertEquals(2, timesNearEnd)
+    }
+
+    @Test
+    fun `an empty grid is never near its end, but a footer without cells is`() {
+        feed.value = emptyList()
+        var footerWithoutCells by mutableStateOf(false)
+        composeRule.setContent { Grid(footerWithoutCells) }
+        composeRule.waitForIdle()
+        assertEquals(0, timesNearEnd)
+
+        footerWithoutCells = true
+        composeRule.waitForIdle()
+
+        assertEquals(1, timesNearEnd)
+    }
+
+    @Test
     fun `an empty cell has the size of a design and nothing for a finger or a screen reader`() {
         composeRule.setContent {
             MotifTheme(darkTheme = false) {
@@ -441,6 +497,7 @@ class PagedDesignGridTest {
                     Text(FOOTER, Modifier.fillMaxWidth())
                 },
                 footerWithoutCells = footerWithoutCells,
+                onNearEnd = if (waitsForTheEnd) ({ timesNearEnd++ }) else null,
             )
         }
     }
@@ -458,6 +515,26 @@ class PagedDesignGridTest {
         }
         assertDesign151IsInTheTopRow()
         return boundsOf(cell(151))
+    }
+
+    private fun scrollUntilLastVisibleIs(number: Int) {
+        val bottomOfGrid = boundsOf(grid()).bottom
+        while (!isLastVisible(number, bottomOfGrid)) {
+            composeRule.onRoot().performTouchInput {
+                val start = Offset(200.dp.toPx(), height * 0.9f)
+                swipe(
+                    start,
+                    start.copy(y = start.y - viewConfiguration.touchSlop - 20.dp.toPx()),
+                    durationMillis = 2_000,
+                )
+            }
+            composeRule.waitForIdle()
+        }
+    }
+
+    private fun isLastVisible(number: Int, bottomOfGrid: Float): Boolean {
+        val visible = placesOfVisibleDesigns().filterValues { it.top < bottomOfGrid }.keys.map { it.single() }
+        return "Design $number, card" in visible && "Design ${number + 1}, card" !in visible
     }
 
     private fun changeSize(size: DpSize) {

@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.core.render)
             implementation(projects.domain.design)
+            implementation(projects.domain.generation)
             implementation(projects.domain.taste)
             implementation(libs.androidx.paging.common)
             implementation(libs.androidx.paging.compose)
