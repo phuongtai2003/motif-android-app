@@ -70,11 +70,11 @@ internal fun Block.sentence(look: BlockLook): String = when (look) {
     BlockLook.TAGS_FILLED -> "tags ${allQuoted()} filled with {accent}"
 
     BlockLook.CHAT_BUBBLES ->
-        "chat bubbles, mine on the right in {primary}, the others in the panel color: ${messages()}"
+        "chat bubbles, mine on the right in {primary}, theirs on the left in the panel color: ${messages()}"
 
     BlockLook.CHAT_LINES ->
         "chat messages with a colored line beside each, mine on the right in {primary}, " +
-            "the others in {accent}: ${messages()}"
+            "theirs on the left in {accent}: ${messages()}"
 
     BlockLook.BARS_SOLID -> "a bar chart with ${numberCount()} {accent} bars, the highest one {primary}"
 
@@ -192,7 +192,9 @@ private fun Block.thingsToDo(): String = lines.joinToString("; ") { (thing, stat
     if (state == "done") "${quote(thing)} (done)" else quote(thing)
 }
 
-private fun Block.messages(): String = lines.joinToString("; ") { (_, message) -> quote(message) }
+private fun Block.messages(): String = lines.joinToString("; ") { (writer, message) ->
+    if (writer == "me") "mine ${quote(message)}" else "theirs ${quote(message)}"
+}
 
 private fun Block.withCaption(): String = if (value(1).isEmpty()) "" else " with the caption ${quoted(1)}"
 
