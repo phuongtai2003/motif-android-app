@@ -38,8 +38,9 @@ internal fun ArrangedDesign(arrangement: BlockArrangement, tokens: DesignTokens)
     CompositionLocalProvider(LocalTextStyle provides LocalTextStyle.current.withFontOf(tokens)) {
         val countLines = rememberCountLines()
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val width = maxWidth.value
-            val height = maxHeight.value
+            val density = LocalDensity.current
+            val width = with(density) { constraints.maxWidth.toDp().value }
+            val height = with(density) { constraints.maxHeight.toDp().value }
             if (width > 0 && height > 0) {
                 val page = remember(arrangement, tokens.space, width, height, countLines) {
                     placeBlocks(arrangement, tokens.space.value.roundToInt(), width, height, countLines)
