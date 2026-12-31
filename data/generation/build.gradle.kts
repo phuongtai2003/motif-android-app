@@ -80,7 +80,7 @@ kotlin {
 dependencies {
     constraints {
         androidMainImplementation(libs.litert.gpu) {
-            because("the official one freezes the screen for 1.5 seconds when the model loads, see litert-gpu/README.md")
+            because("the official one freezes the screen while a model loads, see litert-gpu/README.md")
         }
         androidMainImplementation(libs.guava) {
             because("the engine brings in guava 33.5.0, which has the vulnerability GHSA-xxph-c9ww-hj94")
