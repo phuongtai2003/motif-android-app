@@ -28,6 +28,7 @@ private fun modelInfo(model: JsonObject) = ModelInfo(
     cacheBytes = model.wholeNumber("cacheSizeInBytes"),
     canBeRecommended = model.flag("recommended"),
     isSlow = model.flag("slow"),
+    canArrange = model.flag("canArrange"),
 )
 
 private fun JsonObject.member(name: String): JsonElement = requireNotNull(this[name]) { "\"$name\" is missing" }

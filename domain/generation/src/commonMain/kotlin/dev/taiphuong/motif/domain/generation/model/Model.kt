@@ -22,6 +22,7 @@ data class ModelInfo(
     val memoryGb: Int,
     val canBeRecommended: Boolean = false,
     val isSlow: Boolean = false,
+    val canArrange: Boolean = false,
     val cacheBytes: Long = sizeBytes,
 ) {
     val id: ModelId get() = ModelId(name)

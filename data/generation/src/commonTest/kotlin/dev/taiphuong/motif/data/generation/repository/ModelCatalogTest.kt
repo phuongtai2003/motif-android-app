@@ -30,7 +30,7 @@ private const val COPIED_ENTRY = """
 
 private val gemmaE2b = ModelInfo(
     name = "Gemma 4 E2B",
-    description = "Fast, for most phones",
+    description = "Makes every type. Fast, for most phones",
     repository = "litert-community/gemma-4-E2B-it-litert-lm",
     revision = "c6a1202a829ddd234650c1adaebfa7215c935c8b",
     fileName = "gemma-4-E2B-it.litertlm",
@@ -38,24 +38,26 @@ private val gemmaE2b = ModelInfo(
     sha256 = "3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415",
     memoryGb = 8,
     canBeRecommended = true,
+    canArrange = true,
     cacheBytes = 788_412_736,
 )
 
 private val gemmaE4b = ModelInfo(
     name = "Gemma 4 E4B",
-    description = "Larger model, slower",
+    description = "Makes every type. Larger and slower",
     repository = "litert-community/gemma-4-E4B-it-litert-lm",
     revision = "b36a48015f01c40eb6f973fc4dd3b7e67d1f734e",
     fileName = "gemma-4-E4B-it.litertlm",
     sizeBytes = 3_486_040_064,
     sha256 = "5fe10535721076d52470ace26f54952b1648fbbaf5e56f707e5432a74dc5bd1d",
     memoryGb = 12,
+    canArrange = true,
     cacheBytes = 2_210_334_416,
 )
 
 private val qwen25Of1500M = ModelInfo(
     name = "Qwen2.5 1.5B",
-    description = "Small model, for phones with 4 GB of memory",
+    description = "Makes cards and buttons. Small",
     repository = "litert-community/Qwen2.5-1.5B-Instruct",
     revision = "60257f9f1d00ca1f24cc5ce3b829b4139be1ca2b",
     fileName = "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm",
@@ -68,7 +70,7 @@ private val qwen25Of1500M = ModelInfo(
 
 private val qwen3Of1700M = ModelInfo(
     name = "Qwen3 1.7B",
-    description = "Small model, for phones with 4 GB of memory",
+    description = "Makes cards and buttons. Small",
     repository = "litert-community/Qwen3-1.7B",
     revision = "3e71fdc616e563401dead2e0992fbf39c79390f6",
     fileName = "Qwen3-1.7B_dynamic_wi4b32_afp32.litertlm",
@@ -81,7 +83,7 @@ private val qwen3Of1700M = ModelInfo(
 
 private val qwen3Of600M = ModelInfo(
     name = "Qwen3 0.6B",
-    description = "Very small model, for phones with 4 GB of memory",
+    description = "Makes cards and buttons. Very small",
     repository = "litert-community/Qwen3-0.6B",
     revision = "8d42ab5f1db14cad987fac57aeb17d070f9e180d",
     fileName = "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
@@ -108,6 +110,11 @@ class ModelCatalogTest {
     }
 
     @Test
+    fun `both Gemma models can arrange and the smaller ones can't`() {
+        assertEquals(listOf(gemmaE2b, gemmaE4b), models.filter { it.canArrange })
+    }
+
+    @Test
     fun `every smaller model asks for 4 or 6 GB of memory`() {
         val smallerModels = models - setOf(gemmaE2b, gemmaE4b)
 
@@ -127,6 +134,7 @@ class ModelCatalogTest {
         assertEquals("Small model", model.name)
         assertFalse(model.canBeRecommended)
         assertFalse(model.isSlow)
+        assertFalse(model.canArrange)
     }
 
     @Test

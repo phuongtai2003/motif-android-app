@@ -26,12 +26,17 @@ interface ModelRepository {
     fun phoneMemoryGb(): Int
 }
 
+suspend fun ModelRepository.canArrange(): Boolean = pickedFile()?.info?.canArrange == true
+
 data class ModelItem(
     val info: ModelInfo,
     val state: ModelState,
     val isPicked: Boolean,
     val isRecommended: Boolean = false,
 )
+
+fun List<ModelItem>.canArrange(): Boolean =
+    any { it.isPicked && it.state == ModelState.Ready && it.info.canArrange }
 
 sealed interface ModelState {
     data class NotInstalled(val savedBytes: Long = 0) : ModelState
