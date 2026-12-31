@@ -54,7 +54,7 @@ internal fun LoaderBlock(block: Block, look: BlockLook, colors: BlockColors) {
             BlockLook.LOADER_WAVE -> MovingWave(time, colors)
             else -> TurningRing(time, colors)
         }
-        BlockText(block.value(0), BlockTextStyle.RowTitle, colors.text, align = TextAlign.Center)
+        BlockText(block.value(0), BlockTextStyle.RowTitle, colors.text, mostLines = 2, align = TextAlign.Center)
     }
 }
 
