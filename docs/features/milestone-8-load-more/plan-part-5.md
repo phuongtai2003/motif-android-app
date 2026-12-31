@@ -99,7 +99,7 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 ## Needs approval
 
 - The two rules in `conventions.md` and `preferences.md` change, because they forbid this today.
-- **The vivo, about 10 minutes,** on 1 January after its night was checked: scrolling while the model loads and writes. The merge doesn't wait for it.
+- **The vivo, about 10 minutes,** only with your own yes and after its night to 1 January was checked: scrolling while the model loads and writes. An emulator runs the model on the CPU, so it can't show this. The merge doesn't wait for it.
 
 ## Risks
 
@@ -109,6 +109,6 @@ One pull request, `milestone-8/5-load-by-itself`. Check for each step: the tests
 
 ## Checks
 
-- [ ] Review
+- [x] Review: one small problem, fixed in step 6 (31 December, `ea17b9b`, fix `c705c17`)
 - [ ] Testing
 - [ ] Security testing
