@@ -7,8 +7,12 @@ import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
@@ -26,6 +30,8 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLook
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLooksLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
@@ -40,6 +46,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +69,8 @@ private val cardWithoutBlur = musicCard03.copy(
     tokens = musicCard03.tokens - "blur",
     prompt = "Design a note card on a {bg} background with {radius}.",
 )
+
+private val ringRing = sampleBlocks.first { it.title == "Ring Ring" }.recipe.copy(tokens = emptyMap())
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModelTest {
@@ -732,6 +741,76 @@ class DetailViewModelTest {
 
         assertFalse(viewModel.state.value.asksToKeepChanges)
         assertEquals(1, savedDesigns().size)
+    }
+
+    @Test
+    fun `a picked look changes only the look and the prompt and picked back it is no change`() {
+        designs.setDesigns(listOf(design.copy(recipe = ringRing)))
+        val viewModel = viewModel()
+        val before = viewModel.state.value
+        val blocks = checkNotNull(before.recipe?.blocks)
+        viewModel.onIntent(SetLooksLocked(isLocked = true))
+
+        viewModel.onIntent(SetLook(BlockLook.SECOND_BUTTON_SOFT))
+        viewModel.onIntent(SetLook(BlockLook.LOADER_DOTS))
+
+        val after = viewModel.state.value
+        val newBlocks = blocks.copy(looks = blocks.looks + (BlockKind.SECOND_BUTTON to BlockLook.SECOND_BUTTON_SOFT))
+        assertEquals(before.recipe.copy(blocks = newBlocks), after.recipe)
+        assertEquals(newBlocks.toManifest(ringRing.title), after.manifest)
+        assertNotEquals(before.prompt, after.prompt)
+        assertTrue(after.isChanged)
+
+        viewModel.onIntent(SetLook(BlockLook.SECOND_BUTTON_UNDERLINED))
+
+        assertEquals(before.copy(areLooksLocked = true), viewModel.state.value)
+    }
+
+    @Test
+    fun `the swatches of a design made of blocks are only the colors that it shows`() {
+        designs.setDesigns(listOf(design.copy(recipe = ringRing)))
+
+        val state = viewModel().state.value
+
+        val shownTokens = checkNotNull(state.manifest).tokens
+        val shownColors = shownTokens.values.filterIsInstance<TokenValue.Color>().map { it.hex }.toSet()
+        assertEquals(shownColors, state.swatches.toSet())
+    }
+
+    @Test
+    fun `after a picked look Back asks and Save makes a copy`() {
+        designs.setDesigns(listOf(design.copy(recipe = ringRing)))
+        val viewModel = viewModel()
+        viewModel.onIntent(SetLook(BlockLook.SECOND_BUTTON_SOFT))
+        val changed = viewModel.state.value.recipe
+
+        viewModel.onIntent(GoBack)
+        assertTrue(viewModel.state.value.asksToKeepChanges)
+        viewModel.onIntent(StayWithChanges)
+        viewModel.onIntent(ToggleSave)
+
+        assertEquals(ringRing, stored(design.id)?.recipe)
+        assertEquals(changed, stored(DesignId(2))?.recipe)
+        assertTrue(viewModel.state.value.isSaved)
+    }
+
+    @Test
+    fun `Shuffle leaves locked looks and says so when every token is locked too`() {
+        designs.setDesigns(listOf(design.copy(recipe = ringRing)))
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        val before = viewModel.state.value.recipe
+        viewModel.onIntent(SetLooksLocked(isLocked = true))
+
+        viewModel.onIntent(Shuffle)
+        val shuffled = viewModel.state.value.recipe
+        TokenPanel.entries.forEach { viewModel.onIntent(SetPanelLocked(it, isLocked = true)) }
+        viewModel.onIntent(Shuffle)
+
+        assertEquals(before?.blocks, shuffled?.blocks)
+        assertNotEquals(before?.tokens, shuffled?.tokens)
+        assertEquals(shuffled, viewModel.state.value.recipe)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.EVERYTHING_LOCKED)), effects)
     }
 
     private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {

@@ -7,7 +7,7 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 | Part | Goal | Completes | Depends on | Status |
 |---|---|---|---|---|
 | 1 | The reel: designs in full screen, one swipe apart | AC-14 to 17 | Nothing | Done |
-| 2 | Blocks: draw, shuffle and describe an arrangement | AC-6 to 10 | The first pull request of part 1 | To do |
+| 2 | Blocks: draw, shuffle and describe an arrangement | AC-6 to 10 | The first pull request of part 1 | Done |
 | 3 | Feed mixes ready-made screens and components | AC-11 to 13, and the 100 shuffles | Parts 1 and 2 | To do |
 | 4 | Gemma arranges, in Create, Load more and at night | AC-1 to 5, AC-18 | Part 3 | To do |
 
@@ -42,6 +42,7 @@ Two pull requests:
 1. The subjects with their arrangements, sheets to look at, and the test with 100 shuffles each. The developer sees the sheets before the second one.
 2. Pages with types and subjects, for a first Feed, Quick mix, a new day and a changed taste, and the chip "Screens".
 
+- Every ready-made arrangement needs a value for each token that an arrangement can use, because a look that is picked later may need it.
 - **Decide in the plan:** whether the onboarding shows arranged designs too. The recommendation is no, because its questions need equal designs that differ in one thing.
 
 ## Part 4: Gemma arranges
@@ -52,4 +53,5 @@ Two pull requests, and the final test:
 2. Create: the type "screen" in the sorting, all types in the chooser, the new texts, and the message for small models.
 
 - **Decide in the plan:** whether the sorting can name the parts in the same reply, which would save the second step.
+- **Also there:** a picture that is no emoji, such as `art: bowl`, is left out while reading. Today the word is drawn.
 - **At the end:** 15 minutes on the vivo for AC-5 and AC-18, then the brief and the history are updated.

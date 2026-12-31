@@ -26,6 +26,13 @@ class PreviewsTest {
     }
 
     @Test
+    fun `the preview of a design made of blocks shows it without Koin`() {
+        composeRule.setContent { DetailWithBlocksPreview() }
+
+        composeRule.onNodeWithText("Rest the eggs in ice water").assertIsDisplayed()
+    }
+
+    @Test
     fun `the preview of the reel shows its design without Koin`() {
         composeRule.setContent { ReelPreview() }
 

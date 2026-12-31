@@ -10,7 +10,7 @@ import kotlin.math.roundToInt
 
 const val ARRANGED_TEMPLATE = "arranged"
 
-private val defaultTokens = linkedMapOf(
+internal val defaultTokens = linkedMapOf(
     "bg" to TokenValue.Color("#FFF4EC"),
     "surface" to TokenValue.Color("#FFFFFF"),
     "surfaceAlpha" to TokenValue.Number(100),
@@ -105,7 +105,9 @@ private fun BlockArrangement.partOf(row: BlockRow): String {
 }
 
 private fun BlockArrangement.panelSentence(): String? = when {
-    rows.any { it.isOnPanel } -> "Panels are {surface}, {surfaceAlpha}, with {blur} behind them."
+    rows.any { it.isOnPanel } ->
+        "Panels are {surface}, {surfaceAlpha}, with {blur} behind them. " +
+            "Where they are see-through, a soft {accent} circle and a soft {primary} circle lie behind them."
 
     kinds.any { lookOf(it) in looksInPanelColor } ->
         "The panel color is {surface}, {surfaceAlpha}, with {blur} behind it."

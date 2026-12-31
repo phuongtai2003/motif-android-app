@@ -1,6 +1,6 @@
 # Milestone 9, part 2: the blocks, plan
 
-Status: Approved
+Status: Done
 
 The app learns to draw, shuffle, describe and store designs that are made of blocks. Three pull requests, all hidden: no user gets such a design before part 3. The list of blocks with their lines and looks is `blocks.md`. Pictures: `1-customize-flow.png` to `6-sizes-and-long-texts.png`, drawn by a throwaway version of this plan's Compose code, and the screens around the designs by the real ones of the reel and Detail.
 
@@ -79,7 +79,7 @@ sealed interface DetailIntent { /* and */ data class SetLook(val look: BlockLook
 
 - When a design is stored, text that isn't readable on the page or on a panel becomes black or white. If no color can be read on both, the panel moves toward the page.
 - While drawing: text on the main and second color is black or white, quiet text and colored headings move toward the text color until they have 4.5:1.
-- A color that the user picks in Customize stays as picked, as today.
+- The prompt keeps a color that the user picks in Customize. A picked text color that can't be read is drawn in black or white (AC-6).
 - Colored circles lie behind panels only where these are see-through, softened as in the glass templates.
 
 **Touch**
@@ -128,15 +128,15 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 ### Pull request 2: drawing
 
-- [ ] 9. `core/render/blocks/`: `ArrangedDesign.kt`, `BlockColors.kt`, `BlockText.kt`, `BlockShapes.kt`, `DrawBlock.kt`, and one file for each kind in `reading/` (12), `numbers/` (6) and `touching/` (11). Only Foundation and Canvas, no experimental Material parts (AC-6, AC-8).
-- [ ] 10. `DesignView`, `DesignFrame`, `DesignPreview` and `designPageSize` (AC-7). `RenderRulesTest` covers `blocks/` too.
-- [ ] 11. Pictures on Android, then on iOS on the Mac.
+- [x] 9. `core/render/blocks/`: `ArrangedDesign.kt`, `BlockColors.kt`, `BlockText.kt`, `BlockShapes.kt`, `DrawBlock.kt`, and one file for each kind in `reading/` (12), `numbers/` (6) and `touching/` (11). Only Foundation and Canvas, no experimental Material parts (AC-6, AC-8).
+- [x] 10. `DesignView`, `DesignFrame`, `DesignPreview` and `designPageSize` (AC-7). `RenderRulesTest` covers `blocks/` too.
+- [x] 11. Pictures on Android, then on iOS on the Mac.
 
 ### Pull request 3: looks
 
-- [ ] 12. `Shuffle.kt`: looks, their lock, and text that is readable on page and panel (AC-10).
-- [ ] 13. `BlocksPanel.kt`, `BlockTexts.kt` with the names of kinds and looks, `DetailContract.kt`, `DetailViewModel.kt`, `DetailScreen.kt`, `DetailPreview.kt` (AC-10).
-- [ ] 14. Pictures of Detail on both platforms.
+- [x] 12. `Shuffle.kt`: looks, their lock, and text that is readable on page and panel (AC-10).
+- [x] 13. `BlocksPanel.kt`, `BlockTexts.kt` with the names of kinds and looks, `DetailContract.kt`, `DetailViewModel.kt`, `DetailScreen.kt`, `DetailPreview.kt` (AC-10).
+- [x] 14. Pictures of Detail on Android, then on iOS on the Mac.
 
 ## Test cases
 
@@ -162,7 +162,7 @@ Check for each step: the tests of the changed module, on Android here and compil
 | T-18 | AC-10 | Unit | Looks locked: they stay. Everything locked: `EverythingLocked` | `ShuffleTest` |
 | T-19 | AC-10 | Unit | A look is picked: design and prompt change, order and texts don't, Back asks, Save makes a copy | `DetailViewModelTest` |
 | T-20 | AC-10 | UI | The panel shows only the kinds of the design, in their order, and no panel "Template" | `DetailScreenTest` |
-| T-21 | AC-7, AC-10 | Pictures | Customize with a screen, a button, the lock, Tablet picked, 200% font and a wide window. Light, and dark once | `DetailScreenScreenshotTest` |
+| T-21 | AC-7, AC-10 | Pictures | Customize with a screen, a button, the lock, Tablet picked, 200% font and a wide window. Light, and dark once. The reel with a screen on a phone and on a wide window | `DetailScreenScreenshotTest`, `ReelScreenshotTest` |
 
 ## Decisions
 
@@ -189,7 +189,6 @@ Approved on 31 December 2026:
 - **Fonts on iPhones** are wider. Nothing can overlap, but a design may be drawn smaller than 75%. T-13 runs on the simulator too.
 - **74 looks on two platforms** are a lot to draw and to look at. All of them exist in the throwaway code already, so the builder improves instead of inventing.
 - **Pictures are emoji.** One that is newer than the phone shows as an empty box. Parts 3 and 4 should offer only older ones.
-- **The reel is still open.** Its thread knows the shared files (`ReelViewModel`, `DetailViewModel`, `DetailScreen`, `DesignFrame`, `reelPageSize`).
 
 ## Checks
 
@@ -201,9 +200,9 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Testing
+- [x] Testing: ready on Android and the iOS simulator, 31 December 2026, 50725af3
 
 Pull request 3:
 
-- [ ] Review
-- [ ] Testing
+- [x] Review: ready, its two problems are fixed, 31 December 2026, e67a2913
+- [x] Testing: ready on Android and the iOS simulator, 31 December 2026, 49a846cb

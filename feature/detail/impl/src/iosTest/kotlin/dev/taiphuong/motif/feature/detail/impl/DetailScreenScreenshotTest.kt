@@ -104,6 +104,29 @@ class DetailScreenScreenshotTest {
     @Test
     fun questionDark() = capture("questionDark", musicCardState.copy(asksToKeepChanges = true), darkTheme = true)
 
+    @Test
+    fun blocksScreen() = capture("blocksScreen", brothBuddyState, darkTheme = false)
+
+    @Test
+    fun blocksLocked() = capture("blocksLocked", brothBuddyWithLockedLooks, darkTheme = false)
+
+    @Test
+    fun blocksDark() = capture("blocksDark", brothBuddyAtMidnight, darkTheme = true)
+
+    @Test
+    fun blocksButton() = capture("blocksButton", ringRingState, darkTheme = false)
+
+    @Test
+    fun blocksTablet() = capture("blocksTablet", brothBuddyState.copy(size = DesignSize.TABLET), darkTheme = false)
+
+    @Test
+    fun blocksLargeFont() =
+        capture("blocksLargeFont", brothBuddyState, darkTheme = false, heightDp = 1500, density = 2f, fontScale = 2f)
+
+    @Test
+    fun blocksWide() =
+        capture("blocksWide", brothBuddyState, darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
+
     private fun SkikoComposeUiTest.openPrimaryColor() {
         onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         onNodeWithText("Accent").performScrollTo()
@@ -127,12 +150,14 @@ class DetailScreenScreenshotTest {
         widthDp: Int = 412,
         heightDp: Int = 915,
         density: Float = 3f,
+        fontScale: Float = 1f,
         beforePicture: SkikoComposeUiTest.() -> Unit = {},
     ) = iosPicture(
         name = "${this::class.qualifiedName}.$name",
         widthDp = widthDp,
         heightDp = heightDp,
         density = density,
+        fontScale = fontScale,
         beforePicture = beforePicture,
     ) {
         DetailPicture(state, darkTheme)

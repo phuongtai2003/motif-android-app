@@ -9,6 +9,9 @@ kotlin {
             implementation(projects.core.model)
             implementation(projects.domain.design)
         }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+        }
         getByName("androidHostTest").dependencies {
             implementation(libs.kotlinx.serialization.json)
         }

@@ -82,6 +82,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.PromptSegment
@@ -99,6 +100,8 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLook
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLooksLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
@@ -1401,6 +1404,23 @@ class DetailScreenTest {
         show(musicCard().copy(isTemplateLocked = false))
 
         composeRule.onNode(templateLock).assertIsLock("Not locked").assertIsOff()
+    }
+
+    @Test
+    fun `a design made of blocks has a panel with its kinds in their order instead of the template`() {
+        show(brothBuddyState)
+
+        composeRule.onNode(templateHeading).assertDoesNotExist()
+        val kinds = listOf("Blocks", "Progress", "Picture", "Heading", "Text", "Stepper", "Button").map {
+            composeRule.onAllNodesWithText(it).onFirst().fetchSemanticsNode().positionInRoot.y
+        }
+        assertEquals(kinds.sorted(), kinds)
+        listOf("Caption", "Table", "Second button").forEach { composeRule.onNodeWithText(it).assertDoesNotExist() }
+        composeRule.onNodeWithText("Joined").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onNodeWithContentDescription("Lock looks").assertIsLock("Not locked").assertIsOff()
+            .performSemanticsAction(SemanticsActions.OnClick)
+
+        assertEquals(listOf(SetLook(BlockLook.STEPPER_JOINED), SetLooksLocked(true)), intents)
     }
 
     private fun Rect.withRoomForAFinger(): Rect {

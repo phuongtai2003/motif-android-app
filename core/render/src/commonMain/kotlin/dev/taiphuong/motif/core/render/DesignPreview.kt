@@ -1,40 +1,56 @@
 package dev.taiphuong.motif.core.render
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.model.Recipe
 
-private val ScreenSize = DpSize(360.dp, 740.dp)
+internal val LocalDesignMoves = compositionLocalOf { true }
+
 private val CellSize = DpSize(360.dp, 450.dp)
-private val SmallControlSize = DpSize(280.dp, 350.dp)
 
-fun reelPageSize(type: ComponentType): DpSize = when (type) {
-    ComponentType.SCREEN -> ScreenSize
-
-    ComponentType.BUTTON,
-    ComponentType.INPUT,
-    ComponentType.TOGGLE,
-    ComponentType.NAVIGATION,
-    ComponentType.LOADER,
-    ComponentType.DATE_PICKER,
-    -> SmallControlSize
-
-    ComponentType.CARD, ComponentType.LIST, ComponentType.CHART, ComponentType.EMPTY_STATE -> CellSize
-}
+fun designPageSize(type: ComponentType): DpSize = pageSizeOf(type).let { DpSize(it.width.dp, it.height.dp) }
 
 @Composable
 fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier, size: DpSize = CellSize) {
     DisplayOnly(modifier.aspectRatio(size.width / size.height)) {
-        LiveDesign(recipe, size, Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalDesignMoves provides false) {
+            when (val type = recipe.blocks?.type) {
+                null -> LiveDesign(recipe, size, Modifier.fillMaxSize())
+                ComponentType.SCREEN -> TopOfScreen(recipe)
+                else -> LiveDesign(recipe, designPageSize(type), Modifier.fillMaxSize())
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopOfScreen(recipe: Recipe) {
+    val screenSize = designPageSize(ComponentType.SCREEN)
+    Box(Modifier.fillMaxSize().clipToBounds()) {
+        LiveDesign(
+            recipe = recipe,
+            size = screenSize,
+            modifier = Modifier
+                .fillMaxWidth()
+                .wrapContentHeight(Alignment.Top, unbounded = true)
+                .aspectRatio(screenSize.width / screenSize.height),
+        )
     }
 }
 
@@ -49,6 +65,7 @@ fun LiveDesign(recipe: Recipe, size: DpSize, modifier: Modifier = Modifier, larg
             highlightedToken = null,
             modifier = modifier,
             largestScale = largestScale,
+            keepsScreenShape = false,
         )
     }
 }
