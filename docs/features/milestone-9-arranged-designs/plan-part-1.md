@@ -37,7 +37,7 @@ class ObserveIdsOfList(designs: DesignRepository, collections: CollectionReposit
 
 // :core:navigation, Navigator
 fun showDetail(key: NavKey)              // changed: with a key of this class below, drops what is above it and replaces it
-fun changeKey(key: NavKey)               // replaces the key of this class, and leaves what is above it
+fun changeKey(from: NavKey, to: NavKey)  // replaces exactly this key on any stack, and leaves what is above it
 fun lastKeyAbove(key: NavKey): NavKey?   // the key above, or the one that Back just closed
 
 // :core:render
@@ -54,7 +54,7 @@ val LocalOnStatusBarColor: ProvidableCompositionLocal<(Color?) -> Unit>
 
 // :feature:detail:impl, reel/
 data class ReelUiState(val ids: List<DesignId>, val shown: Int, val designs: Map<DesignId, ReelDesign?>)
-sealed interface ReelIntent { Open(id), Show(page), ToggleSave, ShowPrompt, Customize, Left, GoBack }
+sealed interface ReelIntent { Open(id), Show(page, from), ToggleSave, ShowPrompt, Customize, Left, GoBack }
 sealed interface ReelEffect { KeepPlace(id), Navigate(key), ShowSaveFailure, GoBack, LeaveMissingDesign }
 
 // :feature:feed:api, third pull request
@@ -111,13 +111,13 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 ### Pull request 2: the reel
 
-- [ ] 3. `Navigator`, `PaneScenes.kt` (Back takes only Customize from the stack), both keys in `paneMetadata`, `isSheet()`, `showsNavigation`, `NavKeys.ios.kt` and the graph tests.
-- [ ] 4. `:core:render`: larger scale, page size, text color. `MotifIcons.Prompt`.
-- [ ] 5. `feature/detail/impl/reel/`: contract, ViewModel, screen, bar, preview. `ReelEntry.kt` (AC-14 to AC-16).
-- [ ] 6. `feature/detail/impl/prompt/`: the sheet with prompt and Copy.
-- [ ] 7. Grids scroll to the design shown last. Feed, Saved, collections, History and Create open the reel (AC-15).
-- [ ] 8. The question in Customize (AC-17). Status bar icons on Android and iOS.
-- [ ] 9. Pictures on Android, then on iOS on the Mac. `design.md`, `plan.md` and AC-17 lose "as today" where today doesn't ask.
+- [x] 3. `Navigator`, `PaneScenes.kt` (Back takes only Customize from the stack), both keys in `paneMetadata`, `isSheet()`, `showsNavigation`, `NavKeys.ios.kt` and the graph tests.
+- [x] 4. `:core:render`: larger scale, page size, text color. `MotifIcons.Prompt`.
+- [x] 5. `feature/detail/impl/reel/`: contract, ViewModel, screen, bar, preview. `ReelEntry.kt` (AC-14 to AC-16).
+- [x] 6. `feature/detail/impl/prompt/`: the sheet with prompt and Copy.
+- [x] 7. Grids scroll to the design shown last. Feed, Saved, collections, History and Create open the reel (AC-15).
+- [x] 8. The question in Customize (AC-17). Status bar icons on Android and iOS. Still open: a look at iOS on the simulator.
+- [x] 9. Pictures on Android. Still open: the iOS pictures, on the Mac. `design.md`, `plan.md` and AC-17 lose "as today" where today doesn't ask.
 
 ### Pull request 3: the last page, after the owner of Load more is merged
 

@@ -51,7 +51,6 @@ internal fun DetailPreview() {
         DetailContent(
             state = previewState,
             snackbarHostState = remember { SnackbarHostState() },
-            showsBack = true,
             tabletopFold = null,
             onIntent = {},
         )

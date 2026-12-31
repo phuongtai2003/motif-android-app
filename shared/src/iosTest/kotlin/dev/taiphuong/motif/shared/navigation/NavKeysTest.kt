@@ -6,10 +6,14 @@ import androidx.navigation3.runtime.serialization.NavBackStackSerializer
 import androidx.savedstate.serialization.decodeFromSavedState
 import androidx.savedstate.serialization.encodeToSavedState
 import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
@@ -36,6 +40,13 @@ class NavKeysTest {
             FeedNavKey,
             CreateNavKey,
             DetailNavKey(DesignId(7)),
+            PromptNavKey(DesignId(7)),
+            ReelNavKey(DesignId(7), DesignList.Feed(type = null)),
+            ReelNavKey(DesignId(7), DesignList.Feed(ComponentType.BUTTON)),
+            ReelNavKey(DesignId(7), DesignList.Saved("warm")),
+            ReelNavKey(DesignId(7), DesignList.InCollection(CollectionId(9))),
+            ReelNavKey(DesignId(7), DesignList.History),
+            ReelNavKey(DesignId(7), DesignList.OnlyThisOne),
             AddToCollectionNavKey(DesignId(8)),
             LibraryNavKey,
             CollectionListNavKey,

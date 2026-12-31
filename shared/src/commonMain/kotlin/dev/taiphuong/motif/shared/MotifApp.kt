@@ -5,16 +5,22 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import dev.taiphuong.motif.core.designsystem.LocalOnStatusBarColor
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.benchmark.impl.navigation.benchmarkEntry
 import dev.taiphuong.motif.feature.create.impl.navigation.createEntry
 import dev.taiphuong.motif.feature.detail.impl.navigation.detailEntry
+import dev.taiphuong.motif.feature.detail.impl.navigation.promptEntry
+import dev.taiphuong.motif.feature.detail.impl.navigation.reelEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.feed.impl.navigation.feedEntry
 import dev.taiphuong.motif.feature.library.impl.navigation.addToCollectionEntry
@@ -36,6 +42,8 @@ import dev.taiphuong.motif.shared.start.DatabaseErrorContent
 import dev.taiphuong.motif.shared.start.MainIntent
 import dev.taiphuong.motif.shared.start.StartScreen
 
+private const val HIGHEST_LUMINANCE_FOR_WHITE_ICONS = 0.18f
+
 @Composable
 fun MotifApp(
     appearance: Appearance,
@@ -43,6 +51,7 @@ fun MotifApp(
     hasTryAgainFailed: Boolean,
     showDeveloperTools: Boolean,
     onIntent: (MainIntent) -> Unit,
+    onDarkStatusBar: (Boolean?) -> Unit = {},
 ) {
     val systemUsesDarkMode = isSystemInDarkTheme()
 
@@ -55,7 +64,11 @@ fun MotifApp(
             if (startKey == null) {
                 DatabaseErrorContent(hasTryAgainFailed, onIntent)
             } else {
-                Screens(startKey, showDeveloperTools)
+                CompositionLocalProvider(
+                    LocalOnStatusBarColor provides { color -> onDarkStatusBar(color?.isDark()) },
+                ) {
+                    Screens(startKey, showDeveloperTools)
+                }
                 LaunchedEffect(Unit) {
                     withFrameNanos { }
                     onIntent(MainIntent.FirstFrameShown)
@@ -75,6 +88,8 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
             tastesEntry(navigator)
             feedEntry(navigator, showModelBenchmark = showDeveloperTools)
             createEntry(navigator)
+            reelEntry(navigator)
+            promptEntry()
             detailEntry(navigator)
             libraryEntry(navigator)
             collectionListEntry(navigator)
@@ -89,6 +104,8 @@ private fun Screens(startKey: NavKey, showDeveloperTools: Boolean) {
         }
     }
 }
+
+private fun Color.isDark(): Boolean = luminance() < HIGHEST_LUMINANCE_FOR_WHITE_ICONS
 
 private fun StartScreen.navKey(): NavKey? = when (this) {
     StartScreen.DATABASE_ERROR -> null

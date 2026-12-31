@@ -98,6 +98,12 @@ class DetailScreenScreenshotTest {
     @Test
     fun stageSizesDark() = captureStages("stageSizesDark", 380, 1029) { StageSizesPicture(darkTheme = true) }
 
+    @Test
+    fun questionLight() = capture("questionLight", musicCardState.copy(asksToKeepChanges = true), darkTheme = false)
+
+    @Test
+    fun questionDark() = capture("questionDark", musicCardState.copy(asksToKeepChanges = true), darkTheme = true)
+
     private fun SkikoComposeUiTest.openPrimaryColor() {
         onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         onNodeWithText("Accent").performScrollTo()

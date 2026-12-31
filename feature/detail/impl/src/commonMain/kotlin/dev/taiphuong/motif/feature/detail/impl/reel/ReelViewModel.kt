@@ -1,0 +1,141 @@
+package dev.taiphuong.motif.feature.detail.impl.reel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
+import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
+import dev.taiphuong.motif.domain.taste.model.DesignRating
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+internal class ReelViewModel(
+    private val designRepository: DesignRepository,
+    private val templateRepository: TemplateRepository,
+    private val observeIdsOfList: ObserveIdsOfList,
+    private val rateDesign: RateDesign,
+    private val key: ReelNavKey,
+) : ViewModel() {
+    private val _state = MutableStateFlow(ReelUiState())
+    val state: StateFlow<ReelUiState> = _state.asStateFlow()
+    private val _effects = Channel<ReelEffect>(Channel.BUFFERED)
+    val effects: Flow<ReelEffect> = _effects.receiveAsFlow()
+
+    private var openedDesign = key.designId
+    private var openedDesignToRead: DesignId? = key.designId
+    private var write: Job? = null
+    private val seenDesigns = mutableSetOf(key.designId)
+
+    init {
+        viewModelScope.launch { followList() }
+        viewModelScope.launch { followDesignsAroundShown() }
+    }
+
+    fun onIntent(intent: ReelIntent) {
+        when (intent) {
+            is ReelIntent.Open -> open(intent.id)
+            is ReelIntent.Show -> if (intent.from == null || intent.from == state.value.shownId) show(intent.page)
+            ReelIntent.ToggleSave -> toggleSave()
+            ReelIntent.ShowPrompt -> withShownDesign { send(ReelEffect.Navigate(PromptNavKey(it.id))) }
+            ReelIntent.Customize -> withShownDesign { send(ReelEffect.Navigate(DetailNavKey(it.id))) }
+            ReelIntent.Left -> markSeen()
+            ReelIntent.GoBack -> send(ReelEffect.GoBack)
+        }
+    }
+
+    private suspend fun followList() {
+        observeIdsOfList(key.list).collect { ids ->
+            _state.update {
+                val isFirstList = it.ids.isEmpty()
+                val withNewIds = it.withNewIds(ids)
+                if (isFirstList) withNewIds.showing(openedDesign) else withNewIds
+            }
+        }
+    }
+
+    private suspend fun followDesignsAroundShown() {
+        state.map { it.idsAroundShown() }.distinctUntilChanged().collectLatest { ids ->
+            combine(ids.map(designRepository::observeDesign)) { designs -> ids.zip(designs).toMap() }
+                .distinctUntilChanged()
+                .collect(::showDesigns)
+        }
+    }
+
+    private suspend fun showDesigns(designs: Map<DesignId, Design?>) {
+        val isOnlyDesignGone = state.value.ids.size == 1 && designs.values.single() == null
+        val isOpenedDesignGone = openedDesignToRead in designs && designs[openedDesignToRead] == null
+        if (isOnlyDesignGone || isOpenedDesignGone) return send(ReelEffect.LeaveMissingDesign)
+        if (openedDesignToRead in designs) openedDesignToRead = null
+        val reelDesigns = designs.mapValues { (_, design) -> design?.toReelDesign() }
+        _state.update { it.copy(designs = reelDesigns) }
+    }
+
+    private suspend fun Design.toReelDesign(): ReelDesign? =
+        templateRepository.template(recipe.template)?.let { ReelDesign(copy(recipe = recipe.resolved(it)), it) }
+
+    private fun open(id: DesignId) {
+        if (id == state.value.shownId) return
+        openedDesign = id
+        if (id !in state.value.designs) openedDesignToRead = id
+        _state.update {
+            when {
+                it.ids.isEmpty() -> it
+                key.list == DesignList.OnlyThisOne -> it.copy(ids = listOf(id), shown = 0)
+                else -> it.showing(id)
+            }
+        }
+    }
+
+    private fun show(page: Int) {
+        val id = state.value.ids.getOrNull(page) ?: return
+        seenDesigns += id
+        if (page == state.value.shown) return
+        _state.update { it.copy(shown = page) }
+        send(ReelEffect.KeepPlace(id))
+    }
+
+    private fun toggleSave() = withShownDesign { design ->
+        val rating = if (design.isSaved) DesignRating.Unsave(design.id) else DesignRating.Save(design.id)
+        if (write?.isActive == true) return@withShownDesign
+        write = viewModelScope.launch {
+            if (rateDesign(rating) is DesignWriteResult.Failed) send(ReelEffect.ShowSaveFailure)
+        }
+    }
+
+    private fun markSeen() {
+        if (key.list !is DesignList.Feed || seenDesigns.isEmpty()) return
+        val ids = seenDesigns.toSet()
+        seenDesigns.clear()
+        viewModelScope.launch { withContext(NonCancellable) { designRepository.markSeen(ids) } }
+    }
+
+    private fun withShownDesign(action: (Design) -> Unit) {
+        state.value.shownDesign?.let { action(it.design) }
+    }
+
+    private fun send(effect: ReelEffect) {
+        _effects.trySend(effect)
+    }
+}

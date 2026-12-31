@@ -25,3 +25,59 @@ public final class dev/taiphuong/motif/feature/detail/api/DetailNavKey$Companion
 	public final fun serializer ()Lkotlinx/serialization/KSerializer;
 }
 
+public final class dev/taiphuong/motif/feature/detail/api/PromptNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field Companion Ldev/taiphuong/motif/feature/detail/api/PromptNavKey$Companion;
+	public synthetic fun <init> (JLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-ttGzLhg ()J
+	public final fun copy-ZXz965w (J)Ldev/taiphuong/motif/feature/detail/api/PromptNavKey;
+	public static synthetic fun copy-ZXz965w$default (Ldev/taiphuong/motif/feature/detail/api/PromptNavKey;JILjava/lang/Object;)Ldev/taiphuong/motif/feature/detail/api/PromptNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDesignId-ttGzLhg ()J
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/taiphuong/motif/feature/detail/api/PromptNavKey$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/detail/api/PromptNavKey$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/taiphuong/motif/feature/detail/api/PromptNavKey;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/taiphuong/motif/feature/detail/api/PromptNavKey;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/taiphuong/motif/feature/detail/api/PromptNavKey$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/taiphuong/motif/feature/detail/api/ReelNavKey : androidx/navigation3/runtime/NavKey {
+	public static final field Companion Ldev/taiphuong/motif/feature/detail/api/ReelNavKey$Companion;
+	public synthetic fun <init> (JLdev/taiphuong/motif/core/model/DesignList;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1-ttGzLhg ()J
+	public final fun component2 ()Ldev/taiphuong/motif/core/model/DesignList;
+	public final fun copy-6s1zl_s (JLdev/taiphuong/motif/core/model/DesignList;)Ldev/taiphuong/motif/feature/detail/api/ReelNavKey;
+	public static synthetic fun copy-6s1zl_s$default (Ldev/taiphuong/motif/feature/detail/api/ReelNavKey;JLdev/taiphuong/motif/core/model/DesignList;ILjava/lang/Object;)Ldev/taiphuong/motif/feature/detail/api/ReelNavKey;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getDesignId-ttGzLhg ()J
+	public final fun getList ()Ldev/taiphuong/motif/core/model/DesignList;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final synthetic class dev/taiphuong/motif/feature/detail/api/ReelNavKey$$serializer : kotlinx/serialization/internal/GeneratedSerializer {
+	public static final field INSTANCE Ldev/taiphuong/motif/feature/detail/api/ReelNavKey$$serializer;
+	public final fun childSerializers ()[Lkotlinx/serialization/KSerializer;
+	public final fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ldev/taiphuong/motif/feature/detail/api/ReelNavKey;
+	public synthetic fun deserialize (Lkotlinx/serialization/encoding/Decoder;)Ljava/lang/Object;
+	public final fun getDescriptor ()Lkotlinx/serialization/descriptors/SerialDescriptor;
+	public final fun serialize (Lkotlinx/serialization/encoding/Encoder;Ldev/taiphuong/motif/feature/detail/api/ReelNavKey;)V
+	public synthetic fun serialize (Lkotlinx/serialization/encoding/Encoder;Ljava/lang/Object;)V
+	public fun typeParametersSerializers ()[Lkotlinx/serialization/KSerializer;
+}
+
+public final class dev/taiphuong/motif/feature/detail/api/ReelNavKey$Companion {
+	public final fun serializer ()Lkotlinx/serialization/KSerializer;
+}
+

@@ -6,7 +6,7 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
 import kotlinx.coroutines.flow.Flow
 
-internal data class HistoryUiState(val cells: Flow<PagingData<DesignCell>>)
+internal data class HistoryUiState(val cells: Flow<PagingData<DesignCell>>, val ids: List<DesignId> = emptyList())
 
 internal sealed interface HistoryIntent {
     data class OpenDesign(val id: DesignId) : HistoryIntent

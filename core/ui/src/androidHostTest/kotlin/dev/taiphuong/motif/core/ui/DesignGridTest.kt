@@ -75,6 +75,7 @@ class DesignGridTest {
     private val portrait = DpSize(412.dp, 915.dp)
     private val landscape = DpSize(800.dp, 412.dp)
     private var gridSize by mutableStateOf(portrait)
+    private var openDesign by mutableStateOf<DesignId?>(null)
     private var listedCells by mutableStateOf(List(12) { cardCell(it + 1L, "Design ${it + 1}") })
 
     @Test
@@ -441,6 +442,54 @@ class DesignGridTest {
         assertEquals(placeBeforeTurn, boundsOf(cell("Design 3, card")))
     }
 
+    @Test
+    fun `beside the open design the mark follows it and the grid scrolls along`() {
+        openDesign = DesignId(1)
+        composeRule.setContent { GridBesideOpenDesign() }
+
+        (2L..12).forEach { design ->
+            openDesign = DesignId(design)
+
+            cell("Design $design, card").assertIsSelected().assertIsFullyVisible()
+        }
+        cell("Design 1, card").assertDoesNotExist()
+        openDesign = DesignId(1)
+
+        cell("Design 1, card").assertIsSelected().assertIsFullyVisible()
+    }
+
+    @Test
+    fun `the grid stays at its place when a design opens by itself`() {
+        composeRule.setContent { GridBesideOpenDesign() }
+        scrollByOneRow()
+        val placeBefore = boundsOf(cell("Design 3, card"))
+
+        openDesign = DesignId(1)
+
+        assertEquals(placeBefore, boundsOf(cell("Design 3, card")))
+    }
+
+    @Test
+    fun `the grid stays at its place when the open design leaves the list`() {
+        openDesign = DesignId(1)
+        composeRule.setContent { GridBesideOpenDesign() }
+        openDesign = DesignId(7)
+        composeRule.waitForIdle()
+        val placeBefore = boundsOf(cell("Design 5, card"))
+
+        listedCells = listedCells.filterNot { it.id == DesignId(7) }
+
+        assertEquals(placeBefore, boundsOf(cell("Design 5, card")))
+    }
+
+    private fun SemanticsNodeInteraction.assertIsFullyVisible() {
+        val bounds = boundsOf(this)
+        assertEquals(fetchSemanticsNode().size.height.toFloat(), bounds.height)
+    }
+
+    @Composable
+    private fun GridBesideOpenDesign() = Grid(listedCells, selectedDesign = openDesign, designToShow = openDesign)
+
     @Composable
     private fun TurningGrid() = Box(Modifier.size(gridSize)) { Grid(listedCells) }
 
@@ -498,6 +547,7 @@ class DesignGridTest {
         selectedDesign: DesignId? = null,
         onRemoveFromCollection: ((DesignId) -> Unit)? = null,
         header: (@Composable () -> Unit)? = null,
+        designToShow: DesignId? = null,
     ) {
         MotifTheme(darkTheme = false) {
             DesignGrid(
@@ -509,6 +559,7 @@ class DesignGridTest {
                 selectedDesign = selectedDesign,
                 onRemoveFromCollection = onRemoveFromCollection,
                 header = header,
+                designToShow = designToShow,
             )
         }
     }

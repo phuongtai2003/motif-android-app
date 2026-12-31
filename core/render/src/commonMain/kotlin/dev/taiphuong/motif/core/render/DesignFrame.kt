@@ -28,10 +28,11 @@ fun DesignFrame(
     height: Dp,
     highlightedToken: String?,
     modifier: Modifier = Modifier,
+    largestScale: Float = 1f,
 ) {
     BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
         val screenDensity = LocalDensity.current
-        val scale = fitScale(maxWidth.value, maxHeight.value, width.value, height.value)
+        val scale = fitScale(maxWidth.value, maxHeight.value, width.value, height.value, largestScale)
         val designDensity = remember(screenDensity, scale) { screenDensity.scaledBy(scale) }
         val screenViewConfiguration = LocalViewConfiguration.current
         val designViewConfiguration = remember(screenViewConfiguration, scale) {
@@ -52,7 +53,8 @@ internal fun fitScale(
     availableHeight: Float,
     designWidth: Float,
     designHeight: Float,
-): Float = minOf(availableWidth / designWidth, availableHeight / designHeight, 1f)
+    largestScale: Float = 1f,
+): Float = minOf(availableWidth / designWidth, availableHeight / designHeight, largestScale)
 
 private fun Density.scaledBy(scale: Float): Density {
     val scaledDensity = density * scale

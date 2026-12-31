@@ -14,7 +14,7 @@ fun EntryProviderScope<NavKey>.detailEntry(navigator: Navigator) {
         DetailScreen(
             viewModel = koinViewModel<DetailViewModel> { parametersOf(key) },
             onNavigate = navigator::navigate,
-            onGoBack = navigator::goBack,
+            onGoBack = { navigator.goBackFrom(key) },
             onLeaveMissingDesign = { navigator.goBackFrom(key) },
         )
     }

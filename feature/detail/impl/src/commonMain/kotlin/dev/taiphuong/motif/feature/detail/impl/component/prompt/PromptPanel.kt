@@ -20,7 +20,7 @@ internal fun PromptPanel(
     prompt: CompiledPrompt,
     highlightedToken: String?,
     includeScreenSizes: Boolean,
-    onPhraseClick: (String) -> Unit,
+    onPhraseClick: ((String) -> Unit)?,
     onIncludeScreenSizesChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 internal class HistoryViewModel(
@@ -34,6 +35,12 @@ internal class HistoryViewModel(
     val state: StateFlow<HistoryUiState> = _state.asStateFlow()
     private val _effects = Channel<HistoryEffect>(Channel.BUFFERED)
     val effects: Flow<HistoryEffect> = _effects.receiveAsFlow()
+
+    init {
+        viewModelScope.launch {
+            designRepository.observeHistoryIds().collect { ids -> _state.update { it.copy(ids = ids) } }
+        }
+    }
 
     fun onIntent(intent: HistoryIntent) {
         when (intent) {

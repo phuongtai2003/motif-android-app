@@ -48,6 +48,7 @@ class HistoryViewModelTest {
         startNewDayAfterTwoVisits()
 
         assertEquals(listOf(slowHarbor.id, tidalGlass.id), shownCells().map { it.id })
+        assertEquals(listOf(slowHarbor.id, tidalGlass.id), viewModel.state.value.ids)
     }
 
     @Test

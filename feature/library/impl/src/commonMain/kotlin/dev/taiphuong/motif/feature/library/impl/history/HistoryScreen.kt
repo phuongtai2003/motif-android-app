@@ -36,6 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HistoryScreen(
     viewModel: HistoryViewModel,
     openDesign: DesignId?,
+    designToShow: DesignId?,
     isOnTop: Boolean,
     onShowDetail: (DesignId) -> Unit,
     onNavigate: (NavKey) -> Unit,
@@ -54,7 +55,13 @@ internal fun HistoryScreen(
     if (showsTwoPanes && isOnTop) {
         SelectFirstDesign(firstDesign = cells.firstLoadedDesign(), onSelect = onShowDetail)
     }
-    HistoryContent(cells, selectedDesign = openDesign.takeIf { showsTwoPanes }, onIntent = viewModel::onIntent)
+    HistoryContent(
+        cells = cells,
+        ids = state.ids,
+        selectedDesign = openDesign.takeIf { showsTwoPanes },
+        designToShow = designToShow,
+        onIntent = viewModel::onIntent,
+    )
 }
 
 @Composable
@@ -63,16 +70,20 @@ internal fun HistoryContent(
     selectedDesign: DesignId?,
     onIntent: (HistoryIntent) -> Unit,
     modifier: Modifier = Modifier,
+    designToShow: DesignId? = null,
+    ids: List<DesignId> = emptyList(),
 ) {
     LibraryScaffold(modifier) { barPadding ->
-        SeenDesigns(cells, selectedDesign, onIntent, barPadding)
+        SeenDesigns(cells, ids, selectedDesign, designToShow, onIntent, barPadding)
     }
 }
 
 @Composable
 private fun SeenDesigns(
     cells: LazyPagingItems<DesignCell>,
+    ids: List<DesignId>,
     selectedDesign: DesignId?,
+    designToShow: DesignId?,
     onIntent: (HistoryIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
@@ -90,6 +101,8 @@ private fun SeenDesigns(
             onNotForMe = null,
             contentPadding = barPadding,
             selectedDesign = selectedDesign,
+            designToShow = designToShow,
+            ids = ids,
             header = if (isLoading) null else ({ LibraryViewSwitch(LibraryView.HISTORY, onShowView) }),
         )
     } else {

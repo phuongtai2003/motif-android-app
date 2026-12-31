@@ -5,6 +5,8 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import dev.taiphuong.motif.feature.benchmark.api.BenchmarkNavKey
 import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
@@ -40,6 +42,8 @@ internal val savedNavKeys = SavedStateConfiguration {
             subclass(HistoryNavKey::class)
             subclass(LibraryNavKey::class)
             subclass(OnboardingNavKey::class)
+            subclass(PromptNavKey::class)
+            subclass(ReelNavKey::class)
             subclass(SettingsNavKey::class)
             subclass(TastesNavKey::class)
             subclass(StartOverNavKey::class)

@@ -89,13 +89,13 @@ class TastesWayTest {
     fun `in two panes the open design stays beside the fresh Feed`() {
         showApp()
         tap(hasContentDescription("Tidal Glass, card"))
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
         openTastesFromFeed()
 
         tapAndConfirm("Fill Feed again", "Fill again")
 
         waitForFreshFeed()
-        waitFor(hasContentDescription("Expand"))
+        waitFor(hasContentDescription("Customize"))
         waitFor(hasContentDescription("Settings"))
     }
 

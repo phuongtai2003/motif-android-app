@@ -79,7 +79,7 @@ class DetailSizesScreenshotTest {
     fun landscapeKeyboardDark() = captureKeyboard("landscapeKeyboardDark", darkTheme = true)
 
     private fun capturePane(name: String, widthDp: Int, heightDp: Int, density: Float, darkTheme: Boolean) =
-        capture(name, widthDp, heightDp, density, darkTheme, showsBack = false)
+        capture(name, widthDp, heightDp, density, darkTheme)
 
     private fun captureHalfOpen(name: String, darkTheme: Boolean) {
         val widthDp = 701
@@ -97,10 +97,9 @@ class DetailSizesScreenshotTest {
         density: Float,
         darkTheme: Boolean,
         fontScale: Float = 1f,
-        showsBack: Boolean = true,
         tabletopFold: Rect? = null,
     ) = iosPicture("${this::class.qualifiedName}.$name", widthDp, heightDp, density, fontScale) {
-        DetailPicture(musicCardState, darkTheme, showsBack, tabletopFold)
+        DetailPicture(musicCardState, darkTheme, tabletopFold)
     }
 
     private fun captureKeyboard(name: String, darkTheme: Boolean) {

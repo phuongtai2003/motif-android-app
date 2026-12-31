@@ -107,6 +107,12 @@ class DetailScreenScreenshotTest {
     @Config(qualifiers = "w380dp-h1029dp-xhdpi")
     fun stageSizesDark() = captureStages { StageSizesPicture(darkTheme = true) }
 
+    @Test
+    fun questionLight() = captureQuestion(darkTheme = false)
+
+    @Test
+    fun questionDark() = captureQuestion(darkTheme = true)
+
     private fun openPrimaryColor() {
         composeRule.onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         composeRule.onNodeWithText("Accent").performScrollTo()
@@ -122,6 +128,13 @@ class DetailScreenScreenshotTest {
     private fun captureCopyMenu(includeScreenSizes: Boolean, darkTheme: Boolean) {
         show(musicCardState.copy(includeScreenSizes = includeScreenSizes), darkTheme)
         composeRule.onNodeWithContentDescription("More copy options").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
+        captureScreenRoboImage()
+    }
+
+    @OptIn(ExperimentalRoborazziApi::class)
+    private fun captureQuestion(darkTheme: Boolean) {
+        show(musicCardState.copy(asksToKeepChanges = true), darkTheme)
         composeRule.waitForIdle()
         captureScreenRoboImage()
     }

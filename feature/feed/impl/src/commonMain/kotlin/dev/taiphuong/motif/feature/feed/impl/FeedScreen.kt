@@ -20,10 +20,14 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -46,6 +50,7 @@ import dev.taiphuong.motif.core.designsystem.component.TitleBadge
 import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.designsystem.component.stickerShape
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
@@ -68,26 +73,29 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FeedScreen(
     viewModel: FeedViewModel,
     openDesign: DesignId?,
+    designToShow: DesignId?,
     isOnTop: Boolean,
-    onShowDetail: (DesignId) -> Unit,
+    onShowDetail: (DesignId, ComponentType?) -> Unit,
     onNavigate: (NavKey) -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val showsTwoPanes = LocalShowsTwoPanes.current
     val snackbarHostState = remember { SnackbarHostState() }
-    FeedEffects(viewModel, snackbarHostState, onShowDetail, onNavigate)
+    val showDetail = { id: DesignId -> onShowDetail(id, state.selectedType) }
+    FeedEffects(viewModel, snackbarHostState, showDetail, onNavigate)
     LifecycleResumeEffect(viewModel) {
         viewModel.onIntent(FeedIntent.Shown)
         onPauseOrDispose { viewModel.onIntent(FeedIntent.Left) }
     }
     if (showsTwoPanes && isOnTop) {
-        SelectFirstDesign(firstDesign = state.firstDesign.takeUnless { state.firstHasNoCell }, onSelect = onShowDetail)
+        SelectFirstDesign(firstDesign = state.firstDesign.takeUnless { state.firstHasNoCell }, onSelect = showDetail)
     }
     FeedContent(
         state = state,
         cells = state.cells.collectAsLazyPagingItems(),
         selectedDesign = openDesign.takeIf { showsTwoPanes },
+        designToShow = designToShow,
         snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
         onModelBenchmarkClick = onModelBenchmarkClick,
@@ -140,6 +148,7 @@ internal fun FeedContent(
     onIntent: (FeedIntent) -> Unit,
     onModelBenchmarkClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    designToShow: DesignId? = null,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
         key(state.feedNumber ?: 0L) { rememberTopAppBarState() },
@@ -158,7 +167,7 @@ internal fun FeedContent(
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
         ) { barPadding ->
-            FeedDesigns(state, cells, selectedDesign, onIntent, barPadding)
+            FeedDesigns(state, cells, selectedDesign, designToShow, onIntent, barPadding)
         }
         state.lastResult()?.let { ResultForScreenReader(it) }
     }
@@ -169,9 +178,11 @@ private fun FeedDesigns(
     state: FeedUiState,
     cells: LazyPagingItems<DesignCell>,
     selectedDesign: DesignId?,
+    designToShow: DesignId?,
     onIntent: (FeedIntent) -> Unit,
     barPadding: PaddingValues,
 ) {
+    var isStillToShow by rememberSaveable(designToShow) { mutableStateOf(true) }
     val onQuickMix = { onIntent(FeedIntent.QuickMix) }
     when {
         state.firstDesign == null && !state.isLoading ->
@@ -183,6 +194,7 @@ private fun FeedDesigns(
         else -> Box {
             if (state.feedNumber != null) {
                 key(state.selectedType, state.feedNumber) {
+                    DisposableEffect(Unit) { onDispose { isStillToShow = false } }
                     PagedDesignGrid(
                         cells = cells,
                         onDesignClick = { onIntent(FeedIntent.OpenDesign(it)) },
@@ -191,6 +203,8 @@ private fun FeedDesigns(
                         onNotForMe = { onIntent(FeedIntent.NotForMe(it)) },
                         contentPadding = barPadding,
                         selectedDesign = selectedDesign,
+                        designToShow = designToShow.takeIf { isStillToShow },
+                        ids = state.ids,
                         footer = { Footer(state, onIntent) },
                         footerWithoutCells = state.firstHasNoCell,
                         onSeen = { onIntent(FeedIntent.Seen(it)) },

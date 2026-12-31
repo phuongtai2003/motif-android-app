@@ -329,8 +329,9 @@ class FeedWithoutCellsTest {
         FeedScreen(
             viewModel = viewModel,
             openDesign = null,
+            designToShow = null,
             isOnTop = true,
-            onShowDetail = {},
+            onShowDetail = { _, _ -> },
             onNavigate = {},
             onModelBenchmarkClick = null,
         )

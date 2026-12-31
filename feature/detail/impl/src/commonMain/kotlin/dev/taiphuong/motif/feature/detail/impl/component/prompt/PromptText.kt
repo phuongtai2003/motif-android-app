@@ -44,7 +44,7 @@ private val SmallestPhraseTarget = 48.dp
 internal data class PhraseBox(val token: String, val bounds: Rect)
 
 @Composable
-internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhraseClick: (String) -> Unit) {
+internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhraseClick: ((String) -> Unit)?) {
     val colors = MaterialTheme.colorScheme
     val boxShape = MaterialTheme.shapes.small
     val phrases = remember(prompt) { phrasesOf(prompt) }
@@ -66,13 +66,14 @@ internal fun PromptText(prompt: CompiledPrompt, highlightedToken: String?, onPhr
                 boxes.forEach { drawBox(it.bounds, boxShape, colors.phraseContainer(it.token, highlightedToken)) }
             }
             .pointerInput(onPhraseClick) {
+                if (onPhraseClick == null) return@pointerInput
                 detectTapGestures { position ->
                     boxes.touchedAt(position, SmallestPhraseTarget.toPx(), size.toSize())
                         ?.let { onPhraseClick(it.token) }
                 }
             }
             .semantics {
-                customActions = phrases.map { phraseAction(it.item, onPhraseClick) }
+                if (onPhraseClick != null) customActions = phrases.map { phraseAction(it.item, onPhraseClick) }
                 if (selectedPhrase.isNotEmpty()) stateDescription = selectedDescription
             },
     )

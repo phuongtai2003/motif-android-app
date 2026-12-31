@@ -20,7 +20,7 @@ AC-1 to AC-18 in `requirements.md`, and from the brief: 100 random shuffles of e
 
 **Code brings the randomness into Feed.** A page is planned as today, now with types and subjects. Each plan starts from a ready-made arrangement, which is also the design to fall back on.
 
-**The reel is a second screen in `:feature:detail`.** It gets a design and the name of its list, reads the ids of that list once, and shows one page for each. Detail stays as it is and opens from "Customize".
+**The reel is a second screen in `:feature:detail`.** It gets a design and the name of its list, reads the ids of that list once, and shows one page for each. Detail opens from "Customize", and Back there asks whether to keep the changes.
 
 ```mermaid
 graph LR

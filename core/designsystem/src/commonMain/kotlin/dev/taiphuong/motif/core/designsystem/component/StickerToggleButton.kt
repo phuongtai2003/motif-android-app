@@ -35,6 +35,7 @@ fun StickerToggleButton(
     modifier: Modifier = Modifier,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    contentColorWhenOff: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     val cookieFraction by animateFloatAsState(
         targetValue = if (isOn) 1f else 0f,
@@ -57,7 +58,7 @@ fun StickerToggleButton(
             },
         shape = circleToCookieShape(cookieFraction),
         color = stickerColor,
-        contentColor = if (isOn) contentColor else MaterialTheme.colorScheme.onSurfaceVariant,
+        contentColor = if (isOn) contentColor else contentColorWhenOff,
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(painter = painterResource(if (isOn) iconWhenOn else icon), contentDescription = null)

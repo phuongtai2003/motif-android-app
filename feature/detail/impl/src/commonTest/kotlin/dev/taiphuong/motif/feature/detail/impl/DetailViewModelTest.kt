@@ -20,6 +20,9 @@ import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -28,6 +31,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
@@ -435,6 +439,66 @@ class DetailViewModelTest {
     }
 
     @Test
+    fun `Back without changes goes back and asks nothing`() {
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+
+        viewModel.onIntent(GoBack)
+
+        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertEquals(listOf<DetailEffect>(DetailEffect.GoBack), effects)
+    }
+
+    @Test
+    fun `Back with changes asks and does not go back until the answer`() {
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+
+        viewModel.onIntent(GoBack)
+        assertTrue(viewModel.state.value.asksToKeepChanges)
+        viewModel.onIntent(StayWithChanges)
+        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertEquals(emptyList(), effects)
+
+        viewModel.onIntent(DiscardChanges)
+        assertEquals(listOf<DetailEffect>(DetailEffect.GoBack), effects)
+        assertNull(stored(DesignId(2)))
+    }
+
+    @Test
+    fun `changes that are kept become one new design before it goes back`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+        viewModel.onIntent(GoBack)
+        designs.writeMillis = 1_000
+        val effects = viewModel.recordEffects()
+
+        repeat(2) { viewModel.onIntent(KeepChanges) }
+        assertEquals(emptyList(), effects)
+        advanceUntilIdle()
+
+        assertEquals(TokenValue.Number(31), stored(DesignId(2))?.recipe?.tokens?.get("radius"))
+        assertNull(stored(DesignId(3)))
+        assertEquals(listOf<DetailEffect>(DetailEffect.GoBack), effects)
+    }
+
+    @Test
+    fun `changes that cannot be kept stay with a message`() {
+        val viewModel = viewModel()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+        val changed = viewModel.state.value
+        designs.failsWrites = true
+        val effects = viewModel.recordEffects()
+        viewModel.onIntent(GoBack)
+
+        viewModel.onIntent(KeepChanges)
+
+        assertEquals(changed, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.COULD_NOT_SAVE)), effects)
+    }
+
+    @Test
     fun `a value changed while the copy is written stays on the screen and is not saved`() = runTest {
         val viewModel = viewModel()
         viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
@@ -638,6 +702,36 @@ class DetailViewModelTest {
         assertEquals(cardWithoutBlur.id, after.recipe?.template)
         assertEquals(mapOf("title" to "Trail Notes"), after.recipe?.slots)
         assertNull(after.highlightedToken)
+    }
+
+    @Test
+    fun `Back while a changed design is still being saved does not lead to a second copy`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(Shuffle)
+        designs.writeMillis = 100
+
+        viewModel.onIntent(ToggleSave)
+        viewModel.onIntent(GoBack)
+        advanceUntilIdle()
+        if (viewModel.state.value.asksToKeepChanges) viewModel.onIntent(KeepChanges)
+        advanceUntilIdle()
+
+        assertEquals(1, savedDesigns().size)
+    }
+
+    @Test
+    fun `Back while kept changes are still being saved does not ask again`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(Shuffle)
+        viewModel.onIntent(GoBack)
+        designs.writeMillis = 100
+
+        viewModel.onIntent(KeepChanges)
+        viewModel.onIntent(GoBack)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertEquals(1, savedDesigns().size)
     }
 
     private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {

@@ -1,0 +1,367 @@
+package dev.taiphuong.motif.feature.detail.impl.reel
+
+import dev.taiphuong.motif.core.model.CollectionId
+import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.DesignList
+import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
+import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
+import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
+import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.feature.detail.api.DetailNavKey
+import dev.taiphuong.motif.feature.detail.api.PromptNavKey
+import dev.taiphuong.motif.feature.detail.api.ReelNavKey
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ReelViewModelTest {
+    private val feed = DesignList.Feed(type = null)
+    private val saved = DesignList.Saved(tag = null)
+    private val fiveDesigns = (1L..5).map { sampleDesign(it, "Design $it") }
+    private val designs = FakeDesignRepository(fiveDesigns)
+    private val collections = FakeCollectionRepository(fiveDesigns)
+
+    @BeforeTest
+    fun setMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
+
+    @AfterTest
+    fun resetMainDispatcher() = Dispatchers.resetMain()
+
+    @Test
+    fun `the third of five designs opens with the second before it and the fourth after it`() {
+        val state = reel(opened = 3).state.value
+
+        assertEquals(listOf<Long>(1, 2, 3, 4, 5), state.idNumbers())
+        assertEquals(2, state.shown)
+        assertEquals("Design 3", state.shownDesign?.design?.title)
+        assertEquals(musicCard03, state.shownDesign?.manifest)
+        assertEquals(fiveDesigns[2].recipe.resolved(musicCard03), state.shownDesign?.design?.recipe)
+    }
+
+    @Test
+    fun `the designs of two pages before and after the shown one are read and no others`() {
+        designs.setDesigns((1L..9).map { sampleDesign(it, "Design $it") })
+        val viewModel = reel(opened = 5)
+        assertEquals((3L..7).toList(), viewModel.readDesigns())
+
+        viewModel.onIntent(ReelIntent.Show(page = 5))
+
+        assertEquals((4L..8).toList(), viewModel.readDesigns())
+    }
+
+    @Test
+    fun `a new design comes last and the shown page stays`() = runTest {
+        val viewModel = reel(opened = 3)
+
+        designs.addToFeed(listOf(sampleDesign(6, "New").recipe), DesignSource.SHUFFLE)
+
+        assertEquals(listOf<Long>(1, 2, 3, 4, 5, 6), viewModel.state.value.idNumbers())
+        assertEquals("Design 3", viewModel.shownTitle())
+    }
+
+    @Test
+    fun `a hidden design keeps its place`() = runTest {
+        val viewModel = reel(opened = 3)
+
+        designs.hide(DesignId(1))
+
+        assertEquals(listOf<Long>(1, 2, 3, 4, 5), viewModel.state.value.idNumbers())
+        assertEquals("Design 3", viewModel.shownTitle())
+    }
+
+    @Test
+    fun `a design that is not saved any more keeps its place and shows it`() = runTest {
+        listOf<Long>(1, 2, 3).forEach { designs.save(DesignId(it)) }
+        val viewModel = reel(opened = 2, list = saved)
+        assertEquals(listOf<Long>(3, 2, 1), viewModel.state.value.idNumbers())
+
+        viewModel.onIntent(ReelIntent.ToggleSave)
+        designs.save(DesignId(5))
+
+        assertEquals(listOf<Long>(3, 2, 1, 5), viewModel.state.value.idNumbers())
+        assertEquals("Design 2", viewModel.shownTitle())
+        assertEquals(false, viewModel.state.value.shownDesign?.design?.isSaved)
+    }
+
+    @Test
+    fun `an opened design that is not in its list comes first`() = runTest {
+        designs.save(DesignId(4))
+
+        val state = reel(opened = 2, list = saved).state.value
+
+        assertEquals(listOf<Long>(2, 4), state.idNumbers())
+        assertEquals("Design 2", state.shownDesign?.design?.title)
+    }
+
+    @Test
+    fun `a design on its own is the only page`() {
+        val state = reel(opened = 2, list = DesignList.OnlyThisOne).state.value
+
+        assertEquals(listOf<Long>(2), state.idNumbers())
+        assertEquals("Design 2", state.shownDesign?.design?.title)
+    }
+
+    @Test
+    fun `the next design that Create makes takes the place of the one before`() {
+        val viewModel = reel(opened = 5, list = DesignList.OnlyThisOne)
+
+        viewModel.onIntent(ReelIntent.Open(DesignId(4)))
+
+        assertEquals(listOf<Long>(4), viewModel.state.value.idNumbers())
+    }
+
+    @Test
+    fun `the reel closes when its only design is gone before it opens`() = runTest {
+        val viewModel = reel(opened = 9, list = DesignList.OnlyThisOne)
+
+        assertEquals(listOf<ReelEffect>(ReelEffect.LeaveMissingDesign), effectsOf(viewModel))
+        assertTrue(viewModel.state.value.designs.isEmpty())
+    }
+
+    @Test
+    fun `the reel closes when the opened design is gone before it opens and the list has others`() = runTest {
+        val viewModel = reel(opened = 9)
+
+        assertEquals(listOf<ReelEffect>(ReelEffect.LeaveMissingDesign), effectsOf(viewModel))
+    }
+
+    @Test
+    fun `the reel closes when a design that is opened from outside is gone`() = runTest {
+        val viewModel = reel(opened = 3)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(ReelIntent.Open(DesignId(9)))
+
+        assertEquals(listOf<ReelEffect>(ReelEffect.LeaveMissingDesign), effects)
+    }
+
+    @Test
+    fun `a swipe to a design that is gone shows a page without a design and the reel stays`() = runTest {
+        val viewModel = reel(opened = 1)
+        val effects = effectsOf(viewModel)
+        designs.setDesigns(fiveDesigns.filterNot { it.id == DesignId(5) })
+
+        viewModel.onIntent(ReelIntent.Show(page = 4))
+        viewModel.onIntent(ReelIntent.Open(DesignId(5)))
+
+        assertTrue(DesignId(5) in viewModel.state.value.designs)
+        assertNull(viewModel.state.value.shownDesign)
+        assertEquals(listOf<ReelEffect>(ReelEffect.KeepPlace(DesignId(5))), effects)
+    }
+
+    @Test
+    fun `the reel closes when its only design goes while it is open`() = runTest {
+        val viewModel = reel(opened = 2, list = DesignList.OnlyThisOne)
+        val effects = effectsOf(viewModel)
+        assertEquals(emptyList(), effects)
+
+        designs.setDesigns(emptyList())
+
+        assertEquals(listOf<ReelEffect>(ReelEffect.LeaveMissingDesign), effects)
+    }
+
+    @Test
+    fun `a design that goes among others leaves a page without a design`() = runTest {
+        val viewModel = reel(opened = 3)
+        val effects = effectsOf(viewModel)
+
+        designs.setDesigns(fiveDesigns.filterNot { it.id == DesignId(3) })
+
+        val state = viewModel.state.value
+        assertEquals(listOf<Long>(1, 2, 3, 4, 5), state.idNumbers())
+        assertTrue(DesignId(3) in state.designs)
+        assertNull(state.shownDesign)
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `a design with an unknown template is a page without a design and the reel stays`() = runTest {
+        val unknown = fiveDesigns[1].copy(recipe = fiveDesigns[1].recipe.copy(template = "gone_01"))
+        designs.setDesigns(listOf(unknown))
+        val viewModel = reel(opened = 2, list = DesignList.OnlyThisOne)
+
+        assertTrue(DesignId(2) in viewModel.state.value.designs)
+        assertNull(viewModel.state.value.shownDesign)
+        assertEquals(emptyList(), effectsOf(viewModel))
+    }
+
+    @Test
+    fun `a swipe keeps the new place and the open that follows from it changes nothing`() = runTest {
+        val viewModel = reel(opened = 3)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(ReelIntent.Show(page = 2))
+        assertEquals(emptyList(), effects)
+        viewModel.onIntent(ReelIntent.Show(page = 3))
+        val stateAfterSwipe = viewModel.state.value
+        viewModel.onIntent(ReelIntent.Open(DesignId(4)))
+
+        assertEquals(stateAfterSwipe, viewModel.state.value)
+        assertEquals("Design 4", viewModel.shownTitle())
+        assertEquals(listOf<ReelEffect>(ReelEffect.KeepPlace(DesignId(4))), effects)
+    }
+
+    @Test
+    fun `an open from outside jumps to its design and keeps no place`() = runTest {
+        val viewModel = reel(opened = 1)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(ReelIntent.Open(DesignId(5)))
+        viewModel.onIntent(ReelIntent.Show(page = 4))
+
+        assertEquals("Design 5", viewModel.shownTitle())
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `an open of a design that is not in the reel puts it first`() = runTest {
+        designs.save(DesignId(1))
+        designs.save(DesignId(2))
+        val viewModel = reel(opened = 1, list = saved)
+
+        viewModel.onIntent(ReelIntent.Open(DesignId(5)))
+
+        assertEquals(listOf<Long>(5, 2, 1), viewModel.state.value.idNumbers())
+        assertEquals("Design 5", viewModel.shownTitle())
+    }
+
+    @Test
+    fun `a page that does not exist is not shown`() {
+        val viewModel = reel(opened = 3)
+
+        viewModel.onIntent(ReelIntent.Show(page = 9))
+
+        assertEquals("Design 3", viewModel.shownTitle())
+    }
+
+    @Test
+    fun `Save saves the shown design and a second tap takes the mark away`() = runTest {
+        val viewModel = reel(opened = 3)
+        viewModel.onIntent(ReelIntent.Show(page = 3))
+
+        viewModel.onIntent(ReelIntent.ToggleSave)
+        assertEquals(true, designs.design(DesignId(4))?.isSaved)
+        assertEquals(false, designs.design(DesignId(3))?.isSaved)
+        assertEquals(true, viewModel.state.value.shownDesign?.design?.isSaved)
+
+        viewModel.onIntent(ReelIntent.ToggleSave)
+        assertEquals(false, designs.design(DesignId(4))?.isSaved)
+    }
+
+    @Test
+    fun `a second tap on Save while the first one is written does not write again`() = runTest {
+        designs.writeMillis = 100
+        designs.failsWrites = true
+        val viewModel = reel(opened = 3)
+        val effects = effectsOf(viewModel)
+
+        repeat(2) { viewModel.onIntent(ReelIntent.ToggleSave) }
+        advanceUntilIdle()
+
+        assertEquals(listOf<ReelEffect>(ReelEffect.ShowSaveFailure), effects)
+    }
+
+    @Test
+    fun `a failed save and a failed unsave each show a message and change nothing`() = runTest {
+        designs.save(DesignId(2))
+        designs.failsWrites = true
+        val viewModel = reel(opened = 1)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(ReelIntent.ToggleSave)
+        assertEquals(listOf<ReelEffect>(ReelEffect.ShowSaveFailure), effects)
+        assertEquals(false, viewModel.state.value.shownDesign?.design?.isSaved)
+
+        viewModel.onIntent(ReelIntent.Show(page = 1))
+        effects.clear()
+        viewModel.onIntent(ReelIntent.ToggleSave)
+        assertEquals(listOf<ReelEffect>(ReelEffect.ShowSaveFailure), effects)
+        assertEquals(true, viewModel.state.value.shownDesign?.design?.isSaved)
+    }
+
+    @Test
+    fun `three pages that came to rest in Feed are marked once when the reel is left`() {
+        val viewModel = reel(opened = 2)
+        listOf(2, 3, 2).forEach { viewModel.onIntent(ReelIntent.Show(it)) }
+        assertEquals(emptyList(), designs.seenWrites)
+
+        viewModel.onIntent(ReelIntent.Left)
+        viewModel.onIntent(ReelIntent.Left)
+
+        assertEquals(listOf(setOf(DesignId(2), DesignId(3), DesignId(4))), designs.seenWrites.toList())
+    }
+
+    @Test
+    fun `pages that came to rest outside Feed are never marked`() {
+        val otherLists = listOf(
+            saved,
+            DesignList.InCollection(CollectionId(1)),
+            DesignList.History,
+            DesignList.OnlyThisOne,
+        )
+        otherLists.forEach { list ->
+            val viewModel = reel(opened = 2, list = list)
+            viewModel.onIntent(ReelIntent.Show(page = 0))
+            viewModel.onIntent(ReelIntent.Left)
+        }
+
+        assertEquals(emptyList(), designs.seenWrites)
+    }
+
+    @Test
+    fun `Prompt and Customize open for the shown design and Back goes back`() = runTest {
+        val viewModel = reel(opened = 3)
+        val effects = effectsOf(viewModel)
+
+        listOf(ReelIntent.ShowPrompt, ReelIntent.Customize, ReelIntent.GoBack).forEach(viewModel::onIntent)
+
+        val expected = listOf(
+            ReelEffect.Navigate(PromptNavKey(DesignId(3))),
+            ReelEffect.Navigate(DetailNavKey(DesignId(3))),
+            ReelEffect.GoBack,
+        )
+        assertEquals(expected, effects)
+    }
+
+    private fun reel(opened: Long, list: DesignList = feed): ReelViewModel {
+        val templates = FakeTemplateRepository()
+        return ReelViewModel(
+            designRepository = designs,
+            templateRepository = templates,
+            observeIdsOfList = ObserveIdsOfList(designs, collections),
+            rateDesign = RateDesign(designs, collections, templates, FakeTasteRepository()),
+            key = ReelNavKey(DesignId(opened), list),
+        )
+    }
+
+    private fun TestScope.effectsOf(viewModel: ReelViewModel): MutableList<ReelEffect> {
+        val effects = mutableListOf<ReelEffect>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect(effects::add) }
+        return effects
+    }
+
+    private fun ReelViewModel.shownTitle(): String? = state.value.shownDesign?.design?.title
+
+    private fun ReelViewModel.readDesigns(): List<Long> = state.value.designs.keys.map { it.value }
+
+    private fun ReelUiState.idNumbers(): List<Long> = ids.map { it.value }
+}

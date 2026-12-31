@@ -20,7 +20,9 @@ import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -29,6 +31,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
@@ -95,7 +98,13 @@ internal class DetailViewModel(
 
             AddToCollection -> addToCollection()
 
-            GoBack -> send(DetailEffect.GoBack)
+            GoBack -> goBack()
+
+            StayWithChanges -> askToKeepChanges(false)
+
+            DiscardChanges -> send(DetailEffect.GoBack)
+
+            KeepChanges -> keepChanges()
         }
     }
 
@@ -145,6 +154,27 @@ internal class DetailViewModel(
     private fun addToCollection() = launchWrite { design, recipe ->
         val shownDesign = if (state.value.isChanged) saveAsNew(design.id, recipe) else design.id
         if (shownDesign != null) send(DetailEffect.Navigate(AddToCollectionNavKey(shownDesign)))
+    }
+
+    private fun goBack() {
+        viewModelScope.launch {
+            write?.join()
+            if (state.value.isChanged) askToKeepChanges(true) else send(DetailEffect.GoBack)
+        }
+    }
+
+    private fun askToKeepChanges(asks: Boolean) = _state.update { it.copy(asksToKeepChanges = asks) }
+
+    private fun keepChanges() = launchWrite { design, recipe ->
+        askToKeepChanges(false)
+        when (val result = rateDesign(DesignRating.SaveCopy(design.id, recipe))) {
+            is DesignWriteResult.Written -> {
+                _state.update { it.copy(design = Design(result.id, recipe, isSaved = true)) }
+                send(DetailEffect.GoBack)
+            }
+
+            DesignWriteResult.Failed -> showMessage(DetailMessage.COULD_NOT_SAVE)
+        }
     }
 
     private fun launchWrite(block: suspend (Design, Recipe) -> Unit) {

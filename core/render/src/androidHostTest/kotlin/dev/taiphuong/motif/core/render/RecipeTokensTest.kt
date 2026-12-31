@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -79,6 +80,33 @@ class RecipeTokensTest {
 
             assertTrue((light + 0.05) / (dark + 0.05) >= 4.5, primary)
         }
+    }
+
+    @Test
+    fun `the text on the background is easy to read with 100 random colors for each template`() {
+        val random = Random(seed = 9)
+        fun randomColor() = TokenValue.Color("#" + random.nextInt(0x1000000).toString(16).padStart(6, '0'))
+        assertTrue(templateFiles.isNotEmpty())
+
+        templateFiles.forEach { template ->
+            repeat(100) {
+                val colors = mapOf("bg" to randomColor(), "text" to randomColor())
+                val recipe = template.defaults.copy(tokens = template.defaults.tokens + colors)
+                val background = recipe.toDesignTokens().bg.luminance()
+                val (dark, light) = listOf(recipe.textColorOnBackground().luminance(), background).sorted()
+
+                assertTrue((light + 0.05) / (dark + 0.05) >= 4.5, "$template $colors")
+            }
+        }
+    }
+
+    @Test
+    fun `the text on the background keeps its own color when it is easy to read`() {
+        val readable = recipe("bg" to TokenValue.Color("#0E2A33"), "text" to TokenValue.Color("#F2C38B"))
+        val faint = recipe("bg" to TokenValue.Color("#0E2A33"), "text" to TokenValue.Color("#1B3A44"))
+
+        assertEquals(Color(0xFFF2C38B), readable.textColorOnBackground())
+        assertEquals(Color(0xFFF5F5F5), faint.textColorOnBackground())
     }
 
     @Test

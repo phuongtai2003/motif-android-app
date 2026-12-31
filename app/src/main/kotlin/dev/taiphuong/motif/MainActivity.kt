@@ -15,6 +15,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.taiphuong.motif.core.model.ThemeMode
@@ -35,13 +38,16 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val androidReportsDarkMode = isSystemInDarkTheme()
+            var hasDarkStatusBar by remember { mutableStateOf<Boolean?>(null) }
             val state by viewModel.state.collectAsStateWithLifecycle()
             val appearance = state.appearance
             val startScreen = state.startScreen
             if (appearance == null || startScreen == null) {
                 KeepSplashVisible()
             } else {
-                SideEffect { drawBehindSystemBars(appearance.usesDarkMode(androidReportsDarkMode)) }
+                val usesDarkMode = appearance.usesDarkMode(androidReportsDarkMode)
+                val showsDarkStatusBar = hasDarkStatusBar ?: usesDarkMode
+                SideEffect { drawBehindSystemBars(showsDarkStatusBar, usesDarkMode) }
                 LaunchedEffect(appearance.mode) { tellAndroidTheMode(appearance.mode) }
                 MotifApp(
                     appearance = appearance,
@@ -49,6 +55,7 @@ class MainActivity : ComponentActivity() {
                     hasTryAgainFailed = state.hasTryAgainFailed,
                     showDeveloperTools = showsDeveloperTools,
                     onIntent = viewModel::onIntent,
+                    onDarkStatusBar = { hasDarkStatusBar = it },
                 )
             }
         }
@@ -64,10 +71,10 @@ class MainActivity : ComponentActivity() {
         if (!isChangingConfigurations) viewModel.onIntent(MainIntent.LeaveApp)
     }
 
-    private fun drawBehindSystemBars(usesDarkMode: Boolean) {
-        val barStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { usesDarkMode }
-        enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
-    }
+    private fun drawBehindSystemBars(hasDarkStatusBar: Boolean, hasDarkNavigationBar: Boolean) =
+        enableEdgeToEdge(barStyle(hasDarkStatusBar), barStyle(hasDarkNavigationBar))
+
+    private fun barStyle(isDark: Boolean) = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
 
     private fun tellAndroidTheMode(mode: ThemeMode) {
         getSystemService(UiModeManager::class.java).setApplicationNightMode(mode.applicationNightMode)

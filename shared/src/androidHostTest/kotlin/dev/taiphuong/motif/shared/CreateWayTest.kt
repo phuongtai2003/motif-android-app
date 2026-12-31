@@ -2,7 +2,9 @@ package dev.taiphuong.motif.shared
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -95,20 +97,20 @@ class CreateWayTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     @Test
-    fun `a made design opens in Detail, and Back shows it in the panel`() {
+    fun `a made design opens in the reel, and Back shows it in the panel`() {
         startRequest()
 
         finishRequest()
 
-        waitForDetail()
+        waitForReel()
         pressBack()
         waitForDonePanel()
         tap(hasContentDescription(MADE_DESIGN))
-        waitForDetail()
+        waitForReel()
     }
 
     @Test
-    fun `Feed stays when the design is ready, and Detail opens back in Create`() {
+    fun `Feed stays when the design is ready, and the reel opens back in Create`() {
         startRequest()
         select("Feed")
         waitFor(hasContentDescription("Settings"))
@@ -118,11 +120,11 @@ class CreateWayTest {
 
         assertFeedShows()
         select("Create")
-        waitForDetail()
+        waitForReel()
     }
 
     @Test
-    fun `Feed stays when the design is ready while Create fades out, and Detail opens back in Create`() {
+    fun `Feed stays when the design is ready while Create fades out, and the reel opens back in Create`() {
         startRequest()
         composeRule.mainClock.autoAdvance = false
         select("Feed")
@@ -135,7 +137,7 @@ class CreateWayTest {
 
         assertFeedShows()
         select("Create")
-        waitForDetail()
+        waitForReel()
     }
 
     @Test
@@ -149,7 +151,7 @@ class CreateWayTest {
         }
         finishRequest()
 
-        waitForDetail()
+        waitForReel()
     }
 
     @Test
@@ -161,14 +163,14 @@ class CreateWayTest {
         waitFor(hasText(WISH))
         waitFor(hasText("Reading your request"))
         finishRequest()
-        waitForDetail()
+        waitForReel()
     }
 
     @Test
     fun `an open chooser stays after a visit to Feed, and Back closes it before Create`() {
         startRequest()
         finishRequest()
-        waitForDetail()
+        waitForReel()
         pressBack()
         waitForDonePanel()
         tap(hasText("Theme"))
@@ -189,7 +191,7 @@ class CreateWayTest {
     fun `two quick taps on Colors only open its chooser`() {
         startRequest()
         finishRequest()
-        waitForDetail()
+        waitForReel()
         pressBack()
         waitForDonePanel()
         val tile = composeRule.onNode(hasText("Any colors")).fetchSemanticsNode().boundsInRoot.center
@@ -223,20 +225,21 @@ class CreateWayTest {
 
         finishRequest()
 
-        waitForDetail()
+        waitForReel()
         waitForDonePanel()
         composeRule.onAllNodes(hasText("Your design appears here")).assertCountEquals(0)
     }
 
     @Test
     @Config(qualifiers = TWO_PANES_WINDOW)
-    fun `a sheet over Detail stays on top when the next design is ready`() {
+    fun `a sheet over Customize stays on top when the next design is ready`() {
         startRequest()
         finishRequest()
-        waitForDetail()
+        waitForReel()
         engine.gate = CompletableDeferred()
         tap(hasText("Make it again"))
         waitFor(hasText("Making your design"))
+        tap(hasContentDescription("Customize"))
         tap(hasContentDescription("Add to collection"))
         waitFor(isInSheet)
 
@@ -245,6 +248,42 @@ class CreateWayTest {
         waitForDonePanel()
 
         composeRule.onAllNodes(isInSheet).onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = TWO_PANES_WINDOW)
+    fun `Customize stays open beside Create when the next design is ready`() {
+        startRequest()
+        finishRequest()
+        waitForReel()
+        engine.gate = CompletableDeferred()
+        tap(hasText("Make it again"))
+        waitFor(hasText("Making your design"))
+        tap(hasContentDescription("Customize"))
+        waitFor(hasContentDescription("Expand"))
+
+        finishRequest()
+        waitForMadeDesigns(count = 2)
+        waitForDonePanel()
+
+        composeRule.onNode(hasContentDescription("Expand")).assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = TWO_PANES_WINDOW)
+    fun `the reel of Create holds only the newest design after Make it again`() {
+        startRequest()
+        finishRequest()
+        waitForReel()
+
+        tap(hasText("Make it again"))
+        waitForMadeDesigns(count = 2)
+        waitForDonePanel()
+
+        val nextDesign = SemanticsMatcher("has another page") { node ->
+            node.config.getOrNull(SemanticsActions.CustomActions).orEmpty().any { it.label == "Next design" }
+        }
+        composeRule.onAllNodes(nextDesign).assertCountEquals(0)
     }
 
     @Test
@@ -279,7 +318,7 @@ class CreateWayTest {
         runBlocking { designs.observeSavedDesigns().first() }.count { it.recipe.title == MADE_DESIGN } == count
     }
 
-    private fun waitForDetail() = waitFor(hasContentDescription("Expand"))
+    private fun waitForReel() = waitFor(hasContentDescription("Customize"))
 
     private fun waitForDonePanel() {
         waitFor(hasText(MADE_DESIGN) and hasText("Saved in Library"))
@@ -289,7 +328,7 @@ class CreateWayTest {
     private fun assertFeedShows() {
         composeRule.waitForIdle()
         composeRule.onNode(hasText("Feed") and isSelectable()).assertIsSelected()
-        composeRule.onAllNodes(hasContentDescription("Expand")).assertCountEquals(0)
+        composeRule.onAllNodes(hasContentDescription("Customize")).assertCountEquals(0)
         composeRule.onAllNodes(hasContentDescription("Settings")).assertCountEquals(1)
     }
 
