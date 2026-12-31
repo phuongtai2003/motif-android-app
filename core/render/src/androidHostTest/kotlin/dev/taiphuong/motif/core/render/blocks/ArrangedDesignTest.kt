@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -27,6 +28,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.DesignFrame
@@ -143,6 +145,30 @@ class ArrangedDesignTest {
             words.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
             assertTrue(topOf("Dogs welcome") > topOf("Quiet corner"))
             assertTrue(topOf("After the last number") > topOf("Before the crowd"))
+        }
+    }
+
+    @Test
+    fun `a component is drawn at a changed size as if it was opened at that size`() {
+        val phone = DpSize(360.dp, 740.dp)
+        val foldable = DpSize(670.dp, 840.dp)
+        val tablet = DpSize(1280.dp, 800.dp)
+        val arrangement = checkNotNull(readBlocks("nav: 🐝 Hives | 🍯 Honey | 🌼 Blooms", ComponentType.NAVIGATION))
+        val recipe = arrangedRecipe(arrangement, BlocksStyle.RETRO, warm)
+        var size by mutableStateOf(phone)
+        var timesOpened by mutableIntStateOf(1)
+        composeRule.setContent {
+            key(timesOpened) {
+                DesignFrame(recipe, size.width, size.height, highlightedToken = null, Modifier.size(328.dp, 350.dp))
+            }
+        }
+
+        listOf(foldable, tablet, phone).forEach { next ->
+            size = next
+            val pixelsAfterChange = pixels()
+            timesOpened++
+
+            assertContentEquals(pixels(), pixelsAfterChange, "at $next")
         }
     }
 
