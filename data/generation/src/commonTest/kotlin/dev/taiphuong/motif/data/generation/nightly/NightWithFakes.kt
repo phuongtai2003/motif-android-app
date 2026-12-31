@@ -8,6 +8,7 @@ import dev.taiphuong.motif.core.testing.fake.FakePhoneCondition
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.usecase.FillFeedPage
 import dev.taiphuong.motif.domain.generation.usecase.GenerateRecipe
@@ -38,7 +39,15 @@ internal class NightWithFakes(scope: CoroutineScope = CoroutineScope(SupervisorJ
             tasteSettings,
             models,
             StartFeedAgain(designs, planFeedPage, tasteSettings, OneTasteChangeAtATime()),
-            FillFeedPage(planFeedPage, templates, designs, GenerateRecipe(session), FakePhoneCondition()),
+            FillFeedPage(
+                planFeedPage,
+                templates,
+                designs,
+                GenerateRecipe(session),
+                FakePhoneCondition(),
+                models,
+                ArrangeDesign(session, templates),
+            ),
             session,
         )
     }

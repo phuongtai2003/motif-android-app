@@ -39,3 +39,5 @@ val miniModel = compactModel.copy(name = "Mini model", fileName = "mini.model", 
 val tinyModel = compactModel.copy(name = "Tiny model", fileName = "tiny.model", sizeBytes = 340_000_000)
 
 val smallModelFile = ModelFile(smallModel, path = "/models/small.model")
+
+val arrangingModel = smallModel.copy(name = "Arranging model", fileName = "arranging.model", canArrange = true)
