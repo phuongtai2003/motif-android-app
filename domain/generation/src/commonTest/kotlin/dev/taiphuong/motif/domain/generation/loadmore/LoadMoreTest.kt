@@ -115,18 +115,16 @@ class LoadMoreTest {
     }
 
     @Test
-    fun `after battery saver or heat nothing starts until a page of a tap went well`() = runTest {
+    fun `after battery saver nothing starts until a page of a tap went well`() = runTest {
         val loadMore = loadMore()
 
-        RestReason.entries.forEach { reason ->
-            phoneCondition.reason = reason
-            loadMore.startByItself(type = null)
-            loadMore.state.first { it == LoadMoreState.Done(reason) }
-            phoneCondition.reason = null
+        phoneCondition.reason = RestReason.BATTERY_SAVER
+        loadMore.startByItself(type = null)
+        loadMore.state.first { it == LoadMoreState.Done(RestReason.BATTERY_SAVER) }
+        phoneCondition.reason = null
 
-            assertNothingStartsByItself(loadMore, LoadMoreState.Done(reason))
-            assertATapBringsTheNextPagesBack(loadMore)
-        }
+        assertNothingStartsByItself(loadMore, LoadMoreState.Done(RestReason.BATTERY_SAVER))
+        assertATapBringsTheNextPagesBack(loadMore)
     }
 
     @Test

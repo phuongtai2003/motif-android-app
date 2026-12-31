@@ -35,25 +35,13 @@ class AndroidDeviceTest {
     }
 
     @Test
-    fun `the phone is too hot from the moderate level on`() {
-        val reasons = listOf(
-            PowerManager.THERMAL_STATUS_NONE to null,
-            PowerManager.THERMAL_STATUS_LIGHT to null,
-            PowerManager.THERMAL_STATUS_MODERATE to RestReason.TOO_HOT,
-            PowerManager.THERMAL_STATUS_SEVERE to RestReason.TOO_HOT,
-            PowerManager.THERMAL_STATUS_CRITICAL to RestReason.TOO_HOT,
-            PowerManager.THERMAL_STATUS_EMERGENCY to RestReason.TOO_HOT,
-            PowerManager.THERMAL_STATUS_SHUTDOWN to RestReason.TOO_HOT,
-        )
+    fun `battery saver is a reason to rest and the heat of the phone never is`() {
+        val levels = PowerManager.THERMAL_STATUS_NONE..PowerManager.THERMAL_STATUS_SHUTDOWN
 
-        assertEquals(reasons, reasons.map { (level, _) -> level to reasonToRestAt(level, isBatterySaverOn = false) })
-    }
-
-    @Test
-    fun `battery saver is a reason to rest and is named before the heat`() {
-        val levels = listOf(PowerManager.THERMAL_STATUS_NONE, PowerManager.THERMAL_STATUS_SEVERE)
-
-        levels.forEach { assertEquals(RestReason.BATTERY_SAVER, reasonToRestAt(it, isBatterySaverOn = true)) }
+        levels.forEach { level ->
+            assertEquals(null, reasonToRestAt(level, isBatterySaverOn = false), "level $level")
+            assertEquals(RestReason.BATTERY_SAVER, reasonToRestAt(level, isBatterySaverOn = true), "level $level")
+        }
     }
 
     private fun reasonToRestAt(level: Int, isBatterySaverOn: Boolean): RestReason? {

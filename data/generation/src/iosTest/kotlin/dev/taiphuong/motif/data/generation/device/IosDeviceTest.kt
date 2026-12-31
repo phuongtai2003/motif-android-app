@@ -6,7 +6,6 @@ import dev.taiphuong.motif.data.generation.storage.RunHistoryStore
 import dev.taiphuong.motif.data.generation.storage.createModelChoiceDataStore
 import dev.taiphuong.motif.data.generation.storage.createRunHistoryDataStore
 import dev.taiphuong.motif.data.generation.writeBytes
-import dev.taiphuong.motif.domain.generation.engine.RestReason
 import dev.taiphuong.motif.domain.generation.model.ModelId
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -20,7 +19,6 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.runTest
 import okio.FileSystem
 import okio.Path
-import platform.Foundation.NSProcessInfoThermalState
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLIsExcludedFromBackupKey
 
@@ -118,28 +116,6 @@ class IosDeviceTest {
         )
         assertTrue(Regex("""iOS \d+\.\d+\.\d+""").matches(device.deviceInfo().android), device.deviceInfo().android)
         assertTrue(device.deviceInfo().model.isNotBlank())
-    }
-
-    @Test
-    fun `the phone is too hot from the serious level on`() {
-        val reasons = listOf(
-            NSProcessInfoThermalState.NSProcessInfoThermalStateNominal to null,
-            NSProcessInfoThermalState.NSProcessInfoThermalStateFair to null,
-            NSProcessInfoThermalState.NSProcessInfoThermalStateSerious to RestReason.TOO_HOT,
-            NSProcessInfoThermalState.NSProcessInfoThermalStateCritical to RestReason.TOO_HOT,
-        )
-
-        assertEquals(reasons, reasons.map { (heat, _) -> heat to restReasonFor(isBatterySaverOn = false, heat) })
-    }
-
-    @Test
-    fun `battery saver is a reason to rest and is named before the heat`() {
-        val levels = listOf(
-            NSProcessInfoThermalState.NSProcessInfoThermalStateNominal,
-            NSProcessInfoThermalState.NSProcessInfoThermalStateCritical,
-        )
-
-        levels.forEach { assertEquals(RestReason.BATTERY_SAVER, restReasonFor(isBatterySaverOn = true, it)) }
     }
 
     private fun makeFolders() {

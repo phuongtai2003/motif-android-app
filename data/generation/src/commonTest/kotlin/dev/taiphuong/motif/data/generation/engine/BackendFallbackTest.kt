@@ -68,4 +68,61 @@ class BackendFallbackTest {
         assertEquals(FailureReason.NO_SPACE, failed.reason)
         assertTrue("250 MB" in failed.detail)
     }
+
+    @Test
+    fun `with the CPU first the CPU is used when it starts and the GPU is not tried`() {
+        var gpuTried = false
+
+        val result = startWithFallback(
+            startGpu = {
+                gpuTried = true
+                "gpu engine"
+            },
+            startCpu = { "cpu engine" },
+            first = Backend.CPU,
+        )
+
+        assertEquals(FallbackResult.Started("cpu engine", Backend.CPU, gpuError = null), result)
+        assertEquals(false, gpuTried)
+    }
+
+    @Test
+    fun `with the CPU first and no room for its cache the GPU is started`() {
+        var cpuTried = false
+
+        val result = startWithFallback(
+            startGpu = { "gpu engine" },
+            startCpu = {
+                cpuTried = true
+                throw NoRoomForCache(missingBytes = 250_000_000)
+            },
+            first = Backend.CPU,
+        )
+
+        assertEquals(FallbackResult.Started("gpu engine", Backend.GPU, gpuError = null), result)
+        assertEquals(true, cpuTried)
+    }
+
+    @Test
+    fun `with the CPU first and both failing the reason is the one of the CPU and both errors are kept`() {
+        val order = mutableListOf<Backend>()
+
+        val result = startWithFallback<String>(
+            startGpu = {
+                order += Backend.GPU
+                throw IllegalArgumentException("OpenCL not found")
+            },
+            startCpu = {
+                order += Backend.CPU
+                throw NoRoomForCache(missingBytes = 250_000_000)
+            },
+            first = Backend.CPU,
+        )
+
+        val failed = assertIs<FallbackResult.Failed>(result)
+        assertEquals(listOf(Backend.CPU, Backend.GPU), order)
+        assertEquals(FailureReason.NO_SPACE, failed.reason)
+        assertTrue("OpenCL not found" in failed.detail)
+        assertTrue("250 MB" in failed.detail)
+    }
 }
