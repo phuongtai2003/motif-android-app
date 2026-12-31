@@ -71,7 +71,7 @@ sealed interface DetailIntent { /* and */ data class SetLook(val look: BlockLook
 - **Screens:** headings and captions at the start stay at the top. Buttons and navigation at the end go to the bottom, in a chat also the field. The rest is between them.
 - **Free room** first goes to blocks that can grow (picture, bars, curve, ring, keys, calendar, lists), then up to 16 dp to each gap.
 - **Wider than high:** a screen gets two columns, cut where both are most equal, never inside a block. A component stays one column.
-- **Too much:** rows leave from the end until the design is drawn at 75% of its size or more, with the widest font, the largest space and the highest looks. So no later Shuffle makes it smaller than that.
+- **Too much:** rows leave from the end until the design is drawn at 75% of its size or more, with the widest font, any space and the highest looks. So no later Shuffle makes it smaller than that.
 - **In a grid,** a screen shows its top in the full width of the cell, and a component shows all of itself.
 - The font size of the phone changes nothing, and a heading ends after three lines.
 
@@ -117,14 +117,14 @@ Check for each step: the tests of the changed module, on Android here and compil
 
 ### Pull request 1: what a block is
 
-- [ ] 1. `ComponentType.SCREEN` with its texts in `TypeBar.kt`, `DesignGridCell.kt`, `WishTile.kt`, `RequestPanel.kt`, `TilePicture.kt` and `SortingPrompt.kt`. Feed and Create show only types with a template, as today. `SortingPrompt` and `WishParser` leave it out.
-- [ ] 2. `blocks/` in `:domain:design`: `BlockKind.kt`, `BlockLook.kt`, `BlockArrangement.kt`, `ReadBlocks.kt` (AC-9).
-- [ ] 3. `BlockSentences.kt`, `ArrangementManifest.kt` with `toManifest` and `manifestOf` (AC-9). `manifestOf` replaces `template(recipe.template)` in `RoomDesignRepository`, `DesignCell.kt`, `FeedViewModel`, `DetailViewModel`, `ReelViewModel` and `PromptViewModel`.
-- [ ] 4. `TextWidth.kt`, `BlockHeights.kt`, `PlaceBlocks.kt`, `FitIntoPage.kt` (AC-7).
-- [ ] 5. `ReadableTokens.kt` (AC-6).
-- [ ] 6. `blocksJson`, `AutoMigration(2, 3)`, `3.json`, `DesignRows.kt`, `BlocksJson.kt`.
-- [ ] 7. `SampleBlocks.kt` in `:core:testing`: the 20 designs of the pictures, which use every kind.
-- [ ] 8. The lines about a JSON manifest for blocks in `docs/motif.md` (5, 6.9) and the signatures in `plan.md`.
+- [x] 1. `ComponentType.SCREEN` with its texts in `TypeBar.kt`, `DesignGridCell.kt`, `WishTile.kt`, `RequestPanel.kt`, `ReelBar.kt` and `SortingPrompt.kt`. Feed and Create show only types with a template, as today. `SortingPrompt` and `WishParser` leave it out.
+- [x] 2. `blocks/` in `:domain:design`: `BlockKind.kt`, `BlockLook.kt`, `BlockArrangement.kt`, `ReadBlocks.kt` (AC-9).
+- [x] 3. `BlockSentences.kt`, `ArrangementManifest.kt` with `toManifest` and `manifestOf` (AC-9). `manifestOf` replaces `template(recipe.template)` in `RoomDesignRepository`, `DesignCell.kt`, `FeedViewModel`, `DetailViewModel`, `ReelViewModel` and `PromptViewModel`.
+- [x] 4. `TextWidth.kt`, `BlockHeights.kt`, `PlaceBlocks.kt`, `FitIntoPage.kt` (AC-7).
+- [x] 5. `ReadableTokens.kt` (AC-6).
+- [x] 6. `blocksJson`, `AutoMigration(2, 3)`, `3.json`, `DesignRows.kt`, `BlocksJson.kt`.
+- [x] 7. `SampleBlocks.kt` in `:core:testing`: the 20 designs of the pictures, which use every kind.
+- [x] 8. The lines about a JSON manifest for blocks in `docs/motif.md` (5, 6.9) and the signatures in `plan.md`.
 
 ### Pull request 2: drawing
 
