@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import dev.taiphuong.motif.feature.feed.impl.lastpage.LastPagePreview
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,5 +24,12 @@ class PreviewsTest {
         composeRule.setContent { FeedPreview() }
 
         composeRule.onNodeWithText("Tidal Glass").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of the last page shows its text without Koin`() {
+        composeRule.setContent { LastPagePreview() }
+
+        composeRule.onNodeWithText("More are on the way").assertIsDisplayed()
     }
 }

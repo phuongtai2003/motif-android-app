@@ -1,10 +1,13 @@
 package dev.taiphuong.motif.feature.detail.impl.reel
 
 import androidx.activity.ComponentActivity
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -12,10 +15,13 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ComposeUiTestConfig
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -55,7 +61,9 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.ReelNavKey
+import dev.taiphuong.motif.feature.feed.api.LastPageOfFeed
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -67,6 +75,16 @@ import org.robolectric.annotation.GraphicsMode
 private const val STATUS_BAR_DP = 24
 private const val PLAY_BUTTON_DP = 56f
 private const val FRAMES_TO_REST = 4
+private const val LAST_PAGE = "That was the last one"
+
+private object FakeLastPage : LastPageOfFeed {
+    @Composable
+    override fun LoadByItself(list: DesignList.Feed, designsLeft: Int) = Unit
+
+    @Composable
+    override fun Content(list: DesignList.Feed, pageActions: List<CustomAccessibilityAction>) =
+        Text(LAST_PAGE, Modifier.semantics { customActions = pageActions })
+}
 
 private class ChangeableMotion : MotionDurationScale {
     override var scaleFactor by mutableFloatStateOf(1f)
@@ -85,6 +103,7 @@ class ReelScreenTest {
     private val fiveDesigns = (1L..5).map { sampleDesign(it, "Design $it") }
     private val designs = FakeDesignRepository(fiveDesigns)
     private var openedDesign by mutableStateOf(DesignId(3))
+    private var isOnLastPage by mutableStateOf(false)
     private val keptPlaces = mutableListOf<Long>()
     private var isCustomizeOpen by mutableStateOf(false)
     private var timesLeft = 0
@@ -206,9 +225,36 @@ class ReelScreenTest {
         assertShows(3)
 
         openedDesign = DesignId(5)
-        assertEquals(listOf("Previous design"), actionsOf(5))
+        assertEquals(listOf("Next design", "Previous design"), actionsOf(5))
         openedDesign = DesignId(1)
         assertEquals(listOf("Next design"), actionsOf(1))
+    }
+
+    @Test
+    fun `the last page of Feed has Back alone, stays after a turn, and a swipe goes back to the last design`() {
+        openedDesign = DesignId(5)
+        show()
+
+        composeRule.onRoot().performTouchInput { swipeUp() }
+
+        composeRule.onNodeWithText(LAST_PAGE).assertIsDisplayed()
+        assertEquals(listOf("Previous design"), actionsOf(composeRule.onNodeWithText(LAST_PAGE)))
+        composeRule.onAllNodes(hasClickAction()).assertCountEquals(1)
+        button("Back").assertIsDisplayed()
+        page(5).assertDoesNotExist()
+        assertEquals(listOf<Long>(5), keptPlaces)
+        assertTrue(isOnLastPage)
+
+        isCustomizeOpen = true
+        composeRule.waitForIdle()
+        isCustomizeOpen = false
+        composeRule.onNodeWithText(LAST_PAGE).assertIsDisplayed()
+
+        composeRule.onRoot().performTouchInput { swipeDown() }
+
+        assertShows(5)
+        assertFalse(isOnLastPage)
+        composeRule.onNodeWithText(LAST_PAGE).assertDoesNotExist()
     }
 
     @Test
@@ -418,9 +464,11 @@ class ReelScreenTest {
     private fun SemanticsNode.name(): String? =
         config.getOrNull(SemanticsProperties.ContentDescription)?.single()
 
-    private fun actionsOf(design: Long): List<String> {
+    private fun actionsOf(design: Long): List<String> = actionsOf(page(design))
+
+    private fun actionsOf(page: SemanticsNodeInteraction): List<String> {
         composeRule.waitForIdle()
-        return page(design).fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+        return page.fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
     }
 
     private fun pageAction(design: Long, label: String) {
@@ -458,9 +506,12 @@ class ReelScreenTest {
                     ReelScreen(
                         viewModel = viewModel,
                         openedDesign = openedDesign,
-                        onKeepPlace = {
-                            keptPlaces += it.value
-                            openedDesign = it
+                        isOnLastPage = isOnLastPage,
+                        lastPageOfFeed = FakeLastPage,
+                        onKeepPlace = { id, isLastPage ->
+                            keptPlaces += id.value
+                            openedDesign = id
+                            isOnLastPage = isLastPage
                         },
                         onNavigate = {},
                         onGoBack = {},

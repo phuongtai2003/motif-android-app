@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
@@ -38,7 +39,7 @@ internal class ReelViewModel(
     private val rateDesign: RateDesign,
     private val key: ReelNavKey,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ReelUiState())
+    private val _state = MutableStateFlow(ReelUiState(feedWithLastPage = key.list as? DesignList.Feed))
     val state: StateFlow<ReelUiState> = _state.asStateFlow()
     private val _effects = Channel<ReelEffect>(Channel.BUFFERED)
     val effects: Flow<ReelEffect> = _effects.receiveAsFlow()
@@ -56,7 +57,7 @@ internal class ReelViewModel(
     fun onIntent(intent: ReelIntent) {
         when (intent) {
             is ReelIntent.Open -> open(intent.id)
-            is ReelIntent.Show -> if (intent.from == null || intent.from == state.value.shownId) show(intent.page)
+            is ReelIntent.Show -> if (intent.from == null || intent.from == state.value.keptId) show(intent.page)
             ReelIntent.ToggleSave -> toggleSave()
             ReelIntent.ShowPrompt -> withShownDesign { send(ReelEffect.Navigate(PromptNavKey(it.id))) }
             ReelIntent.Customize -> withShownDesign { send(ReelEffect.Navigate(DetailNavKey(it.id))) }
@@ -67,12 +68,26 @@ internal class ReelViewModel(
 
     private suspend fun followList() {
         observeIdsOfList(key.list).collect { ids ->
+            val wasOnLastPage = state.value.isOnLastPage
+            val designForLastPage = if (wasOnLastPage) readFirstNewDesign(ids) else emptyMap()
             _state.update {
                 val isFirstList = it.ids.isEmpty()
-                val withNewIds = it.withNewIds(ids)
+                val withNewIds = it.withNewIds(ids).copy(designs = it.designs + designForLastPage)
                 if (isFirstList) withNewIds.showing(openedDesign) else withNewIds
             }
+            if (wasOnLastPage) keepNewPlace()
         }
+    }
+
+    private fun keepNewPlace() {
+        val id = state.value.shownId ?: return
+        seenDesigns += id
+        send(ReelEffect.KeepPlace(id))
+    }
+
+    private suspend fun readFirstNewDesign(ids: List<DesignId>): Map<DesignId, ReelDesign?> {
+        val id = ids.firstOrNull { it !in state.value.ids } ?: return emptyMap()
+        return mapOf(id to designRepository.observeDesign(id).first()?.toReelDesign())
     }
 
     private suspend fun followDesignsAroundShown() {
@@ -109,11 +124,13 @@ internal class ReelViewModel(
     }
 
     private fun show(page: Int) {
-        val id = state.value.ids.getOrNull(page) ?: return
-        seenDesigns += id
-        if (page == state.value.shown) return
+        val before = state.value
+        if (page !in 0 until before.pageCount) return
+        val id = before.ids.getOrNull(page)
+        if (id != null) seenDesigns += id
+        if (page == before.shown) return
         _state.update { it.copy(shown = page) }
-        send(ReelEffect.KeepPlace(id))
+        state.value.keptId?.let { send(ReelEffect.KeepPlace(it, isOnLastPage = id == null)) }
     }
 
     private fun toggleSave() = withShownDesign { design ->

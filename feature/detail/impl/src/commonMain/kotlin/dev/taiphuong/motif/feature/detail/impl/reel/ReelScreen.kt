@@ -41,12 +41,14 @@ import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_could_not_save
 import dev.taiphuong.motif.feature.detail.impl.detail_next_design
 import dev.taiphuong.motif.feature.detail.impl.detail_previous_design
+import dev.taiphuong.motif.feature.detail.impl.reel.component.LastPage
 import dev.taiphuong.motif.feature.detail.impl.reel.component.NotFoundPage
 import dev.taiphuong.motif.feature.detail.impl.reel.component.ReelBarHeight
 import dev.taiphuong.motif.feature.detail.impl.reel.component.ReelPage
 import dev.taiphuong.motif.feature.detail.impl.reel.component.onPageKey
 import dev.taiphuong.motif.feature.detail.impl.reel.component.onWheelStep
 import dev.taiphuong.motif.feature.detail.impl.reel.component.pageFling
+import dev.taiphuong.motif.feature.feed.api.LastPageOfFeed
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -55,7 +57,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun ReelScreen(
     viewModel: ReelViewModel,
     openedDesign: DesignId,
-    onKeepPlace: (DesignId) -> Unit,
+    isOnLastPage: Boolean,
+    lastPageOfFeed: LastPageOfFeed?,
+    onKeepPlace: (DesignId, Boolean) -> Unit,
     onNavigate: (NavKey) -> Unit,
     onGoBack: () -> Unit,
     onLeaveMissingDesign: () -> Unit,
@@ -63,17 +67,22 @@ internal fun ReelScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     ReelEffects(viewModel, snackbarHostState, onKeepPlace, onNavigate, onGoBack, onLeaveMissingDesign)
-    LaunchedEffect(viewModel, openedDesign) { viewModel.onIntent(ReelIntent.Open(openedDesign)) }
+    LaunchedEffect(viewModel, openedDesign, isOnLastPage) {
+        if (!isOnLastPage) viewModel.onIntent(ReelIntent.Open(openedDesign))
+    }
     LifecycleStartEffect(viewModel) {
         onStopOrDispose { viewModel.onIntent(ReelIntent.Left) }
     }
     val showsTwoPanes = LocalShowsTwoPanes.current
     if (!showsTwoPanes) StatusBarFollows(state.shownDesign?.design?.recipe)
+    val feed = state.feedWithLastPage
+    if (feed != null && state.ids.isNotEmpty()) lastPageOfFeed?.LoadByItself(feed, state.designsLeft)
     ReelContent(
         state = state,
         snackbarHostState = snackbarHostState,
         showsBack = !showsTwoPanes,
         onIntent = viewModel::onIntent,
+        lastPage = { pageActions -> if (feed != null) lastPageOfFeed?.Content(feed, pageActions) },
     )
 }
 
@@ -91,7 +100,7 @@ private fun StatusBarFollows(recipe: Recipe?) {
 private fun ReelEffects(
     viewModel: ReelViewModel,
     snackbarHostState: SnackbarHostState,
-    onKeepPlace: (DesignId) -> Unit,
+    onKeepPlace: (DesignId, Boolean) -> Unit,
     onNavigate: (NavKey) -> Unit,
     onGoBack: () -> Unit,
     onLeaveMissingDesign: () -> Unit,
@@ -100,7 +109,7 @@ private fun ReelEffects(
     val snackbarScope = rememberCoroutineScope()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is ReelEffect.KeepPlace -> onKeepPlace(effect.id)
+            is ReelEffect.KeepPlace -> onKeepPlace(effect.id, effect.isOnLastPage)
             is ReelEffect.Navigate -> onNavigate(effect.key)
             ReelEffect.ShowSaveFailure -> snackbarScope.showMessage(snackbarHostState, saveFailure)
             ReelEffect.GoBack -> onGoBack()
@@ -116,6 +125,7 @@ internal fun ReelContent(
     showsBack: Boolean,
     onIntent: (ReelIntent) -> Unit,
     modifier: Modifier = Modifier,
+    lastPage: @Composable (List<CustomAccessibilityAction>) -> Unit = {},
 ) {
     var designToUnsave by rememberSaveable { mutableStateOf<Long?>(null) }
     val idToUnsave = designToUnsave?.let(::DesignId)
@@ -133,6 +143,7 @@ internal fun ReelContent(
                         onIntent(ReelIntent.ToggleSave)
                     }
                 },
+                lastPage = lastPage,
             )
         }
         SnackbarHost(
@@ -161,13 +172,14 @@ private fun ReelPages(
     showsBack: Boolean,
     onIntent: (ReelIntent) -> Unit,
     onSaveClick: (Design) -> Unit,
+    lastPage: @Composable (List<CustomAccessibilityAction>) -> Unit,
 ) {
     val pagerState = rememberPagerAt(state, onIntent)
     val focusRequester = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
     val moveBy = { pages: Int ->
         val page = pagerState.settledPage + pages
-        if (page in state.ids.indices && !pagerState.isScrollInProgress) {
+        if (page in 0 until state.pageCount && !pagerState.isScrollInProgress) {
             scope.launch { pagerState.animateScrollToPage(page) }
         }
     }
@@ -185,12 +197,14 @@ private fun ReelPages(
             .focusTarget(),
         flingBehavior = pageFling(pagerState),
     ) { page ->
-        val id = state.ids[page]
+        val id = state.ids.getOrNull(page)
         val showThisPage = { if (page != state.shown) onIntent(ReelIntent.Show(page)) }
-        val pageActions = pageActions(page, state.ids.lastIndex, moveBy)
+        val pageActions = pageActions(page, state.pageCount - 1, moveBy)
         val reelDesign = state.designs[id]
         key(id) {
             when {
+                id == null -> LastPage(showsBack, pageActions, { onIntent(ReelIntent.GoBack) }, lastPage)
+
                 reelDesign != null -> ReelPage(
                     reelDesign = reelDesign,
                     showsBack = showsBack,
@@ -213,16 +227,16 @@ private fun ReelPages(
 
 @Composable
 private fun rememberPagerAt(state: ReelUiState, onIntent: (ReelIntent) -> Unit): PagerState {
-    val pageCount by rememberUpdatedState(state.ids.size)
-    val shownId by rememberUpdatedState(state.shownId)
+    val pageCount by rememberUpdatedState(state.pageCount)
+    val keptId by rememberUpdatedState(state.keptId)
     val currentOnIntent by rememberUpdatedState(onIntent)
     val pagerState = remember { PagerState(currentPage = state.shown) { pageCount } }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.drop(1).collect {
-            currentOnIntent(ReelIntent.Show(it, from = shownId))
+            currentOnIntent(ReelIntent.Show(it, from = keptId))
         }
     }
-    LaunchedEffect(pagerState, state.shownId) {
+    LaunchedEffect(pagerState, state.shown, state.keptId) {
         if (pagerState.settledPage != state.shown) pagerState.scrollToPage(state.shown)
     }
     return pagerState

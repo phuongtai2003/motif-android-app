@@ -19,7 +19,7 @@ Create ───────┘          (one design only)        └─ Customi
                                 │
                   after the last design, only from Feed
                                 ▼
-                     Load more or Quick mix
+              progress, or Load more and Quick mix
 ```
 
 Back in the reel returns to the list, scrolled to the design shown last. Back in Customize returns to the same page of the reel, and asks first when something changed: "Keep your changes?" with "Save as new" and "Discard".
@@ -49,10 +49,10 @@ Back in the reel returns to the list, scrolled to the design shown last. Back in
 ```
 │   (ghost shape)      │
 │ That was the last one│
-│ [Load more][Quick mix]│   without a model: only Quick mix
+│ [Load more][Quick mix]│   only when the model stopped. Without a model: only Quick mix
 ```
 
-It uses the footer of Feed, with the same progress, Cancel and reasons to stop. The first new design takes this place. Other lists simply end.
+New designs start by themselves before the end, so the page usually says "More are on the way" with the progress. It uses the footer of Feed, with the same progress, Cancel, reasons to stop and texts. The first new design takes this place. Other lists simply end.
 
 **Prompt** is a bottom sheet with the prompt panel of Detail: marked words, Copy and its menu.
 
@@ -91,7 +91,7 @@ Only styles that exist: `titleMedium` for the name, `bodySmall` for the line bel
 | Where | Text |
 |---|---|
 | Bar | "{type}, {style}, {tone}" |
-| Last page | "That was the last one". "Load more asks the model for 20 new designs, one by one. Quick mix adds 20 at once." |
+| Last page, stopped or without a model | "That was the last one", and the line of the footer of Feed |
 | Last page, running | "More are on the way". "The next design takes this place as soon as it is ready." |
 | Customize | "Blocks". "The arrangement stays. You can change how each block looks." |
 | Create, empty field | "Describe a screen or a component" |

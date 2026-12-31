@@ -12,6 +12,13 @@ import kotlinx.coroutines.flow.emptyFlow
 
 internal enum class MixState { READY, WORKING, ADDED, FAILED }
 
+internal fun MixState.after(loadMore: LoadMoreState): MixState = when (loadMore) {
+    is LoadMoreState.Done, is LoadMoreState.Failed, LoadMoreState.NotStored ->
+        if (this == MixState.ADDED) MixState.READY else this
+
+    LoadMoreState.Ready, is LoadMoreState.Working, LoadMoreState.Paused -> this
+}
+
 internal data class FeedUiState(
     val types: List<ComponentType> = emptyList(),
     val selectedType: ComponentType? = null,

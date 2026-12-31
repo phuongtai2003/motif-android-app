@@ -13,7 +13,6 @@ import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
-import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.domain.taste.model.DesignRating
@@ -291,11 +290,4 @@ internal class FeedViewModel(
     }
 
     private fun MixState.withoutLastResult(): MixState = if (this == MixState.WORKING) this else MixState.READY
-
-    private fun MixState.after(loadMore: LoadMoreState): MixState = when (loadMore) {
-        is LoadMoreState.Done, is LoadMoreState.Failed, LoadMoreState.NotStored ->
-            if (this == MixState.ADDED) MixState.READY else this
-
-        LoadMoreState.Ready, is LoadMoreState.Working, LoadMoreState.Paused -> this
-    }
 }
