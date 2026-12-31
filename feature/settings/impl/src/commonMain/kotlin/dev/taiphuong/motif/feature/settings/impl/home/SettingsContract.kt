@@ -23,5 +23,7 @@ internal sealed interface SettingsEffect {
 
     data object ShowSaveFailure : SettingsEffect
 
+    data object ShowNotAllowed : SettingsEffect
+
     data object GoBack : SettingsEffect
 }

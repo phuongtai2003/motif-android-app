@@ -13,6 +13,7 @@ import dev.taiphuong.motif.data.generation.storage.ModelChoiceStore
 import dev.taiphuong.motif.data.generation.storage.RunHistoryStore
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.model.ModelId
+import dev.taiphuong.motif.domain.generation.nightly.NightlySchedule
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -71,6 +72,7 @@ class GenerationDataModuleTest {
         assertSame(koin.get<ActiveDownloadStore>(), koin.get<ActiveDownloadStore>())
         assertSame(koin.get<ModelChoiceStore>(), koin.get<ModelChoiceStore>())
         assertSame(koin.get<DownloadFailures>(), koin.get<DownloadFailures>())
+        assertSame(koin.get<NightlySchedule>(), koin.get<NightlySchedule>())
     }
 
     @Test

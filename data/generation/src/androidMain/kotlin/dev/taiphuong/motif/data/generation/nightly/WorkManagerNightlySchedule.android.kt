@@ -26,8 +26,6 @@ private const val JOB_NAME = "nightly_designs"
 
 internal class WorkManagerNightlySchedule(private val workManager: Lazy<WorkManager>, private val now: () -> Instant) :
     NightlySchedule {
-    override val isAvailable = true
-
     override fun observeIsOn(): Flow<Boolean> = workManager.value.getWorkInfosForUniqueWorkFlow(JOB_NAME)
         .map { jobs -> jobs.any { !it.state.isFinished } }
         .distinctUntilChanged()

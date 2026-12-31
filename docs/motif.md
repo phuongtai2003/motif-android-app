@@ -345,12 +345,12 @@ Later: `blocksJson` (9), `backupId` and `backup_session` (12), `design_vectors` 
 
 ## 10. Background job (Milestone 8)
 
-A switch in Settings turns it on, off at first. WorkManager alone knows whether it is on.
+A switch in Settings turns it on, off at first. On Android WorkManager alone knows whether it is on, on iOS a saved switch does.
 
 - **When:** `DailyDropWorker` runs once a night from 22:00, while the phone charges, is idle and has enough storage. A run that is stopped goes on when the phone charges and rests again, at most five tries a night. A missed night can run by day.
 - **What:** `MakeNightlyDesigns` fills Feed up to 20 unseen designs of the night, stops after 9 minutes, stores each at once and closes the model. It starts Feed again first when the tastes were changed. Heat, battery saver or a failing model end the night.
 - **After it:** one silent notification says how many wait, and the next opening is a new day with them at the top. The permission is asked when the user turns it on, and the designs are made without it too.
-- **iOS** has no nightly job yet. It will use `BGProcessingTask`, which may never run.
+- **iOS** starts the same `MakeNightlyDesigns` with a `BGProcessingTask`, from 22:00 while the iPhone charges and rests, and perhaps never. Each run first asks iOS for the next night. A run that iOS ends early asks to go on the same night. Without Background App Refresh, and on a simulator, iOS refuses and the switch stays off.
 
 ## 11. Milestones
 

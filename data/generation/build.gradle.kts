@@ -65,11 +65,11 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(projects.core.testing)
+            implementation(projects.domain.taste)
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
         }
         getByName("androidHostTest").dependencies {
-            implementation(projects.domain.taste)
             implementation(libs.androidx.work.testing)
             implementation(libs.junit)
             implementation(libs.robolectric)
