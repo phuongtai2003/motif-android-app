@@ -65,4 +65,4 @@ private fun Map<String, TokenWording>.wordingOf(token: String): TokenWording =
     checkNotNull(this[token]) { "Token $token has no wording." }
 
 private fun matchArticle(plain: String, phrase: String): String =
-    if (plain.endsWith(" a ") && phrase.first() in "aeiou") plain.dropLast(1) + "n " else plain
+    if (plain.endsWith(" a ", ignoreCase = true) && phrase.first() in "aeiou") plain.dropLast(1) + "n " else plain
