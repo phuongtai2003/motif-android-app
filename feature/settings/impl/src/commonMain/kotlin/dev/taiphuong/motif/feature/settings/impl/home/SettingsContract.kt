@@ -15,6 +15,8 @@ internal sealed interface SettingsIntent {
 
     data class TurnNightlyDesigns(val isOn: Boolean) : SettingsIntent
 
+    data object OpenPhoneSettings : SettingsIntent
+
     data object GoBack : SettingsIntent
 }
 
@@ -24,6 +26,8 @@ internal sealed interface SettingsEffect {
     data object ShowSaveFailure : SettingsEffect
 
     data object ShowNotAllowed : SettingsEffect
+
+    data object OpenPhoneSettings : SettingsEffect
 
     data object GoBack : SettingsEffect
 }

@@ -1,8 +1,12 @@
 package dev.taiphuong.motif.feature.settings.impl.home
 
 import android.Manifest.permission.POST_NOTIFICATIONS
+import android.provider.Settings
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -17,6 +21,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.nightly.FakeNightlySchedule
@@ -32,6 +37,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 class SettingsScreenTest {
@@ -194,6 +200,51 @@ class SettingsScreenTest {
             .assertIsDisplayed()
         nightlySwitch().assertIsOff()
     }
+
+    @Test
+    fun `the hint and its button are there only while the switch is on`() {
+        var shown by mutableStateOf(nightlyOn)
+        composeRule.setContent { SettingsPicture(darkTheme = false, shown) }
+
+        hint().performScrollTo().assertIsDisplayed()
+        phoneSettingsButton().performScrollTo().assertIsDisplayed().assert(isButton)
+
+        listOf(nightlyOff, nightlyWithoutModel).forEach {
+            shown = it
+
+            hint().assertDoesNotExist()
+            phoneSettingsButton().assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun `a tap on Open phone settings opens the page of the app`() {
+        runBlocking { schedule.turnOn() }
+        showScreen()
+
+        phoneSettingsButton().performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        val application = RuntimeEnvironment.getApplication()
+        val started = shadowOf(application).nextStartedActivity
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, started.action)
+        assertEquals("package:${application.packageName}", started.dataString)
+    }
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp")
+    fun `with the switch on every control has a touch target of at least 48 dp of its own`() {
+        showSettings(nightlyOn)
+
+        composeRule.assertControlsHaveRoomForAFinger()
+    }
+
+    private fun hint() = composeRule.onNodeWithText(
+        "No new designs in the morning? Let Motif work in the background, " +
+            "and don't close it in the list of recent apps.",
+    )
+
+    private fun phoneSettingsButton() = composeRule.onNodeWithText("Open phone settings")
 
     private fun nightlySwitch() = composeRule.onNode(isToggleable())
 

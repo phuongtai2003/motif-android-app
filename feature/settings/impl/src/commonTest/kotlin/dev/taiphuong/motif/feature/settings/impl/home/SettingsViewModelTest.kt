@@ -116,6 +116,16 @@ class SettingsViewModelTest {
         )
     }
 
+    @Test
+    fun `Open phone settings sends its effect`() {
+        val viewModel = SettingsViewModel(schedule, models)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(SettingsIntent.OpenPhoneSettings)
+
+        assertEquals(listOf<SettingsEffect>(SettingsEffect.OpenPhoneSettings), effects)
+    }
+
     private fun effectsOf(viewModel: SettingsViewModel): List<SettingsEffect> {
         val effects = mutableListOf<SettingsEffect>()
         viewModel.viewModelScope.launch { viewModel.effects.toList(effects) }

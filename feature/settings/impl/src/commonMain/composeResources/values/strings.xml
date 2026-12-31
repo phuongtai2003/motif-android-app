@@ -9,6 +9,8 @@
     <string name="settings_nightly">New designs every night</string>
     <string name="settings_nightly_description">Up to %1$s while the phone charges and nobody uses it.</string>
     <string name="settings_nightly_needs_model">Needs an AI model on this phone.</string>
+    <string name="settings_nightly_hint">No new designs in the morning? Let Motif work in the background, and don't close it in the list of recent apps.</string>
+    <string name="settings_nightly_open_phone_settings">Open phone settings</string>
     <string name="settings_nightly_not_allowed">Turn on Background App Refresh for Motif in the iOS Settings app first.</string>
     <string name="settings_ai_models_intro">Models run on this phone. A download starts only when you tap Download, and only over Wi-Fi.</string>
     <string name="settings_choose_model_title">Choose your AI model</string>
