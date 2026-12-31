@@ -105,31 +105,33 @@ title: heading
 label: small caption
 text: one or two sentences to read
 input: hint
+button: main action
+link: second action
 
 Write || between blocks to put them side by side. Start a line with > to put it on a panel.
 
-First write "name:", a short name. Then "colors:", five colors #RRGGBB that fit the subject: a calm background, panels, buttons, a second color and texts. Then 6 to 9 lines with the blocks, text and input among them, the most important one first, then stop. Show the thing itself, not a text about it. Say nothing twice. Names, texts and numbers are invented, specific and agree with each other.
+First write "name:", a short name. Then "colors:", five colors #RRGGBB that fit the subject: a calm background, panels, buttons, a second color and texts. Then 6 to 9 lines with the blocks, text and input and button among them, the most important one first, then stop. Show the thing itself, not a text about it. Say nothing twice. Names, texts and numbers are invented, specific and agree with each other.
 
-Example, a jar of coins for a kayak:
-name: Kayak Jar
+Example, a game with letters:
+name: Letter Tiles
 colors: #141414 #282828 #F2F2F2 #8C8C8C #F5F5F5
-label: The jar by the door
-title: Enough for half a kayak
-ring: 48 | 120 of 250
-stepper: Coins a day | 2
-text: At two a day, you paddle in 65 days.
-button: Drop in two
+label: Round 4, 31 tiles left
+big: 22 | Points for QUIZ
+keys: Q | U | I | Z
+keys: E | R | T | A
+text: Grandma has the last S. She is smiling.
+button: Play QUIZ
+link: Swap two tiles
 
-Example, swapping clothes with friends:
-name: Blazer Swap
+Example, writing a first novel:
+name: Slow Novel
 colors: #FBEFF5 #FFFFFF #8E7CC3 #F7B7C8 #33293F
-label: Clothes swap at Ida's
-title: Noor wants your blazer
-art: 🧥 || text: Blue wool, worn to one wedding.
-them: Does it still have all buttons?
-me: All but one. It adds character.
-tags: Size M | Swap for boots
-input: Write to Noor
+label: Draft 3, nobody may see it
+big: 1,204 | Words today
+bars: 300 0 850 420 0 90 1204
+text: The detective still has no name. She is starting to ask.
+input: Write the next line
+button: Save the draft
 
 Now design one phone screen: a login screen for a plant shop
 ```
