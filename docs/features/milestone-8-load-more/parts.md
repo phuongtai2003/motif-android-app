@@ -8,7 +8,7 @@ Criteria and shared decisions are in `plan.md`. After each part both apps build 
 |---|---|---|---|---|
 | 1 | Load more makes a page with the model | AC-1 to 10 | Nothing | Done |
 | 2 | A new day starts with new designs, and History keeps the old ones | AC-11 to 13 | Part 1 | Done |
-| 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Done, AC-19 waits for a night on the vivo |
+| 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Done |
 | 4 | New designs every night on an iPhone | AC-20 | Part 3 | Done, AC-21 waits for an iPhone |
 | 5 | Feed loads the next page by itself | AC-22 to 27 | Part 1 | Done |
 

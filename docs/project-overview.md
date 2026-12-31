@@ -149,7 +149,7 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 **Models**
 - Leaving the app while a model loads can freeze it half loaded until the app is opened again.
 - A right SHA-256 says which file it is, not that it is harmless.
-- On the vivo the nightly job runs only after changed phone settings, and only while Motif is still open in the background. A whole night was not tried yet.
+- On the vivo the nightly job runs only after changed phone settings, and only while Motif is still open in the background.
 
 **Workarounds that stay until a library is fixed**
 - `PagedDesignGrid` asks for an empty cell again every 50 ms, because Paging 3.5.3 forgets a request that comes before the list is connected. 3.6.0-alpha01 does too.
