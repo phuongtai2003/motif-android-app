@@ -19,6 +19,7 @@ import dev.taiphuong.motif.domain.generation.engine.RestReason
 import dev.taiphuong.motif.domain.generation.model.FillStep
 import dev.taiphuong.motif.domain.generation.model.GenerationRequest
 import dev.taiphuong.motif.domain.generation.model.GenerationResult
+import dev.taiphuong.motif.domain.generation.model.WrittenDesign
 import dev.taiphuong.motif.domain.generation.model.requestName
 import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.canArrange
@@ -57,23 +58,25 @@ class FillFeedPage(
         if (page == null || newest == null) {
             emit(FillStep.NotStored)
         } else {
-            fill(page.toMutableList(), newest.map { it.recipe }, PageOrder(canArrange, random, requestedBy))
+            fill(page.toMutableList(), newest.map { it.recipe }, canArrange, random, requestedBy)
         }
     }
 
     private suspend fun FlowCollector<FillStep>.fill(
         page: MutableList<Recipe>,
         newestOfFeed: List<Recipe>,
-        order: PageOrder,
+        canArrange: Boolean,
+        random: Random,
+        requestedBy: RequestedBy,
     ) {
         var newest = newestOfFeed
         var place = 0
         while (place < page.size) {
             val runLength = page.drop(place).takeWhile { it.blocks != null }.size
-            if (runLength > 0 && !order.canArrange) {
-                exchangeUsedSubjects(page, place until place + runLength, order.random)
+            if (runLength > 0 && !canArrange) {
+                exchangeUsedSubjects(page, place until place + runLength, random)
                 val readyMade = page.subList(place, place + runLength).toList()
-                val source = sourceOf(isByModel = false, order.requestedBy)
+                val source = sourceOf(isByModel = false, requestedBy)
                 if (store(readyMade, source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
                 newest = (readyMade.asReversed() + newest).take(DESIGNS_TO_LOOK_UNLIKE)
                 place += runLength
@@ -82,18 +85,18 @@ class FillFeedPage(
             }
             val reasonToRest = phoneCondition.reasonToRest()
             if (reasonToRest != null) {
-                if (order.requestedBy == RequestedBy.NIGHT) return
-                exchangeUsedSubjects(page, place until page.size, order.random)
+                if (requestedBy == RequestedBy.NIGHT) return
+                exchangeUsedSubjects(page, place until page.size, random)
                 return storeMixed(page.drop(place), ready = page.size, reasonToRest)
             }
-            exchangeUsedSubjects(page, place..place, order.random)
+            exchangeUsedSubjects(page, place..place, random)
             val planned = page[place]
-            val written = write(page, place, newest, order)
+            val written = write(page, place, newest, random, requestedBy)
             if (written is WrittenDesign.ModelFailed) return emit(FillStep.ModelFailed(written.reason))
-            exchangeUsedSubjects(page, place..place, order.random)
+            exchangeUsedSubjects(page, place..place, random)
             if (page[place] != planned) continue
             val recipe = if (written is WrittenDesign.Done) written.recipe else planned
-            val source = sourceOf(isByModel = written is WrittenDesign.Done, order.requestedBy)
+            val source = sourceOf(isByModel = written is WrittenDesign.Done, requestedBy)
             if (store(listOf(recipe), source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
             page[place] = recipe
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
@@ -102,19 +105,25 @@ class FillFeedPage(
         }
     }
 
-    private suspend fun write(page: List<Recipe>, place: Int, newest: List<Recipe>, order: PageOrder): WrittenDesign {
+    private suspend fun write(
+        page: List<Recipe>,
+        place: Int,
+        newest: List<Recipe>,
+        random: Random,
+        requestedBy: RequestedBy,
+    ): WrittenDesign {
         val planned = page[place]
-        val blocks = planned.blocks ?: return fillTemplate(page, place, newest, order)
+        val blocks = planned.blocks ?: return fillTemplate(page, place, newest, random, requestedBy)
         val readyMade = templateRepository.readyMade()
         val subject = readyMade.first { it.title == planned.title }.subject
-        val request = ArrangeRequest(blocks.type, subject, asksForColors = false, order.requestedBy)
-        return when (val result = arrangeDesign(request, readyMade, order.random)) {
+        val request = ArrangeRequest(blocks.type, subject, asksForColors = false, requestedBy)
+        return when (val result = arrangeDesign(request, readyMade, random)) {
             is ArrangeResult.Failed -> withoutDesign(result.reason)
 
             is ArrangeResult.Arranged -> {
                 val (_, styleName) = planned.tags
                 val style = templateRepository.presets().styles.first { it.name == styleName }
-                WrittenDesign.Done(planned.copy(blocks = result.blocks.withRandomLooks(style, order.random)))
+                WrittenDesign.Done(planned.copy(blocks = result.blocks.withRandomLooks(style, random)))
             }
         }
     }
@@ -143,13 +152,14 @@ class FillFeedPage(
         page: List<Recipe>,
         place: Int,
         newest: List<Recipe>,
-        order: PageOrder,
+        random: Random,
+        requestedBy: RequestedBy,
     ): WrittenDesign {
         val planned = page[place]
         val template = templateRepository.templates().first { it.id == planned.template }.filledWith(planned)
         val otherNames = page.filterIndexed { index, _ -> index != place }.map { it.title }
-        val request = requestOf(planned, template, namesSoFar = page.take(place).map { it.title }, order.requestedBy)
-        val seed = order.random.nextInt(1, Int.MAX_VALUE)
+        val request = requestOf(planned, template, namesSoFar = page.take(place).map { it.title }, requestedBy)
+        val seed = random.nextInt(1, Int.MAX_VALUE)
         val result = generateRecipe(request, listOf(template), seed) { reply ->
             problemOf(planned.completedWith(reply), otherNames, newest)
         }
@@ -178,14 +188,6 @@ class FillFeedPage(
 
     private suspend fun store(recipes: List<Recipe>, source: DesignSource): FeedWriteResult =
         withContext(NonCancellable) { designRepository.addToFeed(recipes, source) }
-}
-
-private class PageOrder(val canArrange: Boolean, val random: Random, val requestedBy: RequestedBy)
-
-private sealed interface WrittenDesign {
-    data class Done(val recipe: Recipe) : WrittenDesign
-    data object Unusable : WrittenDesign
-    data class ModelFailed(val reason: FailureReason) : WrittenDesign
 }
 
 private fun withoutDesign(reason: FailureReason): WrittenDesign =
