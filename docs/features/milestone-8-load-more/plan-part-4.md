@@ -1,12 +1,12 @@
 # Milestone 8, part 4: new designs every night on an iPhone, plan
 
-Status: Done. Built on the developer's word "take the recommended one". Open: a real iPhone (AC-21)
+Status: Done. Built on the developer's word "take the recommended one". Not tried: a real iPhone (AC-21)
 
 Issue #379. Settings on iOS gets the switch "New designs every night". With it on, iOS may start Motif while the iPhone charges and rests, and Motif makes up to 20 designs, as on Android.
 
 ## Criteria
 
-AC-20 of `plan.md`, so AC-14 to AC-18 on iOS. AC-21, a night on a real iPhone, stays open.
+AC-20 of `plan.md`, so AC-14 to AC-18 on iOS. AC-21, a night on a real iPhone, is a known gap.
 
 ## Approach
 
@@ -129,12 +129,12 @@ AC-16 and AC-18 (unreadable database, no model, unfinished onboarding) are share
 ## Risks
 
 - **The change is safe as long as nothing runs without the switch.** On Android only `isAvailable` goes away and `onReady` may suspend. Of the tests of part 3, only those of Settings change, where they use what goes.
-- **Nobody has seen iOS start the job.** Open until AC-21: whether it does at all, whether iOS gives the model about 0.9 GB in the background, how fast the processor is, and whether the seconds after an early end are enough to close the model. If they are not, iOS ends the process. The designs stay, but no notification tells them.
-- **iOS could build Motif's screen when it starts the app in the background.** Then the new day would start before the night, and the night's designs would come first only at the opening after the next. Apple's pages don't say. AC-21 shows it.
+- **Nobody has seen iOS start the job.** Not known: whether it does at all, whether iOS gives the model about 0.9 GB in the background, how fast the processor is, and whether the seconds after an early end are enough to close the model. If they are not, iOS ends the process. The designs stay, but no notification tells them.
+- **iOS could build Motif's screen when it starts the app in the background.** Then the new day would start before the night, and the night's designs would come first only at the opening after the next. Apple's pages don't say.
 - **Swiping Motif out of the app switcher** can delay its nights until it is opened again.
 
 ## Checks
 
 - [x] Review: no problem (31 December, `2974e92`)
-- [x] Testing: passes on the computer, Android and iOS, and by hand on the simulator. A real iPhone (AC-21) is open (31 December, `2974e92`)
+- [x] Testing: passes on the computer, Android and iOS, and by hand on the simulator. A real iPhone (AC-21) was not tried (31 December, `2974e92`)
 - [x] Security testing: ready (31 December, `2974e92`)

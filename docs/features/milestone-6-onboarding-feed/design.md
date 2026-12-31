@@ -130,4 +130,4 @@ Specs come from `MotionScheme.expressive()`. With system animations off everythi
 ## To see when it is built
 
 - Whether Compose follows "Reduce Motion" on iOS.
-- How "Style" scrolls on the vivo, with seven small designs and the sample card.
+- How "Style" scrolls, with seven small designs and the sample card.

@@ -32,7 +32,7 @@ Screens and components:
 - **AC-2** Of 20 different screens, Gemma 4 E2B gives a usable one for all 20, and 16 show what the request is about.
 - **AC-3** Of 20 different components, 18 are of the right type and show what the request is about.
 - **AC-4** Two requests of one type can differ in blocks and order, not only in texts.
-- **AC-5** On the vivo, a screen takes under 15 seconds and a component under 8.
+- **AC-5** A screen takes under 15 seconds and a component under 8, counted as tokens x 45 ms, the speed measured on the vivo.
 - **AC-6** Every text has a contrast of 4.5:1, whatever colors Gemma chose.
 - **AC-7** Every design looks right on phone, foldable and tablet.
 - **AC-8** Parts can be pressed, but open and send nothing.
@@ -51,7 +51,7 @@ Reel:
 - **AC-15** One swipe moves by exactly one design, in the order and with the filter of the list it came from.
 - **AC-16** A design is always as high as the page, so a swipe never scrolls inside it.
 - **AC-17** A tap on Customize opens the controls of today, and leaving with changes works as today.
-- **AC-18** Swiping stays smooth on the vivo: 90% of the frames within 32 ms.
+- **AC-18** Swiping stays smooth on the emulator: 90% of the frames within 32 ms.
 
 ## Constraints
 

@@ -44,7 +44,7 @@ Feed reads pages, has a type bar, fills itself and grows with Quick mix. New ins
 
 ## Milestone 6, parts 3 to 6 (30 December 2026)
 
-The app learns from saves and "Not for me", and old designs leave after 30 days. New users start with Welcome and pick their taste in five steps, which Settings can change later, and Feed starts again with it. The vivo passed the final test. Open: the first start in airplane mode on a real iPhone (AC-34). The reports are in pull requests #333 to #339 and #349 to #362.
+The app learns from saves and "Not for me", and old designs leave after 30 days. New users start with Welcome and pick their taste in five steps, which Settings can change later, and Feed starts again with it. The vivo passed the final test. Not tried: the first start in airplane mode on a real iPhone (AC-34). The reports are in pull requests #333 to #339 and #349 to #362.
 
 ## Milestone 7 (30 December 2026)
 
@@ -62,7 +62,7 @@ The plans, the design and how to measure on the vivo are at commit `964fc85f` in
 A tap on "Load more" makes 20 designs with the model, one after the other. While the phone charges at night it can make up to 20 more, on Android and iOS. The next day starts with them, and History in Library keeps the ones that were seen. To know for later changes:
 
 - On the vivo the nightly job doesn't start when Motif is closed. It worked with "Autostart" and "Allow background power usage" on and Motif open in the background, and Settings has a hint for that.
-- The vivo made 9 designs in one short run, then it got warm and stopped the job. A whole night was not tried yet (AC-19).
+- The vivo made 9 designs in one short run, then it got warm and stopped the job. A whole night was not tried (AC-19).
 - A real iPhone was not tried (AC-21).
 
 The plans are in `docs/features/milestone-8-load-more/`, and the reports in pull requests #381 to #391 and in the one that closes #378.

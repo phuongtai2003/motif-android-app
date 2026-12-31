@@ -8,10 +8,10 @@ Criteria and shared decisions are in `plan.md`. After each part both apps build 
 |---|---|---|---|---|
 | 1 | Load more makes a page with the model | AC-1 to 10 | Nothing | Done |
 | 2 | A new day starts with new designs, and History keeps the old ones | AC-11 to 13 | Part 1 | Done |
-| 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Done, AC-19 waits for a night on the vivo |
-| 4 | New designs every night on an iPhone | AC-20 | Part 3 | Done, AC-21 waits for an iPhone |
+| 3 | New designs every night on Android | AC-14 to 19 | Part 2 | Done, a whole night (AC-19) was not tried |
+| 4 | New designs every night on an iPhone | AC-20 | Part 3 | Done, AC-21 was not tried |
 
-One after the other. Part 2 needs nothing that part 1 builds, but both change `FeedViewModel` and the grid. The milestone is done after part 4. AC-21, a night on a real iPhone, stays an open point until there is one.
+One after the other. Part 2 needs nothing that part 1 builds, but both change `FeedViewModel` and the grid. The milestone is done after part 4. A whole night on the vivo (AC-19) and on a real iPhone (AC-21) are known gaps.
 
 ## Part 1: Load more
 
@@ -37,12 +37,12 @@ Three pull requests, each about 400 changed lines without tests:
 - First `DailyDropWorker` with `MakeNightlyDesigns`, so that the vivo can try it for a night while the rest is built. Then the switch in Settings and the notification.
 - `FolderRulesTest` and `conventions.md` learn that the worker's name stays.
 - **Decide in the plan:** what happens to the night's designs when Feed has to start again because of changed tastes. And where `MakeNightlyDesigns` goes, because `usecase/` of `:domain:generation` has 12 files after part 1.
-- **At the end:** the vivo for AC-19.
+- **At the end:** a short run on the vivo for AC-19.
 
 ## Part 4: the night on an iPhone
 
 - `BGProcessingTask` calls the same `MakeNightlyDesigns`, and the switch and the notification come to iOS. Kotlin registers the job too, so the Swift code stays as it is.
 - `IosProjectRulesTest` learns the two new keys in `Info.plist`.
 - **Decide in the plan:** what the switch does on a simulator, where iOS refuses the job.
-- **At the end:** the brief and the history are updated, with AC-21 as an open point.
-- **Later, with an iPhone and a signing team:** a night on the charger, and whether iOS leaves the model enough memory in the background.
+- **At the end:** the brief and the history are updated, with AC-21 as a known gap.
+- **Only a real iPhone could show:** a night on the charger, and whether iOS leaves the model enough memory in the background.

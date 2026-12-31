@@ -130,7 +130,6 @@ The parts change the lines of the brief that say otherwise (1, 2 and 8).
 ## Needs approval
 
 - **Version 3 of the database,** with an automatic migration and a test.
-- **The vivo, once:** about 15 minutes at the end of part 4 for AC-5 and AC-18, only with the developer's own OK then.
 - No new library, no new module, no network.
 
 ## Risks
@@ -147,6 +146,7 @@ The parts change the lines of the brief that say otherwise (1, 2 and 8).
 - **30 kinds with 2 to 4 looks are a lot to draw** on two platforms. Part 2 can ship with fewer looks, and the pictures show each look once.
 - **About 280 ready-made arrangements** are written once and looked at once, on sheets. If that takes too long, one for each type and theme is enough to start, and Feed repeats itself sooner.
 - **Heights from a rule can differ from real text,** such as in a wide font. The rule counts generously, and a text that is still too long gets an ellipsis.
+- **No phone shows AC-5 and AC-18.** The tokens leave out how long the model reads a prompt, and how a warm phone slows down. The emulator draws with the computer's power, so it finds a swipe that is slow everywhere, but not one that is slow only on a phone. Both stay known gaps.
 - **The reel draws whole screens while swiping.** If AC-18 fails, the neighbors are drawn before the swipe, or as a still picture.
 
 ## How it is proven
@@ -155,7 +155,8 @@ The parts change the lines of the brief that say otherwise (1, 2 and 8).
 |---|---|
 | AC-1, AC-4 | Unit tests of reader, `ArrangeDesign` and Create with `FakeModelEngine` and saved replies of the real model |
 | AC-2, AC-3 | The real model on a computer: 20 screens and 20 components, drawn by the app's own code and judged once. The developer sees the sheets |
-| AC-5, AC-18 | The vivo, once |
+| AC-5 | The tokens of all replies from the runs for AC-2 and AC-3, sorting included. On the emulator once, that Create works from the tap to the design with the real model |
+| AC-18 | Frame times on the emulator, release build, once |
 | AC-6, AC-9, AC-10 | Unit tests with random colors and shuffles, 100 each. In part 2 over sample arrangements that use every block, in part 3 over every ready-made one |
 | AC-7, AC-8 | Pictures on phone, foldable and tablet on both platforms, a UI test in Robolectric for the press |
 | AC-11 to AC-13 | Unit tests of planned pages with fixed seeds, for no taste, one and several |

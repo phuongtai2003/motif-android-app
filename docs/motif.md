@@ -45,11 +45,11 @@ This is the brief. Build one milestone at a time, in order. Rules: `.claude/rule
 - **iPhone:** no real one was tried. The app has no signing team.
 - **Small phones:** no real phone with 4 GB was tried.
 - **Kotlin stays at 2.4.21,** not 2.5.0. Neither was tested by JetBrains with Xcode 27.3.
-- **Milestone 9:** how long Gemma needs for a screen on the test phone (F17, about 9 seconds expected), and whether blocks use stable APIs or wrapped experimental Material parts.
-- **F13 and F22** each start with a measurement on the test phone.
+- **Milestone 9:** how long Gemma needs for a screen (F17, about 9 seconds expected, counted from its tokens), and whether blocks use stable APIs or wrapped experimental Material parts.
+- **F13 and F22** each start with a measurement on the emulator.
 - **Ask first** before encrypting DataStore or thumbnails, and before an export to a file.
 
-Test phone: vivo V2352A (Snapdragon 8s Gen 3, 12 GB, Android 16).
+"The vivo" in these docs is a V2352A (Snapdragon 8s Gen 3, 12 GB, Android 16). It was the test phone until 31 December 2026.
 
 ## 2. How it works
 

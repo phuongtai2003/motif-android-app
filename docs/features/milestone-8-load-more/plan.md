@@ -1,6 +1,6 @@
 # Milestone 8: Load more and nightly designs, overall plan
 
-Status: Done. Open: a night on the vivo (AC-19) and on a real iPhone (AC-21)
+Status: Done. Not tried: a night on the vivo (AC-19) and on a real iPhone (AC-21)
 
 A tap on "Load more" makes 20 designs with the model, one after the other. While the phone charges at night, up to 20 more are made, and the next day starts with them. This plan holds what all parts share. The parts are in `parts.md`, and each one gets its own plan with steps and test cases just before it is built.
 
@@ -34,9 +34,9 @@ At night:
 - **AC-16** The night fills up to 20 night designs that the user has not seen yet. After five nights without opening the app there are 20, not 100.
 - **AC-17** One silent notification says "{n} new designs are ready", and a tap opens Motif. If nothing was made, there is none. The switch asks for the permission, and without it the designs are made anyway.
 - **AC-18** The job works while the app is closed and the phone is locked. If the database can't be read, it changes nothing.
-- **AC-19** After a night on the charger, the vivo shows new designs at the top of Feed. A short run worked, the night is open (`plan-part-3.md`, Decision 6 and "Risks").
+- **AC-19** After a night on the charger, the vivo shows new designs at the top of Feed. A short run worked, a whole night was not tried (`plan-part-3.md`, Decision 6 and "Risks").
 - **AC-20** iOS has the same switch, notification and nightly job, with `BGProcessingTask`. AC-14 to AC-18 hold there whenever iOS starts the job, which may be rare.
-- **AC-21** On a real iPhone, new designs are at the top of Feed after a night on the charger. This stays open until there is an iPhone.
+- **AC-21** On a real iPhone, new designs are at the top of Feed after a night on the charger. This was not tried.
 
 ## Approach
 
@@ -116,7 +116,7 @@ interface NightlyDesignsRepository { /* one switch, saved and read like Appearan
 3. **The night's designs come first** the next day. The brief only says that unseen ones stay.
 4. **The night fills up to 20 instead of adding 20 each time** (AC-16). So an app that nobody opens doesn't collect hundreds of designs.
 5. **The nightly switch is off at first.** It uses power and asks for a permission.
-6. **The iPhone night is built now, although nobody can see it run yet.** Apple says that the simulator ["doesn't support background processing"](https://developer.apple.com/documentation/backgroundtasks/bgtaskscheduler/error/unavailable), and there is no iPhone with a signing team. So as much as possible is in shared code that tests can run, and only the last night waits for the iPhone (AC-21).
+6. **The iPhone night is built now, although nobody can see it run yet.** Apple says that the simulator ["doesn't support background processing"](https://developer.apple.com/documentation/backgroundtasks/bgtaskscheduler/error/unavailable), and there is no iPhone with a signing team. So as much as possible is in shared code that tests can run, and only a night on a real iPhone stays unproven (AC-21).
 7. **No design part.** The footer, the switch and History use components that exist. The plan of each part shows their look.
 
 Parts 1 and 2 change the lines of the brief that say otherwise (2 and 3).
@@ -139,8 +139,8 @@ Parts 1 and 2 change the lines of the brief that say otherwise (2 and 3).
 
   The model invented all texts and at least 93 of 100 colors itself. Part 1 starts from the third wording. It was one run each, and the last column counts cards whose background, surface and main color differ by less than 12 (distance in Lab).
 - **The model and the grid share the graphics chip** on the vivo, and nobody measured scrolling while the model writes. Each design takes 5.3 seconds there at most. If AC-10 fails, the next design waits until the grid stands still.
-- **The vivo may not start the job.** Phones of this brand stop background work of many apps, and [dontkillmyapp.com](https://dontkillmyapp.com/vivo) names "Autostart" and battery settings that the user must change. Only a night can tell. So part 3 builds the job first, and Settings says what to change if it is needed.
-- **The iPhone job may fail in ways that no test shows,** such as too little memory for the model in the background, or a start that iOS never gives. AC-21 finds that out.
+- **The vivo may not start the job.** Phones of this brand stop background work of many apps, and [dontkillmyapp.com](https://dontkillmyapp.com/vivo) names "Autostart" and battery settings that the user must change. So part 3 builds the job first, and Settings says what to change if it is needed.
+- **The iPhone job may fail in ways that no test shows,** such as too little memory for the model in the background, or a start that iOS never gives. Only a real iPhone could show that.
 - **The system can end the app at night,** because the model needs about 0.9 GB. What is stored stays.
 
 ## How it is proven
@@ -150,13 +150,14 @@ Parts 1 and 2 change the lines of the brief that say otherwise (2 and 3).
 | AC-1 to AC-9 | Unit tests with `FakeModelEngine` and virtual time, ViewModel tests, pictures of the footer. AC-3 also with the real model on a computer |
 | AC-11 to AC-13 | Compose tests for AC-11, a set clock and an in-memory database for the rest, pictures of History |
 | AC-14 to AC-18 | Unit tests, `work-testing` for the conditions and the times, a forced run on the emulator with the app closed |
-| AC-10, AC-19 | On the vivo |
+| AC-10 | On the vivo |
+| AC-19 | A short run on the vivo. A whole night is a known gap |
 | AC-20 | Unit tests on the simulator that call the job's work directly, also when iOS ends it early. The switch and the texts in pictures |
-| AC-21 | On a real iPhone, later |
+| AC-21 | None, a known gap |
 
 Every part ends with all checks from scratch on both platforms.
 
 ## Checks
 
 - [x] Review and security testing: in the plans of the parts
-- [x] Testing: in the plans of the parts. AC-19 and AC-21 are open
+- [x] Testing: in the plans of the parts. AC-19 and AC-21 are known gaps

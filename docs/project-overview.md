@@ -105,7 +105,7 @@ adb exec-in run-as dev.taiphuong.motif sh -c 'cat > files/models/<file name>' < 
 | Public API of `api` modules | Kotlin ABI validation | `checkKotlinAbi` |
 | Coverage | Kover, at least 80% of the lines in each `:domain:x` and `:data:x` module | `koverVerify`, part of `check` |
 | Python scripts | `unittest` | `scripts/` |
-| Whole journeys on a device | By hand, at the end of a milestone | None |
+| Whole journeys | By hand on the Android emulator and the iOS simulator, at the end of a milestone | None |
 
 Rules:
 
@@ -123,6 +123,7 @@ Rules:
   - Record a new baseline only for an intended change.
 - **A bug fix starts with a failing test.** Other tests come from the plan of the feature.
 - **No end-to-end tests.** They took too long.
+- **No real device.** What needs a running app is checked on the emulator or the simulator, also when a plan or a criterion names a phone. The report then says what only a phone could show, such as real speed, heat, or how a brand limits work in the background. That is a known gap, and no work waits for it.
 
 By hand, on a release build: open Feed, Detail, Library and Settings, save a design and restart, and download a model when that code changed. This covers what no test does: the entry builders, a restart, the Keystore, the Keychain and R8.
 
@@ -149,10 +150,10 @@ Commands are in `.claude/rules/conventions.md` and `.claude/rules/ios.md`.
 **Models**
 - Leaving the app while a model loads can freeze it half loaded until the app is opened again.
 - A right SHA-256 says which file it is, not that it is harmless.
-- On the vivo the nightly job runs only after changed phone settings, and only while Motif is still open in the background. A whole night was not tried yet.
+- On the vivo the nightly job runs only after changed phone settings, and only while Motif is still open in the background. Settings has a hint for that. Whether it makes designs during a whole night was not tried.
 
 **iOS**
-- Only simulators were tried: no real speed, GPU, memory, locked Keychain or store review.
-- Nobody has seen iOS start the nightly job. A simulator can't, and there is no iPhone yet.
+- Only simulators were tried: no real speed, GPU, memory, airplane mode, locked Keychain or store review.
+- Nobody has seen iOS start the nightly job. A simulator can't.
 - The Keychain item stays after the app is deleted, and a new install uses it again.
 - A new iOS version can shift text and so change the pictures.

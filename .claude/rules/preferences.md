@@ -41,4 +41,4 @@ What the developer wants. These win over `conventions.md`.
 - Look at each new or changed picture once.
 - Measure performance once, only when the change draws during a drag or scroll.
 - While building, check only the changed modules. At the end of a part, the `testing` phase runs every unit, screenshot and architecture test once from scratch, on both platforms.
-- At most 15 minutes on a device for each pull request.
+- By hand only on the Android emulator and the iOS simulator, never on a real device. At most 15 minutes for each pull request.

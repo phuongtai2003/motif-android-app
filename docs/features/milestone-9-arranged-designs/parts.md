@@ -52,4 +52,4 @@ Two pull requests, and the final test:
 2. Create: the type "screen" in the sorting, all types in the chooser, the new texts, and the message for small models.
 
 - **Decide in the plan:** whether the sorting can name the parts in the same reply, which would save the second step.
-- **At the end:** 15 minutes on the vivo for AC-5 and AC-18, then the brief and the history are updated.
+- **At the end:** 15 minutes on the emulator for AC-5 and AC-18, then the brief and the history are updated.

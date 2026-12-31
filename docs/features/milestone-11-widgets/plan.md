@@ -137,7 +137,7 @@ No change of the database.
   The two misses: "which day it is" became a clock, and "motivating words for the gym" a list. Asked for 7 lines, the model wrote 6 in three of three tries, so a quote widget must work with fewer.
 - **The iOS clock is not proven.** Apple asks for updates at least 5 minutes apart, a clock needs one each minute, and developers report that such widgets sometimes stop for a while. A text that counts up from midnight also works without updates, but shows seconds. If neither is good, iOS starts without the clock.
 - **Picture and live parts may not line up** on every font and launcher. This and the iOS clock are the first thing to try, before any other work.
-- **The vivo's launcher** may refuse "Add to home screen" or stop updates in the background. Not tried.
+- **A brand's own launcher,** such as the vivo's, may refuse "Add to home screen" or stop updates in the background. The emulator can't show that.
 - **A real iPhone** needs a signing team, which is still open in the brief.
 - **Android limits the pictures of one widget** to one and a half screens. Three sizes fit by calculation, not by test.
 - **Google has a similar feature.** "Create My Widget" came to the Pixel 10 and 11 in November 2026. Motif's works offline, on other phones and on iOS, and shows the prompt.
@@ -149,7 +149,7 @@ No change of the database.
 | AC-1, AC-2 | The requests on the real model, on a computer and on the test screen. Unit tests with `FakeModelEngine` |
 | AC-3 to AC-5 | ViewModel tests, and by hand on both platforms |
 | AC-6 | Screenshot tests of the templates, and one look at each size on a home screen |
-| AC-7 | By hand, a day on the vivo and on the iOS simulator |
+| AC-7 | By hand, a day on the Android emulator and on the iOS simulator |
 | AC-8 to AC-10 | Unit tests with a set clock. One restart by hand |
 | AC-11 | Architecture test for who may open a connection, and a local server in place of the weather service |
 
