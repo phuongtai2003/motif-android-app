@@ -107,7 +107,8 @@ private data class FooterState(
     val loadMore: LoadMoreState = LoadMoreState.Paused,
 )
 
-private const val READY_LINE = "Load more asks the model for 20 new designs, one by one. Quick mix adds 20 at once."
+private const val READY_LINE =
+    "Load more adds 20 new designs, some of them written by the model. Quick mix adds 20 at once."
 private const val BATTERY_SAVER_LINE = "The phone is saving battery, so the rest was mixed without the model."
 private const val NOT_STORED_LINE = "Couldn't add designs. Check the free space on this phone."
 
@@ -168,11 +169,23 @@ class FeedScreenTest {
     private var cancelClicks = 0
     private var timesNearEnd = 0
 
-    private val chips = listOf("All", "Cards", "Buttons")
+    private val firstChips = listOf("All", "Screens", "Cards", "Buttons")
+    private val otherChips = listOf(
+        "Inputs",
+        "Toggles",
+        "Navigation bars",
+        "Lists",
+        "Charts",
+        "Loaders",
+        "Date pickers",
+        "Empty states",
+    )
     private val isRadioButton = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
     private val isSelectedCell = isSelected() and !isRadioButton
     private val isLoadingIndicator = hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)
     private val isLiveMessage = SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite)
+    private val isTypeBar = hasScrollToIndexAction() and
+        SemanticsMatcher.keyIsDefined(SemanticsProperties.HorizontalScrollAxisRange)
     private val isGrid = hasScrollToIndexAction() and
         SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
 
@@ -247,14 +260,19 @@ class FeedScreenTest {
     }
 
     @Test
-    fun `the bar shows All and each type with a template, and only All is selected and has the check`() {
+    fun `the bar shows All and each of the 11 types, and only All is selected and has the check`() {
         show(tidalGlass, lemonPress)
 
-        chips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed().assert(isRadioButton) }
-        composeRule.onNodeWithText("All").assertIsSelected()
-        assertEquals(listOf("All"), chips.filter { hasIcon(it) })
-        composeRule.onAllNodes(isRadioButton).assertCountEquals(chips.size)
         composeRule.onAllNodes(isRadioButton and isSelected()).assertCountEquals(1)
+        composeRule.onNodeWithText("All").assertIsSelected()
+        val chips = firstChips + otherChips
+        val chipsWithCheck = chips.filterIndexed { index, chip ->
+            composeRule.onNode(isTypeBar).performScrollToIndex(index)
+            composeRule.onNodeWithText(chip).assertIsDisplayed().assert(isRadioButton)
+            hasIcon(chip)
+        }
+        assertEquals(listOf("All"), chipsWithCheck)
+        assertEquals(ComponentType.entries.size + 1, chips.size)
     }
 
     @Test
@@ -296,7 +314,7 @@ class FeedScreenTest {
         show(*manyDesigns)
         composeRule.onNode(isGrid).performScrollToIndex(manyDesigns.lastIndex)
         val chip = composeRule.onNodeWithText("Buttons").fetchSemanticsNode().boundsInRoot
-        val besideTheChips = Offset(screen().right - 40, chip.center.y)
+        val besideTheChips = Offset(chip.right + 4, chip.center.y)
         val cards = composeRule.onAllNodes(hasContentDescription(", card", substring = true)).fetchSemanticsNodes()
         assertTrue(cards.any { besideTheChips in it.boundsInRoot })
 
@@ -348,7 +366,7 @@ class FeedScreenTest {
         showWithMix(MixState.FAILED, cells = emptyList())
 
         composeRule.onNodeWithText(lineOf(MixState.FAILED)).assertIsDisplayed()
-        chips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        firstChips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
         composeRule.assertControlsHaveRoomForAFinger()
         composeRule.onNodeWithText("Retry").performClick()
 
@@ -359,7 +377,7 @@ class FeedScreenTest {
     fun `without a design and a failure the loading indicator comes after 300 ms`() {
         listOf(MixState.READY, MixState.WORKING, MixState.ADDED).forEach { assertTrue(FeedUiState(mix = it).isLoading) }
         showWithMix(MixState.WORKING, cells = emptyList())
-        chips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        firstChips.forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
 
         composeRule.mainClock.advanceTimeBy(250)
         composeRule.onAllNodes(isLoadingIndicator, useUnmergedTree = true).assertCountEquals(0)
@@ -911,7 +929,7 @@ class FeedScreenTest {
             tasteSettings,
             models,
             AddQuickMix(designs, planFeedPage),
-            LoadMore(fillFeedPage),
+            LoadMore(fillFeedPage, designs),
             StartFeedAgain(designs, planFeedPage, tasteSettings, OneTasteChangeAtATime()),
             RateDesign(designs, FakeCollectionRepository(), templates, taste),
         )
@@ -1054,7 +1072,7 @@ class FeedScreenTest {
             FeedIntent.StartAgain,
             -> error("Sent by FeedScreen only")
 
-            FeedIntent.NearEnd -> timesNearEnd++
+            is FeedIntent.NearEnd -> timesNearEnd++
 
             FeedIntent.QuickMix -> quickMixClicks++
 

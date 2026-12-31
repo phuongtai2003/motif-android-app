@@ -3,6 +3,7 @@ package dev.taiphuong.motif.shared
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -85,7 +86,7 @@ class LoadMoreTest {
 
     @Test
     fun `a page goes on in the reel and Create, and a request there waits for one reply of it`() {
-        showApp()
+        showCards()
         scrollToTheEnd()
         waitFor(hasText("0 of 20 designs ready"))
 
@@ -113,7 +114,7 @@ class LoadMoreTest {
 
     @Test
     fun `Feed asks no model when it opens, and a scroll makes one page also when the reel is opened over its end`() {
-        showApp()
+        showCards()
         waitFor(hasContentDescription("Slow Harbor 1, card"))
         assertEquals(emptyList(), engine.prompts.toList())
 
@@ -132,7 +133,7 @@ class LoadMoreTest {
 
     @Test
     fun `a swipe near the end of the reel makes one page and its first design takes the place of the last page`() {
-        showApp()
+        showCards()
         tap(hasContentDescription("Slow Harbor 1, card"))
         waitFor(hasContentDescription("Customize"))
         swipeReel(times = 9)
@@ -158,7 +159,7 @@ class LoadMoreTest {
 
     @Test
     fun `a flick down on the text of the last page goes one design back`() {
-        showApp()
+        showCards()
         tap(hasContentDescription("Slow Harbor 1, card"))
         waitFor(hasContentDescription("Customize"))
         swipeReel(times = 20)
@@ -174,7 +175,7 @@ class LoadMoreTest {
     @Test
     @Config(qualifiers = "w1280dp-h800dp-mdpi")
     fun `in two panes a tap on the last design in Feed leaves the last page`() {
-        showApp()
+        showCards()
         scrollToTheEnd()
         tap(hasContentDescription("Slow Harbor 20, card"))
         waitFor(hasContentDescription("Slow Harbor 20, Card"))
@@ -184,6 +185,42 @@ class LoadMoreTest {
         tap(hasContentDescription("Slow Harbor 20, card"))
 
         composeRule.onNode(hasContentDescription("Slow Harbor 20, Card")).assertIsDisplayed()
+    }
+
+    @Test
+    fun `each time the end of Screens comes near in Feed one more page is added`() {
+        showApp()
+        tap(hasText("Screens"))
+        waitFor(startsWithName(firstStoredName()))
+
+        scrollToTheEnd()
+        waitUntil { designs.addedPages.size == 2 }
+        composeRule.waitForIdle()
+        scrollToTheEnd()
+
+        waitUntil { designs.addedPages.size == 3 }
+    }
+
+    @Test
+    fun `the end of Screens that comes near in the reel adds one page`() {
+        showApp()
+        tap(hasText("Screens"))
+        tap(startsWithName(firstStoredName()))
+        waitFor(hasContentDescription("Customize"))
+
+        swipeReel(times = 10)
+        waitUntil { loadMore.state.value == LoadMoreState.Done(mixedBecause = null) }
+
+        assertEquals(listOf(20, 20), designs.addedPages.map { it.size })
+    }
+
+    private fun firstStoredName(): String {
+        waitUntil { designs.addedPages.size == 1 }
+        return designs.addedPages.first().first().title
+    }
+
+    private fun startsWithName(name: String) = SemanticsMatcher("starts with $name") { node ->
+        node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it.startsWith("$name,") }
     }
 
     private fun swipeReel(times: Int) = repeat(times) {
@@ -207,6 +244,11 @@ class LoadMoreTest {
     private fun tap(matcher: SemanticsMatcher) {
         waitFor(matcher)
         composeRule.onNode(matcher).performClick()
+    }
+
+    private fun showCards() {
+        showApp()
+        tap(hasText("Cards"))
     }
 
     private fun showApp() = composeRule.runOnUiThread {

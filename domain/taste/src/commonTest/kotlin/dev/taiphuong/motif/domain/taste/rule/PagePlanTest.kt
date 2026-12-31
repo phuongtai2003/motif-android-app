@@ -4,13 +4,22 @@ import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
+import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Palette
+import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.StylePreset
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
+import dev.taiphuong.motif.domain.taste.model.Picks
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import kotlin.random.Random
 import kotlin.test.Test
@@ -20,12 +29,35 @@ import kotlin.test.assertTrue
 
 private const val SEED = 7
 private const val LONGEST_WORD = 8
+private const val PAGES = 100
+private const val WEIGHT_OF_A_PICK = 11.0
+private val loudStyles = setOf("brutalist", "retro", "playful")
 
 class PagePlanTest {
     private val texts = sampleThemeTexts
     private val material = DesignMaterial(listOf(musicCard03, sampler01, ctaButton01), variedPresets, texts)
     private val oneTone = variedPresets.copy(tones = variedPresets.tones.take(1))
     private val oneToneAndTheme = material.copy(presets = oneTone, texts = texts.copy(themes = texts.themes.take(1)))
+    private val manyPresets = Presets(
+        styles = listOf("glassmorphism", "minimal", "brutalist", "playful", "editorial", "retro", "futuristic")
+            .map { StylePreset(it, ranges = emptyMap()) },
+        tones = listOf("warm", "cool", "neon", "earthy", "pastel", "mono", "midnight")
+            .mapIndexed { index, name -> toneOf(name, index) },
+    )
+    private val mixedMaterial = DesignMaterial(
+        templates = material.templates,
+        presets = manyPresets,
+        texts = texts.copy(toneWords = manyPresets.tones.associate { it.name to listOf("Amber", "Misty") }),
+        readyMade = sampleReadyMade,
+    )
+    private val severalPicks = Picks(
+        listOf("food", "games", "nature").map { Tag(TagKind.THEME, it) } +
+            listOf("minimal", "retro").map { Tag(TagKind.STYLE, it) } +
+            listOf("warm", "mono").map { Tag(TagKind.TONE, it) },
+    )
+    private val severalTastes = Tastes(severalPicks.tags.associateWith { WEIGHT_OF_A_PICK })
+    private val typesOfAPage =
+        ComponentType.entries.associateWith { 1 } + mapOf(ComponentType.SCREEN to 8, ComponentType.CARD to 3)
 
     @Test
     fun `a page has 20 recipes of the wished type`() {
@@ -133,6 +165,135 @@ class PagePlanTest {
         }
     }
 
+    @Test
+    fun `each of 100 mixed pages has 8 screens and 3 cards and one of each other type and no subject comes too soon`() {
+        listOf(Tastes(), severalTastes).forEach { tastes ->
+            val designs = mixedPages(PAGES, tastes = tastes)
+
+            designs.chunked(DESIGNS_IN_A_PAGE).forEach { page -> assertEquals(typesOfAPage, page.typeCounts()) }
+            val subjects = designs.map(::subjectOf)
+            subjects.forEachIndexed { index, subject ->
+                val before = subjects.subList(maxOf(0, index - DESIGNS_UNTIL_A_SUBJECT_IS_RESTED), index)
+                assertTrue(subject !in before, "$subject comes again at $index")
+            }
+        }
+    }
+
+    @Test
+    fun `5 designs of the onboarding are followed by 8 screens and 7 types that are still missing`() {
+        repeat(PAGES) { seed ->
+            val firstDesigns = planTaste(mixedMaterial, severalPicks, severalTastes, Random(seed))
+
+            val page = planPage(mixedMaterial, PageWish(null, severalTastes, emptyList()), Random(-seed), firstDesigns)
+
+            assertEquals(firstDesigns, page.take(5))
+            assertEquals(20, page.size)
+            val otherTypes = page.drop(5).map(::typeOf)
+            assertEquals(8, otherTypes.count { it == ComponentType.SCREEN })
+            val componentTypes = otherTypes - List(8) { ComponentType.SCREEN }.toSet()
+            assertEquals(7, componentTypes.distinct().size)
+            assertTrue(componentTypes.none { it in firstDesigns.map(::typeOf) }, "$componentTypes")
+        }
+    }
+
+    @Test
+    fun `with 3 themes and 2 styles and 2 tones more than half match in each and some match nothing`() {
+        val designs = mixedPages(PAGES, tastes = severalTastes)
+
+        TagKind.entries.forEachIndexed { place, kind ->
+            val picks = severalPicks.namesOf(kind)
+            val matches = designs.count { it.tags[place] in picks }
+            assertTrue(matches > designs.size / 2, "$matches of ${designs.size} match in $kind")
+        }
+        val picks = severalPicks.tags.map { it.name }
+        val surprises = designs.count { design -> design.tags.none { it in picks } }
+        assertTrue(surprises >= PAGES, "$surprises designs in $PAGES pages match nothing")
+    }
+
+    @Test
+    fun `without tastes each theme and style and tone comes evenly`() {
+        val designs = mixedPages(PAGES).filter { it.blocks != null }
+
+        val namesOfEachKind = listOf(
+            sampleReadyMade.map { it.theme }.distinct(),
+            manyPresets.styles.map { it.name },
+            manyPresets.tones.map { it.name },
+        )
+        namesOfEachKind.forEachIndexed { place, names ->
+            val even = designs.size.toDouble() / names.size
+            names.forEach { name ->
+                val count = designs.count { it.tags[place] == name }
+                assertTrue(count in (even * 0.7).toInt()..(even * 1.3).toInt(), "$name comes $count times, not $even")
+            }
+        }
+    }
+
+    @Test
+    fun `a picked type fills three pages with 20 subjects each and a returning one has other colors`() {
+        ComponentType.entries.forEach { type ->
+            val designs = mixedPages(count = 3, type)
+
+            assertEquals(60, designs.size)
+            assertEquals(setOf(type), designs.map(::typeOf).toSet())
+            designs.chunked(DESIGNS_IN_A_PAGE).forEach { page -> assertEquals(20, page.distinctBy(::subjectOf).size) }
+            designs.groupBy(::subjectOf).values.forEach { uses ->
+                uses.zipWithNext { before, after -> assertNotEquals(colorsOf(before), colorsOf(after), "$after") }
+            }
+        }
+    }
+
+    @Test
+    fun `each design of blocks has every token and loud looks come only in the three loud styles`() {
+        val designs = mixedPages(PAGES).filter { it.blocks != null }
+
+        designs.forEach { assertEquals(defaultTokens.keys, it.tokens.keys) }
+        val stylesOfLoudLooks = designs.filter { design -> design.blocks?.looks.orEmpty().values.any { it.isLoud } }
+            .map { it.tags[1] }
+        assertEquals(loudStyles, stylesOfLoudLooks.toSet())
+    }
+
+    @Test
+    fun `on a page for the model only the 3 cards and the button come from templates`() {
+        repeat(PAGES) { seed ->
+            val page = mixedPages(count = 1, isForModel = true, seed = seed)
+
+            assertEquals(typesOfAPage, page.typeCounts())
+            assertEquals(16, page.count { it.blocks != null })
+            val typesOfTemplates = page.filter { it.blocks == null }.map(::typeOf)
+            assertEquals(List(3) { ComponentType.CARD } + ComponentType.BUTTON, typesOfTemplates.sorted())
+        }
+    }
+
+    @Test
+    fun `the model gets only templates for cards and buttons and nothing for another type`() {
+        ComponentType.entries.forEach { type ->
+            val templates = mixedPages(count = 1, type, isForModel = true).count { it.blocks == null }
+
+            assertEquals(if (type == ComponentType.CARD || type == ComponentType.BUTTON) 20 else 0, templates, "$type")
+        }
+    }
+
+    private fun mixedPages(
+        count: Int,
+        type: ComponentType? = null,
+        tastes: Tastes = Tastes(),
+        isForModel: Boolean = false,
+        seed: Int = SEED,
+    ): List<Recipe> {
+        val random = Random(seed)
+        return (0 until count).fold(emptyList()) { recipes, _ ->
+            val newestFirst = designsOf(recipes.asReversed().take(NEWEST_DESIGNS_TO_COMPARE))
+            recipes + planPage(mixedMaterial, PageWish(type, tastes, newestFirst, isForModel), random)
+        }
+    }
+
+    private fun typeOf(recipe: Recipe): ComponentType =
+        recipe.blocks?.type ?: mixedMaterial.templates.single { it.id == recipe.template }.type
+
+    private fun subjectOf(recipe: Recipe): String = if (recipe.blocks == null) recipe.template else recipe.title
+
+    private fun List<Recipe>.typeCounts(): Map<ComponentType, Int> = groupingBy(::typeOf).eachCount()
+
     private fun planPages(
         count: Int,
         material: DesignMaterial = this.material,
@@ -145,7 +306,10 @@ class PagePlanTest {
     }
 
     private fun wish(type: ComponentType?, stored: List<Recipe>) =
-        PageWish(type, Tastes(), stored.mapIndexed { index, recipe -> Design(DesignId(index + 1L), recipe) })
+        PageWish(type, Tastes(), designsOf(stored))
+
+    private fun designsOf(recipes: List<Recipe>) =
+        recipes.mapIndexed { index, recipe -> Design(DesignId(index + 1L), recipe) }
 
     private fun buttonWith(colors: Map<String, TokenValue>) =
         Recipe(ctaButton01.id, title = "Stored", slots = emptyMap(), tokens = colors, tags = emptyList())
@@ -153,4 +317,10 @@ class PagePlanTest {
     private fun themeNamed(name: String) = texts.themes.single { it.name == name }
 
     private fun colorsOf(recipe: Recipe) = recipe.tokens.filterValues { it is TokenValue.Color }
+
+    private fun toneOf(name: String, number: Int): TonePreset {
+        val colors = variedPresets.tones.first().palettes.first().colors
+        val palettes = List(3) { Palette(colors + ("bg" to TokenValue.Color("#FF${number}00$it"))) }
+        return TonePreset(name, palettes)
+    }
 }

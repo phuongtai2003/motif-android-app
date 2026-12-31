@@ -18,6 +18,7 @@ import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.design.model.Design
@@ -123,26 +124,13 @@ class FeedViewModelTest {
     }
 
     @Test
-    fun `the types are the ones with a template in the order of ComponentType and none is selected`() = runTest {
-        val templates = FakeTemplateRepository(
-            listOf(musicCard03.copy(type = ComponentType.LOADER), buttonTemplate, musicCard03, musicCard03),
-        )
-
-        val state = viewModelOf(FakeDesignRepository(listOf(tidalGlass)), templates).state.value
-
-        assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON, ComponentType.LOADER), state.types)
-        assertNull(state.selectedType)
-    }
-
-    @Test
-    fun `a screen in the feed has a cell but the types don't name it`() = runTest {
+    fun `a screen in the feed has a cell`() = runTest {
         val screen = Design(DesignId(3), sampleBlocks.first().recipe)
 
         val viewModel = viewModelOf(FakeDesignRepository(listOf(screen, tidalGlass)))
 
         assertEquals(listOf(ComponentType.SCREEN, ComponentType.CARD), viewModel.shownCells().map { it.type })
         assertFalse(viewModel.state.value.firstHasNoCell)
-        assertEquals(listOf(ComponentType.CARD, ComponentType.BUTTON), viewModel.state.value.types)
     }
 
     @Test
@@ -451,18 +439,31 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(repository)
         runCurrent()
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         engine.answerFor(designs = 2)
         viewModel.awaitLoadMore(LoadMoreState.Working(2))
 
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
         runCurrent()
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(repository.observeFeedIds(ComponentType.CARD).first().last()))
         engine.answerFor(designs = 20)
         viewModel.awaitLoadMore(LoadMoreState.Done(mixedBecause = null))
 
         assertEquals(List(2) { ctaButton01.id } + List(20) { musicCard03.id }, repository.templateOfEachPage())
+    }
+
+    @Test
+    fun `another chip right after the end came near starts no page of the old type`() = runTest {
+        useQueuedMain()
+        val viewModel = viewModelOf(repositoryWithBothTypes())
+        runCurrent()
+
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.CARD))
+        runCurrent()
+
+        assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
     }
 
     @Test
@@ -473,7 +474,7 @@ class FeedViewModelTest {
         runCurrent()
 
         assertFalse(viewModel.state.value.startsNextPageByItself)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         runCurrent()
 
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
@@ -490,7 +491,7 @@ class FeedViewModelTest {
         awaitEndOfMix(viewModel, MixState.FAILED)
 
         assertFalse(viewModel.state.value.startsNextPageByItself)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         runCurrent()
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
 
@@ -508,7 +509,7 @@ class FeedViewModelTest {
         val writes = HeldWrites(repository, designsAtOnce = 1)
         val viewModel = viewModelOf(writes)
         runCurrent()
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         engine.answerFor(designs = 20)
         writes.started.await()
 
@@ -531,7 +532,7 @@ class FeedViewModelTest {
         val writes = HeldWrites(repository, designsAtOnce = 1)
         val viewModel = viewModelOf(writes)
         runCurrent()
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         engine.answerFor(designs = 20)
         writes.started.await()
 
@@ -560,7 +561,7 @@ class FeedViewModelTest {
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
         assertFalse(viewModel.state.value.startsNextPageByItself)
         engine.answerFor(designs = 1)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         runCurrent()
         assertEquals(LoadMoreState.Paused, viewModel.state.value.loadMore)
         assertEquals(5, viewModel.shownCells().size)
@@ -580,7 +581,7 @@ class FeedViewModelTest {
         writes.started.await()
 
         viewModel.onIntent(FeedIntent.LoadMore)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         runCurrent()
 
         assertEquals(LoadMoreState.Ready, viewModel.state.value.loadMore)
@@ -656,14 +657,14 @@ class FeedViewModelTest {
         val failure = LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY)
         engine.reply = EngineReply.Failed(FailureReason.OUT_OF_MEMORY, "no memory")
         engine.answerFor(designs = 1)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         viewModel.awaitLoadMore(failure)
 
         viewModel.onIntent(FeedIntent.QuickMix)
         awaitEndOfMix(viewModel, MixState.ADDED)
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         runCurrent()
         assertEquals(failure, viewModel.state.value.loadMore)
         assertFalse(viewModel.state.value.startsNextPageByItself)
@@ -735,6 +736,23 @@ class FeedViewModelTest {
         awaitEndOfMix(viewModel, MixState.ADDED)
 
         assertEquals(List(20) { buttonTemplate.id }, repository.addedPages.single().map { it.template })
+    }
+
+    @Test
+    fun `each type without a design in Feed fills itself with 20 of its own`() = runTest {
+        useQueuedMain()
+        ComponentType.entries.forEach { type ->
+            val otherType = if (type == ComponentType.CARD) lemonPress else tidalGlass
+            val repository = FakeDesignRepository(listOf(otherType), bothTemplates)
+            val viewModel = viewModelOf(repository, FakeTemplateRepository(bothTemplates, readyMade = sampleReadyMade))
+            runCurrent()
+
+            viewModel.onIntent(FeedIntent.SelectType(type))
+            awaitEndOfMix(viewModel, MixState.ADDED)
+
+            assertEquals(20, repository.addedPages.single().size)
+            assertEquals(List(20) { type }, viewModel.shownCells().map { it.type })
+        }
     }
 
     @Test
@@ -913,6 +931,27 @@ class FeedViewModelTest {
         viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
 
         assertEquals(listOf(lemonPress.id), viewModel.state.value.ids)
+    }
+
+    @Test
+    fun `the ids are empty until the ones of the picked type or of the new Feed are read`() = runTest {
+        useQueuedMain()
+        val repository = repositoryWithBothTypes()
+        val viewModel = viewModelOf(repository)
+        runCurrent()
+
+        viewModel.onIntent(FeedIntent.SelectType(ComponentType.BUTTON))
+        assertEquals(emptyList(), viewModel.state.value.ids)
+        runCurrent()
+        assertEquals(listOf(lemonPress.id), viewModel.state.value.ids)
+
+        repository.startNewDay(emptyList())
+        runCurrent()
+        assertEquals(listOf(tidalGlass.id, lemonPress.id), viewModel.state.value.ids)
+
+        repository.startNewDay(emptyList())
+        runCurrent()
+        assertEquals(listOf(tidalGlass.id, lemonPress.id), viewModel.state.value.ids)
     }
 
     @Test
@@ -1215,7 +1254,7 @@ class FeedViewModelTest {
         val viewModel = viewModelOf(repository, loadMore = loadMore)
         val store = ViewModelStore().apply { put("feed", viewModel) }
         runCurrent()
-        viewModel.onIntent(FeedIntent.NearEnd)
+        viewModel.onIntent(FeedIntent.NearEnd(lemonPress.id))
         engine.answerFor(designs = 1)
         viewModel.awaitLoadMore(LoadMoreState.Working(1))
         runCurrent()
@@ -1296,7 +1335,7 @@ class FeedViewModelTest {
         val planFeedPage = PlanFeedPage(repository, templates, readTastes)
         val generateRecipe = GenerateRecipe(ModelSession(engine, models, backgroundScope))
         val fillFeedPage = FillFeedPage(planFeedPage, templates, repository, generateRecipe, phoneCondition)
-        return LoadMore(fillFeedPage, backgroundScope)
+        return LoadMore(fillFeedPage, repository, backgroundScope)
     }
 
     private suspend fun FeedViewModel.awaitMix(mix: MixState) = state.first { it.mix == mix }

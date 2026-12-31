@@ -8,6 +8,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
@@ -99,6 +100,15 @@ class AddQuickMixTest {
 
         assertEquals(FeedWriteResult.Failed, result)
         assertEquals(emptyList(), designRepository.addedPages)
+    }
+
+    @Test
+    fun `with ready-made designs a quick mix stores a mixed page`() = runTest {
+        val repository = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+
+        AddQuickMix(designRepository, PlanFeedPage(designRepository, repository, readTastes))(type = null, Random(SEED))
+
+        assertMixedPage(designRepository.addedPages.single())
     }
 
     private fun planFeedPageWith(readTastes: ReadTastes) =

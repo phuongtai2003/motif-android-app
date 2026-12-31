@@ -21,10 +21,12 @@ class PlanFeedPage(
         type: ComponentType?,
         random: Random,
         firstDesigns: List<Recipe> = emptyList(),
+        isForModel: Boolean = false,
     ): List<Recipe>? = withContext(Dispatchers.Default) {
         val newestFirst = designRepository.newestOfFeed(NEWEST_DESIGNS_TO_COMPARE) ?: return@withContext null
         val tastes = readTastes() ?: return@withContext null
-        val wish = PageWish(type, tastes, newestFirst)
-        planPage(templateRepository.designMaterial(), wish, random, firstDesigns)
+        val wish = PageWish(type, tastes, newestFirst, isForModel)
+        val material = templateRepository.designMaterial().copy(readyMade = templateRepository.readyMade())
+        planPage(material, wish, random, firstDesigns)
     }
 }

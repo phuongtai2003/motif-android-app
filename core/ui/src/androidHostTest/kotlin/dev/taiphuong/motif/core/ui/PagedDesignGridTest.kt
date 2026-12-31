@@ -109,7 +109,7 @@ class PagedDesignGridTest {
     private var waitsForTheEnd by mutableStateOf(true)
     private val designsNotForMe = mutableListOf<DesignId>()
     private var designToShow by mutableStateOf<DesignId?>(null)
-    private var idsOfList = (1L..200).map(::DesignId)
+    private var idsOfList by mutableStateOf((1L..200).map(::DesignId))
     private var isGridAway by mutableStateOf(false)
 
     @After
@@ -482,6 +482,7 @@ class PagedDesignGridTest {
     @Test
     fun `the end is near once as soon as only 9 designs are left below the screen`() {
         feed.value = cellsOf(1..20)
+        idsOfList = (1L..20).map(::DesignId)
         composeRule.setContent { Grid() }
         composeRule.waitForIdle()
         assertEquals(0, timesNearEnd)
@@ -489,6 +490,7 @@ class PagedDesignGridTest {
         scrollUntilLastVisibleIs(10)
         assertEquals(0, timesNearEnd)
         feed.value = cellsOf(1..19)
+        idsOfList = (1L..19).map(::DesignId)
         composeRule.waitForIdle()
         assertEquals(1, timesNearEnd)
         grid().performScrollToIndex(19)
@@ -500,6 +502,7 @@ class PagedDesignGridTest {
     @Test
     fun `the end is near again when somebody waits for it again and not before`() {
         feed.value = cellsOf(1..20)
+        idsOfList = (1L..20).map(::DesignId)
         composeRule.setContent { Grid() }
         grid().performScrollToIndex(20)
         composeRule.waitForIdle()
@@ -513,6 +516,7 @@ class PagedDesignGridTest {
 
         waitsForTheEnd = false
         feed.update { it + cellsOf(21..40) }
+        idsOfList = (1L..40).map(::DesignId)
         composeRule.waitForIdle()
         waitsForTheEnd = true
         composeRule.waitForIdle()
@@ -522,6 +526,7 @@ class PagedDesignGridTest {
     @Test
     fun `an empty grid is never near its end, but a footer without cells is`() {
         feed.value = emptyList()
+        idsOfList = listOf(DesignId(1))
         var footerWithoutCells by mutableStateOf(false)
         composeRule.setContent { Grid(footerWithoutCells) }
         composeRule.waitForIdle()

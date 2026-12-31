@@ -7,10 +7,12 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -28,17 +30,7 @@ class StartNewDayTest {
     private val designRepository = FakeDesignRepository(templates = templates)
     private val tasteRepository = FakeTasteRepository()
     private val tasteSettingsRepository = FakeTasteSettingsRepository()
-    private val startNewDay = StartNewDay(
-        designRepository,
-        PlanFeedPage(
-            designRepository,
-            FakeTemplateRepository(templates, presets = variedPresets),
-            ReadTastes(tasteRepository, tasteSettingsRepository),
-        ),
-        tasteSettingsRepository,
-        OneTasteChangeAtATime(),
-        today = { today },
-    )
+    private val startNewDay = startNewDayWith(FakeTemplateRepository(templates, presets = variedPresets))
 
     @Test
     fun `nothing changes on the day on which Feed started`() = runTest {
@@ -117,6 +109,28 @@ class StartNewDayTest {
             assertEquals(today, tasteSettingsRepository.feedDay())
         }
     }
+
+    @Test
+    fun `with ready-made designs a new day stores a mixed page`() = runTest {
+        feedWithUnseen(count = 0)
+        val repository = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+
+        startNewDayWith(repository)()
+
+        assertMixedPage(designRepository.newDayPages.single())
+    }
+
+    private fun startNewDayWith(templateRepository: TemplateRepository) = StartNewDay(
+        designRepository,
+        PlanFeedPage(
+            designRepository,
+            templateRepository,
+            ReadTastes(tasteRepository, tasteSettingsRepository),
+        ),
+        tasteSettingsRepository,
+        OneTasteChangeAtATime(),
+        today = { today },
+    )
 
     private suspend fun feedWithUnseen(count: Int) {
         designRepository.setDesigns(seenDesigns + List(count) { sampleDesign(it + 10L, title = "Unseen $it") })

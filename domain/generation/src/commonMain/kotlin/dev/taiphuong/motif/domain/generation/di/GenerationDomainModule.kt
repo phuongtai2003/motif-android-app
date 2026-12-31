@@ -20,7 +20,7 @@ import org.koin.dsl.module
 
 val generationDomainModule: Module = module {
     single { ModelSession(get(), get()) }
-    single { LoadMore(get()) }
+    single { LoadMore(get(), get()) }
     factoryOf(::CreateDesign)
     factoryOf(::DeleteModel)
     factoryOf(::DownloadModel)

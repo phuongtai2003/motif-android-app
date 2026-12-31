@@ -29,13 +29,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun TypeBar(
-    types: List<ComponentType>,
     selectedType: ComponentType?,
     onTypeSelect: (ComponentType?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     ChoiceChips(
-        choices = listOf(null) + types,
+        choices = listOf(null) + ComponentType.entries,
         selectedChoice = selectedType,
         onSelect = onTypeSelect,
         label = { type -> stringResource(type.labelResource()) },

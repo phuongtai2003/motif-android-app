@@ -58,10 +58,10 @@ internal class FeedViewModel(
     private val _effects = Channel<FeedEffect>(Channel.BUFFERED)
     val effects: Flow<FeedEffect> = _effects.receiveAsFlow()
     private var emptyCheck: Job? = null
+    private var nextPage: Job? = null
     private val seenDesigns = mutableSetOf<DesignId>()
 
     init {
-        viewModelScope.launch { showTypesWithTemplate() }
         viewModelScope.launch { followFirstDesignOfSelectedType() }
         viewModelScope.launch { followIdsOfSelectedType() }
         viewModelScope.launch { followFeedNumber() }
@@ -79,7 +79,7 @@ internal class FeedViewModel(
             is FeedIntent.UndoNotForMe -> bringBack(intent.id)
             is FeedIntent.SelectType -> selectType(intent.type)
             FeedIntent.QuickMix -> quickMix()
-            FeedIntent.NearEnd -> startNextPage()
+            is FeedIntent.NearEnd -> startNextPage(intent.lastDesign)
             FeedIntent.LoadMore -> startTappedPage()
             FeedIntent.CancelLoadMore -> loadMore.pause()
             FeedIntent.Shown, FeedIntent.StartAgain -> startAgainIfWanted()
@@ -95,12 +95,14 @@ internal class FeedViewModel(
 
     private fun selectType(type: ComponentType?) {
         if (type == state.value.selectedType) return
+        nextPage?.cancel()
         loadMore.stop()
         val cells = newCellsOf(type)
         _state.update {
             it.copy(
                 selectedType = type,
                 cells = cells,
+                ids = emptyList(),
                 firstDesign = null,
                 firstHasNoCell = false,
                 mix = it.mix.withoutLastResult(),
@@ -109,8 +111,10 @@ internal class FeedViewModel(
         fillIfEmpty()
     }
 
-    private fun startNextPage() {
-        if (state.value.startsNextPageByItself) loadMore.startByItself(state.value.selectedType)
+    private fun startNextPage(lastDesign: DesignId) {
+        if (!state.value.startsNextPageByItself) return
+        val type = state.value.selectedType
+        nextPage = viewModelScope.launch { loadMore.startByItself(type, lastDesign) }
     }
 
     private fun startTappedPage() {
@@ -190,12 +194,14 @@ internal class FeedViewModel(
             return
         }
         emptyCheck?.cancel()
+        nextPage?.cancel()
         val cells = newCellsOf(type = null)
         _state.update {
             val changesType = it.selectedType != null
             it.copy(
                 selectedType = null,
                 cells = cells,
+                ids = emptyList(),
                 firstDesign = if (changesType) null else it.firstDesign,
                 firstHasNoCell = !changesType && it.firstHasNoCell,
                 mix = it.mix.withoutLastResult(),
@@ -256,11 +262,6 @@ internal class FeedViewModel(
         }
     }
 
-    private suspend fun showTypesWithTemplate() {
-        val typesWithTemplate = templateRepository.templates().map { it.type }
-        _state.update { it.copy(types = ComponentType.entries.filter { type -> type in typesWithTemplate }) }
-    }
-
     private suspend fun followFirstDesignOfSelectedType() {
         state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
             designRepository.observeFirstOfFeed(type).collect { firstDesign ->
@@ -272,8 +273,12 @@ internal class FeedViewModel(
     }
 
     private suspend fun followIdsOfSelectedType() {
-        state.map { it.selectedType }.distinctUntilChanged().collectLatest { type ->
-            designRepository.observeFeedIds(type).collect { ids -> _state.update { it.copy(ids = ids) } }
+        state.map { it.selectedType to it.feedNumber }.distinctUntilChanged().collectLatest { (type, feedNumber) ->
+            designRepository.observeFeedIds(type).collect { ids ->
+                _state.update {
+                    if (it.selectedType == type && it.feedNumber == feedNumber) it.copy(ids = ids) else it
+                }
+            }
         }
     }
 

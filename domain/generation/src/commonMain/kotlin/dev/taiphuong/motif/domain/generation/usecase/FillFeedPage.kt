@@ -19,6 +19,7 @@ import dev.taiphuong.motif.domain.generation.model.requestName
 import dev.taiphuong.motif.domain.generation.rule.completedWith
 import dev.taiphuong.motif.domain.generation.rule.filledWith
 import dev.taiphuong.motif.domain.taste.rule.DESIGNS_IN_A_PAGE
+import dev.taiphuong.motif.domain.taste.rule.DESIGNS_UNTIL_A_SUBJECT_IS_RESTED
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import kotlin.random.Random
 import kotlinx.coroutines.NonCancellable
@@ -42,7 +43,7 @@ class FillFeedPage(
         count: Int = DESIGNS_IN_A_PAGE,
         requestedBy: RequestedBy = RequestedBy.FEED,
     ): Flow<FillStep> = flow {
-        val page = planFeedPage(type, random)?.take(count)
+        val page = planFeedPage(type, random, isForModel = true)?.take(count)
         val newest = designRepository.newestOfFeed(DESIGNS_TO_LOOK_UNLIKE)
         if (page == null || newest == null) {
             emit(FillStep.NotStored)
@@ -59,10 +60,23 @@ class FillFeedPage(
     ) {
         val templates = templateRepository.templates().associateBy { it.id }
         var newest = newestOfFeed
-        for (place in page.indices) {
+        var place = 0
+        while (place < page.size) {
+            val runLength = page.drop(place).takeWhile { it.blocks != null }.size
+            if (runLength > 0) {
+                exchangeUsedSubjects(page, place until place + runLength, random)
+                val readyMade = page.subList(place, place + runLength).toList()
+                val source = sourceOf(result = null, requestedBy)
+                if (store(readyMade, source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
+                newest = (readyMade.asReversed() + newest).take(DESIGNS_TO_LOOK_UNLIKE)
+                place += runLength
+                emit(FillStep.Stored(ready = place))
+                continue
+            }
             val reasonToRest = phoneCondition.reasonToRest()
             if (reasonToRest != null) {
                 if (requestedBy == RequestedBy.NIGHT) return
+                exchangeUsedSubjects(page, place until page.size, random)
                 return storeMixed(page.drop(place), ready = page.size, reasonToRest)
             }
             val planned = page[place]
@@ -77,7 +91,20 @@ class FillFeedPage(
             if (store(listOf(recipe), source) is FeedWriteResult.Failed) return emit(FillStep.NotStored)
             page[place] = recipe
             newest = (listOf(recipe) + newest).take(DESIGNS_TO_LOOK_UNLIKE)
-            emit(FillStep.Stored(ready = place + 1))
+            place++
+            emit(FillStep.Stored(ready = place))
+        }
+    }
+
+    private suspend fun exchangeUsedSubjects(page: MutableList<Recipe>, places: IntRange, random: Random) {
+        val newest = designRepository.newestOfFeed(DESIGNS_UNTIL_A_SUBJECT_IS_RESTED).orEmpty()
+        val usedTitles = newest.map { it.title }.toSet()
+        val otherDesigns = mutableMapOf<ComponentType, List<Recipe>>()
+        for (place in places.filter { page[it].title in usedTitles }) {
+            val type = page[place].blocks?.type ?: continue
+            otherDesigns.getOrPut(type) { planFeedPage(type, random).orEmpty() }
+                .find { it.blocks != null && it.title !in usedTitles + page.map(Recipe::title) }
+                ?.let { page[place] = it }
         }
     }
 
@@ -125,7 +152,7 @@ class FillFeedPage(
         withContext(NonCancellable) { designRepository.addToFeed(recipes, source) }
 }
 
-private fun sourceOf(result: GenerationResult, requestedBy: RequestedBy): DesignSource = when {
+private fun sourceOf(result: GenerationResult?, requestedBy: RequestedBy): DesignSource = when {
     requestedBy == RequestedBy.NIGHT -> DesignSource.DAILY
     result is GenerationResult.Success -> DesignSource.FEED
     else -> DesignSource.SHUFFLE

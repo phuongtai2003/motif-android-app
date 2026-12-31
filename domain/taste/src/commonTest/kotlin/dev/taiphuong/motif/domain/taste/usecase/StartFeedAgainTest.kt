@@ -7,11 +7,16 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
+import dev.taiphuong.motif.domain.taste.model.Tag
+import dev.taiphuong.motif.domain.taste.model.TagKind
+import dev.taiphuong.motif.domain.taste.model.TasteChange
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.rule.OneTasteChangeAtATime
 import dev.taiphuong.motif.domain.taste.rule.PageWish
@@ -34,17 +39,7 @@ class StartFeedAgainTest {
     private val designRepository = FakeDesignRepository(oldDesigns, templates)
     private val tasteRepository = FakeTasteRepository()
     private val tasteSettingsRepository = FakeTasteSettingsRepository(wantsFreshFeed = true)
-    private val startFeedAgain = StartFeedAgain(
-        designRepository,
-        PlanFeedPage(
-            designRepository,
-            FakeTemplateRepository(templates, presets = variedPresets),
-            ReadTastes(tasteRepository, tasteSettingsRepository),
-        ),
-        tasteSettingsRepository,
-        OneTasteChangeAtATime(),
-        today = { today },
-    )
+    private val startFeedAgain = startFeedAgainWith(FakeTemplateRepository(templates, presets = variedPresets))
 
     @Test
     fun `the feed holds only the new page with the first designs at its start and the wish is gone`() = runTest {
@@ -97,4 +92,30 @@ class StartFeedAgainTest {
         assertEquals(oldDesigns.reversed(), designRepository.newestOfFeed(count = 100))
         assertTrue(tasteSettingsRepository.wantsFreshFeed())
     }
+
+    @Test
+    fun `with ready-made designs a changed taste starts Feed again with a mixed page`() = runTest {
+        val repository = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+        tasteSettingsRepository.setWantsFreshFeed(false)
+        ChangeTaste(tasteRepository, tasteSettingsRepository, OneTasteChangeAtATime())(
+            TasteChange.Toggle(Tag(TagKind.THEME, "food")),
+        )
+
+        assertTrue(tasteSettingsRepository.wantsFreshFeed())
+        startFeedAgainWith(repository)(random = Random(SEED))
+
+        assertMixedPage(designRepository.freshPages.single())
+    }
+
+    private fun startFeedAgainWith(templateRepository: TemplateRepository) = StartFeedAgain(
+        designRepository,
+        PlanFeedPage(
+            designRepository,
+            templateRepository,
+            ReadTastes(tasteRepository, tasteSettingsRepository),
+        ),
+        tasteSettingsRepository,
+        OneTasteChangeAtATime(),
+        today = { today },
+    )
 }

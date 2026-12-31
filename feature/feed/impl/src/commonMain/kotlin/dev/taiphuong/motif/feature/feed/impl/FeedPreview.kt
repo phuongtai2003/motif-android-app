@@ -7,7 +7,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
-import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.previewDesigns
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -18,7 +17,6 @@ internal fun FeedPreview() {
     MotifTheme(darkTheme = false) {
         FeedContent(
             state = FeedUiState(
-                types = listOf(ComponentType.CARD, ComponentType.BUTTON),
                 firstDesign = previewDesigns.first().id,
                 feedNumber = 1,
             ),

@@ -11,11 +11,13 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampleThemeTexts
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.model.ReadyMade
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
@@ -32,6 +34,7 @@ import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.Tastes
 import dev.taiphuong.motif.domain.taste.rule.PageWish
 import dev.taiphuong.motif.domain.taste.rule.planPage
+import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
 import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.random.Random
@@ -231,6 +234,61 @@ class FillFeedPageTest {
     }
 
     @Test
+    fun `on a mixed page the model writes the 4 templates and all 20 are stored in the order of the page`() = runTest {
+        val planned = mixedPage(type = null)
+        queueGoodReplies(1..4)
+
+        val steps = fillMixed(type = null)
+
+        assertEquals(4, engine.prompts.size)
+        assertEquals(FillStep.Stored(20), steps.last())
+        val stored = designs.addedPages.flatten()
+        assertEquals(planned.map { it.tags }, stored.map { it.tags })
+        assertEquals(planned.filter { it.blocks != null }, stored.filter { it.blocks != null })
+        assertEquals((1..4).map { "Design $it" }, stored.filter { it.blocks == null }.map { it.title })
+    }
+
+    @Test
+    fun `a page of charts is stored at once without the model`() = runTest {
+        val steps = fillMixed(ComponentType.CHART)
+
+        assertEquals(listOf<FillStep>(FillStep.Stored(20)), steps)
+        assertEquals(listOf(mixedPage(ComponentType.CHART)), designs.addedPages)
+        assertEquals(emptyList(), engine.events)
+    }
+
+    @Test
+    fun `with battery saver on the designs before the first card are stored and the rest is mixed in one write`() =
+        runTest {
+            val planned = mixedPage(type = null)
+            val firstTemplate = planned.indexOfFirst { it.blocks == null }
+            phoneCondition.reason = RestReason.BATTERY_SAVER
+
+            val steps = fillMixed(type = null)
+
+            assertTrue(firstTemplate > 0, "The page starts with a template.")
+            assertEquals(listOf(planned.take(firstTemplate), planned.drop(firstTemplate)), designs.addedPages)
+            assertEquals(
+                listOf<FillStep>(FillStep.Stored(firstTemplate), FillStep.Stored(20, RestReason.BATTERY_SAVER)),
+                steps,
+            )
+            assertEquals(emptyList(), engine.events)
+        }
+
+    @Test
+    fun `a model that fails at the second template keeps everything before it`() = runTest {
+        val planned = mixedPage(type = null)
+        val secondTemplate = planned.indices.filter { planned[it].blocks == null }[1]
+        queueGoodReplies(1..1)
+        engine.queueReplies(EngineReply.Failed(FailureReason.OUT_OF_MEMORY, "no memory"))
+
+        val steps = fillMixed(type = null)
+
+        assertEquals(FillStep.ModelFailed(FailureReason.OUT_OF_MEMORY), steps.last())
+        assertEquals(planned.take(secondTemplate).map { it.tags }, designs.addedPages.flatten().map { it.tags })
+    }
+
+    @Test
     fun `a night of 7 has 7 designs of the night also in the place with two bad replies`() = runTest {
         val planned = plannedPage(type = null)
         engine.queueReplies(EngineReply.Text("nope", null), EngineReply.Text("nope", null))
@@ -337,13 +395,55 @@ class FillFeedPageTest {
         assertEquals(1, engine.prompts.size)
     }
 
+    @Test
+    fun `a quick mix while the model writes brings no subject that the page still brings`() = runTest {
+        repeat(20) { seed ->
+            designs = FakeDesignRepository(templates = templates)
+            queueGoodReplies(1..4)
+            val material = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+            val readTastes = ReadTastes(tastes, FakeTasteSettingsRepository())
+            val addQuickMix = AddQuickMix(designs, PlanFeedPage(designs, material, readTastes))
+            var isMixed = false
+
+            fillFeedPage(readyMade = sampleReadyMade)(type = null, Random(seed)).collect {
+                if (!isMixed) addQuickMix(type = null, Random(seed + 100))
+                isMixed = true
+            }
+
+            val subjects = designs.addedPages.flatten().filter { it.blocks != null }.map { it.title }
+            assertEquals(subjects.distinct(), subjects, "seed $seed")
+        }
+    }
+
+    @Test
+    fun `a quick mix before battery saver goes on brings no subject of the rest of the page`() = runTest {
+        repeat(20) { seed ->
+            designs = FakeDesignRepository(templates = templates)
+            phoneCondition.reason = null
+            queueGoodReplies(1..4)
+            val material = FakeTemplateRepository(templates, presets = variedPresets, readyMade = sampleReadyMade)
+            val readTastes = ReadTastes(tastes, FakeTasteSettingsRepository())
+            val addQuickMix = AddQuickMix(designs, PlanFeedPage(designs, material, readTastes))
+
+            fillFeedPage(readyMade = sampleReadyMade)(type = null, Random(seed)).collect {
+                if (phoneCondition.reason == null) addQuickMix(type = null, Random(seed + 100))
+                phoneCondition.reason = RestReason.BATTERY_SAVER
+            }
+
+            val subjects = designs.addedPages.flatten().filter { it.blocks != null }.map { it.title }
+            assertEquals(subjects.distinct(), subjects, "seed $seed")
+        }
+    }
+
     private fun TestScope.fillFeedPage(
         modelEngine: ModelEngine = engine,
         repository: DesignRepository = designs,
         usedTemplates: List<TemplateManifest> = templates,
         session: ModelSession = ModelSession(modelEngine, FakeModelRepository(), backgroundScope),
+        readyMade: List<ReadyMade> = emptyList(),
     ): FillFeedPage {
-        val templateRepository = FakeTemplateRepository(usedTemplates, presets = variedPresets)
+        val templateRepository =
+            FakeTemplateRepository(usedTemplates, presets = variedPresets, readyMade = readyMade)
         val readTastes = ReadTastes(tastes, FakeTasteSettingsRepository())
         return FillFeedPage(
             PlanFeedPage(repository, templateRepository, readTastes),
@@ -357,12 +457,20 @@ class FillFeedPageTest {
     private suspend fun TestScope.fill(usedTemplates: List<TemplateManifest> = templates): List<FillStep> =
         fillFeedPage(usedTemplates = usedTemplates)(type = null, Random(SEED)).toList()
 
+    private suspend fun TestScope.fillMixed(type: ComponentType?): List<FillStep> =
+        fillFeedPage(readyMade = sampleReadyMade)(type, Random(SEED)).toList()
+
     private fun TestScope.fillNight(count: Int): Flow<FillStep> =
         fillFeedPage()(type = null, Random(SEED), count, RequestedBy.NIGHT)
 
     private fun plannedPage(type: ComponentType?): List<Recipe> {
         val material = DesignMaterial(templates, variedPresets, sampleThemeTexts)
         return planPage(material, PageWish(type, Tastes(), newestFirst = emptyList()), Random(SEED))
+    }
+
+    private fun mixedPage(type: ComponentType?): List<Recipe> {
+        val material = DesignMaterial(templates, variedPresets, sampleThemeTexts, sampleReadyMade)
+        return planPage(material, PageWish(type, Tastes(), emptyList(), isForModel = true), Random(SEED))
     }
 
     private fun queueGoodReplies(numbers: IntRange) = numbers.forEach { engine.queueReplies(reply(it)) }

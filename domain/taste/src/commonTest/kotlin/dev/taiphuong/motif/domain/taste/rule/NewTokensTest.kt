@@ -92,7 +92,7 @@ class NewTokensTest {
         style: StylePreset = glass,
         feel: Feel = Feel(),
         seed: Int = 0,
-    ): Map<String, TokenValue> = newTokens(manifest, style, palette, feel, Random(seed))
+    ): Map<String, TokenValue> = newTokens(manifest.tokens, style, palette, feel, Random(seed))
 
     private fun assertNearSlider(style: StylePreset, token: String, slider: Float, tokens: Map<String, TokenValue>) {
         val range = assertIs<TokenSpec.Number>(style.ranges[token])

@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.feed.impl.lastpage
 
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import dev.taiphuong.motif.domain.generation.loadmore.startsByItself
 import dev.taiphuong.motif.feature.feed.impl.MixState
@@ -16,7 +17,7 @@ internal data class LastPageUiState(
 }
 
 internal sealed interface LastPageIntent {
-    data object NearEnd : LastPageIntent
+    data class NearEnd(val lastDesign: DesignId) : LastPageIntent
     data object LoadMore : LastPageIntent
     data object CancelLoadMore : LastPageIntent
     data object QuickMix : LastPageIntent

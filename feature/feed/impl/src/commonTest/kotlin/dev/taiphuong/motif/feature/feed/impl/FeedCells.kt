@@ -7,12 +7,41 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fixture.SampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.core.ui.DesignCell
+import dev.taiphuong.motif.core.ui.toCells
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import kotlinx.coroutines.flow.MutableStateFlow
+
+private val titlesOfMixedFeed = listOf(
+    "Ramen Timer",
+    "Porch Light",
+    "Drum Room",
+    "Beam Count",
+    "Biscuit Alert",
+    "Night Train",
+    "Hive Bar",
+    "Moon Sleep",
+)
+
+internal val cellsOfMixedFeed = blockCells(sampleBlocks.filter { it.title in titlesOfMixedFeed })
+    .sortedBy { titlesOfMixedFeed.indexOf(it.title) } + buttonCell(100, "Lemon Press")
+
+internal val cellsOfScreens = blockCells(sampleBlocks.filter { it.type == ComponentType.SCREEN })
+
+private fun blockCells(samples: List<SampleBlocks>): List<DesignCell> {
+    val palettes = variedPresets.tones.flatMap { it.palettes }
+    return samples.mapIndexed { index, sample ->
+        val recipe = sample.recipe.copy(tokens = sample.recipe.tokens + palettes[index % palettes.size].colors)
+        Design(DesignId(index + 1L), recipe)
+    }.toCells(templates = emptyMap())
+}
 
 @Composable
 internal fun List<DesignCell>.asLoadedPages(): LazyPagingItems<DesignCell> {

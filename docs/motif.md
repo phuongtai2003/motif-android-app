@@ -68,8 +68,8 @@ The recipe is the single source of truth. A slider changes a token, and design a
 **F1. Onboarding.** A short visual journey: themes, style, tone, feel, "this or that". Everything stays on the phone.
 Done when: about a minute, can be skipped, continues where it was left, ends with 5 matching designs without a model.
 
-**F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). Load more asks Gemma, and up to 20 designs are made each night. Saves and "Not for me" change the tag weights.
-Done when: Load more adds designs one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed or of its reel coming near, a tap or the nightly job generates.
+**F2. Feed (AI).** A type bar, a grid with at least 2 columns, 20 designs a page (4.2). A page mixes screens and components. Load more stores ready-made designs and asks Gemma for the cards and buttons, and up to 20 designs are made each night the same way. Saves and "Not for me" change the tag weights.
+Done when: Load more adds the designs of Gemma one by one, a type filters grid and Load more, the grid is never empty, and only the end of Feed or of its reel coming near, a tap or the nightly job generates.
 
 **F3. Interactive design and live prompt.** Built. Controls edit tokens, the prompt follows, a tap on a phrase outlines its part, a size switch shows phone, foldable and tablet.
 
@@ -83,8 +83,8 @@ Done when: one valid design or a clear error with retry. Of 20 test requests, Ge
 **F17. Designs that Gemma arranges (AI).** Any component or whole screen, such as a loader for a bakery or the buttons inside an elevator (6.9). Gemma picks the blocks, their order and grouping, and writes texts and colors. Code repairs the result and draws it with our own composables. Requirements: `docs/features/milestone-9-arranged-designs/`.
 - About 30 blocks to show, touch and group. Code offers only those that fit the type.
 - Feed mixes components and screens at random. Code draws type, subject, style and tone, and the tastes make some more likely.
-- Ready-made arrangements for Feed without a model and for small models.
-- One chip, "Screens", in the type bar. A design can be pressed but opens and sends nothing.
+- Ready-made arrangements for Feed without a model and for small models. Until Gemma arranges, also beside the cards and buttons that a model writes.
+- The type bar has "Screens" and each type of component. A design can be pressed but opens and sends nothing.
 
 Done when: 20 of 20 different screen requests give a screen and 16 show what the request is about, 18 of 20 components do, each looks right at the three sizes, and writing takes under 15 seconds.
 
@@ -156,7 +156,7 @@ Room holds the designs, Paging reads them, and only the end coming near, a tap o
 - **Paging** (`RoomDesignRepository`): pages of 20, first read 40, `maxSize` 120, placeholders on. With 100 the app could crash at a write, and without placeholders a save moved the list.
 - **Columns:** `AtLeastColumns`, never `GridCells.Adaptive`, which can drop to 1.
 - **Cells:** 4:5, drawn at 360 x 450 dp and scaled. They don't react to touch inside the design.
-- **Footer:** Quick mix adds 20 shuffled designs. With a model, 20 more come one by one as soon as fewer than 10 are left below the screen, with progress and Cancel. Load more is a button only after Cancel or a problem.
+- **Footer:** Quick mix adds 20 shuffled designs. With a model, 20 more come, those of Gemma one by one, as soon as fewer than 10 are left below the screen, with progress and Cancel. Load more is a button only after Cancel or a problem.
 - **Never empty:** an empty Feed or type gets a shuffled page at once.
 - **New designs come at the end,** so nothing moves while the user looks.
 - **New day** (`StartNewDay`): the first opening on another date starts Feed again from the top. Seen designs (half visible for 1 second) move to Library > History, and shuffle fills up to 20 unseen ones. This never happens while the app is in use.

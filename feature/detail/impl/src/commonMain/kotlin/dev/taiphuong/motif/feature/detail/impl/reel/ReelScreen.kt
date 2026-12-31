@@ -76,7 +76,8 @@ internal fun ReelScreen(
     val showsTwoPanes = LocalShowsTwoPanes.current
     if (!showsTwoPanes) StatusBarFollows(state.shownDesign?.design?.recipe)
     val feed = state.feedWithLastPage
-    if (feed != null && state.ids.isNotEmpty()) lastPageOfFeed?.LoadByItself(feed, state.designsLeft)
+    val lastDesign = state.lastStoredDesign
+    if (feed != null && lastDesign != null) lastPageOfFeed?.LoadByItself(feed, state.designsLeft, lastDesign)
     ReelContent(
         state = state,
         snackbarHostState = snackbarHostState,

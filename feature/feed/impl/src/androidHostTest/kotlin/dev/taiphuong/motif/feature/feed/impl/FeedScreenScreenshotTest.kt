@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.RestReason
@@ -13,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -28,6 +30,32 @@ class FeedScreenScreenshotTest {
 
     @Test
     fun feedDark() = capture(cellsOfThreeTypes, darkTheme = true)
+
+    @Test
+    fun mixedLight() = capture(cellsOfMixedFeed, darkTheme = false)
+
+    @Test
+    fun mixedDark() = capture(cellsOfMixedFeed, darkTheme = true)
+
+    @Test
+    fun screensPicked() {
+        composeRule.showFeedWithSecondFrame(cellsOfScreens, darkTheme = false, selectedType = ComponentType.SCREEN)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "w800dp-h1000dp-hdpi")
+    fun mixedPane() {
+        val selectedDesign = cellsOfMixedFeed.first().id
+        composeRule.showFeedWithSecondFrame(cellsOfMixedFeed, darkTheme = false, selectedDesign)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun mixedLargeFont() {
+        RuntimeEnvironment.setFontScale(2f)
+        capture(cellsOfMixedFeed, darkTheme = false)
+    }
 
     @Test
     fun emptyLight() = capture(emptyList(), darkTheme = false, MixState.FAILED)
