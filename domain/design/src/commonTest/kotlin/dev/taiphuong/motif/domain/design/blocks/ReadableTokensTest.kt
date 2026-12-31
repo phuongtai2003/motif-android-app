@@ -50,14 +50,14 @@ class ReadableTokensTest {
     }
 
     @Test
-    fun `medium colors get text at 7 on the page and the panel and stay at the second call`() {
+    fun `medium colors get text at 9 on the page and the panel and stay at the second call`() {
         mediumColors.forEach { (page, panel, text) ->
             listOf(100, 60, 14).forEach { opacity ->
                 val tokens = tokensOf(page, panel, opacity, text)
 
                 val clear = readableTokens(tokens, CLEAR_TEXT_CONTRAST)
 
-                assertTrue(lowestContrast(clear) >= 7.0, "$tokens became $clear")
+                assertTrue(lowestContrast(clear) >= 9.0, "$tokens became $clear")
                 assertEquals(clear, readableTokens(clear, CLEAR_TEXT_CONTRAST))
                 assertEquals(clear, readableTokens(clear))
             }
@@ -65,17 +65,17 @@ class ReadableTokensTest {
     }
 
     @Test
-    fun `random colors get text at 7 too`() {
+    fun `random colors get text at 9 too`() {
         val random = Random(9)
         repeat(100) {
             val tokens = tokensOf(randomColor(random), randomColor(random), random.nextInt(5, 101), randomColor(random))
 
-            assertTrue(lowestContrast(readableTokens(tokens, CLEAR_TEXT_CONTRAST)) >= 7.0, "$tokens")
+            assertTrue(lowestContrast(readableTokens(tokens, CLEAR_TEXT_CONTRAST)) >= 9.0, "$tokens")
         }
     }
 
     @Test
-    fun `colors with text at 7 stay as they are and the page never moves for text at 4 and a half`() {
+    fun `colors with text at 9 stay as they are and the page never moves for text at 4 and a half`() {
         val clear = tokensOf(page = "#fff4ec", panel = "#FFFFFF", opacity = 100, text = "#2B1712")
 
         assertEquals(clear, readableTokens(clear, CLEAR_TEXT_CONTRAST))

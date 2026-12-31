@@ -11,7 +11,7 @@ import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.design.rule.strongestTextColor
 
-const val CLEAR_TEXT_CONTRAST = 7.0
+const val CLEAR_TEXT_CONTRAST = 9.0
 private const val LOWEST_CONTRAST_OF_SHAPES = 1.9
 
 internal val textColors = listOf(NEAR_BLACK, NEAR_WHITE, BLACK, WHITE)
