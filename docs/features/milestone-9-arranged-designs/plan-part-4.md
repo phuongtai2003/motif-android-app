@@ -14,21 +14,17 @@ AC-1 to AC-5 and AC-18. AC-6, AC-7 and AC-9 hold once more for what Gemma writes
 - **Examples come from the 288 ready-made designs.** Each request shows two of the same type, drawn at random and with the named parts first. So two requests of one type differ.
 - **One use case for Create, Load more and the night:** `ArrangeDesign`. Create also asks for colors. Feed gives the subject, the name and the colors itself, as today.
 - **A small model keeps today's way:** it fills templates, in Create and in Feed.
-- **The sorting doesn't name the parts,** although that would save about a second: Feed has no sorting, and a changed Type tile needs the parts anew.
 
 **Tried with the real model on a computer,** once for each request, judged by eye. Times are tokens x 45 ms, not measured on the phone:
 
 | | Result | Time without the sorting, average and longest |
 |---|---|---|
-| 20 screens of the milestone's plan | 20 usable, 18 show what was asked. Weak: chess clock, calculator | 7.5 s, 11 s |
-| 12 more screens, final wording | 12 usable, 11 show what was asked. Weak: seats in a cinema | 8.5 s, 11 s |
-| 20 components | 20 of the right type, all show what was asked | 3 s, 7.5 s |
-| 8 screens for Feed | 8 usable | 6 s, 11 s |
-| 20 screens by the app's own code, 10 of them new | 20 usable, 17 show what was asked. Weak: a queue number, a recipe, a translation. The karaoke screen first showed the words of the prompt, "line before". With real words there instead, 9 of 9 more tries wrote their own | 6.6 s, 10 s |
+| Before building: 40 screens and 20 components | All usable. Weak: a chess clock, a calculator, seats in a cinema | Screens 7.5 s, 11 s, components 3 s, 7.5 s |
+| 20 screens by the app's own code, 10 of them new | 20 usable, 17 show what was asked. Weak: a queue number, a recipe, a translation. The karaoke screen copied words of the prompt, which is fixed | 6.6 s, 10 s |
 | 20 components by the app's own code, 10 of them new | 20 of the right type, all show what was asked | 3.1 s, 5 s |
-| The same 40, with the type that the sorting finds | All usable. 16 of 20 screens show what was asked, 8 of them as a component. Weak: a scoreboard, a countdown, a translation, a recipe. **Only 13 of 20 components get the type we expected,** because a request that names none, such as "a lost cat in our street", can become another one. 17 of 20 show what was asked. Weak: a choice of units, a passport date, a planet spinner. So AC-3 holds when the type is named or chosen, not for every request. Two other wordings were no better | As above |
+| The same 40, with the type that the sorting finds | All usable. 16 of 20 screens show what was asked, 8 of them as a component. Weak: a scoreboard, a countdown, a translation, a recipe. **Only 13 of 20 components get the type we expected,** mostly because the request names none. 17 of 20 show what was asked. Weak: a choice of units, a passport date, a planet spinner. So AC-3 holds when the type is named or chosen. Two other wordings were no better | As above |
 | Sorting | 18 of 20 components stay right, 15 of 20 screens become one. The other five get a component, such as a card for a boarding pass | up to 2.4 s, measured in Milestone 7 |
-| Sorting by a small model, Qwen3 1.7B | Names no type for most requests, with today's wording (7 of 20 right) and with the new one (6 of 20). So one wording is enough for all models | |
+| Sorting by a small model, Qwen3 1.7B | Names no type for most requests, with today's wording and the new one. So one wording is enough | |
 
 ## Signatures
 
@@ -86,7 +82,6 @@ fun planArranged(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes,
 - The page is planned like a Quick mix: 8 screens, 3 cards, one of each other type. Gemma rewrites each ready-made place for its subject. Name, theme, style, tone and colors stay as planned, so subjects still rest for 40 designs, and the database doesn't change.
 - About 1 in 13 cards and 1 in 25 buttons is a template. Gemma fills it as today.
 - Each design is stored when it is ready. A page takes about a minute and a half, as before part 3.
-- Battery saver, Cancel, a failing model and the 9 minutes at night stay as today.
 
 **Texts**
 
@@ -98,18 +93,11 @@ fun planArranged(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes,
 | Feed, stopped | "Load more lets the model make 20 new designs, one by one. Quick mix adds 20 at once." | As today |
 | AI models | "Makes every type. Fast, for most phones", "Makes every type. Larger and slower" | "Makes cards and buttons. Small", "Makes cards and buttons. Very small" |
 
-## Work packages
-
-| # | Pull request | Branch | May change | Depends on | Done when |
-|---|---|---|---|---|---|
-| 1 | Gemma arranges Load more and the night | `milestone-9/4a-gemma-arranges-feed` | `:domain:design`, `:domain:taste`, `:domain:generation`, `:data:generation`, `:data:design` tests, `:feature:feed:impl`, `:core:testing`, `:shared` tests | Nothing | T-1 to T-12 |
-| 2 | Create makes every type | `milestone-9/4b-create-every-type` | `:domain:generation`, `:domain:taste`, `:core:designsystem`, `:feature:create:impl`, the docs | 1 | T-13 to T-22 |
-
 ## Steps
 
 Check for each step: the tests of the changed module. At the end of each pull request: `spotlessApply`, `:architecture-tests:test`, `koverVerify`, and the changed pictures of both platforms.
 
-### Pull request 1: Gemma arranges Load more and the night
+### Pull request 1: Gemma arranges Load more and the night, `milestone-9/4a-gemma-arranges-feed`
 
 - [x] 1. The limit for each reply. `ModelEngine.kt`, `ModelSession.kt`, `LiteRtModelEngine.android.kt`, `LiteRtModelEngine.ios.kt`, the fake engine.
 - [x] 2. `canArrange` and the new descriptions. `Model.kt`, `ModelCatalog.kt`, `models.json`, `ModelRepository.kt`.
@@ -123,7 +111,7 @@ Check for each step: the tests of the changed module. At the end of each pull re
 - [x] Fix: a keycap such as 1️⃣ counts as an emoji.
 - [x] Fix: a new emoji goes together with its skin tone and the emoji joined to it.
 
-### Pull request 2: Create makes every type
+### Pull request 2: Create makes every type, `milestone-9/4b-create-every-type`
 
 - [x] 8. "screen" in the sorting. `SortingPrompt.kt`, `WishParser.kt`, `ReadDesignRequest.kt`.
 - [x] 9. `planArranged` in `PagePlan.kt`, and `CreateDesign.kt` arranges with Gemma (AC-1).
@@ -171,19 +159,12 @@ Check for each step: the tests of the changed module. At the end of each pull re
 4. **AC-5 counts with the model loaded.** The first design after a pause needs about 5 seconds more, and the very first one after the download about 13.
 5. **An icon for each type also in the tile,** where a card and a button were drawn before. So all 11 look alike.
 
-## Needs approval
-
-Approved on 31 December 2026:
-
-- The design: the five pictures and the texts above.
-- Decisions 1 and 2.
-- No new library, no database change, no network, no new permission.
+The developer approved the design, the texts and decisions 1 and 2 on 31 December 2026.
 
 ## Risks
 
 **This is safe because** an arranged design already goes through the reel, Customize, Library, the prompt and the database since part 2, and Gemma's reply is read by the same `readBlocks` as the ready-made ones.
 
-- **The phone may be slower than 45 ms a token.** Then the limits go down. T-21 shows it.
 - **Some designs will be odd,** such as a chess clock with one clock. "Make it again" gives another one.
 - **Not tried:** Gemma 4 E4B, which needs a phone with 12 GB, and a real iPhone.
 
