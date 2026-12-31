@@ -1,6 +1,6 @@
 # Milestone 8, part 4: new designs every night on an iPhone, plan
 
-Status: Being built on the developer's word "take the recommended one", without their review. They may still change what is under "Decisions"
+Status: Built on the developer's word "take the recommended one", without their review. They may still change what is under "Decisions". Open: a real iPhone (AC-21)
 
 Issue #379. Settings on iOS gets the switch "New designs every night". With it on, iOS may start Motif while the iPhone charges and rests, and Motif makes up to 20 designs, as on Android.
 
@@ -94,7 +94,7 @@ Check for each step: compile what Linux can, and the tests of the changed module
 - [x] 3. `SettingsContract.kt`, `SettingsViewModel.kt`, `SettingsScreen.kt`, `strings.xml`. T-6, T-7
 - [x] 4. `iosApp/Info.plist` with `UIBackgroundModes` (`processing`) and `BGTaskSchedulerPermittedIdentifiers`, `MotifApplication.ios.kt`. T-8
 - [x] 5. `SharedCodeRulesTest.kt` (`platform.BackgroundTasks` and `platform.UserNotifications` for `:data:generation`), `IosProjectRulesTest.kt`. T-8
-- [ ] 6. T-9. `docs/motif.md` 10, `docs/project-overview.md` (the line of `:data:generation`, "Known gaps"), the row of part 4 in `parts.md`, ticks here
+- [x] 6. T-9. `docs/motif.md` 10, `docs/project-overview.md` (the line of `:data:generation`, "Known gaps"), the row of part 4 in `parts.md`, ticks here
 
 ## Test cases
 
@@ -131,11 +131,10 @@ AC-16 and AC-18 (unreadable database, no model, unfinished onboarding) are share
 - **The change is safe as long as nothing runs without the switch.** On Android only `isAvailable` goes away and `onReady` may suspend. Of the tests of part 3, only those of Settings change, where they use what goes.
 - **Nobody has seen iOS start the job.** Open until AC-21: whether it does at all, whether iOS gives the model about 0.9 GB in the background, how fast the processor is, and whether the seconds after an early end are enough to close the model. If they are not, iOS ends the process. The designs stay, but no notification tells them.
 - **iOS could build Motif's screen when it starts the app in the background.** Then the new day would start before the night, and the night's designs would come first only at the opening after the next. Apple's pages don't say. AC-21 shows it.
-- **The app may not link** without naming the two frameworks in the Xcode project. The build on the Mac shows it.
 - **Swiping Motif out of the app switcher** can delay its nights until it is opened again.
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: no problem (31 December, `2974e92`)
+- [x] Testing: passes on the computer, Android and iOS, and by hand on the simulator. A real iPhone (AC-21) is open (31 December, `2974e92`)
+- [x] Security testing: ready (31 December, `2974e92`)
