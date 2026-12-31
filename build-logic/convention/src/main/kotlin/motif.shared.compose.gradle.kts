@@ -1,4 +1,5 @@
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeTest
 
 plugins {
     id("motif.shared.library")
@@ -57,6 +58,8 @@ roborazzi {
 dependencies {
     "androidRuntimeClasspath"(lib("compose-ui-tooling"))
 }
+
+tasks.withType<KotlinNativeTest>().configureEach { args = listOf("-AppleLanguages", "(en-US)") }
 
 tasks.register("recordRoborazziDebug") { dependsOn("recordRoborazziAndroidHostTest") }
 

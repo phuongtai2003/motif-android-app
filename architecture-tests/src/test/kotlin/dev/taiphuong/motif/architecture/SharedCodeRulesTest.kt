@@ -5,6 +5,8 @@ import kotlin.test.assertTrue
 import org.junit.Test
 
 private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
+private const val IOS_NUMBERS =
+    "core/designsystem/src/iosMain/kotlin/dev/taiphuong/motif/core/designsystem/Decimals.ios.kt"
 
 class SharedCodeRulesTest {
     private val modulesThatAreNotShared = listOf("app/build.gradle.kts", "architecture-tests/build.gradle.kts")
@@ -98,9 +100,10 @@ class SharedCodeRulesTest {
             emptyMap(),
             otherIosLibraries(codeIn(iosSource)),
             "A domain module and :shared use only platform.Foundation, with kotlinx.cinterop, and a module of " +
-                "screens uses only Compose. Only MainViewController.ios.kt of :shared uses platform.UIKit. Move " +
-                "code that needs more of iOS to a data module or to the app. A library that the model code or the " +
-                "database needs goes into the list of this rule.",
+                "screens uses only Compose. Only MainViewController.ios.kt of :shared uses platform.UIKit, and only " +
+                "Decimals.ios.kt of :core:designsystem uses platform.Foundation, to write numbers as the phone " +
+                "does. Move code that needs more of iOS to a data module or to the app. A library that the model " +
+                "code or the database needs goes into the list of this rule.",
         )
     }
 
@@ -260,12 +263,27 @@ class SharedCodeRulesTest {
     }
 
     @Test
-    fun `the view controller of the iOS app names only itself and the mode of the app`() {
+    fun `the view controller of the iOS app names only itself, the status bar and the mode of the app`() {
         assertEquals(
-            setOf("UIViewController", "UIUserInterfaceStyle"),
+            setOf(
+                "NSLayoutConstraint",
+                "UIStatusBarStyle",
+                "UIStatusBarStyleDarkContent",
+                "UIStatusBarStyleDefault",
+                "UIStatusBarStyleLightContent",
+                "UIUserInterfaceStyle",
+                "UIViewController",
+                "addChildViewController",
+                "bottomAnchor",
+                "didMoveToParentViewController",
+                "leadingAnchor",
+                "topAnchor",
+                "trailingAnchor",
+                "translatesAutoresizingMaskIntoConstraints",
+            ),
             namesOfUiKit(readAll(productionCodeFiles).getValue(IOS_START_VIEW)),
             "The rest of UIKit also reads the clipboard and the device. MainViewController.ios.kt needs only the " +
-                "view controller and the light or dark mode.",
+                "view controller around the screens, the icons of the status bar and the light or dark mode.",
         )
     }
 
@@ -285,6 +303,7 @@ class SharedCodeRulesTest {
             "core/navigation/src/iosMain/kotlin/Keyboard.ios.kt" to
                 "import androidx.compose.foundation.layout.WindowInsets\n" +
                 "import androidx.compose.ui.platform.LocalDensity",
+            IOS_NUMBERS to "import platform.Foundation.NSNumberFormatter",
         )
 
         assertEquals(
@@ -307,6 +326,7 @@ class SharedCodeRulesTest {
 
     private fun allowedIosLibraries(path: String): Set<String> = when {
         path == IOS_START_VIEW -> setOf("platform.UIKit")
+        path == IOS_NUMBERS -> setOf("platform.Foundation")
         path.startsWith("data/generation/") -> iosLibrariesOfTheModelCode
         path.startsWith("core/database/") -> iosLibrariesOfTheDatabase
         pathInScreenModule.matches(path) -> emptySet()
