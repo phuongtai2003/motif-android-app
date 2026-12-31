@@ -19,13 +19,16 @@ class SortingPromptTest {
     }
 
     @Test
-    fun `every component type except a screen is in the prompt with its hint`() {
+    fun `every component type is in the prompt with its hint`() {
         val line = buildSortingPrompt("a card", choices).lines().single { it.startsWith("component:") }
 
         assertEquals(
-            "component: card (one thing with its details, such as a song, a flight or the weather), button, " +
+            "component: screen (a whole page with several parts, such as a login, a game, a calculator, a vote, " +
+                "a menu, a control panel or a chat), " +
+                "card (one small card with a few details, such as a song, a flight or the weather), " +
+                "button (one button alone), " +
                 "input (a text or search field), toggle (an on and off switch), navigation (a bar or tabs), " +
-                "list (many rows), chart, loader (a waiting animation), date picker (chooses a day), " +
+                "list (only rows, nothing else), chart, loader (a waiting animation), date picker (chooses a day), " +
                 "empty state (a screen without content).",
             line,
         )

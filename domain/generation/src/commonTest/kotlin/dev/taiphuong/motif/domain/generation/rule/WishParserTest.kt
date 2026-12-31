@@ -56,8 +56,11 @@ class WishParserTest {
     }
 
     @Test
-    fun `a screen is not a component that can be asked for`() {
-        assertEquals(allWishes.copy(component = null), parse(WHOLE_REPLY.replace("date picker", "screen")))
+    fun `a screen is a component that can be asked for`() {
+        assertEquals(
+            allWishes.copy(component = ComponentType.SCREEN),
+            parse(WHOLE_REPLY.replace("date picker", "screen")),
+        )
     }
 
     @Test

@@ -25,8 +25,8 @@ class ReadDesignRequestTest {
 
     private fun TestScope.session() = ModelSession(engine, models, backgroundScope)
 
-    private suspend fun TestScope.sort(text: String = "a card for a trip") =
-        ReadDesignRequest(session(), FakeTemplateRepository())(text)
+    private suspend fun TestScope.sort(canArrange: Boolean = false) =
+        ReadDesignRequest(session(), FakeTemplateRepository())("a card for a trip", canArrange)
 
     @Test
     fun `a good reply gives its wishes after one call`() = runTest {
@@ -46,6 +46,24 @@ class ReadDesignRequestTest {
 
         assertEquals(ReadRequestResult.Read(DesignWishes()), sort())
         assertEquals(1, engine.prompts.size)
+    }
+
+    @Test
+    fun `a request without a known type is a screen for a model that arranges and stays open for another`() = runTest {
+        listOf("none", "carousel").forEach { component ->
+            listOf(true to ComponentType.SCREEN, false to null).forEach { (canArrange, expected) ->
+                engine.queueReplies(EngineReply.Text("""{"component":"$component","theme":"travel"}""", stats = null))
+
+                assertEquals(ReadRequestResult.Read(DesignWishes(expected, theme = "travel")), sort(canArrange))
+            }
+        }
+    }
+
+    @Test
+    fun `a named type stays for a model that arranges`() = runTest {
+        engine.queueReplies(EngineReply.Text("""{"component":"button"}""", stats = null))
+
+        assertEquals(ReadRequestResult.Read(DesignWishes(ComponentType.BUTTON)), sort(canArrange = true))
     }
 
     @Test
