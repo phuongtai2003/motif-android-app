@@ -259,7 +259,7 @@ class BenchmarkViewModelTest {
     }
 
     @Test
-    fun `sorting shows 20 rows and says finished and saves nothing`() = runTest {
+    fun `sorting shows 40 rows and says finished and saves nothing`() = runTest {
         val viewModel = viewModel()
 
         viewModel.onIntent(BenchmarkIntent.SortRequests)
@@ -267,8 +267,8 @@ class BenchmarkViewModelTest {
 
         val state = viewModel.state.value
         assertEquals(RunPhase.FINISHED, state.phase)
-        assertEquals(20, state.requestCount)
-        assertEquals((1..20).toList(), state.sortingRows.map { it.number })
+        assertEquals(40, state.requestCount)
+        assertEquals((1..40).toList(), state.sortingRows.map { it.number })
         assertTrue(repository.savedReports.isEmpty())
         assertTrue(state.canRun)
     }
@@ -284,8 +284,8 @@ class BenchmarkViewModelTest {
         viewModel.onIntent(BenchmarkIntent.Run)
         advanceUntilIdle()
 
-        assertEquals(20, engine.prompts.size)
-        assertEquals(20, viewModel.state.value.sortingRows.size)
+        assertEquals(40, engine.prompts.size)
+        assertEquals(40, viewModel.state.value.sortingRows.size)
     }
 
     @Test
@@ -317,7 +317,7 @@ class BenchmarkViewModelTest {
         val afterSorting = viewModel.state.value
 
         assertEquals(10 to 0, afterRun.rows.size to afterRun.sortingRows.size)
-        assertEquals(0 to 20, afterSorting.rows.size to afterSorting.sortingRows.size)
+        assertEquals(0 to 40, afterSorting.rows.size to afterSorting.sortingRows.size)
         assertNull(afterSorting.summary)
         assertTrue(afterSorting.multiTokenPrediction)
     }

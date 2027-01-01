@@ -21,6 +21,7 @@ import dev.taiphuong.motif.domain.design.model.StylePreset
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelEngine
@@ -762,6 +763,73 @@ class CreateViewModelTest {
         viewModel.pickAll(Choice.Type(ComponentType.BUTTON))
         assertEquals(CreateRequest.Canceled(viewModel.found()), viewModel.state.value.request)
         assertEquals(DesignWishes(ComponentType.BUTTON, "travel"), viewModel.found().wishes)
+    }
+
+    @Test
+    fun `a widget request fills the tile with its kind opens the reel and lets a pick change kind or type`() = runTest {
+        models = bothModels()
+        models.pick(arrangingModel.id)
+        engine.queueReplies(
+            EngineReply.Text("""{"component":"clock widget","tone":"warm"}""", stats = null),
+            EngineReply.Text("name: Blush Hour\nart: 🌸\nlabel: Soft moment", stats = null),
+        )
+        val viewModel = newViewModel("a clock widget in warm pink")
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(CreateIntent.Make)
+        val done = viewModel.awaitRequest<CreateRequest.Done>()
+        runCurrent()
+
+        assertEquals(
+            DesignWishes(ComponentType.WIDGET, tone = "warm", widget = WidgetKind.CLOCK),
+            done.found.wishes,
+        )
+        assertEquals(listOf<CreateEffect>(CreateEffect.ShowDetail(DesignId(1))), effects)
+
+        viewModel.pickAll(Choice.Widget(WidgetKind.WEATHER))
+        assertEquals(
+            DesignWishes(ComponentType.WIDGET, tone = "warm", widget = WidgetKind.WEATHER),
+            viewModel.found().wishes,
+        )
+
+        viewModel.pickAll(Choice.Type(ComponentType.CARD))
+        assertEquals(
+            DesignWishes(ComponentType.CARD, tone = "warm", widget = null),
+            viewModel.found().wishes,
+        )
+    }
+
+    @Test
+    fun `no widget kind goes with a picked kind or another type and stays with another theme`() = runTest {
+        models = bothModels()
+        models.pick(arrangingModel.id)
+        engine.queueReplies(EngineReply.Text("""{"component":"other widget"}""", stats = null))
+        val viewModel = newViewModel("a battery widget")
+
+        viewModel.onIntent(CreateIntent.Make)
+        val failed = viewModel.awaitRequest<CreateRequest.Failed>()
+        assertEquals(CreateProblem.NoWidgetKind, failed.problem)
+        assertFalse(viewModel.found().canMakeType(viewModel.state.value.canArrange))
+
+        viewModel.pickAll(Choice.Theme("travel"))
+        assertEquals(CreateProblem.NoWidgetKind, assertIs<CreateRequest.Failed>(viewModel.state.value.request).problem)
+
+        viewModel.pickAll(Choice.Widget(WidgetKind.PROGRESS))
+        assertEquals(CreateRequest.Canceled(viewModel.found()), viewModel.state.value.request)
+        assertTrue(viewModel.found().canMakeType(viewModel.state.value.canArrange))
+    }
+
+    @Test
+    fun `a small model cannot make a widget and offers no widget`() = runTest {
+        engine.queueReplies(EngineReply.Text("""{"component":"clock widget"}""", stats = null))
+        val viewModel = newViewModel("a clock widget in pastel pink")
+
+        viewModel.onIntent(CreateIntent.Make)
+        val failed = viewModel.awaitRequest<CreateRequest.Failed>()
+
+        assertEquals(CreateProblem.NoTemplate(ComponentType.WIDGET), failed.problem)
+        assertFalse(viewModel.found().canMakeType(viewModel.state.value.canArrange))
+        assertTrue(viewModel.choicesFor(Wish.TYPE).none { it is Choice.Widget })
     }
 
     private fun bothModels() =

@@ -75,6 +75,7 @@ internal val CreateRequest.missedTemplate: Boolean
 internal sealed interface CreateProblem {
     data class Model(val reason: FailureReason) : CreateProblem
     data class NoTemplate(val component: ComponentType) : CreateProblem
+    data object NoWidgetKind : CreateProblem
     data object NotStored : CreateProblem
 }
 

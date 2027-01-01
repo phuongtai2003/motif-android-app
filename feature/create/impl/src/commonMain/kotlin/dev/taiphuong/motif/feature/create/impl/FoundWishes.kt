@@ -22,8 +22,11 @@ internal data class FoundWishes(
     val styleSample: Recipe? get() = wishes.styles.firstOrNull()?.let(choices.styleSamples::get)
     val palettes: List<Palette> get() = choices.tones.find { it.name == wishes.tone }?.palettes.orEmpty()
 
-    fun canMakeType(canArrange: Boolean): Boolean =
-        wishes.component == null || wishes.component in choices.typesFor(canArrange)
+    fun canMakeType(canArrange: Boolean): Boolean = when (wishes.component) {
+        null -> true
+        ComponentType.WIDGET -> canArrange && wishes.widget != null
+        else -> wishes.component in choices.typesFor(canArrange)
+    }
 }
 
 internal data class TileChoices(

@@ -63,7 +63,7 @@ internal val sampleSortingRows: List<SortingRow> = sortingCases.mapIndexed { ind
         17 -> ReadRequestResult.Read(DesignWishes())
         18 -> ReadRequestResult.Read(DesignWishes(ComponentType.INPUT, "travel", listOf("minimal", "retro"), "warm"))
         19 -> ReadRequestResult.Failed(FailureReason.TIMED_OUT)
-        else -> ReadRequestResult.Read(DesignWishes(case.component, theme = "games"))
+        else -> ReadRequestResult.Read(DesignWishes(case.component, theme = "games", widget = case.widget))
     }
     SortingRow(number, case, result, millis = 2_000L + number * 100)
 }
