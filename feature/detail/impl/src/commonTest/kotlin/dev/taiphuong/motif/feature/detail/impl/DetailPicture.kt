@@ -4,14 +4,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Rect
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.render.widget.LocalClock
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
+import dev.taiphuong.motif.core.testing.fixture.sampleClock
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
@@ -107,6 +111,7 @@ internal val ringRingState = blocksStateOf(
     font = "sans",
     looks = listOf(BlockLook.BUTTON_SHADOW),
 )
+internal val widgetState = arrangedStateOf(strawberryClock)
 
 private val brothBuddyOriginal = versionOf(brothBuddyState, id = 1, VersionKind.First)
 private val calmerState = brothBuddyState.withLook(
@@ -260,12 +265,14 @@ internal fun DetailPicture(
 ) {
     MotifTheme(darkTheme = darkTheme) {
         Surface(color = MaterialTheme.colorScheme.background) {
-            DetailContent(
-                state = state,
-                snackbarHostState = remember { SnackbarHostState() },
-                tabletopFold = tabletopFold,
-                onIntent = {},
-            )
+            CompositionLocalProvider(LocalClock provides sampleClock) {
+                DetailContent(
+                    state = state,
+                    snackbarHostState = remember { SnackbarHostState() },
+                    tabletopFold = tabletopFold,
+                    onIntent = {},
+                )
+            }
         }
     }
 }
@@ -291,7 +298,6 @@ private fun blocksStateOf(
     looks: List<BlockLook>,
 ): DetailUiState {
     val blocks = checkNotNull(readBlocks(lines, type)).copy(looks = looks.associateBy { it.kind })
-    val manifest = blocks.toManifest(title)
     val colorTokens = listOf("bg", "surface", "primary", "accent", "text").zip(colors.map(TokenValue::Color))
     val numberTokens = listOf(
         "surfaceAlpha",
@@ -307,7 +313,13 @@ private fun blocksStateOf(
         tokens = (colorTokens + numberTokens).toMap() + ("font" to TokenValue.Option(font)),
         tags = tags,
         blocks = blocks,
-    ).resolved(manifest)
+    )
+    return arrangedStateOf(recipe)
+}
+
+private fun arrangedStateOf(design: Recipe): DetailUiState {
+    val manifest = checkNotNull(design.blocks).toManifest(design.title)
+    val recipe = design.resolved(manifest)
     return DetailUiState(
         design = Design(DesignId(1), recipe),
         recipe = recipe,

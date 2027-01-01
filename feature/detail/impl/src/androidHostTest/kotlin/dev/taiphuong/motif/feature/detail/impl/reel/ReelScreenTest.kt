@@ -129,6 +129,14 @@ class ReelScreenTest {
     }
 
     @Test
+    fun `a widget is one item for the screen reader too`() {
+        composeRule.setContent { ReelPicture(reelOf(widgetPage), darkTheme = false) }
+
+        composeRule.onNodeWithContentDescription("Strawberry O'Clock, Widget, playful, pastel").assertIsDisplayed()
+        composeRule.onNodeWithText("9:41").assertDoesNotExist()
+    }
+
+    @Test
     fun `a hard fling moves by one design`() {
         show()
 

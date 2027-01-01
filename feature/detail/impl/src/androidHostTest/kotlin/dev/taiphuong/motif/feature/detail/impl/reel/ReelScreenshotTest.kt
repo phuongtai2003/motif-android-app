@@ -49,6 +49,13 @@ class ReelScreenshotTest {
     fun blocksWide() = capture(reelOf(blocksPage), darkTheme = false)
 
     @Test
+    fun widget() = capture(reelOf(widgetPage), darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun widgetTurned() = capture(reelOf(widgetPage), darkTheme = false)
+
+    @Test
     fun notFoundLight() = capture(pageWithoutDesign, darkTheme = false)
 
     @Test

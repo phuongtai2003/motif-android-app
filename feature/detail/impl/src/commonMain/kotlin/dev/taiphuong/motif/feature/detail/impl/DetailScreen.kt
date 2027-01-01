@@ -280,7 +280,7 @@ private fun SideBySide(
         stage = {
             Column {
                 Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-                if (!isKeyboardOpenInLowWindow()) {
+                if (recipe.blocks?.widget == null && !isKeyboardOpenInLowWindow()) {
                     SizeButtons(
                         selectedSize = state.size,
                         onSizeSelect = { onIntent(SelectSize(it)) },
@@ -317,7 +317,11 @@ private fun Stacked(
     }
     Column(modifier = modifier) {
         Stage(recipe, state.size, state.highlightedToken, Modifier.fillMaxWidth().weight(1f))
-        SizeButtons(state.size, onSizeSelect = { onIntent(SelectSize(it)) })
+        if (recipe.blocks?.widget == null) {
+            SizeButtons(state.size, onSizeSelect = { onIntent(SelectSize(it)) })
+        } else {
+            Spacer(Modifier.height(PanelGap))
+        }
         AnimatedVisibility(
             visible = !state.isExpanded,
             enter = expandVertically(motion, expandFrom = Alignment.Top),

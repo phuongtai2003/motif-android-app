@@ -35,6 +35,13 @@ class PreviewsTest {
     }
 
     @Test
+    fun `the preview of a widget shows it without Koin`() {
+        composeRule.setContent { DetailWithWidgetPreview() }
+
+        composeRule.onNodeWithText("Strawberry O'Clock").assertIsDisplayed()
+    }
+
+    @Test
     fun `the preview of the reel shows its design without Koin`() {
         composeRule.setContent { ReelPreview() }
 

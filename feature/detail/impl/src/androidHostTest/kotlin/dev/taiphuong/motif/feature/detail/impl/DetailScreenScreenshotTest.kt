@@ -143,6 +143,20 @@ class DetailScreenScreenshotTest {
     fun blocksWide() = capture(brothBuddyState, darkTheme = false)
 
     @Test
+    fun widgetLight() = capture(widgetState, darkTheme = false)
+
+    @Test
+    fun widgetDark() = capture(widgetState, darkTheme = true)
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun widgetLandscape() = capture(widgetState, darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp-xhdpi")
+    fun widgetTablet() = capture(widgetState, darkTheme = false)
+
+    @Test
     fun remixWorkingLight() = captureWorking(remixWorking, darkTheme = false)
 
     @Test

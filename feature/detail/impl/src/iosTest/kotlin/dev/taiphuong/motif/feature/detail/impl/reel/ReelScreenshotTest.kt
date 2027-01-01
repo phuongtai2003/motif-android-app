@@ -43,6 +43,13 @@ class ReelScreenshotTest {
         capture("blocksWide", reelOf(blocksPage), darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
 
     @Test
+    fun widget() = capture("widget", reelOf(widgetPage), darkTheme = false)
+
+    @Test
+    fun widgetTurned() =
+        capture("widgetTurned", reelOf(widgetPage), darkTheme = false, widthDp = 915, heightDp = 412, density = 2f)
+
+    @Test
     fun notFoundLight() = capture("notFoundLight", pageWithoutDesign, darkTheme = false)
 
     @Test
