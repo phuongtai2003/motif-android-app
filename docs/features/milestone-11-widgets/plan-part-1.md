@@ -120,7 +120,7 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 - [x] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`
 - [x] 9. `ReelPage.kt`, `ReelScreen.kt`, `Stage.kt`, `DetailScreen.kt`, `PromptPanel.kt`, `PromptContract.kt`, previews
 - [x] 10. `GuessPrompt.kt`, `GuessReply.kt`. `WholeDesign.kt` shows the three sizes without a change
-- [ ] 11. Pictures on Android and iOS, this folder's docs. Android is recorded, iOS needs a Mac
+- [x] 11. Pictures on Android and iOS, this folder's docs
 
 ## Test cases
 
@@ -168,5 +168,5 @@ Nothing new. kotlinx-datetime was approved on 30 December 2026. No database migr
 ## Checks
 
 - [x] Review: first pull request five problems, second one, all fixed (1 January 2027, 70feba45)
-- [ ] Testing
-- [ ] Security testing
+- [x] Testing: 5,590 tests without a failure on both platforms, and T-15 by hand on the emulator and the simulator (1 January 2027, e2d9a333). Open, older than this part: in the typewriter font an iPhone draws a few emoji, such as ☔, black and small
+- [x] Security testing: nothing to fix, the release build works (1 January 2027, 653beea2)
