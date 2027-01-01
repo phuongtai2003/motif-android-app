@@ -26,6 +26,7 @@ import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TonePreset
+import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.prompt.DetailKind
 import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
@@ -111,6 +112,7 @@ private val ringRing = sampleBlocks.first { it.title == "Ring Ring" }.recipe.cop
 @OptIn(ExperimentalCoroutinesApi::class)
 class DetailViewModelTest {
     private val design = sampleDesign(1, "Tidal Glass")
+    private val resolvedDesign = design.copy(recipe = design.recipe.resolved(musicCard03))
     private val designs = FakeDesignRepository(listOf(design))
     private val tasteRepository = FakeTasteRepository()
     private val engine = FakeModelEngine()
@@ -908,6 +910,16 @@ class DetailViewModelTest {
     }
 
     @Test
+    fun `the row of versions has the values that a stored design lacks`() = runTest {
+        val viewModel = viewModel()
+
+        remix(viewModel, "corners: 4")
+
+        val original = viewModel.state.value.versions.first().design
+        assertEquals(resolvedDesign, original)
+    }
+
+    @Test
     fun `Original shows the first version with the locks and the size of before and Save keeps the shown one`() =
         runTest {
             val viewModel = viewModel()
@@ -918,7 +930,7 @@ class DetailViewModelTest {
             viewModel.onIntent(ShowVersion(design.id))
 
             val state = viewModel.state.value
-            assertEquals(design, state.design)
+            assertEquals(resolvedDesign, state.design)
             assertEquals(TokenValue.Number(32), state.recipe?.tokens?.get("radius"))
             assertEquals(2, state.versions.size)
             assertEquals(setOf("font"), state.lockedTokens)
@@ -973,7 +985,7 @@ class DetailViewModelTest {
 
         repeat(2) { viewModel.onIntent(DiscardChanges) }
 
-        assertEquals(design, viewModel.state.value.design)
+        assertEquals(resolvedDesign, viewModel.state.value.design)
         assertFalse(viewModel.state.value.isChanged)
         assertNull(viewModel.state.value.asksBefore)
         assertEquals(emptyList(), savedDesigns())
@@ -991,7 +1003,7 @@ class DetailViewModelTest {
         viewModel.onIntent(KeepChanges)
 
         assertEquals(listOf(TokenValue.Number(9)), savedDesigns().map { it.recipe.tokens["radius"] })
-        assertEquals(design, viewModel.state.value.design)
+        assertEquals(resolvedDesign, viewModel.state.value.design)
         assertEquals(2, viewModel.state.value.versions.size)
         assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.SAVED_AS_NEW)), effects)
     }
@@ -1260,7 +1272,7 @@ class DetailViewModelTest {
 
         viewModel.onIntent(DiscardChanges)
         advanceUntilIdle()
-        assertEquals(design, viewModel.state.value.design)
+        assertEquals(resolvedDesign, viewModel.state.value.design)
         assertFalse(viewModel.state.value.isChanged)
         assertNull(viewModel.state.value.asksBefore)
     }
