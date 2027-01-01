@@ -4,6 +4,7 @@ import android.app.UiModeManager
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
 import android.os.Bundle
+import android.os.PowerManager
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -26,7 +27,7 @@ import dev.taiphuong.motif.shared.start.MainIntent
 import dev.taiphuong.motif.shared.start.MainViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class MainActivity : ComponentActivity() {
+class MotifActivity : ComponentActivity() {
     private val viewModel by viewModel<MainViewModel>()
 
     private val showsDeveloperTools: Boolean
@@ -68,7 +69,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) viewModel.onIntent(MainIntent.LeaveApp)
+        if (isChangingConfigurations) return
+        viewModel.onIntent(MainIntent.LeaveApp)
+        showPickedIconWhenLeft()
+    }
+
+    private fun showPickedIconWhenLeft() {
+        val appearance = viewModel.state.value.appearance ?: return
+        if (getSystemService(PowerManager::class.java).isInteractive) showAppIcon(appearance.icon)
     }
 
     private fun drawBehindSystemBars(hasDarkStatusBar: Boolean, hasDarkNavigationBar: Boolean) =

@@ -171,7 +171,7 @@ class SharedCodeRulesTest {
             "$folder/PlantedViewModel.kt" to "internal class PlantedViewModel : ViewModel()",
         )
         val others = mapOf(
-            "$folder/MainActivity.kt" to "private val viewModel: MainViewModel by viewModel()",
+            "$folder/MotifActivity.kt" to "private val viewModel: MainViewModel by viewModel()",
             "app/src/test/kotlin/dev/taiphuong/motif/PlantedScreenTest.kt" to "fun PlantedScreen() {",
         )
         val sources = (offenders + others).filterKeys { platformSource.matches(it) }

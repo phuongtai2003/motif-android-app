@@ -11,7 +11,7 @@ class InjectionRulesTest {
     private val koin = nameOutsideStrings("org.koin")
     private val fileThatMayNameKoin =
         Regex(
-            """\w*Modules?(\.(android|ios))?\.kt|\w*Entry\.kt|MotifApplication(\.ios)?\.kt|MainActivity\.kt""" +
+            """\w*Modules?(\.(android|ios))?\.kt|\w*Entry\.kt|MotifApplication(\.ios)?\.kt|MotifActivity\.kt""" +
                 """|MainViewController\.ios\.kt""",
         )
 
@@ -52,7 +52,7 @@ class InjectionRulesTest {
             "shared/src/commonMain/kotlin/SharedModules.kt",
             "feature/feed/impl/src/commonMain/kotlin/FeedEntry.kt",
             "app/src/main/kotlin/MotifApplication.kt",
-            "app/src/main/kotlin/MainActivity.kt",
+            "app/src/main/kotlin/MotifActivity.kt",
             "shared/src/iosMain/kotlin/MotifApplication.ios.kt",
             "shared/src/iosMain/kotlin/MainViewController.ios.kt",
         )
@@ -132,7 +132,7 @@ class InjectionRulesTest {
     fun `every kind of file that names Hilt, Dagger or javax inject is found`() {
         val offenders = mapOf(
             "domain/design/src/main/kotlin/ShuffleDesign.kt" to "import javax.inject.Inject",
-            "app/src/test/kotlin/MainActivityTest.kt" to "@HiltAndroidTest",
+            "app/src/test/kotlin/MotifActivityTest.kt" to "@HiltAndroidTest",
             "build-logic/convention/src/main/kotlin/motif.example.gradle.kts" to
                 "id(\"com.google.dagger.hilt.android\")",
             "gradle/libs.versions.toml" to "hilt = \"2.61\"",
