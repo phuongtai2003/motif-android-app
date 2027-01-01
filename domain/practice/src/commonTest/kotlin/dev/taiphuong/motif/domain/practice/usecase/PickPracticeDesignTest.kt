@@ -4,8 +4,10 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.practice.FakeGuessRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.practice.model.PastGuess
 import kotlin.random.Random
 import kotlin.test.Test
@@ -53,6 +55,15 @@ class PickPracticeDesignTest {
             setOf(2L),
             picks(FakeDesignRepository(listOf(unknown) + designs(2..2)), guessed = listOf(2), other = null),
         )
+    }
+
+    @Test
+    fun `values that the stored design lacks come from its template`() = runTest {
+        val stored = designs(1..1)
+
+        val picked = pick(FakeDesignRepository(stored), FakeGuessRepository(), other = null)
+
+        assertEquals(stored.single().recipe.resolved(musicCard03), picked?.recipe)
     }
 
     @Test

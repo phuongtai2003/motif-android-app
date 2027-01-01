@@ -106,7 +106,7 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 - [x] 8. The fourth place. `AppDestination`, `NavigationPlace`, `MotifScreens`, `NavKeys.ios.kt`, both graph tests, ABI dump
 - [x] 9. Android pictures, iOS twins
 - [x] 10. Brief (F9, screens, table), parts and plan ticked
-- [ ] 11. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then
+- [x] 11. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then: three remixes took 2.1, 3.1 and 2.6 seconds
 
 ## Test cases
 

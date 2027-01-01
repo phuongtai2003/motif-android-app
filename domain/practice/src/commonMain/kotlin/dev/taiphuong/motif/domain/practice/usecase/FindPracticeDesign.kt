@@ -3,6 +3,7 @@ package dev.taiphuong.motif.domain.practice.usecase
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,8 @@ class FindPracticeDesign(
     private val templateRepository: TemplateRepository,
 ) {
     suspend operator fun invoke(id: DesignId): Design? = withContext(Dispatchers.Default) {
-        designRepository.newestNotHidden(ALL_DESIGNS).orEmpty()
-            .find { it.id == id && templateRepository.manifestOf(it.recipe) != null }
+        designRepository.newestNotHidden(ALL_DESIGNS).orEmpty().find { it.id == id }?.let { design ->
+            templateRepository.manifestOf(design.recipe)?.let { design.copy(recipe = design.recipe.resolved(it)) }
+        }
     }
 }
