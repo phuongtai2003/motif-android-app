@@ -4,34 +4,53 @@ import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Presets
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.design.prompt.DetailKind
+import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.repository.VersionKind
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.remix.RemixDesign
+import dev.taiphuong.motif.domain.generation.repository.ModelItem
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.CancelRemix
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.OpenAiModels
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Remix
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectPromptView
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
@@ -39,15 +58,18 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLook
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLooksLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetRemixText
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ShowVersion
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -58,10 +80,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -69,6 +95,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 private const val MAX_SHUFFLES = 50
+private const val REPLY_MILLIS = 5_000L
+
+private val gemmaModels = listOf(smallModel, arrangingModel)
 
 private val cardWithoutBlur = musicCard03.copy(
     id = "note_card_01",
@@ -84,6 +113,8 @@ class DetailViewModelTest {
     private val design = sampleDesign(1, "Tidal Glass")
     private val designs = FakeDesignRepository(listOf(design))
     private val tasteRepository = FakeTasteRepository()
+    private val engine = FakeModelEngine()
+    private var models: ModelRepository = gemma()
 
     @BeforeTest
     fun replaceMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -115,7 +146,7 @@ class DetailViewModelTest {
         designs.setDesigns(emptyList())
 
         assertNull(viewModel.state.value.design)
-        assertEquals(DetailUiState(), viewModel.state.value)
+        assertEquals(DetailUiState(remix = RemixUiState(hasModel = true)), viewModel.state.value)
         assertEquals(listOf<DetailEffect>(DetailEffect.LeaveMissingDesign), effects)
     }
 
@@ -190,7 +221,7 @@ class DetailViewModelTest {
 
         designs.setDesigns(listOf(sampleDesign(1, "Slow Harbor")))
 
-        assertEquals(chosen, viewModel.state.value)
+        assertEquals(chosen.copy(versions = viewModel.state.value.versions), viewModel.state.value)
     }
 
     @Test
@@ -280,7 +311,7 @@ class DetailViewModelTest {
 
         designs.setDesigns(listOf(sampleDesign(1, "Slow Harbor")))
 
-        assertEquals(edited, viewModel.state.value)
+        assertEquals(edited.copy(versions = viewModel.state.value.versions), viewModel.state.value)
     }
 
     @Test
@@ -461,7 +492,7 @@ class DetailViewModelTest {
 
         viewModel.onIntent(GoBack)
 
-        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertNull(viewModel.state.value.asksBefore)
         assertEquals(listOf<DetailEffect>(DetailEffect.GoBack), effects)
     }
 
@@ -472,11 +503,12 @@ class DetailViewModelTest {
         viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
 
         viewModel.onIntent(GoBack)
-        assertTrue(viewModel.state.value.asksToKeepChanges)
+        assertEquals(AfterChanges.GoBack, viewModel.state.value.asksBefore)
         viewModel.onIntent(StayWithChanges)
-        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertNull(viewModel.state.value.asksBefore)
         assertEquals(emptyList(), effects)
 
+        viewModel.onIntent(GoBack)
         viewModel.onIntent(DiscardChanges)
         assertEquals(listOf<DetailEffect>(DetailEffect.GoBack), effects)
         assertNull(stored(DesignId(2)))
@@ -549,7 +581,7 @@ class DetailViewModelTest {
 
         viewModel.onIntent(ToggleSave)
 
-        assertEquals(DetailUiState(), viewModel.state.value)
+        assertEquals(DetailUiState(remix = RemixUiState(hasModel = true)), viewModel.state.value)
     }
 
     @Test
@@ -729,7 +761,7 @@ class DetailViewModelTest {
         viewModel.onIntent(ToggleSave)
         viewModel.onIntent(GoBack)
         advanceUntilIdle()
-        if (viewModel.state.value.asksToKeepChanges) viewModel.onIntent(KeepChanges)
+        if (viewModel.state.value.asksBefore != null) viewModel.onIntent(KeepChanges)
         advanceUntilIdle()
 
         assertEquals(1, savedDesigns().size)
@@ -746,7 +778,7 @@ class DetailViewModelTest {
         viewModel.onIntent(GoBack)
         advanceUntilIdle()
 
-        assertFalse(viewModel.state.value.asksToKeepChanges)
+        assertNull(viewModel.state.value.asksBefore)
         assertEquals(1, savedDesigns().size)
     }
 
@@ -792,7 +824,7 @@ class DetailViewModelTest {
         val changed = viewModel.state.value.recipe
 
         viewModel.onIntent(GoBack)
-        assertTrue(viewModel.state.value.asksToKeepChanges)
+        assertEquals(AfterChanges.GoBack, viewModel.state.value.asksBefore)
         viewModel.onIntent(StayWithChanges)
         viewModel.onIntent(ToggleSave)
 
@@ -818,6 +850,325 @@ class DetailViewModelTest {
         assertNotEquals(before?.tokens, shuffled?.tokens)
         assertEquals(shuffled, viewModel.state.value.recipe)
         assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.EVERYTHING_LOCKED)), effects)
+    }
+
+    @Test
+    fun `a small model or none shows that Remix needs Gemma and a Gemma model that gets ready changes it`() {
+        models = FakeModelRepository()
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        assertFalse(viewModel.state.value.remix.hasModel)
+
+        viewModel.onIntent(OpenAiModels)
+        assertEquals(listOf<DetailEffect>(DetailEffect.Navigate(AiModelsNavKey)), effects)
+
+        val downloads = FakeModelRepository(emptyList(), pickedModel = arrangingModel, allModels = gemmaModels)
+        models = downloads
+        val viewModelWithoutModel = viewModel()
+        assertFalse(viewModelWithoutModel.state.value.remix.hasModel)
+        downloads.show(arrangingModel, ModelState.Ready)
+        assertTrue(viewModelWithoutModel.state.value.remix.hasModel)
+        downloads.show(arrangingModel, ModelState.NotInstalled())
+        assertFalse(viewModelWithoutModel.state.value.remix.hasModel)
+    }
+
+    @Test
+    fun `the design opens with its model known also while the list of models has not answered`() {
+        models = object : ModelRepository by gemma() {
+            override val models = MutableSharedFlow<List<ModelItem>>()
+        }
+
+        val state = viewModel().state.value
+
+        assertFalse(state.isLoading)
+        assertTrue(state.remix.hasModel)
+    }
+
+    @Test
+    fun `a remix is shown with its row of versions and an empty field`() = runTest {
+        reply("corners: 4")
+        val viewModel = viewModel()
+        viewModel.onIntent(SetRemixText("like a rainy evening"))
+
+        viewModel.onIntent(Remix("like a rainy evening"))
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(
+            listOf(VersionKind.First, VersionKind.Remix("like a rainy evening")),
+            state.versions.map {
+                it.kind
+            },
+        )
+        assertEquals(state.versions.last().design, state.design)
+        assertEquals(TokenValue.Number(4), state.recipe?.tokens?.get("radius"))
+        assertTrue("corners (4px)" in state.prompt?.text.orEmpty())
+        assertFalse(state.isChanged)
+        assertEquals(RemixUiState(hasModel = true), state.remix)
+    }
+
+    @Test
+    fun `Original shows the first version with the locks and the size of before and Save keeps the shown one`() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.onIntent(SetTokenLocked("font", isLocked = true))
+            viewModel.onIntent(SelectSize(DesignSize.TABLET))
+            remix(viewModel, "corners: 4")
+
+            viewModel.onIntent(ShowVersion(design.id))
+
+            val state = viewModel.state.value
+            assertEquals(design, state.design)
+            assertEquals(TokenValue.Number(32), state.recipe?.tokens?.get("radius"))
+            assertEquals(2, state.versions.size)
+            assertEquals(setOf("font"), state.lockedTokens)
+            assertEquals(DesignSize.TABLET, state.size)
+            viewModel.onIntent(ShowVersion(DesignId(2)))
+            viewModel.onIntent(ToggleSave)
+            assertEquals(listOf(DesignId(2)), savedDesigns().map { it.id })
+            assertTrue(viewModel.state.value.isSaved)
+        }
+
+    @Test
+    fun `changes by hand stand in the row before the remix that started from them`() = runTest {
+        val viewModel = viewModel()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(31)))
+
+        remix(viewModel, "font: serif")
+
+        val versions = viewModel.state.value.versions
+        assertEquals(
+            listOf(VersionKind.First, VersionKind.ByHand, VersionKind.Remix("calmer")),
+            versions.map {
+                it.kind
+            },
+        )
+        assertEquals(TokenValue.Number(31), versions[1].design.recipe.tokens["radius"])
+        assertEquals(TokenValue.Number(31), viewModel.state.value.recipe?.tokens?.get("radius"))
+    }
+
+    @Test
+    fun `another version with changes by hand asks and Stay keeps them on the screen`() = runTest {
+        val viewModel = viewModel()
+        remix(viewModel, "corners: 4")
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        val changed = viewModel.state.value
+
+        viewModel.onIntent(ShowVersion(DesignId(2)))
+        assertEquals(changed, viewModel.state.value)
+        viewModel.onIntent(ShowVersion(design.id))
+        assertEquals(changed.copy(asksBefore = AfterChanges.ShowVersion(design.id)), viewModel.state.value)
+        viewModel.onIntent(StayWithChanges)
+
+        assertEquals(changed, viewModel.state.value)
+    }
+
+    @Test
+    fun `Discard drops the changes and shows the tapped version and a second tap on it does nothing`() = runTest {
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        remix(viewModel, "corners: 4")
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        viewModel.onIntent(ShowVersion(design.id))
+
+        repeat(2) { viewModel.onIntent(DiscardChanges) }
+
+        assertEquals(design, viewModel.state.value.design)
+        assertFalse(viewModel.state.value.isChanged)
+        assertNull(viewModel.state.value.asksBefore)
+        assertEquals(emptyList(), savedDesigns())
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `Save as new keeps the changes in Library and then shows the tapped version`() = runTest {
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        remix(viewModel, "corners: 4")
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        viewModel.onIntent(ShowVersion(design.id))
+
+        viewModel.onIntent(KeepChanges)
+
+        assertEquals(listOf(TokenValue.Number(9)), savedDesigns().map { it.recipe.tokens["radius"] })
+        assertEquals(design, viewModel.state.value.design)
+        assertEquals(2, viewModel.state.value.versions.size)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.SAVED_AS_NEW)), effects)
+    }
+
+    @Test
+    fun `changes that cannot be kept stay and the tapped version is not shown`() = runTest {
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        remix(viewModel, "corners: 4")
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        val changed = viewModel.state.value
+        viewModel.onIntent(ShowVersion(design.id))
+        designs.failsWrites = true
+
+        viewModel.onIntent(KeepChanges)
+
+        assertEquals(changed, viewModel.state.value)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.COULD_NOT_SAVE)), effects)
+    }
+
+    @Test
+    fun `a saved copy starts a row of its own`() = runTest {
+        val viewModel = viewModel()
+        remix(viewModel, "corners: 4")
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+
+        viewModel.onIntent(ToggleSave)
+
+        assertEquals(listOf(DesignId(3)), viewModel.state.value.versions.map { it.design.id })
+    }
+
+    @Test
+    fun `while Gemma works nothing changes the design and a second wish is ignored`() = runTest {
+        reply("corners: 4")
+        engine.replyMillis = REPLY_MILLIS
+        val viewModel = viewModel()
+        viewModel.onIntent(Remix("calmer"))
+        val working = viewModel.state.value
+        assertEquals("calmer", working.remix.workingOn)
+
+        listOf(
+            SetToken("radius", TokenValue.Number(9)),
+            SetTokenLocked("radius", isLocked = true),
+            SetPanelLocked(TokenPanel.COLORS, isLocked = true),
+            SetTemplateLocked(isLocked = false),
+            SetLooksLocked(isLocked = true),
+            Shuffle,
+            ToggleSave,
+            AddToCollection,
+            ShowVersion(DesignId(2)),
+            SetRemixText("darker"),
+            Remix("darker"),
+        ).forEach(viewModel::onIntent)
+        assertEquals(working, viewModel.state.value)
+        viewModel.onIntent(SelectSize(DesignSize.TABLET))
+        viewModel.onIntent(SetExpanded(true))
+        assertEquals(working.copy(size = DesignSize.TABLET, isExpanded = true), viewModel.state.value)
+        advanceUntilIdle()
+
+        assertEquals(1, engine.prompts.size)
+        assertEquals(VersionKind.Remix("calmer"), viewModel.state.value.versions.last().kind)
+        assertEquals(DesignSize.TABLET, viewModel.state.value.size)
+    }
+
+    @Test
+    fun `a remix waits for a running write and starts from the saved copy`() = runTest {
+        reply("font: serif")
+        val viewModel = viewModel()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        designs.writeMillis = 1_000
+        viewModel.onIntent(ToggleSave)
+
+        viewModel.onIntent(Remix("calmer"))
+        assertEquals("calmer", viewModel.state.value.remix.workingOn)
+        assertEquals(emptyList(), engine.prompts)
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(DesignId(2) to VersionKind.First, DesignId(3) to VersionKind.Remix("calmer")),
+            viewModel.state.value.versions.map { it.design.id to it.kind },
+        )
+    }
+
+    @Test
+    fun `Cancel gives the panel back at once with the words and stores nothing`() = runTest {
+        reply("corners: 4")
+        engine.replyMillis = REPLY_MILLIS
+        val viewModel = viewModel()
+        viewModel.onIntent(SetRemixText("like a rainy evening"))
+        val before = viewModel.state.value
+        viewModel.onIntent(Remix("like a rainy evening"))
+
+        viewModel.onIntent(CancelRemix)
+        assertEquals(before, viewModel.state.value)
+        advanceUntilIdle()
+
+        assertEquals(before, viewModel.state.value)
+    }
+
+    @Test
+    fun `Back stops a remix and then asks about changes by hand`() = runTest {
+        reply("corners: 4")
+        engine.replyMillis = REPLY_MILLIS
+        val viewModel = viewModel()
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        val changed = viewModel.state.value
+        viewModel.onIntent(Remix("calmer"))
+
+        viewModel.onIntent(GoBack)
+        advanceUntilIdle()
+
+        assertEquals(changed.copy(asksBefore = AfterChanges.GoBack), viewModel.state.value)
+    }
+
+    @Test
+    fun `each error shows its problem and keeps the words and a changed text takes it away`() = runTest {
+        val problems = mapOf(
+            FailureReason.TIMED_OUT to RemixProblem.TOO_SLOW,
+            FailureReason.OUT_OF_MEMORY to RemixProblem.NO_MEMORY,
+            FailureReason.NO_SPACE to RemixProblem.NO_SPACE,
+            FailureReason.ENGINE_HUNG to RemixProblem.MODEL_HUNG,
+            FailureReason.MODEL_MISSING to RemixProblem.OTHER,
+            FailureReason.INVALID_OUTPUT to RemixProblem.OTHER,
+            FailureReason.UNKNOWN to RemixProblem.OTHER,
+        )
+        assertEquals(FailureReason.entries.toSet(), problems.keys)
+        val viewModel = viewModel()
+
+        problems.forEach { (reason, problem) ->
+            viewModel.onIntent(SetRemixText("asdf"))
+            assertNull(viewModel.state.value.remix.problem)
+            engine.queueReplies(EngineReply.Failed(reason, "planted"))
+            viewModel.onIntent(Remix("asdf"))
+            advanceUntilIdle()
+            assertEquals(RemixUiState("asdf", hasModel = true, problem = problem), viewModel.state.value.remix)
+        }
+        assertEquals(1, viewModel.state.value.versions.size)
+    }
+
+    @Test
+    fun `a full disk and a reply without a change have their own problem and all locked has the message`() = runTest {
+        val viewModel = viewModel()
+        val effects = viewModel.recordEffects()
+        designs.failsWrites = true
+        remix(viewModel, "corners: 4")
+        assertEquals(RemixProblem.NOT_STORED, viewModel.state.value.remix.problem)
+
+        designs.failsWrites = false
+        remix(viewModel, "corners: 32")
+        assertEquals(RemixProblem.NOTHING_CHANGED, viewModel.state.value.remix.problem)
+
+        viewModel.onIntent(SetTokenLocked("radius", isLocked = true))
+        remix(viewModel, "corners: 4")
+        assertEquals(RemixProblem.NOTHING_CHANGED_WITH_LOCKS, viewModel.state.value.remix.problem)
+
+        TokenPanel.entries.forEach { viewModel.onIntent(SetPanelLocked(it, isLocked = true)) }
+        remix(viewModel, "corners: 4")
+        assertEquals(RemixUiState(hasModel = true), viewModel.state.value.remix)
+        assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.EVERYTHING_LOCKED)), effects)
+    }
+
+    @Test
+    fun `a wish has at most 100 characters and no half emoji and keeps its last space while it is typed`() {
+        val viewModel = viewModel()
+        val texts = mapOf(
+            "like " to "like ",
+            "a".repeat(100) to "a".repeat(100),
+            "a".repeat(120) to "a".repeat(100),
+            "a".repeat(99) + "\uD83D\uDE00" to "a".repeat(99),
+        )
+
+        texts.forEach { (typed, expected) ->
+            viewModel.onIntent(SetRemixText(typed))
+            assertEquals(expected, viewModel.state.value.remix.text)
+        }
+        viewModel.onIntent(Remix("  "))
+        assertNull(viewModel.state.value.remix.workingOn)
     }
 
     @Test
@@ -854,6 +1205,78 @@ class DetailViewModelTest {
         assertEquals(listOf(before, after), states)
     }
 
+    @Test
+    fun `a remix and Original each come with their own vague prompt and three other designs in one update`() = runTest {
+        val backgrounds = listOf("#FFD8C2", "#C9DDF5", "#39FF88", "#0E2A33")
+        val palette = samplePresets.tones.single().palettes.single()
+        val tones = backgrounds.map { background ->
+            TonePreset(background, listOf(palette.copy(palette.colors + ("bg" to TokenValue.Color(background)))))
+        }
+        val presets = variedPresets.copy(tones = tones)
+        val viewModel = viewModel(presets = presets)
+        val states = mutableListOf<DetailUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+        remix(viewModel, "background: #C9DDF5")
+        assertEquals("#C9DDF5", viewModel.state.value.recipe?.background())
+        viewModel.onIntent(ShowVersion(design.id))
+        assertEquals("#0E2A33", viewModel.state.value.recipe?.background())
+
+        val styles = presets.styles.map { it.name }.toSet()
+        states.forEach { state ->
+            val recipe = checkNotNull(state.recipe)
+            assertEquals(backgrounds.toSet() - recipe.background(), state.otherDesigns.map { it.background() }.toSet())
+            assertEquals(vaguePromptOf(recipe, musicCard03, sampleTokenWording, styles), state.vague)
+        }
+    }
+
+    @Test
+    fun `a change made while another version opens stays and the question comes`() = runTest {
+        val slowTemplates = object : TemplateRepository by FakeTemplateRepository() {
+            override suspend fun presets(): Presets {
+                delay(REPLY_MILLIS)
+                return samplePresets
+            }
+        }
+        val viewModel = viewModel(templateRepository = slowTemplates)
+        advanceUntilIdle()
+        remix(viewModel, "corners: 4")
+        val remixed = viewModel.state.value
+
+        viewModel.onIntent(ShowVersion(design.id))
+        assertEquals(remixed, viewModel.state.value)
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        advanceUntilIdle()
+        assertEquals(remixed.design, viewModel.state.value.design)
+        assertEquals(TokenValue.Number(9), viewModel.state.value.recipe?.tokens?.get("radius"))
+        assertEquals(AfterChanges.ShowVersion(design.id), viewModel.state.value.asksBefore)
+
+        viewModel.onIntent(DiscardChanges)
+        viewModel.onIntent(Shuffle)
+        advanceUntilIdle()
+        assertEquals(remixed.design, viewModel.state.value.design)
+        assertEquals(TokenValue.Number(2), viewModel.state.value.recipe?.tokens?.get("radius"))
+        assertEquals(AfterChanges.ShowVersion(design.id), viewModel.state.value.asksBefore)
+
+        viewModel.onIntent(DiscardChanges)
+        advanceUntilIdle()
+        assertEquals(design, viewModel.state.value.design)
+        assertFalse(viewModel.state.value.isChanged)
+        assertNull(viewModel.state.value.asksBefore)
+    }
+
+    private fun Recipe.background(): String = (tokens.getValue("bg") as TokenValue.Color).hex
+
+    private fun gemma() = FakeModelRepository(readyModels = listOf(arrangingModel), allModels = gemmaModels)
+
+    private fun reply(text: String) = engine.queueReplies(EngineReply.Text(text, stats = null))
+
+    private fun TestScope.remix(viewModel: DetailViewModel, text: String) {
+        reply(text)
+        viewModel.onIntent(Remix("calmer"))
+        advanceUntilIdle()
+    }
+
     private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {
         viewModelScope.launch { effects.toList(it) }
     }
@@ -866,17 +1289,17 @@ class DetailViewModelTest {
         id: Long = 1,
         templates: List<TemplateManifest> = listOf(musicCard03),
         presets: Presets = samplePresets,
-    ): DetailViewModel {
-        val templateRepository = FakeTemplateRepository(templates, presets = presets)
-        return DetailViewModel(
-            designs,
-            templateRepository,
-            ShuffleDesign(templateRepository),
-            FindOtherDesigns(templateRepository),
-            RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
-            DetailNavKey(DesignId(id)),
-        )
-    }
+        templateRepository: TemplateRepository = FakeTemplateRepository(templates, presets = presets),
+    ): DetailViewModel = DetailViewModel(
+        designs,
+        templateRepository,
+        ShuffleDesign(templateRepository),
+        FindOtherDesigns(templateRepository),
+        RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
+        RemixDesign(ModelSession(engine, models, MainScope()), designs, templateRepository),
+        models,
+        DetailNavKey(DesignId(id)),
+    )
 
     private fun Design.withTags(vararg tags: String): Design = copy(recipe = recipe.copy(tags = tags.toList()))
 

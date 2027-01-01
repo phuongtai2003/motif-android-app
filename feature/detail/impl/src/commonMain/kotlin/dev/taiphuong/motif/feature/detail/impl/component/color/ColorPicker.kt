@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
@@ -20,24 +19,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.SwatchButton
-import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
 import dev.taiphuong.motif.core.render.hexToColor
 import dev.taiphuong.motif.domain.design.model.isHexColor
 import dev.taiphuong.motif.domain.design.rule.colorName
 import dev.taiphuong.motif.feature.detail.impl.Res
-import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
 import dev.taiphuong.motif.feature.detail.impl.component.panel.SliderRow
+import dev.taiphuong.motif.feature.detail.impl.component.staysAboveKeyboard
 import dev.taiphuong.motif.feature.detail.impl.detail_brightness
 import dev.taiphuong.motif.feature.detail.impl.detail_hex
 import dev.taiphuong.motif.feature.detail.impl.detail_hex_error
@@ -173,15 +167,6 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
     LaunchedEffect(isValid) {
         if (!isValid) bringIntoView.bringIntoView()
     }
-    val isKeyboardOpen = isKeyboardOpen()
-    val belongsAtTop = isKeyboardOpenInLowWindow()
-    val windowHeight = LocalWindowInfo.current.containerSize.height
-    LaunchedEffect(isKeyboardOpen, belongsAtTop) {
-        when {
-            belongsAtTop -> bringIntoView.bringToTop(windowHeight)
-            isKeyboardOpen -> bringIntoView.bringIntoView()
-        }
-    }
     OutlinedTextField(
         value = text,
         onValueChange = onTextChange,
@@ -195,12 +180,6 @@ private fun HexField(text: String, onTextChange: (String) -> Unit, modifier: Mod
             keyboardType = KeyboardType.Ascii,
             imeAction = ImeAction.Done,
         ),
-        modifier = modifier.bringIntoViewRequester(bringIntoView),
+        modifier = modifier.staysAboveKeyboard(bringIntoView),
     )
-}
-
-private suspend fun BringIntoViewRequester.bringToTop(windowHeight: Int) {
-    bringIntoView()
-    val areaTallerThanPanels = Rect(Offset.Zero, Size(width = 1f, height = windowHeight.toFloat()))
-    bringIntoView(areaTallerThanPanels)
 }

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import android.content.ClipboardManager
+import android.os.Looper
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -22,6 +23,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -32,19 +34,25 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertWidthIsEqualTo
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -58,8 +66,10 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -77,8 +87,11 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
@@ -95,9 +108,15 @@ import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.ModelSession
+import dev.taiphuong.motif.domain.generation.remix.RemixDesign
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.CancelRemix
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.OpenAiModels
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Remix
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -107,6 +126,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ShowVersion
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
@@ -124,6 +144,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -145,6 +166,7 @@ class DetailScreenTest {
     private var backsOutsideDetail = 0
     private var timesLeft = 0
     private lateinit var colors: ColorScheme
+    private val engine = FakeModelEngine()
 
     @Test
     fun `the design is drawn with its texts and its play button toggles`() {
@@ -423,6 +445,7 @@ class DetailScreenTest {
     @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
     fun `on a phone in landscape the design is left of the prompt`() {
         show(musicCard())
+        composeRule.onNode(promptHeading).performScrollTo()
 
         assertTrue(bounds(play).right <= bounds(promptHeading).left)
         assertTrue(bounds(play).bottom <= bounds(hasText("Phone")).top)
@@ -768,10 +791,10 @@ class DetailScreenTest {
     @Config(qualifiers = "w412dp-h500dp-xhdpi")
     fun `the panels are scrolled where they were after Expand and Collapse`() {
         show(musicCard())
-        val top = bounds(templateHeading).top
+        val top = bounds(remixHeading).top
         composeRule.onNode(firstColorRow).performScrollTo()
         val scrolledTop = bounds(firstColorRow).top
-        assertTrue(bounds(templateHeading).top < top)
+        assertTrue(bounds(remixHeading).top < top)
 
         state = state.copy(isExpanded = true)
         composeRule.waitForIdle()
@@ -866,12 +889,15 @@ class DetailScreenTest {
     @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
     fun `a swipe that starts on a phrase scrolls the panels and selects nothing`() {
         show(musicCard())
-        val top = bounds(promptHeading).top
-        val phrase = promptLayout().run { getBoundingBox(layoutInput.text.indexOf("very rounded")).center }
+        composeRule.onNode(promptHeading).performScrollTo()
+        val phraseStart = promptLayout().layoutInput.text.indexOf("very rounded")
+        scrollPromptTo(phraseStart)
+        val top = promptTop()
+        val phrase = promptLayout().getBoundingBox(phraseStart).center
 
         composeRule.onNode(promptText).performTouchInput { swipe(phrase, phrase - Offset(0f, 200f)) }
 
-        assertTrue(bounds(promptHeading).top < top)
+        assertTrue(promptTop() < top)
         assertEquals(emptyList(), intents)
     }
 
@@ -908,6 +934,7 @@ class DetailScreenTest {
     fun `Copy puts the prompt on the clipboard as it is shown`() {
         show(musicCard())
 
+        scrollPromptTo(index = 0)
         composeRule.onNodeWithText("Copy").performClick()
         assertTrue(musicCard03.responsivePrompt in clipboardText())
         assertEquals(state.prompt?.text, clipboardText())
@@ -923,6 +950,7 @@ class DetailScreenTest {
         show(musicCard())
         composeRule.onNode(includeScreenSizes).assertDoesNotExist()
 
+        scrollPromptTo(index = 0)
         composeRule.onNodeWithContentDescription("More copy options").performClick()
         composeRule.onNode(includeScreenSizes).assertIsSelected().performClick()
         state = musicCard(includeScreenSizes = false)
@@ -1324,7 +1352,7 @@ class DetailScreenTest {
     }
 
     @Test
-    @Config(qualifiers = "w412dp-h4800dp-xhdpi")
+    @Config(qualifiers = "w412dp-h5000dp-xhdpi")
     fun `every control has a touch target of at least 48 dp that it shares with no other control`() {
         val musicCard = musicCard()
         show(musicCard.copy(swatches = musicCard.recipe!!.distinctColors()))
@@ -1446,6 +1474,7 @@ class DetailScreenTest {
     fun `the item in the menu of Copy has a touch target of at least 48 dp`() {
         show(musicCard())
 
+        scrollPromptTo(index = 0)
         composeRule.onNodeWithContentDescription("More copy options").performClick()
 
         composeRule.assertControlsHaveRoomForAFinger(hasClickAction() and hasAnyAncestor(isPopup()))
@@ -1531,8 +1560,207 @@ class DetailScreenTest {
         composeRule.onNode(shuffle).assertIsDisplayed()
     }
 
+    @Test
+    fun `Send and the button start the typed wish and drop the focus, and an empty field can't start`() {
+        show(musicCard().copy(remix = RemixUiState(hasModel = true)))
+        composeRule.onNode(remixButton).assertIsNotEnabled()
+        composeRule.onNode(wishField).performImeAction()
+        assertEquals(emptyList(), intents)
+
+        state = state.copy(remix = RemixUiState(text = "like a rainy evening", hasModel = true))
+        composeRule.onNode(wishField).performClick().assertIsFocused().performImeAction()
+        composeRule.onNode(wishField).assertIsNotFocused()
+        composeRule.onNode(remixButton).assertIsEnabled().performClick()
+
+        assertEquals(List<DetailIntent>(2) { Remix("like a rainy evening") }, intents)
+    }
+
+    @Test
+    fun `the field takes at most 100 characters`() {
+        showWithViewModel(models = gemma())
+
+        composeRule.onNode(wishField).performTextInput("a".repeat(120))
+
+        composeRule.onNode(hasSetTextAction()).assertTextEquals("a".repeat(100))
+    }
+
+    @Test
+    fun `a tap on a wish asks for its words, and without a model the button asks for the AI models`() {
+        show(musicCard().copy(remix = RemixUiState(hasModel = true)))
+        composeRule.mainClock.advanceTimeBy(500)
+
+        composeRule.onNodeWithText("More playful").performScrollTo().performClick()
+        state = remixWithoutModel
+        composeRule.onNodeWithText("Open AI models").performScrollTo().performClick()
+
+        assertEquals(listOf(Remix("more playful"), OpenAiModels), intents)
+    }
+
+    @Test
+    fun `a late tap on Cancel starts no other remix, and the wish in its place takes a tap after half a second`() {
+        show(twoVersionsWorking)
+        val cancel = bounds(hasText("Cancel")).center
+        composeRule.mainClock.autoAdvance = false
+        state = twoVersions.copy(remix = RemixUiState(hasModel = true))
+        composeRule.waitForIdle()
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+        composeRule.onNodeWithText("Cancel").assertDoesNotExist()
+
+        tap(cancel)
+        assertEquals(emptyList(), intents)
+
+        composeRule.mainClock.advanceTimeBy(500)
+        tap(cancel)
+        assertEquals(1, intents.filterIsInstance<Remix>().size)
+    }
+
+    private fun tap(position: Offset) {
+        composeRule.onAllNodes(isRoot()).onFirst().performTouchInput { click(position) }
+        repeat(3) { composeRule.mainClock.advanceTimeByFrame() }
+    }
+
+    @Test
+    fun `a typed wish after another remix brings the row with its new version into view`() {
+        engine.queueReplies(EngineReply.Text("corners: 4", stats = null), EngineReply.Text("font: serif", stats = null))
+        engine.replyMillis = 500
+        val viewModel = showWithViewModel(models = gemma())
+        viewModel.onIntent(Remix("calmer"))
+        waitForVersions(viewModel, count = 2)
+        composeRule.onNode(wishField).performScrollTo().performClick()
+        composeRule.onNode(wishField).performTextInput("like a rainy evening")
+        openKeyboard(with(composeRule.density) { 300.dp.roundToPx() })
+        composeRule.waitForIdle()
+
+        composeRule.onNode(wishField).performImeAction()
+        closeKeyboard()
+        composeRule.onNodeWithText("Cancel").assertIsDisplayed()
+        waitForVersions(viewModel, count = 3)
+
+        val version = composeRule.onNodeWithContentDescription("like a rainy evening, version 3 of 3")
+            .fetchSemanticsNode()
+        assertEquals(version.size.height.toFloat(), version.boundsInRoot.height)
+    }
+
+    private fun waitForVersions(viewModel: DetailViewModel, count: Int) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            viewModel.state.value.versions.size == count
+        }
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun `a version reads its name and its place, and a tap on it asks for it`() {
+        show(fourVersions)
+
+        composeRule.onNodeWithContentDescription("Darker, version 4 of 4").assertIsSelected()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
+        composeRule.onNodeWithContentDescription("By hand, version 3 of 4").assertIsNotSelected().performClick()
+
+        assertEquals(listOf<DetailIntent>(ShowVersion(DesignId(3))), intents)
+    }
+
+    @Test
+    fun `a failed remix brings its error into view above Shuffle`() {
+        show(twoVersionsWorking)
+
+        state = remixTooSlow
+        composeRule.waitForIdle()
+
+        val error = hasText("That took too long. Try again.")
+        composeRule.onNode(error, useUnmergedTree = true).assertIsDisplayed()
+        val errorBottom = composeRule.onNode(error, useUnmergedTree = true).fetchSemanticsNode().run {
+            positionInRoot.y + size.height
+        }
+        assertTrue(errorBottom <= bounds(shuffle).top)
+    }
+
+    @Test
+    fun `while Gemma works only Cancel, the sizes, Expand and Back take a tap, and the panels still scroll`() {
+        show(twoVersions)
+        scrollPanelsToEnd()
+        val smooth = bounds(hasText("Smooth")).center
+        tap(smooth)
+        assertEquals(listOf<DetailIntent>(SetToken("pressEase", TokenValue.Option("smooth"))), intents)
+        intents.clear()
+        state = twoVersionsWorking
+        composeRule.waitForIdle()
+        scrollPanelsToEnd()
+        tap(smooth)
+        assertEquals(emptyList(), intents)
+        composeRule.onNode(remixHeading).performScrollTo()
+        listOf(save, addToCollection, shuffle, hasContentDescription("Original, version 1 of 2")).forEach {
+            composeRule.onNode(it).assertIsNotEnabled()
+        }
+        composeRule.onNode(hasText("Blocks")).assertDoesNotExist()
+        composeRule.onNode(firstColorRow).assertDoesNotExist()
+        val headingTop = bounds(remixHeading).top
+        val waitingPanel = with(composeRule.density) { Offset(48.dp.toPx(), screen().bottom - 48.dp.toPx()) }
+
+        composeRule.onAllNodes(isRoot()).onFirst().performTouchInput {
+            swipe(waitingPanel, waitingPanel - Offset(0f, 300f))
+        }
+
+        assertTrue(bounds(remixHeading).top < headingTop)
+        assertEquals(emptyList(), intents)
+        composeRule.onNodeWithText("Cancel").performClick()
+        assertEquals(listOf<DetailIntent>(CancelRemix), intents)
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `on a phone in landscape a sent wish brings Cancel and the progress into view above Shuffle`() =
+        assertWorkingIsInViewAfterSend(keyboardHeight = 242.dp)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun `on a small phone a sent wish brings Cancel and the progress into view above Shuffle`() =
+        assertWorkingIsInViewAfterSend(keyboardHeight = 260.dp)
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `at the largest font size a sent wish brings Cancel and the progress into view above Shuffle`() {
+        RuntimeEnvironment.setFontScale(2f)
+        assertWorkingIsInViewAfterSend(keyboardHeight = 300.dp)
+    }
+
+    private fun assertWorkingIsInViewAfterSend(keyboardHeight: Dp) {
+        engine.replyMillis = 60_000
+        showWithViewModel(models = gemma())
+        composeRule.onNode(wishField).performScrollTo().performClick()
+        composeRule.onNode(wishField).performTextInput("like a rainy evening")
+        openKeyboard(with(composeRule.density) { keyboardHeight.roundToPx() })
+        composeRule.waitForIdle()
+
+        composeRule.onNode(wishField).performImeAction()
+        closeKeyboard()
+        composeRule.waitForIdle()
+
+        listOf(hasText("Cancel"), hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).forEach {
+            val part = composeRule.onNode(it).fetchSemanticsNode()
+            assertEquals(part.size.height.toFloat(), part.boundsInRoot.height)
+            assertTrue(part.boundsInRoot.bottom <= bounds(shuffle).top)
+        }
+    }
+
+    @Test
+    fun `Back from the phone while Gemma works stops the remix and leaves`() {
+        engine.replyMillis = 60_000
+        val viewModel = showWithViewModel(models = gemma())
+        composeRule.mainClock.advanceTimeBy(500)
+        composeRule.onNodeWithText("Calmer").performScrollTo().performClick()
+        composeRule.onNodeWithText("Making it “calmer”").assertIsDisplayed()
+
+        pressBack()
+        composeRule.waitForIdle()
+
+        assertFalse(viewModel.state.value.remix.isWorking)
+        assertEquals(listOf(1, 0), listOf(backTaps, backsOutsideDetail))
+    }
+
     private fun scrollPanelsToEnd() {
-        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+        val panels = hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        composeRule.onNode(panels).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
             scrollBy(0f, Float.MAX_VALUE)
         }
     }
@@ -1556,6 +1784,9 @@ class DetailScreenTest {
     private val addToCollection = hasContentDescription("Add to collection")
     private val expand = hasContentDescription("Expand")
     private val shuffle = hasContentDescription("Shuffle")
+    private val wishField = hasSetTextAction()
+    private val remixButton = hasContentDescription("Remix")
+    private val remixHeading = hasText("Remix")
     private val templateHeading = hasText("Template")
     private val templateLock = hasContentDescription("Lock template")
     private val play = hasContentDescription("Play")
@@ -1618,9 +1849,21 @@ class DetailScreenTest {
         touchPrompt(promptLayout().layoutInput.text.indexOf(text)) { center }
 
     private fun touchPrompt(index: Int, position: Rect.() -> Offset) {
+        scrollPromptTo(index)
         val character = promptLayout().getBoundingBox(index)
         composeRule.onNode(promptText).performTouchInput { click(character.position()) }
     }
+
+    private fun scrollPromptTo(index: Int) {
+        val character = promptTop() + promptLayout().getBoundingBox(index).center.y
+        val middle = bounds(hasScrollAction()).center.y
+        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+            scrollBy(0f, character - middle)
+        }
+        composeRule.waitForIdle()
+    }
+
+    private fun promptTop(): Float = composeRule.onNode(promptText).fetchSemanticsNode().positionInRoot.y
 
     private fun phrases(): List<PromptSegment.Phrase> =
         state.prompt?.segments.orEmpty().filterIsInstance<PromptSegment.Phrase>()
@@ -1640,22 +1883,29 @@ class DetailScreenTest {
 
     private fun viewModel(
         designs: FakeDesignRepository = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass"))),
+        models: FakeModelRepository = FakeModelRepository(),
     ): DetailViewModel {
         val templates = FakeTemplateRepository()
         val rateDesign = RateDesign(designs, FakeCollectionRepository(), templates, FakeTasteRepository())
+        val remixDesign = RemixDesign(ModelSession(engine, models), designs, templates)
         return DetailViewModel(
             designs,
             templates,
             ShuffleDesign(templates),
             FindOtherDesigns(templates),
             rateDesign,
+            remixDesign,
+            models,
             DetailNavKey(DesignId(1)),
         )
     }
 
     private fun showWithViewModel(
         designs: FakeDesignRepository = FakeDesignRepository(listOf(sampleDesign(1, "Tidal Glass"))),
-    ): DetailViewModel = viewModel(designs).also { show(it) }
+        models: FakeModelRepository = FakeModelRepository(),
+    ): DetailViewModel = viewModel(designs, models).also { show(it) }
+
+    private fun gemma() = FakeModelRepository(listOf(arrangingModel), allModels = listOf(arrangingModel))
 
     private fun show(viewModel: DetailViewModel) = composeRule.setContent {
         BackHandler { backsOutsideDetail++ }

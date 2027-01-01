@@ -39,8 +39,8 @@ internal fun DetailTopBar(
         navigationIcon = { BackButton(onClick = onBack) },
         actions = {
             if (state.recipe != null) {
-                SaveButton(isSaved = state.isSaved, onToggle = onSaveClick)
-                AddToCollectionButton(onClick = { onIntent(AddToCollection) })
+                SaveButton(isSaved = state.isSaved, enabled = !state.remix.isWorking, onToggle = onSaveClick)
+                AddToCollectionButton(enabled = !state.remix.isWorking, onClick = { onIntent(AddToCollection) })
                 ExpandButton(state.isExpanded, onExpandedChange = { onIntent(SetExpanded(it)) })
             }
         },
@@ -48,7 +48,7 @@ internal fun DetailTopBar(
 }
 
 @Composable
-private fun SaveButton(isSaved: Boolean, onToggle: () -> Unit) {
+private fun SaveButton(isSaved: Boolean, enabled: Boolean, onToggle: () -> Unit) {
     StickerToggleButton(
         isOn = isSaved,
         onChange = { onToggle() },
@@ -56,12 +56,13 @@ private fun SaveButton(isSaved: Boolean, onToggle: () -> Unit) {
         iconWhenOn = MotifIcons.BookmarkFilled,
         name = stringResource(Res.string.detail_save),
         stateName = stringResource(if (isSaved) Res.string.detail_saved else Res.string.detail_not_saved),
+        enabled = enabled,
     )
 }
 
 @Composable
-private fun AddToCollectionButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
+private fun AddToCollectionButton(enabled: Boolean, onClick: () -> Unit) {
+    IconButton(onClick = onClick, enabled = enabled) {
         Icon(
             painter = painterResource(MotifIcons.AddToCollection),
             contentDescription = stringResource(Res.string.detail_add_to_collection),

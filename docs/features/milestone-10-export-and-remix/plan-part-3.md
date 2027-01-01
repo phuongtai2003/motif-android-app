@@ -1,6 +1,6 @@
 # Milestone 10, part 3: Remix, plan
 
-Status: Approved
+Status: Done. Open: the speed on a real phone (AC-13), at the end of part 5
 
 In Customize, a tap on "Calmer" or a few typed words give a new version of the design, and a tap goes back to an earlier one. Pictures: `1-flow.png` to `4-calmer.png` in the pull request.
 
@@ -55,7 +55,8 @@ sealed interface RemixResult {
 
 // :feature:detail:impl
 data class DetailUiState(/* as today */ val versions: List<DesignVersion> = emptyList(), val remix: RemixUiState = RemixUiState(), val asksBefore: AfterChanges? = null)
-data class RemixUiState(val text: String = "", val hasModel: Boolean? = null, val workingOn: String? = null, val problem: RemixProblem? = null)
+data class RemixUiState(val text: String = "", val hasModel: Boolean = false, val workingOn: String? = null, val problem: RemixProblem? = null)
+enum class RemixProblem { NOTHING_CHANGED, NOTHING_CHANGED_WITH_LOCKS, TOO_SLOW, NO_MEMORY, NO_SPACE, MODEL_HUNG, NOT_STORED, OTHER }
 sealed interface AfterChanges { data object GoBack; data class ShowVersion(val id: DesignId) }   // replaces asksToKeepChanges
 ```
 
@@ -76,12 +77,14 @@ sealed interface AfterChanges { data object GoBack; data class ShowVersion(val i
 - **Changes by hand** that were on the screen when a remix starts are stored with it, as "By hand". So nothing gets lost when the user goes back. Cancel and errors store neither.
 - Tapping another version with unsaved changes by hand asks "Keep your changes?". "Save as new" saves them in Library, "Discard" drops them, and both then show the tapped version.
 - "Saved as a new design" is a design of its own, as today, and starts its own row.
-- Locks, size and the open color stay when another version is shown.
+- Locks, size and the open color stay when another version is shown. A tap on the shown version does nothing.
+- "Save as new" on the way to another version shows "Saved as a new design", then the tapped version.
 - **Two panes:** the mark in the list stays on the design that was opened, as after "Save as new" today. A remix isn't in that list.
 
 **While Gemma works**
 
-- The controls, Shuffle, the versions, Save and Add to collection are dimmed and take no taps. Shuffle stays solid, so that no text shines through it. Size, full screen and Back work. Leaving Customize cancels.
+- The controls, Shuffle, the versions, Save and Add to collection are dimmed and take no taps. Shuffle stays solid, so that no text shines through it. Size, full screen, scrolling and Back work. Back first stops the remix, then asks about changes by hand as today. Leaving Customize stops it too.
+- "Making it …", the progress bar and Cancel scroll into view. The wishes take taps half a second after they came back, so that a late tap on Cancel starts no remix.
 - The request is one of the user: before Load more and the night.
 
 **Keyboard**
@@ -89,7 +92,7 @@ sealed interface AfterChanges { data object GoBack; data class ShowVersion(val i
 - The button in the field and "Send" on the keyboard start the remix and close the keyboard. After a success the field is empty.
 - In a low window the field goes to the top of the panels, as the hex field does today. Both use the same code.
 
-**Texts** beside those in `design.md`: "By hand". Under the field: "Gemma didn't change anything. Try other words.", with locks "Nothing changed. Try other words, or open a lock.", "That took too long. Try again.", "Not enough free memory. Close other apps and try again.", "Not enough space. Free up some space and try again.", "The model doesn't stop. Close Motif and open it again.", "Couldn't save the version. Free up some space and try again.", "Something went wrong. Try again." For the screen reader: "Warmer, version 2 of 3".
+**Texts** beside those in `design.md`: "By hand". Under the field: "The model didn't change anything. Try other words.", with locks "Nothing changed. Try other words, or open a lock.", "That took too long. Try again.", "Not enough free memory. Close other apps and try again.", "Not enough space. Free up some space and try again.", "The model doesn't stop. Close Motif and open it again.", "Couldn't save the version. Free up some space and try again.", "Something went wrong. Try again." For the screen reader: "Warmer, version 2 of 3".
 
 ## Steps
 
@@ -107,11 +110,14 @@ Check for each step: the tests of the changed module.
 
 ### Pull request 2: Remix in Customize, `milestone-10/3b-remix-panel`
 
-- [ ] 4. `DetailContract.kt`, `DetailViewModel.kt`, `DetailEntry.kt`, `build.gradle.kts` of Detail, which may now use `:domain:generation` and `:feature:settings:api`
-- [ ] 5. `component/remix/RemixPanel.kt` and `VersionRow.kt` (new), `DetailScreen.kt`, `DetailTopBar.kt`, `ShuffleButton.kt`, `KeepChangesDialog.kt`, `PickButton` with `enabled`, the keyboard code of `ColorPicker.kt` in a file of its own, `strings.xml`, `DetailPreview.kt`
-- [ ] 6. `DetailRulesTest.kt`: in Detail only Customize names generation, and only `RemixDesign`, its types, `FailureReason` and `ModelRepository`, with a planted fault
-- [ ] 7. Pictures on Android, then on iOS on the Mac
-- [ ] 8. The line of `:feature:detail` in `docs/project-overview.md`, and the status in `parts.md`
+- [x] 4. `DetailContract.kt`, `DetailViewModel.kt`, `DetailEntry.kt`, `build.gradle.kts` of Detail, which may now use `:domain:generation` and `:feature:settings:api`
+- [x] 5. `component/remix/RemixPanel.kt` and `VersionRow.kt` (new), `DetailScreen.kt`, `DetailTopBar.kt`, `ShuffleButton.kt`, `KeepChangesDialog.kt`, `PickButton` with `enabled`, the keyboard code of `ColorPicker.kt` in a file of its own, `strings.xml`, `DetailPreview.kt`
+- [x] 6. `DetailRulesTest.kt`: in Detail only Customize names generation, and only `RemixDesign`, its types, `FailureReason` and `ModelRepository`, with a planted fault
+- [x] 7. Pictures on Android, then on iOS on the Mac
+- [x] 8. The line of `:feature:detail` in `docs/project-overview.md`, and the status in `parts.md`
+- [x] Fix (review): on low screens and with large text, Cancel was out of view while the model worked
+- [x] Fix (testing): two tests stayed green without the code they check
+- [x] Fix (by hand): a late tap on Cancel started another remix, the new version was out of view after a typed wish, and a screen reader got its name twice
 
 ## Test cases
 
@@ -160,7 +166,7 @@ Pull request 1, 2027-01-01:
 - [x] Testing: ready on both platforms (4e2c5ef). That the versions are still there after the app was closed is tried by hand in T-15
 - [x] Security testing: ready, no problem (dc3c799)
 
-Pull request 2:
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+Pull request 2, 2027-01-01:
+- [x] Review: one problem, fixed. Accepted: a Cancel in the few milliseconds after a version is stored leaves it in the row
+- [x] Testing: ready on both platforms, also by hand with the real model (T-15)
+- [x] Security testing: ready, no problem
