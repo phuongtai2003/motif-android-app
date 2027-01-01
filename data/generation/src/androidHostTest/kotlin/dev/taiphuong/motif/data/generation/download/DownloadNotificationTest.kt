@@ -8,6 +8,7 @@ import android.content.pm.ServiceInfo
 import dev.taiphuong.motif.core.testing.fixture.smallModel
 import dev.taiphuong.motif.data.generation.addLauncherActivity
 import dev.taiphuong.motif.data.generation.assertOpensAppLikeItsIcon
+import dev.taiphuong.motif.data.generation.switchLauncherEntry
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -70,6 +71,16 @@ class DownloadNotificationTest {
         addLauncherActivity(context)
 
         assertOpensAppLikeItsIcon(context, foregroundInfo(DownloadProgress.Checking).notification.contentIntent)
+    }
+
+    @Test
+    fun `a tap still opens the app after the icon changed`() {
+        addLauncherActivity(context)
+        val notification = foregroundInfo(DownloadProgress.Checking).notification
+
+        switchLauncherEntry(context)
+
+        assertOpensAppLikeItsIcon(context, notification.contentIntent)
     }
 
     private fun textOfTransfer(savedBytes: Long) =

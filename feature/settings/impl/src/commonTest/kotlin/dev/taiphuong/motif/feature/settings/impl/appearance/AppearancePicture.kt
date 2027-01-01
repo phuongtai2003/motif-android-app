@@ -40,5 +40,6 @@ private fun Appearance.after(intent: AppearanceIntent): Appearance = when (inten
     is AppearanceIntent.PickMode -> copy(mode = intent.mode)
     is AppearanceIntent.PickLightTheme -> copy(lightTheme = intent.theme)
     is AppearanceIntent.PickDarkTheme -> copy(darkTheme = intent.theme)
+    is AppearanceIntent.PickIcon -> copy(icon = intent.icon)
     AppearanceIntent.GoBack -> this
 }

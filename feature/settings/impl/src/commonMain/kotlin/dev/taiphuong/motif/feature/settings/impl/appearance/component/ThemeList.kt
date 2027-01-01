@@ -3,11 +3,9 @@ package dev.taiphuong.motif.feature.settings.impl.appearance.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,7 +34,7 @@ internal fun ThemeList(
     onThemePick: (ColorTheme) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ThemeListHeading(heading = heading, pickedThemeName = stringResource(pickedTheme.label))
+        GroupHeading(heading, pickedName = stringResource(pickedTheme.label))
         FlowRow(
             modifier = Modifier.selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -53,18 +51,6 @@ internal fun ThemeList(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ThemeListHeading(heading: String, pickedThemeName: String) {
-    FlowRow(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        GroupHeading(heading)
-        Text(
-            text = pickedThemeName,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 

@@ -147,7 +147,7 @@ class NetworkRulesTest {
             "SFSafariViewController(url: address)",
             "UIActivityViewController(activityItems: [text], applicationActivities: nil)",
         )
-        val others = listOf("Intent(context, MainActivity::class.java)", "NSURL.fileURLWithPath(path)")
+        val others = listOf("Intent(context, MotifActivity::class.java)", "NSURL.fileURLWithPath(path)")
 
         assertEquals(offenders, (offenders + others).filter { addressOrSharedText.containsMatchIn(it) })
     }

@@ -6,7 +6,7 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 
 | Part | Goal | Completes | Depends on | Size | Status |
 |---|---|---|---|---|---|
-| 1 | Four app icons | AC-20 to 22 | Nothing | Small | Open |
+| 1 | Four app icons | AC-20 to 22 | Nothing | Small | Done, a real phone waits |
 | 2 | Vague beside full | AC-5 to 7 | Nothing | Small | Done |
 | 3 | Remix in Customize | AC-8 to 14 | Nothing | Medium | Open |
 | 4 | Compose export | AC-1 to 4 | Part 2 | Big | Open |

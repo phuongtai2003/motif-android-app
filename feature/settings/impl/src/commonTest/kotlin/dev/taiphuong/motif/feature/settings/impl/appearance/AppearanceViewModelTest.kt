@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.settings.impl.appearance
 
 import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.core.model.AppIcon
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
@@ -61,6 +62,26 @@ class AppearanceViewModelTest {
         viewModel.onIntent(AppearanceIntent.PickMode(ThemeMode.DARK))
 
         assertEquals(stored.copy(mode = ThemeMode.DARK), viewModel.state.value.appearance)
+    }
+
+    @Test
+    fun `a picked icon changes only the icon`() {
+        val viewModel = AppearanceViewModel(repository)
+
+        viewModel.onIntent(AppearanceIntent.PickIcon(AppIcon.TANGERINE))
+
+        assertEquals(stored.copy(icon = AppIcon.TANGERINE), viewModel.state.value.appearance)
+    }
+
+    @Test
+    fun `an icon that cannot be saved keeps the stored picks and shows the failure`() {
+        val viewModel = AppearanceViewModel(failingRepository)
+        val effects = effectsOf(viewModel)
+
+        viewModel.onIntent(AppearanceIntent.PickIcon(AppIcon.TANGERINE))
+
+        assertEquals(listOf<AppearanceEffect>(AppearanceEffect.ShowSaveFailure), effects)
+        assertEquals(AppearanceUiState(stored), viewModel.state.value)
     }
 
     @Test

@@ -73,7 +73,7 @@ def swipe_command(start, end, millis):
 
 def open_app(device):
     device.adb("shell", "am", "force-stop", PACKAGE)
-    device.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    device.adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MotifActivity")
     leave_first_screens(device)
 
 

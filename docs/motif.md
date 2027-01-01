@@ -97,11 +97,11 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 - **F9. Guess the prompt (AI).** The user writes the prompt of a design. Gemma extracts the named attributes, and code scores them.
 - **F10. Vague vs specific.** A vague prompt beside the full one, with the details it leaves open.
 - **F15. Appearance.** Built. Mode, and one theme each for light and dark: Lime Soda, Bubblegum, Tangerine, Blueberry or Dynamic. The app never competes with a design's colors.
-- **F16. App icon by theme.** The "Sticker M" in the colors of each theme. Android needs one `activity-alias` for each, switched when the user leaves the app. "Dynamic" uses Lime Soda.
+- **F16. App icon.** The "Sticker M" in the colors of one of the four themes, picked in Appearance apart from the themes. Android needs one `activity-alias` for each, switched when the user leaves the app.
 
-  | Theme | Sticker | Background | M |
+  | Icon | Sticker | Background | M |
   |---|---|---|---|
-  | Lime Soda (built) | `#C9F16C` | `#FFB0C9` | `#141F00` |
+  | Lime Soda | `#C9F16C` | `#FFB0C9` | `#141F00` |
   | Bubblegum | `#FFAFD1` | `#BBEDD9` | `#3D0025` |
   | Tangerine | `#FFB68B` | `#B7EDE5` | `#331200` |
   | Blueberry | `#B5C4FF` | `#FFB781` | `#00164D` |
