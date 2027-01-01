@@ -22,7 +22,7 @@ AC-15 to AC-19 of `requirements.md`, and AC-13, which a real phone has to show.
 
 - **Counted:** the type, each color with its part, corners, space, border, see-through panels, font, and each kind of block once. That makes 12 to 19 details for a screen and 8 to 17 for a component.
 - **Not counted,** because nobody can see it: the press animation, "no border", "fully solid panels" and the blur. Also a part whose word is the type, and the component of a template.
-- **A color word counts for the color of the design that is nearest to it,** if it is near (Lab distance below 24) or stands in the app's own name for that color. Others that look the same (below 6) or have the same name count with it. The word right after the color can limit the parts: "text" means the text color, "background" or "card" the background and panels, "button" or "accent" the two main colors. Any other word allows all of them. The exact name that the app gives a color, such as "dark red", wins over the nearest one.
+- **A color word counts for the color of the design that is nearest to it,** if it is near (Lab distance below 24) or stands in the app's own name for that color. Others with the same name count with it. Some words are a light or dark form of a color: "lilac" counts for a pale violet, "navy" for a dark blue. The word right after the color can limit the parts: "text" means the text color, "background" or "card" the background and panels, "button" or "accent" the two main colors. Any other word allows all of them. The exact name that the app gives a color, such as "dark red", wins over the nearest one.
 - A tone word belongs to a color only when nothing but tone or color words stands between them. "Dark" without a color counts for a dark background, "light background" for a light one.
 - "Round" counts for every rounded corner, "border" for a hairline or thin one. A thick border needs "thick".
 
@@ -50,10 +50,11 @@ DesignRepository.newestNotHidden(count: Int): List<Design>?
 // :domain:practice
 data class GuessResult(val found: List<PromptDetail>, val missed: List<PromptDetail>)
 data class PastGuess(val design: DesignId, val found: Int, val total: Int, val missedKinds: Set<DetailKind>)
-data class PastGuesses(val averagePercent: Int, val oftenLeftOut: List<DetailKind>)
+data class PastGuesses(val count: Int, val averagePercent: Int, val oftenLeftOut: List<DetailKind>)
 data class CheckedGuess(val result: GuessResult, val past: PastGuesses?, val isStored: Boolean)
 class CheckGuess { suspend operator fun invoke(guess: String, design: Design): CheckedGuess }
 class PickPracticeDesign { suspend operator fun invoke(other: DesignId?, random: Random = Random.Default): Design? }
+class FindPracticeDesign { suspend operator fun invoke(id: DesignId): Design? }
 interface GuessRepository {
     suspend fun add(guess: PastGuess): GuessWriteResult
     suspend fun last(count: Int): List<PastGuess>?
@@ -79,14 +80,14 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 - **With the keyboard** the bar hides and the design shrinks, but stays in sight. In a low window the title hides too.
 - **While a model reads,** the text box says "The model reads your words". Without one the result is there at once.
 - **Result:** "6 of 15 details found", "You named", "You left out", "Your words". An empty group is left out.
-- **"Your last 10 guesses: 48%"** is the average of their percentages, this one included. It comes with the second guess.
+- **"Your last 2 guesses: 48%"** says how many there really are, at most 10, and the average of their percentages, this one included. It comes with the second guess.
 - **"Often left out":** up to three kinds that were missed in at least half of these guesses and at least twice, the most missed first. "Parts" counts as missed when more than half of the parts are.
 - **"Full prompt"** opens the sheet that exists. It can't be opened before "Check".
 - **No designs:** "No designs yet". The first design of Feed replaces it by itself.
 - **Saving fails:** the result shows without the average, with "Your guess couldn't be saved".
 - **From 600 dp on** two columns. Practice fills the window, and never stands beside another screen.
 
-**Rotation and app kill (AC-19):** the text and its design are in the saved state of the ViewModel, the first use of it in Motif. "Check" and "Another design" clear the text.
+**Rotation and app kill (AC-19):** the text and its design are in the saved state of the ViewModel, the first use of it in Motif. "Check" and "Another design" clear both there, so a guess never counts twice. An app kill while a model reads loses the guess.
 
 ## Steps
 
@@ -101,10 +102,11 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 
 **Pull request 2, `milestone-10/5b-practice-screen`,** closes #424
 
-- [ ] 7. `:feature:practice:api` and `impl`: contract, ViewModel, screen, result, previews, texts (AC-15 to AC-19)
-- [ ] 8. The fourth place. `AppDestination`, `NavigationPlace`, `MotifScreens`, `NavKeys.ios.kt`, both graph tests, ABI dump
-- [ ] 9. Android pictures, iOS twins
-- [ ] 10. Brief (F9, screens, table, milestone), parts and plan ticked. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then
+- [x] 7. `:feature:practice:api` and `impl`: contract, ViewModel, screen, result, previews, texts (AC-15 to AC-19)
+- [x] 8. The fourth place. `AppDestination`, `NavigationPlace`, `MotifScreens`, `NavKeys.ios.kt`, both graph tests, ABI dump
+- [x] 9. Android pictures, iOS twins
+- [x] 10. Brief (F9, screens, table), parts and plan ticked
+- [ ] 11. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then
 
 ## Test cases
 
@@ -153,4 +155,8 @@ For each pull request: review (stored data, and a model that reads typed text), 
 
 - [x] Review: 4 problems in reading a guess, fixed (1 January 2027, 326cb0b)
 - [x] Security testing of pull request 1: ready (1 January 2027, fed998e)
-- [ ] Testing of pull request 1: ready on Android (1 January 2027, fed998e), iOS open
+- [x] Testing of pull request 1: ready on Android and iOS (1 January 2027, 3b0e725)
+- [x] Approver of pull request 1: approved (1 January 2027, 3b0e725)
+- [x] Review of pull request 2: two problems, fixed (1 January 2027, 27b534f)
+- [x] Security testing of pull request 2: ready (1 January 2027, ee3a3fc)
+- [x] Testing of pull request 2: ready on Android and iOS, and tried by hand with the real model on the emulator and the iOS simulator (1 January 2027, ee3a3fc). That led to four small changes, tested in 2bd6dee

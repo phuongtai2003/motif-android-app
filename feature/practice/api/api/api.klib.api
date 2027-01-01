@@ -1,0 +1,15 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <Motif.feature.practice:api>
+final object dev.taiphuong.motif.feature.practice.api/PracticeNavKey : androidx.navigation3.runtime/NavKey, kotlinx.serialization.internal/SerializerFactory { // dev.taiphuong.motif.feature.practice.api/PracticeNavKey|null[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // dev.taiphuong.motif.feature.practice.api/PracticeNavKey.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // dev.taiphuong.motif.feature.practice.api/PracticeNavKey.hashCode|hashCode(){}[0]
+    final fun serializer(): kotlinx.serialization/KSerializer<dev.taiphuong.motif.feature.practice.api/PracticeNavKey> // dev.taiphuong.motif.feature.practice.api/PracticeNavKey.serializer|serializer(){}[0]
+    final fun serializer(kotlin/Array<out kotlinx.serialization/KSerializer<*>>...): kotlinx.serialization/KSerializer<*> // dev.taiphuong.motif.feature.practice.api/PracticeNavKey.serializer|serializer(kotlin.Array<out|kotlinx.serialization.KSerializer<*>>...){}[0]
+    final fun toString(): kotlin/String // dev.taiphuong.motif.feature.practice.api/PracticeNavKey.toString|toString(){}[0]
+}

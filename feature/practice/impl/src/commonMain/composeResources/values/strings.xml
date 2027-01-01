@@ -1,0 +1,35 @@
+<resources>
+    <string name="practice_title">Practice</string>
+    <string name="practice_another_design">Another design</string>
+    <string name="practice_placeholder">Write the prompt that makes this design</string>
+    <string name="practice_text_length">%1$s/%2$s</string>
+    <string name="practice_check">Check</string>
+    <string name="practice_model_reads">The model reads your words</string>
+    <string name="practice_score">%1$s of %2$s</string>
+    <string name="practice_details_found">details found</string>
+    <string name="practice_average">Your last %1$s guesses: %2$s%</string>
+    <string name="practice_often_left_out">Often left out: %1$s</string>
+    <string name="practice_named">You named</string>
+    <string name="practice_left_out">You left out</string>
+    <string name="practice_detail_named">You named: %1$s</string>
+    <string name="practice_detail_left_out">You left out: %1$s</string>
+    <string name="practice_your_words">Your words</string>
+    <string name="practice_full_prompt">Full prompt</string>
+    <string name="practice_next_design">Next design</string>
+    <string name="practice_not_stored">Your guess couldn't be saved</string>
+    <string name="practice_empty">No designs yet</string>
+    <string name="practice_empty_text">Practice shows the designs of your Feed, one by one.</string>
+    <string name="practice_kind_type">type</string>
+    <string name="practice_kind_background">background</string>
+    <string name="practice_kind_panels">panels</string>
+    <string name="practice_kind_main_color">main color</string>
+    <string name="practice_kind_second_color">second color</string>
+    <string name="practice_kind_text_color">text color</string>
+    <string name="practice_kind_corners">corners</string>
+    <string name="practice_kind_space">space</string>
+    <string name="practice_kind_border">border</string>
+    <string name="practice_kind_glass">see-through panels</string>
+    <string name="practice_kind_font">font</string>
+    <string name="practice_kind_motion">press animation</string>
+    <string name="practice_kind_parts">parts</string>
+</resources>

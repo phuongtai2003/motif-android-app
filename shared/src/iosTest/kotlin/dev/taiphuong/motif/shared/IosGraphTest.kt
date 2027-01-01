@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.shared
 
+import androidx.lifecycle.SavedStateHandle
 import dev.taiphuong.motif.core.model.CollectionId
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.DesignList
@@ -74,6 +75,7 @@ class IosGraphTest {
                         AddToCollectionNavKey(DesignId(1)),
                         CollectionNavKey(CollectionId(1)),
                         ChangeTasteNavKey(TastePart.TONES),
+                        SavedStateHandle(),
                     )
                 }
             }

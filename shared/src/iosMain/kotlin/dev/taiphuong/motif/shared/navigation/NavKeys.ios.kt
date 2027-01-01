@@ -17,6 +17,7 @@ import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
 import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.feature.onboarding.api.StartOverNavKey
 import dev.taiphuong.motif.feature.onboarding.api.TastesNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
@@ -42,6 +43,7 @@ internal val savedNavKeys = SavedStateConfiguration {
             subclass(HistoryNavKey::class)
             subclass(LibraryNavKey::class)
             subclass(OnboardingNavKey::class)
+            subclass(PracticeNavKey::class)
             subclass(PromptNavKey::class)
             subclass(ReelNavKey::class)
             subclass(SettingsNavKey::class)

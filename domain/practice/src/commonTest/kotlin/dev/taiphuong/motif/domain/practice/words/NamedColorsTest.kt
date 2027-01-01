@@ -64,12 +64,35 @@ class NamedColorsTest {
     }
 
     @Test
-    fun `only the nearest color counts together with the ones that look the same or have its name`() {
+    fun `only the nearest color counts together with the ones that have its name`() {
         val whites = mapOf(BACKGROUND to "#FFFFFF", PANELS to "#FDFDFD", TEXT_COLOR to "#E4E4E4")
         assertEquals(setOf(BACKGROUND, PANELS), named("white", whites))
 
         val creams = mapOf(BACKGROUND to "#FFF4E0", PANELS to "#FFEFD0", MAIN_COLOR to "#F59E0B")
         assertEquals(setOf(BACKGROUND, PANELS), named("cream", creams))
+    }
+
+    @Test
+    fun `a color that only looks like the named one does not count`() {
+        val light = mapOf(BACKGROUND to "#EFF6FC", PANELS to "#FFFFFF")
+        assertEquals(setOf(BACKGROUND), named("light blue background", light))
+
+        val dark = mapOf(BACKGROUND to "#0A0A0A", PANELS to "#0A0C12")
+        assertEquals(setOf(BACKGROUND), named("black background", dark))
+    }
+
+    @Test
+    fun `a word for a light or dark form counts for the color unless that has the other tone`() {
+        val violets = mapOf(BACKGROUND to "#F3EDFF", MAIN_COLOR to "#2A0F5C")
+        assertEquals(setOf(BACKGROUND), named("lilac", violets))
+        assertEquals(setOf(BACKGROUND), named("lavender", violets))
+        assertEquals(setOf(BACKGROUND), named("lilac background", mapOf(BACKGROUND to "#F6E5FF")))
+        assertEquals(emptySet(), named("lilac", mapOf(MAIN_COLOR to "#2A0F5C")))
+        assertEquals(setOf(MAIN_COLOR), named("dark lilac", violets))
+
+        val blues = mapOf(BACKGROUND to "#DCEBFF", MAIN_COLOR to "#001A66")
+        assertEquals(setOf(MAIN_COLOR), named("navy", blues))
+        assertEquals(emptySet(), named("navy", mapOf(BACKGROUND to "#DCEBFF")))
     }
 
     @Test

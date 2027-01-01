@@ -51,6 +51,8 @@ kotlin {
             implementation(projects.feature.library.impl)
             implementation(projects.feature.onboarding.api)
             implementation(projects.feature.onboarding.impl)
+            implementation(projects.feature.practice.api)
+            implementation(projects.feature.practice.impl)
             implementation(projects.feature.settings.api)
             implementation(projects.feature.settings.impl)
             implementation(libs.androidx.navigation3.runtime)

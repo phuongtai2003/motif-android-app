@@ -9,4 +9,4 @@ data class PastGuess(val design: DesignId, val found: Int, val total: Int, val m
     }
 }
 
-data class PastGuesses(val averagePercent: Int, val oftenLeftOut: List<DetailKind>)
+data class PastGuesses(val count: Int, val averagePercent: Int, val oftenLeftOut: List<DetailKind>)

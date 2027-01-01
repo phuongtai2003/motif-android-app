@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.create.impl
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.taiphuong.motif.core.designsystem.text.fittedInto
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.ui.DesignCell
@@ -80,7 +81,7 @@ internal class CreateViewModel(
     }
 
     private fun changeText(text: String) {
-        _state.update { if (it.isRunning) it else it.withText(text.fittedInto(it.text)) }
+        _state.update { if (it.isRunning) it else it.withText(text.fittedInto(it.text, LONGEST_TEXT)) }
     }
 
     private fun openChooser(wish: Wish) {
@@ -211,12 +212,3 @@ private fun CreateRequest.withDesign(design: DesignCell?, madeFrom: DesignWishes
 }
 
 private fun CreateRequest.withoutResult(): CreateRequest? = found?.let(CreateRequest::Canceled)
-
-private fun String.fittedInto(textBefore: String): String {
-    if (length <= LONGEST_TEXT) return this
-    val textInFront = commonPrefixWith(textBefore)
-    val textBehind = removePrefix(textInFront)
-        .commonSuffixWith(textBefore.removePrefix(textInFront))
-        .dropWhile { it.isLowSurrogate() }
-    return take(LONGEST_TEXT - textBehind.length).dropLastWhile { it.isHighSurrogate() } + textBehind
-}

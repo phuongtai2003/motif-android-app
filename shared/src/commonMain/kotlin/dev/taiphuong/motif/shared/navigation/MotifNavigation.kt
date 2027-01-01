@@ -1,14 +1,19 @@
 package dev.taiphuong.motif.shared.navigation
 
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.sp
+import dev.taiphuong.motif.core.designsystem.text.WholeWordsAutoSize
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private val SmallestLabelSize = 8.sp
 
 @Composable
 internal fun MotifNavigation(
@@ -27,13 +32,21 @@ internal fun MotifNavigation(
                     selected = destination == selected,
                     onClick = { onSelect(destination) },
                     icon = { Icon(painterResource(destination.icon), contentDescription = null) },
-                    label = { Text(stringResource(destination.label)) },
+                    label = { ItemLabel(stringResource(destination.label)) },
                     navigationSuiteType = suiteType,
                 )
             }
         },
         navigationSuiteType = suiteType,
         content = content,
+    )
+}
+
+@Composable
+private fun ItemLabel(text: String) {
+    Text(
+        text = text,
+        autoSize = WholeWordsAutoSize(SmallestLabelSize, maxFontSize = LocalTextStyle.current.fontSize),
     )
 }
 
