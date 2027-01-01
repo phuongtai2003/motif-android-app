@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.architecture
 
+import java.io.File
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Test
 
 class IosProjectRulesTest {
@@ -12,6 +14,9 @@ class IosProjectRulesTest {
     private val propertyListKey = Regex("""<key>\s*([^<]*?)\s*</key>""")
     private val propertyListText = Regex("""<string>\s*([^<]*?)\s*</string>""")
     private val nameOfNightlyTask = Regex("""\bconst val NIGHTLY_TASK = "([^"]+)"""")
+    private val nameOfIconSet = Regex(""""(AppIcon-\w+)"""")
+    private val iconSetting = Regex("""ASSETCATALOG_COMPILER_APPICON_NAME = """)
+    private val alternateIconSetting = Regex("""ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "([^"]*)";""")
     private val startAddress =
         Regex("""\b(onOpenURL|onContinueUserActivity|openURLContexts|NSUserActivity)\b|\bopen url\b""")
 
@@ -99,6 +104,32 @@ class IosProjectRulesTest {
     }
 
     @Test
+    fun `each app icon that the iOS app asks for has its set and both settings of the project name it`() {
+        val askedFor = iconSetsThatTheAppAsksFor()
+
+        assertTrue(askedFor.isNotEmpty())
+        assertEquals(
+            emptyList(),
+            iconSetsNotReady(askedFor, readAll(xcodeProjects).values.single()),
+            "iOS shows only an icon that is in the app. Add the set to Assets.xcassets, and its name to " +
+                "ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES in both settings of the Xcode project.",
+        )
+    }
+
+    @Test
+    fun `an icon with no set and one that a setting of the project leaves out are found`() {
+        val project = """
+            ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+            ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Bubblegum AppIcon-Planted AppIcon-Blueberry";
+            ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+            ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Bubblegum AppIcon-Planted";
+        """
+        val names = listOf("AppIcon-Bubblegum", "AppIcon-Planted", "AppIcon-Blueberry")
+
+        assertEquals(listOf("AppIcon-Planted", "AppIcon-Blueberry"), iconSetsNotReady(names, project))
+    }
+
+    @Test
     fun `no Swift file takes a start address`() {
         assertEquals(
             emptyList(),
@@ -120,6 +151,20 @@ class IosProjectRulesTest {
         val others = mapOf("MotifApp.swift" to "WindowGroup { MotifView().ignoresSafeArea() }")
 
         assertEquals(offenders.keys.toList(), filesThatName(startAddress, offenders + others))
+    }
+
+    private fun iconSetsThatTheAppAsksFor() = readAll(productionCodeFiles).values
+        .flatMap { text -> nameOfIconSet.findAll(text).map { it.groupValues[1] }.toList() }
+
+    private fun iconSetsNotReady(names: List<String>, project: String): List<String> {
+        val settings = iconSetting.findAll(project).count()
+        val namedInSettings = alternateIconSetting.findAll(project).map { it.groupValues[1].split(" ") }.toList()
+        return names.filterNot { name -> hasIconSet(name) && namedInSettings.count { name in it } == settings }
+    }
+
+    private fun hasIconSet(name: String): Boolean {
+        val set = File(projectRoot, "iosApp/iosApp/Assets.xcassets/$name.appiconset")
+        return File(set, "Contents.json").isFile && File(set, "AppIcon.png").isFile
     }
 
     private fun propertyListKeys(files: Map<String, String>) = valuesInPropertyLists(files, propertyListKey)

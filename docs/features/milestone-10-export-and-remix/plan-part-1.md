@@ -46,8 +46,8 @@ internal expect val changesIconAfterLeaving: Boolean                            
 class MotifActivity : ComponentActivity()          // MainActivity until now
 internal fun Context.showAppIcon(icon: AppIcon)    // AppIconEntries.kt
 
-// :shared, iosMain, start/
-internal fun UIApplication.showAppIcon(icon: AppIcon)
+// :shared, MainViewController.ios.kt, the only file of :shared that may use UIKit
+private fun UIApplication.showAppIcon(icon: AppIcon)
 ```
 
 ## Behavior
@@ -65,7 +65,7 @@ internal fun UIApplication.showAppIcon(icon: AppIcon)
 - The icon sets are `AppIcon-Bubblegum`, `AppIcon-Tangerine` and `AppIcon-Blueberry`. Lime Soda is `null`.
 
 **Appearance**
-- As in the picture: 62 dp with a corner of 15 dp, 12 dp apart, in a `FlowRow`. The picked one has a ring of 3 dp in `primary`, 2 dp away, and the check as a cookie in its corner. Heading and name of the pick are the row that `ThemeList` has.
+- As in the picture: 62 dp with a corner of 15 dp, 12 dp apart. The four always stay in one row and get smaller where there is less room, as beside the tiles at 600 dp. The picked one has a ring of 3 dp in `primary`, 2 dp away, and the check as a cookie in its corner. Heading and name of the pick are the row that `ThemeList` has.
 - The sentence "When you leave Motif, it closes once and the home screen shows the new icon." stands only on Android. It replaces the one in `design.md`, which changes with it.
 - Each icon is one drawable with its three colors from `docs/motif.md`, F16.
 
@@ -77,9 +77,9 @@ Check for each step: the tests of the changed modules.
 - [x] 2. `:app`: `MainActivity.kt` and its test become `MotifActivity.kt` and `MotifActivityTest.kt`. `AndroidManifest.xml`. For each new icon `ic_launcher_<name>.xml` in `mipmap-anydpi`, `ic_launcher_background_<name>.xml` and `ic_launcher_foreground_<name>.xml` in `drawable`. `AppIconEntries.kt` (new). The new name also in `scripts/frame_times.py`, `InjectionRulesTest.kt`, `NavigationRulesTest.kt`, `NetworkRulesTest.kt` and `SharedCodeRulesTest.kt`. T-2, T-3
 - [x] 3. `:data:generation`: `OpenAppIntent.android.kt`. T-4
 - [x] 4. `:feature:settings:impl`: `app_icon_<name>.xml` (four, new, in `composeResources/drawable`), `AppIconList.kt` and `IconChange.kt` with both actuals (new), `AppearanceContract.kt`, `AppearanceViewModel.kt`, `AppearanceScreen.kt`, `strings.xml`. The heading with the picked name moves from `ThemeList.kt` to `GroupHeading.kt`. T-5, T-6, T-7
-- [ ] 5. iPhone: `AppIcon.ios.kt` (new), `MainViewController.ios.kt`, three icon sets in `Assets.xcassets`, `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` in both settings of `project.pbxproj`. The pictures are ready and drawn from the same paths as on Android. `IosProjectRulesTest.kt`. T-8
+- [x] 5. iPhone: `MainViewController.ios.kt`, three names of UIKit in `SharedCodeRulesTest.kt`, three icon sets in `Assets.xcassets`, `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` in both settings of `project.pbxproj`. The pictures are ready and drawn from the same paths as on Android. `IosProjectRulesTest.kt`. T-8
 - [ ] 6. Record the pictures of Appearance on both platforms and look at each once. T-7
-- [ ] 7. `docs/motif.md` F16, the line of `:app` in `docs/project-overview.md`, part 1 in `parts.md`, ticks here
+- [x] 7. `docs/motif.md` F16, the line of `:app` in `docs/project-overview.md`, part 1 in `parts.md`, ticks here
 
 ## Test cases
 
