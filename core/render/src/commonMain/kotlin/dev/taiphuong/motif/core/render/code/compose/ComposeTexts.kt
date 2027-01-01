@@ -2,22 +2,14 @@ package dev.taiphuong.motif.core.render.code.compose
 
 import dev.taiphuong.motif.core.render.code.LONGEST_LINE
 import dev.taiphuong.motif.core.render.code.argumentsIn
+import dev.taiphuong.motif.core.render.code.escaped
 import dev.taiphuong.motif.core.render.code.linesInside
 import dev.taiphuong.motif.core.render.code.nameInCode
 import dev.taiphuong.motif.domain.design.blocks.Block
 
 private val call = Regex("""( *)(\w+)\((.+)\)""")
 
-internal fun kotlinText(text: String): String {
-    val escaped = text
-        .replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("$", "\\$")
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-        .replace("\t", "\\t")
-    return "\"$escaped\""
-}
+internal fun kotlinText(text: String): String = "\"${escaped(text).replace("$", "\\$")}\""
 
 internal fun functionNameOf(title: String, takenNames: Set<String>): String {
     val name = nameInCode(title)

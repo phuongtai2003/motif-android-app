@@ -35,16 +35,20 @@ internal fun swiftUiPieceOf(placed: PlacedBlock, isAloneInRow: Boolean, countNum
 
 // :core:render, code/, shared by both languages
 internal interface CodeLanguage {
-    fun name(value: String): String                       // TextColor → textColor, Background → pageColor
-    fun definition(name: String, value: String): String
-    fun color(color: Color): String
-    fun fadedColor(name: String, alpha: Float): String
-    fun corners(topStart: Dp, topEnd: Dp, bottomEnd: Dp, bottomStart: Dp): String
-    fun pressMotion(tokens: DesignTokens): String
     val borderOfDesign: Regex
     val declaredName: Regex
+    fun name(value: String): String                       // TextColor → textColor, Background → pageColor
+    fun definition(name: String, value: String): String
+    fun length(length: Dp): String
+    fun factor(factor: Float): String
+    fun blurRadius(blur: Dp): String
+    fun color(color: Color): String
+    fun fadedColor(name: String, alpha: Float): String
+    fun corners(radius: Dp): String
+    fun corners(topStart: Dp, topEnd: Dp, bottomEnd: Dp, bottomStart: Dp): String
+    fun pressMotion(motion: FiniteAnimationSpec<Float>): String
 }
-internal class PlacedPage(val intro: List<PlacedGroup>, val middle: ..., val closing: ..., val isMiddleCentered: Boolean, val gap: Int)
+internal class PlacedPage(val page: BlockPage, val intro: List<PlacedGroup>, val middle: ..., val closing: ..., val isMiddleCentered: Boolean, val gap: Int)
 internal class BlocksCode(...)                            // moved out of ComposeCodeOf.kt, gets the language
 
 // :feature:detail:impl
@@ -82,9 +86,9 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 **1. `milestone-10/6a-swiftui-pages`, hidden**
 
 - [x] 1. Move what only Compose needs from `code/` to `code/compose/`, with its four folders, because `code/` may hold 12 files at most. Take the shared half out of `ComposeCodeOf.kt`, `CodeValues.kt` and `PageCode.kt` into `CodeLanguage.kt`, `BlocksCode.kt`, `PlacedPage.kt`, `PanelCircles.kt` and `BlockSizes.kt` (new, in `code/`). The 13 exported Kotlin files must not change
-- [ ] 2. `code/swiftui/`: `SwiftUiCodeOf.kt`, `SwiftUiLanguage.kt`, `SwiftUiNames.kt`, `SwiftUiPage.kt`, `SwiftUiPanel.kt`, `SwiftUiHelpers.kt`, `SwiftUiPieces.kt`
-- [ ] 3. `code/swiftui/reading/`: one file for each kind, 12 as in Compose
-- [ ] 4. The exported files and the check on the Mac, see below
+- [x] 2. `code/swiftui/`: `SwiftUiCodeOf.kt`, `SwiftUiLanguage.kt`, `SwiftUiNames.kt`, `SwiftUiPage.kt`, `SwiftUiPanel.kt`, `SwiftUiHelpers.kt`, `SwiftUiPieces.kt`
+- [x] 3. `code/swiftui/reading/`: one file for each kind, 12 as in Compose
+- [ ] 4. The exported files and the check on the Mac, see below. Open: the task `compileExportedSwift`, and the first run on the Mac
 
 **2. `milestone-10/6b-swiftui-all-blocks`, hidden**
 

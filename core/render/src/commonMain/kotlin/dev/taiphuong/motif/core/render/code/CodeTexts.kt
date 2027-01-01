@@ -6,7 +6,15 @@ private const val NAME_WITHOUT_LETTERS = "MotifDesign"
 internal const val LONGEST_LINE = 120
 
 private val quotedTextOrWord = Regex(""""[^"\\]*(?:\\.[^"\\]*)*"|[\p{L}_][\p{L}\p{Nd}_]*""")
-private val argument = Regex("""(?:"[^"\\]*(?:\\.[^"\\]*)*"|[^,"])+""")
+private val argument =
+    Regex("""(?:"[^"\\]*(?:\\.[^"\\]*)*"|\[(?:"[^"\\]*(?:\\.[^"\\]*)*"|[^\]"])*\]|[^,"\[])+""")
+
+internal fun escaped(text: String): String = text
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+    .replace("\n", "\\n")
+    .replace("\r", "\\r")
+    .replace("\t", "\\t")
 
 internal fun nameInCode(title: String): String {
     val words = title.map { if (it.isLetterOrDigit()) it else ' ' }.joinToString("").split(' ')

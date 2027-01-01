@@ -20,6 +20,6 @@ kotlin {
 }
 
 tasks.withType<Test>().configureEach {
-    inputs.files("src/commonMain/kotlin", rootDir.resolve("data/design/assets"))
+    inputs.files("src/commonMain/kotlin", "src/androidHostTest/swift", rootDir.resolve("data/design/assets"))
         .withPathSensitivity(PathSensitivity.RELATIVE)
 }

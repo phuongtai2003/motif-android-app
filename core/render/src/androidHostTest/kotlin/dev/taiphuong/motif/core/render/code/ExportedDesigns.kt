@@ -18,6 +18,8 @@ import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.Recipe
 
 internal class ExportedDesign(val name: String, val recipe: Recipe) {
+    val fileName = name.replaceFirstChar(Char::uppercase)
+
     override fun toString(): String = name
 }
 
@@ -312,6 +314,18 @@ internal val exportedDesigns: List<ExportedDesign> = designsWithEveryLook + list
     ExportedDesign("music", template("music_card_03")),
     ExportedDesign("sampler", template("sampler_01")),
 )
+
+internal val kindsToRead = BlockKind.entries.filter { it <= BlockKind.CHAT }
+
+internal val exportedSwiftDesigns: List<ExportedDesign> =
+    (designsWithEveryLook + ExportedDesign("special", special)).map { ExportedDesign(it.name, it.recipe.onlyToRead()) }
+
+private fun Recipe.onlyToRead(): Recipe {
+    val arrangement = checkNotNull(blocks)
+    val rows = arrangement.rows.filter { row -> row.blocks.all { it.kind in kindsToRead } }
+    val looks = arrangement.looks.filterKeys { it in kindsToRead }
+    return copy(blocks = arrangement.copy(rows = rows, looks = looks))
+}
 
 private fun sample(title: String): Recipe = sampleRecipes.first { it.title == title }
 

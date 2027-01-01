@@ -14,6 +14,7 @@ private const val LEAST_GAP_IN_LIST = 10
 private const val PADDING_OF_FILLED_VALUE = 40f
 private const val LARGEST_NUMBER_OF_SIDE = 48f
 private const val ROOM_AROUND_NUMBER_OF_SIDE = 22f
+private const val WIDEST_MESSAGE = 0.8f
 
 internal fun PlacedBlock.stretchedHeight(): Int? =
     frame.height.roundToInt().takeIf { extraHeight(guessLinesInWidestFont).roundToInt() > 0 }
@@ -44,3 +45,5 @@ internal fun Block.rowsOfEqualLength(): List<List<String>> {
     val columns = lines.maxOf { it.size }
     return lines.map { cells -> List(columns) { cells.getOrElse(it) { "" } } }
 }
+
+internal fun PlacedBlock.widestMessage(): Int = (frame.width * WIDEST_MESSAGE).roundToInt()
