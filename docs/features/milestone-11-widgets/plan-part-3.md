@@ -224,6 +224,6 @@ Pull request 1:
 
 Pull request 2:
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: nine problems, eight fixed. The alarm may ring once more after the last widget is removed (2 January 2027, 7d66d866)
+- [x] Testing on emulators: T-7 and T-10 to T-17 pass, after two fixes (2 January 2027, 8d5e4e58). Open: a real Android phone
+- [x] Security testing: nothing that must be fixed (2 January 2027, 7d66d866)
