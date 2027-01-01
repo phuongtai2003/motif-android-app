@@ -45,7 +45,7 @@ val WidgetKind.requestName: String                                         // "c
 internal fun DesignWishes.withWidgetNamedIn(text: String): DesignWishes    // for every model
 data class ArrangeRequest(/* as today */ val widget: WidgetKind? = null)
 internal fun buildWidgetPrompt(request: ArrangeRequest, kind: WidgetKind, examples: List<ArrangeExample>): String
-internal fun BlockArrangement.withCheckedTexts(): BlockArrangement?        // null: try again
+internal fun BlockArrangement.withCheckedTexts(requestText: String): BlockArrangement?   // null: try again
 data object NoWidgetKind : CreateDesignResult
 data class SortingCase(val text: String, val component: ComponentType, val widget: WidgetKind? = null)
 
@@ -129,14 +129,14 @@ Pictures: `evidence/part-2/plan/1-flow.png` to `5-no-kind.png`.
 
 One pull request: `milestone-11/2-typed-widget`. Check of each step: the tests of the changed modules.
 
-- [ ] 1. `DesignWishes.kt`. In `:domain:generation` the kind is found: `SortingCases.kt` (`requestName`), `SortingPrompt.kt`, `WishParser.kt`, `NamedComponent.kt`, `ReadDesignRequest.kt`
-- [ ] 2. The kind is written: `arrange/WidgetPrompt.kt` and `arrange/WidgetTexts.kt` (new, prompt and checks), `ArrangeRequest.kt`, `ArrangeDesign.kt`, `ArrangeExample.kt` (only examples of the same kind), `ArrangePrompt.kt` (`textOf` becomes internal), `ArrangedReply.kt` (a second `title` of a quote starts no second design)
-- [ ] 3. `CreateDesign.kt`, `CreateDesignResult.kt`: the changed kind in the text, and `NoWidgetKind` before the model is asked
-- [ ] 4. Seven icons and `widgets` for no kind, in `:core:designsystem`: `MotifIcons.kt` and drawables from Material Symbols (`schedule`, `today`, `calendar_month`, `hourglass_top`, `donut_large`, `format_quote`, `widgets`). Weather uses `ic_partly_cloudy_day.xml`, which is there
-- [ ] 5. Create: `Wish.kt`, `FoundWishes.kt`, `CreateContract.kt`, `CreateViewModel.kt` (`make`, `isGoneWith`), `Chooser.kt`, `ChoiceCard.kt`, `WishTile.kt`, `TilePicture.kt`, `RequestPanel.kt`, `Examples.kt`, `strings.xml`, `CreatePreview.kt`
-- [ ] 6. The test screen: the 20 widget requests in `SortingCases.kt`, `SortingRow.kt` also compares the kind
-- [ ] 7. Prompts of a clock and a quote in `SamplePromptsTest.kt`, then `docs/sample-prompts.md`. Pictures on Android and iOS, the status in `parts.md`
-- [ ] 8. The colors that the text names (decision 5): `rule/NamedColor.kt` (new, `namesColor(text)` with the common English color words as whole words) and `asksForColors` in `CreateDesign.kt`
+- [x] 1. `DesignWishes.kt`. In `:domain:generation` the kind is found: `SortingCases.kt` (`requestName`), `SortingPrompt.kt`, `WishParser.kt`, `NamedComponent.kt`, `ReadDesignRequest.kt`
+- [x] 2. The kind is written: `arrange/WidgetPrompt.kt` and `arrange/WidgetTexts.kt` (new, prompt and checks), `ArrangeRequest.kt`, `ArrangeDesign.kt`, `ArrangeExample.kt` (only examples of the same kind), `ArrangePrompt.kt` (`textOf` becomes internal), `ArrangedReply.kt` (a second `title` of a quote starts no second design)
+- [x] 3. `CreateDesign.kt`, `CreateDesignResult.kt`: the changed kind in the text, and `NoWidgetKind` before the model is asked
+- [x] 4. Seven icons and `widgets` for no kind, in `:core:designsystem`: `MotifIcons.kt` and drawables from Material Symbols (`schedule`, `today`, `calendar_month`, `hourglass_top`, `donut_large`, `format_quote`, `widgets`). Weather uses `ic_partly_cloudy_day.xml`, which is there
+- [x] 5. Create: `Wish.kt`, `FoundWishes.kt`, `CreateContract.kt`, `CreateViewModel.kt` (`make`, `isGoneWith`), `Chooser.kt`, `ChoiceCard.kt`, `WishTile.kt`, `TilePicture.kt`, `RequestPanel.kt`, `Examples.kt`, `strings.xml`, `CreatePreview.kt`
+- [x] 6. The test screen: the 20 widget requests in `SortingCases.kt`, `SortingRow.kt` also compares the kind. The numbers in the tests and pictures of `:feature:benchmark:impl` follow
+- [x] 7. Prompts of a clock and a quote in `SamplePromptsTest.kt`, then `docs/sample-prompts.md`. Pictures on Android and iOS, the status in `parts.md`
+- [x] 8. The colors that the text names (decision 5): `rule/NamedColor.kt` (new, `namesColor(text)` with the common English color words as whole words) and `asksForColors` in `CreateDesign.kt`
 
 At the end `spotlessApply`, `:architecture-tests:test`, `koverVerify` and `lint`.
 
