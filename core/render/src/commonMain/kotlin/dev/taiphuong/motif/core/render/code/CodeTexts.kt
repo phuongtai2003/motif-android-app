@@ -5,11 +5,10 @@ import kotlin.math.roundToInt
 private const val NAME_WITHOUT_LETTERS = "MotifDesign"
 internal const val LONGEST_LINE = 120
 
-private val quotedTextOrWord = Regex(""""[^"\\]*(?:\\.[^"\\]*)*"|[\p{L}_][\p{L}\p{Nd}_]*""")
+private const val QUOTED_TEXT = """"[^"\\]*(?:\\.[^"\\]*)*""""
+private val quotedTextOrWord = Regex("""$QUOTED_TEXT|[\p{L}_][\p{L}\p{Nd}_]*""")
 private val argument =
-    Regex(
-        """(?:"[^"\\]*(?:\\.[^"\\]*)*"|\[(?:"[^"\\]*(?:\\.[^"\\]*)*"|[^\]"])*\]|\((?:"[^"\\]*(?:\\.[^"\\]*)*"|[^)"])*\)|[^,"\[(])+""",
-    )
+    Regex("""(?:$QUOTED_TEXT|\[(?:$QUOTED_TEXT|[^\]"])*\]|\((?:$QUOTED_TEXT|[^)"])*\)|[^,"\[(])+""")
 
 internal fun escaped(text: String): String = text
     .replace("\\", "\\\\")
