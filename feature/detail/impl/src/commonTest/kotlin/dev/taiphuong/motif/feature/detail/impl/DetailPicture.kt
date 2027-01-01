@@ -20,7 +20,9 @@ import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
 
 internal val musicCardDesign = sampleDesign(1, "Tidal Glass")
 internal val musicCardState = stateOf(musicCardDesign.recipe)
@@ -99,6 +101,86 @@ internal val ringRingState = blocksStateOf(
     numbers = listOf(100, 0, 2, 18, 4),
     font = "sans",
     looks = listOf(BlockLook.BUTTON_SHADOW),
+)
+
+internal val brothBuddyVagueState = brothBuddyState.withVaguePrompt(
+    otherDesigns = listOf(
+        brothBuddyWith(
+            colors = listOf("#0F4469", "#1A5A85", "#6FD0F5", "#7A6BE8", "#EAF6FF"),
+            numbers = listOf(100, 0, 24, 20, 2),
+            font = "sans",
+            looks = listOf(BlockLook.PROGRESS_STEPS, BlockLook.BUTTON_SHADOW),
+        ),
+        brothBuddyWith(
+            colors = listOf("#FFF6CC", "#FFFFFF", "#8A5560", "#9CD3F0", "#43332C"),
+            numbers = listOf(100, 0, 36, 24, 1),
+            font = "serif",
+            looks = listOf(BlockLook.STEPPER_JOINED, BlockLook.BUTTON_OUTLINED),
+        ),
+        brothBuddyWith(
+            colors = listOf("#0B0B14", "#16162A", "#39FF88", "#FF3DCB", "#F5F7FF"),
+            numbers = listOf(100, 0, 28, 16, 0),
+            font = "mono",
+            looks = listOf(BlockLook.PICTURE_SCENE, BlockLook.STEPPER_JOINED),
+        ),
+    ),
+)
+internal val ringRingVagueState = ringRingState.withVaguePrompt(
+    otherDesigns = listOf(
+        ringRingWith(
+            colors = listOf("#EAF2F8", "#FFFFFF", "#0B6FA4", "#2BA6B8", "#0E2A3B"),
+            font = "mono",
+            looks = listOf(BlockLook.BUTTON_FILLED, BlockLook.SECOND_BUTTON_SOFT),
+        ),
+        ringRingWith(
+            colors = listOf("#0B0B14", "#16162A", "#39FF88", "#FF3DCB", "#F5F7FF"),
+            font = "sans",
+            looks = listOf(BlockLook.BUTTON_OUTLINED),
+        ),
+        ringRingWith(
+            colors = listOf("#FFF6CC", "#FFFFFF", "#B2405F", "#9CD3F0", "#43332C"),
+            font = "serif",
+            looks = listOf(BlockLook.BUTTON_SHADOW, BlockLook.SECOND_BUTTON_SOFT),
+        ),
+    ),
+)
+
+private fun DetailUiState.withVaguePrompt(otherDesigns: List<Recipe>) = copy(
+    vague = vaguePromptOf(
+        recipe = checkNotNull(recipe),
+        manifest = checkNotNull(manifest),
+        wording = sampleTokenWording,
+        styles = setOf("playful", "brutalist"),
+    ),
+    otherDesigns = otherDesigns,
+    promptView = PromptView.VAGUE,
+)
+
+private fun brothBuddyWith(colors: List<String>, numbers: List<Int>, font: String, looks: List<BlockLook>) =
+    checkNotNull(
+        blocksStateOf(
+            type = ComponentType.SCREEN,
+            title = "Broth Buddy",
+            lines = brothBuddyLines,
+            tags = listOf("playful"),
+            colors = colors,
+            numbers = numbers,
+            font = font,
+            looks = looks,
+        ).recipe,
+    )
+
+private fun ringRingWith(colors: List<String>, font: String, looks: List<BlockLook>) = checkNotNull(
+    blocksStateOf(
+        type = ComponentType.BUTTON,
+        title = "Ring Ring",
+        lines = ringRingLines,
+        tags = listOf("brutalist"),
+        colors = colors,
+        numbers = listOf(100, 0, 2, 18, 4),
+        font = font,
+        looks = looks,
+    ).recipe,
 )
 
 @Composable

@@ -5,12 +5,14 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.musicCardState
 import kotlin.test.assertEquals
 import org.junit.Rule
@@ -57,6 +59,37 @@ class PromptScreenTest {
 
         composeRule.onNodeWithText("This design no longer exists").assertIsDisplayed()
         composeRule.onNodeWithText("Copy").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Vague sends its intent`() {
+        show(PromptUiState(prompt, isLoading = false))
+
+        composeRule.onNodeWithText("Vague").performClick()
+
+        assertEquals(listOf<PromptIntent>(PromptIntent.SelectView(PromptView.VAGUE)), intents)
+    }
+
+    @Test
+    fun `Copy on the vague prompt writes the short prompt and has no menu`() {
+        show(sheetStateOf(brothBuddyVagueState))
+
+        composeRule.onNodeWithText("Copy").performClick()
+        composeRule.waitForIdle()
+
+        val clipboard = composeRule.activity.getSystemService(ClipboardManager::class.java)
+        val copied = clipboard.primaryClip?.getItemAt(0)?.text
+        assertEquals("Design a nice playful screen called “Broth Buddy”.", copied)
+        composeRule.onNodeWithContentDescription("More copy options").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the three designs and the left open details cannot be pressed`() {
+        show(sheetStateOf(brothBuddyVagueState))
+
+        composeRule.onNodeWithContentDescription("Three designs with the same texts and other colors")
+            .assertHasNoClickAction()
+        composeRule.onNodeWithText("progress bar").assertHasNoClickAction()
     }
 
     private fun show(state: PromptUiState) = composeRule.setContent {

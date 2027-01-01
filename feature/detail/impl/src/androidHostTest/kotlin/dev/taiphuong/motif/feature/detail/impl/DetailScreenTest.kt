@@ -839,6 +839,7 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
     fun `a touch at the first and at the last character of a phrase asks for its token`() {
         show(musicCard())
         val start = promptLayout().layoutInput.text.indexOf("very rounded corners (32px)")
@@ -862,6 +863,7 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
     fun `a swipe that starts on a phrase scrolls the panels and selects nothing`() {
         show(musicCard())
         val top = bounds(promptHeading).top

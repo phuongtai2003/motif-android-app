@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import dev.taiphuong.motif.feature.detail.impl.prompt.PromptPreview
+import dev.taiphuong.motif.feature.detail.impl.prompt.VaguePromptPreview
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelPreview
 import org.junit.Rule
 import org.junit.Test
@@ -44,5 +45,12 @@ class PreviewsTest {
         composeRule.setContent { PromptPreview() }
 
         composeRule.onNodeWithText("Design a music player card", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of the vague prompt shows what it leaves open without Koin`() {
+        composeRule.setContent { VaguePromptPreview() }
+
+        composeRule.onNodeWithText("What it leaves open").assertIsDisplayed()
     }
 }

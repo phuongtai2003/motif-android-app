@@ -136,6 +136,18 @@ class DetailScreenScreenshotTest {
     @Config(qualifiers = "w1280dp-h800dp-xhdpi")
     fun blocksWide() = capture(brothBuddyState, darkTheme = false)
 
+    @Test
+    fun vaguePrompt() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun vaguePromptWide() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
+
+    private fun scrollToPrompt() {
+        composeRule.onNodeWithText("Font").performScrollTo()
+        composeRule.onNodeWithText("Prompt").performScrollTo()
+    }
+
     private fun openPrimaryColor() {
         composeRule.onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         composeRule.onNodeWithText("Accent").performScrollTo()
