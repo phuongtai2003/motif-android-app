@@ -34,10 +34,10 @@ internal fun MonthWidget(design: WidgetDesign, size: WidgetSize) {
 private fun WideMonth(design: WidgetDesign) {
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
-            Picture(design, 52.dp)
+            Picture(design, 40.dp)
             Column {
                 FittingLine(design.day.weekday, WIDEST_WEEKDAY, boldStyle(19), design.colors.strong, "primary")
-                FittingLine("${design.day.day}", WIDEST_DAY, valueStyle(54), design.colors.text)
+                FittingLine("${design.day.day}", WIDEST_DAY, valueStyle(48), design.colors.text)
             }
         }
         Box(Modifier.width(150.dp).fillMaxHeight()) {

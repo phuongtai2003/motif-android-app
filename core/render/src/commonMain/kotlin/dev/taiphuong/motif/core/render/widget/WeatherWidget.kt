@@ -44,7 +44,7 @@ internal fun WeatherWidget(design: WidgetDesign, size: WidgetSize) {
 @Composable
 private fun SmallWeather(design: WidgetDesign) {
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) { Caption(design, design.captionLookWithoutChip()) }
             Picture(design, 44.dp)
         }
