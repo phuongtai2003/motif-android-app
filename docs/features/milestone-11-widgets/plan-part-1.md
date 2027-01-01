@@ -106,12 +106,12 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 **1. `milestone-11/1a-widget-drawing`, hidden**
 
-- [ ] 1. `ComponentType.WIDGET` and its branch in every `when`: `ReelBar.kt`, `WishTile.kt`, `TilePicture.kt`, `RequestPanel.kt`, `TypeBar.kt`, `DesignGridCell.kt`, `ArrangePrompt.kt`, `SortingPrompt.kt`, `NamedComponent.kt`, `BlocksOfType.kt`, `PlaceBlocks.kt`, `GuessPhrases.kt`, `strings.xml`. Left out where all types are listed: `TypeBar.kt` and `PagePlan.kt` until step 8, `FoundWishes.kt`, `SortingPrompt.kt`, `WishParser.kt` and `planArranged` until part 2
-- [ ] 2. `domain/design/widget/` (new): `WidgetKind.kt`, `WidgetSize.kt`, `WidgetBlocks.kt`, `ReadWidget.kt`. `BlockArrangement.kt`, `CalendarMonth.kt`, `build.gradle.kts` (kotlinx-datetime, also in `:core:render`)
-- [ ] 3. `WidgetPrompt.kt` (new), `ArrangementManifest.kt`, `VaguePrompt.kt`, `PromptDetail.kt` ("fully solid widget" in place of "panels")
-- [ ] 4. `data/design/mapper/BlocksJson.kt`: the optional member `widget`. Without it a design reads as today
-- [ ] 5. `core/render/widget/` (new): `WidgetHomeScreen.kt`, `WidgetView.kt`, `WidgetParts.kt`, `LocalClock.kt`, one file for each of value, date, month, weather, progress and quote, and a preview. `DesignView.kt`, `DesignPreview.kt`, `CalendarBlock.kt`. The size of a text comes from one measured text, not from a search, because cells draw while scrolling
-- [ ] 6. Pictures on Android and iOS
+- [x] 1. `ComponentType.WIDGET` and its branch in every `when`: `ReelBar.kt`, `WishTile.kt`, `TilePicture.kt`, `RequestPanel.kt`, `TypeBar.kt`, `DesignGridCell.kt`, `ArrangePrompt.kt`, `SortingPrompt.kt`, `NamedComponent.kt`, `BlocksOfType.kt`, `PlaceBlocks.kt`, `GuessPhrases.kt`, `strings.xml`. Left out where all types are listed: `TypeBar.kt` and `PagePlan.kt` until step 8, `FoundWishes.kt`, `SortingPrompt.kt`, `WishParser.kt` and `planArranged` until part 2
+- [x] 2. `domain/design/widget/` (new): `WidgetKind.kt`, `WidgetSize.kt`, `WidgetBlocks.kt`, `ReadWidget.kt`. `BlockArrangement.kt`, `CalendarMonth.kt`, `build.gradle.kts` (kotlinx-datetime, also in `:core:render`)
+- [x] 3. `WidgetPrompt.kt` (new), `ArrangementManifest.kt`, `VaguePrompt.kt`, `PromptDetail.kt` ("fully solid widget" in place of "panels")
+- [x] 4. `data/design/mapper/BlocksJson.kt`: the optional member `widget`. Without it a design reads as today
+- [x] 5. `core/render/widget/` (new): `WidgetHomeScreen.kt`, `WidgetView.kt`, `WidgetParts.kt`, `LocalClock.kt`, one file for each of value, date, month, weather, progress and quote, and a preview. `DesignView.kt`, `DesignPreview.kt`, `CalendarBlock.kt`. The size of a text comes from one measured text, not from a search, because cells draw while scrolling
+- [ ] 6. Pictures on Android and iOS. Android is recorded, iOS needs a Mac
 
 **2. `milestone-11/1b-widgets-in-feed`**
 

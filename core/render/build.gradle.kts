@@ -5,6 +5,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(libs.kotlinx.datetime)
             implementation(projects.core.designsystem)
             implementation(projects.core.model)
             implementation(projects.domain.design)

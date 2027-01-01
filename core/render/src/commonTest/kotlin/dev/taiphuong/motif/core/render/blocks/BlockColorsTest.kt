@@ -30,6 +30,19 @@ class BlockColorsTest {
     }
 
     @Test
+    fun `each text of a widget is readable on the widget and on the circles that shine through`() {
+        val random = Random(12)
+        repeat(100) {
+            val tokens = random.nextTokens()
+            val colors = tokens.widgetColors()
+            val widget = tokens.bg.copy(alpha = tokens.surfaceAlpha)
+
+            val backgrounds = listOf(tokens.bg, colors.accentCircle, colors.primaryCircle)
+            assertReadable(colors.blocks, backgrounds.map { widget.compositeOver(it) })
+        }
+    }
+
+    @Test
     fun `the soft text on a filled field is clear in repaired medium colors`() {
         val sample = sampleRecipes.first()
         val mediumColors = mapOf(

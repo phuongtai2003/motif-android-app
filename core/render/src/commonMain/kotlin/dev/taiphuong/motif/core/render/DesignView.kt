@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import dev.taiphuong.motif.core.designsystem.GlassBackdrop
 import dev.taiphuong.motif.core.render.blocks.ArrangedDesign
+import dev.taiphuong.motif.core.render.widget.WidgetHomeScreen
 import dev.taiphuong.motif.domain.design.model.Recipe
 
 internal val designTextStyle = Typography().bodyLarge
@@ -33,7 +34,11 @@ fun DesignView(
     ) {
         GlassBackdrop {
             Box(modifier) {
-                if (blocks != null) ArrangedDesign(blocks, tokens) else template?.invoke(tokens, slots)
+                when {
+                    blocks?.widget != null -> WidgetHomeScreen(recipe)
+                    blocks != null -> ArrangedDesign(blocks, tokens)
+                    else -> template?.invoke(tokens, slots)
+                }
             }
         }
     }
