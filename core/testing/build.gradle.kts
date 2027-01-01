@@ -7,6 +7,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.domain.design)
             implementation(projects.domain.generation)
+            implementation(projects.domain.practice)
             implementation(projects.domain.settings)
             implementation(projects.domain.taste)
             implementation(projects.core.model)

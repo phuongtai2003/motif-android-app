@@ -96,11 +96,11 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 
 **Pull request 1, `milestone-10/5a-practice-score`,** hidden
 
-- [ ] 1. `PromptDetail.block`, `colorDistance`, `newestNotHidden`. `domain/design/.../prompt/PromptDetail.kt`, `rule/ColorDistance.kt`, `repository/DesignRepository.kt`, `DesignDao.kt`, `RoomDesignRepository.kt`, both fakes
-- [ ] 2. Table and migration (AC-18). `core/database`: `GuessAttemptEntity`, `GuessDao`, `MotifDatabase` 5, schema 5, `OldSchemas.kt`, `MigrationTest`, both `DatabaseModule`
-- [ ] 3. Phrases, colors and score (AC-15). `:domain:practice`: `words/GuessPhrases.kt`, `words/GuessReader.kt`, `words/NamedColors.kt`, `rule/ScoredDetails.kt`, `rule/PastGuessesRule.kt`, `model/`
-- [ ] 4. Reading with a model (AC-16). `reading/GuessPrompt.kt`, `reading/GuessReply.kt`, `usecase/CheckGuess.kt`, `usecase/PickPracticeDesign.kt` (AC-17), `di/`
-- [ ] 5. `:data:practice` with `RoomGuessRepository`, `FakeGuessRepository`, `settings.gradle.kts`, `SharedModules.kt`, `project-overview.md`
+- [x] 1. `PromptDetail.block`, `colorDistance`, `newestNotHidden`. `domain/design/.../prompt/PromptDetail.kt`, `rule/ColorDistance.kt`, `repository/DesignRepository.kt`, `DesignDao.kt`, `RoomDesignRepository.kt`, both fakes
+- [x] 2. Table and migration (AC-18). `core/database`: `GuessAttemptEntity`, `GuessDao`, `MotifDatabase` 5, schema 5, `OldSchemas.kt`, `MigrationTest`, both `DatabaseModule`
+- [x] 3. Phrases, colors and score (AC-15). `:domain:practice`: `words/GuessPhrases.kt`, `words/GuessReader.kt`, `words/NamedColors.kt`, `rule/ScoredDesign.kt`, `rule/PastGuessesRule.kt`, `model/`
+- [x] 4. Reading with a model (AC-16). `reading/GuessPrompt.kt`, `reading/GuessReply.kt`, `usecase/CheckGuess.kt`, `usecase/PickPracticeDesign.kt` (AC-17), `di/`
+- [x] 5. `:data:practice` with `RoomGuessRepository`, `FakeGuessRepository`, `settings.gradle.kts`, `SharedModules.kt`, `project-overview.md`
 - [ ] 6. AC-16: a worker that hasn't seen the phrases writes 20 new guesses and marks their details, the real code reads them with and without the real model
 
 **Pull request 2, `milestone-10/5b-practice-screen`,** closes #424
@@ -116,7 +116,7 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 |---|---|---|---|---|
 | T-1 | AC-15 | Unit | Guesses with "radio button", "white space", "sans-serif", "outline button", "thin black border", plurals, other case: the exact meanings | `GuessReaderTest` |
 | T-2 | AC-15 | Unit | Colors: near, far, same name, two alike, dark against light: which parts count | `NamedColorsTest` |
-| T-3 | AC-15 | Unit | A screen, a template, a single button, solid and see-through panels: what is counted | `ScoredDetailsTest` |
+| T-3 | AC-15 | Unit | A screen, a template, a single button, solid and see-through panels: what is counted | `ScoredDesignTest` |
 | T-4 | AC-15 | Unit | No model, a failed one and a reply of nonsense give the result of the phrases | `CheckGuessTest` |
 | T-5 | AC-16 | Unit | Replies with words that aren't in the guess, invented fonts, missing lines: only what the guess says is added | `GuessReplyTest` |
 | T-6 | AC-16 | Real model | 20 new guesses: 80% and at most 5 wrong with it, 65% without | Script, report in the pull request |
