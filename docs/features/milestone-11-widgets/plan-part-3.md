@@ -121,13 +121,13 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 
 ```
 home.json                       ready widget, the last three asked about, widget of each place
-7/widget.json                   version, title, blocks, looks, tokens, day
+7/widget.json                   version, template, title, slots, tokens, tags, blocks, looks, day
 7/406x225 2027-05-14.png, .json one picture, places of its texts
 ```
 
 - Each file is written under another name and then renamed, the `.json` after its `.png`. A new picture first deletes its old `.json`. A picture without its `.json` or without content is drawn again.
 - A removed widget's folder goes at once, pictures of past days and of areas that are gone with the next run that has a picture for today in every area. Opening Motif deletes all that are neither ready, nor among the last three asked about, nor on the home screen.
-- **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. While `home.json` can't be read, nothing is added or deleted. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
+- **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. While reading `home.json` fails, nothing is added or deleted. If its text is damaged, the next "Add" starts a new one, because otherwise nobody could add a widget any more. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
 
 **App icons:** the tap aims at `MotifActivity`, never at one of the four `activity-alias` entries, with the same intent as the notifications (`OpenAppIntent.android.kt`). Motif comes back where it was, or starts on its first screen.
 
@@ -155,7 +155,7 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 ### Pull request 2: `milestone-11/3b-home-screen`
 
-- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`, with one `KeepWidgetsRight` for the whole app. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
+- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. From the security test of pull request 1: one widget that fails, also with a damaged picture, never stops the others. `places()` never answers "none" after an error, because `keepOnly` would delete all. The language comes from `toLanguageTag()`, because it is part of a file name. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`, with one `KeepWidgetsRight` for the whole app. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
 - [ ] 7. `:feature:widget:api` and `addwidget/` in `commonMain`: contract, ViewModel, screen with form and three steps, preview, entry (AC-4)
 - [ ] 8. `ReelPage.kt`, `ReelBar.kt`, `ReelContract.kt`, `ReelViewModel.kt`, `strings.xml`, a new icon. In a low window the button keeps the padding of the bar at its right edge (AC-4)
 - [ ] 9. `SheetScenes.kt`, `MotifApp.kt`, `NavKeys.ios.kt`, `MainViewModel.kt` (`KeepWidgetsRight` in `enterApp`, after the first screen)
@@ -213,7 +213,7 @@ Pull request 1:
 
 - [x] Review: ten problems, all fixed (2 January 2027, 1aa06da0)
 - [ ] Testing
-- [ ] Security testing
+- [x] Security testing: three problems. The plan now names the stored members and what happens with a damaged `home.json`, and part 4 keeps the folder on iOS out of the backup (2 January 2027, 55bbdd95)
 
 Pull request 2:
 
