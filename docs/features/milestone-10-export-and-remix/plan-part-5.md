@@ -152,3 +152,5 @@ By hand on the emulator and the iOS simulator, once: two guesses, the sheet, rot
 For each pull request: review (stored data, and a model that reads typed text), testing, security testing, then the approver.
 
 - [x] Review: 4 problems in reading a guess, fixed (1 January 2027, 326cb0b)
+- [x] Security testing of pull request 1: ready (1 January 2027, fed998e)
+- [ ] Testing of pull request 1: ready on Android (1 January 2027, fed998e), iOS open
