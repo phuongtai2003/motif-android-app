@@ -8,7 +8,7 @@ The rules in `.claude/rules/` load by themselves. Commands, module rules and the
 
 - A Gradle path is a folder, and the package repeats it: the code of `:feature:feed:impl` is in `feature/feed/impl/src/commonMain/kotlin/dev/taiphuong/motif/feature/feed/impl/`.
 - Files are named after what they hold, so search by name first: `git ls-files '*Feed*.kt'`.
-- Only platform code is in `androidMain` and `iosMain`. Most tests are in `commonTest`, the others in `androidHostTest` and `iosTest`.
+- Only platform code is in `androidMain` and `iosMain`. Tests are in `commonTest`, `androidHostTest` and `iosTest`, and in `test` for `:app` and `:architecture-tests`.
 
 ## Find what the user sees
 
@@ -17,16 +17,17 @@ Screens are in `feature/<name>/impl`, and the logic is in `domain/<name>`:
 | In the app | Screen | Logic |
 |---|---|---|
 | Feed, type bar, Quick mix | `feed`: `FeedScreen` | `taste`: `PlanFeedPage`, `AddQuickMix` |
-| Load more | `feed`: `LoadMoreFooter` | `generation`: `LoadMore`, `FillFeedPage` |
-| Reel, Prompt sheet | `detail`: `ReelScreen`, `PromptScreen` | `design`: `PromptCompiler`, `VaguePrompt` |
-| Customize, locks, Shuffle | `detail`: `DetailScreen` | `design`: `ShuffleDesign`, `RecipeValidator` |
+| Load more, last page of the reel | `feed`: `LoadMoreFooter`, `LastPageContent` | `generation`: `LoadMore`, `FillFeedPage` |
+| Reel, Prompt sheet | `detail`: `ReelScreen`, `PromptScreen` | `design`: `ObserveIdsOfList`, `PromptCompiler`, `VaguePrompt` |
+| Customize, locks, Shuffle | `detail`: `DetailScreen` | `design`: `ShuffleDesign`, `Shuffle` |
 | Create | `create`: `CreateScreen` | `generation`: `ReadDesignRequest`, `CreateDesign` |
 | Saved, Collections, History | `library`: one folder each | `design`: `DesignRepository`, `CollectionRepository` |
-| Save, "Not for me" | `core/ui`: `DesignCell` | `taste`: `RateDesign` |
-| Welcome, Tastes, "Start over" | `onboarding`: one folder each | `taste`: `MakeTasteDesigns`, `ChangeTaste` |
+| Save, "Not for me" | `core/ui`: `DesignGridCell`, `DesignCellMenu` | `taste`: `RateDesign` |
+| Welcome, Tastes, "Start over" | `onboarding`: `OnboardingScreen`, `TastesScreen`, `StartOverScreen` | `taste`: `MakeTasteDesigns`, `ChangeTaste` |
 | Appearance, app icon | `settings`: `AppearanceScreen` | `settings`: `AppearanceRepository` |
-| AI models, downloads | `settings`: `AiModelsScreen` | `generation`: `ModelRepository`, `ModelSession` |
+| AI models, Choose a model | `settings`: `AiModelsScreen`, `ChooseModelScreen` | `generation`: `ModelRepository`, `DownloadModel` |
 | New designs at night | `settings`: `SettingsScreen` | `generation`: `MakeNightlyDesigns` |
+| Test screen for models, debug only | `benchmark`: `BenchmarkScreen` | `generation`: `RunModelBenchmark` |
 | The design itself | `core/render`: `DesignView` | `design`: `Recipe`, `blocks/` |
 
 A new screen gets its row here.
@@ -37,7 +38,9 @@ A new screen gets its row here.
 |---|---|
 | How another feature opens a screen | `feature/<name>/api`, then `./gradlew updateKotlinAbi` |
 | Where data comes from | `data/<name>` |
-| Template defaults, prompts, styles, tones, theme texts | `data/design/assets` |
+| Template defaults, styles, tones, theme texts, the words of a design's prompt | `data/design/assets` |
+| What Motif asks the model, and how it runs | `RecipePrompt.kt`, `SortingPrompt.kt`, `ArrangePrompt.kt`, `ModelSession.kt` in `domain/generation` |
+| Downloads, the engine, the job at night | `data/generation` |
 | The list of models | `data/generation/models.json` |
 | A table, a query or the passphrase | `core/database` |
 | Panes, sheets, bar and rail | `PaneLayout.kt`, `SheetScenes.kt`, `AppDestination.kt` in `shared` |
