@@ -31,7 +31,6 @@ private val previewManifest = TemplateManifest(
     tokens = previewRecipe.tokens,
     prompt = "Design a music player card on a {bg} background with a {primary} play button.",
     responsivePrompt = "Keep the card centered on larger screens.",
-    vaguePrompt = "Design a music player card.",
 )
 
 private val previewLines = """

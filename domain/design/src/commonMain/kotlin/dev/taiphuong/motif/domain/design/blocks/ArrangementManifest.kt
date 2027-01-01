@@ -67,7 +67,6 @@ fun BlockArrangement.toManifest(title: String): TemplateManifest {
         tokens = tokensIn(prompt),
         prompt = prompt,
         responsivePrompt = responsivePrompt(),
-        vaguePrompt = "Design a nice ${type.componentName}.",
     )
 }
 
