@@ -83,7 +83,7 @@ Progress is `day * 100 / days in the year`, rounded down. On 2 January it says 0
 
 - **Colors:** the widget has the color `bg`. Below 100% `surfaceAlpha`, two soft circles shine through. Their edge gets softer with `blur`. They are drawn as a color fade, so the picture for the home screen in part 3 needs no blur effect. `surface` is the color of panels inside.
 - **The small home screen:** 4 x 2, then 2 x 2 beside four empty icons, then 4 x 4. Below each other or 4 x 4 on the left, whichever gets larger. A cell shows 4 x 2 and 2 x 2 only. The background goes from `accent` to `primary`, lightened, or darkened for dark widgets, and in the reel it runs under the status bar.
-- **In 2 x 2** a clock or countdown leaves out its caption when the caption is a chip or the value is filled. The weather shows its city there without the chip. A month shows its caption only in 4 x 4.
+- **In 2 x 2** a caption is always plain. A clock or countdown leaves it out when the value is filled. A month shows its caption only in 4 x 4.
 - **Today** is read when a design is first drawn. A design that stays open over midnight keeps its day.
 - **Display only:** nothing inside a widget can be pressed or focused, so the prompt has no press animation.
 - **Customize** shows all three sizes at once, so "Phone", "Foldable" and "Tablet" are not there.
@@ -98,6 +98,7 @@ Progress is `day * 100 / days in the year`, rounded down. On 2 January it says 0
 
 - In `assets/ready-made/<theme>.json`: `"type": "widget", "widget": "clock"`, then subject, title and lines as for the others.
 - Captions have at most 18 characters. A quote has 7 lines of at most 45, in Motif's own words and without names. A countdown's caption reads on from the number, such as "days until the fair". Cities are real, with words of at most 7 letters, because a longer one breaks in 2 x 2.
+- The widgets of one theme have different pictures, and so have those of one kind. Pictures are from Unicode 12 or older, because the font of the picture tests lacks newer ones.
 - The developer gets a picture of all 84 with the second pull request.
 
 ## Steps
@@ -111,15 +112,15 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 - [x] 3. `WidgetPrompt.kt` (new), `ArrangementManifest.kt`, `VaguePrompt.kt`, `PromptDetail.kt` ("fully solid widget" in place of "panels"), `ShuffleBlocks.kt`, `BlocksPanel.kt`
 - [x] 4. `data/design/mapper/BlocksJson.kt`: the optional member `widget`. Without it a design reads as today
 - [x] 5. `core/render/widget/` (new): `WidgetHomeScreen.kt`, `WidgetView.kt`, `WidgetParts.kt`, `LocalClock.kt`, one file for each of value, date, month, weather, progress and quote, and a preview. `DesignView.kt`, `DesignPreview.kt`, `CalendarBlock.kt`. The size of a text comes from one measured text, not from a search, because cells draw while scrolling
-- [ ] 6. Pictures on Android and iOS. Android is recorded, iOS needs a Mac
+- [x] 6. Pictures on Android and iOS
 
 **2. `milestone-11/1b-widgets-in-feed`**
 
-- [ ] 7. The 84 widgets, `ReadyMadeJson.kt`, `SampleReadyMade.kt` in `:core:testing`
-- [ ] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`
-- [ ] 9. `ReelPage.kt`, `ReelScreen.kt`, `Stage.kt`, `DetailScreen.kt`, `PromptPanel.kt`, `PromptContract.kt`, previews
-- [ ] 10. `GuessPrompt.kt`, `WholeDesign.kt`
-- [ ] 11. Pictures on Android and iOS, `docs/sample-prompts.md`, this folder's docs
+- [x] 7. The 84 widgets, `ReadyMadeJson.kt`, `SampleReadyMade.kt` in `:core:testing`
+- [x] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`
+- [x] 9. `ReelPage.kt`, `ReelScreen.kt`, `Stage.kt`, `DetailScreen.kt`, `PromptPanel.kt`, `PromptContract.kt`, previews
+- [x] 10. `GuessPrompt.kt`, `GuessReply.kt`. `WholeDesign.kt` shows the three sizes without a change
+- [x] 11. Pictures on Android and iOS, this folder's docs
 
 ## Test cases
 
@@ -134,7 +135,7 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 | T-7 | AC-3 | UI | For each kind, size and font with the loudest looks: no text or picture leaves the widget, and no value is cut | `WidgetViewTest` (new) |
 | T-8 | AC-3 | Pictures | 7 kinds in 3 sizes, 3 other styles, glass, 2 January. Android and iOS | `WidgetScreenshotTest` (new) |
 | T-9 | AC-3 | Unit | Each theme has each kind once. Limits of the texts, unique titles and subjects | `ReadyMadeFilesTest` |
-| T-10 | AC-3 | Unit | 100 mixed pages with 7, 2, 2 and 1 of each. Three pages of "Widgets" without a repeated title. `planArranged` never picks a widget | `PagePlanTest` |
+| T-10 | AC-3 | Unit | 100 mixed pages with 7, 2, 2 and 1 of each. Two pages of "Widgets" without a repeated title. `planArranged` never picks a widget | `PagePlanTest` |
 | T-11 | AC-3 | Unit | With a model that arranges, widgets are stored without asking it, and the other places still ask | `FillFeedPageTest` |
 | T-12 | AC-3 | Unit | The list of types in Create and in the sorting prompt is the same as before | `CreateViewModelTest`, `SortingPromptTest` |
 | T-13 | AC-3 | UI | The bar lists "Widgets" second. The reel says "Widget". Customize has no size buttons, the prompt two buttons | `FeedScreenTest`, `ReelScreenTest`, `DetailScreenTest`, `PromptScreenTest` |
@@ -166,6 +167,6 @@ Nothing new. kotlinx-datetime was approved on 30 December 2026. No database migr
 
 ## Checks
 
-- [x] Review: five problems, two medium, all fixed (1 January 2027, 8004adca)
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: first pull request five problems, second one, all fixed (1 January 2027, 70feba45)
+- [x] Testing: 5,590 tests without a failure on both platforms, and T-15 by hand on the emulator and the simulator (1 January 2027, e2d9a333). Open, older than this part: in the typewriter font an iPhone draws a few emoji, such as ☔, black and small
+- [x] Security testing: nothing to fix, the release build works (1 January 2027, 653beea2)

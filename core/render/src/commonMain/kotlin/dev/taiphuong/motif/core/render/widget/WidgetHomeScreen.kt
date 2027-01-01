@@ -86,6 +86,11 @@ fun WidgetHomeScreen(
     }
 }
 
+fun Recipe.colorAtTop(): Color {
+    val tokens = toDesignTokens()
+    return if (blocks?.widget == null) tokens.bg else tokens.homeScreenColors().first()
+}
+
 private fun scaleFor(width: Int, height: Int, availableWidth: Float, availableHeight: Float): Float =
     fitScale(availableWidth, availableHeight, (width + EDGES).toFloat(), (height + EDGES).toFloat())
 

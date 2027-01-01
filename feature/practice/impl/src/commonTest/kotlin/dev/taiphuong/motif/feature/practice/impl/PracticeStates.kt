@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.practice.impl
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.testing.fixture.slowMonth
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.Design
@@ -84,6 +85,8 @@ internal val seedCard = Design(
         blocks = readBlocks(seedBlocks, ComponentType.CARD),
     ),
 )
+
+internal val monthWidget = Design(DesignId(3), slowMonth)
 
 internal val soupChecked = CheckedGuess(
     result = soupDetails.partition { it.text in namedOfSoup }.let { (found, missed) -> GuessResult(found, missed) },

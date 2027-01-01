@@ -33,7 +33,7 @@ import dev.taiphuong.motif.core.designsystem.component.showMessage
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
-import dev.taiphuong.motif.core.render.toDesignTokens
+import dev.taiphuong.motif.core.render.widget.colorAtTop
 import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -90,7 +90,7 @@ internal fun ReelScreen(
 @Composable
 private fun StatusBarFollows(recipe: Recipe?) {
     val onStatusBarColor = LocalOnStatusBarColor.current
-    val background = remember(recipe) { recipe?.toDesignTokens()?.bg }
+    val background = remember(recipe) { recipe?.colorAtTop() }
     LifecycleStartEffect(background, onStatusBarColor) {
         onStatusBarColor(background)
         onStopOrDispose { onStatusBarColor(null) }

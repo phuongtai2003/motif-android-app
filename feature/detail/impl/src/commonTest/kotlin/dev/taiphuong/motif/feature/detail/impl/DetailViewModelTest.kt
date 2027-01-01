@@ -17,11 +17,13 @@ import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
 import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.SlotSpec
@@ -935,6 +937,30 @@ class DetailViewModelTest {
         assertTrue("corners (4px)" in state.prompt?.text.orEmpty())
         assertFalse(state.isChanged)
         assertEquals(RemixUiState(hasModel = true), state.remix)
+    }
+
+    @Test
+    fun `a remix of a widget changes its look and keeps its kind and its texts`() = runTest {
+        designs.addToFeed(listOf(strawberryClock), DesignSource.SHUFFLE)
+        val viewModel = viewModel(id = 2)
+
+        remix(viewModel, "font: serif\ncorners: 4")
+
+        val remixed = viewModel.state.value.recipe
+        assertEquals(TokenValue.Option("serif"), remixed?.tokens?.get("font"))
+        assertEquals(strawberryClock.blocks?.widget, remixed?.blocks?.widget)
+        assertEquals(strawberryClock.blocks?.rows, remixed?.blocks?.rows)
+    }
+
+    @Test
+    fun `the prompt of a widget names its three sizes only with the screen sizes`() = runTest {
+        designs.addToFeed(listOf(strawberryClock), DesignSource.SHUFFLE)
+        val viewModel = viewModel(id = 2)
+
+        assertTrue("Show it in three sizes" in viewModel.state.value.prompt?.text.orEmpty())
+        viewModel.onIntent(SetIncludeScreenSizes(false))
+
+        assertFalse("Show it in three sizes" in viewModel.state.value.prompt?.text.orEmpty())
     }
 
     @Test

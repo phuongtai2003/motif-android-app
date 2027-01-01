@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.practice.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
@@ -10,6 +11,7 @@ import dev.taiphuong.motif.domain.design.prompt.DetailKind
 import dev.taiphuong.motif.domain.design.prompt.PromptDetail
 import dev.taiphuong.motif.domain.design.prompt.detailsOf
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.practice.model.Meaning
 import dev.taiphuong.motif.domain.practice.model.ReadGuess
 import dev.taiphuong.motif.domain.practice.words.colorsNamedBy
@@ -33,6 +35,7 @@ private val tokensOfColors = mapOf(
 internal class ScoredDesign(
     private val type: ComponentType,
     private val tokens: Map<String, TokenValue>,
+    private val widget: WidgetKind?,
     val details: List<PromptDetail>,
 ) {
     fun detailsNamedIn(guess: ReadGuess): Set<PromptDetail> {
@@ -53,9 +56,13 @@ internal class ScoredDesign(
         DetailKind.BORDER -> isBorderNamedIn(meanings)
         DetailKind.GLASS -> Meaning.SeeThrough in meanings
         DetailKind.FONT -> Meaning.Font((tokens.getValue("font") as TokenValue.Option).name) in meanings
-        DetailKind.PART -> detail.block?.let { Meaning.Block(it) in meanings } == true
+        DetailKind.PART -> detail.block?.let { isBlockNamedIn(meanings, it) } == true
         else -> false
     }
+
+    private fun isBlockNamedIn(meanings: Set<Meaning>, block: BlockKind): Boolean =
+        Meaning.Block(block) in meanings ||
+            (widget == WidgetKind.QUOTE && block == BlockKind.HEADING && Meaning.QuoteOfWidget in meanings)
 
     private fun isBackgroundNamedIn(meanings: Set<Meaning>): Boolean {
         val contrastToBlack = contrastRatio(hexOf("bg"), "#000000")
@@ -97,7 +104,7 @@ internal fun scoredDesignOf(
     val visibleDetails = detailsOf(recipe, manifest.copy(tokens = visibleTokens, prompt = ""), wording)
     val type = visibleDetails.first { it.kind == DetailKind.TYPE }.text
     val details = visibleDetails.filter { it.kind != DetailKind.PART || (it.block != null && it.text != type) }
-    return ScoredDesign(manifest.type, tokens, details)
+    return ScoredDesign(manifest.type, tokens, recipe.blocks?.widget, details)
 }
 
 private fun isVisible(token: String, tokens: Map<String, TokenValue>): Boolean = when (token) {

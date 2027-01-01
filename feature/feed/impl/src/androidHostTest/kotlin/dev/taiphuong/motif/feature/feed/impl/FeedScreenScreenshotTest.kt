@@ -44,6 +44,12 @@ class FeedScreenScreenshotTest {
     }
 
     @Test
+    fun widgetsPickedLight() = captureWidgets(darkTheme = false)
+
+    @Test
+    fun widgetsPickedDark() = captureWidgets(darkTheme = true)
+
+    @Test
     @Config(qualifiers = "w800dp-h1000dp-hdpi")
     fun mixedPane() {
         val selectedDesign = cellsOfMixedFeed.first().id
@@ -110,6 +116,11 @@ class FeedScreenScreenshotTest {
 
     @Test
     fun loadMoreNoMemoryDark() = captureLoadMore(LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = true)
+
+    private fun captureWidgets(darkTheme: Boolean) {
+        composeRule.showFeedWithSecondFrame(cellsOfWidgets, darkTheme, selectedType = ComponentType.WIDGET)
+        composeRule.onRoot().captureRoboImage()
+    }
 
     private fun captureLoadMore(loadMore: LoadMoreState, darkTheme: Boolean, canArrange: Boolean = false) {
         composeRule.showEndOfFeed(cellsOfTenDesigns, darkTheme, loadMore, canArrange)

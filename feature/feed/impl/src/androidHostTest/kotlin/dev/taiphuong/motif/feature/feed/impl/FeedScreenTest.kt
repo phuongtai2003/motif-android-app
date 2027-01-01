@@ -60,7 +60,6 @@ import androidx.lifecycle.Lifecycle
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -175,8 +174,9 @@ class FeedScreenTest {
     private var cancelClicks = 0
     private var timesNearEnd = 0
 
-    private val firstChips = listOf("All", "Screens", "Cards", "Buttons")
+    private val firstChips = listOf("All", "Screens", "Widgets", "Cards")
     private val otherChips = listOf(
+        "Buttons",
         "Inputs",
         "Toggles",
         "Navigation bars",
@@ -266,7 +266,7 @@ class FeedScreenTest {
     }
 
     @Test
-    fun `the bar shows All and each of the 11 types, and only All is selected and has the check`() {
+    fun `the bar shows All and each of the 12 types, and only All is selected and has the check`() {
         show(tidalGlass, lemonPress)
 
         composeRule.onAllNodes(isRadioButton and isSelected()).assertCountEquals(1)
@@ -278,7 +278,7 @@ class FeedScreenTest {
             hasIcon(chip)
         }
         assertEquals(listOf("All"), chipsWithCheck)
-        assertEquals(typesInFeed.size + 1, chips.size)
+        assertEquals(ComponentType.entries.size + 1, chips.size)
     }
 
     @Test

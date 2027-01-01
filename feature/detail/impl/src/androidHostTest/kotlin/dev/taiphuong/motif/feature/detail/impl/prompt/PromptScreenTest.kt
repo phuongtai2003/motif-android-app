@@ -23,6 +23,7 @@ import dev.taiphuong.motif.feature.detail.impl.brothBuddyComposeState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddySwiftUiState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.musicCardState
+import dev.taiphuong.motif.feature.detail.impl.widgetState
 import kotlin.test.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -70,6 +71,17 @@ class PromptScreenTest {
 
         composeRule.onNodeWithText("This design no longer exists").assertIsDisplayed()
         composeRule.onNodeWithText("Copy").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a widget offers its full and its vague prompt and no code`() {
+        show(sheetStateOf(widgetState))
+
+        composeRule.onNodeWithText("Full").assertIsDisplayed()
+        composeRule.onNodeWithText("Compose").assertDoesNotExist()
+        composeRule.onNodeWithText("SwiftUI").assertDoesNotExist()
+        composeRule.onNodeWithText("Vague").performClick()
+        assertEquals(listOf<PromptIntent>(PromptIntent.SelectView(PromptView.VAGUE)), intents)
     }
 
     @Test

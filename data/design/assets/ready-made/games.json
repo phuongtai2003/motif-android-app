@@ -52,6 +52,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time at a game table", "title": "Dice Hour",
+      "lines": ["art: 🎲", "label: Your turn"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a card drawn for today", "title": "Lucky Draw",
+      "lines": ["art: 🃏"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month like a puzzle", "title": "Puzzle Month",
+      "lines": ["art: 🧩", "label: Piece by piece"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for chess in the park", "title": "Park Bench Sky",
+      "lines": ["label: Osaka"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a big match", "title": "Trophy Wait",
+      "lines": ["art: 🏆", "label: days to the match"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "the year as a loading bar", "title": "Loading Year",
+      "lines": ["art: 🎮"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "remarks in a rulebook", "title": "Dragon Remarks",
+      "lines": [
+        "art: 🐉",
+        "label: From the rulebook",
+        "title: The dice are fine. The table is crooked.",
+        "title: Grandma bluffs with her glasses off.",
+        "title: The dragon was asleep until we argued.",
+        "title: Rule nine is only there because of my uncle.",
+        "title: The missing puzzle piece is under the cat.",
+        "title: I pressed pause. The pizza didn't.",
+        "title: The last level looks a lot like the first."
+      ]
+    },
+    {
       "type": "card", "subject": "a boss that was beaten", "title": "Last Boss",
       "lines": [
         "art: 🐉",

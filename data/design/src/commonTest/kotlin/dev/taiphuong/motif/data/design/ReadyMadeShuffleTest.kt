@@ -30,6 +30,7 @@ private const val MIN_TEXT_CONTRAST = 4.5
 class ReadyMadeShuffleTest {
     private val presets = parsePresets(PRESETS_JSON)
     private val designs = readReadyMade()
+    private val designsOnPages = designs.filter { it.blocks.widget == null }
 
     @Test
     fun `every shuffle keeps the rows and has valid tokens and readable text`() = designs.forEach { design ->
@@ -49,7 +50,7 @@ class ReadyMadeShuffleTest {
     }
 
     @Test
-    fun `the prompt of every shuffle names each block once and in its order`() = designs.forEach { design ->
+    fun `the prompt of every shuffle names each block once and in its order`() = designsOnPages.forEach { design ->
         val sentences = mutableMapOf<Pair<Block, BlockLook>, String>()
         shufflesOf(design).forEach { (recipe, manifest) ->
             val blocks = checkNotNull(recipe.blocks)

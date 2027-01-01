@@ -48,6 +48,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time near Saturn", "title": "Saturn Shift",
+      "lines": ["art: 🪐", "label: Ship's time"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a look at today through a telescope", "title": "Telescope Date",
+      "lines": ["art: 🔭"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month around the moon", "title": "Moonlit Month",
+      "lines": ["art: 🌙", "label: Around once more"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the sky above a telescope", "title": "Observer Sky",
+      "lines": ["label: La Serena"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a launch", "title": "Ignition Soon",
+      "lines": ["art: 🚀", "label: days to lift-off"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "one trip around the sun", "title": "Solar Lap",
+      "lines": ["art: 🌍"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "what a visitor from space thinks", "title": "Alien Postcard",
+      "lines": [
+        "art: 👽",
+        "label: Seen from orbit",
+        "title: The moon has footprints and no doormat.",
+        "title: That bright star was a plane after all.",
+        "title: Somewhere a satellite is due for a wash.",
+        "title: Saturn keeps its rings on all night.",
+        "title: A comet left without saying goodbye.",
+        "title: The telescope found a moth.",
+        "title: In orbit, the soup has to stay in the bag."
+      ]
+    },
+    {
       "type": "card", "subject": "a greeting from Saturn", "title": "Ringed Hello",
       "lines": [
         "art: 🪐",

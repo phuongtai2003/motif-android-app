@@ -6,6 +6,7 @@ import dev.taiphuong.motif.feature.detail.impl.brothBuddySwiftUiState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.iosPicture
 import dev.taiphuong.motif.feature.detail.impl.ringRingVagueState
+import dev.taiphuong.motif.feature.detail.impl.widgetState
 import kotlin.test.Test
 
 @OptIn(ExperimentalTestApi::class)
@@ -63,6 +64,12 @@ class PromptScreenshotTest {
         heightDp = 1500,
         fontScale = 2f,
     )
+
+    @Test
+    fun widgetLight() = capture("widgetLight", darkTheme = false, sheetStateOf(widgetState))
+
+    @Test
+    fun widgetDark() = capture("widgetDark", darkTheme = true, sheetStateOf(widgetState))
 
     private fun capture(name: String, darkTheme: Boolean) =
         iosPicture("${this::class.qualifiedName}.$name", widthDp = 412, heightDp = 915, density = 2f) {

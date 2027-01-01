@@ -28,11 +28,10 @@ internal fun ValueWidget(design: WidgetDesign, size: WidgetSize, widestValue: St
 
 @Composable
 private fun SmallValue(design: WidgetDesign, widestValue: String) {
-    val hasRoomForCaption = design.lookOf(BlockKind.BIG_VALUE) != BlockLook.BIG_VALUE_FILLED &&
-        design.lookOf(BlockKind.CAPTION) != BlockLook.CAPTION_CHIP
+    val hasRoomForCaption = design.lookOf(BlockKind.BIG_VALUE) != BlockLook.BIG_VALUE_FILLED
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f)) { if (hasRoomForCaption) Caption(design) }
+            Box(Modifier.weight(1f)) { if (hasRoomForCaption) Caption(design, BlockLook.CAPTION_PLAIN) }
             Picture(design, 46.dp)
         }
         BigValue(design, widestValue, largestSize = 62)

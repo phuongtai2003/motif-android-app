@@ -1,7 +1,7 @@
 package dev.taiphuong.motif.domain.taste.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.core.model.typesInFeed
+import dev.taiphuong.motif.core.model.typesKnownToModels
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
@@ -21,12 +21,20 @@ import kotlin.random.Random
 const val DESIGNS_IN_A_PAGE = 20
 internal const val NEWEST_DESIGNS_TO_COMPARE = 200
 const val DESIGNS_UNTIL_A_SUBJECT_IS_RESTED = 40
-private const val SCREENS_IN_A_PAGE = 8
-private const val CARDS_IN_A_PAGE = 3
+private const val SCREENS_IN_A_PAGE = 7
+private const val CARDS_IN_A_PAGE = 2
+private const val WIDGETS_IN_A_PAGE = 2
+private const val CHANCES_TO_ARRANGE_A_SCREEN = 8
+private const val CHANCES_TO_ARRANGE_A_CARD = 3
 
 private val typesOfAPage = List(SCREENS_IN_A_PAGE - 1) { ComponentType.SCREEN } +
     List(CARDS_IN_A_PAGE - 1) { ComponentType.CARD } +
-    typesInFeed
+    List(WIDGETS_IN_A_PAGE - 1) { ComponentType.WIDGET } +
+    ComponentType.entries
+
+private val typesToArrange = List(CHANCES_TO_ARRANGE_A_SCREEN - 1) { ComponentType.SCREEN } +
+    List(CHANCES_TO_ARRANGE_A_CARD - 1) { ComponentType.CARD } +
+    typesKnownToModels
 
 data class PageWish(
     val type: ComponentType?,
@@ -56,7 +64,7 @@ fun planPage(
 }
 
 fun planArranged(material: DesignMaterial, wishes: DesignWishes, tastes: Tastes, random: Random): Recipe {
-    val type = wishes.component ?: typesOfAPage.random(random)
+    val type = wishes.component ?: typesToArrange.random(random)
     val wishedMaterial = material.copy(templates = emptyList(), presets = material.presets.onlyWished(wishes))
     val wish = PageWish(type, tastes, newestFirst = emptyList())
     val planner = PagePlanner(wishedMaterial, wish, typesOfModel = emptySet(), random)

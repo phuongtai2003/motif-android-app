@@ -138,6 +138,20 @@ class DetailScreenScreenshotTest {
         capture("blocksWide", brothBuddyState, darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
 
     @Test
+    fun widgetLight() = capture("widgetLight", widgetState, darkTheme = false)
+
+    @Test
+    fun widgetDark() = capture("widgetDark", widgetState, darkTheme = true)
+
+    @Test
+    fun widgetLandscape() =
+        capture("widgetLandscape", widgetState, darkTheme = false, widthDp = 915, heightDp = 412, density = 2f)
+
+    @Test
+    fun widgetTablet() =
+        capture("widgetTablet", widgetState, darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
+
+    @Test
     fun remixWorkingLight() = captureWorking("remixWorkingLight", remixWorking, darkTheme = false)
 
     @Test

@@ -7,6 +7,7 @@ import dev.taiphuong.motif.feature.detail.impl.brothBuddyComposeState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddySwiftUiState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.ringRingVagueState
+import dev.taiphuong.motif.feature.detail.impl.widgetState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -59,6 +60,12 @@ class PromptScreenshotTest {
     @Test
     @Config(qualifiers = "w412dp-h1500dp-xhdpi", fontScale = 2f)
     fun swiftUiLargeFont() = capture(darkTheme = false, sheetStateOf(brothBuddySwiftUiState))
+
+    @Test
+    fun widgetLight() = capture(darkTheme = false, sheetStateOf(widgetState))
+
+    @Test
+    fun widgetDark() = capture(darkTheme = true, sheetStateOf(widgetState))
 
     private fun capture(darkTheme: Boolean) {
         composeRule.setContent { PromptPicture(darkTheme) }

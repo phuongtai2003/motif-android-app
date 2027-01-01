@@ -35,7 +35,7 @@ internal fun DateWidget(design: WidgetDesign, size: WidgetSize) {
 @Composable
 private fun SmallDate(design: WidgetDesign) {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-        WeekdayAndMonth(design, largestSize = 21, design.captionLookWithoutChip())
+        WeekdayAndMonth(design, largestSize = 21, BlockLook.CAPTION_PLAIN)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),

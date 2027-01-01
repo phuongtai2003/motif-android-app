@@ -31,6 +31,7 @@ import dev.taiphuong.motif.core.render.LiveDesign
 import dev.taiphuong.motif.core.render.designPageSize
 import dev.taiphuong.motif.core.render.textColorOnBackground
 import dev.taiphuong.motif.core.render.toDesignTokens
+import dev.taiphuong.motif.core.render.widget.WidgetHomeScreen
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
@@ -67,11 +68,19 @@ internal fun ReelPage(
 
 @Composable
 private fun FittingDesign(reelDesign: ReelDesign, modifier: Modifier = Modifier) {
-    if (reelDesign.design.recipe.blocks == null) {
-        FittingTemplate(reelDesign, modifier)
-    } else {
-        FittingBlocks(reelDesign.design.recipe, modifier)
+    val recipe = reelDesign.design.recipe
+    val blocks = recipe.blocks
+    when {
+        blocks == null -> FittingTemplate(reelDesign, modifier)
+        blocks.widget != null -> FittingWidget(recipe, modifier)
+        else -> FittingBlocks(recipe, modifier)
     }
+}
+
+@Composable
+private fun FittingWidget(recipe: Recipe, modifier: Modifier) {
+    val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
+    WidgetHomeScreen(recipe, modifier, contentPadding = insets.asPaddingValues())
 }
 
 @Composable

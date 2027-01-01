@@ -50,9 +50,6 @@ internal class WidgetDesign(
     fun block(kind: BlockKind): Block = blocks.getValue(kind)
 
     fun lookOf(kind: BlockKind): BlockLook = arrangement.lookOf(kind)
-
-    fun captionLookWithoutChip(): BlockLook =
-        lookOf(BlockKind.CAPTION).takeIf { it != BlockLook.CAPTION_CHIP } ?: BlockLook.CAPTION_PLAIN
 }
 
 @Composable

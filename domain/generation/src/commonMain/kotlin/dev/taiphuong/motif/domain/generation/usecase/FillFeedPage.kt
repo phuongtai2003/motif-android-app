@@ -70,8 +70,8 @@ class FillFeedPage(
         var newest = newestOfFeed
         var place = 0
         while (place < page.size) {
-            val runLength = page.drop(place).takeWhile { it.blocks != null }.size
-            if (runLength > 0 && !modelRepository.canArrange()) {
+            val runLength = page.drop(place).takeWhile { staysReadyMade(it) }.size
+            if (runLength > 0) {
                 exchangeUsedSubjects(page, place until place + runLength, random)
                 val readyMade = page.subList(place, place + runLength).toList()
                 val source = sourceOf(isByModel = false, requestedBy)
@@ -101,6 +101,11 @@ class FillFeedPage(
             place++
             emit(FillStep.Stored(ready = place))
         }
+    }
+
+    private suspend fun staysReadyMade(recipe: Recipe): Boolean {
+        val blocks = recipe.blocks ?: return false
+        return blocks.type == ComponentType.WIDGET || !modelRepository.canArrange()
     }
 
     private suspend fun write(

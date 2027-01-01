@@ -51,6 +51,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time in a beehive", "title": "Bee Shift",
+      "lines": ["art: 🐝", "label: Busy as ever"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a mushroom for today", "title": "Mushroom Day",
+      "lines": ["art: 🍄"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month at the speed of a turtle", "title": "Turtle Month",
+      "lines": ["art: 🐢", "label: Slow and steady"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the sky over a cloud forest", "title": "Canopy Sky",
+      "lines": ["label: Quito"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a hike", "title": "Boot Countdown",
+      "lines": ["art: 🥾", "label: days to the hike"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "one more ring in a tree", "title": "Tree Ring",
+      "lines": ["art: 🌳"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "what a garden knows", "title": "Garden Gossip",
+      "lines": [
+        "art: 🐌",
+        "label: From the garden",
+        "title: The snail was here first.",
+        "title: One duck looked at us like a landlord.",
+        "title: The moss has been sitting there for years.",
+        "title: A squirrel planted this tree and forgot it.",
+        "title: The heron stood still longer than we did.",
+        "title: Two ants carried a crumb past my lunch.",
+        "title: The frog stopped singing when I clapped."
+      ]
+    },
+    {
       "type": "card", "subject": "an owl in the neighborhood", "title": "Owl Post",
       "lines": [
         "title: An owl lives on the school",

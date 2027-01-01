@@ -51,6 +51,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time while getting dressed", "title": "Collar Clock",
+      "lines": ["art: 👔", "label: Nearly dressed"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a dress for today", "title": "Hanger Date",
+      "lines": ["art: 👗"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month in socks", "title": "Sock Month",
+      "lines": ["art: 🧦", "label: One pair a day"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for a new coat", "title": "Runway Sky",
+      "lines": ["label: Milan"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a gala", "title": "Top Hat Wait",
+      "lines": ["art: 🎩", "label: days to the gala"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "a year on a spool of thread", "title": "Thread Count",
+      "lines": ["art: 🧵"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "notes from a coat pocket", "title": "Pocket Notes",
+      "lines": [
+        "art: 🧥",
+        "label: Found in a pocket",
+        "title: Nobody asked the sock why it left.",
+        "title: This coat has pockets inside its pockets.",
+        "title: Black goes with black, but not this black.",
+        "title: The scarf is longer than the walk.",
+        "title: A button rolled away and started a new life.",
+        "title: These shoes know every puddle in town.",
+        "title: The hat looked better on the shelf."
+      ]
+    },
+    {
       "type": "card", "subject": "a glove on a tram", "title": "Lost Glove",
       "lines": [
         "art: 🚋",

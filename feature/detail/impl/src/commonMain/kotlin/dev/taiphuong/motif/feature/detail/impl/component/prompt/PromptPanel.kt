@@ -30,6 +30,7 @@ import dev.taiphuong.motif.feature.detail.impl.detail_swift_ui
 import dev.taiphuong.motif.feature.detail.impl.detail_swift_ui_code
 import dev.taiphuong.motif.feature.detail.impl.detail_vague
 import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
+import dev.taiphuong.motif.feature.detail.impl.prompt.promptViews
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -64,7 +65,7 @@ internal fun PromptPanel(
                 }
             },
         ) {
-            ViewButtons(view, onViewChange)
+            ViewButtons(recipe.promptViews, view, onViewChange)
             when {
                 composeCode != null -> CodePanel(composeCode.shown, importsToAdd = composeCode.imports.size)
                 swiftUiCode != null -> CodePanel(swiftUiCode, importsToAdd = null)
@@ -99,16 +100,19 @@ private fun PromptHeading(text: String, copyButton: @Composable () -> Unit) {
 }
 
 @Composable
-private fun ViewButtons(view: PromptView, onViewChange: (PromptView) -> Unit) {
+private fun ViewButtons(views: List<PromptView>, view: PromptView, onViewChange: (PromptView) -> Unit) {
     ChoiceButtons(
-        labels = listOf(
-            stringResource(Res.string.detail_full),
-            stringResource(Res.string.detail_vague),
-            stringResource(Res.string.detail_compose),
-            stringResource(Res.string.detail_swift_ui),
-        ),
-        selectedIndex = view.ordinal,
-        onSelect = { onViewChange(PromptView.entries[it]) },
+        labels = views.map { stringResource(it.label) },
+        selectedIndex = views.indexOf(view),
+        onSelect = { onViewChange(views[it]) },
         modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
     )
 }
+
+private val PromptView.label: StringResource
+    get() = when (this) {
+        PromptView.FULL -> Res.string.detail_full
+        PromptView.VAGUE -> Res.string.detail_vague
+        PromptView.COMPOSE -> Res.string.detail_compose
+        PromptView.SWIFT_UI -> Res.string.detail_swift_ui
+    }

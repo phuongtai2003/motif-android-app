@@ -49,6 +49,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time in the kitchen", "title": "Egg O'Clock",
+      "lines": ["art: 🍳", "label: Nearly done"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a lemon for today", "title": "Lemon Day",
+      "lines": ["art: 🍋"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month like a waffle", "title": "Waffle Month",
+      "lines": ["art: 🧇", "label: Square by square"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for noodles outside", "title": "Noodle Weather",
+      "lines": ["label: Hoi An"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a cake", "title": "Candle Wait",
+      "lines": ["art: 🎂", "label: days to the cake"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "a year cut into slices", "title": "Yearly Pizza",
+      "lines": ["art: 🍕"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "notes on a fridge", "title": "Fridge Notes",
+      "lines": [
+        "art: 🧀",
+        "label: On the fridge door",
+        "title: The last dumpling is nobody's. Hurry.",
+        "title: The soup was better on the second day.",
+        "title: The recipe said a pinch. Whose hand?",
+        "title: Somebody labeled the cheese. It didn't help.",
+        "title: The toast fell. You know on which side.",
+        "title: Every kitchen has a spoon that nobody bought.",
+        "title: The onion started it."
+      ]
+    },
+    {
       "type": "card", "subject": "a soup of the day", "title": "Ladle Note",
       "lines": [
         "label: Soup of the day",

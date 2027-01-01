@@ -48,6 +48,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time under a rainbow", "title": "Rainbow Hour",
+      "lines": ["art: 🌈", "label: Look up now"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "an umbrella for today", "title": "Umbrella Day",
+      "lines": ["art: ☔"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month in the wind", "title": "Breezy Month",
+      "lines": ["art: 🪁", "label: Mostly changeable"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "a city that knows rain", "title": "Raincoat Town",
+      "lines": ["label: Bergen"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a beach day", "title": "Sunshine Wait",
+      "lines": ["art: 🌞", "label: days to the beach"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "four seasons in one bar", "title": "Season Meter",
+      "lines": ["art: 🍂"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "what a frog thinks of the weather", "title": "Frog Forecast",
+      "lines": [
+        "art: 🐸",
+        "label: Said at the window",
+        "title: The umbrella is at the office again.",
+        "title: The cloud looked like a duck, then a sofa.",
+        "title: The wind returned a hat, but not mine.",
+        "title: Fog ate the end of the street.",
+        "title: Even the puddle has a puddle now.",
+        "title: The rain waited until we were outside.",
+        "title: The rooster on the roof points both ways."
+      ]
+    },
+    {
       "type": "card", "subject": "an umbrella warning", "title": "Umbrella Note",
       "lines": [
         "art: 🌧️",

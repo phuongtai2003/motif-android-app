@@ -111,6 +111,16 @@ class GuessReplyTest {
     }
 
     @Test
+    fun `a reply names each type that the prompt lists`() {
+        val namesInPrompt = buildGuessPrompt("a page").lines().single { it.startsWith("type: screen, ") }
+            .removePrefix("type: ").split(", ", " or ")
+
+        val types = namesInPrompt.map { name -> readGuessReply("type: page = $name", "a page").meanings.single() }
+
+        assertEquals(ComponentType.entries.map(::Type), types)
+    }
+
+    @Test
     fun `the prompt holds the guess twice on one line and names every block`() {
         val prompt = buildGuessPrompt(" a \"calm\"\npage ")
 

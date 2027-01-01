@@ -6,6 +6,9 @@ import dev.taiphuong.motif.domain.design.prompt.VaguePrompt
 
 internal enum class PromptView { FULL, VAGUE, COMPOSE, SWIFT_UI }
 
+internal val Recipe.promptViews: List<PromptView>
+    get() = if (blocks?.widget == null) PromptView.entries else listOf(PromptView.FULL, PromptView.VAGUE)
+
 internal data class PromptUiState(
     val prompt: CompiledPrompt? = null,
     val includeScreenSizes: Boolean = true,

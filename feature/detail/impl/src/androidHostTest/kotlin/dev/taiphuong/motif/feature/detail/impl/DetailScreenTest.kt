@@ -574,6 +574,14 @@ class DetailScreenTest {
     }
 
     @Test
+    fun `a widget has no sizes to pick`() {
+        show(widgetState)
+
+        composeRule.onNodeWithText("Tablet").assertDoesNotExist()
+        composeRule.onNodeWithText("Foldable").assertDoesNotExist()
+    }
+
+    @Test
     fun `the size of the state is the selected one`() {
         show(musicCard().copy(size = DesignSize.TABLET))
 
