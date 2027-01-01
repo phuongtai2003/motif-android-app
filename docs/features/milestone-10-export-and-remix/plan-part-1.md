@@ -1,6 +1,6 @@
 # Milestone 10, part 1: four app icons, plan
 
-Status: Done. Open: a real phone (T-11)
+Status: Done
 
 Issue #420. Appearance gets the group "App icon". The user picks Lime Soda, Bubblegum, Tangerine or Blueberry, and the home screen shows Motif in these colors. One pull request.
 
@@ -122,5 +122,6 @@ Check for each step: the tests of the changed modules.
 ## Checks
 
 - [x] Review: one problem, fixed (`fef4451`), and two accepted under "Risks" (2027-01-01)
-- [x] Testing: ready on both platforms, T-11 open (2027-01-01, `158c113`)
+- [x] Testing: ready on both platforms (2027-01-01, `158c113`)
+- [x] T-11 with the tiny app on one real Android phone with its maker's own home screen: the icon keeps its place, has the new colors and is there once, also after an update. A restart was not tried there (2027-01-01)
 - [x] Security testing: ready, no problem (2027-01-01, `158c113`)

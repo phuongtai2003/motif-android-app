@@ -1,6 +1,6 @@
 # Milestone 10, part 4: Compose export, plan
 
-Status: Approved
+Status: Done
 
 Issue #423. The Prompt panel gets a third button, "Code". It shows the design as Compose code, and "Copy" copies a whole Kotlin file that compiles as it is.
 

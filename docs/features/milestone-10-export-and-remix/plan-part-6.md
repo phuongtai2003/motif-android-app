@@ -1,6 +1,6 @@
 # Milestone 10, part 6: SwiftUI export, plan
 
-Status: Approved
+Status: Done
 
 Issue #437. The Prompt panel gets a fourth button, "SwiftUI". It shows the design as SwiftUI code, and "Copy" copies a whole Swift file that compiles as it is. "Code" is called "Compose" from then on.
 
