@@ -22,7 +22,7 @@ AC-15 to AC-19 of `requirements.md`, and AC-13, which a real phone has to show.
 
 - **Counted:** the type, each color with its part, corners, space, border, see-through panels, font, and each kind of block once. That makes 12 to 19 details for a screen and 8 to 17 for a component.
 - **Not counted,** because nobody can see it: the press animation, "no border", "fully solid panels" and the blur. Also a part whose word is the type, and the component of a template.
-- **A color word counts for the color of the design that is nearest to it,** if it is near (Lab distance below 24) or stands in the app's own name for that color. Others that look the same (below 6) or have the same name count with it. The word right after the color can limit the parts: "text" means the text color, "background" or "card" the background and panels, "button" or "accent" the two main colors. Any other word allows all of them. The exact name that the app gives a color, such as "dark red", wins over the nearest one.
+- **A color word counts for the color of the design that is nearest to it,** if it is near (Lab distance below 24) or stands in the app's own name for that color. Others with the same name count with it. Some words are a light or dark form of a color: "lilac" counts for a pale violet, "navy" for a dark blue. The word right after the color can limit the parts: "text" means the text color, "background" or "card" the background and panels, "button" or "accent" the two main colors. Any other word allows all of them. The exact name that the app gives a color, such as "dark red", wins over the nearest one.
 - A tone word belongs to a color only when nothing but tone or color words stands between them. "Dark" without a color counts for a dark background, "light background" for a light one.
 - "Round" counts for every rounded corner, "border" for a hairline or thin one. A thick border needs "thick".
 
@@ -80,7 +80,7 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 - **With the keyboard** the bar hides and the design shrinks, but stays in sight. In a low window the title hides too.
 - **While a model reads,** the text box says "The model reads your words". Without one the result is there at once.
 - **Result:** "6 of 15 details found", "You named", "You left out", "Your words". An empty group is left out.
-- **"Your last 10 guesses: 48%"** is the average of their percentages, this one included. It comes with the second guess.
+- **"Your last 2 guesses: 48%"** says how many there really are, at most 10, and the average of their percentages, this one included. It comes with the second guess.
 - **"Often left out":** up to three kinds that were missed in at least half of these guesses and at least twice, the most missed first. "Parts" counts as missed when more than half of the parts are.
 - **"Full prompt"** opens the sheet that exists. It can't be opened before "Check".
 - **No designs:** "No designs yet". The first design of Feed replaces it by itself.

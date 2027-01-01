@@ -24,7 +24,7 @@ import dev.taiphuong.motif.domain.practice.words.readPhrases
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-const val GUESSES_OF_THE_AVERAGE = 10
+private const val GUESSES_OF_THE_AVERAGE = 10
 private const val MOST_TOKENS_OF_A_REPLY = 250
 
 class CheckGuess(

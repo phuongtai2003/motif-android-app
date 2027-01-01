@@ -25,7 +25,6 @@ import dev.taiphuong.motif.domain.design.prompt.DetailKind
 import dev.taiphuong.motif.domain.practice.model.CheckedGuess
 import dev.taiphuong.motif.domain.practice.model.GuessResult
 import dev.taiphuong.motif.domain.practice.model.PastGuesses
-import dev.taiphuong.motif.domain.practice.usecase.GUESSES_OF_THE_AVERAGE
 import dev.taiphuong.motif.feature.practice.impl.Res
 import dev.taiphuong.motif.feature.practice.impl.practice_average
 import dev.taiphuong.motif.feature.practice.impl.practice_details_found
@@ -91,7 +90,7 @@ private fun Average(past: PastGuesses) {
     Text(
         text = stringResource(
             Res.string.practice_average,
-            GUESSES_OF_THE_AVERAGE.withPhoneDigits(),
+            past.count.withPhoneDigits(),
             past.averagePercent.withPhoneDigits(),
         ),
         style = MaterialTheme.typography.titleSmallEmphasized,

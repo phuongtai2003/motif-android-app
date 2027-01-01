@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.practice.impl.component
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -44,32 +45,47 @@ private val ButtonRowHeight = 48.dp
 @Composable
 internal fun GuessBox(
     state: PracticeUiState,
-    fillsHeight: Boolean,
+    isLow: Boolean,
     onIntent: (PracticeIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val isReadByModel = state.check?.isReadByModel == true
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
     ) {
-        Column(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) {
-            TextField(
-                value = state.text,
-                onValueChange = { onIntent(PracticeIntent.ChangeText(it)) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f, fill = fillsHeight)
-                    .semantics { maxTextLength = LONGEST_TEXT },
-                enabled = state.canType,
-                placeholder = { Text(stringResource(Res.string.practice_placeholder)) },
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                minLines = if (fillsHeight) 1 else FEWEST_LINES,
-                colors = colorsWithoutContainer(),
-            )
-            if (state.check?.isReadByModel == true) ModelReads() else LengthAndButton(state, onIntent)
+        Row(Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) {
+            Column(Modifier.weight(1f)) {
+                GuessField(state, isLow, onIntent, Modifier.weight(1f, fill = isLow))
+                if (isReadByModel) {
+                    ModelReads()
+                } else if (!isLow) {
+                    LengthBesideButton(state, onIntent)
+                }
+            }
+            if (isLow && !isReadByModel) LengthOverButton(state, onIntent)
         }
     }
+}
+
+@Composable
+private fun GuessField(
+    state: PracticeUiState,
+    isLow: Boolean,
+    onIntent: (PracticeIntent) -> Unit,
+    modifier: Modifier,
+) {
+    TextField(
+        value = state.text,
+        onValueChange = { onIntent(PracticeIntent.ChangeText(it)) },
+        modifier = modifier.fillMaxWidth().semantics { maxTextLength = LONGEST_TEXT },
+        enabled = state.canType,
+        placeholder = { Text(stringResource(Res.string.practice_placeholder)) },
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        minLines = if (isLow) 1 else FEWEST_LINES,
+        colors = colorsWithoutContainer(),
+    )
 }
 
 @Composable
@@ -88,31 +104,53 @@ private fun ModelReads() {
 }
 
 @Composable
-private fun LengthAndButton(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit) {
-    val focusManager = LocalFocusManager.current
+private fun LengthBesideButton(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = ButtonRowHeight).padding(start = 16.dp, end = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(
-                Res.string.practice_text_length,
-                state.text.length.withPhoneDigits(),
-                LONGEST_TEXT.withPhoneDigits(),
-            ),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-        Button(
-            onClick = {
-                focusManager.clearFocus()
-                onIntent(PracticeIntent.Check)
-            },
-            enabled = state.canCheck,
-        ) {
-            Text(stringResource(Res.string.practice_check), textAlign = TextAlign.Center)
-        }
+        TextLength(state.text)
+        CheckButton(state.canCheck, onIntent)
+    }
+}
+
+@Composable
+private fun LengthOverButton(state: PracticeUiState, onIntent: (PracticeIntent) -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxHeight().padding(top = 16.dp, end = 8.dp),
+        verticalArrangement = Arrangement.SpaceBetween,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        TextLength(state.text)
+        CheckButton(state.canCheck, onIntent)
+    }
+}
+
+@Composable
+private fun TextLength(text: String) {
+    Text(
+        text = stringResource(
+            Res.string.practice_text_length,
+            text.length.withPhoneDigits(),
+            LONGEST_TEXT.withPhoneDigits(),
+        ),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.labelMedium,
+    )
+}
+
+@Composable
+private fun CheckButton(canCheck: Boolean, onIntent: (PracticeIntent) -> Unit) {
+    val focusManager = LocalFocusManager.current
+    Button(
+        onClick = {
+            focusManager.clearFocus()
+            onIntent(PracticeIntent.Check)
+        },
+        enabled = canCheck,
+    ) {
+        Text(stringResource(Res.string.practice_check), textAlign = TextAlign.Center)
     }
 }
 

@@ -36,28 +36,21 @@ internal fun GuessParts(
 ) {
     val isKeyboardOpen = isKeyboardOpen()
     BoxWithConstraints(modifier) {
+        val largestBoxHeight = maxHeight / 2
         val isLow = isKeyboardOpen && maxHeight < LowHeight
         if (hasTwoColumns) {
             Row(horizontalArrangement = Arrangement.spacedBy(ScreenPadding)) {
                 WholeDesign(design.recipe, Modifier.weight(1f).fillMaxHeight())
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(PartGap)) {
                     if (!isLow) TitleRow(onIntent)
-                    GuessBox(state, fillsHeight = isLow, onIntent)
+                    GuessBox(state, isLow, onIntent)
                 }
             }
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(PartGap)) {
                 if (!isLow) TitleRow(onIntent)
                 WholeDesign(design.recipe, Modifier.weight(1f).fillMaxWidth())
-                GuessBox(
-                    state,
-                    fillsHeight = false,
-                    onIntent,
-                    Modifier.heightIn(
-                        max =
-                            this@BoxWithConstraints.maxHeight / 2,
-                    ),
-                )
+                GuessBox(state, isLow = false, onIntent, Modifier.heightIn(max = largestBoxHeight))
             }
         }
     }

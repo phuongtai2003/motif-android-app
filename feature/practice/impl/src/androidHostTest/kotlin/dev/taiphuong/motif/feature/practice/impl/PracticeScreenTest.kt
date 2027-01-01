@@ -8,12 +8,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertTextEquals
@@ -26,15 +28,23 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val KEYBOARD_DP = 300
+private const val LANDSCAPE_KEYBOARD_DP = 230
+private const val STATUS_BAR_DP = 24
+private const val TEXT_FIELD_PADDING_DP = 16
 private const val MESSAGE = "Your guess couldn't be saved"
 private const val MILLIS_UNTIL_MESSAGE_SHOWS = 1_000L
 private const val MILLIS_AFTER_A_DOUBLE_TAP = 500L
@@ -153,6 +163,44 @@ class PracticeScreenTest {
         composeRule.onNodeWithText("Soup for a rainy day").assertIsDisplayed()
         composeRule.onNodeWithText("Check").assertIsDisplayed()
         composeRule.onAllNodesWithText("Practice").assertCountEquals(1)
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun `in landscape with the keyboard at least three lines are visible beside Check`() {
+        openLandscapeKeyboard()
+
+        val lines = visibleLines()
+        assertTrue(lines >= 3, "$lines lines")
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-xhdpi")
+    fun `in landscape with the keyboard and the largest text at least one line is visible`() {
+        RuntimeEnvironment.setFontScale(2f)
+        openLandscapeKeyboard()
+
+        val lines = visibleLines()
+        assertTrue(lines >= 1, "$lines lines")
+    }
+
+    private fun openLandscapeKeyboard() {
+        show(previewGuess.copy(text = "card ".repeat(60)))
+        composeRule.onNode(textBox).performClick()
+        composeRule.openKeyboard(LANDSCAPE_KEYBOARD_DP, statusBarDp = STATUS_BAR_DP)
+
+        composeRule.onNode(textBox).assertIsFocused()
+        composeRule.onNodeWithText("300/300").assertIsDisplayed()
+        composeRule.onNodeWithText("Check").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Practice").assertCountEquals(0)
+    }
+
+    private fun visibleLines(): Float {
+        val layouts = mutableListOf<TextLayoutResult>()
+        composeRule.onNode(textBox).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val box = composeRule.onNode(textBox).fetchSemanticsNode().boundsInRoot
+        val padding = with(composeRule.density) { (TEXT_FIELD_PADDING_DP * 2).dp.toPx() }
+        return (box.height - padding) / layouts.single().run { getLineBottom(0) - getLineTop(0) }
     }
 
     private fun assertMessageLeavesButtonsFree() {

@@ -51,6 +51,7 @@ private val cardDetails = listOf(
 private val namedOfSoup = setOf("screen", "cream background", "red main color", "picture", "list", "button")
 
 private val past = PastGuesses(
+    count = 10,
     averagePercent = 48,
     oftenLeftOut = listOf(DetailKind.FONT, DetailKind.CORNERS, DetailKind.SPACE),
 )

@@ -21,14 +21,20 @@ internal fun PracticeLook.applyToPhone() {
     RuntimeEnvironment.setFontScale(fontScale)
 }
 
-internal fun ActivityComposeRule.openKeyboard(heightDp: Int) = changeKeyboard(heightDp, isOpen = true)
+internal fun ActivityComposeRule.openKeyboard(heightDp: Int, statusBarDp: Int = 0) =
+    changeKeyboard(heightDp, isOpen = true, statusBarDp)
 
 internal fun ActivityComposeRule.closeKeyboard() = changeKeyboard(heightDp = 0, isOpen = false)
 
-private fun ActivityComposeRule.changeKeyboard(heightDp: Int, isOpen: Boolean) {
+private fun ActivityComposeRule.changeKeyboard(heightDp: Int, isOpen: Boolean, statusBarDp: Int = 0) {
     val type = WindowInsetsCompat.Type.ime()
     val keyboard = Insets.of(0, 0, 0, (heightDp * density.density).toInt())
-    val insets = WindowInsetsCompat.Builder().setInsets(type, keyboard).setVisible(type, isOpen).build()
+    val statusBar = Insets.of(0, (statusBarDp * density.density).toInt(), 0, 0)
+    val insets = WindowInsetsCompat.Builder()
+        .setInsets(type, keyboard)
+        .setVisible(type, isOpen)
+        .setInsets(WindowInsetsCompat.Type.statusBars(), statusBar)
+        .build()
     runOnUiThread { ViewCompat.dispatchApplyWindowInsets(activity.window.decorView, insets) }
 }
 
