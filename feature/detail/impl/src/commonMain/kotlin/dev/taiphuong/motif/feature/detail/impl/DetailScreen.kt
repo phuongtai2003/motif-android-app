@@ -75,6 +75,7 @@ import dev.taiphuong.motif.feature.detail.impl.component.LowWindowHeight
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
 import dev.taiphuong.motif.feature.detail.impl.component.RoomForShuffleButton
 import dev.taiphuong.motif.feature.detail.impl.component.ShuffleButton
+import dev.taiphuong.motif.feature.detail.impl.component.WaitingPanels
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColor
 import dev.taiphuong.motif.feature.detail.impl.component.color.OpenColorSaver
 import dev.taiphuong.motif.feature.detail.impl.component.isKeyboardOpenInLowWindow
@@ -83,6 +84,7 @@ import dev.taiphuong.motif.feature.detail.impl.component.panel.ControlPanels
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelGap
 import dev.taiphuong.motif.feature.detail.impl.component.panel.TemplatePanel
 import dev.taiphuong.motif.feature.detail.impl.component.prompt.PromptPanel
+import dev.taiphuong.motif.feature.detail.impl.component.remix.RemixPanel
 import dev.taiphuong.motif.feature.detail.impl.component.stage.ContentFold
 import dev.taiphuong.motif.feature.detail.impl.component.stage.SizeButtons
 import dev.taiphuong.motif.feature.detail.impl.component.stage.Stage
@@ -116,7 +118,8 @@ internal fun DetailScreen(
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = (state.isExpanded || state.isChanged) && lifecycleState.isAtLeast(Lifecycle.State.STARTED),
+        isBackEnabled = (state.isExpanded || state.isChanged || state.remix.isWorking) &&
+            lifecycleState.isAtLeast(Lifecycle.State.STARTED),
         onBackCompleted = { viewModel.onIntent(if (state.isExpanded) SetExpanded(false) else GoBack) },
     )
     val snackbarHostState = remember { SnackbarHostState() }
@@ -188,7 +191,7 @@ internal fun DetailContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.recipe != null && !isKeyboardOpen()) {
-                ShuffleButton(onClick = { onIntent(Shuffle) })
+                ShuffleButton(onClick = { onIntent(Shuffle) }, enabled = !state.remix.isWorking)
             }
         },
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -196,7 +199,7 @@ internal fun DetailContent(
         val screenPadding = PaddingValues(horizontal = ScreenPadding, vertical = verticalPadding)
         DesignAndPanels(state, onIntent, contentPadding = barPadding + screenPadding, tabletopFold)
     }
-    if (state.asksToKeepChanges) {
+    if (state.asksBefore != null) {
         KeepChangesDialog(
             onSaveAsNew = { onIntent(KeepChanges) },
             onDiscard = { onIntent(DiscardChanges) },
@@ -356,34 +359,39 @@ private fun Panels(
         modifier = modifier.padding(bottom = RoomForShuffleButton),
         verticalArrangement = Arrangement.spacedBy(PanelGap),
     ) {
-        val blocks = state.recipe?.blocks
-        if (blocks != null) {
-            BlocksPanel(
-                blocks = blocks,
-                isLocked = state.areLooksLocked,
-                onLockedChange = { onIntent(SetLooksLocked(it)) },
-                onLookSelect = { onIntent(SetLook(it)) },
-            )
-        } else if (state.manifest != null) {
-            TemplatePanel(
-                component = state.manifest.component,
-                isLocked = state.isTemplateLocked,
-                onLockedChange = { onIntent(SetTemplateLocked(it)) },
-            )
+        RemixPanel(state.versions, state.design?.id, state.remix, onIntent)
+        WaitingPanels(isWaiting = state.remix.isWorking) {
+            Column(verticalArrangement = Arrangement.spacedBy(PanelGap)) {
+                val blocks = state.recipe?.blocks
+                if (blocks != null) {
+                    BlocksPanel(
+                        blocks = blocks,
+                        isLocked = state.areLooksLocked,
+                        onLockedChange = { onIntent(SetLooksLocked(it)) },
+                        onLookSelect = { onIntent(SetLook(it)) },
+                    )
+                } else if (state.manifest != null) {
+                    TemplatePanel(
+                        component = state.manifest.component,
+                        isLocked = state.isTemplateLocked,
+                        onLockedChange = { onIntent(SetTemplateLocked(it)) },
+                    )
+                }
+                if (state.prompt != null) {
+                    PromptPanel(
+                        prompt = state.prompt,
+                        vague = state.vague,
+                        otherDesigns = state.otherDesigns,
+                        view = state.promptView,
+                        highlightedToken = state.highlightedToken,
+                        includeScreenSizes = state.includeScreenSizes,
+                        onPhraseClick = { onIntent(TogglePhrase(it)) },
+                        onIncludeScreenSizesChange = { onIntent(SetIncludeScreenSizes(it)) },
+                        onViewChange = { onIntent(SelectPromptView(it)) },
+                    )
+                }
+                ControlPanels(state, openColor, onOpenColorChange, onIntent)
+            }
         }
-        if (state.prompt != null) {
-            PromptPanel(
-                prompt = state.prompt,
-                vague = state.vague,
-                otherDesigns = state.otherDesigns,
-                view = state.promptView,
-                highlightedToken = state.highlightedToken,
-                includeScreenSizes = state.includeScreenSizes,
-                onPhraseClick = { onIntent(TogglePhrase(it)) },
-                onIncludeScreenSizesChange = { onIntent(SetIncludeScreenSizes(it)) },
-                onViewChange = { onIntent(SelectPromptView(it)) },
-            )
-        }
-        ControlPanels(state, openColor, onOpenColorChange, onIntent)
     }
 }

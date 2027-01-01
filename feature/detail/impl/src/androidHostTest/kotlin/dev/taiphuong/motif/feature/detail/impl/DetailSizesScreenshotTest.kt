@@ -107,9 +107,32 @@ class DetailSizesScreenshotTest {
     @Config(qualifiers = "w915dp-h412dp-xhdpi")
     fun landscapeKeyboardDark() = capture(darkTheme = true) { openKeyboardOnHexField() }
 
+    @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun remixWidth360() = capture(darkTheme = false, state = twoVersions)
+
+    @Test
+    @Config(qualifiers = "w704dp-h800dp-xhdpi")
+    fun remixPane() = capture(darkTheme = false, state = twoVersions)
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi")
+    fun remixLargeFont() = capture(darkTheme = false, fontScale = 2f, state = twoVersions)
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun remixLandscapeKeyboard() = capture(darkTheme = false, state = twoVersions) {
+        composeRule.onNodeWithText("Or say what should change").performScrollTo().performClick()
+        openKeyboard()
+    }
+
     private fun openKeyboardOnHexField() {
         composeRule.onNodeWithText("Primary").performScrollTo().performClick()
         composeRule.onNodeWithText("Hex").performScrollTo().performClick()
+        openKeyboard()
+    }
+
+    private fun openKeyboard() {
         val keyboard = Insets.of(0, 0, 0, with(composeRule.density) { 242.dp.roundToPx() })
         val type = WindowInsetsCompat.Type.ime()
         val insets = WindowInsetsCompat.Builder().setInsets(type, keyboard).setVisible(type, true).build()
@@ -130,10 +153,11 @@ class DetailSizesScreenshotTest {
         darkTheme: Boolean,
         fontScale: Float = 1f,
         tabletopFold: Rect? = null,
+        state: DetailUiState = musicCardState,
         beforePicture: () -> Unit = {},
     ) {
         RuntimeEnvironment.setFontScale(fontScale)
-        composeRule.setContent { DetailPicture(musicCardState, darkTheme, tabletopFold) }
+        composeRule.setContent { DetailPicture(state, darkTheme, tabletopFold) }
         beforePicture()
         composeRule.onAllNodes(isRoot()).onFirst().captureRoboImage()
     }
