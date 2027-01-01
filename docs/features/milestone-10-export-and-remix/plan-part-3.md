@@ -84,6 +84,7 @@ sealed interface AfterChanges { data object GoBack; data class ShowVersion(val i
 **While Gemma works**
 
 - The controls, Shuffle, the versions, Save and Add to collection are dimmed and take no taps. Shuffle stays solid, so that no text shines through it. Size, full screen, scrolling and Back work. Back first stops the remix, then asks about changes by hand as today. Leaving Customize stops it too.
+- "Making it …", the progress bar and Cancel scroll into view. The wishes take taps half a second after they came back, so that a late tap on Cancel starts no remix.
 - The request is one of the user: before Load more and the night.
 
 **Keyboard**
@@ -112,8 +113,11 @@ Check for each step: the tests of the changed module.
 - [x] 4. `DetailContract.kt`, `DetailViewModel.kt`, `DetailEntry.kt`, `build.gradle.kts` of Detail, which may now use `:domain:generation` and `:feature:settings:api`
 - [x] 5. `component/remix/RemixPanel.kt` and `VersionRow.kt` (new), `DetailScreen.kt`, `DetailTopBar.kt`, `ShuffleButton.kt`, `KeepChangesDialog.kt`, `PickButton` with `enabled`, the keyboard code of `ColorPicker.kt` in a file of its own, `strings.xml`, `DetailPreview.kt`
 - [x] 6. `DetailRulesTest.kt`: in Detail only Customize names generation, and only `RemixDesign`, its types, `FailureReason` and `ModelRepository`, with a planted fault
-- [ ] 7. Pictures on Android (done), then on iOS on the Mac (open)
+- [x] 7. Pictures on Android, then on iOS on the Mac
 - [x] 8. The line of `:feature:detail` in `docs/project-overview.md`, and the status in `parts.md`
+- [x] Fix (review): on low screens and with large text, Cancel was out of view while the model worked
+- [x] Fix (testing): two tests stayed green without the code they check
+- [x] Fix (by hand): a late tap on Cancel started another remix, the new version was out of view after a typed wish, and a screen reader got its name twice
 
 ## Test cases
 
@@ -162,7 +166,7 @@ Pull request 1, 2027-01-01:
 - [x] Testing: ready on both platforms (4e2c5ef). That the versions are still there after the app was closed is tried by hand in T-15
 - [x] Security testing: ready, no problem (dc3c799)
 
-Pull request 2:
-- [ ] Review
+Pull request 2, 2027-01-01:
+- [x] Review: one problem, fixed. Accepted: a Cancel in the few milliseconds after a version is stored leaves it in the row
 - [ ] Testing
 - [ ] Security testing
