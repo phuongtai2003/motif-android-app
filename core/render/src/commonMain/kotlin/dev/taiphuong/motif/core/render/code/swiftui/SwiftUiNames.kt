@@ -21,7 +21,7 @@ private val namesInSwiftUi = setOf(
     "TimelineView",
     "TupleView",
 )
-private val brackets = Regex("""( *)([^"(\[]*[(\[])(.+)([)\]],?)""")
+private val brackets = Regex("""( *)([^"(\[]*[(\[])(.+)([)\]],?(?: \{\})?)""")
 
 internal fun swiftText(text: String): String = "\"${escaped(text)}\""
 
