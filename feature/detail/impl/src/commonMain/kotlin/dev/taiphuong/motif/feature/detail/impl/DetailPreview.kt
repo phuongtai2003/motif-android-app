@@ -17,7 +17,10 @@ import dev.taiphuong.motif.domain.design.model.TokenPhrase
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TokenWording
 import dev.taiphuong.motif.domain.design.model.resolved
+import dev.taiphuong.motif.domain.design.repository.DesignVersion
+import dev.taiphuong.motif.domain.design.repository.VersionKind
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.generation.remix.RemixWish
 
 private val previewCell = previewDesigns.first()
 private val previewRecipe = previewCell.recipe.copy(title = previewCell.title)
@@ -32,6 +35,11 @@ private val previewManifest = TemplateManifest(
     prompt = "Design a music player card on a {bg} background with a {primary} play button.",
     responsivePrompt = "Keep the card centered on larger screens.",
     vaguePrompt = "Design a music player card.",
+)
+
+private val previewVersions = listOf(
+    DesignVersion(Design(previewCell.id, previewRecipe, isSaved = true), VersionKind.First),
+    DesignVersion(previewDesigns[2].let { Design(it.id, it.recipe) }, VersionKind.Remix(RemixWish.DARKER.words)),
 )
 
 private val previewLines = """
@@ -73,12 +81,15 @@ private fun previewStateOf(recipe: Recipe, manifest: TemplateManifest): DetailUi
             includeScreenSizes = true,
         ),
         isLoading = false,
+        remix = RemixUiState(hasModel = true),
     )
 }
 
 @Preview(widthDp = 412, heightDp = 915)
 @Composable
-internal fun DetailPreview() = PreviewOf(previewStateOf(previewRecipe, previewManifest))
+internal fun DetailPreview() = PreviewOf(
+    previewStateOf(previewRecipe, previewManifest).copy(versions = previewVersions),
+)
 
 @Preview(widthDp = 412, heightDp = 915)
 @Composable

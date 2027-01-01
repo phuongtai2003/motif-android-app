@@ -43,7 +43,7 @@ class DetailScreenScreenshotTest {
         "selectedPhrase",
         musicCardState.copy(highlightedToken = "radius"),
         darkTheme = false,
-    )
+    ) { scrollToPrompt() }
 
     @Test
     fun tabletSize() = capture("tabletSize", musicCardState.copy(size = DesignSize.TABLET), darkTheme = false)
@@ -99,10 +99,18 @@ class DetailScreenScreenshotTest {
     fun stageSizesDark() = captureStages("stageSizesDark", 380, 1029) { StageSizesPicture(darkTheme = true) }
 
     @Test
-    fun questionLight() = capture("questionLight", musicCardState.copy(asksToKeepChanges = true), darkTheme = false)
+    fun questionLight() = capture(
+        "questionLight",
+        musicCardState.copy(asksBefore = AfterChanges.GoBack),
+        darkTheme = false,
+    )
 
     @Test
-    fun questionDark() = capture("questionDark", musicCardState.copy(asksToKeepChanges = true), darkTheme = true)
+    fun questionDark() = capture(
+        "questionDark",
+        musicCardState.copy(asksBefore = AfterChanges.GoBack),
+        darkTheme = true,
+    )
 
     @Test
     fun blocksScreen() = capture("blocksScreen", brothBuddyState, darkTheme = false)
@@ -127,6 +135,41 @@ class DetailScreenScreenshotTest {
     fun blocksWide() =
         capture("blocksWide", brothBuddyState, darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
 
+    @Test
+    fun remixWorkingLight() = capture("remixWorkingLight", remixWorking, darkTheme = false)
+
+    @Test
+    fun remixVersions() = capture("remixVersions", twoVersions, darkTheme = false)
+
+    @Test
+    fun remixWorkingVersions() = capture("remixWorkingVersions", twoVersionsWorking, darkTheme = false)
+
+    @Test
+    fun remixFourVersionsLight() = capture("remixFourVersionsLight", fourVersions, darkTheme = false)
+
+    @Test
+    fun remixNoModel() = capture("remixNoModel", remixWithoutModel, darkTheme = false)
+
+    @Test
+    fun remixNothingChanged() = capture("remixNothingChanged", remixWithoutChange, darkTheme = false)
+
+    @Test
+    fun remixFailed() = capture("remixFailed", remixTooSlow, darkTheme = false)
+
+    @Test
+    fun remixWorkingDark() = capture("remixWorkingDark", remixWorking, darkTheme = true)
+
+    @Test
+    fun remixFourVersionsDark() = capture("remixFourVersionsDark", fourVersions, darkTheme = true)
+
+    @Test
+    fun remixQuestion() = capture("remixQuestion", questionBeforeVersion, darkTheme = false)
+
+    private fun SkikoComposeUiTest.scrollToPrompt() {
+        onNodeWithText("Design a music player card", substring = true).performScrollTo()
+        onNodeWithText("Copy").performScrollTo()
+    }
+
     private fun SkikoComposeUiTest.openPrimaryColor() {
         onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         onNodeWithText("Accent").performScrollTo()
@@ -137,6 +180,7 @@ class DetailScreenScreenshotTest {
 
     private fun captureCopyMenu(name: String, includeScreenSizes: Boolean, darkTheme: Boolean) =
         capture(name, musicCardState.copy(includeScreenSizes = includeScreenSizes), darkTheme) {
+            scrollToPrompt()
             onNodeWithContentDescription("More copy options").performSemanticsAction(SemanticsActions.OnClick)
         }
 

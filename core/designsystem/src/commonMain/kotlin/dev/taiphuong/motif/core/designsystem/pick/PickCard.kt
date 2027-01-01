@@ -72,6 +72,7 @@ fun PickButton(
     isPicked: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
     role: Role = Role.Button,
     picture: @Composable () -> Unit,
@@ -80,10 +81,12 @@ fun PickButton(
         onClick = onClick,
         modifier = modifier
             .sizeIn(minWidth = 96.dp, minHeight = 48.dp)
+            .alpha(if (enabled) 1f else OFF_ALPHA)
             .semantics {
                 this.role = role
                 selected = isPicked
             },
+        enabled = enabled,
         shape = MaterialTheme.shapes.large,
         color = color,
         border = pickOutline(isPicked),

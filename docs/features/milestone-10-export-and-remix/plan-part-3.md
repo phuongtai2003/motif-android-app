@@ -55,7 +55,8 @@ sealed interface RemixResult {
 
 // :feature:detail:impl
 data class DetailUiState(/* as today */ val versions: List<DesignVersion> = emptyList(), val remix: RemixUiState = RemixUiState(), val asksBefore: AfterChanges? = null)
-data class RemixUiState(val text: String = "", val hasModel: Boolean? = null, val workingOn: String? = null, val problem: RemixProblem? = null)
+data class RemixUiState(val text: String = "", val hasModel: Boolean = false, val workingOn: String? = null, val problem: RemixProblem? = null)
+enum class RemixProblem { NOTHING_CHANGED, NOTHING_CHANGED_WITH_LOCKS, TOO_SLOW, NO_MEMORY, NO_SPACE, MODEL_HUNG, NOT_STORED, OTHER }
 sealed interface AfterChanges { data object GoBack; data class ShowVersion(val id: DesignId) }   // replaces asksToKeepChanges
 ```
 
@@ -76,12 +77,13 @@ sealed interface AfterChanges { data object GoBack; data class ShowVersion(val i
 - **Changes by hand** that were on the screen when a remix starts are stored with it, as "By hand". So nothing gets lost when the user goes back. Cancel and errors store neither.
 - Tapping another version with unsaved changes by hand asks "Keep your changes?". "Save as new" saves them in Library, "Discard" drops them, and both then show the tapped version.
 - "Saved as a new design" is a design of its own, as today, and starts its own row.
-- Locks, size and the open color stay when another version is shown.
+- Locks, size and the open color stay when another version is shown. A tap on the shown version does nothing.
+- "Save as new" on the way to another version shows "Saved as a new design", then the tapped version.
 - **Two panes:** the mark in the list stays on the design that was opened, as after "Save as new" today. A remix isn't in that list.
 
 **While Gemma works**
 
-- The controls, Shuffle, the versions, Save and Add to collection are dimmed and take no taps. Shuffle stays solid, so that no text shines through it. Size, full screen and Back work. Leaving Customize cancels.
+- The controls, Shuffle, the versions, Save and Add to collection are dimmed and take no taps. Shuffle stays solid, so that no text shines through it. Size, full screen, scrolling and Back work. Back first stops the remix, then asks about changes by hand as today. Leaving Customize stops it too.
 - The request is one of the user: before Load more and the night.
 
 **Keyboard**
@@ -89,7 +91,7 @@ sealed interface AfterChanges { data object GoBack; data class ShowVersion(val i
 - The button in the field and "Send" on the keyboard start the remix and close the keyboard. After a success the field is empty.
 - In a low window the field goes to the top of the panels, as the hex field does today. Both use the same code.
 
-**Texts** beside those in `design.md`: "By hand". Under the field: "Gemma didn't change anything. Try other words.", with locks "Nothing changed. Try other words, or open a lock.", "That took too long. Try again.", "Not enough free memory. Close other apps and try again.", "Not enough space. Free up some space and try again.", "The model doesn't stop. Close Motif and open it again.", "Couldn't save the version. Free up some space and try again.", "Something went wrong. Try again." For the screen reader: "Warmer, version 2 of 3".
+**Texts** beside those in `design.md`: "By hand". Under the field: "The model didn't change anything. Try other words.", with locks "Nothing changed. Try other words, or open a lock.", "That took too long. Try again.", "Not enough free memory. Close other apps and try again.", "Not enough space. Free up some space and try again.", "The model doesn't stop. Close Motif and open it again.", "Couldn't save the version. Free up some space and try again.", "Something went wrong. Try again." For the screen reader: "Warmer, version 2 of 3".
 
 ## Steps
 
@@ -107,11 +109,11 @@ Check for each step: the tests of the changed module.
 
 ### Pull request 2: Remix in Customize, `milestone-10/3b-remix-panel`
 
-- [ ] 4. `DetailContract.kt`, `DetailViewModel.kt`, `DetailEntry.kt`, `build.gradle.kts` of Detail, which may now use `:domain:generation` and `:feature:settings:api`
-- [ ] 5. `component/remix/RemixPanel.kt` and `VersionRow.kt` (new), `DetailScreen.kt`, `DetailTopBar.kt`, `ShuffleButton.kt`, `KeepChangesDialog.kt`, `PickButton` with `enabled`, the keyboard code of `ColorPicker.kt` in a file of its own, `strings.xml`, `DetailPreview.kt`
-- [ ] 6. `DetailRulesTest.kt`: in Detail only Customize names generation, and only `RemixDesign`, its types, `FailureReason` and `ModelRepository`, with a planted fault
-- [ ] 7. Pictures on Android, then on iOS on the Mac
-- [ ] 8. The line of `:feature:detail` in `docs/project-overview.md`, and the status in `parts.md`
+- [x] 4. `DetailContract.kt`, `DetailViewModel.kt`, `DetailEntry.kt`, `build.gradle.kts` of Detail, which may now use `:domain:generation` and `:feature:settings:api`
+- [x] 5. `component/remix/RemixPanel.kt` and `VersionRow.kt` (new), `DetailScreen.kt`, `DetailTopBar.kt`, `ShuffleButton.kt`, `KeepChangesDialog.kt`, `PickButton` with `enabled`, the keyboard code of `ColorPicker.kt` in a file of its own, `strings.xml`, `DetailPreview.kt`
+- [x] 6. `DetailRulesTest.kt`: in Detail only Customize names generation, and only `RemixDesign`, its types, `FailureReason` and `ModelRepository`, with a planted fault
+- [ ] 7. Pictures on Android (done), then on iOS on the Mac (open)
+- [x] 8. The line of `:feature:detail` in `docs/project-overview.md`, and the status in `parts.md`
 
 ## Test cases
 

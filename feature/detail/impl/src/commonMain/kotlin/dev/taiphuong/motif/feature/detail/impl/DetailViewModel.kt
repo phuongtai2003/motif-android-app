@@ -19,30 +19,46 @@ import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.rule.ShuffleLocks
 import dev.taiphuong.motif.domain.design.rule.ShuffleResult
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.rule.cutTo
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.remix.LONGEST_WISH
+import dev.taiphuong.motif.domain.generation.remix.RemixDesign
+import dev.taiphuong.motif.domain.generation.remix.RemixRequest
+import dev.taiphuong.motif.domain.generation.remix.RemixResult
+import dev.taiphuong.motif.domain.generation.repository.ModelRepository
+import dev.taiphuong.motif.domain.generation.repository.canArrange
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.CancelRemix
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.OpenAiModels
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Remix
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLook
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetLooksLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetPanelLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetRemixText
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTemplateLocked
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetToken
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetTokenLocked
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ShowVersion
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
+import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -57,6 +73,8 @@ internal class DetailViewModel(
     private val templateRepository: TemplateRepository,
     private val shuffleDesign: ShuffleDesign,
     private val rateDesign: RateDesign,
+    private val remixDesign: RemixDesign,
+    private val modelRepository: ModelRepository,
     key: DetailNavKey,
 ) : ViewModel() {
     private val _state = MutableStateFlow(DetailUiState())
@@ -68,15 +86,19 @@ internal class DetailViewModel(
     private var observation: Job? = null
     private var write: Job? = null
     private var shuffle: Job? = null
+    private var remix: Job? = null
 
     init {
         viewModelScope.launch {
             tokenWording = templateRepository.tokenWording()
+            setHasModel(modelRepository.canArrange())
             observe(key.designId)
+            modelRepository.models.collect { setHasModel(it.canArrange()) }
         }
     }
 
     fun onIntent(intent: DetailIntent) {
+        if (state.value.remix.isWorking && !intent.worksDuringRemix) return
         when (intent) {
             is SelectSize -> _state.update { it.copy(size = intent.size) }
 
@@ -110,22 +132,34 @@ internal class DetailViewModel(
 
             GoBack -> goBack()
 
-            StayWithChanges -> askToKeepChanges(false)
+            StayWithChanges -> askBefore(null)
 
-            DiscardChanges -> send(DetailEffect.GoBack)
+            DiscardChanges -> discardChanges()
 
             KeepChanges -> keepChanges()
+
+            is SetRemixText -> setRemixText(intent.text)
+
+            is Remix -> remix(intent.wish)
+
+            CancelRemix -> cancelRemix()
+
+            is ShowVersion -> showVersion(intent.id)
+
+            OpenAiModels -> send(DetailEffect.Navigate(AiModelsNavKey))
         }
     }
 
     private fun observe(id: DesignId) {
         observation?.cancel()
         observation = viewModelScope.launch {
-            designRepository.observeDesign(id).distinctUntilChanged().collect { design ->
-                when {
-                    design == null -> send(DetailEffect.LeaveMissingDesign)
-                    state.value.design == null -> open(design)
-                    else -> _state.update { it.withMarksOf(design) }
+            designRepository.observeVersions(id).distinctUntilChanged().collect { versions ->
+                val design = versions.find { it.design.id == id }?.design
+                if (design == null) {
+                    send(DetailEffect.LeaveMissingDesign)
+                } else {
+                    _state.update { it.withMarksOf(design).copy(versions = versions) }
+                    if (state.value.design == null) open(design)
                 }
             }
         }
@@ -170,23 +204,128 @@ internal class DetailViewModel(
     private fun goBack() {
         viewModelScope.launch {
             write?.join()
-            if (state.value.isChanged) askToKeepChanges(true) else send(DetailEffect.GoBack)
+            cancelRemix()
+            if (state.value.isChanged) askBefore(AfterChanges.GoBack) else send(DetailEffect.GoBack)
         }
     }
 
-    private fun askToKeepChanges(asks: Boolean) = _state.update { it.copy(asksToKeepChanges = asks) }
+    private fun showVersion(id: DesignId) {
+        val runningWrite = write
+        write = viewModelScope.launch {
+            shuffle?.join()
+            runningWrite?.join()
+            when {
+                state.value.design?.id == id || state.value.remix.isWorking -> Unit
+                state.value.isChanged -> askBefore(AfterChanges.ShowVersion(id))
+                else -> openVersion(id)
+            }
+        }
+    }
 
-    private fun keepChanges() = launchWrite { design, recipe ->
-        askToKeepChanges(false)
-        when (val result = rateDesign(DesignRating.SaveCopy(design.id, recipe))) {
-            is DesignWriteResult.Written -> {
-                _state.update { it.copy(design = Design(result.id, recipe, isSaved = true)) }
+    private suspend fun openVersion(id: DesignId) {
+        val version = state.value.versions.find { it.design.id == id } ?: return
+        open(version.design)
+        observe(id)
+    }
+
+    private fun askBefore(next: AfterChanges?) = _state.update { it.copy(asksBefore = next) }
+
+    private fun discardChanges() {
+        when (val next = state.value.asksBefore) {
+            AfterChanges.GoBack -> send(DetailEffect.GoBack)
+
+            is AfterChanges.ShowVersion -> launchWrite { _, _ ->
+                askBefore(null)
+                openVersion(next.id)
+            }
+
+            null -> Unit
+        }
+    }
+
+    private fun keepChanges() {
+        val next = state.value.asksBefore ?: return
+        launchWrite { design, recipe ->
+            askBefore(null)
+            when (val result = rateDesign(DesignRating.SaveCopy(design.id, recipe))) {
+                is DesignWriteResult.Written -> goOnAfterCopy(next, Design(result.id, recipe, isSaved = true))
+                DesignWriteResult.Failed -> showMessage(DetailMessage.COULD_NOT_SAVE)
+            }
+        }
+    }
+
+    private suspend fun goOnAfterCopy(next: AfterChanges, copy: Design) {
+        when (next) {
+            AfterChanges.GoBack -> {
+                _state.update { it.copy(design = copy) }
                 send(DetailEffect.GoBack)
             }
 
-            DesignWriteResult.Failed -> showMessage(DetailMessage.COULD_NOT_SAVE)
+            is AfterChanges.ShowVersion -> {
+                showMessage(DetailMessage.SAVED_AS_NEW)
+                openVersion(next.id)
+            }
         }
     }
+
+    private fun setHasModel(hasModel: Boolean) = updateRemix { it.copy(hasModel = hasModel) }
+
+    private fun setRemixText(text: String) {
+        val fittingText = if (text.length > LONGEST_WISH) text.cutTo(LONGEST_WISH) else text
+        updateRemix { it.copy(text = fittingText, problem = null) }
+    }
+
+    private fun remix(wish: String) {
+        if (state.value.recipe == null || wish.isBlank()) return
+        updateRemix { it.copy(workingOn = wish.trim(), problem = null) }
+        remix = viewModelScope.launch {
+            shuffle?.join()
+            write?.join()
+            val shown = state.value
+            val design = shown.design ?: return@launch
+            val recipe = shown.recipe ?: return@launch
+            val result = remixDesign(RemixRequest(design.id, recipe, shown.isChanged, wish, shown.lockedTokens))
+            currentCoroutineContext().ensureActive()
+            showResult(result)
+        }
+    }
+
+    private fun cancelRemix() {
+        remix?.cancel()
+        updateRemix { it.copy(workingOn = null) }
+    }
+
+    private suspend fun showResult(result: RemixResult) {
+        when (result) {
+            is RemixResult.Remixed -> {
+                open(result.design)
+                updateRemix { RemixUiState(hasModel = it.hasModel) }
+                observe(result.design.id)
+            }
+
+            RemixResult.EverythingLocked -> {
+                updateRemix { it.copy(workingOn = null) }
+                showMessage(DetailMessage.EVERYTHING_LOCKED)
+            }
+
+            RemixResult.NothingChanged -> showProblem(
+                if (state.value.hasLockedToken) {
+                    RemixProblem.NOTHING_CHANGED_WITH_LOCKS
+                } else {
+                    RemixProblem.NOTHING_CHANGED
+                },
+            )
+
+            RemixResult.NotStored -> showProblem(RemixProblem.NOT_STORED)
+
+            is RemixResult.Failed -> showProblem(result.reason.toProblem())
+        }
+    }
+
+    private fun showProblem(problem: RemixProblem) = updateRemix { it.copy(workingOn = null, problem = problem) }
+
+    private fun updateRemix(change: (RemixUiState) -> RemixUiState) =
+        _state.update { it.copy(remix = change(it.remix)) }
 
     private fun launchWrite(block: suspend (Design, Recipe) -> Unit) {
         val design = state.value.design ?: return
@@ -226,7 +365,13 @@ internal class DetailViewModel(
     }
 
     private fun openCopy(copy: Design) {
-        _state.update { it.copy(design = copy, swatches = it.manifest?.let(copy.recipe::colorsShownBy).orEmpty()) }
+        _state.update {
+            it.copy(
+                design = copy,
+                swatches = it.manifest?.let(copy.recipe::colorsShownBy).orEmpty(),
+                versions = emptyList(),
+            )
+        }
         showMessage(DetailMessage.SAVED_AS_NEW)
         observe(copy.id)
     }
@@ -243,6 +388,7 @@ internal class DetailViewModel(
                     recipe = recipe,
                     manifest = manifest,
                     swatches = recipe.colorsShownBy(manifest),
+                    highlightedToken = it.highlightedToken?.takeIf { token -> token in manifest.tokens },
                     isLoading = false,
                 ).withCompiledPrompt()
             }
@@ -277,4 +423,21 @@ internal class DetailViewModel(
         if (recipe == null || manifest == null) return this
         return copy(prompt = compilePrompt(recipe, manifest, tokenWording, includeScreenSizes))
     }
+}
+
+private val DetailIntent.worksDuringRemix: Boolean
+    get() = when (this) {
+        is SelectSize, is SetExpanded, is TogglePhrase, is SetIncludeScreenSizes, GoBack, CancelRemix -> true
+        else -> false
+    }
+
+private val DetailUiState.hasLockedToken: Boolean
+    get() = manifest?.tokens.orEmpty().keys.any { it in lockedTokens }
+
+private fun FailureReason.toProblem(): RemixProblem = when (this) {
+    FailureReason.TIMED_OUT -> RemixProblem.TOO_SLOW
+    FailureReason.OUT_OF_MEMORY -> RemixProblem.NO_MEMORY
+    FailureReason.NO_SPACE -> RemixProblem.NO_SPACE
+    FailureReason.ENGINE_HUNG -> RemixProblem.MODEL_HUNG
+    FailureReason.MODEL_MISSING, FailureReason.INVALID_OUTPUT, FailureReason.UNKNOWN -> RemixProblem.OTHER
 }

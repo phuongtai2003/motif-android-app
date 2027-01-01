@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.navigation3.runtime.NavKey
+import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Design
@@ -9,6 +10,7 @@ import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.usesToken
+import dev.taiphuong.motif.domain.design.repository.DesignVersion
 
 internal data class DetailUiState(
     val design: Design? = null,
@@ -24,7 +26,9 @@ internal data class DetailUiState(
     val areLooksLocked: Boolean = false,
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
-    val asksToKeepChanges: Boolean = false,
+    val versions: List<DesignVersion> = emptyList(),
+    val remix: RemixUiState = RemixUiState(),
+    val asksBefore: AfterChanges? = null,
 ) {
     val isChanged: Boolean get() = recipe != manifest?.let { design?.recipe?.resolved(it) }
 
@@ -37,6 +41,32 @@ internal data class DetailUiState(
         val shownTokens = manifest.tokensOf(panel).filter { recipe.usesToken(it) }
         return shownTokens.isNotEmpty() && lockedTokens.containsAll(shownTokens)
     }
+}
+
+internal data class RemixUiState(
+    val text: String = "",
+    val hasModel: Boolean = false,
+    val workingOn: String? = null,
+    val problem: RemixProblem? = null,
+) {
+    val isWorking: Boolean get() = workingOn != null
+}
+
+internal enum class RemixProblem {
+    NOTHING_CHANGED,
+    NOTHING_CHANGED_WITH_LOCKS,
+    TOO_SLOW,
+    NO_MEMORY,
+    NO_SPACE,
+    MODEL_HUNG,
+    NOT_STORED,
+    OTHER,
+}
+
+internal sealed interface AfterChanges {
+    data object GoBack : AfterChanges
+
+    data class ShowVersion(val id: DesignId) : AfterChanges
 }
 
 internal fun DetailUiState.withSavedMark(isSaved: Boolean) = copy(design = design?.copy(isSaved = isSaved))
@@ -95,6 +125,16 @@ internal sealed interface DetailIntent {
     data object DiscardChanges : DetailIntent
 
     data object KeepChanges : DetailIntent
+
+    data class SetRemixText(val text: String) : DetailIntent
+
+    data class Remix(val wish: String) : DetailIntent
+
+    data object CancelRemix : DetailIntent
+
+    data class ShowVersion(val id: DesignId) : DetailIntent
+
+    data object OpenAiModels : DetailIntent
 }
 
 internal sealed interface DetailEffect {

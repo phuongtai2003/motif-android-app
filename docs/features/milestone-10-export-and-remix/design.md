@@ -83,7 +83,7 @@ Settings ── Appearance ── App icon
 |---|---|
 | Remix without a Gemma model | One sentence and "Open AI models" |
 | Gemma works on a remix | The wish, a progress bar and "Cancel". Shuffle and the controls wait |
-| The reply changes nothing | The field in the error color: "Gemma didn't change anything. Try other words." |
+| The reply changes nothing | The field in the error color: "The model didn't change anything. Try other words." |
 | Another error of the model | The texts of Create |
 | Versions and changes by hand | A tap on another version asks "Keep your changes?", as Back does |
 | Gemma reads a guess | "Gemma reads your words" in the text box |
@@ -110,7 +110,7 @@ Only styles that exist. Found details have `primaryContainer` with a check, left
 | Prompt sheet | "Full", "Vague", "Code". "Vague prompt", "These fit it just as well:", "What it leaves open". "Compose code", "Copy adds the {n} imports." |
 | Vague prompt | "Design a nice {style} {type} called {name}." |
 | Remix | "Calmer", "Warmer", "Darker", "Lighter", "Bolder", "More playful". "Or say what should change". "Making it “{wish}”". "Original" |
-| Remix, no model | "Say “calmer” and Gemma finds new colors, font and shapes. It needs a Gemma model on this phone." |
+| Remix, no model | "Say “calmer” and the model finds new colors, font and shapes. It needs an AI model that makes every type." |
 | Practice | "Another design". "Write the prompt that makes this design". "Check". "{n} of {m}", "details found". "You named", "You left out", "Your words". "Your last {n} guesses: {p}%". "You often leave out {details}." "Full prompt", "Next design" |
 | App icon, Android | "The home screen shows it after you leave Motif." If part 1 finds that launchers drop the icon: "Some phones then take Motif off the home screen. You find it among all apps." |
 
