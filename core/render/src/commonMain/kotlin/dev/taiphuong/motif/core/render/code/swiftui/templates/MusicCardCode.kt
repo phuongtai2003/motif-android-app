@@ -9,7 +9,7 @@ private struct PlayButton: View {
     var body: some View {
         Button { isPlaying.toggle() } label: {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(size: 20))
+                .font(.system(size: 16))
                 .foregroundStyle(onPrimary)
                 .frame(width: 56, height: 56)
                 .background(primary, in: Circle())

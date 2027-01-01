@@ -57,7 +57,7 @@ private struct StepButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: sign)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle($signColor)
                 .frame(width: 44, height: 44)$buttonLook
         }

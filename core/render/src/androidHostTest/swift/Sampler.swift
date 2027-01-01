@@ -99,6 +99,7 @@ private struct BlurredSpot: View {
             .overlay { Spot() }
             .blur(radius: 9)
             .mask { corners }
+            .background(pageColor, in: corners)
     }
 }
 

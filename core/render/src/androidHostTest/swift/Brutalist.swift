@@ -780,9 +780,11 @@ private struct Ring: View {
                         .foregroundStyle(quietTextOnPanel)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                 }
             }
-            .frame(maxWidth: size * 0.62)
+            .frame(maxWidth: (size - 2 * 26) * 0.75)
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .frame(maxWidth: .infinity)
@@ -822,6 +824,7 @@ private struct SmallRing: View {
                     .foregroundStyle(textColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    .frame(maxWidth: size * 0.62)
             }
             .frame(width: size, height: size)
             if !caption.isEmpty {
@@ -1070,8 +1073,8 @@ private struct ValueSlider: View {
                 let part = CGFloat(percent) / 100
                 trackColor
                     .overlay(alignment: .leading) { primary.frame(width: track.size.width * part) }
-                    .clipShape(corners)
                     .overlay { corners.strokeBorder(textColor, lineWidth: 4) }
+                    .clipShape(corners)
                     .padding(.vertical, 1)
             }
             .frame(height: 30)
