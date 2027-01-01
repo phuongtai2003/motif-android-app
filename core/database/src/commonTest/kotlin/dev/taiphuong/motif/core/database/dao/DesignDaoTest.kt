@@ -438,6 +438,24 @@ class DesignDaoTest {
     }
 
     @Test
+    fun `each version of a design answers the first one and its remixes in the order of their ids`() = runTest {
+        dao.insertAll(listOf(designRow(title = "First"), designRow(title = "Other")))
+        val newIds = dao.insertAll(
+            listOf(
+                copyRow(id = 0, parentId = 1, bookmarkedAt = null).copy(source = "REMIX"),
+                copyRow(id = 0, parentId = 1, bookmarkedAt = 5),
+                copyRow(id = 0, parentId = 1, bookmarkedAt = null).copy(source = "REMIX", userPrompt = "calmer"),
+                copyRow(id = 0, parentId = 4, bookmarkedAt = null).copy(source = "REMIX", userPrompt = "bolder"),
+            ),
+        )
+
+        assertEquals(listOf<Long>(3, 4, 5, 6), newIds)
+        listOf<Long>(1, 3, 5).forEach { id -> assertEquals(listOf<Long>(1, 3, 5), versionIdsOf(id)) }
+        listOf<Long>(4, 6).forEach { id -> assertEquals(listOf<Long>(4, 6), versionIdsOf(id)) }
+        assertEquals(listOf<Long>(2), versionIdsOf(2))
+    }
+
+    @Test
     fun `a created row keeps its text and is saved and not in the feed`() = runTest {
         val created = designRow(title = "Cat Nap", feedId = null, position = null, bookmarkedAt = 5)
             .copy(source = "PROMPT", userPrompt = " A card about my \"cat\"\nand her toys ")
@@ -526,6 +544,8 @@ class DesignDaoTest {
         assertEquals(listOf<Long>(3, 2, 1), ids)
         assertEquals(allPagesOf(dao.historyPages(oldestCreatedAt = LIMIT)).flatten().map { it.design.id }, ids)
     }
+
+    private suspend fun versionIdsOf(id: Long): List<Long> = dao.observeVersions(id).first().map { it.id }
 
     private suspend fun insertRowsOfEveryKind() = dao.insertAll(
         listOf(

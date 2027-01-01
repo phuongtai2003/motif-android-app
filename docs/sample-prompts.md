@@ -46,7 +46,7 @@ Design a pair of call-to-action buttons, stacked and centered on a cream (#FFFBE
 
 ## What the model is asked
 
-The prompts with which Gemma arranges a design. The two examples in each one are drawn at random from the ready-made designs.
+The prompts with which Gemma arranges a design and remixes one. The two examples for an arranged design are drawn at random from the ready-made designs.
 
 ### The parts of a screen
 
@@ -159,4 +159,59 @@ label: It smells done
 button: Take out the pie
 
 Now design one button: the release of a game
+```
+
+### A remix with one of the six wishes
+
+```text
+You are a designer. A UI design has to become: calmer
+Its parts and texts stay. Only its look changes.
+
+The look today: #1B1740 background, #FFFFFF panels, #6C5CE7 buttons, #FF8FB1 as second color, #FFFFFF text, sans font, corners 28 of 40, space 20 of 32, border 1 of 4.
+To make it calmer, take each color of today and make it paler and less strong. Keep its hue. A dark background stays dark. Use a thin border or none, and more space.
+
+Reply with "idea:", a few words about the new look. Then write only the lines that this wish changes, each one once:
+corners: a number from 0 sharp to 40 round
+space: a number from 8 tight to 32 airy
+border: a number from 0 none to 4 thick
+font: sans, serif or mono
+colors: five colors #RRGGBB for background, panels, buttons, second color and text, in this order
+
+Example for the wish "spooky":
+idea: violet night and pumpkin light
+corners: 4
+colors: #120F1A #241D33 #FF7A1A #7C4DFF #F3EEFF
+
+Example for the wish "thicker border":
+idea: only a thicker border
+border: 4
+
+Now the wish is "calmer". Write the lines for a design that is clearly calmer:
+```
+
+### A remix with typed words
+
+```text
+You are a designer. A UI design has to become: like the sea in the morning
+Its parts and texts stay. Only its look changes.
+
+The look today: #1B1740 background, #FFFFFF panels, #6C5CE7 buttons, #FF8FB1 as second color, #FFFFFF text, sans font, corners 28 of 40, space 20 of 32, border 1 of 4.
+
+Reply with "idea:", a few words about the new look. Then write only the lines that this wish changes, each one once:
+corners: a number from 0 sharp to 40 round
+space: a number from 8 tight to 32 airy
+border: a number from 0 none to 4 thick
+font: sans, serif or mono
+colors: five colors #RRGGBB for background, panels, buttons, second color and text, in this order
+
+Example for the wish "spooky":
+idea: violet night and pumpkin light
+corners: 4
+colors: #120F1A #241D33 #FF7A1A #7C4DFF #F3EEFF
+
+Example for the wish "thicker border":
+idea: only a thicker border
+border: 4
+
+Now the wish is "like the sea in the morning". Write the lines for a design that is clearly like the sea in the morning:
 ```
