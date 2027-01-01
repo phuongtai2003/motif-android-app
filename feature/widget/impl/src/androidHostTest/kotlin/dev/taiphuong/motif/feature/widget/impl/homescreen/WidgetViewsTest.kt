@@ -88,7 +88,7 @@ class WidgetViewsTest {
         val shown = pagesWithinLimit(pages, screenWidth = 1_000, screenHeight = 1_000)
 
         assertEquals(16, shown.size)
-        assertNotNull(views.widget(widget, pages, sampleDay))
+        assertNotNull(views.bestFirst(widget, pages, sampleDay).first())
     }
 
     private val upright = WidgetArea(406, 225)
@@ -135,11 +135,11 @@ class WidgetViewsTest {
         val page = decodedPage(WidgetPage(area, PageKey("always"), listOf(time), pngBytes(10, 10)))
         val parent = FrameLayout(context)
 
-        val firstView = views.widget(widget, listOf(page), sampleDay).apply(context, parent)
+        val firstView = views.bestFirst(widget, listOf(page), sampleDay).first().apply(context, parent)
         val textsContainer = firstView.findViewById<ViewGroup>(R.id.texts)
         assertEquals(1, textsContainer.childCount)
 
-        views.widget(widget, listOf(page), sampleDay).reapply(context, firstView)
+        views.bestFirst(widget, listOf(page), sampleDay).first().reapply(context, firstView)
         assertEquals(1, textsContainer.childCount)
     }
 
@@ -149,7 +149,7 @@ class WidgetViewsTest {
         val damaged = WidgetPage(WidgetArea(406, 225), PageKey("2027-05-14"), emptyList(), byteArrayOf(1, 2, 3))
 
         assertNull(views.preview(widget, damaged))
-        val applied = views.widget(widget, emptyList(), sampleDay).apply(context, FrameLayout(context))
+        val applied = views.bestFirst(widget, emptyList(), sampleDay).first().apply(context, FrameLayout(context))
         val message = applied.findViewById<TextView>(R.id.message)
 
         assertNotNull(message)
@@ -163,8 +163,12 @@ class WidgetViewsTest {
         val clock = HomeWidget(HomeWidgetId(2), strawberryClock, WidgetSetup.None)
         val page = decodedPage(WidgetPage(WidgetArea(406, 225), PageKey("always"), emptyList(), pngBytes(10, 10)))
 
-        val countdownView = views.widget(countdown, listOf(page), sampleDay).apply(context, FrameLayout(context))
-        val clockView = views.widget(clock, listOf(page), sampleDay).apply(context, FrameLayout(context))
+        val countdownView = views.bestFirst(
+            countdown,
+            listOf(page),
+            sampleDay,
+        ).first().apply(context, FrameLayout(context))
+        val clockView = views.bestFirst(clock, listOf(page), sampleDay).first().apply(context, FrameLayout(context))
 
         assertEquals("Countdown, 12 days until Japan", countdownView.contentDescription?.toString())
         assertNull(clockView.contentDescription)

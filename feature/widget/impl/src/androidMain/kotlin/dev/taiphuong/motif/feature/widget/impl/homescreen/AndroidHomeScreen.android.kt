@@ -69,16 +69,22 @@ internal class AndroidHomeScreen(
         oneUpdateAtATime.withLock {
             val widget = repository.widgetAt(place)
             val day = today()
-            val content = if (widget == null) views.empty() else views.widget(widget, pagesOf(widget, place, day), day)
-            showOrKeepLast(place, content)
+            val contents = if (widget == null) {
+                sequenceOf(views.empty())
+            } else {
+                views.bestFirst(widget, pagesOf(widget, place, day), day)
+            }
+            showFirstThatFits(place, contents)
         }
     }
 
-    private fun showOrKeepLast(place: PlaceId, content: RemoteViews) {
-        try {
-            manager.updateAppWidget(place.value, content)
-        } catch (_: IllegalArgumentException) {
-            return
+    private fun showFirstThatFits(place: PlaceId, contents: Sequence<RemoteViews>) {
+        for (content in contents) {
+            try {
+                return manager.updateAppWidget(place.value, content)
+            } catch (_: IllegalArgumentException) {
+                continue
+            }
         }
     }
 

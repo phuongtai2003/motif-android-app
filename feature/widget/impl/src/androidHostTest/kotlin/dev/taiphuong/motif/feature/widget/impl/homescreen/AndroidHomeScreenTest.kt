@@ -6,6 +6,8 @@ import android.content.ContextWrapper
 import android.os.Bundle
 import android.os.LocaleList
 import android.view.View
+import android.widget.ImageView
+import android.widget.RemoteViews
 import android.widget.TextView
 import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
 import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
@@ -43,7 +45,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowAppWidgetManager
 import org.robolectric.util.ReflectionHelpers
 import org.robolectric.util.ReflectionHelpers.ClassParameter
 
@@ -61,7 +67,10 @@ class AndroidHomeScreenTest {
     private val otherPlace = PlaceId(2)
 
     @AfterTest
-    fun restoreLocales() = LocaleList.setDefault(localesBefore)
+    fun restoreLocales() {
+        LocaleList.setDefault(localesBefore)
+        MemoryLimitedAppWidgetManager.maxBitmapBytes = Long.MAX_VALUE
+    }
 
     @Test
     fun `the language is the first one of the phone, also when Motif falls back to English`() = runTest {
@@ -213,6 +222,47 @@ class AndroidHomeScreenTest {
     }
 
     @Test
+    @Config(shadows = [MemoryLimitedAppWidgetManager::class])
+    fun `when the system rejects two pictures together the current orientation is shown`() = runTest {
+        context.placeWidget(place, wide, turned)
+        val clock = widgetAt(place)
+        savePicture(clock, wide, pixels = 100)
+        savePicture(clock, turned, pixels = 100)
+        MemoryLimitedAppWidgetManager.maxBitmapBytes = 60_000L
+
+        homeScreen().update(place)
+
+        assertEquals(wide.width, widthOfPageAt(place))
+    }
+
+    @Test
+    @Config(shadows = [MemoryLimitedAppWidgetManager::class])
+    fun `when even one picture exceeds the system memory limit a smaller copy is shown`() = runTest {
+        context.placeWidget(place, wide)
+        val clock = widgetAt(place)
+        savePicture(clock, wide, pixels = 100)
+        MemoryLimitedAppWidgetManager.maxBitmapBytes = 25_000L
+
+        homeScreen().update(place)
+
+        assertEquals(wide.width, widthOfPageAt(place))
+        assertEquals(70, context.shownAt(place)?.findViewById<ImageView>(R.id.picture)?.drawable?.intrinsicWidth)
+    }
+
+    @Test
+    @Config(shadows = [MemoryLimitedAppWidgetManager::class])
+    fun `when the system rejects every picture the widget asks to open Motif instead of staying empty`() = runTest {
+        context.placeWidget(place, wide)
+        val clock = widgetAt(place)
+        savePicture(clock, wide, pixels = 10)
+        MemoryLimitedAppWidgetManager.maxBitmapBytes = 0L
+
+        homeScreen().update(place)
+
+        assertEquals("Open Motif once", messageAt(place))
+    }
+
+    @Test
     fun `places runs on the home screen dispatcher`() = runTest {
         context.placeWidget(place, wide)
         var dispatched = false
@@ -249,8 +299,8 @@ class AndroidHomeScreenTest {
         return clock
     }
 
-    private suspend fun savePicture(widget: HomeWidget, area: WidgetArea) {
-        assertTrue(repository.savePage(widget.id, WidgetPage(area, always, emptyList(), pngBytes(10, 10))))
+    private suspend fun savePicture(widget: HomeWidget, area: WidgetArea, pixels: Int = 10) {
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, always, emptyList(), pngBytes(pixels, pixels))))
     }
 
     private fun messageAt(place: PlaceId): String =
@@ -269,5 +319,24 @@ class AndroidHomeScreenTest {
             ClassParameter.from(LocaleList::class.java, phoneLanguages),
             ClassParameter.from(Int::class.javaPrimitiveType, phoneLanguages.indexOf(locale)),
         )
+    }
+
+    @Implements(AppWidgetManager::class)
+    class MemoryLimitedAppWidgetManager : ShadowAppWidgetManager() {
+        @Implementation
+        override fun updateAppWidget(appWidgetId: Int, views: RemoteViews?) {
+            val used = views?.let { ReflectionHelpers.callInstanceMethod<Number>(it, "estimateMemoryUsage").toLong() }
+                ?: 0L
+            if (used > maxBitmapBytes) {
+                throw IllegalArgumentException(
+                    "RemoteViews for widget update exceeds maximum bitmap memory usage (used: $used, max: $maxBitmapBytes)",
+                )
+            }
+            super.updateAppWidget(appWidgetId, views)
+        }
+
+        companion object {
+            var maxBitmapBytes: Long = Long.MAX_VALUE
+        }
     }
 }

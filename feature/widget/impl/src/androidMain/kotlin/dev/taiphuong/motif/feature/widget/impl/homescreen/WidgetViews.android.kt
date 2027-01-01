@@ -15,6 +15,7 @@ import dev.taiphuong.motif.feature.widget.impl.R
 import kotlinx.datetime.LocalDate
 
 private const val MAX_WIDGET_SIZES = 16
+private const val SMALLER_SCALE = 0.7f
 
 internal class DecodedPage(val page: WidgetPage, val picture: Bitmap)
 
@@ -34,6 +35,16 @@ internal fun pagesWithinLimit(pages: List<DecodedPage>, screenWidth: Int, screen
         .take(MAX_WIDGET_SIZES)
 }
 
+private fun List<DecodedPage>.smaller(): List<DecodedPage>? =
+    if (size > 1) dropLast(1) else single().scaledDown()?.let(::listOf)
+
+private fun DecodedPage.scaledDown(): DecodedPage? {
+    val width = (picture.width * SMALLER_SCALE).toInt()
+    val height = (picture.height * SMALLER_SCALE).toInt()
+    if (width == 0 || height == 0) return null
+    return DecodedPage(page, Bitmap.createScaledBitmap(picture, width, height, true))
+}
+
 internal class WidgetViews(private val context: Context) {
     fun empty(): RemoteViews = message(
         text = R.string.widget_make_in_motif,
@@ -49,15 +60,18 @@ internal class WidgetViews(private val context: Context) {
         }
     }
 
-    fun widget(widget: HomeWidget, pages: List<DecodedPage>, day: LocalDate): RemoteViews {
+    fun bestFirst(widget: HomeWidget, pages: List<DecodedPage>, day: LocalDate): Sequence<RemoteViews> {
         val screen = context.resources.displayMetrics
-        val shownPages = pagesWithinLimit(pages, screen.widthPixels, screen.heightPixels)
-        return when (shownPages.size) {
-            0 -> openMotifOnce(widget)
-            1 -> pageView(widget, shownPages.single(), day)
-            else -> RemoteViews(shownPages.associate { it.page.sizeInDp() to pageView(widget, it, day) })
-        }
+        val bestPages = pagesWithinLimit(pages, screen.widthPixels, screen.heightPixels).ifEmpty { null }
+        return generateSequence(bestPages) { it.smaller() }.map { pagesView(widget, it, day) } + openMotifOnce(widget)
     }
+
+    private fun pagesView(widget: HomeWidget, pages: List<DecodedPage>, day: LocalDate): RemoteViews =
+        if (pages.size == 1) {
+            pageView(widget, pages.single(), day)
+        } else {
+            RemoteViews(pages.associate { it.page.sizeInDp() to pageView(widget, it, day) })
+        }
 
     fun pageView(widget: HomeWidget, decoded: DecodedPage, day: LocalDate): RemoteViews {
         val area = decoded.page.area
