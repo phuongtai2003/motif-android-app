@@ -26,6 +26,7 @@ import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.rule.blendColors
 import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
@@ -349,6 +350,77 @@ class CreateDesignTest {
         assertNothingStored()
     }
 
+    @Test
+    fun `a typed clock widget is saved with its kind name and request`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Blush Hour\n$COLORS\nart: 🌸\nlabel: Soft moment")
+        val wishes = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+
+        val id = assertIs<CreateDesignResult.Created>(create(wishes, text = "a clock widget in pastel pink")).id
+
+        val recipe = savedDesigns().single { it.id == id }.recipe
+        assertEquals("a clock widget in pastel pink", designs.userPromptOf(id))
+        assertEquals("Blush Hour", recipe.title)
+        assertEquals(ComponentType.WIDGET, recipe.blocks?.type)
+        assertEquals(WidgetKind.CLOCK, recipe.blocks?.widget)
+    }
+
+    @Test
+    fun `a changed widget kind reaches the model in the request text`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Sunny Portal\nlabel: Malibu")
+        val read = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        val wishes = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.WEATHER)
+
+        assertIs<CreateDesignResult.Created>(create(wishes, read = read, text = "a clock widget in pastel pink"))
+
+        assertEquals(
+            "You are a designer. Design one weather widget: a clock widget in pastel pink, but as a weather widget",
+            engine.prompts.single().lines().first(),
+        )
+    }
+
+    @Test
+    fun `a widget without a kind and a widget on a small model ask the model for nothing`() = runTest {
+        val clock = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        assertEquals(CreateDesignResult.NoTemplate(ComponentType.WIDGET), create(clock))
+
+        useArrangingModel()
+        assertEquals(CreateDesignResult.NoWidgetKind, create(DesignWishes(ComponentType.WIDGET)))
+        assertEquals(emptyList(), engine.events)
+        assertNothingStored()
+    }
+
+    @Test
+    fun `a tone with a named color asks the model for colors and keeps the tone in the tags`() = runTest {
+        useArrangingModel()
+        queueReplies("name: Blush Hour\n$COLORS\nart: 🌸\nlabel: Soft moment")
+        val wishes = DesignWishes(ComponentType.WIDGET, tone = "warm", widget = WidgetKind.CLOCK)
+
+        create(wishes, read = wishes, text = "a clock widget in warm pink")
+
+        val recipe = savedDesigns().single().recipe
+        assertTrue("colors:" in engine.prompts.single())
+        assertEquals(TokenValue.Color("#0E2A33"), recipe.tokens["bg"])
+        assertEquals(listOf("brutalist", "warm"), recipe.tags)
+    }
+
+    @Test
+    fun `a tone picked in the tile or without a named color uses a palette of the tone`() = runTest {
+        useArrangingModel()
+        val reply = "name: Blush Hour\n$COLORS\nart: 🌸\nlabel: Soft moment"
+        queueReplies(reply, reply)
+        val pickedTone = DesignWishes(ComponentType.WIDGET, tone = "warm", widget = WidgetKind.CLOCK)
+
+        create(pickedTone, read = pickedTone.copy(tone = null), text = "a clock widget in pastel pink")
+        create(pickedTone, read = pickedTone, text = "a clock widget for Fred")
+
+        assertTrue(engine.prompts.none { "colors:" in it })
+        savedDesigns().forEach { design ->
+            assertEquals(warmColors, design.recipe.tokens.filterKeys { it in warmColors })
+        }
+    }
+
     private fun useArrangingModel() {
         models = FakeModelRepository(listOf(arrangingModel), allModels = listOf(arrangingModel))
     }
@@ -359,9 +431,10 @@ class CreateDesignTest {
     private suspend fun TestScope.create(
         wishes: DesignWishes = musicWish,
         read: DesignWishes = wishes,
+        text: String = TEXT,
     ): CreateDesignResult = createDesignWith(
         ModelSession(engine, models, backgroundScope),
-    )(TEXT, wishes, read, Random(1))
+    )(text, wishes, read, Random(1))
 
     private fun createDesignWith(session: ModelSession, templates: TemplateRepository = this.templates) = CreateDesign(
         templates,

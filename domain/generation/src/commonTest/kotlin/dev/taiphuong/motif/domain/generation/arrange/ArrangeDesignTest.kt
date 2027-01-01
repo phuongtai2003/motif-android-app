@@ -8,6 +8,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
@@ -122,13 +123,46 @@ class ArrangeDesignTest {
         assertFalse("colors" in engine.prompts.single())
     }
 
+    @Test
+    fun `an unusable widget caption asks once more and a second unusable one fails`() = runTest {
+        val bad = "name: Tea Time\nart: 🫖\nlabel: Always five"
+        val good = "name: Tea Time\nart: 🫖\nlabel: Quiet brew"
+
+        queueReplies(bad, good)
+        val retried = assertIs<ArrangeResult.Arranged>(arrange(ComponentType.WIDGET, widget = WidgetKind.CLOCK))
+        assertEquals("Tea Time", retried.name)
+        assertEquals(listOf(110, 110), engine.tokenLimits)
+
+        queueReplies(bad, bad)
+        val failed = arrange(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        assertEquals(ArrangeResult.Failed(FailureReason.INVALID_OUTPUT), failed)
+        assertEquals(4, engine.prompts.size)
+    }
+
+    @Test
+    fun `a quote widget gets 220 tokens`() = runTest {
+        queueReplies(
+            "name: Ocean Whispers\nart: 🌊\nlabel: Daily Tide\n" +
+                "title: Endless blue invites deep reflection.\n" +
+                "title: Waves speak secrets only the water hears.\n" +
+                "title: Salt air cleanses every weary thought.",
+        )
+
+        assertIs<ArrangeResult.Arranged>(arrange(ComponentType.WIDGET, widget = WidgetKind.QUOTE))
+        assertEquals(listOf(220), engine.tokenLimits)
+    }
+
     private fun queueReplies(vararg replies: String) =
         replies.forEach { engine.queueReplies(EngineReply.Text(it, stats = null)) }
 
-    private suspend fun TestScope.arrange(type: ComponentType, asksForColors: Boolean = false): ArrangeResult {
+    private suspend fun TestScope.arrange(
+        type: ComponentType,
+        asksForColors: Boolean = false,
+        widget: WidgetKind? = null,
+    ): ArrangeResult {
         val session = ModelSession(engine, FakeModelRepository(), backgroundScope)
         val arrangeDesign = ArrangeDesign(session, FakeTemplateRepository(presets = variedPresets))
-        val request = ArrangeRequest(type, "the tide", asksForColors, RequestedBy.USER)
+        val request = ArrangeRequest(type, "the tide", asksForColors, RequestedBy.USER, widget)
         return arrangeDesign(request, sampleReadyMade, Random(7))
     }
 }
