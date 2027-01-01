@@ -1,9 +1,12 @@
 package dev.taiphuong.motif
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Parcel
 import android.os.PowerManager
+import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -51,6 +54,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowAppTask
 
 private var readObjects = 0
 
@@ -136,11 +140,31 @@ class MotifActivityTest {
     @Test
     fun `leaving Motif switches to the picked icon`() {
         val controller = startWithBlueberryPicked()
+        plantTaskOfMotif(activities = 1)
 
         controller.pause().stop()
 
         assertEquals("dev.taiphuong.motif.BlueberryIcon", context.appList().single().name)
         controller.destroy()
+    }
+
+    @Test
+    fun `the phone settings that Motif opens do not switch to the picked icon`() {
+        val controller = startWithBlueberryPicked()
+        val appPage = Uri.fromParts("package", context.packageName, null)
+        controller.get().startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appPage))
+        plantTaskOfMotif(activities = 2)
+
+        controller.pause().stop()
+
+        assertEquals("dev.taiphuong.motif.MainActivity", context.appList().single().name)
+        controller.destroy()
+    }
+
+    private fun plantTaskOfMotif(activities: Int) {
+        val task = ShadowAppTask.newInstance()
+        shadowOf(task).setTaskInfo(ActivityManager.RecentTaskInfo().also { it.numActivities = activities })
+        shadowOf(context.getSystemService(ActivityManager::class.java)).setAppTasks(listOf(task))
     }
 
     private fun startWithBlueberryPicked(): ActivityController<MotifActivity> {

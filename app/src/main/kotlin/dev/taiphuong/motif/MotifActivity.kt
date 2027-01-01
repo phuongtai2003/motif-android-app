@@ -1,5 +1,6 @@
 package dev.taiphuong.motif
 
+import android.app.ActivityManager
 import android.app.UiModeManager
 import android.content.pm.ApplicationInfo
 import android.graphics.Color
@@ -76,7 +77,13 @@ class MotifActivity : ComponentActivity() {
 
     private fun showPickedIconWhenLeft() {
         val appearance = viewModel.state.value.appearance ?: return
-        if (getSystemService(PowerManager::class.java).isInteractive) showAppIcon(appearance.icon)
+        if (isLeftByTheUser()) showAppIcon(appearance.icon)
+    }
+
+    private fun isLeftByTheUser(): Boolean {
+        val screenIsOn = getSystemService(PowerManager::class.java).isInteractive
+        val tasks = getSystemService(ActivityManager::class.java).appTasks
+        return screenIsOn && tasks.mapNotNull { it.taskInfo }.none { it.numActivities > 1 }
     }
 
     private fun drawBehindSystemBars(hasDarkStatusBar: Boolean, hasDarkNavigationBar: Boolean) =

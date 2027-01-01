@@ -55,7 +55,7 @@ private fun UIApplication.showAppIcon(icon: AppIcon)
 **Android**
 - The entries are `MainActivity`, `BubblegumIcon`, `TangerineIcon` and `BlueberryIcon`, all `exported`. Only the first one is on in the manifest. `MotifActivity` stays `exported` and keeps its other attributes.
 - `showAppIcon` asks Android which entries the app list shows. If that is exactly the picked one, it does nothing. So whoever never picks an icon gets no change at all. Otherwise it switches the picked entry on, then the others off. Two entries at once, after a crash between the two, are put right at the next leave. Never with a restart of the app (`DONT_KILL_APP`).
-- `MotifActivity` calls it in `onStop`, but not when the phone is turned, when the screen is off (`PowerManager.isInteractive`), or before the stored pick was read. So turning the screen off on Appearance doesn't close Motif.
+- `MotifActivity` calls it in `onStop`, but not when the phone is turned, when the screen is off (`PowerManager.isInteractive`), when Motif itself opened another screen on top, such as the phone's settings (its task in `ActivityManager.appTasks` has more than one activity), or before the stored pick was read. So none of these closes Motif.
 - **The notifications** of the night and of a download open the entry that was on when they were made, and would do nothing after a change. So `openAppIntent` names the activity behind the entry (`targetActivity`).
 - The icon that the phone tints is one shape for all four, as today.
 
@@ -87,7 +87,7 @@ Check for each step: the tests of the changed modules.
 |---|---|---|---|---|
 | T-1 | AC-20 | Unit | Nothing stored / Lime Soda. Blueberry stored / a new repository on the same file gives it. An unknown name / Lime Soda, the themes stay | `DataStoreAppearanceRepositoryTest` |
 | T-2 | AC-20, 21, 22 | Unit | The app as installed / the app list has one entry, `dev.taiphuong.motif.MainActivity`. Each icon, after each other one / shown / one entry, with its own picture, that opens `MotifActivity`. Lime Soda on a new install / nothing was switched. Two entries are on / one is left | `AppIconEntriesTest` |
-| T-3 | AC-20 | Unit | Blueberry stored / the phone is turned, the screen turns off / nothing. The user leaves / Blueberry is the entry. The tests of `MainActivityTest` pass as before | `MotifActivityTest` |
+| T-3 | AC-20 | Unit | Blueberry stored / the phone is turned, the screen turns off, Motif opens the phone's settings / nothing. The user leaves / Blueberry is the entry. The tests of `MainActivityTest` pass as before | `MotifActivityTest` |
 | T-4 | AC-20 | Unit | A notification / made, then the icon changes / its tap still opens the app | `NightlyNotificationTest`, `DownloadNotificationTest` |
 | T-5 | AC-20 | Unit | A pick / only the icon changes. It can't be saved / message, the old pick stays | `AppearanceViewModelTest` |
 | T-6 | AC-20 | UI | Blueberry picked / four icons in order, only "Blueberry, app icon" is selected, its name beside the heading. A tap / the next one. Each has 48 dp | `AppearanceScreenTest` |
@@ -114,6 +114,7 @@ Check for each step: the tests of the changed modules.
 
 - **The one fact that makes this safe:** the first entry keeps the name `dev.taiphuong.motif.MainActivity`. T-2 holds it.
 - **Home screens of phone makers** can behave differently from the Pixel one. If one takes the icon off, the sentence gets the addition of `design.md`: "You find it among all apps."
+- If the settings file can't be read, the icon goes back to Lime Soda like the themes, and returns when the file can be read again.
 - Clearing the app's data in the phone's settings resets the pick, and the icon follows at the next leave.
 
 ## Checks
