@@ -49,7 +49,7 @@ internal fun buildSortingPrompt(text: String, choices: WishChoices): String = bu
     append("Request: \"${asOneLineWithoutQuotes(text)}\"")
 }
 
-internal fun asOneLineWithoutQuotes(text: String): String =
+fun asOneLineWithoutQuotes(text: String): String =
     text.trim().replace(whitespace, " ").replace('"', '\'')
 
 internal fun withHint(name: String, hint: String?): String = if (hint == null) name else "$name ($hint)"

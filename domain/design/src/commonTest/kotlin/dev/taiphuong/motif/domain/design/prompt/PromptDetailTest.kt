@@ -3,6 +3,7 @@ package dev.taiphuong.motif.domain.design.prompt
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -85,9 +86,9 @@ class PromptDetailTest {
             PromptDetail(GLASS, "strong background blur"),
             PromptDetail(FONT, "elegant serif font"),
             PromptDetail(MOTION, "smooth press animation"),
-            PromptDetail(PART, "heading"),
-            PromptDetail(PART, "text"),
-            PromptDetail(PART, "button"),
+            PromptDetail(PART, "heading", BlockKind.HEADING),
+            PromptDetail(PART, "text", BlockKind.TEXT),
+            PromptDetail(PART, "button", BlockKind.BUTTON),
         )
         assertEquals(expected, details)
     }
@@ -136,7 +137,7 @@ class PromptDetailTest {
         )
         assertEquals(expected, leftOpen)
         assertEquals(
-            listOf(PromptDetail(TYPE, "button")) + expected + PromptDetail(PART, "button"),
+            listOf(PromptDetail(TYPE, "button")) + expected + PromptDetail(PART, "button", BlockKind.BUTTON),
             detailsOf(recipe, manifest, wording),
         )
     }

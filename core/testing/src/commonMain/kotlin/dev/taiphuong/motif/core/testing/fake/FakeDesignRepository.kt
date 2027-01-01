@@ -76,11 +76,13 @@ class FakeDesignRepository(
     override fun observeHistoryIds(): Flow<List<DesignId>> =
         designsOfHistory().map { designs -> designs.map { it.id } }
 
-    override suspend fun newestOfFeed(count: Int): List<Design> = storedDesigns.value
-        .filter { it.isInFeed || it.isSeen }
-        .map { it.design }
-        .sortedByDescending { it.id.value }
-        .take(count)
+    override suspend fun newestOfFeed(count: Int): List<Design> =
+        newestFirst(storedDesigns.value.filter { it.isInFeed || it.isSeen }).take(count)
+
+    override suspend fun newestNotHidden(count: Int): List<Design>? {
+        if (failsReads) return null
+        return newestFirst(storedDesigns.value.filter { (it.isInFeed || it.isSeen) && !it.isHidden }).take(count)
+    }
 
     override suspend fun addToFeed(recipes: List<Recipe>, source: DesignSource): FeedWriteResult {
         delay(writeMillis)
@@ -174,6 +176,9 @@ class FakeDesignRepository(
     override suspend fun deleteOldDesigns() {
         deleteOldCount++
     }
+
+    private fun newestFirst(stored: List<StoredDesign>): List<Design> =
+        stored.map { it.design }.sortedByDescending { it.id.value }
 
     private fun addSaved(recipe: Recipe, complete: (StoredDesign) -> StoredDesign): DesignWriteResult {
         val design = Design(nextId(), recipe, isSaved = true)

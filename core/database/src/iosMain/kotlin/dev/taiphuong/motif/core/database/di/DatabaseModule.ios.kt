@@ -29,6 +29,7 @@ actual val databaseModule: Module = module {
     factory { get<MotifDatabase>().designDao() }
     factory { get<MotifDatabase>().collectionDao() }
     factory { get<MotifDatabase>().tasteDao() }
+    factory { get<MotifDatabase>().guessDao() }
     factory { DatabaseFiles() }
     factory { WholeFileCheck { newDatabase() } } bind DatabaseFileCheck::class
 }

@@ -219,6 +219,11 @@ class DesignDaoTest {
         val titles = dao.newestOfFeed(count = 3).map { it.title }
 
         assertEquals(listOf("Newest", "Hidden", "Seen, left the feed"), titles)
+        assertEquals(listOf("Newest", "Seen, left the feed"), dao.newestNotHidden(count = 2).map { it.title })
+        assertEquals(
+            listOf("Newest", "Seen, left the feed", "Oldest"),
+            dao.newestNotHidden(count = 9).map { it.title },
+        )
     }
 
     @Test
