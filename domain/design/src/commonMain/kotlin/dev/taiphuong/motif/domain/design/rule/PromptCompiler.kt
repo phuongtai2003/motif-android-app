@@ -32,7 +32,7 @@ fun compilePrompt(
     return CompiledPrompt(segments)
 }
 
-private fun tokenPhrase(token: String, tokens: Map<String, TokenValue>, wording: Map<String, TokenWording>): String {
+internal fun tokenPhrase(token: String, tokens: Map<String, TokenValue>, wording: Map<String, TokenWording>): String {
     val value = tokens.valueOf(token)
     val phrases = wording.wordingOf(token).phrases
     val phrase = when (value) {
