@@ -3,17 +3,22 @@ package dev.taiphuong.motif.core.render.code.reading
 import dev.taiphuong.motif.core.render.code.BlockCode
 import dev.taiphuong.motif.core.render.code.text
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import dev.taiphuong.motif.domain.design.blocks.bigValueSize
-import dev.taiphuong.motif.domain.design.blocks.guessLinesInWidestFont
 import kotlin.math.roundToInt
 
 private const val PADDING_OF_FILLED = 40f
 
-internal fun bigValueCode(placed: PlacedBlock, isCentered: Boolean, function: String): BlockCode {
+internal fun bigValueCode(
+    placed: PlacedBlock,
+    isCentered: Boolean,
+    countNumberLines: CountLines,
+    function: String,
+): BlockCode {
     val block = placed.block
     val padding = if (placed.look == BlockLook.BIG_VALUE_FILLED) PADDING_OF_FILLED else 0f
-    val size = bigValueSize(block.value(0), placed.frame.width - padding, guessLinesInWidestFont)
+    val size = bigValueSize(block.value(0), placed.frame.width - padding, countNumberLines)
     val arguments = listOfNotNull(
         block.text(0),
         block.text(1),

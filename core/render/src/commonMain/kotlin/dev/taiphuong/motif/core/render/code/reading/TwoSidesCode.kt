@@ -2,19 +2,19 @@ package dev.taiphuong.motif.core.render.code.reading
 
 import dev.taiphuong.motif.core.render.code.BlockCode
 import dev.taiphuong.motif.core.render.code.text
+import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import dev.taiphuong.motif.domain.design.blocks.bigValueSize
-import dev.taiphuong.motif.domain.design.blocks.guessLinesInWidestFont
 import kotlin.math.roundToInt
 
 private const val LARGEST_NUMBER = 48f
 private const val ROOM_AROUND_NUMBER = 22f
 
-internal fun twoSidesCode(placed: PlacedBlock, functions: String): BlockCode {
+internal fun twoSidesCode(placed: PlacedBlock, countNumberLines: CountLines, functions: String): BlockCode {
     val block = placed.block
     val numberWidth = placed.frame.width / 2 - ROOM_AROUND_NUMBER
     val size = listOf(1, 3)
-        .minOf { bigValueSize(block.value(it), numberWidth, guessLinesInWidestFont) }
+        .minOf { bigValueSize(block.value(it), numberWidth, countNumberLines) }
         .coerceAtMost(LARGEST_NUMBER)
     val texts = (0..3).joinToString { block.text(it) }
     return BlockCode("TwoSides($texts, size = ${size.roundToInt()}.sp)", functions)

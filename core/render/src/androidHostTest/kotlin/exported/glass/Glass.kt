@@ -127,7 +127,7 @@ fun Glass(modifier: Modifier = Modifier) {
                     }
                 }
                 Paragraph("The dining car closes at eleven. Breakfast comes to your door.")
-                TwoSides("Oslo", "22:05", "Bergen", "06:51", size = 36.sp)
+                TwoSides("Oslo", "22:05", "Bergen", "06:51", size = 40.sp)
                 CenteredLines("The lights go out", "somewhere after Voss", "and the lake is black")
                 Column {
                     Item("🛏️", "Lower berth", "Coach 14", "32")

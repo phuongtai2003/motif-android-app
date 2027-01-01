@@ -77,9 +77,8 @@ class CodeValuesTest {
         assertContains(different, "Title(\"Soup\")")
         assertContains(different, "TitleOnPanel(\"Stew\")")
         assertEquals(
-            listOf("TitleOnPanel", "Title"),
-            Regex("fun (Title\\w*)").findAll(different)
-                .map { it.groupValues[1] }.toList().reversed(),
+            listOf("Title", "TitleOnPanel"),
+            Regex("fun (Title\\w*)").findAll(different).map { it.groupValues[1] }.toList(),
         )
     }
 

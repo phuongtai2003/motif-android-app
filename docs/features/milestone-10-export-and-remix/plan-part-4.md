@@ -12,7 +12,7 @@ AC-1 to AC-4 of `requirements.md`.
 
 - **Each look has its own short piece of code, written as a text.** A piece uses fixed names for everything that depends on the design, such as `TextColor`, `Corners` or `Primary`. The exporter puts the pieces of a design together and defines only the names that they use.
 - **The page is laid out by Compose, not by numbers.** One column with a greatest width of 360 dp. `Spacer(Modifier.weight(1f))` shares the free room between top, middle and bottom as in the app, and a page that is too long scrolls.
-- **Sizes that grow with the page are literals,** such as the height of a picture or a chart and the gaps of the middle. They come from `placeBlocks` at 360 x 740 dp with `guessLinesInWidestFont`, so the exporter is a plain function.
+- **Sizes that grow with the page are literals,** such as the height of a picture or a chart and the gaps of the middle. They come from `placeBlocks` at 360 x 740 dp with `guessLinesInWidestFont`, so the exporter is a plain function. The size of a number comes from `guessNumberLines`, which knows the widths of the font.
 - What lost: real Kotlin files packed as resources. An editor would check them, but reading them is asynchronous, and the build needs its own step. The test files below give the same safety.
 
 **Tried** with a throwaway exporter for 19 looks and three designs, which compile and look like the app (`2-app-and-code.png`):
@@ -36,7 +36,7 @@ data class ComposeCode(val library: String?, val imports: List<String>, val body
 fun composeCodeOf(recipe: Recipe): ComposeCode
 
 internal class BlockCode(val calls: List<String>, val functions: List<String>)
-internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean): BlockCode   // `when` over all looks, without `else`
+internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines: CountLines): BlockCode   // `when` over all looks, without `else`
 
 // :domain:design, blocks/PlaceBlocks.kt, used by the app's page and the exporter
 class PageParts(val intro: List<List<BlockRow>>, val middle: ..., val closing: ..., val isMiddleCentered: Boolean)
@@ -109,9 +109,9 @@ Check of each step: the tests of the changed modules.
 **1. `milestone-10/4a-export-pages`, hidden**
 
 - [x] 1. `pageParts()` in `domain/design/.../blocks/PlaceBlocks.kt`, used by `PagePlanner`. Nothing changes in the app
-- [x] 2. `core/render/.../code/`: `ComposeCode.kt`, `ComposeCodeOf.kt`, `CodeTexts.kt` (escaping, names), `CodeValues.kt`, `CodeImports.kt`, `PageCode.kt` (also two blocks in a row), `PanelCode.kt`, `PressCode.kt`, `BlockCode.kt`
+- [x] 2. `core/render/.../code/`: `ComposeCode.kt`, `ComposeCodeOf.kt`, `CodeTexts.kt` (escaping, names), `CodeValues.kt`, `CodeImports.kt`, `PageCode.kt` (also two blocks in a row), `PanelCode.kt`, `PressCode.kt`, `BlockCode.kt`, `GuessNumberLines.kt`
 - [x] 3. `code/reading/`: one file for each kind, 12 as in `blocks/reading/`
-- [ ] 4. The exported files and their tests, see below: the four designs with every look, for now with the blocks for reading, and the one with special characters. `core/render/build.gradle.kts` (`haze-blur` for tests), the Spotless plugin (leaves the exported files alone), `GlassRulesTest` and `PictureRulesTest` (one exception each)
+- [x] 4. The exported files and their tests, see below: the four designs with every look, for now with the blocks for reading, and the one with special characters. `core/render/build.gradle.kts` (`haze-blur` for tests), the Spotless plugin (leaves the exported files alone), `GlassRulesTest` and `PictureRulesTest` (one exception each)
 
 **2. `milestone-10/4b-export-all-blocks`, hidden**
 

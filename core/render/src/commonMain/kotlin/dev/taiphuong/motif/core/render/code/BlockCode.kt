@@ -40,6 +40,7 @@ import dev.taiphuong.motif.core.render.code.reading.tableWithLines
 import dev.taiphuong.motif.core.render.code.reading.twoSidesCode
 import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 
 private const val NARROWEST_SCENE = 200f
@@ -48,7 +49,7 @@ internal class BlockCode(val calls: List<String>, val functions: List<String>) {
     constructor(call: String, vararg functions: String) : this(listOf(call), functions.toList())
 }
 
-internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean): BlockCode {
+internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean, countNumberLines: CountLines): BlockCode {
     val block = placed.block
     val isCentered = isAloneInRow && !placed.isOnPanel
     return when (placed.look) {
@@ -68,15 +69,15 @@ internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean): BlockCode {
 
         BlockLook.CAPTION_CHIP -> BlockCode("Caption(${block.text(0)})", captionChip)
 
-        BlockLook.BIG_VALUE_PLAIN -> bigValueCode(placed, isCentered, plainBigValue)
+        BlockLook.BIG_VALUE_PLAIN -> bigValueCode(placed, isCentered, countNumberLines, plainBigValue)
 
-        BlockLook.BIG_VALUE_COLORED -> bigValueCode(placed, isCentered, coloredBigValue)
+        BlockLook.BIG_VALUE_COLORED -> bigValueCode(placed, isCentered, countNumberLines, coloredBigValue)
 
-        BlockLook.BIG_VALUE_FILLED -> bigValueCode(placed, isCentered, filledBigValue)
+        BlockLook.BIG_VALUE_FILLED -> bigValueCode(placed, isCentered, countNumberLines, filledBigValue)
 
-        BlockLook.TWO_SIDES_LINE -> twoSidesCode(placed, sidesWithLine)
+        BlockLook.TWO_SIDES_LINE -> twoSidesCode(placed, countNumberLines, sidesWithLine)
 
-        BlockLook.TWO_SIDES_FILLED -> twoSidesCode(placed, filledSides)
+        BlockLook.TWO_SIDES_FILLED -> twoSidesCode(placed, countNumberLines, filledSides)
 
         BlockLook.LINES_LARGE -> BlockCode("CenteredLines(${block.texts()})", largeLine)
 

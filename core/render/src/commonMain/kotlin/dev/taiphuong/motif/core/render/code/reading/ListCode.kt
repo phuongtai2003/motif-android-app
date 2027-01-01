@@ -20,15 +20,10 @@ internal fun listCode(placed: PlacedBlock, function: String): BlockCode {
 internal fun listWithLinesCode(placed: PlacedBlock): BlockCode {
     val items = placed.block.items().flatMap { listOf("Line()", it) }.drop(1)
     val gap = placed.extraHeight(guessLinesInWidestFont) / (items.size - 1).coerceAtLeast(1)
+    val hasSeveral = items.size > 1
     return BlockCode(
-        linesInColumn(items, gap.roundToInt()),
-        listOfNotNull(
-            itemBetweenLines,
-            line.takeIf {
-                items.size >
-                    1
-            },
-        ),
+        calls = linesInColumn(items, gap.roundToInt()),
+        functions = listOfNotNull(itemBetweenLines, line.takeIf { hasSeveral }),
     )
 }
 

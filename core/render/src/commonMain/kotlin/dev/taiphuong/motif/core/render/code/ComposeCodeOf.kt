@@ -4,6 +4,7 @@ import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockPage
+import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import dev.taiphuong.motif.domain.design.blocks.guessLinesInWidestFont
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
@@ -24,7 +25,7 @@ fun composeCodeOf(recipe: Recipe): ComposeCode {
     val page = placeBlocks(arrangement, space, size.width, size.height, guessLinesInWidestFont)
     val hasPanels = page.panels.isNotEmpty()
     val values = codeValuesOf(tokens)
-    val blocks = BlocksCode(arrangement, page, values)
+    val blocks = BlocksCode(arrangement, page, values, guessNumberLines(recipe.fontName()))
     val panelPieces = if (hasPanels) panelFunctions(tokens) else emptyList()
     val functions = (panelPieces.map { values.putInto(it, isOnPanel = true) } + blocks.functions)
         .joinToString("\n\n") { it.trim() }
@@ -40,9 +41,15 @@ fun composeCodeOf(recipe: Recipe): ComposeCode {
     )
 }
 
-private class BlocksCode(arrangement: BlockArrangement, page: BlockPage, private val values: CodeValues) {
+private class BlocksCode(
+    arrangement: BlockArrangement,
+    page: BlockPage,
+    private val values: CodeValues,
+    countNumberLines: CountLines,
+) {
     private val codes: Map<PlacedBlock, BlockCode> = page.blocks.associateWith { placed ->
-        codeOf(placed, isAloneInRow = arrangement.rows.any { it.blocks.singleOrNull() == placed.block })
+        val isAloneInRow = arrangement.rows.any { it.blocks.singleOrNull() == placed.block }
+        codeOf(placed, isAloneInRow, countNumberLines)
     }
 
     private val namesWithTwoLooks: Set<String> = functionsOn(isPanel = false)
