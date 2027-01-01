@@ -11,8 +11,9 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 | 3 | Remix in Customize | AC-8 to 14 | Nothing | Medium | Done |
 | 4 | Compose export | AC-1 to 4 | Part 2 | Big | Done |
 | 5 | Practice | AC-15 to 19 | Part 2 | Big | Done |
+| 6 | SwiftUI export | AC-23 to 26 | Part 4 | Big | In work |
 
-Parts 1, 2 and 3 can run at the same time, and so can 4 and 5 after part 2. Each part is useful on its own. The milestone is done when all five are.
+Parts 1, 2 and 3 can run at the same time, and so can 4 and 5 after part 2. Each part is useful on its own. The milestone is done when all six are.
 
 ## Part 1: four app icons (F16)
 
@@ -58,3 +59,11 @@ Two pull requests:
 
 - **Decide in the plan:** how many words the list holds, and where it lives, in Kotlin or as a file.
 - **At the end:** 10 minutes on a real Android phone for AC-13 and a look at Practice there, asked for then. After that the brief and the history are updated.
+
+## Part 6: SwiftUI export (F7)
+
+Three pull requests:
+
+1. The exporter for SwiftUI with its values, panel, page and the blocks for reading, and the check that compiles the exported files on a Mac. Hidden.
+2. All other blocks and the three templates. Hidden.
+3. "SwiftUI" beside "Compose" in the Prompt sheet and in Customize.
