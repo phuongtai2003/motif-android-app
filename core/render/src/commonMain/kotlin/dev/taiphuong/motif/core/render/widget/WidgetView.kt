@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.render.DesignTokens
 import dev.taiphuong.motif.core.render.blocks.BlockColors
@@ -31,10 +32,14 @@ import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.widget.EXAMPLE_DAYS_LEFT
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.design.widget.blocksAt
+import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.number
 
 private const val SHARPEST_EDGE = 0.02f
 
@@ -44,8 +49,19 @@ internal class WidgetDesign(
     val tokens: DesignTokens,
     val colors: BlockColors,
     val day: LocalDate,
+    daysLeft: Int = EXAMPLE_DAYS_LEFT,
+    val names: DayNames? = null,
 ) {
-    private val blocks: Map<BlockKind, Block> = arrangement.blocksAt(day).associateBy { it.kind }
+    private val blocks: Map<BlockKind, Block> = arrangement.blocksAt(day, daysLeft).associateBy { it.kind }
+
+    val weekday: String
+        get() = names?.weekdays?.get(day.dayOfWeek.isoDayNumber - 1) ?: block(BlockKind.HEADING).value(0)
+
+    val month: String
+        get() = names?.months?.get(day.month.number - 1) ?: block(BlockKind.CAPTION).value(0)
+
+    val weekdayCandidates: List<String>
+        get() = names?.weekdays ?: listOf(WIDEST_WEEKDAY)
 
     fun block(kind: BlockKind): Block = blocks.getValue(kind)
 
@@ -58,17 +74,22 @@ internal fun WidgetView(
     tokens: DesignTokens,
     size: WidgetSize,
     modifier: Modifier = Modifier,
+    area: DpSize = DpSize(size.width.dp, size.height.dp),
+    day: LocalDate = rememberToday(),
+    daysLeft: Int = EXAMPLE_DAYS_LEFT,
+    names: DayNames? = null,
 ) {
-    val day = rememberToday()
     val colors = remember(tokens) { tokens.widgetColors() }
-    val design = remember(arrangement, tokens, colors, day) { WidgetDesign(arrangement, tokens, colors.blocks, day) }
+    val design = remember(arrangement, tokens, colors, day, daysLeft, names) {
+        WidgetDesign(arrangement, tokens, colors.blocks, day, daysLeft, names)
+    }
     CompositionLocalProvider(
         LocalTextStyle provides designTextStyle.withFontOf(tokens),
         LocalContentColor provides Color.Black,
     ) {
         Box(
             modifier
-                .size(size.width.dp, size.height.dp)
+                .size(area)
                 .part("bg", "space", "surfaceAlpha", "blur")
                 .background(tokens.bg)
                 .clipToBounds()
@@ -84,11 +105,11 @@ internal fun WidgetView(
 private fun WidgetContent(kind: WidgetKind, design: WidgetDesign, size: WidgetSize) {
     Box(Modifier.fillMaxSize()) {
         when (kind) {
-            WidgetKind.CLOCK -> ValueWidget(design, size, widestValue = "00:00")
+            WidgetKind.CLOCK -> ValueWidget(design, size, widestValue = "00:00", LiveTextName.TIME)
             WidgetKind.DATE -> DateWidget(design, size)
             WidgetKind.MONTH -> MonthWidget(design, size)
             WidgetKind.WEATHER -> WeatherWidget(design, size)
-            WidgetKind.COUNTDOWN -> ValueWidget(design, size, widestValue = "000")
+            WidgetKind.COUNTDOWN -> ValueWidget(design, size, widestValue = "000", LiveTextName.DAYS_LEFT)
             WidgetKind.PROGRESS -> ProgressWidget(design, size)
             WidgetKind.QUOTE -> QuoteWidget(design, size)
         }
