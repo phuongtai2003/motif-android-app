@@ -1,6 +1,6 @@
 # Milestone 10, part 2: a vague prompt beside the full one, plan
 
-Status: Approved
+Status: Done
 
 Issue #421. The Prompt panel gets the buttons "Full" and "Vague". "Vague" shows a short prompt, three other designs that fit it just as well, and the details it leaves open.
 
@@ -95,7 +95,7 @@ One pull request, branch `milestone-10/2-vague-beside-full`. Check: the tests of
 - [x] 3. `vaguePrompt` goes. `model/TemplateManifest.kt`, `blocks/ArrangementManifest.kt`, `data/design/.../mapper/TemplateJson.kt`, `data/design/assets/templates/*.json`, the fixtures and previews that set it, F10 in `docs/motif.md`
 - [x] 4. State. `prompt/PromptContract.kt`, `PromptViewModel.kt` (reads the design once), `DetailContract.kt`, `DetailViewModel.kt`, `di/DetailFeatureModule.kt`
 - [x] 5. The panel. `component/prompt/PromptPanel.kt`, `CopyButton.kt`, `VaguePrompt.kt`, `LeftOpenPanel.kt` (new), `PromptScreen.kt`, `DetailScreen.kt`, `strings.xml`, `PromptPreview.kt` with a second preview for "Vague"
-- [ ] 6. Android pictures, iOS twins, `spotlessApply`, `:architecture-tests:test`, `koverVerify`. Open: record the iOS pictures on a Mac, until then the architecture rule for iOS pictures fails
+- [x] 6. Android pictures, iOS twins, `spotlessApply`, `:architecture-tests:test`, `koverVerify`
 
 ## Test cases
 
@@ -134,4 +134,4 @@ Nothing beyond the decisions. No library, no stored data, no network.
 
 Review and security testing are left out: no stored data, no network, no shared code beyond one function that becomes `internal`.
 
-- [ ] Testing
+- [x] Testing: ready, 1 January 2027, cb800ba0 on Android, 3a57114e on the iOS simulator
