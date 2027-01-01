@@ -88,7 +88,7 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 - [x] 1. Move what only Compose needs from `code/` to `code/compose/`, with its four folders, because `code/` may hold 12 files at most. Take the shared half out of `ComposeCodeOf.kt`, `CodeValues.kt` and `PageCode.kt` into `CodeLanguage.kt`, `BlocksCode.kt`, `PlacedPage.kt`, `PanelCircles.kt` and `BlockSizes.kt` (new, in `code/`). The 13 exported Kotlin files must not change
 - [x] 2. `code/swiftui/`: `SwiftUiCodeOf.kt`, `SwiftUiLanguage.kt`, `SwiftUiNames.kt`, `SwiftUiPage.kt`, `SwiftUiPanel.kt`, `SwiftUiHelpers.kt`, `SwiftUiPieces.kt`
 - [x] 3. `code/swiftui/reading/`: one file for each kind, 12 as in Compose
-- [ ] 4. The exported files and the check on the Mac, see below. Open: the task `compileExportedSwift`, and the first run on the Mac
+- [x] 4. The exported files and the check on the Mac, see below. Its first run on the Mac is still open
 
 **2. `milestone-10/6b-swiftui-all-blocks`, hidden**
 
