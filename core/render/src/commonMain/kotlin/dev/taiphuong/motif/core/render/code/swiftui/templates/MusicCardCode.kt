@@ -39,10 +39,10 @@ VStack(alignment: .leading, spacing: panelPadding) {
         .aspectRatio(1, contentMode: .fit)
     HStack(spacing: 0) {
         VStack(alignment: .leading, spacing: 0) {
-            Text(titleSlot)
+            Text(verbatim: titleSlot)
                 .style(size: 20, weight: .bold, lineHeight: 24)
                 .tracking(0.5)
-            Text(subtitleSlot)
+            Text(verbatim: subtitleSlot)
                 .style(size: 14, lineHeight: 24)
                 .tracking(0.5)
         }

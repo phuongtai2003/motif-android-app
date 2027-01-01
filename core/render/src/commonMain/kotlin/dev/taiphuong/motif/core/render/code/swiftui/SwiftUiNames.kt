@@ -8,9 +8,10 @@ import dev.taiphuong.motif.core.render.code.nameInCode
 import dev.taiphuong.motif.domain.design.blocks.Block
 
 private const val UI_KIT_PREFIX = "UI"
-private val namesInSwiftUi = setOf(
+private val takenNames = setOf(
     "AnyView",
     "ContentUnavailableView",
+    "ContentView",
     "EmptyView",
     "EquatableView",
     "NavigationSplitView",
@@ -18,6 +19,7 @@ private val namesInSwiftUi = setOf(
     "ProgressView",
     "ScrollView",
     "SubscriptionView",
+    "TabView",
     "TimelineView",
     "TupleView",
 )
@@ -27,7 +29,7 @@ internal fun swiftText(text: String): String = "\"${escaped(text)}\""
 
 internal fun viewNameOf(title: String): String {
     val name = nameInCode(title)
-    val isTaken = name.startsWith(UI_KIT_PREFIX) || "${name}View" in namesInSwiftUi
+    val isTaken = name.startsWith(UI_KIT_PREFIX) || "${name}View" in takenNames
     return if (isTaken) "${name}DesignView" else "${name}View"
 }
 

@@ -768,7 +768,7 @@ private struct Key: View {
     let height: CGFloat
 
     var body: some View {
-        let isLong = text.count > 3
+        let isLong = text.utf16.count > 3
         Button {} label: {
             Text(text)
                 .style(size: isLong ? 14 : 22, weight: .bold, lineHeight: isLong ? 17 : 28)

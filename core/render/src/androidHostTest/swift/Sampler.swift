@@ -17,10 +17,10 @@ struct SampleCardView: View {
                 .fill(LinearGradient(colors: [primary, accent], startPoint: .leading, endPoint: .trailing))
                 .frame(width: 72, height: 8)
             VStack(alignment: .leading, spacing: 6) {
-                Text("Weekend Plans")
+                Text(verbatim: "Weekend Plans")
                     .style(size: 22, weight: .bold, lineHeight: 28)
                     .tracking(0.5)
-                Text("Three friends, two bikes and a ferry that leaves at nine.")
+                Text(verbatim: "Three friends, two bikes and a ferry that leaves at nine.")
                     .style(size: 14, lineHeight: 20)
                     .tracking(0.5)
             }

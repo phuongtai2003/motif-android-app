@@ -17,10 +17,10 @@ struct MusicPlayerCardView: View {
                 .aspectRatio(1, contentMode: .fit)
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("Midnight Player")
+                    Text(verbatim: "Midnight Player")
                         .style(size: 20, weight: .bold, lineHeight: 24)
                         .tracking(0.5)
-                    Text("Low Tide Radio")
+                    Text(verbatim: "Low Tide Radio")
                         .style(size: 14, lineHeight: 24)
                         .tracking(0.5)
                 }

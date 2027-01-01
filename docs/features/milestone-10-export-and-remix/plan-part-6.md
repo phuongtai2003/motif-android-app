@@ -110,8 +110,8 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 
 | ID | Covers | Level | Given, when, then | File |
 |---|---|---|---|---|
-| T-1 | AC-24 | Unit | Texts with quotes, `\`, `\(x)`, line breaks and emoji. Names such as "What now?", "7 Days", "", "Progress" and "Scroll" | `SwiftUiNamesTest` |
-| T-2 | AC-26 | Unit | Every line that starts with `import` is `import SwiftUI`, with and without blur. Only used names and helpers, each once | `SwiftUiCodeOfTest` |
+| T-1 | AC-24 | Unit | Texts with quotes, `\`, `\(x)`, line breaks and emoji. Names such as "What now?", "7 Days", "", "Progress", "Scroll", "Tab" and "Content" | `SwiftUiNamesTest` |
+| T-2 | AC-26 | Unit | Every line that starts with `import` is `import SwiftUI`, with and without blur. Only used names and helpers, each once. No `Text("`, also in templates | `SwiftUiCodeOfTest` |
 | T-3 | AC-24 | Unit | The 13 Swift files equal the export, and four of them have all entries of `BlockLook` | `ExportedCodeTest` |
 | T-4 | AC-24 | Build, Mac | The 13 files pass the type check for iOS 17, Swift 5 and 6 | `compileExportedSwift` |
 | T-5 | AC-24 | Unit | All ready-made designs export without an error, no line above 120 characters | `ExportOfDesignsTest` |

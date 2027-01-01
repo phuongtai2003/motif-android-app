@@ -51,10 +51,10 @@ VStack(alignment: .leading, spacing: panelPadding) {
         .fill(LinearGradient(colors: [primary, accent], startPoint: .leading, endPoint: .trailing))
         .frame(width: 72, height: 8)
     VStack(alignment: .leading, spacing: 6) {
-        Text(titleSlot)
+        Text(verbatim: titleSlot)
             .style(size: 22, weight: .bold, lineHeight: 28)
             .tracking(0.5)
-        Text(bodySlot)
+        Text(verbatim: bodySlot)
             .style(size: 14, lineHeight: 20)
             .tracking(0.5)
     }

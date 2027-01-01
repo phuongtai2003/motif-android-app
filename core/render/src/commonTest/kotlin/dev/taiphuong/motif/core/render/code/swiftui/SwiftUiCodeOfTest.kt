@@ -64,14 +64,14 @@ class SwiftUiCodeOfTest {
 
         assertContains(withBlur, ".blur(radius: 14)")
         assertFalse(".blur(" in withoutBlur)
-        (codeOfEveryLook() + withBlur + withoutBlur).forEach { code ->
+        (codeOfEveryLookAndTemplate() + withBlur + withoutBlur).forEach { code ->
             assertEquals(listOf("import SwiftUI"), code.lines().filter { it.startsWith("import") })
         }
     }
 
     @Test
     fun `each value and view and helper is used and defined once`() {
-        codeOfEveryLook().forEach { code ->
+        codeOfEveryLookAndTemplate().forEach { code ->
             val names = definedName.findAll(code).map { found -> found.groupValues.drop(1).first { it.isNotEmpty() } }
                 .filterNot { it == "View" || it == "Color" }
                 .toList()
@@ -89,11 +89,30 @@ class SwiftUiCodeOfTest {
     }
 
     @Test
+    fun `no text is a literal because SwiftUI would read its stars and percent signs as formatting`() {
+        codeOfEveryLookAndTemplate().forEach { code ->
+            assertEquals(emptyList(), code.lines().filter { "Text(\"" in it })
+        }
+    }
+
+    @Test
     fun `no line is too long and no list of arguments ends with a comma`() {
-        codeOfEveryLook().forEach { code ->
+        codeOfEveryLookAndTemplate().forEach { code ->
             assertEquals(emptyList(), code.lines().filter { it.length > LONGEST_LINE })
             assertFalse(commaAfterLastArgument.containsMatchIn(code.replace(quotedText, "text")))
         }
+    }
+
+    private fun codeOfEveryLookAndTemplate(): List<String> = codeOfEveryLook() + codeOfEveryTemplate()
+
+    private fun codeOfEveryTemplate(): List<String> {
+        val names = listOf("title", "subtitle", "body", "action", "label", "secondary")
+        val recipe = recipeOf("> title: Soup", style = BlocksStyle.GLASS, palette = midnight)
+            .copy(blocks = null, slots = names.associateWith { "Save *50%* now, %@" })
+        return listOf("cta_button_01", "music_card_03", "sampler_01")
+            .map { template -> recipe.copy(template = template) }
+            .flatMap { listOf(it, it.withNumber("blur", 0)) }
+            .map(::swiftUiCodeOf)
     }
 
     private fun codeOfEveryLook(): List<String> {
