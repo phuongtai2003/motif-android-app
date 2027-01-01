@@ -63,6 +63,7 @@ private fun RemoteViews.placeOnPlate(text: LiveText, plate: TextPlate, density: 
     setViewLayoutHeight(R.id.live, plate.height, DIP)
     setInt(R.id.live, "setBackgroundColor", plate.color)
     setViewOutlinePreferredRadius(R.id.live, minOf(plate.radius, plate.height / 2f), DIP)
+    setBoolean(R.id.live, "setClipToOutline", true)
     setInt(R.id.live, "setGravity", Gravity.CENTER_VERTICAL or Gravity.START)
     val padding = ((text.left - plate.left) * density).roundToInt()
     setViewPadding(R.id.live, padding, 0, padding, 0)

@@ -8,6 +8,8 @@ import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
+import android.graphics.Color
+import android.graphics.Outline
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -20,6 +22,7 @@ import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.TextPlate
 import dev.taiphuong.motif.domain.widget.model.WidgetArea
 import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
@@ -141,6 +144,22 @@ class WidgetViewsTest {
 
         views.bestFirst(widget, listOf(page), sampleDay).first().reapply(context, firstView)
         assertEquals(1, textsContainer.childCount)
+    }
+
+    @Test
+    fun `the plate behind a written text has round corners`() {
+        val widget = HomeWidget(HomeWidgetId(1), strawberryClock, WidgetSetup.None)
+        val plate = TextPlate(color = Color.RED, radius = 14f, left = 11f, top = 90f, height = 40f)
+        val weekday = LiveText(LiveTextName.WEEKDAY, 20f, 120f, 120f, 26f, true, 0f, -1, false, false, plate)
+        val page = decodedPage(WidgetPage(WidgetArea(406, 225), PageKey("en-US"), listOf(weekday), pngBytes(10, 10)))
+
+        val applied = views.bestFirst(widget, listOf(page), sampleDay).first().apply(context, FrameLayout(context))
+        val written = applied.findViewById<TextView>(R.id.live)
+        written.layout(0, 0, 200, 40)
+        val outline = Outline().also { written.outlineProvider.getOutline(written, it) }
+
+        assertTrue(written.clipToOutline)
+        assertEquals(14f, outline.radius)
     }
 
     @Test
