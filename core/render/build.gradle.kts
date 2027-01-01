@@ -9,6 +9,7 @@ kotlin {
             implementation(projects.core.designsystem)
             implementation(projects.core.model)
             implementation(projects.domain.design)
+            implementation(projects.domain.widget)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

@@ -15,15 +15,27 @@ val exampleHours: List<WeatherHour> = listOf(
     WeatherHour("21:00", "🌙", "25°"),
 )
 
+const val EXAMPLE_DAYS_LEFT = 12
+
 val LocalDate.weekday: String get() = dayOfWeek.name.asWord()
 
-fun BlockArrangement.blocksAt(day: LocalDate): List<Block> =
-    rows.flatMap { it.blocks }.map { it.withLineOf(day) } + checkNotNull(widget).blocksFilledAt(day)
+fun BlockArrangement.blocksAt(day: LocalDate, daysLeft: Int = EXAMPLE_DAYS_LEFT): List<Block> =
+    rows.flatMap { it.blocks }.map { it.withLineOf(day) } + checkNotNull(widget).blocksFilledAt(day, daysLeft)
+
+fun BlockArrangement.withCaption(text: String): BlockArrangement = copy(
+    rows = rows.map { row ->
+        row.copy(
+            blocks = row.blocks.map { block ->
+                if (block.kind == BlockKind.CAPTION) Block(BlockKind.CAPTION, listOf(listOf(text))) else block
+            },
+        )
+    },
+)
 
 private fun Block.withLineOf(day: LocalDate): Block =
     copy(lines = listOf(lines[day.toEpochDays().mod(lines.size)]))
 
-private fun WidgetKind.blocksFilledAt(day: LocalDate): List<Block> = when (this) {
+private fun WidgetKind.blocksFilledAt(day: LocalDate, daysLeft: Int): List<Block> = when (this) {
     WidgetKind.CLOCK -> listOf(block(BlockKind.BIG_VALUE, "9:41"))
 
     WidgetKind.DATE -> listOf(
@@ -39,7 +51,7 @@ private fun WidgetKind.blocksFilledAt(day: LocalDate): List<Block> = when (this)
         block(BlockKind.PICTURE, "⛅"),
     )
 
-    WidgetKind.COUNTDOWN -> listOf(block(BlockKind.BIG_VALUE, "12"))
+    WidgetKind.COUNTDOWN -> listOf(block(BlockKind.BIG_VALUE, "$daysLeft"))
 
     WidgetKind.PROGRESS -> progressOfYearAt(day)
 

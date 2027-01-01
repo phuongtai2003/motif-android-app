@@ -83,6 +83,24 @@ class WidgetBlocksTest {
         }
     }
 
+    @Test
+    fun `countdown uses the given days left`() {
+        val value = sampleWidget(WidgetKind.COUNTDOWN)
+            .blocksAt(firstDay, daysLeft = 42)
+            .single { it.kind == BlockKind.BIG_VALUE }
+            .value(0)
+
+        assertEquals("42", value)
+    }
+
+    @Test
+    fun `withCaption replaces the caption block text`() {
+        val updated = sampleWidget(WidgetKind.COUNTDOWN).withCaption("days until Kyoto")
+        val caption = updated.blocksAt(firstDay).single { it.kind == BlockKind.CAPTION }.value(0)
+
+        assertEquals("days until Kyoto", caption)
+    }
+
     private fun textsAt(day: LocalDate) = filledBlocks(WidgetKind.DATE, day).map { it.value(0) }
 
     private fun assertProgress(day: LocalDate, percent: String, year: String, behind: String, ahead: String) =

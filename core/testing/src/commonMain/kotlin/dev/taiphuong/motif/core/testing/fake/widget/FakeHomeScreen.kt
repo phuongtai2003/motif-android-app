@@ -1,0 +1,30 @@
+package dev.taiphuong.motif.core.testing.fake.widget
+
+import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
+
+class FakeHomeScreen(
+    override var showsWidgets: Boolean = true,
+    override var language: String = "en-US",
+    var currentPlaces: Map<PlaceId, Set<WidgetArea>> = emptyMap(),
+    var acceptsPin: Boolean = true,
+) : HomeScreen {
+    val asked: MutableList<Pair<HomeWidget, WidgetPage>> = mutableListOf()
+    val updated: MutableList<PlaceId> = mutableListOf()
+    var onAsk: ((HomeWidget, WidgetPage) -> Unit)? = null
+
+    override fun places(): Map<PlaceId, Set<WidgetArea>> = currentPlaces
+
+    override suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean {
+        onAsk?.invoke(widget, preview)
+        asked += widget to preview
+        return acceptsPin
+    }
+
+    override suspend fun update(place: PlaceId) {
+        updated += place
+    }
+}

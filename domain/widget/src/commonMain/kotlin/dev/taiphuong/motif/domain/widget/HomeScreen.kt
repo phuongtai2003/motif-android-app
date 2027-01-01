@@ -1,0 +1,18 @@
+package dev.taiphuong.motif.domain.widget
+
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
+
+interface HomeScreen {
+    val showsWidgets: Boolean
+
+    val language: String
+
+    fun places(): Map<PlaceId, Set<WidgetArea>>
+
+    suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean
+
+    suspend fun update(place: PlaceId)
+}

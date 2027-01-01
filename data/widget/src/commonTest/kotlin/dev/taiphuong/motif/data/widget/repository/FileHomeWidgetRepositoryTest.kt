@@ -1,0 +1,351 @@
+package dev.taiphuong.motif.data.widget.repository
+
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
+import dev.taiphuong.motif.core.testing.fixture.slowMonth
+import dev.taiphuong.motif.core.testing.fixture.strawberryClock
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.LiveText
+import dev.taiphuong.motif.domain.widget.model.LiveTextName
+import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.KeepWidgetsRight
+import kotlin.random.Random
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import okio.FileSystem
+import okio.ForwardingFileSystem
+import okio.IOException
+import okio.Path
+import okio.Sink
+import okio.Source
+
+class FileHomeWidgetRepositoryTest {
+    private var failHomeRead = false
+    private var failJsonWrite = false
+    private val rawFileSystem: FileSystem = FileSystem.SYSTEM
+    private val folder: Path = newTestFolder()
+    private val fileSystem: FileSystem = object : ForwardingFileSystem(rawFileSystem) {
+        override fun source(file: Path): Source {
+            if (failHomeRead && file == folder / "home.json") throw IOException("I/O error")
+            return super.source(file)
+        }
+
+        override fun sink(file: Path, mustCreate: Boolean): Sink {
+            if (failJsonWrite && file.name.endsWith(".json.tmp")) throw IOException("No space left")
+            return super.sink(file, mustCreate)
+        }
+    }
+    private val repository = FileHomeWidgetRepository(
+        folder = { folder },
+        fileSystem = fileSystem,
+        dispatcher = Dispatchers.Unconfined,
+    )
+
+    @AfterTest
+    fun cleanUp() {
+        failHomeRead = false
+        failJsonWrite = false
+        rawFileSystem.deleteRecursively(folder)
+    }
+
+    @Test
+    fun `stores and reads a ready widget and its pages with live texts`() = runTest {
+        val setup = WidgetSetup.Countdown(LocalDate(2027, 6, 1))
+        val widget = assertNotNull(repository.makeReady(strawberryClock, setup))
+        val area = WidgetArea(406, 225)
+        val key = PageKey("always")
+        val text = LiveText(
+            name = LiveTextName.TIME,
+            left = 12.5f,
+            baseline = 84f,
+            width = 110f,
+            size = 56f,
+            isBold = true,
+            letterSpacing = -1.2f,
+            color = 0xFF33293F.toInt(),
+            isCentered = true,
+            isCapitals = false,
+            plate = TextPlate(color = 0xFF6F5FA8.toInt(), radius = 8f, left = 6f, top = 20f, height = 72f),
+        )
+        val bytes = byteArrayOf(1, 2, 3, 4)
+
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, listOf(text), bytes)))
+        assertEquals(widget, repository.widgetAt(PlaceId(99)))
+        assertEquals(setOf(key), repository.keysOf(widget.id, area))
+
+        val loaded = assertNotNull(repository.page(widget.id, area, key))
+        assertEquals(area, loaded.area)
+        assertEquals(key, loaded.key)
+        assertEquals(listOf(text), loaded.texts)
+        assertContentEquals(bytes, loaded.picture)
+    }
+
+    @Test
+    fun `half written and damaged files count as missing`() = runTest {
+        val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val area = WidgetArea(406, 225)
+        val widgetFolder = folder / "${widget.id.value}"
+        val halfKey = PageKey("2027-05-14")
+        val damagedKey = PageKey("2027-05-15")
+        rawFileSystem.write(widgetFolder / "406x225 ${halfKey.value}.png") { write(byteArrayOf(9, 8, 7)) }
+        rawFileSystem.write(widgetFolder / "406x225 ${damagedKey.value}.png") { write(byteArrayOf(9, 8, 7)) }
+        rawFileSystem.write(widgetFolder / "406x225 ${damagedKey.value}.json") { writeUtf8("{not valid json") }
+
+        assertNull(repository.page(widget.id, area, halfKey))
+        assertNull(repository.page(widget.id, area, damagedKey))
+        assertEquals(emptySet(), repository.keysOf(widget.id, area))
+
+        rawFileSystem.write(widgetFolder / "widget.json") { writeUtf8("damaged") }
+        assertNull(repository.widgetAt(PlaceId(1)))
+    }
+
+    @Test
+    fun `removed places lose their files while kept places and ready widget keep theirs`() = runTest {
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        assertTrue(repository.put(first.id, PlaceId(10)))
+        val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        assertTrue(repository.put(second.id, PlaceId(20)))
+        val ready = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+
+        repository.keepOnly { setOf(PlaceId(20)) }
+
+        assertFalse(rawFileSystem.exists(folder / "${first.id.value}"))
+        assertTrue(rawFileSystem.exists(folder / "${second.id.value}"))
+        assertTrue(rawFileSystem.exists(folder / "${ready.id.value}"))
+        assertEquals(second, repository.widgetAt(PlaceId(20)))
+        assertEquals(ready, repository.widgetAt(PlaceId(10)))
+    }
+
+    @Test
+    fun `a version 1 file with an unknown member and look is read and survives without a design database`() = runTest {
+        val version1Widget = """
+            {
+              "version": 1,
+              "futureField": "ignored",
+              "template": "arranged",
+              "title": "Red Gate",
+              "slots": {},
+              "tokens": {
+                "bg": "#FFD8C2",
+                "surface": "#FFF7F0",
+                "primary": "#C2410C",
+                "accent": "#E8587A",
+                "text": "#3A150A",
+                "font": "sans",
+                "unknownToken": 42
+              },
+              "tags": ["playful"],
+              "blocks": {
+                "type": "WIDGET",
+                "widget": "COUNTDOWN",
+                "extraBlockField": true,
+                "rows": [
+                  {
+                    "isOnPanel": false,
+                    "blocks": [
+                      { "kind": "PICTURE", "lines": [["⛩️"]] },
+                      { "kind": "CAPTION", "lines": [["days until Japan"]] }
+                    ]
+                  }
+                ],
+                "looks": {
+                  "BIG_VALUE": "FUTURE_GLOW_LOOK",
+                  "UNKNOWN_BLOCK": "SOMETHING"
+                }
+              },
+              "day": "2027-06-01"
+            }
+        """.trimIndent()
+        val homeJson = """{"version":1,"nextId":8,"ready":7,"places":{"5":7},"futureHome":"ignored"}"""
+        rawFileSystem.createDirectories(folder / "7")
+        rawFileSystem.write(folder / "home.json") { writeUtf8(homeJson) }
+        rawFileSystem.write(folder / "7" / "widget.json") { writeUtf8(version1Widget) }
+
+        val widget = assertNotNull(repository.widgetAt(PlaceId(5)))
+
+        assertEquals(7L, widget.id.value)
+        assertEquals("Red Gate", widget.recipe.title)
+        assertEquals(WidgetKind.COUNTDOWN, widget.kind)
+        assertEquals(WidgetSetup.Countdown(LocalDate(2027, 6, 1)), widget.setup)
+        assertEquals(BlockLook.BIG_VALUE_PLAIN, checkNotNull(widget.recipe.blocks).lookOf(BlockKind.BIG_VALUE))
+    }
+
+    @Test
+    fun `keepPages deletes past days and removed areas while keeping widget json and wanted pages`() = runTest {
+        val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val keptArea = WidgetArea(406, 225)
+        val oldArea = WidgetArea(195, 225)
+        val pastKey = PageKey("2027-05-14")
+        val todayKey = PageKey("2027-05-25")
+        val futureKey = PageKey("2027-06-10")
+        assertTrue(repository.savePage(widget.id, WidgetPage(keptArea, pastKey, emptyList(), byteArrayOf(1))))
+        assertTrue(repository.savePage(widget.id, WidgetPage(keptArea, todayKey, emptyList(), byteArrayOf(2))))
+        assertTrue(repository.savePage(widget.id, WidgetPage(keptArea, futureKey, emptyList(), byteArrayOf(3))))
+        assertTrue(repository.savePage(widget.id, WidgetPage(oldArea, todayKey, emptyList(), byteArrayOf(4))))
+
+        repository.keepPages(widget.id, mapOf(keptArea to setOf(todayKey, futureKey)))
+
+        assertNull(repository.page(widget.id, keptArea, pastKey))
+        assertNotNull(repository.page(widget.id, keptArea, todayKey))
+        assertNotNull(repository.page(widget.id, keptArea, futureKey))
+        assertNull(repository.page(widget.id, oldArea, todayKey))
+        assertTrue(rawFileSystem.exists(folder / "${widget.id.value}" / "widget.json"))
+    }
+
+    @Test
+    fun `an unknown place keeps the ready widget it took and a later put wins`() = runTest {
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val place = PlaceId(42)
+
+        assertEquals(first, repository.widgetAt(place))
+
+        val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        assertEquals(first, repository.widgetAt(place))
+
+        assertTrue(repository.put(second.id, place))
+        assertEquals(second, repository.widgetAt(place))
+    }
+
+    @Test
+    fun `keepOnly deletes nothing when home json is damaged`() = runTest {
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        assertTrue(repository.put(first.id, PlaceId(10)))
+        val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        rawFileSystem.write(folder / "home.json") { writeUtf8("{damaged") }
+
+        repository.keepOnly { emptySet() }
+
+        assertTrue(rawFileSystem.exists(folder / "${first.id.value}"))
+        assertTrue(rawFileSystem.exists(folder / "${second.id.value}"))
+    }
+
+    @Test
+    fun `an unreadable home json writes nothing and preserves installed widgets`() = runTest {
+        val place = PlaceId(7)
+        val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        assertTrue(repository.put(first.id, place))
+        failHomeRead = true
+        assertNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        assertFalse(repository.put(first.id, PlaceId(8)))
+        assertNull(repository.widgetAt(place))
+        repository.keepOnly { emptySet() }
+        failHomeRead = false
+
+        repository.keepOnly { setOf(place) }
+
+        assertEquals(first.id, repository.widgetAt(place)?.id)
+    }
+
+    @Test
+    fun `widgetAt for an unknown place returns null when assignment cannot be written`() = runTest {
+        val place = PlaceId(7)
+        assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        failJsonWrite = true
+        assertNull(repository.widgetAt(place))
+        failJsonWrite = false
+        val second = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+
+        assertEquals(second.id, repository.widgetAt(place)?.id)
+    }
+
+    @Test
+    fun `a delayed pin answer still gets its requested design after cleanup and put fails for deleted widgets`() =
+        runTest {
+            val place = PlaceId(7)
+            val first = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+            assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+            repository.keepOnly { setOf(place) }
+            assertTrue(repository.put(first.id, place))
+
+            assertEquals(first.id, repository.widgetAt(place)?.id)
+
+            val gone = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+            rawFileSystem.deleteRecursively(folder / "${gone.id.value}")
+            assertFalse(repository.put(gone.id, PlaceId(99)))
+        }
+
+    @Test
+    fun `a failed second paint never pairs the new picture with the old live text`() = runTest {
+        val area = WidgetArea(406, 225)
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val key = PageKey("always")
+        val time = LiveText(LiveTextName.TIME, 12f, 84f, 110f, 56f, true, -1.2f, -1, false, false, null)
+        val first = WidgetPage(area, key, listOf(time), byteArrayOf(1))
+        val second = WidgetPage(area, key, listOf(time.copy(left = 15f)), byteArrayOf(2))
+        assertTrue(repository.savePage(widget.id, first))
+        failJsonWrite = true
+        assertFalse(repository.savePage(widget.id, second))
+        failJsonWrite = false
+
+        assertNull(repository.page(widget.id, area, key))
+    }
+
+    @Test
+    fun `a zero length picture is excluded from keysOf and redrawn on the next update`() = runTest {
+        val place = PlaceId(7)
+        val area = WidgetArea(406, 225)
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val day = LocalDate(2027, 5, 14)
+        val home = FakeHomeScreen(currentPlaces = mapOf(place to setOf(area)))
+        val refresh = KeepWidgetsRight(home, repository, FakeWidgetPainter()) { day }
+        refresh()
+        val key = widget.pageKeyOn(day, home.language)
+        assertNotNull(repository.page(widget.id, area, key))
+        rawFileSystem.write(folder / "${widget.id.value}" / "406x225 always.png") {}
+        assertEquals(emptySet(), repository.keysOf(widget.id, area))
+        assertNull(repository.page(widget.id, area, key))
+
+        refresh()
+
+        assertNotNull(repository.page(widget.id, area, key))
+    }
+
+    @Test
+    fun `concurrent savePage calls for the same page leave a valid file`() = runTest {
+        val concurrentRepository = FileHomeWidgetRepository(
+            folder = { folder },
+            fileSystem = rawFileSystem,
+            dispatcher = Dispatchers.Default,
+        )
+        val widget = assertNotNull(concurrentRepository.makeReady(strawberryClock, WidgetSetup.None))
+        val area = WidgetArea(406, 225)
+        val key = PageKey("always")
+
+        val results = (1..12).map { index ->
+            async(Dispatchers.Default) {
+                concurrentRepository.savePage(
+                    widget.id,
+                    WidgetPage(area, key, emptyList(), ByteArray(16) { index.toByte() }),
+                )
+            }
+        }.awaitAll()
+
+        assertTrue(results.all { it })
+        assertNotNull(concurrentRepository.page(widget.id, area, key))
+    }
+
+    private fun newTestFolder(): Path {
+        val path = FileSystem.SYSTEM_TEMPORARY_DIRECTORY / "motif-widget-test-${Random.nextInt(Int.MAX_VALUE)}"
+        rawFileSystem.createDirectories(path, mustCreate = true)
+        return path
+    }
+}

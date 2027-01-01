@@ -57,6 +57,7 @@ Two pull requests:
 2. Month, countdown, progress and quote, and "Edit Widget" with all designs made ready.
 
 - **Keep from the trials:** an entry for each minute, two hours ahead, asked for again after one. Digits as pictures, with the colon drawn between two digits, because the font moves it there. The page fills the whole widget, or a rim of glass shows in tinted icons. Colors stay with `widgetAccentedRenderingMode(.fullColor)`.
+- **Keep out of the backup:** the shared folder gets `NSURLIsExcludedFromBackupKey`, like the database, because it holds the texts of widgets. `WidgetDataModule.ios.kt` doesn't set it yet.
 - **Try early:** a whole day on the simulator, and the memory of the widget in its largest size.
 - **Decide in the plan:** what the clock shows when iOS gives it no new entries in time. Never a wrong time.
 - **Open:** a real iPhone needs a signing team. Until then the simulator has to do.

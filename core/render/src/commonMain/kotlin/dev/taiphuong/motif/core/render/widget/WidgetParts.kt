@@ -29,6 +29,7 @@ import dev.taiphuong.motif.core.render.blocks.shape
 import dev.taiphuong.motif.core.render.part
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.widget.model.LiveTextName
 
 internal const val ROOM_FOR_ROUNDING = 0.98f
 private const val FILLED_VALUE_PART = 0.8f
@@ -70,18 +71,24 @@ private fun PictureOfSize(design: WidgetDesign, width: Dp, height: Dp) {
 }
 
 @Composable
-internal fun BigValue(design: WidgetDesign, widestValue: String, largestSize: Int) {
+internal fun BigValue(design: WidgetDesign, widestValue: String, largestSize: Int, live: LiveTextName? = null) {
     val value = design.block(BlockKind.BIG_VALUE).value(0)
     val style = valueStyle(largestSize)
     when (design.lookOf(BlockKind.BIG_VALUE)) {
-        BlockLook.BIG_VALUE_FILLED -> FilledValue(design, value, widestValue, style)
-        BlockLook.BIG_VALUE_COLORED -> FittingLine(value, widestValue, style, design.colors.strong, "primary")
-        else -> FittingLine(value, widestValue, style, design.colors.text)
+        BlockLook.BIG_VALUE_FILLED -> FilledValue(design, value, widestValue, style, live)
+        BlockLook.BIG_VALUE_COLORED -> FittingLine(value, widestValue, style, design.colors.strong, "primary", live)
+        else -> FittingLine(value, widestValue, style, design.colors.text, live = live)
     }
 }
 
 @Composable
-private fun FilledValue(design: WidgetDesign, value: String, widestValue: String, style: TextStyle) {
+private fun FilledValue(
+    design: WidgetDesign,
+    value: String,
+    widestValue: String,
+    style: TextStyle,
+    live: LiveTextName?,
+) {
     val shape = design.tokens.shape(largestRadius = design.tokens.radius)
     Box(
         modifier = Modifier
@@ -93,7 +100,7 @@ private fun FilledValue(design: WidgetDesign, value: String, widestValue: String
         contentAlignment = Alignment.Center,
     ) {
         val smallerStyle = style.copy(fontSize = style.fontSize * FILLED_VALUE_PART)
-        FittingLine(value, widestValue, smallerStyle, design.colors.onPrimary, "primary")
+        FittingLine(value, widestValue, smallerStyle, design.colors.onPrimary, "primary", live, isCentered = true)
     }
 }
 
@@ -104,11 +111,30 @@ internal fun FittingLine(
     style: TextStyle,
     color: Color,
     colorToken: String = "text",
+    live: LiveTextName? = null,
+    isCentered: Boolean = false,
 ) {
     val widest = rememberOneLine(widestText, style)
     BoxWithConstraints {
         val scale = (constraints.maxWidth * ROOM_FOR_ROUNDING / widest.size.width).coerceAtMost(1f)
-        BlockText(text, style.copy(fontSize = style.fontSize * scale), color, colorToken = colorToken)
+        val scaledStyle = style.copy(fontSize = style.fontSize * scale)
+        BlockText(
+            text = text,
+            style = scaledStyle,
+            color = color,
+            modifier = Modifier.liveText(live, scaledStyle, color, isCentered = isCentered),
+            colorToken = colorToken,
+        )
+    }
+}
+
+@Composable
+internal fun rememberWidestLine(texts: List<String>, style: TextStyle): String {
+    if (texts.size == 1) return texts.single()
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val styleWithFont = LocalTextStyle.current.merge(style)
+    return remember(measurer, texts, styleWithFont) {
+        texts.maxBy { text -> measurer.measure(text, styleWithFont, softWrap = false, maxLines = 1).size.width }
     }
 }
 
