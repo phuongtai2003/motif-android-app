@@ -83,7 +83,7 @@ A design can be copied as Compose or SwiftUI code, and remixed with one wish. A 
 
 - Every look exists three times: in the app, in Compose and in SwiftUI. The Swift files are type-checked only on a Mac, and a look that only differs shows up only in the pictures.
 - After another icon was picked, an older version of Motif would probably have no icon on Android. Pick Lime Soda and leave Motif before going back to one.
-- The icons were tried on the home screen of one phone maker.
+- The change of the icon was tried on one phone maker's home screen, with a small test app and without a restart.
 - Without a model, Practice reads only English phrases.
 - "Lighter" on a light design and "Bolder" on a strong one sometimes change little.
 - A real iPhone was not tried.
