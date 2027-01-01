@@ -1,6 +1,6 @@
 # Milestone 10, part 1: four app icons, plan
 
-Status: Approved
+Status: Done. Open: a real phone (T-11)
 
 Issue #420. Appearance gets the group "App icon". The user picks Lime Soda, Bubblegum, Tangerine or Blueberry, and the home screen shows Motif in these colors. One pull request.
 
@@ -78,7 +78,7 @@ Check for each step: the tests of the changed modules.
 - [x] 3. `:data:generation`: `OpenAppIntent.android.kt`. T-4
 - [x] 4. `:feature:settings:impl`: `app_icon_<name>.xml` (four, new, in `composeResources/drawable`), `AppIconList.kt` and `IconChange.kt` with both actuals (new), `AppearanceContract.kt`, `AppearanceViewModel.kt`, `AppearanceScreen.kt`, `strings.xml`. The heading with the picked name moves from `ThemeList.kt` to `GroupHeading.kt`. T-5, T-6, T-7
 - [x] 5. iPhone: `MainViewController.ios.kt`, three names of UIKit in `SharedCodeRulesTest.kt`, three icon sets in `Assets.xcassets`, `ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES` in both settings of `project.pbxproj`. The pictures are ready and drawn from the same paths as on Android. `IosProjectRulesTest.kt`. T-8
-- [ ] 6. Record the pictures of Appearance on both platforms and look at each once. T-7
+- [x] 6. Record the pictures of Appearance on both platforms and look at each once. T-7
 - [x] 7. `docs/motif.md` F16, the line of `:app` in `docs/project-overview.md`, part 1 in `parts.md`, ticks here
 
 ## Test cases
@@ -115,10 +115,11 @@ Check for each step: the tests of the changed modules.
 - **The one fact that makes this safe:** the first entry keeps the name `dev.taiphuong.motif.MainActivity`. T-2 holds it.
 - **Home screens of phone makers** can behave differently from the Pixel one. If one takes the icon off, the sentence gets the addition of `design.md`: "You find it among all apps."
 - If the settings file can't be read, the icon goes back to Lime Soda like the themes, and returns when the file can be read again.
+- **Two icons picked within a tenth of a second on iPhone:** Appearance has the second one, the home screen the first one until the next pick or start. iOS cancels a change (`NSCocoaErrorDomain` 3072) while its message for the first one closes, and `ON_RESUME` still comes too early for a new try. Any slower, the message covers the icons. Not worth more code.
 - Clearing the app's data in the phone's settings resets the pick, and the icon follows at the next leave.
 
 ## Checks
 
-- [ ] Review
-- [ ] Testing
-- [ ] Security testing
+- [x] Review: one problem, fixed (`fef4451`), and two accepted under "Risks" (2027-01-01)
+- [x] Testing: ready on both platforms, T-11 open (2027-01-01, `158c113`)
+- [x] Security testing: ready, no problem (2027-01-01, `158c113`)
