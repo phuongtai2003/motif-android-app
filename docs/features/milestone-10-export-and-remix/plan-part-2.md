@@ -91,7 +91,7 @@ Only what the full prompt says is a detail: no panels in the design, no "white p
 One pull request, branch `milestone-10/2-vague-beside-full`. Check: the tests of the changed module.
 
 - [x] 1. Details and vague prompt (AC-5, AC-7). `domain/design/.../prompt/PromptDetail.kt`, `prompt/DetailWords.kt`, `prompt/VaguePrompt.kt` (new), `rule/PromptCompiler.kt` (`tokenPhrase` becomes `internal`)
-- [ ] 2. Three other designs (AC-6). `usecase/FindOtherDesigns.kt` (new), `di/DesignDomainModule.kt`
+- [x] 2. Three other designs (AC-6). `usecase/FindOtherDesigns.kt` (new), `di/DesignDomainModule.kt`
 - [ ] 3. `vaguePrompt` goes. `model/TemplateManifest.kt`, `blocks/ArrangementManifest.kt`, `data/design/.../mapper/TemplateJson.kt`, `data/design/assets/templates/*.json`, the fixtures and previews that set it, F10 in `docs/motif.md`
 - [ ] 4. State. `prompt/PromptContract.kt`, `PromptViewModel.kt` (reads the design once), `DetailContract.kt`, `DetailViewModel.kt`, `di/DetailFeatureModule.kt`
 - [ ] 5. The panel. `component/prompt/PromptPanel.kt`, `CopyButton.kt`, `VaguePrompt.kt`, `LeftOpenPanel.kt` (new), `PromptScreen.kt`, `DetailScreen.kt`, `strings.xml`, `PromptPreview.kt` with a second preview for "Vague"
