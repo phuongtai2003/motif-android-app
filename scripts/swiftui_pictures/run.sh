@@ -35,8 +35,7 @@ mkdir -p "$app" "$pictures"
     echo "]"
 } > "$build/Designs.swift"
 
-xcrun swiftc \
-    -sdk "$(xcrun --sdk iphonesimulator --show-sdk-path)" \
+xcrun --sdk iphonesimulator swiftc \
     -target arm64-apple-ios17.0-simulator \
     -swift-version 5 \
     -parse-as-library \
