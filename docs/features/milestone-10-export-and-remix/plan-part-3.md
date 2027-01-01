@@ -1,6 +1,6 @@
 # Milestone 10, part 3: Remix, plan
 
-Status: Done. Open: the speed on a real phone (AC-13), at the end of part 5
+Status: Done
 
 In Customize, a tap on "Calmer" or a few typed words give a new version of the design, and a tap goes back to an earlier one. Pictures: `1-flow.png` to `4-calmer.png` in the pull request.
 

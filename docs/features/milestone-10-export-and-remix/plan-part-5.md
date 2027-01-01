@@ -1,6 +1,6 @@
 # Milestone 10, part 5: practice, plan
 
-Status: Approved
+Status: Done
 
 Issue #424. A fourth place in the bar shows a design. You write the prompt that would make it, "Check" says which of its details you named and which you left out, and "Next design" goes on.
 

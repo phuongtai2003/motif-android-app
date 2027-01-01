@@ -76,3 +76,16 @@ Whole screens and ten components from 29 blocks. Feed mixes ready-made ones in w
 - Gemma on a real iPhone was not tried.
 
 The plans and the design are in `docs/features/milestone-9-arranged-designs/`, and the reports in pull requests #398, #400, #402, #403, #405, #406, #413, #414, #416 and in the one that closes #396.
+
+## Milestone 10 (1 January 2027)
+
+A design can be copied as Compose or SwiftUI code, and remixed with one wish. A vague prompt beside the full one shows what it leaves open, and Practice scores a prompt that the user writes. The app icon comes in the colors of four themes. To know for later changes:
+
+- Every look exists three times: in the app, in Compose and in SwiftUI. The Swift files are type-checked only on a Mac, and a look that only differs shows up only in the pictures.
+- After another icon was picked, an older version of Motif would probably have no icon on Android. Pick Lime Soda and leave Motif before going back to one.
+- The change of the icon was tried on one phone maker's home screen, with a small test app and without a restart.
+- Without a model, Practice reads only English phrases.
+- "Lighter" on a light design and "Bolder" on a strong one sometimes change little.
+- A real iPhone was not tried.
+
+The plans and the design are in `docs/features/milestone-10-export-and-remix/`, and the reports in pull requests #426 to #429, #431 to #436 and #438 to #440.
