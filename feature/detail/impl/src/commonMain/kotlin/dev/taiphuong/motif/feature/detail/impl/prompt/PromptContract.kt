@@ -4,7 +4,7 @@ import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.prompt.VaguePrompt
 
-internal enum class PromptView { FULL, VAGUE, CODE }
+internal enum class PromptView { FULL, VAGUE, COMPOSE, SWIFT_UI }
 
 internal data class PromptUiState(
     val prompt: CompiledPrompt? = null,

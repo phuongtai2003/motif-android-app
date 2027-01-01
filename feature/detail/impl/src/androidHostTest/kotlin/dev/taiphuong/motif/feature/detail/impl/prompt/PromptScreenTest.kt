@@ -17,8 +17,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
+import dev.taiphuong.motif.core.render.code.swiftui.swiftUiCodeOf
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyAtMidnight
-import dev.taiphuong.motif.feature.detail.impl.brothBuddyCodeState
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyComposeState
+import dev.taiphuong.motif.feature.detail.impl.brothBuddySwiftUiState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.musicCardState
 import kotlin.test.assertEquals
@@ -35,7 +37,7 @@ class PromptScreenTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val prompt = musicCardState.prompt!!
-    private val code = composeCodeOf(checkNotNull(brothBuddyCodeState.recipe))
+    private val code = composeCodeOf(checkNotNull(brothBuddyComposeState.recipe))
     private val firstLines = code.shown.lines().take(20).joinToString("\n")
     private val intents = mutableListOf<PromptIntent>()
 
@@ -102,17 +104,17 @@ class PromptScreenTest {
     }
 
     @Test
-    fun `Code sends its intent`() {
+    fun `Compose sends its intent`() {
         show(sheetStateOf(musicCardState))
 
-        composeRule.onNodeWithText("Code").performClick()
+        composeRule.onNodeWithText("Compose").performClick()
 
-        assertEquals(listOf<PromptIntent>(PromptIntent.SelectView(PromptView.CODE)), intents)
+        assertEquals(listOf<PromptIntent>(PromptIntent.SelectView(PromptView.COMPOSE)), intents)
     }
 
     @Test
-    fun `Copy on the code writes the whole file while only its first lines are shown`() {
-        show(sheetStateOf(brothBuddyCodeState))
+    fun `Copy on the Compose code writes the whole file while only its first lines are shown`() {
+        show(sheetStateOf(brothBuddyComposeState))
         composeRule.onNodeWithText(firstLines).assertIsDisplayed()
 
         composeRule.onNodeWithText("Copy").performClick()
@@ -125,8 +127,33 @@ class PromptScreenTest {
     }
 
     @Test
+    fun `SwiftUI sends its intent`() {
+        show(sheetStateOf(musicCardState))
+
+        composeRule.onNodeWithText("SwiftUI").performClick()
+
+        assertEquals(listOf<PromptIntent>(PromptIntent.SelectView(PromptView.SWIFT_UI)), intents)
+    }
+
+    @Test
+    fun `Copy on the SwiftUI code writes the whole file while only its first lines are shown`() {
+        val file = swiftUiCodeOf(checkNotNull(brothBuddySwiftUiState.recipe))
+        show(sheetStateOf(brothBuddySwiftUiState))
+        composeRule.onNodeWithText(file.lines().take(20).joinToString("\n")).assertIsDisplayed()
+
+        composeRule.onNodeWithText("Copy").performClick()
+        composeRule.waitForIdle()
+
+        val clip = composeRule.activity.getSystemService(ClipboardManager::class.java).primaryClip
+        assertEquals(file, clip?.getItemAt(0)?.text)
+        assertEquals("SwiftUI code", clip?.description?.label)
+        composeRule.onNodeWithContentDescription("More copy options").assertDoesNotExist()
+        composeRule.onNodeWithText("Copy adds", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `Show all opens the rest of the code and Show less closes it`() {
-        show(sheetStateOf(brothBuddyCodeState))
+        show(sheetStateOf(brothBuddyComposeState))
 
         composeRule.onNodeWithText(
             "Show all ${code.shown.trimEnd().lines().size} lines",
@@ -139,16 +166,19 @@ class PromptScreenTest {
 
     @Test
     fun `all lines stay open while the design changes and close with another view`() {
-        var state by mutableStateOf(sheetStateOf(brothBuddyCodeState))
+        var state by mutableStateOf(sheetStateOf(brothBuddyComposeState))
         composeRule.setContent { MotifTheme(darkTheme = false) { PromptContent(state, onIntent = intents::add) } }
         composeRule.onNodeWithText("Show all", substring = true).performScrollTo().performClick()
 
-        state = sheetStateOf(brothBuddyAtMidnight.copy(promptView = PromptView.CODE))
+        state = sheetStateOf(brothBuddyAtMidnight.copy(promptView = PromptView.COMPOSE))
         composeRule.onNodeWithText("Show less").assertExists()
 
         state = state.copy(view = PromptView.FULL)
         composeRule.waitForIdle()
-        state = state.copy(view = PromptView.CODE)
+        state = state.copy(view = PromptView.COMPOSE)
+        composeRule.onNodeWithText("Show all", substring = true).performScrollTo().performClick()
+
+        state = state.copy(view = PromptView.SWIFT_UI)
         composeRule.onNodeWithText("Show all", substring = true).assertExists()
     }
 

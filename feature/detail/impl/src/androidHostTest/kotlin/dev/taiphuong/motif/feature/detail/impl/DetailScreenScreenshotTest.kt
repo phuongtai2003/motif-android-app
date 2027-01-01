@@ -180,11 +180,14 @@ class DetailScreenScreenshotTest {
     fun vaguePromptWide() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
 
     @Test
-    fun codePrompt() = capture(brothBuddyCodeState, darkTheme = false) { scrollToPrompt("Compose code") }
+    fun composePrompt() = capture(brothBuddyComposeState, darkTheme = false) { scrollToPrompt("Compose code") }
 
     @Test
     @Config(qualifiers = "w840dp-h600dp-xhdpi")
-    fun codePromptWide() = capture(brothBuddyCodeState, darkTheme = false) { scrollToPrompt("Compose code") }
+    fun composePromptWide() = capture(brothBuddyComposeState, darkTheme = false) { scrollToPrompt("Compose code") }
+
+    @Test
+    fun swiftUiPrompt() = capture(brothBuddySwiftUiState, darkTheme = false) { scrollToPrompt("SwiftUI code") }
 
     private fun scrollToPrompt(heading: String = "Prompt") {
         composeRule.onNodeWithText("Font").performScrollTo()

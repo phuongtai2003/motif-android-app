@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
+import dev.taiphuong.motif.core.render.code.swiftui.swiftUiCodeOf
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -282,16 +283,29 @@ class DetailViewModelTest {
     }
 
     @Test
-    fun `a new color is in the code before the design is saved`() {
+    fun `a new color is in the Compose code before the design is saved`() {
         val viewModel = viewModel()
-        viewModel.onIntent(SelectPromptView(PromptView.CODE))
+        viewModel.onIntent(SelectPromptView(PromptView.COMPOSE))
 
         viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
 
         val state = viewModel.state.value
-        assertEquals(PromptView.CODE, state.promptView)
+        assertEquals(PromptView.COMPOSE, state.promptView)
         assertTrue(state.isChanged)
         assertTrue("private val Primary = Color(0xFF00FF00)" in composeCodeOf(checkNotNull(state.recipe)).body)
+    }
+
+    @Test
+    fun `a new color is in the SwiftUI code before the design is saved`() {
+        val viewModel = viewModel()
+        viewModel.onIntent(SelectPromptView(PromptView.SWIFT_UI))
+
+        viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
+
+        val state = viewModel.state.value
+        assertEquals(PromptView.SWIFT_UI, state.promptView)
+        assertTrue(state.isChanged)
+        assertTrue("private let primary = Color(hex: 0x00FF00)" in swiftUiCodeOf(checkNotNull(state.recipe)))
     }
 
     @Test

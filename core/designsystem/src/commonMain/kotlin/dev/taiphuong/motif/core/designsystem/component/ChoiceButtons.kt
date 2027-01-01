@@ -89,7 +89,7 @@ private fun ChoiceButton(
         Text(
             text = label,
             autoSize = TextAutoSize.StepBased(
-                minFontSize = 8.sp,
+                minFontSize = 7.sp,
                 maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
             ),
             maxLines = 1,

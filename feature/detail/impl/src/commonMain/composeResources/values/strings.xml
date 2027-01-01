@@ -29,8 +29,10 @@
     <string name="detail_include_screen_sizes">Include screen sizes</string>
     <string name="detail_full">Full</string>
     <string name="detail_vague">Vague</string>
-    <string name="detail_code">Code</string>
+    <string name="detail_compose">Compose</string>
+    <string name="detail_swift_ui">SwiftUI</string>
     <string name="detail_compose_code">Compose code</string>
+    <string name="detail_swift_ui_code">SwiftUI code</string>
     <string name="detail_copy_adds_imports">Copy adds the %1$s imports.</string>
     <string name="detail_show_all_lines">Show all %1$s lines</string>
     <string name="detail_show_less">Show less</string>

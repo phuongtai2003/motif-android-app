@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
+import dev.taiphuong.motif.core.render.code.swiftui.swiftUiCodeOf
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.prompt.VaguePrompt
@@ -21,12 +22,15 @@ import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.component.panel.Panel
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelGap
 import dev.taiphuong.motif.feature.detail.impl.component.panel.PanelHeading
-import dev.taiphuong.motif.feature.detail.impl.detail_code
+import dev.taiphuong.motif.feature.detail.impl.detail_compose
 import dev.taiphuong.motif.feature.detail.impl.detail_compose_code
 import dev.taiphuong.motif.feature.detail.impl.detail_full
 import dev.taiphuong.motif.feature.detail.impl.detail_prompt
+import dev.taiphuong.motif.feature.detail.impl.detail_swift_ui
+import dev.taiphuong.motif.feature.detail.impl.detail_swift_ui_code
 import dev.taiphuong.motif.feature.detail.impl.detail_vague
 import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -44,14 +48,16 @@ internal fun PromptPanel(
     modifier: Modifier = Modifier,
 ) {
     val shownVague = vague.takeIf { view == PromptView.VAGUE }
-    val shownCode = if (view == PromptView.CODE) remember(recipe) { composeCodeOf(recipe) } else null
-    val heading = stringResource(if (shownCode == null) Res.string.detail_prompt else Res.string.detail_compose_code)
+    val composeCode = if (view == PromptView.COMPOSE) remember(recipe) { composeCodeOf(recipe) } else null
+    val swiftUiCode = if (view == PromptView.SWIFT_UI) remember(recipe) { swiftUiCodeOf(recipe) } else null
+    val heading = stringResource(headingOf(view))
     Column(modifier, verticalArrangement = Arrangement.spacedBy(PanelGap)) {
         Panel(
             heading = {
                 PromptHeading(heading) {
                     when {
-                        shownCode != null -> PlainCopyButton(shownCode.file, clipLabel = heading)
+                        composeCode != null -> PlainCopyButton(composeCode.file, clipLabel = heading)
+                        swiftUiCode != null -> PlainCopyButton(swiftUiCode, clipLabel = heading)
                         shownVague != null -> PlainCopyButton(shownVague.text, clipLabel = heading)
                         else -> CopyButton(prompt.text, includeScreenSizes, onIncludeScreenSizesChange)
                     }
@@ -60,13 +66,20 @@ internal fun PromptPanel(
         ) {
             ViewButtons(view, onViewChange)
             when {
-                shownCode != null -> ComposeCodePanel(shownCode)
+                composeCode != null -> CodePanel(composeCode.shown, importsToAdd = composeCode.imports.size)
+                swiftUiCode != null -> CodePanel(swiftUiCode, importsToAdd = null)
                 shownVague != null -> VaguePromptText(shownVague.text, otherDesigns)
                 else -> PromptText(prompt, highlightedToken, onPhraseClick)
             }
         }
         if (shownVague != null) LeftOpenPanel(shownVague.leftOpen)
     }
+}
+
+private fun headingOf(view: PromptView): StringResource = when (view) {
+    PromptView.FULL, PromptView.VAGUE -> Res.string.detail_prompt
+    PromptView.COMPOSE -> Res.string.detail_compose_code
+    PromptView.SWIFT_UI -> Res.string.detail_swift_ui_code
 }
 
 @Composable
@@ -91,7 +104,8 @@ private fun ViewButtons(view: PromptView, onViewChange: (PromptView) -> Unit) {
         labels = listOf(
             stringResource(Res.string.detail_full),
             stringResource(Res.string.detail_vague),
-            stringResource(Res.string.detail_code),
+            stringResource(Res.string.detail_compose),
+            stringResource(Res.string.detail_swift_ui),
         ),
         selectedIndex = view.ordinal,
         onSelect = { onViewChange(PromptView.entries[it]) },

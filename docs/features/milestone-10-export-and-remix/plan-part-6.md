@@ -97,8 +97,8 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 
 **3. `milestone-10/6c-swiftui-button`**
 
-- [ ] 7. `PromptContract.kt`, `PromptPanel.kt`, `CodePanel.kt` (was `ComposeCodePanel.kt`), `ChoiceButtons.kt`, `strings.xml`, `PromptPreview.kt`, `design.md`
-- [ ] 8. Android pictures and iOS twins
+- [x] 7. `PromptContract.kt`, `PromptPanel.kt`, `CodePanel.kt` (was `ComposeCodePanel.kt`), `ChoiceButtons.kt`, `strings.xml`, `PromptPreview.kt`, `design.md`
+- [x] 8. Android pictures and iOS twins
 
 ## How the code is proven
 
