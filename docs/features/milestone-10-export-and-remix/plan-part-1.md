@@ -10,7 +10,7 @@ AC-20, AC-21 and AC-22 of `requirements.md`. Look and texts: "App icon" in `desi
 
 ## Tried first
 
-A tiny app with the same entries, on an emulator with Android 17 and the Pixel home screen:
+A tiny app with the same entries, on an emulator with Android 17 and its own home screen:
 
 - **The icon stays at its place** on the home screen and in the dock, and has the new colors after 2 to 5 seconds. The app list shows it once. Update, restart of the phone and the waiting job are fine.
 - **Android closes the app once.** When the entry that opened it is switched off, Android ends its screens and takes it out of Recents. The process lives on, and the next tap on the icon opens the app from the start.
@@ -105,15 +105,16 @@ Check for each step: the tests of the changed modules.
 4. **Motif closes once after a pick on Android.** Text typed in Create and changes in Customize that were not saved are lost then. The way around it is a second, empty activity that opens the real one. It would run at every start, for something that happens a few times in all. Not worth it.
 5. **After a tap on a notification with Motif closed,** the small icon in Recents is Lime Soda, whatever was picked. It is right again after the next start from the icon.
 
-## Needs approval
+## Approved by the developer on 2027-01-01
 
 - Decision 4, because nobody knew it when the overall plan was approved.
-- A real phone, before or after the build, about 10 minutes, with the tiny app and not with Motif. Only with the developer's own OK then.
+- A real phone for about 10 minutes, with the tiny app and not with Motif. After the emulator, and only when the developer says that one is ready.
 
 ## Risks
 
 - **The one fact that makes this safe:** the first entry keeps the name `dev.taiphuong.motif.MainActivity`. T-2 holds it.
-- **Home screens of phone makers** can behave differently from the Pixel one. If one takes the icon off, the sentence gets the addition of `design.md`: "You find it among all apps."
+- **An older version over this one:** Android remembers that the first entry is off after another icon was picked. An older version has only that one, so it would probably have no icon (not tried). Pick Lime Soda and leave Motif first. Taking this change back needs the entries to stay.
+- **Home screens of phone makers** can behave differently from the one of the emulator. If one takes the icon off, the sentence gets the addition of `design.md`: "You find it among all apps."
 - If the settings file can't be read, the icon goes back to Lime Soda like the themes, and returns when the file can be read again.
 - **Two icons picked within a tenth of a second on iPhone:** Appearance has the second one, the home screen the first one until the next pick or start. iOS cancels a change (`NSCocoaErrorDomain` 3072) while its message for the first one closes, and `ON_RESUME` still comes too early for a new try. Any slower, the message covers the icons. Not worth more code.
 - Clearing the app's data in the phone's settings resets the pick, and the icon follows at the next leave.
