@@ -40,7 +40,7 @@ A new screen gets its row here.
 | Where data comes from | `data/<name>` |
 | Templates and their prompts, ready-made designs, styles, tones, theme texts, the words for each token | `data/design/assets` |
 | The prompt of a design made of blocks | `ArrangementManifest.kt`, `BlockSentences.kt` in `domain/design` |
-| What Motif asks the model | The files `*Prompt.kt` in `domain/generation` |
+| What Motif asks the model | The files `*Prompt.kt` and `ShortRecipe.kt` in `domain/generation` |
 | How the model starts, runs and stops | `ModelSession.kt` in `domain/generation` |
 | The engine, downloads, the job at night | `data/generation` |
 | The list of models | `data/generation/models.json` |
