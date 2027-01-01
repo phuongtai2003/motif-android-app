@@ -1,11 +1,13 @@
 package dev.taiphuong.motif.feature.detail.impl.component.remix
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -131,15 +133,28 @@ private fun RemixHeading() {
 
 @Composable
 private fun Working(wish: String, onCancel: () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = stringResource(Res.string.detail_remix_working, wish),
-            style = MaterialTheme.typography.titleMediumEmphasized,
-            modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        FilledTonalButton(onClick = onCancel) { Text(stringResource(Res.string.detail_remix_cancel)) }
+    val bringIntoView = remember { BringIntoViewRequester() }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val roomForShuffle = with(LocalDensity.current) { RoomForShuffleButton.toPx() }
+    val isMeasured = size != IntSize.Zero
+    LaunchedEffect(isMeasured) {
+        if (isMeasured) bringIntoView.bringAboveShuffle(size, roomForShuffle)
     }
-    MotifBusyProgressBar(Modifier.padding(top = 8.dp).fillMaxWidth())
+    Column(Modifier.bringIntoViewRequester(bringIntoView).onSizeChanged { size = it }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(Res.string.detail_remix_working, wish),
+                style = MaterialTheme.typography.titleMediumEmphasized,
+                modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            FilledTonalButton(onClick = onCancel) { Text(stringResource(Res.string.detail_remix_cancel)) }
+        }
+        MotifBusyProgressBar(Modifier.padding(top = 8.dp).fillMaxWidth())
+    }
+}
+
+private suspend fun BringIntoViewRequester.bringAboveShuffle(size: IntSize, roomForShuffle: Float) {
+    bringIntoView(Rect(Offset.Zero, Size(size.width.toFloat(), size.height + roomForShuffle)))
 }
 
 @Composable
@@ -165,10 +180,7 @@ private fun WishField(text: String, problem: RemixProblem?, onTextChange: (Strin
     var fieldSize by remember { mutableStateOf(IntSize.Zero) }
     val roomForShuffle = with(LocalDensity.current) { RoomForShuffleButton.toPx() }
     LaunchedEffect(problem, fieldSize) {
-        if (problem != null) {
-            val fieldAndRoom = Size(fieldSize.width.toFloat(), fieldSize.height + roomForShuffle)
-            bringIntoView.bringIntoView(Rect(Offset.Zero, fieldAndRoom))
-        }
+        if (problem != null) bringIntoView.bringAboveShuffle(fieldSize, roomForShuffle)
     }
     OutlinedTextField(
         value = text,

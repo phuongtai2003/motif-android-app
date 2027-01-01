@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PixelMap
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -48,6 +49,7 @@ import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasProgressBarRangeInfo
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasStateDescription
@@ -1632,6 +1634,42 @@ class DetailScreenTest {
         assertEquals(emptyList(), intents)
         composeRule.onNodeWithText("Cancel").performClick()
         assertEquals(listOf<DetailIntent>(CancelRemix), intents)
+    }
+
+    @Test
+    @Config(qualifiers = "w915dp-h412dp-xhdpi")
+    fun `on a phone in landscape a sent wish brings Cancel and the progress into view above Shuffle`() =
+        assertWorkingIsInViewAfterSend(keyboardHeight = 242.dp)
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun `on a small phone a sent wish brings Cancel and the progress into view above Shuffle`() =
+        assertWorkingIsInViewAfterSend(keyboardHeight = 260.dp)
+
+    @Test
+    @Config(qualifiers = "w360dp-h740dp-xhdpi")
+    fun `at the largest font size a sent wish brings Cancel and the progress into view above Shuffle`() {
+        RuntimeEnvironment.setFontScale(2f)
+        assertWorkingIsInViewAfterSend(keyboardHeight = 300.dp)
+    }
+
+    private fun assertWorkingIsInViewAfterSend(keyboardHeight: Dp) {
+        engine.replyMillis = 60_000
+        showWithViewModel(models = gemma())
+        composeRule.onNode(wishField).performScrollTo().performClick()
+        composeRule.onNode(wishField).performTextInput("like a rainy evening")
+        openKeyboard(with(composeRule.density) { keyboardHeight.roundToPx() })
+        composeRule.waitForIdle()
+
+        composeRule.onNode(wishField).performImeAction()
+        closeKeyboard()
+        composeRule.waitForIdle()
+
+        listOf(hasText("Cancel"), hasProgressBarRangeInfo(ProgressBarRangeInfo.Indeterminate)).forEach {
+            val part = composeRule.onNode(it).fetchSemanticsNode()
+            assertEquals(part.size.height.toFloat(), part.boundsInRoot.height)
+            assertTrue(part.boundsInRoot.bottom <= bounds(shuffle).top)
+        }
     }
 
     @Test
