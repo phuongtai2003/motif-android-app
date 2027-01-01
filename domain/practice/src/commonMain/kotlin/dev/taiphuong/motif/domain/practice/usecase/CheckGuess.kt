@@ -21,9 +21,11 @@ import dev.taiphuong.motif.domain.practice.rule.pastGuessOf
 import dev.taiphuong.motif.domain.practice.rule.pastGuessesOf
 import dev.taiphuong.motif.domain.practice.rule.scoredDesignOf
 import dev.taiphuong.motif.domain.practice.words.readPhrases
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
+const val GUESSES_OF_THE_AVERAGE = 10
 private const val MOST_TOKENS_OF_A_REPLY = 250
-private const val GUESSES_OF_THE_AVERAGE = 10
 
 class CheckGuess(
     private val session: ModelSession,
@@ -31,14 +33,14 @@ class CheckGuess(
     private val templateRepository: TemplateRepository,
     private val guessRepository: GuessRepository,
 ) {
-    suspend operator fun invoke(guess: String, design: Design): CheckedGuess {
+    suspend operator fun invoke(guess: String, design: Design): CheckedGuess = withContext(Dispatchers.Default) {
         val recipe = design.recipe
         val manifest = checkNotNull(templateRepository.manifestOf(recipe)) { "Unknown template ${recipe.template}" }
         val scored = scoredDesignOf(recipe, manifest, templateRepository.tokenWording())
         val named = scored.detailsNamedIn(readPhrases(guess)) + scored.detailsNamedIn(readWithModel(guess))
         val (found, missed) = scored.details.partition { it in named }
         val result = GuessResult(found, missed)
-        return store(result, pastGuessOf(design.id, result))
+        store(result, pastGuessOf(design.id, result))
     }
 
     private suspend fun readWithModel(guess: String): ReadGuess {
