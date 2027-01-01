@@ -9,15 +9,20 @@ import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Presets
 import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.prompt.DetailKind
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.taste.model.Tag
 import dev.taiphuong.motif.domain.taste.model.TagKind
@@ -27,6 +32,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectPromptView
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -40,6 +46,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -813,6 +820,40 @@ class DetailViewModelTest {
         assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.EVERYTHING_LOCKED)), effects)
     }
 
+    @Test
+    fun `a new color changes the list of left open details and keeps the three other designs`() {
+        val viewModel = viewModel(presets = variedPresets)
+        viewModel.onIntent(SelectPromptView(PromptView.VAGUE))
+        val before = viewModel.state.value
+        assertEquals(PromptView.VAGUE, before.promptView)
+        assertEquals(3, before.otherDesigns.size)
+
+        viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
+
+        val after = viewModel.state.value
+        val mainColor = after.vague?.leftOpen?.single { it.kind == DetailKind.MAIN_COLOR }
+        assertEquals("bright green main color", mainColor?.text)
+        assertEquals(before.vague?.text, after.vague?.text)
+        assertEquals(before.otherDesigns, after.otherDesigns)
+    }
+
+    @Test
+    fun `Shuffle brings a new vague prompt and list and three new designs in one update`() = runTest {
+        val viewModel = viewModel(presets = variedPresets)
+        val before = viewModel.state.value
+        val states = mutableListOf<DetailUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+        viewModel.onIntent(Shuffle)
+
+        val after = viewModel.state.value
+        assertNotEquals(before.vague?.text, after.vague?.text)
+        assertNotEquals(before.vague?.leftOpen, after.vague?.leftOpen)
+        assertEquals(3, after.otherDesigns.size)
+        assertTrue(after.otherDesigns.none { it in before.otherDesigns })
+        assertEquals(listOf(before, after), states)
+    }
+
     private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {
         viewModelScope.launch { effects.toList(it) }
     }
@@ -824,12 +865,14 @@ class DetailViewModelTest {
     private fun viewModel(
         id: Long = 1,
         templates: List<TemplateManifest> = listOf(musicCard03),
+        presets: Presets = samplePresets,
     ): DetailViewModel {
-        val templateRepository = FakeTemplateRepository(templates)
+        val templateRepository = FakeTemplateRepository(templates, presets = presets)
         return DetailViewModel(
             designs,
             templateRepository,
             ShuffleDesign(templateRepository),
+            FindOtherDesigns(templateRepository),
             RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
             DetailNavKey(DesignId(id)),
         )

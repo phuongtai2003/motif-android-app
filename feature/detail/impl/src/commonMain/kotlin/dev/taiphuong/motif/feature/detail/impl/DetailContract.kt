@@ -9,6 +9,8 @@ import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.usesToken
+import dev.taiphuong.motif.domain.design.prompt.VaguePrompt
+import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
 
 internal data class DetailUiState(
     val design: Design? = null,
@@ -25,6 +27,9 @@ internal data class DetailUiState(
     val includeScreenSizes: Boolean = true,
     val isLoading: Boolean = true,
     val asksToKeepChanges: Boolean = false,
+    val vague: VaguePrompt? = null,
+    val otherDesigns: List<Recipe> = emptyList(),
+    val promptView: PromptView = PromptView.FULL,
 ) {
     val isChanged: Boolean get() = recipe != manifest?.let { design?.recipe?.resolved(it) }
 
@@ -69,6 +74,8 @@ internal sealed interface DetailIntent {
     data class TogglePhrase(val token: String) : DetailIntent
 
     data class SetIncludeScreenSizes(val include: Boolean) : DetailIntent
+
+    data class SelectPromptView(val view: PromptView) : DetailIntent
 
     data class SetToken(val name: String, val value: TokenValue) : DetailIntent
 

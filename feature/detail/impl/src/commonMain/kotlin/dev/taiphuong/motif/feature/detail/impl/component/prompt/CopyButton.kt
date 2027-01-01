@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.detail.impl.component.prompt
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Button
 import androidx.compose.material3.CheckableDropdownMenuItem
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -51,17 +52,25 @@ internal fun CopyButton(
 }
 
 @Composable
+internal fun PlainCopyButton(prompt: String) {
+    Button(onClick = rememberCopy(prompt)) {
+        Text(text = stringResource(Res.string.detail_copy))
+    }
+}
+
+@Composable
 private fun CopyPromptButton(prompt: String) {
+    SplitButtonDefaults.LeadingButton(onClick = rememberCopy(prompt)) {
+        Text(text = stringResource(Res.string.detail_copy))
+    }
+}
+
+@Composable
+private fun rememberCopy(prompt: String): () -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val clipLabel = stringResource(Res.string.detail_prompt)
-    SplitButtonDefaults.LeadingButton(
-        onClick = {
-            scope.launch { clipboard.setClipEntry(plainTextClip(clipLabel, prompt)) }
-        },
-    ) {
-        Text(text = stringResource(Res.string.detail_copy))
-    }
+    return { scope.launch { clipboard.setClipEntry(plainTextClip(clipLabel, prompt)) } }
 }
 
 @Composable

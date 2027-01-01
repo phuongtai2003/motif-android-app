@@ -127,6 +127,24 @@ class DetailScreenScreenshotTest {
     fun blocksWide() =
         capture("blocksWide", brothBuddyState, darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
 
+    @Test
+    fun vaguePrompt() = capture("vaguePrompt", brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
+
+    @Test
+    fun vaguePromptWide() = capture(
+        name = "vaguePromptWide",
+        state = brothBuddyVagueState,
+        darkTheme = false,
+        widthDp = 840,
+        heightDp = 600,
+        density = 2f,
+    ) { scrollToPrompt() }
+
+    private fun SkikoComposeUiTest.scrollToPrompt() {
+        onNodeWithText("Font").performScrollTo()
+        onNodeWithText("Prompt").performScrollTo()
+    }
+
     private fun SkikoComposeUiTest.openPrimaryColor() {
         onNodeWithText("Primary").performScrollTo().performSemanticsAction(SemanticsActions.Expand)
         onNodeWithText("Accent").performScrollTo()

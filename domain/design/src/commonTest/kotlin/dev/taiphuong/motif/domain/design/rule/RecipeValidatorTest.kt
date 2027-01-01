@@ -32,7 +32,6 @@ class RecipeValidatorTest {
         ),
         prompt = "Design a music player card on a {bg} background.",
         responsivePrompt = "Keep the card at most 320px wide.",
-        vaguePrompt = "Design a music player card.",
     )
 
     private fun raw(

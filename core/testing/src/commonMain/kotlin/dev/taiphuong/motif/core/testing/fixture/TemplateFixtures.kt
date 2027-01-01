@@ -42,7 +42,6 @@ val musicCard03 = TemplateManifest(
         "Use a gradient from {primary} to {accent} for the square album art. " +
         "Set the title and subtitle in {text} with {font}. Add a round {primary} play button with {pressEase}.",
     responsivePrompt = "Keep the card at most 320px wide and centered on larger screens.",
-    vaguePrompt = "Design a nice modern music player card.",
 )
 
 val sampler01 = musicCard03.copy(

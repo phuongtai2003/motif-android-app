@@ -6,7 +6,7 @@ import kotlin.math.cbrt
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-private const val ALMOST_THE_SAME_COLOR_BELOW = 12.0
+internal const val ALMOST_THE_SAME_COLOR_BELOW = 12.0
 private val comparedColors = listOf("bg", "surface", "primary")
 
 private const val D65_WHITE_X = 0.95047

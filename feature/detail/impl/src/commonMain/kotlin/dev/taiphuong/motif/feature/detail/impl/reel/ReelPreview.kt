@@ -23,7 +23,6 @@ private val previewDesign = ReelDesign(
         tokens = previewRecipe.tokens,
         prompt = "",
         responsivePrompt = "",
-        vaguePrompt = "",
     ),
 )
 

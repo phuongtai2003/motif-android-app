@@ -13,12 +13,14 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TokenWording
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.sharedTokens
+import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.rule.ShuffleLocks
 import dev.taiphuong.motif.domain.design.rule.ShuffleResult
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
@@ -27,6 +29,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectPromptView
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -56,6 +59,7 @@ internal class DetailViewModel(
     private val designRepository: DesignRepository,
     private val templateRepository: TemplateRepository,
     private val shuffleDesign: ShuffleDesign,
+    private val findOtherDesigns: FindOtherDesigns,
     private val rateDesign: RateDesign,
     key: DetailNavKey,
 ) : ViewModel() {
@@ -65,6 +69,7 @@ internal class DetailViewModel(
     val effects: Flow<DetailEffect> = _effects.receiveAsFlow()
 
     private var tokenWording: Map<String, TokenWording> = emptyMap()
+    private var styleNames: Set<String> = emptySet()
     private var observation: Job? = null
     private var write: Job? = null
     private var shuffle: Job? = null
@@ -72,6 +77,7 @@ internal class DetailViewModel(
     init {
         viewModelScope.launch {
             tokenWording = templateRepository.tokenWording()
+            styleNames = templateRepository.presets().styles.map { it.name }.toSet()
             observe(key.designId)
         }
     }
@@ -89,6 +95,8 @@ internal class DetailViewModel(
             is SetIncludeScreenSizes -> _state.update {
                 it.copy(includeScreenSizes = intent.include).withCompiledPrompt()
             }
+
+            is SelectPromptView -> _state.update { it.copy(promptView = intent.view) }
 
             is SetToken -> _state.update { it.withToken(intent.name, intent.value) }
 
@@ -138,10 +146,15 @@ internal class DetailViewModel(
         val locks = ShuffleLocks(shown.lockedTokens, shown.isTemplateLocked, shown.areLooksLocked)
         shuffle = viewModelScope.launch {
             when (val result = shuffleDesign(recipe, locks)) {
-                is ShuffleResult.Shuffled -> _state.update { it.withShuffled(result) }
+                is ShuffleResult.Shuffled -> showShuffled(result)
                 ShuffleResult.EverythingLocked -> showMessage(DetailMessage.EVERYTHING_LOCKED)
             }
         }
+    }
+
+    private suspend fun showShuffled(result: ShuffleResult.Shuffled) {
+        val otherDesigns = findOtherDesigns(result.recipe)
+        _state.update { it.withShuffled(result, otherDesigns) }
     }
 
     private fun toggleSave() = launchWrite { design, recipe ->
@@ -233,6 +246,7 @@ internal class DetailViewModel(
 
     private suspend fun open(design: Design) {
         val manifest = templateRepository.manifestOf(design.recipe)
+        val otherDesigns = findOtherDesigns(design.recipe)
         _state.update {
             if (manifest == null) {
                 DetailUiState(isLoading = false)
@@ -243,6 +257,7 @@ internal class DetailViewModel(
                     recipe = recipe,
                     manifest = manifest,
                     swatches = recipe.colorsShownBy(manifest),
+                    otherDesigns = otherDesigns,
                     isLoading = false,
                 ).withCompiledPrompt()
             }
@@ -255,9 +270,12 @@ internal class DetailViewModel(
         return copy(recipe = recipe.copy(tokens = recipe.tokens + (name to value))).withCompiledPrompt()
     }
 
-    private fun DetailUiState.withShuffled(result: ShuffleResult.Shuffled): DetailUiState {
+    private fun DetailUiState.withShuffled(
+        result: ShuffleResult.Shuffled,
+        otherDesigns: List<Recipe>,
+    ): DetailUiState {
         if (design == null) return this
-        return withDesign(result.recipe, result.manifest)
+        return withDesign(result.recipe, result.manifest).copy(otherDesigns = otherDesigns)
     }
 
     private fun DetailUiState.withLook(look: BlockLook): DetailUiState {
@@ -275,6 +293,9 @@ internal class DetailViewModel(
 
     private fun DetailUiState.withCompiledPrompt(): DetailUiState {
         if (recipe == null || manifest == null) return this
-        return copy(prompt = compilePrompt(recipe, manifest, tokenWording, includeScreenSizes))
+        return copy(
+            prompt = compilePrompt(recipe, manifest, tokenWording, includeScreenSizes),
+            vague = vaguePromptOf(recipe, manifest, tokenWording, styleNames),
+        )
     }
 }

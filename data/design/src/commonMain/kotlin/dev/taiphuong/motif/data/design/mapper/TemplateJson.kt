@@ -27,7 +27,6 @@ internal fun parseTemplateManifest(json: String): TemplateManifest {
             tokens = root.obj("tokens").mapValues { (name, value) -> tokenValue(name, value) },
             prompt = root.text("prompt"),
             responsivePrompt = root.text("responsivePrompt"),
-            vaguePrompt = root.text("vaguePrompt"),
         )
     }
 }
