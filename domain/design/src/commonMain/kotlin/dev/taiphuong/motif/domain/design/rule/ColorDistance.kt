@@ -21,7 +21,7 @@ fun Recipe.looksAlmostLike(other: Recipe): Boolean = template == other.template 
         color == null || otherColor == null || colorDistance(color.hex, otherColor.hex) < ALMOST_THE_SAME_COLOR_BELOW
     }
 
-internal fun colorDistance(first: String, second: String): Double =
+fun colorDistance(first: String, second: String): Double =
     sqrt(toLab(first).zip(toLab(second)) { a, b -> (a - b).pow(2) }.sum())
 
 private fun toLab(hex: String): List<Double> {
