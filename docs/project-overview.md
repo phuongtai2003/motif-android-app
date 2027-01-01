@@ -1,6 +1,6 @@
 # Project overview
 
-The app has three layers: presentation, domain and data. Presentation and data depend on domain. All modules except `:app` and `:architecture-tests` are shared for Android and iOS. What the app does and what comes next: [motif.md](motif.md).
+The app has three layers: presentation, domain and data. Presentation and data depend on domain. All modules except `:app` and `:architecture-tests` are shared for Android and iOS. What the app does and what comes next: [motif.md](motif.md). Where each screen, rule and file is: [CLAUDE.md](../CLAUDE.md).
 
 ## Modules
 
@@ -59,21 +59,6 @@ Feed opens the reel, and the reel opens Detail:
 3. `FeedViewModel` reads pages from `DesignRepository`, an interface in `:domain:design`. `RoomDesignRepository` in `:data:design` implements it.
 4. A tap sends the intent `OpenDesign`, the ViewModel answers with the effect `ShowDetail`, and the entry calls `navigator.showDetail(ReelNavKey(id, list))`. The key comes from `:feature:detail:api`, so Feed never sees the `impl`.
 5. "Customize" in the reel opens `DetailNavKey(id)`. `DetailEntry.kt` passes the key to `DetailViewModel`. Every edit is one `SetToken` intent: check the value, change the recipe, compile the prompt again.
-
-## Where to find things
-
-| I want to change... | Go to |
-|---|---|
-| A screen or its ViewModel | `feature/<name>/impl` |
-| How another feature opens a screen | `feature/<name>/api`, then `./gradlew updateKotlinAbi` |
-| A business rule | `domain/<name>` |
-| Where data comes from | `data/<name>` |
-| Template defaults, prompts, styles, tones, theme texts | `data/design/assets` |
-| The list of models | `data/generation/models.json` |
-| A table, a query or the passphrase | `core/database` |
-| Panes, sheets, bar and rail | `PaneLayout.kt`, `SheetScenes.kt`, `AppDestination.kt` in `shared` |
-| The libraries for iOS | `IosLibraries.kt` in `build-logic`, and the two `.def` files |
-| A library version | `gradle/libs.versions.toml` |
 
 ## Models on the phone
 
