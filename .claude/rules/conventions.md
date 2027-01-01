@@ -1,7 +1,5 @@
 # Conventions
 
-Brief: `docs/motif.md`. Modules, testing strategy and known gaps: `docs/project-overview.md`. The developer's own rules: `preferences.md`. iOS: `ios.md`.
-
 ## Commands
 
 | What | Command |
