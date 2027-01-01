@@ -48,7 +48,7 @@ private struct Stars: View {
 
 private val star = """
 private struct Star: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         for index in 0..<10 {
             let angle = CGFloat(index) * .pi / 5
