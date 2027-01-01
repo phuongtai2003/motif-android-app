@@ -694,7 +694,7 @@ private struct StepButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: sign)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(textColor)
                 .frame(width: 44, height: 44)
         }
@@ -737,7 +737,7 @@ private struct StepButtonOnPanel: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: sign)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(textColorOnPanel)
                 .frame(width: 44, height: 44)
         }
@@ -943,9 +943,11 @@ private struct NavigationRow: View {
                     }
                     .foregroundStyle(textColor)
                     .lineLimit(1)
+                    .padding(.vertical, 6)
                     .frame(maxWidth: .infinity, minHeight: height)
                 }
                 .buttonStyle(SmallerWhilePressed())
+                .accessibilityLabel(item.name.isEmpty ? item.icon : item.name)
                 .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }

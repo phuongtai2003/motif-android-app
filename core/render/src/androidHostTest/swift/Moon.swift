@@ -72,9 +72,11 @@ private struct Ring: View {
                         .foregroundStyle(quietText)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
+                        .minimumScaleFactor(0.7)
                 }
             }
-            .frame(maxWidth: size * 0.62)
+            .frame(maxWidth: (size - 2 * 26) * 0.75)
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .frame(maxWidth: .infinity)

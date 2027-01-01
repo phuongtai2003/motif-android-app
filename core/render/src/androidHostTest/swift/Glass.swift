@@ -619,6 +619,7 @@ private struct Ring: View {
                 }
             }
             .frame(maxWidth: size * 0.62)
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .frame(maxWidth: .infinity)
@@ -658,6 +659,7 @@ private struct SmallRing: View {
                     .foregroundStyle(textColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    .frame(maxWidth: size * 0.62)
             }
             .frame(width: size, height: size)
             if !caption.isEmpty {
@@ -982,9 +984,11 @@ private struct NavigationRow: View {
                             .foregroundStyle(textColor)
                     }
                     .lineLimit(1)
+                    .padding(.vertical, 6)
                     .frame(maxWidth: .infinity, minHeight: height)
                 }
                 .buttonStyle(SmallerWhilePressed())
+                .accessibilityLabel(item.name.isEmpty ? item.icon : item.name)
                 .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }

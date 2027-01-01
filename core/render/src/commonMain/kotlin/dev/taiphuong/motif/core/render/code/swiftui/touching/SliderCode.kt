@@ -17,8 +17,8 @@ internal val sliderWithThumb = slider(
                 ZStack(alignment: .leading) {
                     trackColor
                         .overlay(alignment: .leading) { primary.frame(width: track.size.width * part) }
-                        .clipShape(Capsule(style: .circular))
                         .overlay { Capsule(style: .circular).strokeBorder(textColor, lineWidth: borderWidth) }
+                        .clipShape(Capsule(style: .circular))
                         .frame(height: 10)
                     Circle()
                         .fill(primary)
@@ -35,8 +35,8 @@ internal val sliderAsBlock = slider(
     """
                 trackColor
                     .overlay(alignment: .leading) { primary.frame(width: track.size.width * part) }
-                    .clipShape(sliderCorners)
                     .overlay { sliderCorners.strokeBorder(textColor, lineWidth: borderWidth) }
+                    .clipShape(sliderCorners)
                     .padding(.vertical, 1)
     """,
 )

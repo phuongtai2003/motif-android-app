@@ -843,7 +843,7 @@ private struct StepButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: sign)
-                .font(.system(size: 18, weight: .bold))
+                .font(.system(size: 22, weight: .semibold))
                 .foregroundStyle(onPrimary)
                 .frame(width: 44, height: 44)
                 .background(primary, in: Circle())
@@ -955,7 +955,7 @@ private struct NavigationRow: View {
                 }
                 .buttonStyle(SmallerWhilePressed())
                 .layoutPriority(isPicked ? 1 : 0)
-                .accessibilityLabel(item.name)
+                .accessibilityLabel(item.name.isEmpty ? item.icon : item.name)
                 .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }

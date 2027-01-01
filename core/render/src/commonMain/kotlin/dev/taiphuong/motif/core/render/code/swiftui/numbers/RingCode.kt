@@ -45,12 +45,17 @@ private struct RingLine: View {
 }
 """
 
-internal val thinRing = largeRing(line = "lineWidth: 10, lineCap: .round")
-internal val thickRing = largeRing(line = "lineWidth: 26, lineCap: .butt")
+internal val thinRing = largeRing(line = "lineWidth: 10, lineCap: .round", textWidth = "size * 0.62")
+internal val thickRing = largeRing(
+    line = "lineWidth: 26, lineCap: .butt",
+    textWidth = "(size - 2 * 26) * 0.75",
+    captionModifier = """
+                        .minimumScaleFactor(0.7)""",
+)
 internal val smallThinRing = smallRing(line = "lineWidth: 8, lineCap: .round")
 internal val smallThickRing = smallRing(line = "lineWidth: 12, lineCap: .butt")
 
-private fun largeRing(line: String): String = """
+private fun largeRing(line: String, textWidth: String, captionModifier: String = ""): String = """
 private struct Ring: View {
     let percent: Int
     var caption = ""
@@ -71,10 +76,11 @@ private struct Ring: View {
                         .style(size: 13, lineHeight: 16)
                         .foregroundStyle(quietText)
                         .multilineTextAlignment(.center)
-                        .lineLimit(2)
+                        .lineLimit(2)$captionModifier
                 }
             }
-            .frame(maxWidth: size * 0.62)
+            .frame(maxWidth: $textWidth)
+            .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
         .frame(maxWidth: .infinity)
@@ -106,6 +112,7 @@ private struct SmallRing: View {
                     .foregroundStyle(textColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                    .frame(maxWidth: size * 0.62)
             }
             .frame(width: size, height: size)$CAPTION_BELOW_RING
         }

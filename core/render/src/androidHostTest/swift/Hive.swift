@@ -45,7 +45,7 @@ private struct NavigationRow: View {
                 }
                 .buttonStyle(SmallerWhilePressed())
                 .layoutPriority(isPicked ? 1 : 0)
-                .accessibilityLabel(item.name)
+                .accessibilityLabel(item.name.isEmpty ? item.icon : item.name)
                 .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }

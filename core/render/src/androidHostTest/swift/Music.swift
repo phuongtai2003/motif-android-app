@@ -47,7 +47,7 @@ private struct PlayButton: View {
     var body: some View {
         Button { isPlaying.toggle() } label: {
             Image(systemName: isPlaying ? "pause.fill" : "play.fill")
-                .font(.system(size: 20))
+                .font(.system(size: 16))
                 .foregroundStyle(textColor)
                 .frame(width: 56, height: 56)
                 .background(primary, in: Circle())
@@ -82,6 +82,7 @@ private struct BlurredSpot: View {
             .overlay { Spot() }
             .blur(radius: 14)
             .mask { corners }
+            .background(pageColor, in: corners)
     }
 }
 

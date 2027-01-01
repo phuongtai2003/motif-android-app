@@ -28,6 +28,7 @@ internal val navigationWithPill = navigation(
                             .foregroundStyle(fillText)
                     }
                     .lineLimit(1)
+                    .padding(.vertical, 6)
                     .frame(maxWidth: .infinity, minHeight: height)
     """,
     look = """
@@ -50,6 +51,7 @@ internal val navigationWithLine = navigation(
                     }
                     .foregroundStyle(textColor)
                     .lineLimit(1)
+                    .padding(.vertical, 6)
                     .frame(maxWidth: .infinity, minHeight: height)
     """,
     look = """
@@ -73,8 +75,7 @@ internal val floatingNavigation = navigation(
                     .background(isPicked ? primary : Color.clear, in: Capsule(style: .circular))
     """,
     itemModifiers = """
-                .layoutPriority(isPicked ? 1 : 0)
-                .accessibilityLabel(item.name)""",
+                .layoutPriority(isPicked ? 1 : 0)""",
     look = """
         .padding(.horizontal, 8)
         .frame(minHeight: height)
@@ -97,6 +98,7 @@ private struct NavigationRow: View {
                     ${item.trim()}
                 }
                 .buttonStyle(SmallerWhilePressed())$itemModifiers
+                .accessibilityLabel(item.name.isEmpty ? item.icon : item.name)
                 .accessibilityAddTraits(isPicked ? .isSelected : [])
             }
         }$look
