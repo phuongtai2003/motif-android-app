@@ -13,13 +13,9 @@ AC-15 to AC-19 of `requirements.md`, and AC-13, which a real phone has to show.
 - **The details of the design are the questions.** For each one, code asks whether the guess names it. What the guess says about other things costs nothing.
 - **A list of phrases reads the guess,** without a model and without network. The longest phrase wins, and its words count for nothing else. So "radio button" isn't a button, "white space" isn't white, and "sans-serif" isn't a serif font, without a rule for each.
 - **With a model that arranges, it reads the guess too, and only adds.** It copies the words it means, and code drops an answer whose words don't stand in the guess. A failure of any kind leaves the result of the list, without a message.
-- **Tried on 1 January 2027** with 24 new guesses for 24 real designs, two of them in Vietnamese, which name 165 details:
-
-| Reader | Found | Wrong |
-|---|---|---|
-| The list | 138 (84%) | 1 |
-| The list and the model | 151 (92%) | 2 |
-
+- **Tried on 1 January 2027** with Gemma 4 E2B on a computer:
+  - 24 trial guesses, two of them in Vietnamese, which name 165 details: 149 found with the model (90%, 2 wrong), 138 without it (84%, 1 wrong).
+  - AC-16, 20 guesses by someone who hadn't seen the phrases, for 20 other designs, which name 153 details: 134 found with the model (88%, 1 wrong), 118 without it (77%, 0 wrong). A first round of 20 guesses had 7 wrong ones and led to the rule about the next word.
 - What lost: a list with regular expressions, which found 85% and is hard to read. The model alone found 55%. The model with the design's details in its prompt invented 48 of them.
 
 ## What counts
@@ -101,7 +97,7 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 - [x] 3. Phrases, colors and score (AC-15). `:domain:practice`: `words/GuessPhrases.kt`, `words/GuessReader.kt`, `words/NamedColors.kt`, `rule/ScoredDesign.kt`, `rule/PastGuessesRule.kt`, `model/`
 - [x] 4. Reading with a model (AC-16). `reading/GuessPrompt.kt`, `reading/GuessReply.kt`, `usecase/CheckGuess.kt`, `usecase/PickPracticeDesign.kt` (AC-17), `di/`
 - [x] 5. `:data:practice` with `RoomGuessRepository`, `FakeGuessRepository`, `settings.gradle.kts`, `SharedModules.kt`, `project-overview.md`
-- [ ] 6. AC-16: a worker that hasn't seen the phrases writes 20 new guesses and marks their details, the real code reads them with and without the real model
+- [x] 6. AC-16: a worker that hasn't seen the phrases writes 20 new guesses and marks their details, the real code reads them with and without the real model
 
 **Pull request 2, `milestone-10/5b-practice-screen`,** closes #424
 
@@ -147,7 +143,6 @@ By hand on the emulator and the iOS simulator, once: two guesses, the sheet, rot
 
 ## Risks
 
-- **I wrote the phrases and the 24 guesses,** so AC-16 can come out lower with guesses of someone else. Then missing phrases are added, and 20 other guesses decide.
 - **Saved state in a ViewModel is new here.** Step 7 starts with it. If Koin or Navigation don't pass it on, the screen keeps the text with `rememberSaveable`.
 - **"Practice" fills its place in the bar at 200% font size.** A picture shows it.
 - **Issues 422 and 423 change Customize and the Prompt sheet.** `main` is merged in before each final check.
@@ -155,3 +150,5 @@ By hand on the emulator and the iOS simulator, once: two guesses, the sheet, rot
 ## Checks
 
 For each pull request: review (stored data, and a model that reads typed text), testing, security testing, then the approver.
+
+- [x] Review: 4 problems in reading a guess, fixed (1 January 2027, 326cb0b)

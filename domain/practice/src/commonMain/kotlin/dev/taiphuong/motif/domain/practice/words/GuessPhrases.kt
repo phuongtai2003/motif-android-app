@@ -13,7 +13,8 @@ internal class GuessPhrase(
 private class WordPairs(val meaning: Meaning, val first: String, val second: String)
 
 private const val BIG = "big, huge, large, giant, enormous, oversized"
-private const val VALUES = "number, digit, value, figure, price, temperature, score, time, type"
+private const val VALUES = "number, digit, value, figure, price, temperature, score, time, type, " +
+    "total, amount, countdown, timer"
 private const val LINES = "border, outline, line, frame"
 
 private val phrasesOfTypes = mapOf(
@@ -21,7 +22,8 @@ private val phrasesOfTypes = mapOf(
     ComponentType.CARD to "card, widget, tile",
     ComponentType.BUTTON to "button, pill button, cta",
     ComponentType.INPUT to
-        "input, input field, text field, text box, field, search, search bar, search field, search box",
+        "input, input field, text field, text box, field, search, search bar, search field, search box, " +
+        "box to type in",
     ComponentType.TOGGLE to "toggle, switch, toggle switch",
     ComponentType.NAVIGATION to "navigation, navigation bar, nav bar, navbar, nav, tab, tab bar, bottom bar, " +
         "bottom menu, menu bar",
@@ -35,7 +37,7 @@ private val phrasesOfTypes = mapOf(
 
 private val phrasesOfBlocks = mapOf(
     BlockKind.HEADING to "heading, headline, title, header",
-    BlockKind.TEXT to "text, paragraph, sentence, story, description, quote, body text, short text",
+    BlockKind.TEXT to "text, paragraph, sentence, story, description, quote, body text, short text, comment, note",
     BlockKind.CAPTION to "caption, subtitle, label, small text, badge, pill",
     BlockKind.TWO_SIDES to "versus, vs, against, scoreboard, score board, two sides",
     BlockKind.LINES to "lyrics, poem, verse, song lines, centered lines",
@@ -56,12 +58,13 @@ private val phrasesOfBlocks = mapOf(
     BlockKind.SECOND_BUTTON to "link, second button, secondary button, text button, outline button, outlined button, " +
         "underlined, underlined text, underlined link",
     BlockKind.FIELD to "field, input, input field, text field, text box, textbox, search, search bar, search field, " +
-        "search box",
+        "search box, box to type in",
     BlockKind.SWITCH to "switch, toggle, toggle switch",
     BlockKind.SLIDER to "slider, knob",
     BlockKind.STEPPER to "stepper, counter, plus, minus",
     BlockKind.KEYS to "keys, keypad, key pad, keyboard, number pad, dial pad",
-    BlockKind.CHOICE to "choice, option, radio, radio button, chip, segmented, choose, select, picker, answers",
+    BlockKind.CHOICE to "choice, option, radio, radio button, chip, segmented, choose, select, picker, answers, " +
+        "switcher",
     BlockKind.CALENDAR to "calendar, month, month view",
     BlockKind.NAVIGATION to
         "navigation, navigation bar, nav bar, navbar, nav, tab, tab bar, bottom bar, bottom menu, " +
@@ -82,8 +85,8 @@ private val phrasesOfLook = mapOf(
     Meaning.Space.TIGHT to "tight, compact, dense, little space, narrow spacing",
     Meaning.Space.COMFORTABLE to "comfortable",
     Meaning.Space.AIRY to
-        "airy, spacious, roomy, generous, lots of space, lots of white space, white space, whitespace, " +
-        "breathing room, wide spacing, loose",
+        "airy, spacious, roomy, generous, lots of space, lots of room, room between, lots of white space, " +
+        "white space, whitespace, breathing room, wide spacing, loose",
     Meaning.Border.ANY to "border, bordered, outline, outlined, frame, framed",
     Meaning.SeeThrough to "glass, glassy, frosted, blur, blurry, blurred, transparent, translucent, see through, " +
         "almost solid",
@@ -95,6 +98,7 @@ private val pairsWithWordsBetween = listOf(
     WordPairs(Meaning.Corners.ROUND, "round", "corner, edge, panel, card, box"),
     WordPairs(Meaning.Corners.ROUND, "corner, edge", "round"),
     WordPairs(Meaning.Corners.SHARP, "square, squared, hard", "corner, edge"),
+    WordPairs(Meaning.Corners.SHARP, "corner, edge", "square, sharp"),
     WordPairs(Meaning.Space.COMFORTABLE, "medium, normal", "spacing, padding"),
     WordPairs(Meaning.Border.THIN, "thin, hairline, fine, subtle, slim, delicate", LINES),
     WordPairs(Meaning.Border.THICK, "thick, bold, heavy, strong, fat, chunky", LINES),

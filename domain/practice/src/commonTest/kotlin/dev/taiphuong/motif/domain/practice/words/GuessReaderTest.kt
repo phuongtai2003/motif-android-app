@@ -110,6 +110,9 @@ class GuessReaderTest {
         assertMeanings("cream text")
         assertEquals(listOf(setOf(DetailKind.TEXT_COLOR)), readPhrases("cream text").colors.map { it.allowedKinds })
         assertMeanings("cream, text", Block(BlockKind.TEXT))
+        assertMeanings("white text field", Type(ComponentType.INPUT), Block(BlockKind.FIELD))
+        assertMeanings("white text boxes", Type(ComponentType.INPUT), Block(BlockKind.FIELD))
+        assertMeanings("blue text button", Block(BlockKind.SECOND_BUTTON))
     }
 
     @Test
@@ -121,6 +124,18 @@ class GuessReaderTest {
             Meaning.Corners.ROUND,
         )
         assertEquals(listOf("white"), colorsOf("white pill button"))
+    }
+
+    @Test
+    fun `words of other people for the same parts count`() {
+        listOf("big total", "amount in huge", "large countdown", "giant timer").forEach {
+            assertMeanings(it, Block(BlockKind.BIG_VALUE))
+        }
+        assertMeanings("switcher", Block(BlockKind.CHOICE))
+        assertMeanings("a box to type in", Type(ComponentType.INPUT), Block(BlockKind.FIELD))
+        listOf("comment", "notes").forEach { assertMeanings(it, Block(BlockKind.TEXT)) }
+        listOf("lots of room", "room between them").forEach { assertMeanings(it, Meaning.Space.AIRY) }
+        listOf("corners are almost square", "edges very sharp").forEach { assertMeanings(it, Meaning.Corners.SHARP) }
     }
 
     private fun partsAndType(): Array<Meaning> = arrayOf(

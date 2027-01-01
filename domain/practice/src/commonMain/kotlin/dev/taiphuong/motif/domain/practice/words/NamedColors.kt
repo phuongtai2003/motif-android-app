@@ -85,6 +85,8 @@ private val tonesByWord =
     listOf("dark", "deep", "darkest", "midnight").associateWith { Tone.DARK } +
         listOf("light", "pale", "pastel", "soft", "lightest", "baby").associateWith { Tone.LIGHT }
 
+private val partsThatStartWithText = listOf("field", "box", "button")
+
 private val toneWords = tonesByWord.keys + setOf("bright", "muted")
 
 internal fun colorsIn(words: List<String>, freeWords: List<String?>): List<NamedColor> =
@@ -117,7 +119,8 @@ internal fun colorsNamedBy(colors: List<NamedColor>, hexByKind: Map<DetailKind, 
     }.toSet()
 
 internal fun isTextAfterColor(words: List<String>, place: Int): Boolean =
-    words[place].isFormOf("text") && colorNamed(words.getOrNull(place - 1)) != null
+    words[place].isFormOf("text") && colorNamed(words.getOrNull(place - 1)) != null &&
+        partsThatStartWithText.none { words.getOrNull(place + 1)?.isFormOf(it) == true }
 
 private fun isToneOrColor(word: String?): Boolean = word in toneWords || colorNamed(word) != null
 
