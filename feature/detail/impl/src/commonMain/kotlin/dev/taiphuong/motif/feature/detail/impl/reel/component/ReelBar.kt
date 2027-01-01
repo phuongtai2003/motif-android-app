@@ -46,6 +46,7 @@ import dev.taiphuong.motif.feature.detail.impl.detail_type_loader
 import dev.taiphuong.motif.feature.detail.impl.detail_type_navigation
 import dev.taiphuong.motif.feature.detail.impl.detail_type_screen
 import dev.taiphuong.motif.feature.detail.impl.detail_type_toggle
+import dev.taiphuong.motif.feature.detail.impl.detail_type_widget
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelIntent
 import org.jetbrains.compose.resources.DrawableResource
@@ -133,6 +134,7 @@ private fun ReelDesign.tagName(kind: TagKind): String? =
 
 private fun ComponentType.labelResource(): StringResource = when (this) {
     ComponentType.SCREEN -> Res.string.detail_type_screen
+    ComponentType.WIDGET -> Res.string.detail_type_widget
     ComponentType.CARD -> Res.string.detail_type_card
     ComponentType.BUTTON -> Res.string.detail_type_button
     ComponentType.INPUT -> Res.string.detail_type_input

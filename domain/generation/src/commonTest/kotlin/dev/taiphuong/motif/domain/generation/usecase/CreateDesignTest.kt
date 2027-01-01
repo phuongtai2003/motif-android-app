@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.generation.usecase
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.typesKnownToModels
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -241,7 +242,7 @@ class CreateDesignTest {
             ComponentType.DATE_PICKER to "days: June | 14",
             ComponentType.EMPTY_STATE to "art: 🐚\ntitle: No shells yet",
         )
-        assertEquals(ComponentType.entries.toSet(), linesOfTypes.keys)
+        assertEquals(typesKnownToModels.toSet(), linesOfTypes.keys)
 
         linesOfTypes.forEach { (type, lines) ->
             if (type == ComponentType.SCREEN) queueReplies("Look: ring")

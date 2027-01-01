@@ -45,14 +45,14 @@ internal fun ArrangedDesign(arrangement: BlockArrangement, tokens: DesignTokens)
                 val page = remember(arrangement, tokens.space, width, height, countLines) {
                     placeBlocks(arrangement, tokens.space.value.roundToInt(), width, height, countLines)
                 }
-                AtPageScale(page.scale) { Page(page, arrangement, tokens, countLines) }
+                Scaled(page.scale) { Page(page, arrangement, tokens, countLines) }
             }
         }
     }
 }
 
 @Composable
-private fun AtPageScale(scale: Float, content: @Composable () -> Unit) {
+internal fun Scaled(scale: Float, content: @Composable () -> Unit) {
     CompositionLocalProvider(
         LocalDensity provides Density(LocalDensity.current.density * scale, fontScale = 1f),
         LocalDesignScale provides LocalDesignScale.current * scale,

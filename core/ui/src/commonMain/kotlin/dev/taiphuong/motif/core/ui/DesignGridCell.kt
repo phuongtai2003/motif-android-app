@@ -137,6 +137,7 @@ private fun SaveButton(isSaved: Boolean, onSavedChange: (Boolean) -> Unit) {
 
 private fun ComponentType.descriptionResource(): StringResource = when (this) {
     ComponentType.SCREEN -> Res.string.design_grid_screen
+    ComponentType.WIDGET -> Res.string.design_grid_widget
     ComponentType.CARD -> Res.string.design_grid_card
     ComponentType.BUTTON -> Res.string.design_grid_button
     ComponentType.INPUT -> Res.string.design_grid_input

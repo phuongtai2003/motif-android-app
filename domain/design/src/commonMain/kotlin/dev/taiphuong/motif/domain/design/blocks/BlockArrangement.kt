@@ -1,27 +1,37 @@
 package dev.taiphuong.motif.domain.design.blocks
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 
 internal const val MOST_BLOCKS_IN_ROW = 2
 private const val MOST_ROWS_IN_ONE_COLUMN = 2
+private val widgetsWithoutScene = setOf(WidgetKind.MONTH, WidgetKind.WEATHER, WidgetKind.PROGRESS)
 
 data class BlockArrangement(
     val type: ComponentType,
     val rows: List<BlockRow>,
     val looks: Map<BlockKind, BlockLook> = emptyMap(),
+    val widget: WidgetKind? = null,
 ) {
     init {
+        require((type == ComponentType.WIDGET) == (widget != null)) {
+            "Only a widget has a kind, not $type with $widget."
+        }
         require(rows.isNotEmpty()) { "An arrangement needs a block." }
         require(looks.all { (kind, look) -> look.kind == kind }) { "A look belongs to another kind: $looks" }
         require(looks.keys.all { it in kinds }) { "A look belongs to no block: $looks" }
     }
 
-    val kinds: Set<BlockKind> get() = rows.flatMap { row -> row.blocks.map { it.kind } }.toSet()
+    val kinds: Set<BlockKind>
+        get() = (rows.flatMap { row -> row.blocks.map { it.kind } } + widget?.filled.orEmpty()).toSet()
 
     internal val hasTwoColumnsWhenWide: Boolean
         get() = type == ComponentType.SCREEN && rows.size > MOST_ROWS_IN_ONE_COLUMN
 
     fun lookOf(kind: BlockKind): BlockLook = looks[kind] ?: kind.defaultLook
+
+    fun looksFor(kind: BlockKind): List<BlockLook> =
+        if (widget in widgetsWithoutScene) kind.looks - BlockLook.PICTURE_SCENE else kind.looks
 }
 
 data class BlockRow(val blocks: List<Block>, val isOnPanel: Boolean) {

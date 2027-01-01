@@ -4,6 +4,7 @@
     <string name="feed_model_benchmark">Model benchmark</string>
     <string name="feed_type_all">All</string>
     <string name="feed_type_screen">Screens</string>
+    <string name="feed_type_widget">Widgets</string>
     <string name="feed_type_card">Cards</string>
     <string name="feed_type_button">Buttons</string>
     <string name="feed_type_input">Inputs</string>

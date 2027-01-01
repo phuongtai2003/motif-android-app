@@ -8,6 +8,8 @@ import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -48,6 +50,28 @@ class DesignRowsTest {
             arranged.blocksJson,
         )
         assertNull(row.blocksJson)
+    }
+
+    @Test
+    fun `a widget is the same after a way through a row`() {
+        val quote = readWidget("art: 📖\nlabel: Today's line\ntitle: One\ntitle: Two", WidgetKind.QUOTE)
+            ?.copy(looks = mapOf(BlockKind.HEADING to BlockLook.HEADING_MARKER))
+        val recipe = sampleRecipes.first().copy(blocks = checkNotNull(quote))
+
+        val widgetRow = recipe.toRow(ComponentType.WIDGET, DesignSource.FEED, createdAt = 5)
+
+        assertEquals(recipe, widgetRow.toDesign()?.recipe)
+        assertNull(widgetRow.copy(blocksJson = widgetRow.blocksJson?.replace("QUOTE", "POEM")).toDesign())
+    }
+
+    @Test
+    fun `a design that was stored before widgets reads as it was`() {
+        val stored = """{"type":"SCREEN","rows":[{"isOnPanel":true,"blocks":[{"kind":"BIG_VALUE",""" +
+            """"lines":[["2.4 m","High tide"]]}]}],"looks":{"BIG_VALUE":"BIG_VALUE_PLAIN"}}"""
+
+        val expected = readBlocks("> big: 2.4 m | High tide", ComponentType.SCREEN)
+            ?.copy(looks = mapOf(BlockKind.BIG_VALUE to BlockLook.BIG_VALUE_PLAIN), widget = null)
+        assertEquals(expected, row.copy(blocksJson = stored).toDesign()?.recipe?.blocks)
     }
 
     @Test

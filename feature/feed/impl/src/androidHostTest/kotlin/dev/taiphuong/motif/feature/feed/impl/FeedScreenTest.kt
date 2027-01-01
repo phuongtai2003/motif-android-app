@@ -60,6 +60,7 @@ import androidx.lifecycle.Lifecycle
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
@@ -277,7 +278,7 @@ class FeedScreenTest {
             hasIcon(chip)
         }
         assertEquals(listOf("All"), chipsWithCheck)
-        assertEquals(ComponentType.entries.size + 1, chips.size)
+        assertEquals(typesInFeed.size + 1, chips.size)
     }
 
     @Test

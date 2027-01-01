@@ -37,7 +37,12 @@ fun pageSizeOf(type: ComponentType): PageSize = when (type) {
     ComponentType.DATE_PICKER,
     -> PageSize(280f, 350f)
 
-    ComponentType.CARD, ComponentType.LIST, ComponentType.CHART, ComponentType.EMPTY_STATE -> PageSize(360f, 450f)
+    ComponentType.WIDGET,
+    ComponentType.CARD,
+    ComponentType.LIST,
+    ComponentType.CHART,
+    ComponentType.EMPTY_STATE,
+    -> PageSize(360f, 450f)
 }
 
 class PageParts(

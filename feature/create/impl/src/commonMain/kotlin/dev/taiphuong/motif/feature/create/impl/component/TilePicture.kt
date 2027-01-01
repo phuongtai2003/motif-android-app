@@ -82,6 +82,7 @@ internal fun TypePicture(type: ComponentType, canMakeType: Boolean, size: Dp) {
 private val ComponentType.icon: DrawableResource
     get() = when (this) {
         ComponentType.SCREEN -> MotifIcons.TypeScreen
+        ComponentType.WIDGET -> MotifIcons.Interests
         ComponentType.CARD -> MotifIcons.TypeCard
         ComponentType.BUTTON -> MotifIcons.TypeButton
         ComponentType.INPUT -> MotifIcons.TypeInput

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.testing.fixture.placementProblems
 import dev.taiphuong.motif.core.testing.fixture.screenSizes
 import dev.taiphuong.motif.data.design.mapper.asObject
@@ -67,7 +68,7 @@ class ReadyMadeFilesTest {
         assertEquals(themes.sorted(), READY_MADE_JSON_BY_FILE.keys.map { it.removeSuffix(".json") })
         themes.forEach { theme ->
             val counts = designs.filter { it.theme == theme }.groupingBy { it.blocks.type }.eachCount()
-            val expected = ComponentType.entries.associateWith { type ->
+            val expected = typesInFeed.associateWith { type ->
                 if (type == ComponentType.SCREEN) SCREENS_OF_A_THEME else DESIGNS_OF_ANOTHER_TYPE
             }
             assertEquals(expected, counts, theme)

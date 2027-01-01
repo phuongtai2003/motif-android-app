@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.DisplayOnly
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.render.widget.WidgetHomeScreen
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.model.Recipe
 
@@ -33,6 +34,7 @@ fun DesignPreview(recipe: Recipe, modifier: Modifier = Modifier, size: DpSize = 
             when (val type = recipe.blocks?.type) {
                 null -> LiveDesign(recipe, size, Modifier.fillMaxSize())
                 ComponentType.SCREEN -> TopOfScreen(recipe)
+                ComponentType.WIDGET -> WidgetHomeScreen(recipe, Modifier.fillMaxSize(), showsLarge = false)
                 else -> LiveDesign(recipe, designPageSize(type), Modifier.fillMaxSize())
             }
         }

@@ -6,6 +6,8 @@ import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.placeholder
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.widget.sizesPrompt
+import dev.taiphuong.motif.domain.design.widget.widgetPrompt
 import kotlin.math.roundToInt
 
 const val ARRANGED_TEMPLATE = "arranged"
@@ -57,7 +59,8 @@ suspend fun TemplateRepository.manifestOf(recipe: Recipe): TemplateManifest? =
     recipe.blocks?.toManifest(recipe.title) ?: template(recipe.template)
 
 fun BlockArrangement.toManifest(title: String): TemplateManifest {
-    val prompt = promptOf(title)
+    val titleWithoutBraces = title.filterNot { it == '{' || it == '}' }
+    val prompt = if (widget == null) promptOf(titleWithoutBraces) else widgetPrompt(titleWithoutBraces)
     return TemplateManifest(
         id = ARRANGED_TEMPLATE,
         type = type,
@@ -66,7 +69,7 @@ fun BlockArrangement.toManifest(title: String): TemplateManifest {
         slots = emptyMap(),
         tokens = tokensIn(prompt),
         prompt = prompt,
-        responsivePrompt = responsivePrompt(),
+        responsivePrompt = widget?.sizesPrompt() ?: responsivePrompt(),
     )
 }
 
@@ -81,9 +84,8 @@ private fun tokensIn(prompt: String): Map<String, TokenValue> {
 
 private fun BlockArrangement.promptOf(title: String): String {
     val article = if (type.componentName.first() in "aeiou") "an" else "a"
-    val titleWithoutBraces = title.filterNot { it == '{' || it == '}' }
     return listOfNotNull(
-        "Design $article ${type.componentName} ${quote(titleWithoutBraces)} on a {bg} background, " +
+        "Design $article ${type.componentName} ${quote(title)} on a {bg} background, " +
             "with {text} text in {font}.",
         "From top to bottom: ${rows.groupedByPanel().joinToString(" ", transform = ::sentenceOf)}",
         panelSentence(),

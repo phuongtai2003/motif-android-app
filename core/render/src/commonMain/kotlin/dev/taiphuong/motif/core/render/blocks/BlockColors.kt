@@ -41,6 +41,13 @@ internal data class PageColors(
     val primaryCircle: Color,
 )
 
+@Immutable
+internal data class WidgetColors(
+    val blocks: BlockColors,
+    val accentCircle: Color,
+    val primaryCircle: Color,
+)
+
 internal fun DesignTokens.pageColors(): PageColors {
     val panel = surface.copy(alpha = surfaceAlpha)
     val fillOnPanel = bg.copy(alpha = FILL_ON_PANEL_ALPHA)
@@ -53,6 +60,15 @@ internal fun DesignTokens.pageColors(): PageColors {
         accentCircle = accentCircle,
         primaryCircle = primaryCircle,
     )
+}
+
+internal fun DesignTokens.widgetColors(): WidgetColors {
+    val widget = bg.copy(alpha = surfaceAlpha)
+    val panel = surface.copy(alpha = surfaceAlpha)
+    val accentCircle = softCircle(accent, widget, panel)
+    val primaryCircle = softCircle(primary, widget, panel)
+    val behindBlocks = listOf(bg, accentCircle, primaryCircle).map { widget.compositeOver(it) }
+    return WidgetColors(blockColors(behindBlocks, fill = panel), accentCircle, primaryCircle)
 }
 
 internal fun isReadable(text: Color, background: Color): Boolean =

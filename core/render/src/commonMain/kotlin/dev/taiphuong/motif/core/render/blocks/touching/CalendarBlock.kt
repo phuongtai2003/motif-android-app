@@ -44,7 +44,8 @@ private val LargestTileRadius = 9.dp
 @Composable
 internal fun CalendarBlock(block: Block, look: BlockLook, tokens: DesignTokens, colors: BlockColors) {
     val month = block.value(0)
-    val emptyDays = emptyDaysBefore(month)
+    val year = block.value(2).toIntOrNull()
+    val emptyDays = emptyDaysBefore(month, year)
     var pickedDay by remember(block) { mutableIntStateOf(block.value(1).toInt()) }
     Column(Modifier.fillMaxSize()) {
         BlockText(month, BlockTextStyle.Subheading, colors.text, Modifier.height(30.dp))
@@ -53,12 +54,12 @@ internal fun CalendarBlock(block: Block, look: BlockLook, tokens: DesignTokens, 
                 BlockText(weekday, BlockTextStyle.Small, colors.quiet, Modifier.weight(1f), align = TextAlign.Center)
             }
         }
-        repeat(weeksInMonth(month)) { week ->
+        repeat(weeksInMonth(month, year)) { week ->
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                 repeat(DAYS_IN_WEEK) { weekday ->
                     val day = week * DAYS_IN_WEEK + weekday - emptyDays + 1
                     val cell = Modifier.weight(1f).fillMaxHeight()
-                    if (day in 1..daysInMonth(month)) {
+                    if (day in 1..daysInMonth(month, year)) {
                         Day(
                             day = day,
                             isPicked = day == pickedDay,

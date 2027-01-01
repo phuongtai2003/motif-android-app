@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.core.testing.fixture
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.ReadyMade
 
@@ -23,7 +24,7 @@ private val themes = listOf(
 )
 
 val sampleReadyMade: List<ReadyMade> = themes.flatMap { theme ->
-    ComponentType.entries.flatMap { type ->
+    typesInFeed.flatMap { type ->
         val count = if (type == ComponentType.SCREEN) SCREENS_OF_A_THEME else DESIGNS_OF_EACH_OTHER_TYPE
         List(count) { index -> readyMade(theme, type, number = index + 1) }
     }

@@ -204,7 +204,7 @@ private fun FailureReason.texts(): PanelTexts = when (this) {
 }
 
 private fun ComponentType.noTemplateTitle(): StringResource = when (this) {
-    ComponentType.CARD, ComponentType.BUTTON -> Res.string.create_unknown
+    ComponentType.WIDGET, ComponentType.CARD, ComponentType.BUTTON -> Res.string.create_unknown
     ComponentType.SCREEN -> Res.string.create_no_screen
     ComponentType.INPUT -> Res.string.create_no_input
     ComponentType.TOGGLE -> Res.string.create_no_toggle

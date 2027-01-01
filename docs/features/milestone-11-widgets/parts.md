@@ -25,11 +25,11 @@ Part 2 can run beside 3 or 4, and 5 beside 6. AC-6 to AC-9 are met on Android af
 
 Two pull requests:
 
-1. The seven kinds in `:domain:design` and `:core:render`: three layouts for each group, in any area, with the places of the texts that change. Hidden.
+1. The seven kinds in `:domain:design` and `:core:render`: a drawing for each kind and size. Hidden.
 2. The type `WIDGET`: ready-made widgets for each theme, Feed and its bar, the reel with the small home screen, Customize, the prompt, Library and Practice.
 
 - **Hidden from users:** "Add to home screen" comes with part 3.
-- **Decide in the plan:** how many widgets a page of Feed has, whether "Compose" and "SwiftUI" also cover a widget with its three sizes, the sentences of a widget's prompt, and how a real month gets into `CalendarBlock`, which today knows no year.
+- **Plan:** `plan-part-1.md`.
 
 ## Part 2: a widget from a typed request
 
@@ -45,7 +45,7 @@ Two pull requests:
 1. `:domain:widget` and `:data:widget`: the values for the next days with a set clock, and the files of a widget. Hidden.
 2. `:feature:widget`: the widget, "Add to home screen", the sheet of the countdown, the three steps by hand, and the change at midnight.
 
-- **Keep from the trials:** the size and place of each text comes from the drawing in Compose. Remove the old texts before adding new ones, because the home screen reuses them. Draw rounded corners. Keep the picked design before asking, because the first update comes before the answer. Go to the home screen after each success: without that, the fourth widget in a row crashed the emulator's home screen, and all four were lost.
+- **Keep from the trials:** the size and place of each text comes from the drawing in Compose, which part 1 doesn't report yet. Remove the old texts before adding new ones, because the home screen reuses them. Draw rounded corners. Keep the picked design before asking, because the first update comes before the answer. Go to the home screen after each success: without that, the fourth widget in a row crashed the emulator's home screen, and all four were lost.
 - **Decide in the plan:** the alarm for the change of the day. A window of 10 minutes needs no permission.
 - **At the end:** a real Android phone, asked for then: 10 minutes for adding a widget, and one night for the change of the day on a phone that stops background work.
 
@@ -68,7 +68,7 @@ Two pull requests:
 1. Cities and forecasts from Open-Meteo in `:data:widget`, the values for each hour, and the architecture test for the new connection. Hidden.
 2. The sheet with the city, the credit, and new forecasts in the background on both platforms.
 
-- **Decide in the plan:** whether the iPhone's widget gets the forecast itself, which WidgetKit allows, or only Motif does. `NetworkRulesTest` and two rules in `conventions.md` change with it: today nothing but model downloads goes online, and nothing opens an address.
+- **Decide in the plan:** whether the iPhone's widget gets the forecast itself, which WidgetKit allows, or only Motif does, and how a long city name such as "Copenhagen" fits into 2 x 2. `NetworkRulesTest` and two rules in `conventions.md` change with it: today nothing but model downloads goes online, and nothing opens an address.
 
 ## Part 6: design of the day
 

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.design.blocks
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesKnownToModels
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import kotlin.math.ceil
 import kotlin.random.Random
@@ -22,7 +23,7 @@ class FitIntoPageTest {
 
     @Test
     fun `blocks that don't fit leave from the end`() {
-        ComponentType.entries.forEach { type ->
+        typesKnownToModels.forEach { type ->
             val crowded = checkNotNull(readBlocks(crowdedLines, type))
 
             val fitted = crowded.fitIntoPage()
@@ -36,7 +37,7 @@ class FitIntoPageTest {
     fun `what stays has 75 percent of its size with any font and space and look`() {
         val random = Random(9)
         val arrangements = sampleBlocks.map { it.arrangement } +
-            ComponentType.entries.map { checkNotNull(readBlocks(crowdedLines, it)) }
+            typesKnownToModels.map { checkNotNull(readBlocks(crowdedLines, it)) }
         arrangements.map { it.fitIntoPage() }.forEach { arrangement ->
             val page = pageSizeOf(arrangement.type)
             listOf(narrowFont, commonFont, guessLinesInWidestFont).forEach { font ->

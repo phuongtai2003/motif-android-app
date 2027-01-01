@@ -5,12 +5,18 @@ import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockRow
 import dev.taiphuong.motif.domain.design.blocks.addRow
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 
 data class BlocksOfType(val main: List<BlockKind>, val others: List<BlockKind>)
 
 val ComponentType.blocks: BlocksOfType
     get() = when (this) {
         ComponentType.SCREEN -> BlocksOfType(main = emptyList(), others = BlockKind.entries)
+
+        ComponentType.WIDGET -> BlocksOfType(
+            main = emptyList(),
+            others = WidgetKind.entries.flatMap { it.own }.distinct(),
+        )
 
         ComponentType.CARD -> BlocksOfType(
             main = listOf(BlockKind.HEADING),
