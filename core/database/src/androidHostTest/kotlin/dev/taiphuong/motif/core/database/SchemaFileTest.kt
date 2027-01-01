@@ -15,6 +15,7 @@ class SchemaFileTest {
     private val tablesOfVersion2 = tablesOfVersion(2)
     private val tablesOfVersion3 = tablesOfVersion(3)
     private val tablesOfVersion4 = tablesOfVersion(4)
+    private val tablesOfVersion5 = tablesOfVersion(5)
 
     @Test
     fun `version 1 has the three tables`() {
@@ -80,6 +81,18 @@ class SchemaFileTest {
         assertEquals("REAL", answered.getValue("affinity").jsonPrimitive.content)
         assertEquals("true", answered.getValue("notNull").jsonPrimitive.content)
         assertEquals("0", answered.getValue("defaultValue").jsonPrimitive.content)
+    }
+
+    @Test
+    fun `version 5 only adds the guesses without their text and without a link to the design`() {
+        val guesses = tablesOfVersion5.getValue("guess_attempts")
+
+        assertEquals(tablesOfVersion4, tablesOfVersion5 - "guess_attempts")
+        assertEquals(
+            setOf("id", "designId", "found", "total", "missedKinds", "createdAt"),
+            guesses.columnNames(),
+        )
+        assertTrue("FOREIGN KEY" !in guesses.getValue("createSql").jsonPrimitive.content)
     }
 
     private fun tablesOfVersion(version: Int): Map<String, JsonObject> {
