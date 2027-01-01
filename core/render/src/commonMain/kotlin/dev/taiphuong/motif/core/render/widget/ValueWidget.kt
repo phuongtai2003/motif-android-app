@@ -31,7 +31,7 @@ private fun SmallValue(design: WidgetDesign, widestValue: String) {
     val hasRoomForCaption = design.lookOf(BlockKind.BIG_VALUE) != BlockLook.BIG_VALUE_FILLED &&
         design.lookOf(BlockKind.CAPTION) != BlockLook.CAPTION_CHIP
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) { if (hasRoomForCaption) Caption(design) }
             Picture(design, 46.dp)
         }

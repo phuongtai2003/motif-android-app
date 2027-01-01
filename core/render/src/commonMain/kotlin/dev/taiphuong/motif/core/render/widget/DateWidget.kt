@@ -21,7 +21,7 @@ import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 
 internal const val WIDEST_WEEKDAY = "Wednesday"
-internal const val WIDEST_DAY = "28"
+internal const val WIDEST_DAY = "00"
 
 @Composable
 internal fun DateWidget(design: WidgetDesign, size: WidgetSize) {

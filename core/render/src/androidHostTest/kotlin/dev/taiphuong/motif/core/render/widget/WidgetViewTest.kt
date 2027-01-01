@@ -40,7 +40,7 @@ class WidgetViewTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `no text leaves a widget and no value is cut in any font and size with the loudest looks`() {
+    fun `no text leaves a widget or covers its picture and no value is cut in any font and size`() {
         var widget by mutableStateOf(loudWidgets.first())
         composeRule.setContent { key(widget) { widget.Draw() } }
 

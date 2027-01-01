@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -21,12 +22,16 @@ import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
+import dev.taiphuong.motif.domain.design.widget.blocksAt
 import dev.taiphuong.motif.domain.design.widget.readWidget
 import kotlinx.datetime.LocalDate
 
 private const val ROUNDING = 1f
 private val widestSpace = "space" to TokenValue.Number(40)
 private val longestDays = listOf(LocalDate(2026, 9, 30), LocalDate(2026, 8, 31))
+private val kindsThatChangeEachDay = setOf(WidgetKind.DATE, WidgetKind.MONTH, WidgetKind.QUOTE)
+private val daysWithOtherDigits = listOf(LocalDate(2026, 9, 20), LocalDate(2026, 9, 28))
+private const val PADDING_OF_A_MARKER = 6f
 
 private val longestLines = mapOf(
     WidgetKind.CLOCK to "art: ☕\nlabel: Coffee at the harbour",
@@ -35,7 +40,8 @@ private val longestLines = mapOf(
     WidgetKind.WEATHER to "label: Thành phố Hồ Chí Minh",
     WidgetKind.COUNTDOWN to "art: ✈️\nlabel: days until the big birthday",
     WidgetKind.PROGRESS to "art: 🚀",
-    WidgetKind.QUOTE to "art: 💪\nlabel: Fuel your will\ntitle: Push past limits to unlock new power at dawn.",
+    WidgetKind.QUOTE to "art: 💪\nlabel: Fuel your will\ntitle: Push past limits to unlock new power at dawn.\n" +
+        "title: The meeting about meetings ran late.\ntitle: This coat has pockets inside its pockets.",
 )
 
 internal class LoudWidget(
@@ -43,9 +49,10 @@ internal class LoudWidget(
     private val size: WidgetSize,
     private val font: String,
     private val day: LocalDate,
+    private val isLoud: Boolean = true,
 ) {
     private val arrangement: BlockArrangement = checkNotNull(readWidget(longestLines.getValue(kind), kind)).let {
-        it.copy(looks = it.kinds.associateWith(::loudestLookOf))
+        if (isLoud) it.copy(looks = it.kinds.associateWith(::loudestLookOf)) else it
     }
     private val caption = arrangement.rows.flatMap { it.blocks }.find { it.kind == BlockKind.CAPTION }?.value(0)
 
@@ -67,15 +74,32 @@ internal class LoudWidget(
             left < widget.left || top < widget.top || left + width > widget.right || top + height > widget.bottom
         }
         val cut = texts.filter { it.text != caption && it.isCut() }
-        return outside.map { "$this: “${it.text}” is outside" } + cut.map { "$this: “${it.text}” is cut" }
+        return outside.map { "$this: “${it.text}” is outside" } + cut.map { "$this: “${it.text}” is cut" } +
+            coveringPicture(texts, density).map { "$this: “${it.text}” covers the picture" }
     }
 
-    override fun toString(): String = "$kind $size $font $day"
+    private fun coveringPicture(texts: List<SemanticsNode>, density: Float): List<SemanticsNode> {
+        val emoji = arrangement.blocksAt(day).find { it.kind == BlockKind.PICTURE }?.value(0)
+        val picture = texts.find { it.text == emoji } ?: return emptyList()
+        val shape = checkNotNull(picture.layoutInfo.parentInfo).coordinates.boundsInRoot().deflate(ROUNDING)
+        return texts.filter { it != picture && it.boundsWithMarker(density).overlaps(shape) }
+    }
+
+    private fun SemanticsNode.boundsWithMarker(density: Float): Rect {
+        val isQuote = kind == WidgetKind.QUOTE && text != caption
+        return if (isQuote) boundsInRoot.inflate(PADDING_OF_A_MARKER * density) else boundsInRoot
+    }
+
+    override fun toString(): String = "$kind $size $font $day${if (isLoud) "" else " plain"}"
 }
 
 internal val loudWidgets: List<LoudWidget> = WidgetKind.entries.flatMap { kind ->
     WidgetSize.entries.flatMap { size ->
-        listOf("sans", "serif", "mono").flatMap { font -> longestDays.map { LoudWidget(kind, size, font, it) } }
+        listOf("sans", "serif", "mono").flatMap { font ->
+            val days = if (kind in kindsThatChangeEachDay) longestDays + daysWithOtherDigits else longestDays
+            days.map { LoudWidget(kind, size, font, it) } +
+                LoudWidget(kind, size, font, longestDays.first(), isLoud = false)
+        }
     }
 }
 

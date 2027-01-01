@@ -21,7 +21,7 @@ import kotlin.test.assertFalse
 @OptIn(ExperimentalTestApi::class)
 class WidgetViewTest {
     @Test
-    fun `no text leaves a widget and no value is cut in any font and size with the loudest looks`() =
+    fun `no text leaves a widget or covers its picture and no value is cut in any font and size`() =
         runSkikoComposeUiTest(Size(800f, 800f), Density(2f)) {
             var widget by mutableStateOf(loudWidgets.first())
             setContent { key(widget) { widget.Draw() } }

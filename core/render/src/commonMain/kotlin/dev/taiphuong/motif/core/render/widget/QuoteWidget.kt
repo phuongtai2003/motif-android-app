@@ -27,14 +27,17 @@ import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 
 private const val SMALLEST_SIZE = 10
+private const val LINE_HEIGHT = 1.24f
 private val word = Regex("\\S+")
 
 @Composable
 internal fun QuoteWidget(design: WidgetDesign, size: WidgetSize) {
     when (size) {
-        WidgetSize.SMALL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
+        WidgetSize.SMALL -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Picture(design, 40.dp)
-            Quote(design, largestSize = 18, mostLines = 4)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.BottomStart) {
+                Quote(design, largestSize = 18, mostLines = 4, fitsHeight = true)
+            }
         }
 
         WidgetSize.WIDE -> Row(
@@ -58,7 +61,7 @@ internal fun QuoteWidget(design: WidgetDesign, size: WidgetSize) {
 }
 
 @Composable
-private fun Quote(design: WidgetDesign, largestSize: Int, mostLines: Int) {
+private fun Quote(design: WidgetDesign, largestSize: Int, mostLines: Int, fitsHeight: Boolean = false) {
     val quote = design.block(BlockKind.HEADING).value(0)
     val colors = design.colors
     when (design.lookOf(BlockKind.HEADING)) {
@@ -68,25 +71,34 @@ private fun Quote(design: WidgetDesign, largestSize: Int, mostLines: Int) {
                 .background(colors.primary, design.tokens.shape())
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
-            FittingLines(quote, largestSize, mostLines, colors.onPrimary, "primary")
+            FittingLines(quote, largestSize, mostLines, fitsHeight, colors.onPrimary, "primary")
         }
 
-        BlockLook.HEADING_COLORED -> FittingLines(quote, largestSize, mostLines, colors.strong, "primary")
+        BlockLook.HEADING_COLORED -> FittingLines(quote, largestSize, mostLines, fitsHeight, colors.strong, "primary")
 
-        else -> FittingLines(quote, largestSize, mostLines, colors.text, "text")
+        else -> FittingLines(quote, largestSize, mostLines, fitsHeight, colors.text, "text")
     }
 }
 
 @Composable
-private fun FittingLines(text: String, largestSize: Int, mostLines: Int, color: Color, colorToken: String) {
-    val style = TextStyle(fontSize = largestSize.sp, lineHeight = 1.24.em, fontWeight = FontWeight.Bold)
+private fun FittingLines(
+    text: String,
+    largestSize: Int,
+    mostLines: Int,
+    fitsHeight: Boolean,
+    color: Color,
+    colorToken: String,
+) {
+    val style = TextStyle(fontSize = largestSize.sp, lineHeight = LINE_HEIGHT.em, fontWeight = FontWeight.Bold)
     val oneLine = rememberOneLine(text, style)
     val words = remember(oneLine) { oneLine.placesOfWords() }
     BoxWithConstraints {
         val room = constraints.maxWidth * ROOM_FOR_ROUNDING
-        val size = (largestSize downTo SMALLEST_SIZE)
-            .firstOrNull { words.linesIn(room * largestSize / it) <= mostLines }
-            ?: SMALLEST_SIZE
+        val height = if (fitsHeight) maxHeight.value else Float.POSITIVE_INFINITY
+        val size = (largestSize downTo SMALLEST_SIZE).firstOrNull {
+            val lines = words.linesIn(room * largestSize / it)
+            lines <= mostLines && lines * it * LINE_HEIGHT <= height
+        } ?: SMALLEST_SIZE
         BlockText(text, style.copy(fontSize = size.sp), color, mostLines = mostLines, colorToken = colorToken)
     }
 }
