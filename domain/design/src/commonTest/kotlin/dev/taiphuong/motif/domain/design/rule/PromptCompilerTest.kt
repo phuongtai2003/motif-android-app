@@ -1,6 +1,10 @@
 package dev.taiphuong.motif.domain.design.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
+import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.readBlocks
+import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.PromptSegment.Phrase
 import dev.taiphuong.motif.domain.design.model.PromptSegment.Plain
@@ -9,6 +13,8 @@ import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenPhrase
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TokenWording
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -89,6 +95,22 @@ class PromptCompilerTest {
     @Test
     fun `a color gives its name and its hex in capitals`() {
         assertEquals("soft pink (#FF8FB1)", compile("{primary}", "primary" to TokenValue.Color("#ff8fb1")).text)
+    }
+
+    @Test
+    fun `a soft color name does not double a word in the prompt of blocks`() {
+        val accent = mapOf("accent" to TokenValue.Color("#FF8FB1"))
+
+        listOf(
+            checkNotNull(readBlocks("title: Tide\n> big: 2.4 m", ComponentType.CARD)),
+            checkNotNull(readWidget("art: 🍓\nlabel: Tide", WidgetKind.CLOCK)),
+        ).forEach { arrangement ->
+            val recipe = Recipe(ARRANGED_TEMPLATE, "Tide", emptyMap(), accent, emptyList(), arrangement)
+            val text = compilePrompt(recipe, arrangement.toManifest(recipe.title), sampleTokenWording, false).text
+
+            assertContains(text, "soft pink")
+            assertFalse(Regex("\\b(\\w+) \\1\\b").containsMatchIn(text), text)
+        }
     }
 
     @Test

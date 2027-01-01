@@ -38,7 +38,7 @@ internal fun BlockArrangement.widgetPrompt(title: String): String {
             hasBorder = kind == WidgetKind.WEATHER || looks.any { it in looksWithBorder },
         ),
         "The widget itself is {surfaceAlpha}, with {blur} behind it. " +
-            "Where it is see-through, a soft {accent} circle and a soft {primary} circle lie behind it.",
+            "Where it is see-through, a large {accent} circle and a large {primary} circle lie behind it.",
     ).joinToString(" ")
 }
 

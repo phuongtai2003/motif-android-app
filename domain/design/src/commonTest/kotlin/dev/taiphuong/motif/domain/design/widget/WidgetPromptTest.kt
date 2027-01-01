@@ -15,7 +15,7 @@ import kotlinx.datetime.LocalDate
 
 private const val PAGE = "on a {bg} background, with {text} text in {font}."
 private const val GLASS = "The widget itself is {surfaceAlpha}, with {blur} behind it. " +
-    "Where it is see-through, a soft {accent} circle and a soft {primary} circle lie behind it."
+    "Where it is see-through, a large {accent} circle and a large {primary} circle lie behind it."
 
 class WidgetPromptTest {
     @Test

@@ -38,7 +38,7 @@ class ArrangementManifestTest {
                 "then a {primary} progress bar at 20% with “Boarding”. " +
                 "A large {primary} button “Show the ticket” with a hard shadow. " +
                 "Panels are {surface}, {surfaceAlpha}, with {blur} behind them. " +
-                "Where they are see-through, a soft {accent} circle and a soft {primary} circle lie behind them. " +
+                "Where they are see-through, a large {accent} circle and a large {primary} circle lie behind them. " +
                 "Everything has {space}, {radius} and {borderWidth}. What can be pressed has {pressEase}.",
             arrangement.toManifest("Night {Train}").prompt,
         )
