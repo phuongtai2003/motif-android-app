@@ -67,7 +67,7 @@ private fun stepsOf(request: ArrangeRequest, parts: List<BlockKind>): String {
     return name + (if (request.asksForColors) colors else "") + blocks
 }
 
-private fun textOf(example: ArrangeExample, showsColors: Boolean): String = buildList {
+internal fun textOf(example: ArrangeExample, showsColors: Boolean): String = buildList {
     add("Example, ${example.design.subject}:")
     add("name: ${example.design.title}")
     if (showsColors) add("colors: ${colorNames.joinToString(" ") { example.palette.colors.getValue(it).hex }}")

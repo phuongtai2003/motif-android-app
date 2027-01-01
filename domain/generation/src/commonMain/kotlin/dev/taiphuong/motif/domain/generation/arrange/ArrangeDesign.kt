@@ -4,6 +4,7 @@ import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.model.ReadyMade
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.EngineSettings
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
@@ -36,9 +37,16 @@ class ArrangeDesign(
     ): ArrangeResult {
         val palettes = templateRepository.presets().tones.flatMap { it.palettes }
         val examples = pickExamples(request, offeredKinds(request.type, parts), readyMade, palettes, random)
-        val prompt = buildArrangePrompt(request, parts, examples)
-        val maxOutputTokens =
-            if (request.type == ComponentType.SCREEN) MOST_TOKENS_OF_A_SCREEN else MOST_TOKENS_OF_A_COMPONENT
+        val prompt = if (request.widget == null) {
+            buildArrangePrompt(request, parts, examples)
+        } else {
+            buildWidgetPrompt(request, request.widget, examples)
+        }
+        val maxOutputTokens = if (request.type == ComponentType.SCREEN || request.widget == WidgetKind.QUOTE) {
+            MOST_TOKENS_OF_A_SCREEN
+        } else {
+            MOST_TOKENS_OF_A_COMPONENT
+        }
         repeat(MOST_TRIES) {
             when (val reply = ask(request, prompt, random.nextInt(1, Int.MAX_VALUE), maxOutputTokens)) {
                 is EngineReply.Failed -> return ArrangeResult.Failed(reply.reason)

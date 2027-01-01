@@ -19,7 +19,9 @@ internal fun pickExamples(
     palettes: List<Palette>,
     random: Random,
 ): List<ArrangeExample> {
-    val shuffled = readyMade.filter { it.blocks.type == request.type && it.subject != request.text }.shuffled(random)
+    val shuffled = readyMade
+        .filter { it.blocks.type == request.type && it.blocks.widget == request.widget && it.subject != request.text }
+        .shuffled(random)
     val candidates = if (request.type == ComponentType.SCREEN) shuffled.closestTo(kinds, random) else shuffled
     return candidates.distinctBy { it.theme }
         .take(EXAMPLES_IN_A_PROMPT)

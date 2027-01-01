@@ -6,6 +6,7 @@ import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.engine.EngineLoadResult
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
@@ -117,5 +118,51 @@ class ReadDesignRequestTest {
 
         assertIs<GenerationResult.Success>(design)
         assertEquals(listOf("load", "reply", "reply"), engine.events)
+    }
+
+    @Test
+    fun `the word widget forces a widget for both models and keeps the kind`() = runTest {
+        listOf(true, false).forEach { canArrange ->
+            engine.queueReplies(EngineReply.Text("""{"component":"clock widget"}""", stats = null))
+            assertEquals(
+                ReadRequestResult.Read(DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)),
+                sort(canArrange, "a clock widget"),
+            )
+
+            engine.queueReplies(EngineReply.Text("""{"component":"card"}""", stats = null))
+            assertEquals(
+                ReadRequestResult.Read(DesignWishes(ComponentType.WIDGET)),
+                sort(canArrange, "a battery widget"),
+            )
+        }
+    }
+
+    @Test
+    fun `widgets and home screen keep the model answer for both models`() = runTest {
+        listOf(true, false).forEach { canArrange ->
+            engine.queueReplies(EngineReply.Text("""{"component":"clock widget"}""", stats = null))
+            assertEquals(
+                ReadRequestResult.Read(DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)),
+                sort(canArrange, "a clock for my home screen"),
+            )
+
+            engine.queueReplies(EngineReply.Text("""{"component":"screen"}""", stats = null))
+            assertEquals(
+                ReadRequestResult.Read(DesignWishes(ComponentType.SCREEN)),
+                sort(canArrange, "home screen of a banking app"),
+            )
+        }
+    }
+
+    @Test
+    fun `without the three widget names a widget reply becomes screen or open`() = runTest {
+        listOf(true to ComponentType.SCREEN, false to null).forEach { (canArrange, expected) ->
+            engine.queueReplies(EngineReply.Text("""{"component":"clock widget"}""", stats = null))
+
+            assertEquals(
+                ReadRequestResult.Read(DesignWishes(expected)),
+                sort(canArrange, "a clock in pastel pink"),
+            )
+        }
     }
 }

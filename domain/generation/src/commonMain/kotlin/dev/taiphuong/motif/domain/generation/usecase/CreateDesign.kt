@@ -21,6 +21,7 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.generation.repository.canArrange
 import dev.taiphuong.motif.domain.generation.rule.completedWith
 import dev.taiphuong.motif.domain.generation.rule.filledWith
+import dev.taiphuong.motif.domain.generation.rule.namesColor
 import dev.taiphuong.motif.domain.taste.model.DesignMaterial
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.model.Tastes
@@ -63,15 +64,21 @@ class CreateDesign(
         read: DesignWishes,
         random: Random,
     ): CreateDesignResult {
+        if (wishes.lacksWidgetKind) return CreateDesignResult.NoWidgetKind
         val plan = withContext(Dispatchers.Default) {
             planArranged(material, wishes, readTastes() ?: Tastes(), random)
         }
         val (theme, styleName) = plan.tags
         val request = ArrangeRequest(
             type = checkNotNull(plan.blocks).type,
-            text = if (wishes.theme == read.theme) text else "${text.trim()}, but about $theme",
-            asksForColors = wishes.tone == null,
+            text = listOfNotNull(
+                text.trim(),
+                "but about $theme".takeIf { wishes.theme != read.theme },
+                wishes.widget?.takeIf { it != read.widget }?.let { "but as a ${it.requestName}" },
+            ).joinToString(),
+            asksForColors = wishes.tone == null || (wishes.tone == read.tone && namesColor(text)),
             requestedBy = RequestedBy.USER,
+            widget = wishes.widget,
         )
         return when (val result = arrangeDesign(request, material.readyMade, random)) {
             is ArrangeResult.Failed -> CreateDesignResult.Failed(result.reason)

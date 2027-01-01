@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.ReplyStats
 import dev.taiphuong.motif.domain.generation.engine.RequestedBy
@@ -152,6 +153,63 @@ class ArrangedReplyTest {
 
         assertEquals(expected, read("name: Tide\ncolors: $colors #000006\n$blocks", asksForColors = true)?.colors)
         assertEquals(emptyMap(), read("name: Tide\ncolors: #000001 red\n$blocks", asksForColors = true)?.colors)
+    }
+
+    @Test
+    fun `real replies of each widget kind become widgets of that kind`() {
+        val replies = mapOf(
+            WidgetKind.CLOCK to "name: Nocturne Glow\nart: 🦉\nlabel: Deep shadows",
+            WidgetKind.DATE to "name: Kitty Date\ncolors: #FDEE99 #FFD966 #B3B3B3 #6B5B9F #FFFFFF\nart: 🐈",
+            WidgetKind.MONTH to
+                "name: Garden Bloom\ncolors: #E0F7FA #FFFFFF #64FFDA #FFEB3B #4CAF50\nart: 🌱\nlabel: Grow and thrive",
+            WidgetKind.WEATHER to "name: Lisbon Breeze\ncolors: #ADD8E6 #FFFFFF #4682B4 #778899 #A9A9A9\nlabel: Lisbon",
+            WidgetKind.COUNTDOWN to
+                "name: Wedding Countdown\ncolors: #F0F8FF #FFFFFF #A9CCE3 #B0E0E6 #34495E\nart: 💍\nlabel: days to the wedding",
+            WidgetKind.PROGRESS to "name: Turtle Progress\ncolors: #AEC6CF #D1E7FF #4299F7 #F0F7FF #E0F2F7\nart: 🐢",
+            WidgetKind.QUOTE to """
+                name: Ocean Whispers
+                colors: #0077B6 #ADD8E6 #33AFFF #1E88E5 #F0F8FF
+                art: 🌊
+                label: Daily Tide
+                title: Endless blue invites deep reflection.
+                title: Waves speak secrets only the water hears.
+                title: Salt air cleanses every weary thought.
+                title: The horizon pulls the restless soul home.
+                title: Beneath the surface, a silent world waits.
+                title: Current guides the journey to the edge.
+                title: Peace settles where the vastness begins.
+            """.trimIndent(),
+        )
+
+        WidgetKind.entries.forEach { kind ->
+            val request = ArrangeRequest(ComponentType.WIDGET, "widget", asksForColors = true, RequestedBy.USER, kind)
+            val arranged = checkNotNull(readArrangedReply(replies.getValue(kind), request)) { kind.name }
+
+            assertEquals(ComponentType.WIDGET, arranged.blocks.type, kind.name)
+            assertEquals(kind, arranged.blocks.widget, kind.name)
+        }
+    }
+
+    @Test
+    fun `a quote keeps its lines and cuts off a second design at the second name`() {
+        val reply = """
+            name: Ocean Whispers
+            art: 🌊
+            label: Daily Tide
+            title: Endless blue invites deep reflection.
+            title: Waves speak secrets only the water hears.
+            title: Salt air cleanses every weary thought.
+            name: Second Widget
+            title: Should not appear.
+        """.trimIndent()
+        val request =
+            ArrangeRequest(ComponentType.WIDGET, "sea quote", asksForColors = false, RequestedBy.USER, WidgetKind.QUOTE)
+
+        val arranged = checkNotNull(readArrangedReply(reply, request))
+        val lines = arranged.blocks.rows.flatMap { it.blocks }.single { it.kind == BlockKind.HEADING }.lines
+
+        assertEquals("Ocean Whispers", arranged.name)
+        assertEquals(3, lines.size)
     }
 
     private fun linesOf(lines: String): List<String>? =

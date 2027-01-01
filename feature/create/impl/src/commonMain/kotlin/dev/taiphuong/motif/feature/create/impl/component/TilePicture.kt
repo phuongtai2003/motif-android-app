@@ -20,6 +20,7 @@ import dev.taiphuong.motif.core.ui.taste.PaletteBlocks
 import dev.taiphuong.motif.core.ui.taste.ThemeSticker
 import dev.taiphuong.motif.core.ui.taste.displayNames
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.create.impl.Wish
 import org.jetbrains.compose.resources.DrawableResource
@@ -50,9 +51,14 @@ internal fun TilePicture(wish: Wish, look: TileLook, size: PictureSize) {
 private fun FoundPicture(wish: Wish, look: TileLook.Found, size: PictureSize) {
     val found = look.wishes
     when (wish) {
-        Wish.TYPE -> found.wishes.component?.let { TypePicture(it, look.canMakeType, size.sticker) }
+        Wish.TYPE -> found.wishes.component?.let {
+            TypeSticker(found.wishes.widget?.icon ?: it.icon, look.canMakeType, size.sticker)
+        }
+
         Wish.THEME -> found.wishes.theme?.let { ThemePicture(it, size.sticker) }
+
         Wish.STYLE -> StylePicture(found.styleSample, size.sticker)
+
         Wish.COLORS -> PaletteBlocks(found.palettes.take(size.palettes), Modifier.width(size.palettesWidth))
     }
 }
@@ -70,19 +76,34 @@ internal fun StylePicture(sample: Recipe?, size: Dp) {
 }
 
 @Composable
-internal fun TypePicture(type: ComponentType, canMakeType: Boolean, size: Dp) {
+internal fun TypePicture(type: ComponentType, canMakeType: Boolean, size: Dp) =
+    TypeSticker(type.icon, canMakeType, size)
+
+@Composable
+internal fun TypeSticker(picture: DrawableResource, canMakeType: Boolean, size: Dp) {
     val colors = MaterialTheme.colorScheme
     val ground = if (canMakeType) colors.onTertiaryContainer else colors.onErrorContainer
     val icon = if (canMakeType) colors.tertiaryContainer else colors.errorContainer
     CompositionLocalProvider(LocalContentColor provides icon) {
-        IconSticker(type.icon, StickerShape.COOKIE, ground, Modifier.size(size))
+        IconSticker(picture, StickerShape.COOKIE, ground, Modifier.size(size))
     }
 }
+
+internal val WidgetKind.icon: DrawableResource
+    get() = when (this) {
+        WidgetKind.CLOCK -> MotifIcons.WidgetClock
+        WidgetKind.DATE -> MotifIcons.WidgetDate
+        WidgetKind.MONTH -> MotifIcons.WidgetMonth
+        WidgetKind.WEATHER -> MotifIcons.WidgetWeather
+        WidgetKind.COUNTDOWN -> MotifIcons.WidgetCountdown
+        WidgetKind.PROGRESS -> MotifIcons.WidgetProgress
+        WidgetKind.QUOTE -> MotifIcons.WidgetQuote
+    }
 
 private val ComponentType.icon: DrawableResource
     get() = when (this) {
         ComponentType.SCREEN -> MotifIcons.TypeScreen
-        ComponentType.WIDGET -> MotifIcons.Interests
+        ComponentType.WIDGET -> MotifIcons.WidgetOther
         ComponentType.CARD -> MotifIcons.TypeCard
         ComponentType.BUTTON -> MotifIcons.TypeButton
         ComponentType.INPUT -> MotifIcons.TypeInput

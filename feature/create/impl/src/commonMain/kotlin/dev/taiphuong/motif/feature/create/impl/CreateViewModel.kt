@@ -153,6 +153,7 @@ internal class CreateViewModel(
         when (val result = createDesign(found.text, found.wishes, found.read)) {
             is CreateDesignResult.Created -> followDesign(result.id, madeFrom = found.wishes)
             is CreateDesignResult.NoTemplate -> showProblem(found, CreateProblem.NoTemplate(result.component))
+            CreateDesignResult.NoWidgetKind -> showProblem(found, CreateProblem.NoWidgetKind)
             is CreateDesignResult.Failed -> showProblem(found, CreateProblem.Model(result.reason))
             CreateDesignResult.NotStored -> showProblem(found, CreateProblem.NotStored)
         }
@@ -177,13 +178,13 @@ internal class CreateViewModel(
     }
 }
 
-private fun CreateUiState.withModel(canArrange: Boolean): CreateUiState {
-    val isSolved = request?.missedModel == true || (canArrange && request?.missedTemplate == true)
-    return copy(
-        hasModel = true,
-        canArrange = canArrange,
-        request = if (isSolved) request.withoutResult() else request,
-    )
+private fun CreateUiState.withModel(canArrange: Boolean): CreateUiState =
+    copy(hasModel = true, canArrange = canArrange, request = request?.withModel(canArrange))
+
+private fun CreateRequest.withModel(canArrange: Boolean): CreateRequest? = when {
+    canArrange && missedTemplate && found?.wishes?.lacksWidgetKind == true -> null
+    missedModel || (canArrange && missedTemplate) || (!canArrange && missedWidgetKind) -> withoutResult()
+    else -> this
 }
 
 private fun CreateUiState.withText(text: String): CreateUiState =
@@ -202,8 +203,11 @@ private fun CreateRequest.withTiles(found: FoundWishes): CreateRequest = when (t
     is CreateRequest.Failed -> if (problem.isGoneWith(found)) CreateRequest.Canceled(found) else copy(found = found)
 }
 
-private fun CreateProblem.isGoneWith(found: FoundWishes): Boolean =
-    this is CreateProblem.NoTemplate && component != found.wishes.component
+private fun CreateProblem.isGoneWith(found: FoundWishes): Boolean = when (this) {
+    is CreateProblem.NoTemplate -> component != found.wishes.component
+    CreateProblem.NoWidgetKind -> !found.wishes.lacksWidgetKind
+    is CreateProblem.Model, CreateProblem.NotStored -> false
+}
 
 private fun CreateRequest.withDesign(design: DesignCell?, madeFrom: DesignWishes): CreateRequest? = when {
     design == null -> withoutResult()

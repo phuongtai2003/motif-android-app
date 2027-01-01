@@ -161,6 +161,77 @@ button: Take out the pie
 Now design one button: the release of a game
 ```
 
+### A clock widget in Create
+
+```text
+You are a designer. Design one clock widget: a clock widget in pastel pink
+
+It stands on the home screen of a phone. The app itself puts the time into it. You write:
+name: a short name
+colors: five colors #RRGGBB that fit the subject: a calm background, panels, buttons, a second color and texts
+art: one emoji that fits the subject
+label: a small caption, two or three words
+
+Write only these lines, in this order, then stop. Never write a time, a date or a number.
+
+Example, the time beside a piggy bank:
+name: Piggy Time
+colors: #14061F #280F3D #FF3D9A #2E6BFF #FDF2FF
+art: 🐷
+label: Time is free
+
+Example, the time at a station:
+name: Platform Clock
+colors: #14161F #1F2330 #8FA3FF #D98BA0 #EDEFF7
+art: 🧳
+label: Local time
+
+Now design one clock widget: a clock widget in pastel pink
+```
+
+### A quote widget in Create
+
+```text
+You are a designer. Design one quote widget: a widget with a new line about the sea each day
+
+It stands on the home screen of a phone. The app itself puts one of your lines each day into it. You write:
+name: a short name
+colors: five colors #RRGGBB that fit the subject: a calm background, panels, buttons, a second color and texts
+art: one emoji that fits the subject
+label: a small caption, two or three words
+title: a line to read, at most eight words   (seven of them, each new, in your own words, without names)
+
+Write only these lines, in this order, then stop. Never write a time, a date or a number.
+
+Example, what is said at a till:
+name: Till Talk
+colors: #14061F #280F3D #FF3D9A #2E6BFF #FDF2FF
+art: 👛
+label: Beside the till
+title: The coin under the couch has seen things.
+title: The receipt is longer than my arm.
+title: A button got into the tip jar.
+title: Nine coffee cards, and none of them is full.
+title: The piggy bank rattles when nobody is near.
+title: Three people paid. Four people ate.
+title: The price tag cost more than the sticker.
+
+Example, lines on the back of a postcard:
+name: Roadside Lines
+colors: #14161F #1F2330 #8FA3FF #D98BA0 #EDEFF7
+art: 💌
+label: Sent from the road
+title: The suitcase had a better trip than we did.
+title: We took the scenic route by mistake.
+title: The hotel soap was the size of a stamp.
+title: Ask for the station and you get a story.
+title: The window seat looked out at a wing.
+title: The map was right. The street had moved.
+title: One sock stayed behind in every town.
+
+Now design one quote widget: a widget with a new line about the sea each day
+```
+
 ### A remix with one of the six wishes
 
 ```text

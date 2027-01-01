@@ -4,6 +4,7 @@ import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
@@ -27,6 +28,10 @@ internal sealed interface Choice {
         override val wish: Wish get() = Wish.TYPE
     }
 
+    data class Widget(val kind: WidgetKind) : Choice {
+        override val wish: Wish get() = Wish.TYPE
+    }
+
     data class Theme(val name: String) : Choice {
         override val wish: Wish get() = Wish.THEME
     }
@@ -43,7 +48,8 @@ internal sealed interface Choice {
 }
 
 internal fun DesignWishes.with(choice: Choice): DesignWishes = when (choice) {
-    is Choice.Type -> copy(component = choice.type)
+    is Choice.Type -> copy(component = choice.type, widget = null)
+    is Choice.Widget -> copy(component = ComponentType.WIDGET, widget = choice.kind)
     is Choice.Theme -> copy(theme = choice.name)
     is Choice.Style -> copy(styles = styles.toggled(choice.name))
     is Choice.Tone -> copy(tone = choice.name)
@@ -52,6 +58,7 @@ internal fun DesignWishes.with(choice: Choice): DesignWishes = when (choice) {
 
 internal fun DesignWishes.has(choice: Choice): Boolean = when (choice) {
     is Choice.Type -> component == choice.type
+    is Choice.Widget -> widget == choice.kind
     is Choice.Theme -> theme == choice.name
     is Choice.Style -> choice.name in styles
     is Choice.Tone -> tone == choice.name
@@ -62,7 +69,7 @@ internal fun DesignWishes.canPick(choice: Choice): Boolean =
     choice !is Choice.Style || has(choice) || styles.size < TagKind.STYLE.mostPicks
 
 private fun DesignWishes.without(wish: Wish): DesignWishes = when (wish) {
-    Wish.TYPE -> copy(component = null)
+    Wish.TYPE -> copy(component = null, widget = null)
     Wish.THEME -> copy(theme = null)
     Wish.STYLE -> copy(styles = emptyList())
     Wish.COLORS -> copy(tone = null)

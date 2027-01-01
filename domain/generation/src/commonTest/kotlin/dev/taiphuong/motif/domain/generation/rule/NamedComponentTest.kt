@@ -2,6 +2,8 @@ package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.typesKnownToModels
+import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -59,5 +61,38 @@ class NamedComponentTest {
     fun `another word or a part of a longer word names no component`() {
         assertEquals(typesKnownToModels.toSet() - ComponentType.SCREEN, notNamed.keys)
         notNamed.forEach { (type, texts) -> texts.forEach { assertFalse(type.isNamedIn(it), "$type: $it") } }
+    }
+
+    @Test
+    fun `the word widget makes any answer a widget and keeps a found kind`() {
+        val clock = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        val card = DesignWishes(ComponentType.CARD)
+
+        assertEquals(clock, clock.withWidgetNamedIn("a clock widget"))
+        assertEquals(DesignWishes(ComponentType.WIDGET), card.withWidgetNamedIn("a battery widget"))
+        assertEquals(DesignWishes(ComponentType.WIDGET), DesignWishes().withWidgetNamedIn("a battery widget"))
+    }
+
+    @Test
+    fun `widgets and home screen keep what the model answered`() {
+        val clock = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        val screen = DesignWishes(ComponentType.SCREEN)
+
+        listOf("clock widgets", "a clock for my home screen").forEach { text ->
+            assertEquals(clock, clock.withWidgetNamedIn(text), text)
+            assertEquals(screen, screen.withWidgetNamedIn(text), text)
+            assertEquals(DesignWishes(), DesignWishes().withWidgetNamedIn(text), text)
+        }
+    }
+
+    @Test
+    fun `without the three names a widget answer becomes no answer`() {
+        val clock = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        val other = DesignWishes(ComponentType.WIDGET)
+        val card = DesignWishes(ComponentType.CARD)
+
+        assertEquals(DesignWishes(), clock.withWidgetNamedIn("a clock in pastel pink"))
+        assertEquals(DesignWishes(), other.withWidgetNamedIn("a battery status"))
+        assertEquals(card, card.withWidgetNamedIn("a card for a trip"))
     }
 }

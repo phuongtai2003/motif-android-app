@@ -31,23 +31,27 @@ class RunSortingBenchmarkTest {
     }
 
     @Test
-    fun `one wrong and one failed reply give 20 timed rows in order with 18 right and then the end`() = runTest {
+    fun `one wrong one failed and one wrong widget kind give 40 timed rows with 37 right and then the end`() = runTest {
         engine.loadMillis = 3_000
         engine.replyMillis = 2_000
-        val replies = sortingCases.map { EngineReply.Text("""{"component":"${it.component.requestName}"}""", null) }
-        val wrong = EngineReply.Text("""{"component":"none"}""", null)
-        val failed = EngineReply.Failed(FailureReason.TIMED_OUT, "slow")
-        engine.queueReplies(wrong, failed, *replies.drop(2).toTypedArray())
+        val replies: MutableList<EngineReply> = sortingCases.map { case ->
+            val name = case.widget?.requestName ?: case.component.requestName
+            EngineReply.Text("""{"component":"$name"}""", null)
+        }.toMutableList()
+        replies[0] = EngineReply.Text("""{"component":"none"}""", null)
+        replies[1] = EngineReply.Failed(FailureReason.TIMED_OUT, "slow")
+        replies[20] = EngineReply.Text("""{"component":"date widget"}""", null)
+        engine.queueReplies(*replies.toTypedArray())
 
         val progress = runSorting()
 
         val rows = progress.filterIsInstance<BenchmarkProgress.RequestSorted>().map { it.row }
         val loaded = BenchmarkProgress.ModelLoaded(3_000, Backend.GPU, gpuError = null, wasAlreadyLoaded = false)
         assertEquals(listOf(BenchmarkProgress.LoadingModel, loaded), progress.take(2))
-        assertEquals((1..20).toList(), rows.map { it.number })
+        assertEquals((1..40).toList(), rows.map { it.number })
         assertEquals(sortingCases, rows.map { it.case })
         assertTrue(rows.all { it.millis == 2_000L })
-        assertEquals(listOf(1, 2), rows.filterNot { it.isRight }.map { it.number })
+        assertEquals(listOf(1, 2, 21), rows.filterNot { it.isRight }.map { it.number })
         assertEquals(ReadRequestResult.Failed(FailureReason.TIMED_OUT), rows[1].result)
         assertEquals(BenchmarkProgress.SortingFinished, progress.last())
     }

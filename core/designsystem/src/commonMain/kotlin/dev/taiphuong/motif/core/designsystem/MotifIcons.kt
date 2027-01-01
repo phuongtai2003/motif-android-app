@@ -104,4 +104,20 @@ object MotifIcons {
     val TypeDatePicker: DrawableResource = Res.drawable.ic_type_date_picker
 
     val TypeEmptyState: DrawableResource = Res.drawable.ic_type_empty_state
+
+    val WidgetClock: DrawableResource = Res.drawable.ic_widget_clock
+
+    val WidgetDate: DrawableResource = Res.drawable.ic_widget_date
+
+    val WidgetMonth: DrawableResource = Res.drawable.ic_widget_month
+
+    val WidgetWeather: DrawableResource = Res.drawable.ic_partly_cloudy_day
+
+    val WidgetCountdown: DrawableResource = Res.drawable.ic_widget_countdown
+
+    val WidgetProgress: DrawableResource = Res.drawable.ic_widget_progress
+
+    val WidgetQuote: DrawableResource = Res.drawable.ic_widget_quote
+
+    val WidgetOther: DrawableResource = Res.drawable.ic_widget_other
 }

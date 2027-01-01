@@ -12,6 +12,7 @@ import dev.taiphuong.motif.data.design.mapper.parseTokenWording
 import dev.taiphuong.motif.data.design.repository.sampleRecipes
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.arrange.ArrangeRequest
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
@@ -82,11 +83,27 @@ class SamplePromptsTest {
             asksForColors = false,
             RequestedBy.FEED,
         )
+        val clock = ArrangeRequest(
+            ComponentType.WIDGET,
+            "a clock widget in pastel pink",
+            asksForColors = true,
+            RequestedBy.USER,
+            WidgetKind.CLOCK,
+        )
+        val quote = ArrangeRequest(
+            ComponentType.WIDGET,
+            "a widget with a new line about the sea each day",
+            asksForColors = true,
+            RequestedBy.USER,
+            WidgetKind.QUOTE,
+        )
         val (partsPrompt, screenPrompt) = promptsOf(login)
         return listOf(
             "The parts of a screen" to partsPrompt,
             "A screen in Create, with the parts \"text\" and \"input\"" to screenPrompt,
             "A button in Feed" to promptsOf(release).first(),
+            "A clock widget in Create" to promptsOf(clock).first(),
+            "A quote widget in Create" to promptsOf(quote).first(),
             "A remix with one of the six wishes" to remixPromptOf("calmer"),
             "A remix with typed words" to remixPromptOf("like the sea in the morning"),
         ).map { (title, prompt) -> "### $title\n\n```text\n$prompt```" }
