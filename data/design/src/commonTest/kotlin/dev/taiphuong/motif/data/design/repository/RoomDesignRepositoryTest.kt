@@ -17,10 +17,12 @@ import dev.taiphuong.motif.data.design.readManifests
 import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.repository.VersionKind
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.taste.usecase.AddQuickMix
 import dev.taiphuong.motif.domain.taste.usecase.PlanFeedPage
@@ -28,6 +30,7 @@ import dev.taiphuong.motif.domain.taste.usecase.ReadTastes
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -648,6 +651,88 @@ class RoomDesignRepositoryTest {
         assertEquals(listOf(listOf<Long>(7)), historyIds)
         coroutineContext.cancelChildren()
     }
+
+    @Test
+    fun `a remix and a remix of it are versions of the same first design also in a new repository`() = runTest {
+        val remix = addRemix(of = DesignId(4), wish = "calmer")
+        val second = addRemix(of = remix, wish = "like the sea")
+        val expected = listOf(
+            DesignId(4) to VersionKind.First,
+            remix to VersionKind.Remix("calmer"),
+            second to VersionKind.Remix("like the sea"),
+        )
+
+        assertEquals(listOf<Long?>(4, 4), designDao.rows.takeLast(2).map { it.parentId })
+        listOf(repository, repositoryOf(designDao)).forEach { repository ->
+            listOf(DesignId(4), remix, second).forEach { id ->
+                assertEquals(expected, repository.observeVersions(id).first().map { it.design.id to it.kind })
+            }
+        }
+        assertEquals(listOf(DesignId(2)), repository.observeVersions(DesignId(2)).first().map { it.design.id })
+    }
+
+    @Test
+    fun `a remix keeps its recipe and the title of its parent and a copy of it starts its own row`() = runTest {
+        val remix = addRemix(of = DesignId(4), wish = "calmer")
+        val copy = assertIs<DesignWriteResult.Written>(repository.saveCopy(remix, changedRecipe)).id
+
+        assertEquals(changedRecipe.copy(title = "Tidal Glass"), repository.design(remix)?.recipe)
+        assertEquals(listOf(copy to VersionKind.First), versionsOf(copy))
+        assertEquals(listOf(DesignId(4), remix), versionsOf(remix).map { it.first })
+    }
+
+    @Test
+    fun `a remix is in no list until it is saved and then only in Library`() = runTest {
+        val feedBefore = repository.feed(type = null).asSnapshot()
+        val remix = addRemix(of = DesignId(4), wish = "calmer", changedByHand = changedRecipe)
+
+        assertEquals(emptyList(), repository.observeSavedDesigns().first())
+        repository.save(remix)
+
+        assertEquals(listOf(remix), repository.observeSavedDesigns().first().map { it.id })
+        assertEquals(feedBefore, repository.feed(type = null).asSnapshot())
+        assertEquals(emptyList(), repository.history().asSnapshot())
+        assertEquals(emptyList(), repository.observeHistoryIds().first())
+    }
+
+    @Test
+    fun `changes by hand are stored before the remix or both are not when the database refuses`() = runTest {
+        val byHand = changedRecipe.copy(tokens = mapOf("radius" to TokenValue.Number(30)))
+        val remix = addRemix(of = DesignId(4), wish = "calmer", changedByHand = byHand)
+        val rowsBefore = designDao.rows
+        designDao.failsWrites = true
+
+        val refused = repository.addRemix(remix, changedRecipe, "bolder", byHand)
+
+        assertEquals(DesignWriteResult.Failed, refused)
+        assertEquals(rowsBefore, designDao.rows)
+        val versions = repository.observeVersions(remix).first()
+        assertEquals(
+            listOf(VersionKind.First, VersionKind.ByHand, VersionKind.Remix("calmer")),
+            versions.map { it.kind },
+        )
+        assertEquals(byHand.tokens, versions[1].design.recipe.tokens)
+        assertEquals(remix, versions.last().design.id)
+    }
+
+    @Test
+    fun `after 30 days an unsaved remix is gone and a saved one stays with its first version`() = runTest {
+        val unsaved = addRemix(of = DesignId(4), wish = "calmer")
+        val saved = addRemix(of = unsaved, wish = "bolder")
+        repository.save(saved)
+        now = NOW + THIRTY_DAYS + 1
+
+        RoomDesignRepository(designDao, collectionDao, templates, currentTimeMillis = { now }).deleteOldDesigns()
+
+        assertEquals(listOf(DesignId(4), saved), versionsOf(saved).map { it.first })
+        assertNull(repository.design(unsaved))
+    }
+
+    private suspend fun addRemix(of: DesignId, wish: String, changedByHand: Recipe? = null): DesignId =
+        assertIs<DesignWriteResult.Written>(repository.addRemix(of, changedRecipe, wish, changedByHand)).id
+
+    private suspend fun versionsOf(id: DesignId): List<Pair<DesignId, VersionKind>> =
+        repository.observeVersions(id).first().map { it.design.id to it.kind }
 
     private suspend fun addToCollections(design: Long, collections: List<Long>) = collections.forEach {
         collectionDao.addAndSaveDesign(CollectionDesignEntity(collectionId = it, designId = design, addedAt = NOW))

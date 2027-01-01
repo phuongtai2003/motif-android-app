@@ -14,6 +14,7 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.data.design.mapper.toDesign
 import dev.taiphuong.motif.data.design.mapper.toDesigns
 import dev.taiphuong.motif.data.design.mapper.toRow
+import dev.taiphuong.motif.data.design.mapper.toVersions
 import dev.taiphuong.motif.domain.design.blocks.manifestOf
 import dev.taiphuong.motif.domain.design.blocks.readableTokens
 import dev.taiphuong.motif.domain.design.model.Design
@@ -21,6 +22,7 @@ import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignVersion
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
@@ -134,6 +136,9 @@ internal class RoomDesignRepository(
             .toDesigns(collectionDao.observeCollectionCounts())
             .map { it.firstOrNull() }
 
+    override fun observeVersions(id: DesignId): Flow<List<DesignVersion>> =
+        designDao.observeVersions(id.value).toVersions(collectionDao.observeCollectionCounts())
+
     override fun observeSavedDesigns(): Flow<List<Design>> =
         designDao.observeSaved().toDesigns(collectionDao.observeCollectionCounts())
 
@@ -165,6 +170,21 @@ internal class RoomDesignRepository(
             val createdId = designDao.insert(createdRow(manifest, recipe, userPrompt))
             DesignWriteResult.Written(DesignId(createdId))
         }
+
+    override suspend fun addRemix(
+        of: DesignId,
+        remix: Recipe,
+        wish: String,
+        changedByHand: Recipe?,
+    ): DesignWriteResult = writeOr(DesignWriteResult.Failed) {
+        val parentRow = designDao.design(of.value) ?: return DesignWriteResult.Failed
+        val type = componentTypeOf(parentRow) ?: return DesignWriteResult.Failed
+        val newRows = listOfNotNull(
+            changedByHand?.let { versionRow(parentRow, type, it, wish = null) },
+            versionRow(parentRow, type, remix, wish),
+        )
+        DesignWriteResult.Written(DesignId(designDao.insertAll(newRows).last()))
+    }
 
     override suspend fun deleteOldDesigns() = writeOr(Unit) {
         designDao.deleteOld(oldestCreatedAt.value)
@@ -199,6 +219,15 @@ internal class RoomDesignRepository(
         val now = currentTimeMillis()
         return recipe.toRow(type, DesignSource.EDIT, createdAt = now)
             .copy(title = parentRow.title, parentId = parentRow.id, bookmarkedAt = now)
+    }
+
+    private fun versionRow(parentRow: DesignEntity, type: ComponentType, recipe: Recipe, wish: String?): DesignEntity {
+        val isRemix = parentRow.source == DesignSource.REMIX.name
+        return recipe.toRow(type, DesignSource.REMIX, createdAt = currentTimeMillis()).copy(
+            title = parentRow.title,
+            parentId = if (isRemix) parentRow.parentId else parentRow.id,
+            userPrompt = wish,
+        )
     }
 
     private fun createdRow(manifest: TemplateManifest, recipe: Recipe, userPrompt: String): DesignEntity {
