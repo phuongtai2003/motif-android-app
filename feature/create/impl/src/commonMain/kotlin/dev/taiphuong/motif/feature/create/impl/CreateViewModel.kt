@@ -178,13 +178,13 @@ internal class CreateViewModel(
     }
 }
 
-private fun CreateUiState.withModel(canArrange: Boolean): CreateUiState {
-    val isSolved = request?.missedModel == true || (canArrange && request?.missedTemplate == true)
-    return copy(
-        hasModel = true,
-        canArrange = canArrange,
-        request = if (isSolved) request.withoutResult() else request,
-    )
+private fun CreateUiState.withModel(canArrange: Boolean): CreateUiState =
+    copy(hasModel = true, canArrange = canArrange, request = request?.withModel(canArrange))
+
+private fun CreateRequest.withModel(canArrange: Boolean): CreateRequest? = when {
+    canArrange && missedTemplate && found?.wishes?.lacksWidgetKind == true -> null
+    missedModel || (canArrange && missedTemplate) || (!canArrange && missedWidgetKind) -> withoutResult()
+    else -> this
 }
 
 private fun CreateUiState.withText(text: String): CreateUiState =
@@ -205,7 +205,7 @@ private fun CreateRequest.withTiles(found: FoundWishes): CreateRequest = when (t
 
 private fun CreateProblem.isGoneWith(found: FoundWishes): Boolean = when (this) {
     is CreateProblem.NoTemplate -> component != found.wishes.component
-    CreateProblem.NoWidgetKind -> found.wishes.component != ComponentType.WIDGET || found.wishes.widget != null
+    CreateProblem.NoWidgetKind -> !found.wishes.lacksWidgetKind
     is CreateProblem.Model, CreateProblem.NotStored -> false
 }
 

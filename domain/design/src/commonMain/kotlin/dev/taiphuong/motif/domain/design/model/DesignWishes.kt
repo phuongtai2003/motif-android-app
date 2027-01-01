@@ -13,4 +13,6 @@ data class DesignWishes(
     init {
         require(widget == null || component == ComponentType.WIDGET) { "Only a widget has a kind." }
     }
+
+    val lacksWidgetKind: Boolean get() = component == ComponentType.WIDGET && widget == null
 }

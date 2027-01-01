@@ -137,6 +137,8 @@ One pull request: `milestone-11/2-typed-widget`. Check of each step: the tests o
 - [x] 6. The test screen: the 20 widget requests in `SortingCases.kt`, `SortingRow.kt` also compares the kind. The numbers in the tests and pictures of `:feature:benchmark:impl` follow
 - [x] 7. Prompts of a clock and a quote in `SamplePromptsTest.kt`, then `docs/sample-prompts.md`. Pictures on Android and iOS, the status in `parts.md`
 - [x] 8. The colors that the text names (decision 5): `rule/NamedColor.kt` (new, `namesColor(text)` with the common English color words as whole words) and `asksForColors` in `CreateDesign.kt`
+- [x] 9. Fix: a widget that a small model couldn't name is read again by a model that arranges (`CreateViewModel.kt`)
+- [x] 10. Fix: "Pick a widget" goes when a small model is picked (`CreateViewModel.kt`)
 
 At the end `spotlessApply`, `:architecture-tests:test`, `koverVerify` and `lint`.
 
@@ -172,7 +174,7 @@ The model is not checked on iOS, because prompts and code are the same.
 2. **Month is "calendar widget" for the model,** because people type that, and "Month widget" on the screen, as in `design.md`.
 3. **Ready-made widgets stay** in Load more, on the last page and at night.
 4. **The text "widget" wins over the model.** "A settings screen for a widget" then counts as a widget. Picking a type corrects it.
-5. **The model writes the colors when the text names one,** for every type. Otherwise "pastel pink" can come out mint, because the tone "Pastel" has a pink, a mint and a yellow palette. In the trial 4 of 4 requests for pastel pink came out pink, with slightly duller text colors. The tone stays in the tile and the tags. A tone picked in the tile still wins over the words, and unreadable colors fall back to a palette. What lost: taking the nearest palette, because "pastel blue" has none. It changes a rule of Milestone 9, that a wished tone uses the palettes of its tile. Picked by the developer on 2 January 2027.
+5. **The model writes the colors when the text names one,** for every type. Otherwise "pastel pink" can come out mint, because the tone "Pastel" has a pink, a mint and a yellow palette. In the trial 4 of 4 requests for pastel pink came out pink, with slightly duller text colors. The tone stays in the tile and the tags. A tone picked in the tile still wins over the words. Setting the tile back to the tone that was read counts as not picked, as with the theme and the kind. Unreadable colors fall back to a palette. What lost: taking the nearest palette, because "pastel blue" has none. It changes a rule of Milestone 9, that a wished tone uses the palettes of its tile. Picked by the developer on 2 January 2027.
 
 ## Needs approval
 
@@ -188,6 +190,6 @@ Nothing open. No new library, permission or connection. No database migration: t
 
 ## Checks
 
-- [ ] Review
+- [x] Review: three problems, two fixed, one is part of decision 5 (2 January 2027, 17f90d73)
 - [ ] Testing
 - [ ] Security testing

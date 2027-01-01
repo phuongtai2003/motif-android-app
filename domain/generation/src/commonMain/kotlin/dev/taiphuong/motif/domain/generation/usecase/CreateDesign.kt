@@ -1,6 +1,5 @@
 package dev.taiphuong.motif.domain.generation.usecase
 
-import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.blocks.CLEAR_TEXT_CONTRAST
 import dev.taiphuong.motif.domain.design.blocks.readableTokens
 import dev.taiphuong.motif.domain.design.blocks.withVisiblePrimary
@@ -65,9 +64,7 @@ class CreateDesign(
         read: DesignWishes,
         random: Random,
     ): CreateDesignResult {
-        if (wishes.component == ComponentType.WIDGET && wishes.widget == null) {
-            return CreateDesignResult.NoWidgetKind
-        }
+        if (wishes.lacksWidgetKind) return CreateDesignResult.NoWidgetKind
         val plan = withContext(Dispatchers.Default) {
             planArranged(material, wishes, readTastes() ?: Tastes(), random)
         }

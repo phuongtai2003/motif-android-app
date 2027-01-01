@@ -832,6 +832,53 @@ class CreateViewModelTest {
         assertTrue(viewModel.choicesFor(Wish.TYPE).none { it is Choice.Widget })
     }
 
+    @Test
+    fun `widget retry after switching from a small model can identify the clock`() = runTest {
+        models = bothModels()
+        engine.queueReplies(
+            EngineReply.Text("""{"component":"none","theme":"none","styles":["none"],"tone":"none"}""", null),
+            EngineReply.Text("""{"component":"clock widget","tone":"pastel"}""", null),
+            EngineReply.Text(
+                "name: Blush Time\ncolors: #FCE4EC #F8BBD0 #FFB6C1 #FFC0CB #E0F7FA\nart: 🌸\nlabel: Soft moment",
+                null,
+            ),
+        )
+        val viewModel = newViewModel("a clock widget in pastel pink")
+        viewModel.onIntent(CreateIntent.Make)
+        val failed = viewModel.awaitRequest<CreateRequest.Failed>()
+        assertEquals(CreateProblem.NoTemplate(ComponentType.WIDGET), failed.problem)
+
+        models.pick(arrangingModel.id)
+        runCurrent()
+        assertTrue(viewModel.state.value.canArrange)
+        viewModel.onIntent(CreateIntent.Make)
+
+        val result = viewModel.state.first { !it.isRunning }.request
+        assertEquals(
+            WidgetKind.CLOCK,
+            (result as? CreateRequest.Done)?.design?.recipe?.blocks?.widget,
+            "Problem ${(result as? CreateRequest.Failed)?.problem}, sorting calls ${sortingCount()}",
+        )
+    }
+
+    @Test
+    fun `widget picker error goes away when switching to a model with no widgets`() = runTest {
+        models = bothModels()
+        models.pick(arrangingModel.id)
+        engine.queueReplies(EngineReply.Text("""{"component":"battery"}""", null))
+        val viewModel = newViewModel("a battery widget")
+        viewModel.onIntent(CreateIntent.Make)
+        assertEquals(CreateProblem.NoWidgetKind, viewModel.awaitRequest<CreateRequest.Failed>().problem)
+
+        models.pick(smallModel.id)
+        runCurrent()
+
+        val state = viewModel.state.value
+        assertFalse(state.canArrange)
+        val problem = (state.shownRequest as? CreateRequest.Failed)?.problem
+        assertFalse(problem == CreateProblem.NoWidgetKind, "Still offering Pick a widget with canArrange=false")
+    }
+
     private fun bothModels() =
         FakeModelRepository(listOf(smallModel, arrangingModel), allModels = listOf(smallModel, arrangingModel))
 

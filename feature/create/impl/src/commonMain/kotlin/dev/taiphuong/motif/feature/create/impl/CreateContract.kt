@@ -72,6 +72,9 @@ internal val CreateRequest.missedModel: Boolean
 internal val CreateRequest.missedTemplate: Boolean
     get() = this is CreateRequest.Failed && problem is CreateProblem.NoTemplate
 
+internal val CreateRequest.missedWidgetKind: Boolean
+    get() = this is CreateRequest.Failed && problem == CreateProblem.NoWidgetKind
+
 internal sealed interface CreateProblem {
     data class Model(val reason: FailureReason) : CreateProblem
     data class NoTemplate(val component: ComponentType) : CreateProblem
