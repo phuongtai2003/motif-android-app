@@ -36,11 +36,14 @@ data class ComposeCode(val library: String?, val imports: List<String>, val body
 fun composeCodeOf(recipe: Recipe): ComposeCode
 
 internal class BlockCode(val calls: List<String>, val functions: List<String>)
-internal fun codeOf(placed: PlacedBlock): BlockCode   // `when` over all looks, without `else`
+internal fun codeOf(placed: PlacedBlock, isAloneInRow: Boolean): BlockCode   // `when` over all looks, without `else`
 
 // :domain:design, blocks/PlaceBlocks.kt, used by the app's page and the exporter
 class PageParts(val intro: List<List<BlockRow>>, val middle: ..., val closing: ..., val isMiddleCentered: Boolean)
 fun BlockArrangement.pageParts(): PageParts
+fun gapBetweenBlocks(space: Int): Float
+fun gapOnPanel(space: Int): Float
+fun PlacedBlock.extraHeight(countLines: CountLines): Float
 
 // :feature:detail:impl
 enum class PromptView { FULL, VAGUE, CODE }
@@ -56,7 +59,7 @@ PromptPanel(..., recipe: Recipe, ...)
 
 - Colors as `Color(0xFF…)`, from `pageColors()`. Corners as `RoundedCornerShape(…)`, with the limits of `BlockShapes.kt`. A name for corners that equal `Corners` isn't written.
 - On a panel, a color that differs gets a name with `OnPanel`. So does a function whose look stands on the page and on a panel with different colors.
-- A border is left out when the design has none. Looks with an outline have at least 1.5 dp.
+- A border is left out when the design has none. Looks with an outline then have 1.5 dp, as in the app.
 - `PressMotion` is the press animation of the design, used by one small `Modifier.smallerWhilePressed`.
 
 **The design's function** has the name of the design in PascalCase, letters and digits only. Without a letter at the start it is `MotifDesign`. Its font comes from one `LocalTextStyle`.
@@ -68,13 +71,13 @@ PromptPanel(..., recipe: Recipe, ...)
 | HEADING | `Title(text)` | RING | `Ring(percent, caption, size)` |
 | TEXT | `Paragraph(text)` | PROGRESS | `Progress(percent, start, end)` |
 | CAPTION | `Caption(text)` | PLAYER | `Player(percent, now, length)` |
-| BIG_VALUE | `BigValue(value, caption, size)` | STARS | `Stars(start)` |
-| TWO_SIDES | `TwoSides(firstName, first, secondName, second)` | BUTTON | `MainButton(text, onClick = {})` |
+| BIG_VALUE | `BigValue(value, caption, size, isCentered)` | STARS | `Stars(start)` |
+| TWO_SIDES | `TwoSides(firstName, first, secondName, second, size)` | BUTTON | `MainButton(text, onClick = {})` |
 | LINES | `CenteredLines(…)` | SECOND_BUTTON | `SecondButton(text, onClick = {})` |
-| PICTURE | `Picture(emoji, size)` | FIELD | `Field(hint)` |
+| PICTURE | `Picture(emoji, size)`, a wide scene `Scene(emoji, height)` | FIELD | `Field(hint)` |
 | LIST | `Item(emoji, title, detail, value)` for each line | SWITCH | `Setting(name, startsOn)` |
 | CHECKLIST | `CheckItem(text, startsDone)` for each line | SLIDER | `ValueSlider(name, start)` |
-| TABLE | `HeaderRow(…)`, `TableRow(…)` | STEPPER | `Stepper(name, start)` |
+| TABLE | `HeaderRow(…)`, `TableRow(…)`, with `Line()` between rows | STEPPER | `Stepper(name, start)` |
 | TAGS | `Tags(…)` | KEYS | `KeyRow(…, height)` for each line |
 | CHAT | `Message(text, isMine)` for each line | CHOICE | `Choice(…)` |
 | BARS | `Bars(…, height)` | CALENDAR | `Calendar(month, firstColumn, days, picked, rowHeight)` |
@@ -105,9 +108,9 @@ Check of each step: the tests of the changed modules.
 
 **1. `milestone-10/4a-export-pages`, hidden**
 
-- [ ] 1. `pageParts()` in `domain/design/.../blocks/PlaceBlocks.kt`, used by `PagePlanner`. Nothing changes in the app
-- [ ] 2. `core/render/.../code/`: `ComposeCode.kt`, `ComposeCodeOf.kt`, `CodeTexts.kt` (escaping, names), `CodeValues.kt`, `CodeImports.kt`, `PageCode.kt` (also two blocks in a row), `PanelCode.kt`, `PressCode.kt`, `BlockCode.kt`
-- [ ] 3. `code/reading/`: one file for each kind, 12 as in `blocks/reading/`
+- [x] 1. `pageParts()` in `domain/design/.../blocks/PlaceBlocks.kt`, used by `PagePlanner`. Nothing changes in the app
+- [x] 2. `core/render/.../code/`: `ComposeCode.kt`, `ComposeCodeOf.kt`, `CodeTexts.kt` (escaping, names), `CodeValues.kt`, `CodeImports.kt`, `PageCode.kt` (also two blocks in a row), `PanelCode.kt`, `PressCode.kt`, `BlockCode.kt`
+- [x] 3. `code/reading/`: one file for each kind, 12 as in `blocks/reading/`
 - [ ] 4. The exported files and their tests, see below: the four designs with every look, for now with the blocks for reading, and the one with special characters. `core/render/build.gradle.kts` (`haze-blur` for tests), the Spotless plugin (leaves the exported files alone), `GlassRulesTest` and `PictureRulesTest` (one exception each)
 
 **2. `milestone-10/4b-export-all-blocks`, hidden**

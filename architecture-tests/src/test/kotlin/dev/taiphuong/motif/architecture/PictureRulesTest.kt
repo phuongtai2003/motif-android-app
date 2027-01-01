@@ -8,7 +8,9 @@ private const val ANDROID_FOLDER = "/src/screenshots/androidHostTest/"
 private const val IOS_FOLDER = "/src/screenshots/iosSimulatorArm64/"
 
 class PictureRulesTest {
-    private val reasonsWithoutIosPicture = emptyMap<String, String>()
+    private val reasonsWithoutIosPicture = mapOf(
+        "core/render${ANDROID_FOLDER}exported." to "The exporter is the same on iOS, and its unit tests run there.",
+    )
 
     @Test
     fun `each Android picture of a shared module has an iOS picture of the same name`() {
