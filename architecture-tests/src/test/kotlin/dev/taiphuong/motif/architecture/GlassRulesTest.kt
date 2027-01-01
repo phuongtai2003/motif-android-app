@@ -14,9 +14,9 @@ class GlassRulesTest {
 
     @Test
     fun `only the design system imports Haze`() {
-        files.filter { it.packagee?.name != DESIGN_SYSTEM }.assertFalse(
+        files.withoutPackage(DESIGN_SYSTEM, "exported..").assertFalse(
             additionalMessage = "Blur goes through GlassBackdrop, glassSource and glassBlur in :core:designsystem, " +
-                "so the blur library can be replaced in one file.",
+                "so the blur library can be replaced in one file. Only the exported code names it too.",
         ) { file -> file.imports.any { it.name.startsWith("dev.chrisbanes.haze") } }
     }
 

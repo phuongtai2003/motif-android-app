@@ -8,6 +8,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private const val ROUNDING = 0.1f
@@ -74,6 +75,38 @@ class PlaceBlocksTest {
         assertEquals(220f, page.frameOf(BlockKind.BARS).height, ROUNDING)
     }
 
+    @Test
+    fun `a page has an intro and a middle and a closing part`() {
+        val parts = screenOf(
+            "label: Today\ntitle: Visitors\n> big: 54 | Saturday\n> bars: 12 18\nstars: 4\ntitle: Next\nbutton: Open",
+        ).pageParts()
+
+        assertEquals(listOf(listOf(BlockKind.CAPTION), listOf(BlockKind.HEADING)), parts.intro.kinds())
+        assertEquals(
+            listOf(listOf(BlockKind.BIG_VALUE, BlockKind.BARS), listOf(BlockKind.STARS), listOf(BlockKind.HEADING)),
+            parts.middle.kinds(),
+        )
+        assertEquals(listOf(listOf(BlockKind.BUTTON)), parts.closing.kinds())
+        assertTrue(parts.isMiddleCentered)
+    }
+
+    @Test
+    fun `a middle that is read from the top is not centered`() {
+        assertFalse(screenOf("title: Songs\nstars: 4\ntext: Two minutes.").pageParts().isMiddleCentered)
+    }
+
+    @Test
+    fun `the extra height of a block is what the page gives it above its least height`() {
+        val short = placeOnPhone("item: 🧅 | Onions\nitem: 🥕 | Carrots\nitem: 🧄 | Garlic").blocks.single()
+
+        assertEquals(24f, short.extraHeight(guessLinesInWidestFont), ROUNDING)
+    }
+
+    private fun screenOf(lines: String): BlockArrangement = checkNotNull(readBlocks(lines, ComponentType.SCREEN))
+
+    private fun List<List<BlockRow>>.kinds(): List<List<BlockKind>> =
+        map { group -> group.flatMap { row -> row.blocks.map { it.kind } } }
+
     private fun assertEverythingHasItsPlace(arrangement: BlockArrangement, size: PageSize) {
         val random = Random(size.width.toInt())
         repeat(3) {
@@ -88,10 +121,8 @@ class PlaceBlocksTest {
         return starts.distinctBy { it.roundToInt() }.size
     }
 
-    private fun placeOnPhone(lines: String): BlockPage {
-        val arrangement = checkNotNull(readBlocks(lines, ComponentType.SCREEN))
-        return placeBlocks(arrangement, 20, 360f, 740f, guessLinesInWidestFont)
-    }
+    private fun placeOnPhone(lines: String): BlockPage =
+        placeBlocks(screenOf(lines), 20, 360f, 740f, guessLinesInWidestFont)
 
     private fun BlockPage.frameOf(kind: BlockKind): Frame = blocks.single { it.block.kind == kind }.frame
 

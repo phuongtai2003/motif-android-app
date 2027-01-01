@@ -40,6 +40,35 @@ fun pageSizeOf(type: ComponentType): PageSize = when (type) {
     ComponentType.CARD, ComponentType.LIST, ComponentType.CHART, ComponentType.EMPTY_STATE -> PageSize(360f, 450f)
 }
 
+class PageParts(
+    val intro: List<List<BlockRow>>,
+    val middle: List<List<BlockRow>>,
+    val closing: List<List<BlockRow>>,
+    val isMiddleCentered: Boolean,
+)
+
+fun BlockArrangement.pageParts(): PageParts {
+    val kindsAtTheBottom = if (BlockKind.CHAT in kinds) closingKinds + BlockKind.FIELD else closingKinds
+    val intro = rows.takeWhile { it.isMadeOf(introKinds) }
+    val closing = rows.drop(intro.size).takeLastWhile { it.isMadeOf(kindsAtTheBottom) }
+    val middle = rows.drop(intro.size).dropLast(closing.size)
+    return PageParts(
+        intro = intro.groupedByPanel(),
+        middle = middle.groupedByPanel(),
+        closing = closing.groupedByPanel(),
+        isMiddleCentered = middle.none { row -> row.blocks.any { it.kind in kindsReadFromTheTop } },
+    )
+}
+
+private fun BlockRow.isMadeOf(kinds: Set<BlockKind>): Boolean = !isOnPanel && blocks.all { it.kind in kinds }
+
+fun gapBetweenBlocks(space: Int): Float = 8f + space / 2f
+
+fun gapOnPanel(space: Int): Float = 6f + space / 3f
+
+fun PlacedBlock.extraHeight(countLines: CountLines): Float =
+    frame.height - BlockHeights(countLines).heightOf(block, look, frame.width).least
+
 fun placeBlocks(
     arrangement: BlockArrangement,
     space: Int,
@@ -65,8 +94,8 @@ internal class RowRuler(
     private val heightOf: (Block, Float) -> BlockHeight,
 ) {
     val panelPadding = space.toFloat()
-    val gap = 8f + space / 2f
-    val gapOnPanel = 6f + space / 3f
+    val gap = gapBetweenBlocks(space)
+    val gapOnPanel = gapOnPanel(space)
     private val heights = mutableMapOf<BlockRow, BlockHeight>()
 
     fun heightOf(row: BlockRow): BlockHeight = heights.getOrPut(row) {
@@ -126,17 +155,17 @@ private class PagePlanner(
     fun screenWithOneColumn(): BlockPage {
         val scale = scaleFor(columnWidth + 2 * PAGE_MARGIN, ruler.heightOnPage(rows))
         val column = ColumnPlanner(arrangement, ruler, x = (width / scale - columnWidth) / 2)
-        val intro = rows.takeWhile { it.isMadeOf(introKinds) }
-        val closing = rows.drop(intro.size).takeLastWhile { it.isMadeOf(kindsAtTheBottom()) }
-        val middle = rows.drop(intro.size).dropLast(closing.size)
+        val parts = arrangement.pageParts()
+        val intro = parts.intro.flatten()
+        val middle = parts.middle.flatten()
+        val closing = parts.closing.flatten()
         val introHeight = ruler.heightOf(intro)
         val closingHeight = ruler.heightOf(closing)
         val bottom = height / scale - PAGE_MARGIN
         val middleTop = PAGE_MARGIN + if (intro.isEmpty()) 0f else introHeight + ruler.gap
         val middleBottom = bottom - if (closing.isEmpty()) 0f else closingHeight + ruler.gap
-        val isCentered = middle.none { row -> row.blocks.any { it.kind in kindsReadFromTheTop } }
         column.place(intro, PAGE_MARGIN, introHeight, isCentered = false)
-        column.place(middle, middleTop, middleBottom - middleTop, isCentered)
+        column.place(middle, middleTop, middleBottom - middleTop, parts.isMiddleCentered)
         column.place(closing, bottom - closingHeight, closingHeight, isCentered = false)
         return BlockPage(scale, column.panels, column.blocks)
     }
@@ -172,11 +201,6 @@ private class PagePlanner(
             .filter { count -> count == middle || !(rows[count - 1].isOnPanel && rows[count].isOnPanel) }
             .minBy { count -> maxOf(ruler.heightOf(rows.take(count)), ruler.heightOf(rows.drop(count))) }
     }
-
-    private fun kindsAtTheBottom(): Set<BlockKind> =
-        if (BlockKind.CHAT in arrangement.kinds) closingKinds + BlockKind.FIELD else closingKinds
-
-    private fun BlockRow.isMadeOf(kinds: Set<BlockKind>): Boolean = !isOnPanel && blocks.all { it.kind in kinds }
 }
 
 private class ColumnPlanner(

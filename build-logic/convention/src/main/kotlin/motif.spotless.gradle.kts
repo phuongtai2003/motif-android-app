@@ -8,7 +8,7 @@ val ktlintVersion = lib("ktlint").get().version
 spotless {
     kotlin {
         target("**/*.kt")
-        targetExclude("**/build/**", ".claude/**")
+        targetExclude("**/build/**", ".claude/**", "core/render/src/androidHostTest/kotlin/exported/**")
         ktlint(ktlintVersion)
     }
     kotlinGradle {
