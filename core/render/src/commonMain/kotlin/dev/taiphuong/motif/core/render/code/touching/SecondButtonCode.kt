@@ -1,0 +1,65 @@
+package dev.taiphuong.motif.core.render.code.touching
+
+import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.pressableModifier
+import dev.taiphuong.motif.core.render.code.smallerWhilePressedModifier
+import dev.taiphuong.motif.core.render.code.text
+import dev.taiphuong.motif.domain.design.blocks.Block
+
+internal fun secondButtonCode(block: Block, function: String): BlockCode = BlockCode(
+    "SecondButton(${block.text(0)}, onClick = {})",
+    function,
+    pressableModifier,
+    smallerWhilePressedModifier,
+)
+
+internal val softSecondButton = """
+@Composable
+private fun SecondButton(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .pressable(onClick)
+            .background(FillColor, ButtonCorners)
+            .border(BorderWidth, TextColor, ButtonCorners)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = FillText,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 22.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+"""
+
+internal val underlinedSecondButton = """
+@Composable
+private fun SecondButton(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(34.dp)
+            .pressable(onClick)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = TextColor,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            textDecoration = TextDecoration.Underline,
+            lineHeight = 22.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+"""

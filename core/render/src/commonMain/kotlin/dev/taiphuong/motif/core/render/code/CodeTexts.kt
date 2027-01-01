@@ -4,8 +4,12 @@ import androidx.compose.ui.unit.Dp
 import kotlin.math.roundToInt
 
 private const val NAME_WITHOUT_LETTERS = "MotifDesign"
+private const val LONGEST_LINE = 120
 
 private val quotedTextOrWord = Regex(""""[^"\\]*(?:\\.[^"\\]*)*"|[\p{L}_][\p{L}\p{Nd}_]*""")
+
+private val call = Regex("""( *)(\w+)\((.+)\)""")
+private val argument = Regex("""(?:"[^"\\]*(?:\\.[^"\\]*)*"|[^,"])+""")
 
 internal fun kotlinText(text: String): String {
     val escaped = text
@@ -49,3 +53,11 @@ internal fun linesInside(call: String, content: List<String>): List<String> =
 
 internal fun linesInside(call: List<String>, content: List<String>): List<String> =
     call.dropLast(1) + "${call.last()} {" + content.indented() + "}"
+
+internal fun callInShortLines(line: String): List<String> {
+    val parts = call.matchEntire(line)
+    if (line.length <= LONGEST_LINE || parts == null) return listOf(line)
+    val (indent, name, arguments) = parts.destructured
+    val argumentLines = argument.findAll(arguments).map { "$indent    ${it.value.trim()}," }
+    return listOf("$indent$name(") + argumentLines + "$indent)"
+}

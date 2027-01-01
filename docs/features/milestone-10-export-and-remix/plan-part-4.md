@@ -115,8 +115,8 @@ Check of each step: the tests of the changed modules.
 
 **2. `milestone-10/4b-export-all-blocks`, hidden**
 
-- [ ] 5. `code/numbers/`, `code/touching/`, `code/templates/`, and the rest of the 13 exported designs. From here on `codeOf` has no `else`, and `composeCodeOf` covers every design
-- [ ] 6. F7, 6.5 and 6.6 in `docs/motif.md`, which describe an older idea of the export
+- [x] 5. `code/numbers/`, `code/touching/`, `code/templates/`, and the rest of the 13 exported designs. From here on `codeOf` has no `else`, and `composeCodeOf` covers every design
+- [x] 6. F7, 6.5 and 6.6 in `docs/motif.md`, which describe an older idea of the export
 
 **3. `milestone-10/4c-code-view`,** after issue 422 is merged
 

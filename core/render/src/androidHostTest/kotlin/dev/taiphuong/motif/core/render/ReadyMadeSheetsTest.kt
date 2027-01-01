@@ -120,7 +120,7 @@ class ReadyMadeSheetsTest {
     }
 }
 
-private fun recipesInRandomLooks(designs: List<ReadyMade>): List<Recipe> {
+internal fun recipesInRandomLooks(designs: List<ReadyMade>): List<Recipe> {
     val random = Random(SEED + designs.first().theme.hashCode())
     val styles = presetsOfApp.styles.inTurn(designs.size, random)
     val tones = presetsOfApp.tones.inTurn(designs.size, random)
@@ -140,7 +140,7 @@ private fun randomTokens(style: StylePreset, tone: TonePreset, random: Random): 
         }
     }
 
-private fun recipesWithLeastRoom(designs: List<ReadyMade>): List<Recipe> = designs.map { design ->
+internal fun recipesWithLeastRoom(designs: List<ReadyMade>): List<Recipe> = designs.map { design ->
     val tokens = defaultTokens + ("font" to TokenValue.Option("mono")) + ("space" to TokenValue.Number(24))
     design.toRecipe(design.blocks.withLooks(looksWithLeastRoom), tokens)
 }

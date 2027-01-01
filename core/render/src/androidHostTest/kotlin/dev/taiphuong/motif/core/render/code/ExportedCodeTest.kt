@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.core.render.code
 
 import dev.taiphuong.motif.core.render.projectRoot
-import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import java.io.File
 import kotlin.test.assertEquals
@@ -25,13 +24,13 @@ class ExportedCodeTest {
     }
 
     @Test
-    fun `the four designs show every look of the blocks for reading`() {
+    fun `the four designs show every look`() {
         val looks = designsWithEveryLook.flatMap { design ->
             val arrangement = checkNotNull(design.recipe.blocks)
             arrangement.kinds.map(arrangement::lookOf)
         }
 
-        assertEquals(BlockLook.entries.filter { it.kind <= BlockKind.CHAT }.toSet(), looks.toSet())
+        assertEquals(BlockLook.entries.toSet(), looks.toSet())
     }
 
     @Test

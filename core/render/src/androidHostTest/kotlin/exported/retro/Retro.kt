@@ -1,10 +1,16 @@
 package exported.retro
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -26,6 +32,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,19 +43,25 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -60,12 +74,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.sin
 
 private val Background = Color(0xFFDDF5E8)
 private val PanelColor = Color(0xFF21382E)
 private val TextColor = Color(0xFF21382E)
 private val QuietText = Color(0xFF546C60)
 private val LineColor = TextColor.copy(alpha = 0.18f)
+private val TrackColor = TextColor.copy(alpha = 0.14f)
 private val Primary = Color(0xFF6DBB9A)
 private val OnPrimary = Color(0xFF111111)
 private val PrimaryText = Color(0xFF457661)
@@ -76,6 +93,7 @@ private val PressMotion = spring<Float>(dampingRatio = 0.45f, stiffness = 500f)
 private val TextColorOnPanel = Color(0xFFF5F5F5)
 private val QuietTextOnPanel = Color(0xFFB0B8B4)
 private val LineColorOnPanel = TextColorOnPanel.copy(alpha = 0.18f)
+private val TrackColorOnPanel = TextColorOnPanel.copy(alpha = 0.14f)
 
 @Composable
 fun Retro(modifier: Modifier = Modifier) {
@@ -100,7 +118,7 @@ fun Retro(modifier: Modifier = Modifier) {
                 Title("Garden radio")
                 Caption("Channel 7")
             }
-            Column(Modifier.padding(top = 17.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
+            Column(Modifier.padding(vertical = 17.dp), verticalArrangement = Arrangement.spacedBy(17.dp)) {
                 Picture("📻", size = 116.dp)
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -147,8 +165,36 @@ fun Retro(modifier: Modifier = Modifier) {
                     Message("Play the puddle song!", isMine = false)
                     Message("After the news.", isMine = true)
                 }
+                Curve(3f, 7f, 2f, 8f, 5f, height = 96.dp)
+                Player(46, "1:32", "3:20")
+                Panel {
+                    PlayerOnPanel(0, "0:00", "4:10")
+                }
+                Stepper("Volume", 3)
+                Panel {
+                    StepperOnPanel("Bass", -2)
+                }
+                KeyRow("1", "2", "3", height = 50.dp)
+                Field("Name of your song")
+                Panel {
+                    FieldOnPanel("Who is it for?")
+                    MainButtonOnPanel("Play it next", onClick = {})
+                }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(Modifier.weight(1f)) {
+                        MainButton("Call the studio", onClick = {})
+                    }
+                    Box(Modifier.weight(1f)) {
+                        SecondButton("Not now", onClick = {})
+                    }
+                }
+                Loader("Tuning in")
             }
             Spacer(Modifier.weight(1f))
+            NavigationRow("📻" to "Radio", "🎺" to "Songs", "👤" to "Me")
         }
     }
 }
@@ -600,6 +646,458 @@ private fun Message(text: String, isMine: Boolean) {
 @Composable
 private fun LineBesideMessage(color: Color) {
     Box(Modifier.width(4.dp).fillMaxHeight().background(color, CircleShape))
+}
+
+@Composable
+private fun Curve(vararg numbers: Float, height: Dp) {
+    Canvas(Modifier.fillMaxWidth().height(height)) {
+        val points = pointsOf(numbers)
+        points.zipWithNext { from, to ->
+            drawLine(LineColor, from, to, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        }
+        points.forEach { point -> drawCircle(Primary, radius = 7.dp.toPx(), center = point) }
+    }
+}
+
+private fun DrawScope.pointsOf(numbers: FloatArray): List<Offset> {
+    val lowest = numbers.min()
+    val span = numbers.max() - lowest
+    val room = 8.dp.toPx()
+    return numbers.mapIndexed { index, number ->
+        val part = if (span > 0) (number - lowest) / span * 0.92f else 0f
+        Offset(
+            x = room + (size.width - 2 * room) * index / numbers.lastIndex,
+            y = room + (size.height - 2 * room) * (1 - part),
+        )
+    }
+}
+
+@Composable
+private fun Player(percent: Int, now: String, length: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(64.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PlayButton()
+        Column(Modifier.weight(1f)) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 13.dp)
+                    .height(8.dp)
+                    .background(TrackColor, CircleShape),
+            ) {
+                val part = maxOf(percent / 100f, 0.02f)
+                Box(Modifier.fillMaxWidth(part).fillMaxHeight().background(Primary, CircleShape))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(now, color = QuietText, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1)
+                Text(length, color = QuietText, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayButton() {
+    var isPlaying by remember { mutableStateOf(false) }
+    Box(
+        modifier = Modifier
+            .size(60.dp)
+            .pressable { isPlaying = !isPlaying }
+            .semantics { contentDescription = if (isPlaying) "Pause" else "Play" }
+            .background(Primary, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(22.dp)) {
+            if (isPlaying) {
+                val bar = Size(size.width * 0.26f, size.height)
+                drawRect(OnPrimary, Offset(size.width * 0.12f, 0f), bar)
+                drawRect(OnPrimary, Offset(size.width * 0.62f, 0f), bar)
+            } else {
+                val triangle = Path().apply {
+                    moveTo(size.width * 0.18f, 0f)
+                    lineTo(size.width, size.height / 2)
+                    lineTo(size.width * 0.18f, size.height)
+                    close()
+                }
+                drawPath(triangle, OnPrimary)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.pressable(onClick: () -> Unit): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    return smallerWhilePressed(interaction)
+        .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+}
+
+@Composable
+private fun PlayerOnPanel(percent: Int, now: String, length: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(64.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        PlayButton()
+        Column(Modifier.weight(1f)) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 13.dp)
+                    .height(8.dp)
+                    .background(TrackColorOnPanel, CircleShape),
+            ) {
+                val part = maxOf(percent / 100f, 0.02f)
+                Box(Modifier.fillMaxWidth(part).fillMaxHeight().background(Primary, CircleShape))
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(now, color = QuietTextOnPanel, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1)
+                Text(length, color = QuietTextOnPanel, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Stepper(name: String, start: Int) {
+    var number by remember { mutableIntStateOf(start) }
+    Row(
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = name,
+            modifier = Modifier.weight(1f),
+            color = TextColor,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            lineHeight = 24.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+        Row(
+            modifier = Modifier.border(2.dp, TextColor, Corners),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StepButton("Minus") { number = maxOf(number - 1, minOf(start, 0)) }
+            Text(
+                text = "$number",
+                modifier = Modifier.width(48.dp),
+                color = TextColor,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                lineHeight = 26.sp,
+                maxLines = 1,
+            )
+            StepButton("Plus") { number++ }
+        }
+    }
+}
+
+@Composable
+private fun StepButton(name: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .pressable(onClick)
+            .semantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) {
+        Sign(isPlus = name == "Plus", TextColor)
+    }
+}
+
+@Composable
+private fun Sign(isPlus: Boolean, color: Color) {
+    Canvas(Modifier.size(16.dp)) {
+        val line = 2.6.dp.toPx()
+        drawLine(color, Offset(0f, center.y), Offset(size.width, center.y), line, StrokeCap.Round)
+        if (isPlus) drawLine(color, Offset(center.x, 0f), Offset(center.x, size.height), line, StrokeCap.Round)
+    }
+}
+
+@Composable
+private fun StepperOnPanel(name: String, start: Int) {
+    var number by remember { mutableIntStateOf(start) }
+    Row(
+        modifier = Modifier.fillMaxWidth().height(48.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = name,
+            modifier = Modifier.weight(1f),
+            color = TextColorOnPanel,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Medium,
+            lineHeight = 24.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+        Row(
+            modifier = Modifier.border(2.dp, TextColorOnPanel, Corners),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StepButtonOnPanel("Minus") { number = maxOf(number - 1, minOf(start, 0)) }
+            Text(
+                text = "$number",
+                modifier = Modifier.width(48.dp),
+                color = TextColorOnPanel,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+                lineHeight = 26.sp,
+                maxLines = 1,
+            )
+            StepButtonOnPanel("Plus") { number++ }
+        }
+    }
+}
+
+@Composable
+private fun StepButtonOnPanel(name: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(44.dp)
+            .pressable(onClick)
+            .semantics { contentDescription = name },
+        contentAlignment = Alignment.Center,
+    ) {
+        Sign(isPlus = name == "Plus", TextColorOnPanel)
+    }
+}
+
+@Composable
+private fun KeyRow(vararg keys: String, height: Dp) {
+    Row(Modifier.fillMaxWidth().height(height), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        keys.forEach { key -> Key(key, Modifier.weight(1f).fillMaxHeight()) }
+    }
+}
+
+@Composable
+private fun Key(text: String, modifier: Modifier) {
+    if (text.isEmpty()) return Spacer(modifier)
+    Box(
+        modifier = modifier
+            .pressable { }
+            .background(Accent, CircleShape)
+            .border(2.dp, TextColor, CircleShape)
+            .padding(horizontal = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val isLong = text.length > 3
+        Text(
+            text = text,
+            color = OnAccent,
+            fontSize = if (isLong) 14.sp else 22.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            lineHeight = if (isLong) 17.sp else 28.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+        )
+    }
+}
+
+@Composable
+private fun Field(hint: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .border(2.dp, TextColor, Corners)
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = hint,
+            color = QuietText,
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun FieldOnPanel(hint: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .border(2.dp, TextColorOnPanel, Corners)
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text = hint,
+            color = QuietTextOnPanel,
+            fontSize = 16.sp,
+            lineHeight = 24.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun MainButtonOnPanel(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .pressable(onClick)
+            .border(2.dp, TextColorOnPanel, Corners)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = TextColorOnPanel,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 22.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun MainButton(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .pressable(onClick)
+            .border(2.dp, TextColor, Corners)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = TextColor,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            lineHeight = 22.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun SecondButton(text: String, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(34.dp)
+            .pressable(onClick)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = TextColor,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            textDecoration = TextDecoration.Underline,
+            lineHeight = 22.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun Loader(text: String) {
+    val time by rememberInfiniteTransition().animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1400, easing = LinearEasing)),
+    )
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(34.dp)) {
+            val line = 7.dp.toPx()
+            val start = Offset(line, center.y)
+            val width = size.width - 2 * line
+            val wave = wavePath(start, width, waveLength = 44.dp.toPx(), waveHeight = 9.dp.toPx(), turn = time)
+            drawPath(wave, Primary, style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+        Text(
+            text = text,
+            color = TextColor,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+            lineHeight = 20.sp,
+            overflow = TextOverflow.Ellipsis,
+            maxLines = 2,
+        )
+    }
+}
+
+private fun wavePath(start: Offset, width: Float, waveLength: Float, waveHeight: Float, turn: Float) = Path().apply {
+    val steps = (width / 2).toInt().coerceAtLeast(1)
+    for (step in 0..steps) {
+        val x = width * step / steps
+        val y = waveHeight * sin(2 * PI.toFloat() * (x / waveLength - turn))
+        if (step == 0) moveTo(start.x, start.y + y) else lineTo(start.x + x, start.y + y)
+    }
+}
+
+@Composable
+private fun NavigationRow(vararg items: Pair<String, String>) {
+    var pickedIndex by remember { mutableIntStateOf(0) }
+    Row(Modifier.fillMaxWidth().height(68.dp).selectableGroup().padding(horizontal = 4.dp)) {
+        items.forEachIndexed { index, (icon, name) ->
+            val isPicked = index == pickedIndex
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .picked(isPicked, Role.Tab) { pickedIndex = index }
+                    .fillMaxHeight(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier
+                        .size(width = 36.dp, height = 4.dp)
+                        .background(if (isPicked) Primary else Color.Transparent, CircleShape),
+                )
+                Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
+                    Text(icon, color = TextColor, fontSize = 19.sp, lineHeight = 23.sp, maxLines = 1)
+                }
+                Text(
+                    text = name,
+                    color = TextColor,
+                    fontSize = 12.sp,
+                    fontWeight = if (isPicked) FontWeight.Bold else FontWeight.Medium,
+                    lineHeight = 18.sp,
+                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Modifier.picked(isPicked: Boolean, role: Role, onPick: () -> Unit): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    return smallerWhilePressed(interaction)
+        .selectable(isPicked, interaction, indication = null, role = role, onClick = onPick)
 }
 
 @Preview(widthDp = 360, heightDp = 740)

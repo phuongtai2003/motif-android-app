@@ -3,6 +3,7 @@ package dev.taiphuong.motif.core.render.code
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.TweenSpec
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -21,16 +22,16 @@ private val borderOfDesign = Regex("""\n *\.border\(BorderWidth, \w+, \w+\)""")
 internal class CodeValues(
     private val ofPage: Map<String, String>,
     private val ofPanel: Map<String, String>,
-    private val sizes: Map<String, String>,
+    private val literals: Map<String, String>,
 ) {
     private val values = ofPage + ofPanel.mapKeys { it.key + ON_PANEL }
-    private val hasBorder = "BorderWidth" in sizes
+    private val hasBorder = "BorderWidth" in literals
 
     val names: Set<String> = values.keys
 
     fun putInto(piece: String, isOnPanel: Boolean): String {
         val drawn = if (hasBorder) piece else borderOfDesign.replace(piece, "")
-        return drawn.replaceWords { word -> sizes[word] ?: nameOf(word, isOnPanel) }
+        return drawn.replaceWords { word -> literals[word] ?: nameOf(word, isOnPanel) }
     }
 
     fun definitionsFor(code: String): List<String> {
@@ -65,7 +66,7 @@ internal fun codeValuesOf(tokens: DesignTokens): CodeValues {
             "PrimaryCircle" to colors.primaryCircle.code(),
         ) + cornersOf(tokens.radius) + mapOf("PressMotion" to tokens.pressMotion()),
         ofPanel = colorsOf(colors.onPanel, textName = textOnPanel),
-        sizes = sizesOf(tokens),
+        literals = literalsOf(tokens),
     )
 }
 
@@ -82,6 +83,8 @@ private fun colorsOf(colors: BlockColors, textName: String): Map<String, String>
     "FillColor" to colors.fill.code(),
     "FillText" to colors.textOnFill.code(),
     "QuietOnFill" to colors.quietOnFill.code(),
+    "EmptyStar" to colors.track.compositeOver(colors.behind).code(),
+    "ThumbEdge" to colors.behind.code(),
 )
 
 private fun cornersOf(radius: Dp): Map<String, String> = mapOf(
@@ -92,6 +95,19 @@ private fun cornersOf(radius: Dp): Map<String, String> = mapOf(
     "TagCorners" to corners(minOf(radius, 16.dp)),
     "HeaderCorners" to corners(minOf(radius * 0.5f, 12.dp)),
     "BoxCorners" to corners(minOf(radius * 0.4f, 8.dp)),
+    "BarCorners" to minOf(radius / 2, 12.dp).code().let { "RoundedCornerShape(topStart = $it, topEnd = $it)" },
+    "ProgressCorners" to corners(minOf(radius, 7.dp)),
+    "PieceCorners" to corners(minOf(radius * 0.3f, 8.dp)),
+    "ButtonCorners" to corners(minOf(radius, 29.dp)),
+    "FieldCorners" to corners(minOf(radius, 26.dp)),
+    "SliderCorners" to corners(minOf(radius, 14.dp)),
+    "StepperCorners" to corners(minOf(radius, 24.dp)),
+    "KeyCorners" to corners(minOf(radius, 24.dp)),
+    "ChoiceCorners" to corners(minOf(radius, 23.dp)),
+    "PickedCorners" to corners(minOf(radius, 19.dp)),
+    "ChipCorners" to corners(minOf(radius, 20.dp)),
+    "DayCorners" to corners(minOf(radius * 0.4f, 9.dp)),
+    "NavigationCorners" to corners(minOf(radius, 20.dp)),
 ) + messageCornersOf(round = minOf(radius, 20.dp), sharp = minOf(radius, 4.dp))
 
 private fun messageCornersOf(round: Dp, sharp: Dp): Map<String, String> = if (round == sharp) {
@@ -103,23 +119,24 @@ private fun messageCornersOf(round: Dp, sharp: Dp): Map<String, String> = if (ro
     )
 }
 
-private fun corners(radius: Dp): String = "RoundedCornerShape(${radius.code()})"
+internal fun corners(radius: Dp): String = "RoundedCornerShape(${radius.code()})"
 
-private fun sizesOf(tokens: DesignTokens): Map<String, String> = listOfNotNull(
+internal fun literalsOf(tokens: DesignTokens): Map<String, String> = listOfNotNull(
     ("BorderWidth" to tokens.borderWidth.code()).takeIf { tokens.borderWidth > 0.dp },
     "OutlineWidth" to (if (tokens.borderWidth > 0.dp) tokens.borderWidth else OutlineWithoutBorder).code(),
     "PanelPadding" to tokens.space.code(),
     "PanelGap" to gapOnPanel(tokens.space.value.roundToInt()).roundToInt().dp.code(),
     "BlurRadius" to tokens.blur.code(),
+    "PressedScale" to "0.93f",
 ).toMap()
 
-private fun DesignTokens.pressMotion(): String {
+internal fun DesignTokens.pressMotion(): String {
     val motion = press
     if (motion !is TweenSpec) return "spring<Float>(dampingRatio = 0.45f, stiffness = 500f)"
     val easing = if (motion.easing == LinearEasing) "LinearEasing" else "FastOutSlowInEasing"
     return "tween<Float>(${motion.durationMillis}, easing = $easing)"
 }
 
-private fun Color.code(): String = "Color(0x${toArgb().toUInt().toString(16).uppercase().padStart(8, '0')})"
+internal fun Color.code(): String = "Color(0x${toArgb().toUInt().toString(16).uppercase().padStart(8, '0')})"
 
 private fun Color.alphaCode(): String = ((alpha * 100).roundToInt() / 100f).toString()

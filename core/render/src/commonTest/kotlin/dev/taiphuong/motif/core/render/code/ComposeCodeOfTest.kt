@@ -3,8 +3,8 @@ package dev.taiphuong.motif.core.render.code
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.render.blocks.BlocksStyle
 import dev.taiphuong.motif.core.render.blocks.midnight
-import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
+import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
@@ -32,6 +32,30 @@ private val everyKind = """
     cells: Mon | Ramen
     tags: Warm | Quick
     them: Is it ready?
+""".trimIndent()
+
+private val everyKindWithNumbers = """
+    bars: 4 7 5.5
+    curve: 3 7 9
+    ring: 82 | Done
+    ring: 20 || ring: 64 | Warm
+    progress: 64 | Step 3 | 18 min
+    player: 46 | 1:32 | 3:20
+    stars: 4.5
+""".trimIndent()
+
+private val everyKindToTouch = """
+    button: Start
+    link: Not now
+    input: Add a note
+    switch: Keep it warm | on
+    slider: Heat | 64
+    stepper: Plates | 4
+    keys: 1 | 2
+    choice: Mild | Hot
+    days: October | 14
+    nav: 🍜 Soup | 🥕 Shopping
+    loader: Heating
 """.trimIndent()
 
 class ComposeCodeOfTest {
@@ -100,12 +124,13 @@ class ComposeCodeOfTest {
         assertFalse("verticalScroll" in code)
     }
 
-    private fun codeOfEveryLook(): List<ComposeCode> {
-        val kinds = BlockKind.entries.filter { it <= BlockKind.CHAT }
-        return (0 until kinds.maxOf { it.looks.size }).flatMap { index ->
-            val looks: Array<BlockLook> = kinds.map { it.looks[index % it.looks.size] }.toTypedArray()
-            val lines = everyKind.lines()
-            listOf(everyKind, lines.joinToString("\n") { "> $it" }).map { composeCodeOf(recipeOf(it, *looks)) }
+    private fun codeOfEveryLook(): List<ComposeCode> =
+        listOf(everyKind, everyKindWithNumbers, everyKindToTouch).flatMap { lines ->
+            val kinds = checkNotNull(readBlocks(lines, ComponentType.SCREEN)).kinds
+            val linesOnPanel = lines.lines().joinToString("\n") { "> $it" }
+            (0 until kinds.maxOf { it.looks.size }).flatMap { index ->
+                val looks: Array<BlockLook> = kinds.map { it.looks[index % it.looks.size] }.toTypedArray()
+                listOf(lines, linesOnPanel).map { composeCodeOf(recipeOf(it, *looks)) }
+            }
         }
-    }
 }

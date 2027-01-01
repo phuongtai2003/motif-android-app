@@ -1,6 +1,11 @@
 package dev.taiphuong.motif.core.render.code
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.render.Slots
+import dev.taiphuong.motif.core.render.code.templates.contentFor
+import dev.taiphuong.motif.core.render.code.templates.functionsFor
+import dev.taiphuong.motif.core.render.code.templates.templatePieces
+import dev.taiphuong.motif.core.render.code.templates.valuesOf
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockPage
@@ -18,7 +23,11 @@ private const val BLUR_LIBRARY = "dev.chrisbanes.haze:haze-blur:2.3.0"
 private val declaredFunction = Regex("""fun (?:Modifier\.)?(\w+)\(""")
 
 fun composeCodeOf(recipe: Recipe): ComposeCode {
-    val arrangement = checkNotNull(recipe.blocks) { "The template ${recipe.template} has no code yet." }
+    val arrangement = recipe.blocks ?: return codeOfTemplate(recipe)
+    return codeOfBlocks(recipe, arrangement)
+}
+
+private fun codeOfBlocks(recipe: Recipe, arrangement: BlockArrangement): ComposeCode {
     val tokens = recipe.toDesignTokens()
     val size = pageSizeOf(arrangement.type)
     val space = tokens.space.value.roundToInt()
@@ -27,18 +36,51 @@ fun composeCodeOf(recipe: Recipe): ComposeCode {
     val values = codeValuesOf(tokens)
     val blocks = BlocksCode(arrangement, page, values, guessNumberLines(recipe.fontName()))
     val panelPieces = if (hasPanels) panelFunctions(tokens) else emptyList()
-    val functions = (panelPieces.map { values.putInto(it, isOnPanel = true) } + blocks.functions)
-        .joinToString("\n\n") { it.trim() }
-    val name = functionNameOf(recipe.title, takenNames = importableNames + values.names + namesIn(functions))
-    val content = PageCode(arrangement, page, tokens, blocks::callsOf).lines()
-    val code = listOf(designFunction(name, recipe.fontName(), content), functions, preview(name, arrangement.type))
-        .joinToString("\n\n")
-    val body = values.definitionsFor(code).joinToString("\n") + "\n\n" + code + "\n"
-    return ComposeCode(
-        library = BLUR_LIBRARY.takeIf { hasPanels && tokens.isBlurred() },
-        imports = importsOf(body),
-        body = body,
+    return composeCode(
+        recipe = recipe,
+        values = values,
+        letterSpacing = "0.sp",
+        content = PageCode(arrangement, page, tokens, blocks::callsOf).lines(),
+        functions = panelPieces.map { values.putInto(it, isOnPanel = true) } + blocks.functions,
+        previewSize = if (arrangement.type == ComponentType.SCREEN) {
+            "widthDp = ${size.width.roundToInt()}, heightDp = ${size.height.roundToInt()}"
+        } else {
+            "widthDp = ${size.width.roundToInt()}"
+        },
+        isBlurred = hasPanels && tokens.isBlurred(),
     )
+}
+
+private fun codeOfTemplate(recipe: Recipe): ComposeCode {
+    val tokens = recipe.toDesignTokens()
+    val template = templatePieces.getValue(recipe.template)
+    val values = template.valuesOf(tokens, Slots(recipe.slots))
+    return composeCode(
+        recipe = recipe,
+        values = values,
+        letterSpacing = "0.5.sp",
+        content = values.putInto(template.contentFor(tokens), isOnPanel = false).trim().lines(),
+        functions = template.functionsFor(tokens).map { values.putInto(it, isOnPanel = false) },
+        previewSize = "widthDp = 360, heightDp = 450",
+        isBlurred = template.isBlurred(tokens),
+    )
+}
+
+private fun composeCode(
+    recipe: Recipe,
+    values: CodeValues,
+    letterSpacing: String,
+    content: List<String>,
+    functions: List<String>,
+    previewSize: String,
+    isBlurred: Boolean,
+): ComposeCode {
+    val parts = functions.joinToString("\n\n") { it.trim() }
+    val name = functionNameOf(recipe.title, takenNames = importableNames + values.names + namesIn(parts))
+    val design = designFunction(name, recipe.fontName(), letterSpacing, content)
+    val code = listOf(design, parts, preview(name, previewSize)).joinToString("\n\n")
+    val body = values.definitionsFor(code).joinToString("\n") + "\n\n" + code + "\n"
+    return ComposeCode(library = BLUR_LIBRARY.takeIf { isBlurred }, imports = importsOf(body), body = body)
 }
 
 private class BlocksCode(
@@ -72,32 +114,33 @@ private class BlocksCode(
     }
 }
 
-private fun designFunction(name: String, fontName: String, content: List<String>): String = """
+private fun designFunction(
+    name: String,
+    fontName: String,
+    letterSpacing: String,
+    content: List<String>,
+): String = """
 @Composable
 fun $name(modifier: Modifier = Modifier) {
     CompositionLocalProvider(
         LocalTextStyle provides TextStyle(
             fontFamily = FontFamily.$fontName,
-            letterSpacing = 0.sp,
+            letterSpacing = $letterSpacing,
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
         ),
     ) {
-${content.indented().indented().joinToString("\n")}
+${content.indented().indented().flatMap(::callInShortLines).joinToString("\n")}
     }
 }
 """.trim()
 
-private fun preview(name: String, type: ComponentType): String {
-    val size = pageSizeOf(type)
-    val height = if (type == ComponentType.SCREEN) ", heightDp = ${size.height.roundToInt()}" else ""
-    return """
-@Preview(widthDp = ${size.width.roundToInt()}$height)
+private fun preview(name: String, size: String): String = """
+@Preview($size)
 @Composable
 private fun ${name}Preview() {
     $name()
 }
 """.trim()
-}
 
 private fun Recipe.fontName(): String = when ((tokens["font"] as? TokenValue.Option)?.name) {
     "serif" -> "Serif"
