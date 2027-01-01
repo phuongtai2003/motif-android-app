@@ -1,20 +1,20 @@
 package dev.taiphuong.motif.core.render.code.compose
 
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.core.render.Slots
 import dev.taiphuong.motif.core.render.code.BlocksCode
 import dev.taiphuong.motif.core.render.code.CodeValues
+import dev.taiphuong.motif.core.render.code.TemplatePieces
 import dev.taiphuong.motif.core.render.code.codeValuesOf
-import dev.taiphuong.motif.core.render.code.compose.templates.contentFor
-import dev.taiphuong.motif.core.render.code.compose.templates.functionsFor
-import dev.taiphuong.motif.core.render.code.compose.templates.templatePieces
-import dev.taiphuong.motif.core.render.code.compose.templates.valuesOf
+import dev.taiphuong.motif.core.render.code.compose.templates.ctaButton
+import dev.taiphuong.motif.core.render.code.compose.templates.musicCard
+import dev.taiphuong.motif.core.render.code.compose.templates.sampler
 import dev.taiphuong.motif.core.render.code.fontName
 import dev.taiphuong.motif.core.render.code.guessNumberLines
 import dev.taiphuong.motif.core.render.code.indented
 import dev.taiphuong.motif.core.render.code.isBlurred
 import dev.taiphuong.motif.core.render.code.namesIn
 import dev.taiphuong.motif.core.render.code.placedPageOf
+import dev.taiphuong.motif.core.render.code.templateValuesOf
 import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
@@ -22,6 +22,11 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlin.math.roundToInt
 
 private const val BLUR_LIBRARY = "dev.chrisbanes.haze:haze-blur:2.3.0"
+private val composeTemplates: Map<String, TemplatePieces> = mapOf(
+    "cta_button_01" to ctaButton,
+    "music_card_03" to musicCard,
+    "sampler_01" to sampler,
+)
 
 fun composeCodeOf(recipe: Recipe): ComposeCode {
     val arrangement = recipe.blocks ?: return codeOfTemplate(recipe)
@@ -56,8 +61,8 @@ private fun codeOfBlocks(recipe: Recipe, arrangement: BlockArrangement): Compose
 
 private fun codeOfTemplate(recipe: Recipe): ComposeCode {
     val tokens = recipe.toDesignTokens()
-    val template = templatePieces.getValue(recipe.template)
-    val values = template.valuesOf(tokens, Slots(recipe.slots))
+    val template = composeTemplates.getValue(recipe.template)
+    val values = templateValuesOf(recipe, ComposeLanguage)
     return composeCode(
         recipe = recipe,
         values = values,

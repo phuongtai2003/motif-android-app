@@ -55,9 +55,7 @@ private fun SecondButton(text: String, onClick: () -> Unit) {
 }
 """
 
-internal val ctaButton = TemplatePieces(
-    slots = mapOf("LabelSlot" to "label", "SecondarySlot" to "secondary"),
-    pressedScale = "0.94f",
+internal val ctaButton = composeTemplate(
     content = """
 Box(modifier.fillMaxSize().background(Background), contentAlignment = Alignment.Center) {
     Column(

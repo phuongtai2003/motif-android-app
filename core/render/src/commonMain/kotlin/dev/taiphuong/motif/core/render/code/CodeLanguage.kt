@@ -10,6 +10,8 @@ internal interface CodeLanguage {
 
     fun name(value: String): String
 
+    fun text(text: String): String
+
     fun definition(name: String, value: String): String
 
     fun length(length: Dp): String

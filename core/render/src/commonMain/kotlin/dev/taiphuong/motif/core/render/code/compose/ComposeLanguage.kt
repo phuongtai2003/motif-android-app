@@ -17,6 +17,8 @@ internal object ComposeLanguage : CodeLanguage {
 
     override fun name(value: String): String = value
 
+    override fun text(text: String): String = kotlinText(text)
+
     override fun definition(name: String, value: String): String = "private val $name = $value"
 
     override fun length(length: Dp): String = "${length.value.inTenths()}.dp"

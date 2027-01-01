@@ -1,19 +1,19 @@
 package dev.taiphuong.motif.core.render.code.compose.numbers
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.numbers
 import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import kotlin.math.roundToInt
 
 internal fun barsCode(placed: PlacedBlock, function: String): BlockCode =
     BlockCode(
-        "Bars(${placed.block.numbers()}, height = ${placed.frame.height.roundToInt()}.dp)",
+        "Bars(${placed.block.numbersInKotlin()}, height = ${placed.frame.height.roundToInt()}.dp)",
         function,
         heightsOfBars,
     )
 
-internal fun Block.numbers(): String =
-    lines.first().joinToString { number -> number.toFloat().toString().removeSuffix(".0") + "f" }
+internal fun Block.numbersInKotlin(): String = numbers().joinToString { "${it}f" }
 
 private val heightsOfBars = """
 private fun heightsOf(numbers: FloatArray): List<Float> {

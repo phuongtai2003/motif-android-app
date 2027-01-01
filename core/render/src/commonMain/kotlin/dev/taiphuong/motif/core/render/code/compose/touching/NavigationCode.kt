@@ -5,15 +5,11 @@ import dev.taiphuong.motif.core.render.code.compose.heightWhenStretched
 import dev.taiphuong.motif.core.render.code.compose.kotlinText
 import dev.taiphuong.motif.core.render.code.compose.pickedModifier
 import dev.taiphuong.motif.core.render.code.compose.smallerWhilePressedModifier
+import dev.taiphuong.motif.core.render.code.navigationItems
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 
 internal fun navigationCode(placed: PlacedBlock, function: String): BlockCode {
-    val items = placed.block.lines.first().joinToString { item ->
-        val startsWithLetter = item.first().isLetterOrDigit()
-        val icon = if (startsWithLetter) item.take(1) else item.substringBefore(' ')
-        val name = if (startsWithLetter) item else item.substringAfter(' ', "")
-        "${kotlinText(icon)} to ${kotlinText(name)}"
-    }
+    val items = placed.block.navigationItems().joinToString { "${kotlinText(it.icon)} to ${kotlinText(it.name)}" }
     return BlockCode(
         "NavigationRow($items${placed.heightWhenStretched()})",
         function,

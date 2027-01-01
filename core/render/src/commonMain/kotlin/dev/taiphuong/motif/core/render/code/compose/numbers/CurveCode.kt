@@ -5,7 +5,7 @@ import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import kotlin.math.roundToInt
 
 internal fun curveCode(placed: PlacedBlock, vararg functions: String): BlockCode = BlockCode(
-    "Curve(${placed.block.numbers()}, height = ${placed.frame.height.roundToInt()}.dp)",
+    "Curve(${placed.block.numbersInKotlin()}, height = ${placed.frame.height.roundToInt()}.dp)",
     *functions,
     pointsOfCurve,
 )

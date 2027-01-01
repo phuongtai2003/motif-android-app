@@ -39,9 +39,7 @@ private fun CheckButton(text: String) {
 }
 """
 
-internal val sampler = TemplatePieces(
-    slots = mapOf("TitleSlot" to "title", "BodySlot" to "body", "ActionSlot" to "action"),
-    pressedScale = "0.94f",
+internal val sampler = composeTemplate(
     content = """
 val haze = rememberHazeState()
 Box(modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center) {
