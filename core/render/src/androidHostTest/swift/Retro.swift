@@ -937,7 +937,7 @@ private struct NavigationRow: View {
                             .frame(width: 36, height: 4)
                         Text(item.icon)
                             .style(size: 19, lineHeight: 23)
-                            .frame(height: 32)
+                            .frame(minHeight: 32)
                         Text(item.name)
                             .style(size: 12, weight: isPicked ? .bold : .medium, lineHeight: 18)
                     }

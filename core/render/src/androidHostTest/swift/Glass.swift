@@ -975,7 +975,7 @@ private struct NavigationRow: View {
                         Text(item.icon)
                             .style(size: 19, lineHeight: 23)
                             .foregroundStyle(isPicked ? onPrimary : textColor)
-                            .frame(width: 56, height: 32)
+                            .frame(minWidth: 56, minHeight: 32)
                             .background(isPicked ? primary : Color.clear, in: Capsule(style: .circular))
                         Text(item.name)
                             .style(size: 12, weight: isPicked ? .bold : .medium, lineHeight: 18)
