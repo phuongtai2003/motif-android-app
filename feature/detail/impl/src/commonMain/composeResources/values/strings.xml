@@ -27,6 +27,11 @@
     <string name="detail_copy">Copy</string>
     <string name="detail_more_copy_options">More copy options</string>
     <string name="detail_include_screen_sizes">Include screen sizes</string>
+    <string name="detail_full">Full</string>
+    <string name="detail_vague">Vague</string>
+    <string name="detail_these_fit">These fit it just as well:</string>
+    <string name="detail_left_open">What it leaves open</string>
+    <string name="detail_other_designs">Three designs with the same texts and other colors</string>
     <string name="detail_colors">Colors</string>
     <string name="detail_shape">Shape</string>
     <string name="detail_type">Type</string>

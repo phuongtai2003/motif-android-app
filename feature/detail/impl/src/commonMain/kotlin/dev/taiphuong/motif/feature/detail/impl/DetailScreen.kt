@@ -58,6 +58,7 @@ import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.DiscardChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectPromptView
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -373,10 +374,14 @@ private fun Panels(
         if (state.prompt != null) {
             PromptPanel(
                 prompt = state.prompt,
+                vague = state.vague,
+                otherDesigns = state.otherDesigns,
+                view = state.promptView,
                 highlightedToken = state.highlightedToken,
                 includeScreenSizes = state.includeScreenSizes,
                 onPhraseClick = { onIntent(TogglePhrase(it)) },
                 onIncludeScreenSizesChange = { onIntent(SetIncludeScreenSizes(it)) },
+                onViewChange = { onIntent(SelectPromptView(it)) },
             )
         }
         ControlPanels(state, openColor, onOpenColorChange, onIntent)

@@ -13,7 +13,6 @@ data class TemplateManifest(
     val tokens: Map<String, TokenValue>,
     val prompt: String,
     val responsivePrompt: String,
-    val vaguePrompt: String,
 ) {
     init {
         require(id.isNotBlank()) { "A template needs an id." }

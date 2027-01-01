@@ -28,13 +28,15 @@ Settings ── Appearance ── App icon
 
 ```
 ┌──────────────────────┐
-│ [✓ Full][Vague][Code]│  ChoiceButtons, above the panel
-│ ● Vague prompt [Copy]│
+│ ● Prompt       [Copy]│
+│ [Full][✓ Vague][Code]│  ChoiceButtons, inside the panel
 │ Design a nice playful│
-│ screen called …      │
-│ These fit it as well:│
-│ ┌────┐ ┌────┐ ┌────┐ │  three designs, same parts, other look
+│ screen called “…”.   │
+│ These fit it just as…│
+│ ┌────┐ ┌────┐ ┌────┐ │  three designs, same parts and style
 │ └────┘ └────┘ └────┘ │
+└──────────────────────┘
+┌──────────────────────┐
 │ ✹ What it leaves open│
 │ (cream background) … │  chips in the colors of the marked words
 └──────────────────────┘
@@ -107,8 +109,8 @@ Only styles that exist. Found details have `primaryContainer` with a check, left
 
 | Where | Text |
 |---|---|
-| Prompt sheet | "Full", "Vague", "Code". "Vague prompt", "These fit it just as well:", "What it leaves open". "Compose code", "Copy adds the {n} imports." |
-| Vague prompt | "Design a nice {style} {type} called {name}." |
+| Prompt sheet | "Full", "Vague", "Code". "These fit it just as well:", "What it leaves open". "Copy adds the {n} imports." |
+| Vague prompt | "Design a nice {style} {type} called “{name}”." |
 | Remix | "Calmer", "Warmer", "Darker", "Lighter", "Bolder", "More playful". "Or say what should change". "Making it “{wish}”". "Original" |
 | Remix, no model | "Say “calmer” and Gemma finds new colors, font and shapes. It needs a Gemma model on this phone." |
 | Practice | "Another design". "Write the prompt that makes this design". "Check". "{n} of {m}", "details found". "You named", "You left out", "Your words". "Your last {n} guesses: {p}%". "You often leave out {details}." "Full prompt", "Next design" |
