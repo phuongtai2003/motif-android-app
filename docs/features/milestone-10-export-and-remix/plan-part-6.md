@@ -92,8 +92,8 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 
 **2. `milestone-10/6b-swiftui-all-blocks`, hidden**
 
-- [ ] 5. `code/swiftui/numbers/`, `touching/` and `templates/`, and the rest of the 13 exported designs. From here on `swiftUiPieceOf` has no `else`
-- [ ] 6. F7 and 6.6 in `docs/motif.md`, the "Code" row in `CLAUDE.md`, and the line "Looks of blocks" in `conventions.md`
+- [x] 5. `code/swiftui/numbers/`, `touching/` and `templates/`, and the rest of the 13 exported designs. From here on `swiftUiPieceOf` has no `else`
+- [x] 6. F7 and 6.6 in `docs/motif.md`, the "Code" row in `CLAUDE.md`, and the line "Looks of blocks" in `conventions.md`
 
 **3. `milestone-10/6c-swiftui-button`**
 

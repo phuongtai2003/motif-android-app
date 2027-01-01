@@ -92,7 +92,7 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 
 ### Phase 2
 
-- **F7. Compose export.** Copy the design as standalone Kotlin (6.6). Done when every look and every template compiles.
+- **F7. Code export.** Copy the design as standalone Kotlin or Swift (6.6). Done when every look and every template compiles.
 - **F8. Remix (AI).** "Calmer" changes only tokens. Each remix is a new version with its parent.
 - **F9. Guess the prompt (AI).** Built. The user writes the prompt of a design from Feed, and Practice shows which of its details the words name and which they leave out. A list of about 500 English phrases reads the guess offline. Gemma only adds details, each with the user's own words as proof, and code scores them.
 - **F10. Vague vs specific.** A vague prompt beside the full one, with the details it leaves open.
@@ -221,9 +221,9 @@ Example: `MusicCard03.kt`.
 - State lives in `remember` inside the template.
 - A `@Preview` with the defaults is in a separate file.
 
-### 6.6 Compose export
+### 6.6 Code export
 
-Each look of a block and each template has its own short piece of code in `:core:render`. The exporter joins the pieces of a design, puts in its values and texts, and adds the imports and the blur library when they are used. The tests compile every look.
+Each look of a block and each template has its own short piece of code in `:core:render`, once in Compose and once in SwiftUI. The exporter joins the pieces of a design and puts in its values and texts. Compose also gets its imports and the blur library when they are used. The tests compile every look, the SwiftUI ones only on a Mac.
 
 ### 6.7 Recipe
 
