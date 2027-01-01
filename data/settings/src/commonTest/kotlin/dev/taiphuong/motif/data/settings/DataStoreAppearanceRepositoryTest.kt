@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.cash.turbine.test
+import dev.taiphuong.motif.core.model.AppIcon
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -76,6 +77,38 @@ class DataStoreAppearanceRepositoryTest {
 
         assertEquals(ColorTheme.LIME_SODA, appearance.lightTheme)
         assertEquals(ColorTheme.BLUEBERRY, appearance.darkTheme)
+    }
+
+    @Test
+    fun `with nothing stored the icon is Lime Soda`() = runTest {
+        val repository = DataStoreAppearanceRepository(openDataStore())
+
+        assertEquals(AppIcon.LIME_SODA, repository.observeAppearance().first().icon)
+    }
+
+    @Test
+    fun `a new repository on the same file gives the stored icon`() = runTest {
+        val firstOpening = Job()
+        DataStoreAppearanceRepository(openDataStore(firstOpening)).setIcon(AppIcon.BLUEBERRY)
+        firstOpening.cancelAndJoin()
+
+        val reopened = DataStoreAppearanceRepository(openDataStore())
+
+        assertEquals(Appearance(icon = AppIcon.BLUEBERRY), reopened.observeAppearance().first())
+    }
+
+    @Test
+    fun `an unknown icon name counts as Lime Soda and the themes stay`() = runTest {
+        val dataStore = openDataStore()
+        dataStore.edit {
+            it[stringPreferencesKey("icon")] = "PAPER"
+            it[stringPreferencesKey("light_theme")] = "TANGERINE"
+            it[stringPreferencesKey("dark_theme")] = "BLUEBERRY"
+        }
+
+        val appearance = DataStoreAppearanceRepository(dataStore).observeAppearance().first()
+
+        assertEquals(Appearance(lightTheme = ColorTheme.TANGERINE, darkTheme = ColorTheme.BLUEBERRY), appearance)
     }
 
     @Test

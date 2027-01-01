@@ -73,7 +73,7 @@ internal fun UIApplication.showAppIcon(icon: AppIcon)
 
 Check for each step: the tests of the changed modules.
 
-- [ ] 1. `AppIcon.kt` (new) in `:core:model`, `Appearance.kt`, `AppearanceRepository.kt`, `DataStoreAppearanceRepository.kt` (key `icon`), `FakeAppearanceRepository.kt`. T-1
+- [x] 1. `AppIcon.kt` (new) in `:core:model`, `Appearance.kt`, `AppearanceRepository.kt`, `DataStoreAppearanceRepository.kt` (key `icon`), `FakeAppearanceRepository.kt`. T-1
 - [ ] 2. `:app`: `MainActivity.kt` and its test become `MotifActivity.kt` and `MotifActivityTest.kt`. `AndroidManifest.xml`. For each new icon `ic_launcher_<name>.xml` in `mipmap-anydpi`, `ic_launcher_background_<name>.xml` and `ic_launcher_foreground_<name>.xml` in `drawable`. `AppIconEntries.kt` (new). The new name also in `scripts/frame_times.py`, `InjectionRulesTest.kt`, `NavigationRulesTest.kt`, `NetworkRulesTest.kt` and `SharedCodeRulesTest.kt`. T-2, T-3
 - [ ] 3. `:data:generation`: `OpenAppIntent.android.kt`. T-4
 - [ ] 4. `:feature:settings:impl`: `app_icon_<name>.xml` (four, new, in `composeResources/drawable`), `AppIconList.kt` and `IconChange.kt` with both actuals (new), `AppearanceContract.kt`, `AppearanceViewModel.kt`, `AppearanceScreen.kt`, `strings.xml`. The heading with the picked name moves from `ThemeList.kt` to `GroupHeading.kt`. T-5, T-6, T-7
