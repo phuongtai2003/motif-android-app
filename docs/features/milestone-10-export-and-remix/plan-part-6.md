@@ -2,7 +2,7 @@
 
 Status: Approved
 
-The Prompt panel gets a fourth button, "SwiftUI". It shows the design as SwiftUI code, and "Copy" copies a whole Swift file that compiles as it is. "Code" is called "Compose" from then on.
+Issue #437. The Prompt panel gets a fourth button, "SwiftUI". It shows the design as SwiftUI code, and "Copy" copies a whole Swift file that compiles as it is. "Code" is called "Compose" from then on.
 
 ## Criteria
 
@@ -147,5 +147,5 @@ Decisions 1 and 2, the Gradle task that calls Xcode's compiler, and the script i
 
 One review after the second pull request: about 600 odd designs exported and type-checked in bulk, as for Compose, where that found three faults. Security testing is left out, for the reasons of part 4.
 
-- [ ] Review
-- [ ] Testing
+- [x] Review, 2027-01-01: 818 odd designs exported and compiled in Swift 5 and 6 mode. Three faults, all fixed with a test
+- [x] Testing, 2027-01-01: ready on both platforms. A file copied on the iPhone simulator and all 13 exported files build in a new Xcode project (T-10), also with Swift 6 after one fix
