@@ -23,6 +23,7 @@ Screens are in `feature/<name>/impl`, and the logic is in `domain/<name>`:
 | Remix in Customize | `detail`: `RemixPanel` | `generation`: `RemixDesign` |
 | "Compose" and "SwiftUI" in the Prompt sheet and in Customize | `detail`: `PromptPanel`, `CodePanel` | `core/render`: `composeCodeOf` and `swiftUiCodeOf` in `code/` |
 | Create | `create`: `CreateScreen` | `generation`: `ReadDesignRequest`, `CreateDesign` |
+| "Add to home screen" in the reel and its sheet, widgets on the home screen | `widget`: `AddWidgetScreen`, `HomeWidgetReceiver` | `widget`: `AddWidget`, `KeepWidgetsRight` |
 | Saved, Collections, History | `library`: one folder each | `design`: `DesignRepository`, `CollectionRepository` |
 | Practice, the fourth place | `practice`: `PracticeScreen` | `practice`: `CheckGuess`, `PickPracticeDesign` |
 | Save, "Not for me" | `core/ui`: `DesignGridCell`, `DesignCellMenu` | `taste`: `RateDesign` |

@@ -13,9 +13,13 @@ import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
 import dev.taiphuong.motif.domain.taste.model.DesignRating
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.model.AddWidgetResult
+import dev.taiphuong.motif.domain.widget.usecase.AddWidget
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.api.PromptNavKey
 import dev.taiphuong.motif.feature.detail.api.ReelNavKey
+import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -38,9 +42,16 @@ internal class ReelViewModel(
     private val templateRepository: TemplateRepository,
     private val observeIdsOfList: ObserveIdsOfList,
     private val rateDesign: RateDesign,
+    homeScreen: HomeScreen,
+    private val addWidget: AddWidget,
     private val key: ReelNavKey,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ReelUiState(feedWithLastPage = key.list as? DesignList.Feed))
+    private val _state = MutableStateFlow(
+        ReelUiState(
+            feedWithLastPage = key.list as? DesignList.Feed,
+            showsWidgets = homeScreen.showsWidgets,
+        ),
+    )
     val state: StateFlow<ReelUiState> = _state.asStateFlow()
     private val _effects = Channel<ReelEffect>(Channel.BUFFERED)
     val effects: Flow<ReelEffect> = _effects.receiveAsFlow()
@@ -48,6 +59,7 @@ internal class ReelViewModel(
     private var openedDesign = key.designId
     private var openedDesignToRead: DesignId? = key.designId
     private var write: Job? = null
+    private var widgetAddition: Job? = null
     private val seenDesigns = mutableSetOf(key.designId)
 
     init {
@@ -62,6 +74,7 @@ internal class ReelViewModel(
             ReelIntent.ToggleSave -> toggleSave()
             ReelIntent.ShowPrompt -> withShownDesign { send(ReelEffect.Navigate(PromptNavKey(it.id))) }
             ReelIntent.Customize -> withShownDesign { send(ReelEffect.Navigate(DetailNavKey(it.id))) }
+            ReelIntent.AddToHomeScreen -> addToHomeScreen()
             ReelIntent.Left -> markSeen()
             ReelIntent.GoBack -> send(ReelEffect.GoBack)
         }
@@ -139,6 +152,20 @@ internal class ReelViewModel(
         if (write?.isActive == true) return@withShownDesign
         write = viewModelScope.launch {
             if (rateDesign(rating) is DesignWriteResult.Failed) send(ReelEffect.ShowSaveFailure)
+        }
+    }
+
+    private fun addToHomeScreen() = withShownDesign { design ->
+        if (widgetAddition?.isActive == true) return@withShownDesign
+        widgetAddition = viewModelScope.launch {
+            when (addWidget(design.recipe)) {
+                AddWidgetResult.ASKED -> Unit
+
+                AddWidgetResult.BY_HAND, AddWidgetResult.NEEDS_DAY ->
+                    send(ReelEffect.Navigate(AddWidgetNavKey(design.id)))
+
+                AddWidgetResult.FAILED -> send(ReelEffect.ShowAddWidgetFailure)
+            }
         }
     }
 

@@ -57,6 +57,8 @@ kotlin {
             implementation(projects.feature.practice.impl)
             implementation(projects.feature.settings.api)
             implementation(projects.feature.settings.impl)
+            implementation(projects.feature.widget.api)
+            implementation(projects.feature.widget.impl)
             implementation(libs.androidx.navigation3.runtime)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation3)

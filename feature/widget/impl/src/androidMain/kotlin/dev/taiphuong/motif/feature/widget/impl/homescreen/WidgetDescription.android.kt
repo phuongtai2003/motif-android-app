@@ -1,0 +1,39 @@
+package dev.taiphuong.motif.feature.widget.impl.homescreen
+
+import android.content.Context
+import dev.taiphuong.motif.core.designsystem.withPhoneDigits
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.blocksAt
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
+import dev.taiphuong.motif.feature.widget.impl.R
+import kotlinx.datetime.LocalDate
+
+internal fun Context.descriptionOf(widget: HomeWidget, day: LocalDate): String? = when (widget.kind) {
+    WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.WEATHER -> null
+
+    WidgetKind.COUNTDOWN -> getString(
+        R.string.widget_talkback_countdown,
+        widget.daysLeftOn(day).withPhoneDigits(),
+        widget.textOn(day, BlockKind.CAPTION),
+    )
+
+    WidgetKind.MONTH -> getString(
+        R.string.widget_talkback_month,
+        widget.textOn(day, BlockKind.CALENDAR),
+        day.day.withPhoneDigits(),
+        day.year.withPhoneDigits(),
+    )
+
+    WidgetKind.PROGRESS -> getString(
+        R.string.widget_talkback_progress,
+        widget.textOn(day, BlockKind.RING).toInt().withPhoneDigits(),
+        day.year.withPhoneDigits(),
+    )
+
+    WidgetKind.QUOTE -> getString(R.string.widget_talkback_quote, widget.textOn(day, BlockKind.HEADING))
+}
+
+private fun HomeWidget.textOn(day: LocalDate, kind: BlockKind): String =
+    checkNotNull(recipe.blocks).blocksAt(day).find { it.kind == kind }?.value(0).orEmpty()

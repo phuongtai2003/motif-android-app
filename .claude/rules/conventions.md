@@ -52,7 +52,7 @@ feature/<name>/impl/          domain/<name>/        data/<name>/
 
 - A feature with several screens has one folder for each. A contract and a ViewModel import nothing from `component/`.
 - A folder holds at most 12 production files. Small modules stay flat.
-- `ModelDownloadWorker`, `DailyDropWorker` and `MotifDatabase` never move or change their name, because the phone stores it.
+- `ModelDownloadWorker`, `DailyDropWorker`, `HomeWidgetReceiver` and `MotifDatabase` never move or change their name, because the phone stores it.
 
 ## Code
 

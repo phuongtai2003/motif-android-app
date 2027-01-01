@@ -1,0 +1,16 @@
+<resources>
+    <string name="widget_add_to_home_screen">Add to home screen</string>
+    <string name="widget_text">Text</string>
+    <string name="widget_day">Day</string>
+    <string name="widget_pick_a_day">Pick a day</string>
+    <string name="widget_add">Add</string>
+    <string name="widget_ok">OK</string>
+    <string name="widget_cancel">Cancel</string>
+    <string name="widget_could_not_make">Couldn't make the widget. Try again.</string>
+    <string name="widget_by_hand_title">Add it by hand</string>
+    <string name="widget_by_hand_body">Your home screen doesn't let apps add widgets. It takes three steps, and the widget then shows this design.</string>
+    <string name="widget_step_one">Touch and hold an empty place on the home screen</string>
+    <string name="widget_step_two">Tap “Widgets” and look for Motif</string>
+    <string name="widget_step_three">Drag the Motif widget to its place</string>
+    <string name="widget_formatted_day">%1$s, %2$s %3$s %4$s</string>
+</resources>

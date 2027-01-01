@@ -20,15 +20,20 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.BufferedSink
 import okio.FileSystem
 import okio.IOException
 import okio.Path
+import okio.use
 
 private const val HOME_FILE = "home.json"
 private const val WIDGET_FILE = "widget.json"
 private const val PNG_EXTENSION = ".png"
 private const val JSON_EXTENSION = ".json"
 private const val TEMP_EXTENSION = ".tmp"
+private val pageFileName = Regex("""([1-9]\d*)x([1-9]\d*) (.+)\.json""")
+
+private class StoredPage(val area: WidgetArea, val key: PageKey)
 
 internal class FileHomeWidgetRepository(
     private val folder: () -> Path,
@@ -64,7 +69,7 @@ internal class FileHomeWidgetRepository(
                 val assigned = index.places[place]
                 val id = assigned ?: index.ready ?: return@withLock null
                 val widget = readWidget(root, id) ?: return@withLock null
-                if (assigned == null) writeTextAtomically(root / HOME_FILE, index.assigned(id, place).toJson())
+                if (assigned == null) writeTextAtomically(root / HOME_FILE, index.borrowed(id, place).toJson())
                 widget
             } catch (_: IOException) {
                 null
@@ -87,7 +92,7 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    override suspend fun keepOnly(places: () -> Set<PlaceId>) {
+    override suspend fun keepOnly(places: suspend () -> Set<PlaceId>) {
         withContext(dispatcher) {
             lock.withLock {
                 try {
@@ -95,7 +100,7 @@ internal class FileHomeWidgetRepository(
                     val index = readIndex(root) ?: return@withLock
                     val active = places()
                     val kept = index.copy(places = index.places.filterKeys { it in active })
-                    writeTextAtomically(root / HOME_FILE, kept.toJson())
+                    if (kept != index) writeTextAtomically(root / HOME_FILE, kept.toJson())
                     deleteUnusedFolders(root, kept.usedIds())
                 } catch (_: IOException) {
                     return@withLock
@@ -116,26 +121,11 @@ internal class FileHomeWidgetRepository(
     }
 
     override suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey> = withContext(dispatcher) {
-        val widgetFolder = folder() / "${id.value}"
-        if (!fileSystem.exists(widgetFolder)) return@withContext emptySet()
-        val prefix = "${area.width}x${area.height} "
-        val entries = try {
-            fileSystem.list(widgetFolder)
-        } catch (_: IOException) {
-            return@withContext emptySet()
-        }
-        entries.mapNotNull { path ->
-            val name = path.name
-            if (!name.startsWith(prefix) || !name.endsWith(JSON_EXTENSION)) return@mapNotNull null
-            val keyText = name.removePrefix(prefix).removeSuffix(JSON_EXTENSION)
-            if (keyText.isBlank()) return@mapNotNull null
-            val pngPath = widgetFolder / "$prefix$keyText$PNG_EXTENSION"
-            val pngSize = fileSystem.metadataOrNull(pngPath)?.size ?: 0L
-            if (pngSize <= 0L) return@mapNotNull null
-            val jsonText = readTextOrNull(path) ?: return@mapNotNull null
-            parseLiveTexts(jsonText) ?: return@mapNotNull null
-            PageKey(keyText)
-        }.toSet()
+        storedPages(id).filter { it.area == area && isWhole(id, it) }.map { it.key }.toSet()
+    }
+
+    override suspend fun areasOf(id: HomeWidgetId, key: PageKey): Set<WidgetArea> = withContext(dispatcher) {
+        storedPages(id).filter { it.key == key && isWhole(id, it) }.map { it.area }.toSet()
     }
 
     override suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean = withContext(dispatcher) {
@@ -152,6 +142,20 @@ internal class FileHomeWidgetRepository(
                 true
             } catch (_: IOException) {
                 false
+            }
+        }
+    }
+
+    override suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey) {
+        withContext(dispatcher) {
+            lock.withLock {
+                try {
+                    val base = pageBase(folder(), id, area, key)
+                    fileSystem.delete(base.withSuffix(JSON_EXTENSION), mustExist = false)
+                    fileSystem.delete(base.withSuffix(PNG_EXTENSION), mustExist = false)
+                } catch (_: IOException) {
+                    return@withLock
+                }
             }
         }
     }
@@ -200,6 +204,24 @@ internal class FileHomeWidgetRepository(
         return parseHomeWidget(id, text)
     }
 
+    private fun storedPages(id: HomeWidgetId): List<StoredPage> {
+        val files = try {
+            fileSystem.list(folder() / "${id.value}")
+        } catch (_: IOException) {
+            return emptyList()
+        }
+        return files.mapNotNull { file ->
+            val (width, height, key) = pageFileName.matchEntire(file.name)?.destructured ?: return@mapNotNull null
+            StoredPage(WidgetArea(width.toInt(), height.toInt()), PageKey(key))
+        }
+    }
+
+    private fun isWhole(id: HomeWidgetId, page: StoredPage): Boolean {
+        val base = pageBase(folder(), id, page.area, page.key)
+        val pictureSize = fileSystem.metadataOrNull(base.withSuffix(PNG_EXTENSION))?.size ?: 0L
+        return pictureSize > 0L && readTextOrNull(base.withSuffix(JSON_EXTENSION))?.let(::parseLiveTexts) != null
+    }
+
     private fun nextAvailableId(root: Path, index: HomeIndex): Long {
         val existingMax = try {
             fileSystem.list(root).mapNotNull { it.name.toLongOrNull() }.maxOrNull() ?: 0L
@@ -232,15 +254,14 @@ internal class FileHomeWidgetRepository(
 
     private fun Path.withSuffix(suffix: String): Path = checkNotNull(parent) / "$name$suffix"
 
-    private fun writeTextAtomically(target: Path, text: String) {
-        val temp = target.withSuffix(TEMP_EXTENSION)
-        fileSystem.write(temp) { writeUtf8(text) }
-        fileSystem.atomicMove(temp, target)
-    }
+    private fun writeTextAtomically(target: Path, text: String) = writeAtomically(target) { writeUtf8(text) }
 
-    private fun writeBytesAtomically(target: Path, bytes: ByteArray) {
+    private fun writeBytesAtomically(target: Path, bytes: ByteArray) = writeAtomically(target) { write(bytes) }
+
+    private fun writeAtomically(target: Path, write: BufferedSink.() -> Unit) {
         val temp = target.withSuffix(TEMP_EXTENSION)
-        fileSystem.write(temp) { write(bytes) }
+        fileSystem.write(temp, writerAction = write)
+        fileSystem.openReadWrite(temp).use { it.flush() }
         fileSystem.atomicMove(temp, target)
     }
 

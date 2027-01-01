@@ -10,6 +10,9 @@ import dev.taiphuong.motif.core.testing.fake.FakeTasteSettingsRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
 import dev.taiphuong.motif.core.testing.fake.nightly.FakeNightlySchedule
 import dev.taiphuong.motif.core.testing.fake.practice.FakeGuessRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.domain.design.repository.CollectionRepository
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
@@ -19,6 +22,9 @@ import dev.taiphuong.motif.domain.generation.repository.ModelRepository
 import dev.taiphuong.motif.domain.practice.repository.GuessRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteRepository
 import dev.taiphuong.motif.domain.taste.repository.TasteSettingsRepository
+import dev.taiphuong.motif.domain.widget.HomeScreen
+import dev.taiphuong.motif.domain.widget.WidgetPainter
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 import org.junit.rules.ExternalResource
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
@@ -44,6 +50,9 @@ class KoinWithFakes(
         single<GuessRepository> { FakeGuessRepository() }
         single<TasteRepository> { FakeTasteRepository() }
         single<TasteSettingsRepository> { FakeTasteSettingsRepository() }
+        single<HomeWidgetRepository> { FakeHomeWidgetRepository() }
+        single<HomeScreen> { FakeHomeScreen() }
+        single<WidgetPainter> { FakeWidgetPainter() }
     }
 
     override fun before() {

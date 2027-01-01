@@ -31,6 +31,7 @@ graph TD
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
 | `:feature:practice` | A design to describe, and what the guess named and left out |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
+| `:feature:widget` | Home screen widgets on Android, the countdown and by-hand sheet |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |
 | `:domain:generation` | Models, `ModelSession`, recipe prompt and parser, `FillFeedPage`, the nightly designs |

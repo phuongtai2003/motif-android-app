@@ -42,7 +42,6 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         val ready = readyWidget ?: return null
         if (!canStore) return null
         places[place] = ready.id
-        asked.remove(ready.id)
         return ready
     }
 
@@ -53,7 +52,7 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         return true
     }
 
-    override suspend fun keepOnly(places: () -> Set<PlaceId>) {
+    override suspend fun keepOnly(places: suspend () -> Set<PlaceId>) {
         val active = places()
         keptPlaces = active
         this.places.keys.retainAll(active)
@@ -68,10 +67,17 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
     override suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey> =
         pages.keys.filter { it.first == id && it.second == area }.map { it.third }.toSet()
 
+    override suspend fun areasOf(id: HomeWidgetId, key: PageKey): Set<WidgetArea> =
+        pages.keys.filter { it.first == id && it.third == key }.map { it.second }.toSet()
+
     override suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean {
         if (!canStore) return false
         pages[Triple(id, page.area, page.key)] = page
         return true
+    }
+
+    override suspend fun deletePage(id: HomeWidgetId, area: WidgetArea, key: PageKey) {
+        pages.remove(Triple(id, area, key))
     }
 
     override suspend fun keepPages(id: HomeWidgetId, pages: Map<WidgetArea, Set<PageKey>>) {

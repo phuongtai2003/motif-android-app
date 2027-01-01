@@ -1,0 +1,127 @@
+package dev.taiphuong.motif.feature.widget.impl.homescreen
+
+import android.content.Context
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.util.TypedValue
+import android.view.Gravity
+import android.widget.RemoteViews
+import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.LiveText
+import dev.taiphuong.motif.domain.widget.model.LiveTextName
+import dev.taiphuong.motif.domain.widget.model.TextPlate
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.rule.daysLeftOn
+import dev.taiphuong.motif.feature.widget.impl.R
+import kotlin.math.roundToInt
+import kotlinx.datetime.LocalDate
+
+private const val DIP = TypedValue.COMPLEX_UNIT_DIP
+private const val WEEKDAY_FORMAT = "EEEE"
+private const val MONTH_FORMAT = "LLLL"
+private const val DAY_FORMAT = "d"
+
+internal fun Context.writtenText(text: LiveText, widget: HomeWidget, area: WidgetArea, day: LocalDate): RemoteViews {
+    val font = widget.writtenFont()
+    return RemoteViews(packageName, font.layoutFor(text)).apply {
+        setTextViewTextSize(R.id.live, DIP, text.size)
+        setTextColor(R.id.live, text.color)
+        setFloat(R.id.live, "setLetterSpacing", text.letterSpacing / text.size)
+        val plate = text.plate
+        if (plate == null) {
+            placeAlone(text, font.topOf(text, resources.displayMetrics.density), area)
+        } else {
+            placeOnPlate(text, plate, resources.displayMetrics.density)
+        }
+        when (text.name) {
+            LiveTextName.TIME -> Unit
+            LiveTextName.WEEKDAY -> setClockFormat(WEEKDAY_FORMAT)
+            LiveTextName.MONTH -> setClockFormat(MONTH_FORMAT)
+            LiveTextName.DAY -> setClockFormat(DAY_FORMAT)
+            LiveTextName.DAYS_LEFT -> setTextViewText(R.id.live, "${widget.daysLeftOn(day)}")
+        }
+    }
+}
+
+private fun RemoteViews.placeAlone(text: LiveText, top: Float, area: WidgetArea) {
+    setViewLayoutMargin(R.id.live, RemoteViews.MARGIN_TOP, top, DIP)
+    if (!text.isCentered) {
+        setViewLayoutMargin(R.id.live, RemoteViews.MARGIN_LEFT, text.left, DIP)
+        return
+    }
+    val center = text.left + text.width / 2f
+    val roomOnEachSide = minOf(center, area.width - center)
+    setViewLayoutMargin(R.id.live, RemoteViews.MARGIN_LEFT, center - roomOnEachSide, DIP)
+    setViewLayoutWidth(R.id.live, roomOnEachSide * 2f, DIP)
+    setInt(R.id.live, "setGravity", Gravity.CENTER_HORIZONTAL or Gravity.TOP)
+}
+
+private fun RemoteViews.placeOnPlate(text: LiveText, plate: TextPlate, density: Float) {
+    setViewLayoutMargin(R.id.live, RemoteViews.MARGIN_LEFT, plate.left, DIP)
+    setViewLayoutMargin(R.id.live, RemoteViews.MARGIN_TOP, plate.top, DIP)
+    setViewLayoutHeight(R.id.live, plate.height, DIP)
+    setInt(R.id.live, "setBackgroundColor", plate.color)
+    setViewOutlinePreferredRadius(R.id.live, minOf(plate.radius, plate.height / 2f), DIP)
+    setInt(R.id.live, "setGravity", Gravity.CENTER_VERTICAL or Gravity.START)
+    val padding = ((text.left - plate.left) * density).roundToInt()
+    setViewPadding(R.id.live, padding, 0, padding, 0)
+}
+
+private fun RemoteViews.setClockFormat(format: String) {
+    setCharSequence(R.id.live, "setFormat12Hour", format)
+    setCharSequence(R.id.live, "setFormat24Hour", format)
+}
+
+private enum class WrittenFont(
+    val family: String,
+    val normalClock: Int,
+    val boldClock: Int,
+    val capitalsClock: Int,
+    val boldNumber: Int,
+) {
+    SANS(
+        family = "sans-serif",
+        normalClock = R.layout.widget_clock_sans_normal,
+        boldClock = R.layout.widget_clock_sans_bold,
+        capitalsClock = R.layout.widget_clock_sans_capitals,
+        boldNumber = R.layout.widget_text_sans_bold,
+    ),
+    SERIF(
+        family = "serif",
+        normalClock = R.layout.widget_clock_serif_normal,
+        boldClock = R.layout.widget_clock_serif_bold,
+        capitalsClock = R.layout.widget_clock_serif_capitals,
+        boldNumber = R.layout.widget_text_serif_bold,
+    ),
+    MONO(
+        family = "monospace",
+        normalClock = R.layout.widget_clock_mono_normal,
+        boldClock = R.layout.widget_clock_mono_bold,
+        capitalsClock = R.layout.widget_clock_mono_capitals,
+        boldNumber = R.layout.widget_text_mono_bold,
+    ),
+    ;
+
+    fun layoutFor(text: LiveText): Int = when {
+        text.name == LiveTextName.DAYS_LEFT -> boldNumber
+        text.isCapitals -> capitalsClock
+        text.isBold -> boldClock
+        else -> normalClock
+    }
+
+    fun topOf(text: LiveText, density: Float): Float {
+        val style = if (text.isBold || text.isCapitals) Typeface.BOLD else Typeface.NORMAL
+        val paint = Paint().apply {
+            typeface = Typeface.create(family, style)
+            textSize = text.size * density
+        }
+        return text.baseline + paint.fontMetricsInt.ascent / density
+    }
+}
+
+private fun HomeWidget.writtenFont(): WrittenFont = when ((recipe.tokens["font"] as? TokenValue.Option)?.name) {
+    "serif" -> WrittenFont.SERIF
+    "mono" -> WrittenFont.MONO
+    else -> WrittenFont.SANS
+}

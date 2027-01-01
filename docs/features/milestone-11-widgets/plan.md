@@ -46,12 +46,12 @@ Staying right:
 
 **A widget is a design made of blocks, with a new type.** Picture, caption and value are the blocks that exist, so colors, looks, Shuffle, locks and the prompt come for free. New is where they stand in each of the three sizes. That belongs to the kind of the widget, not to the model.
 
-**The home screen shows pictures, and only what changes often is put on top.** Motif draws the widget while it is open. Where a text will change, it leaves the place empty and notes position, size and color.
+**The home screen shows pictures, and only what changes often is put on top.** Motif draws the widget, on Android also while it is closed. Where a text will change, it leaves the place empty and notes position, size and color.
 
 | Widget | On Android | On iOS |
 |---|---|---|
 | Clock, date | A picture, and time and day by the system (`TextClock`). Nothing of Motif runs | A picture, and time and day put together from drawn digits and words, one entry for each minute or day |
-| Countdown, weather | A picture, and the due value as text | A picture, and the due value from drawn characters |
+| Countdown, weather | A picture, and the due value as text, written by Motif | A picture, and the due value from drawn characters |
 | Month, progress, quote, design of the day | A picture for each change, drawn 40 days ahead | The same |
 
 iOS gets drawn digits because its own text comes out narrower than in the design and turns white when the user tints the icons.
@@ -92,14 +92,12 @@ data class BlockArrangement(/* as today */ val widget: WidgetKind? = null)
 data class DesignWishes(/* as today */ val widget: WidgetKind? = null)
 
 // :domain:widget (new)
+// The rest is in plan-part-3.md
 sealed interface WidgetSetup {
     data object None : WidgetSetup
-    data class Countdown(val text: String, val day: LocalDate) : WidgetSetup
+    data class Countdown(val day: LocalDate) : WidgetSetup
     data class Weather(val city: City) : WidgetSetup
 }
-data class WidgetMoment(val from: Instant, val texts: Map<String, String>, val picture: Int)
-fun widgetMoments(kind: WidgetKind, setup: WidgetSetup, now: Instant, zone: TimeZone): List<WidgetMoment>
-interface HomeWidgetRepository { suspend fun add(widget: HomeWidget): AddWidgetResult }
 
 // :feature:widget:api (new)
 @Serializable data class AddWidgetNavKey(val designId: DesignId) : NavKey
@@ -114,7 +112,7 @@ Files and weather are in `:data:widget`, the drawing in `:core:render`, the Andr
 - **A tap opens Motif's first screen.** Today a rule and its test forbid opening a screen from outside.
 - **Quotes** are the model's own words, without names, so it can't put false words into a real person's mouth.
 - **Weather** is an hourly forecast for 7 days. Motif gets a new one when it opens and, as far as the system allows, in the background, at most every 3 hours.
-- **Another area:** the picture is drawn for the area the phone reports. After a resize while Motif is closed, the nearest of the three sizes stands centered on the widget's color until Motif opens again.
+- **Another area:** the picture is drawn for the area the phone reports, on Android also while Motif is closed. Until it is drawn, the nearest picture stands centered on the widget's color.
 - **More than 40 days without Motif:** month and progress say "Open Motif once" in place of a wrong day.
 - **A new time zone or language:** the clock follows at once, the rest with the next update.
 - **The model** runs only in Create, never for a widget that is already on the home screen.

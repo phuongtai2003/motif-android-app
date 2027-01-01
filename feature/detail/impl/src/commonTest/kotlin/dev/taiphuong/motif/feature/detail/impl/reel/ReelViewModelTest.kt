@@ -7,23 +7,36 @@ import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTasteRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeScreen
+import dev.taiphuong.motif.core.testing.fake.widget.FakeHomeWidgetRepository
+import dev.taiphuong.motif.core.testing.fake.widget.FakeWidgetPainter
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
+import dev.taiphuong.motif.core.testing.fixture.strawberryClock
+import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.usecase.ObserveIdsOfList
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.rule.pageKeyOn
+import dev.taiphuong.motif.domain.widget.usecase.AddWidget
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.api.PromptNavKey
 import dev.taiphuong.motif.feature.detail.api.ReelNavKey
+import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -39,6 +52,9 @@ class ReelViewModelTest {
     private val fiveDesigns = (1L..5).map { sampleDesign(it, "Design $it") }
     private val designs = FakeDesignRepository(fiveDesigns)
     private val collections = FakeCollectionRepository(fiveDesigns)
+    private val widgetRepository = FakeHomeWidgetRepository()
+    private val homeScreen = FakeHomeScreen()
+    private var painter = FakeWidgetPainter()
 
     @BeforeTest
     fun setMainDispatcher() = Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -404,6 +420,72 @@ class ReelViewModelTest {
         assertEquals(expected, effects)
     }
 
+    @Test
+    fun `there is no Add to home screen for weather and a card and without a home screen that shows widgets`() {
+        val weather = Design(DesignId(10), sampleWidgets.first { it.blocks?.widget == WidgetKind.WEATHER })
+        val clock = Design(DesignId(11), strawberryClock)
+        designs.setDesigns(listOf(fiveDesigns.first(), weather, clock))
+
+        val cardState = reel(opened = 1).state.value
+        assertFalse(checkNotNull(cardState.shownDesign).showsAddToHomeScreen(cardState.showsWidgets))
+
+        val weatherState = reel(opened = 10).state.value
+        assertFalse(checkNotNull(weatherState.shownDesign).showsAddToHomeScreen(weatherState.showsWidgets))
+
+        val clockState = reel(opened = 11).state.value
+        assertTrue(checkNotNull(clockState.shownDesign).showsAddToHomeScreen(clockState.showsWidgets))
+
+        homeScreen.showsWidgets = false
+        val iosClockState = reel(opened = 11).state.value
+        assertFalse(iosClockState.showsWidgets)
+        assertFalse(checkNotNull(iosClockState.shownDesign).showsAddToHomeScreen(iosClockState.showsWidgets))
+    }
+
+    @Test
+    fun `two taps on Add to home screen ask the phone once`() = runTest {
+        val clock = Design(DesignId(11), strawberryClock)
+        designs.setDesigns(listOf(clock))
+        painter = FakeWidgetPainter(
+            onPaintPreview = { widget, area, day ->
+                delay(100)
+                WidgetPage(area, widget.pageKeyOn(day, "en-US"), emptyList(), byteArrayOf(1))
+            },
+        )
+        val viewModel = reel(opened = 11)
+        val effects = effectsOf(viewModel)
+
+        repeat(2) { viewModel.onIntent(ReelIntent.AddToHomeScreen) }
+        advanceUntilIdle()
+
+        assertEquals(1, homeScreen.asked.size)
+        assertEquals(emptyList(), effects)
+    }
+
+    @Test
+    fun `by hand and countdown open the AddWidget sheet and failure shows a message`() = runTest {
+        val clock = Design(DesignId(11), strawberryClock)
+        val countdown = Design(DesignId(12), sampleWidgets.first { it.blocks?.widget == WidgetKind.COUNTDOWN })
+        designs.setDesigns(listOf(clock, countdown))
+
+        homeScreen.acceptsPin = false
+        val clockViewModel = reel(opened = 11)
+        val clockEffects = effectsOf(clockViewModel)
+        clockViewModel.onIntent(ReelIntent.AddToHomeScreen)
+        assertEquals(listOf<ReelEffect>(ReelEffect.Navigate(AddWidgetNavKey(clock.id))), clockEffects)
+
+        homeScreen.acceptsPin = true
+        val countdownViewModel = reel(opened = 12)
+        val countdownEffects = effectsOf(countdownViewModel)
+        countdownViewModel.onIntent(ReelIntent.AddToHomeScreen)
+        assertEquals(listOf<ReelEffect>(ReelEffect.Navigate(AddWidgetNavKey(countdown.id))), countdownEffects)
+
+        widgetRepository.canStore = false
+        val failedViewModel = reel(opened = 11)
+        val failedEffects = effectsOf(failedViewModel)
+        failedViewModel.onIntent(ReelIntent.AddToHomeScreen)
+        assertEquals(listOf<ReelEffect>(ReelEffect.ShowAddWidgetFailure), failedEffects)
+    }
+
     private fun reel(opened: Long, list: DesignList = feed): ReelViewModel {
         val templates = FakeTemplateRepository()
         return ReelViewModel(
@@ -411,6 +493,8 @@ class ReelViewModelTest {
             templateRepository = templates,
             observeIdsOfList = ObserveIdsOfList(designs, collections),
             rateDesign = RateDesign(designs, collections, templates, FakeTasteRepository()),
+            homeScreen = homeScreen,
+            addWidget = AddWidget(widgetRepository, painter, homeScreen),
             key = ReelNavKey(DesignId(opened), list),
         )
     }

@@ -34,8 +34,10 @@ import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.core.render.widget.WidgetHomeScreen
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.component.NotFound
+import dev.taiphuong.motif.feature.detail.impl.component.isLowWindow
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelDesign
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelIntent
+import dev.taiphuong.motif.feature.detail.impl.reel.showsAddToHomeScreen
 
 private const val LARGEST_SCALE = 1.5f
 private const val SMALLEST_SCALE = 0.1f
@@ -44,6 +46,7 @@ private const val SMALLEST_SCALE = 0.1f
 internal fun ReelPage(
     reelDesign: ReelDesign,
     showsBack: Boolean,
+    showsWidgets: Boolean,
     pageActions: List<CustomAccessibilityAction>,
     onIntent: (ReelIntent) -> Unit,
     onSaveClick: () -> Unit,
@@ -52,6 +55,8 @@ internal fun ReelPage(
     val background = remember(recipe) { recipe.toDesignTokens().bg }
     val textColor = remember(recipe) { recipe.textColorOnBackground() }
     val description = "${reelDesign.design.title}, ${reelDesign.typeStyleAndTone()}"
+    val showsAddButton = reelDesign.showsAddToHomeScreen(showsWidgets)
+    val isLow = isLowWindow()
     Column(Modifier.fillMaxSize().background(background)) {
         FittingDesign(
             reelDesign = reelDesign,
@@ -60,8 +65,28 @@ internal fun ReelPage(
                 customActions = pageActions
             },
         )
+        if (showsAddButton && !isLow) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                    .padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            ) {
+                AddToHomeScreenButton(
+                    recipe = recipe,
+                    onClick = { onIntent(ReelIntent.AddToHomeScreen) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
         CompositionLocalProvider(LocalContentColor provides textColor) {
-            ReelBar(reelDesign, showsBack, onIntent, onSaveClick)
+            ReelBar(
+                reelDesign = reelDesign,
+                showsBack = showsBack,
+                showsAddToHomeScreen = showsAddButton && isLow,
+                onIntent = onIntent,
+                onSaveClick = onSaveClick,
+            )
         }
     }
 }

@@ -10,7 +10,7 @@ interface HomeScreen {
 
     val language: String
 
-    fun places(): Map<PlaceId, Set<WidgetArea>>
+    suspend fun places(): Map<PlaceId, Set<WidgetArea>>
 
     suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean
 

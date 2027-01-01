@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.testing.fixture.strawberryClock
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
 import dev.taiphuong.motif.domain.widget.model.LiveText
 import dev.taiphuong.motif.domain.widget.model.LiveTextName
 import dev.taiphuong.motif.domain.widget.model.PageKey
@@ -31,6 +32,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import okio.FileHandle
 import okio.FileSystem
 import okio.ForwardingFileSystem
 import okio.IOException
@@ -41,6 +43,8 @@ import okio.Source
 class FileHomeWidgetRepositoryTest {
     private var failHomeRead = false
     private var failJsonWrite = false
+    private var failDelete = false
+    private val operations = mutableListOf<String>()
     private val rawFileSystem: FileSystem = FileSystem.SYSTEM
     private val folder: Path = newTestFolder()
     private val fileSystem: FileSystem = object : ForwardingFileSystem(rawFileSystem) {
@@ -51,7 +55,41 @@ class FileHomeWidgetRepositoryTest {
 
         override fun sink(file: Path, mustCreate: Boolean): Sink {
             if (failJsonWrite && file.name.endsWith(".json.tmp")) throw IOException("No space left")
+            operations += "sink:${file.name}"
             return super.sink(file, mustCreate)
+        }
+
+        override fun openReadWrite(file: Path, mustCreate: Boolean, mustExist: Boolean): FileHandle {
+            val delegate = super.openReadWrite(file, mustCreate, mustExist)
+            return object : FileHandle(readWrite = true) {
+                override fun protectedRead(fileOffset: Long, array: ByteArray, arrayOffset: Int, byteCount: Int): Int =
+                    delegate.read(fileOffset, array, arrayOffset, byteCount)
+
+                override fun protectedWrite(fileOffset: Long, array: ByteArray, arrayOffset: Int, byteCount: Int) =
+                    delegate.write(fileOffset, array, arrayOffset, byteCount)
+
+                override fun protectedFlush() {
+                    operations += "flush:${file.name}"
+                    delegate.flush()
+                }
+
+                override fun protectedResize(size: Long) = delegate.resize(size)
+
+                override fun protectedSize(): Long = delegate.size()
+
+                override fun protectedClose() = delegate.close()
+            }
+        }
+
+        override fun atomicMove(source: Path, target: Path) {
+            operations += "move:${source.name}->${target.name}"
+            super.atomicMove(source, target)
+        }
+
+        override fun delete(path: Path, mustExist: Boolean) {
+            if (failDelete) throw IOException("Delete failed")
+            operations += "delete:${path.name}"
+            super.delete(path, mustExist)
         }
     }
     private val repository = FileHomeWidgetRepository(
@@ -64,6 +102,7 @@ class FileHomeWidgetRepositoryTest {
     fun cleanUp() {
         failHomeRead = false
         failJsonWrite = false
+        failDelete = false
         rawFileSystem.deleteRecursively(folder)
     }
 
@@ -341,6 +380,102 @@ class FileHomeWidgetRepositoryTest {
 
         assertTrue(results.all { it })
         assertNotNull(concurrentRepository.page(widget.id, area, key))
+    }
+
+    @Test
+    fun `atomic writes flush the temporary file to storage before renaming it`() = runTest {
+        operations.clear()
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val area = WidgetArea(406, 225)
+        val key = PageKey("always")
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, key, emptyList(), byteArrayOf(1, 2, 3))))
+
+        listOf("widget.json", "home.json", "406x225 always.png", "406x225 always.json").forEach { name ->
+            val sinkIndex = operations.indexOf("sink:$name.tmp")
+            val flushIndex = operations.indexOf("flush:$name.tmp")
+            val moveIndex = operations.indexOf("move:$name.tmp->$name")
+            assertTrue(sinkIndex >= 0, "Missing sink for $name in $operations")
+            assertTrue(flushIndex > sinkIndex, "Missing flush after sink for $name in $operations")
+            assertTrue(moveIndex > flushIndex, "Move before flush for $name in $operations")
+        }
+    }
+
+    @Test
+    fun `keepOnly writes home json only when its content changes`() = runTest {
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        assertTrue(repository.put(widget.id, PlaceId(10)))
+        operations.clear()
+
+        repository.keepOnly { setOf(PlaceId(10)) }
+        assertFalse(operations.any { it.contains("home.json") }, "Unexpected home.json write: $operations")
+
+        repository.keepOnly { emptySet() }
+        assertTrue(operations.any { it == "move:home.json.tmp->home.json" }, "Missing home.json write: $operations")
+    }
+
+    @Test
+    fun `areasOf names each area with a whole picture for the key`() = runTest {
+        val widget = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val wide = WidgetArea(406, 225)
+        val turned = WidgetArea(860, 112)
+        val key = PageKey("2027-05-14")
+        listOf(wide, turned, WidgetArea(195, 225)).forEach {
+            assertTrue(repository.savePage(widget.id, WidgetPage(it, key, emptyList(), byteArrayOf(1))))
+        }
+        assertTrue(
+            repository.savePage(
+                widget.id,
+                WidgetPage(WidgetArea(300, 300), PageKey("2027-05-15"), emptyList(), byteArrayOf(1)),
+            ),
+        )
+        rawFileSystem.write(folder / "${widget.id.value}" / "195x225 2027-05-14.png") {}
+
+        assertEquals(setOf(wide, turned), repository.areasOf(widget.id, key))
+        assertEquals(emptySet(), repository.areasOf(HomeWidgetId(99), key))
+    }
+
+    @Test
+    fun `borrowing the ready widget for an unknown place does not remove it from asked`() = runTest {
+        val first = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val second = assertNotNull(repository.makeReady(strawberryClock, WidgetSetup.None))
+        val firstPlace = PlaceId(10)
+        val secondPlace = PlaceId(20)
+
+        assertEquals(second, repository.widgetAt(firstPlace))
+        assertTrue(repository.put(first.id, firstPlace))
+        assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        repository.keepOnly { setOf(firstPlace) }
+
+        assertTrue(repository.put(second.id, secondPlace))
+        assertEquals(second, repository.widgetAt(secondPlace))
+    }
+
+    @Test
+    fun `deletePage removes json before png and ignores missing files and io errors`() = runTest {
+        val widget = assertNotNull(repository.makeReady(slowMonth, WidgetSetup.None))
+        val area = WidgetArea(406, 225)
+        val removedKey = PageKey("2027-05-14")
+        val keptKey = PageKey("2027-05-15")
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, removedKey, emptyList(), byteArrayOf(1, 2))))
+        assertTrue(repository.savePage(widget.id, WidgetPage(area, keptKey, emptyList(), byteArrayOf(3, 4))))
+        operations.clear()
+
+        repository.deletePage(widget.id, area, removedKey)
+
+        val deleteJson = operations.indexOf("delete:406x225 2027-05-14.json")
+        val deletePng = operations.indexOf("delete:406x225 2027-05-14.png")
+        assertTrue(deleteJson >= 0, "Missing json delete in $operations")
+        assertTrue(deletePng > deleteJson, "Expected json delete before png delete in $operations")
+        assertNull(repository.page(widget.id, area, removedKey))
+        assertFalse(rawFileSystem.exists(folder / "${widget.id.value}" / "406x225 2027-05-14.json"))
+        assertFalse(rawFileSystem.exists(folder / "${widget.id.value}" / "406x225 2027-05-14.png"))
+        assertNotNull(repository.page(widget.id, area, keptKey))
+
+        repository.deletePage(widget.id, area, removedKey)
+        failDelete = true
+        repository.deletePage(widget.id, area, keptKey)
+        failDelete = false
+        assertNotNull(repository.page(widget.id, area, keptKey))
     }
 
     private fun newTestFolder(): Path {

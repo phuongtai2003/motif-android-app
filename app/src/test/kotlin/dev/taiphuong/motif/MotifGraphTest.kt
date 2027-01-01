@@ -8,6 +8,7 @@ import dev.taiphuong.motif.feature.detail.api.ReelNavKey
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.onboarding.api.ChangeTasteNavKey
+import dev.taiphuong.motif.feature.widget.api.AddWidgetNavKey
 import dev.taiphuong.motif.shared.sharedModules
 import kotlin.reflect.KClass
 import kotlin.test.assertFailsWith
@@ -29,6 +30,7 @@ private val navKeys: List<KClass<*>> =
         DesignList.Feed::class,
         PromptNavKey::class,
         AddToCollectionNavKey::class,
+        AddWidgetNavKey::class,
         CollectionNavKey::class,
         ChangeTasteNavKey::class,
     )

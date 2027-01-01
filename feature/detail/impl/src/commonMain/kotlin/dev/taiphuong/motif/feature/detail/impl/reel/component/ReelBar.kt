@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl.reel.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,25 +11,36 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import dev.taiphuong.motif.core.designsystem.component.StickerToggleButton
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.core.ui.taste.displayNames
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.component.isLowWindow
+import dev.taiphuong.motif.feature.detail.impl.detail_add_to_home_screen
 import dev.taiphuong.motif.feature.detail.impl.detail_back
 import dev.taiphuong.motif.feature.detail.impl.detail_customize
 import dev.taiphuong.motif.feature.detail.impl.detail_not_saved
@@ -56,11 +68,13 @@ import org.jetbrains.compose.resources.stringResource
 
 internal val ReelBarHeight = 72.dp
 private val LowReelBarHeight = 56.dp
+private val NarrowBarButtonWidth = 600.dp
 
 @Composable
 internal fun ReelBar(
     reelDesign: ReelDesign,
     showsBack: Boolean,
+    showsAddToHomeScreen: Boolean,
     onIntent: (ReelIntent) -> Unit,
     onSaveClick: () -> Unit,
 ) {
@@ -82,6 +96,54 @@ internal fun ReelBar(
         SaveButton(isSaved = reelDesign.design.isSaved, onClick = onSaveClick)
         BarButton(MotifIcons.Prompt, stringResource(Res.string.detail_prompt)) { onIntent(ReelIntent.ShowPrompt) }
         BarButton(MotifIcons.Tune, stringResource(Res.string.detail_customize)) { onIntent(ReelIntent.Customize) }
+        if (showsAddToHomeScreen) {
+            val isNarrow = LocalWindowInfo.current.containerDpSize.width < NarrowBarButtonWidth
+            if (isNarrow) {
+                AddToHomeScreenIconButton(
+                    recipe = reelDesign.design.recipe,
+                    onClick = { onIntent(ReelIntent.AddToHomeScreen) },
+                    modifier = Modifier.padding(end = 8.dp),
+                )
+            } else {
+                AddToHomeScreenButton(
+                    recipe = reelDesign.design.recipe,
+                    onClick = { onIntent(ReelIntent.AddToHomeScreen) },
+                    modifier = Modifier.padding(start = 4.dp, end = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun AddToHomeScreenButton(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val tokens = remember(recipe) { recipe.toDesignTokens() }
+    Button(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = tokens.primary, contentColor = tokens.onPrimary),
+    ) {
+        Icon(painterResource(MotifIcons.Add), contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(stringResource(Res.string.detail_add_to_home_screen))
+    }
+}
+
+@Composable
+private fun AddToHomeScreenIconButton(recipe: Recipe, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val tokens = remember(recipe) { recipe.toDesignTokens() }
+    FilledIconButton(
+        onClick = onClick,
+        modifier = modifier,
+        colors = IconButtonDefaults.filledIconButtonColors(
+            containerColor = tokens.primary,
+            contentColor = tokens.onPrimary,
+        ),
+    ) {
+        Icon(
+            painter = painterResource(MotifIcons.AddToHomeScreen),
+            contentDescription = stringResource(Res.string.detail_add_to_home_screen),
+        )
     }
 }
 

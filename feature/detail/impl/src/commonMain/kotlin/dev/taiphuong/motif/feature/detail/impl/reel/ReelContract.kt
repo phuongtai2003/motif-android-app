@@ -5,10 +5,16 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 
 private const val DESIGNS_READ_AHEAD = 2
 
 internal data class ReelDesign(val design: Design, val manifest: TemplateManifest)
+
+internal fun ReelDesign.showsAddToHomeScreen(showsWidgets: Boolean): Boolean {
+    val kind = design.recipe.blocks?.widget ?: return false
+    return showsWidgets && kind != WidgetKind.WEATHER
+}
 
 internal data class ReelUiState(
     val ids: List<DesignId> = emptyList(),
@@ -16,6 +22,7 @@ internal data class ReelUiState(
     val shown: Int = 0,
     val designs: Map<DesignId, ReelDesign?> = emptyMap(),
     val feedWithLastPage: DesignList.Feed? = null,
+    val showsWidgets: Boolean = true,
 ) {
     val lastPage: Int? get() = ids.size.takeIf { feedWithLastPage != null && ids.isNotEmpty() }
     val pageCount: Int get() = if (lastPage == null) ids.size else ids.size + 1
@@ -46,6 +53,8 @@ internal sealed interface ReelIntent {
 
     data object Customize : ReelIntent
 
+    data object AddToHomeScreen : ReelIntent
+
     data object Left : ReelIntent
 
     data object GoBack : ReelIntent
@@ -57,6 +66,8 @@ internal sealed interface ReelEffect {
     data class Navigate(val key: NavKey) : ReelEffect
 
     data object ShowSaveFailure : ReelEffect
+
+    data object ShowAddWidgetFailure : ReelEffect
 
     data object GoBack : ReelEffect
 

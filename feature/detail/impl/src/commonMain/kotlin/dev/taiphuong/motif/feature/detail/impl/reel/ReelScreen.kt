@@ -38,6 +38,7 @@ import dev.taiphuong.motif.core.ui.RemoveFromSavedDialog
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.feature.detail.impl.Res
+import dev.taiphuong.motif.feature.detail.impl.detail_could_not_make_widget
 import dev.taiphuong.motif.feature.detail.impl.detail_could_not_save
 import dev.taiphuong.motif.feature.detail.impl.detail_next_design
 import dev.taiphuong.motif.feature.detail.impl.detail_previous_design
@@ -107,12 +108,14 @@ private fun ReelEffects(
     onLeaveMissingDesign: () -> Unit,
 ) {
     val saveFailure = stringResource(Res.string.detail_could_not_save)
+    val widgetFailure = stringResource(Res.string.detail_could_not_make_widget)
     val snackbarScope = rememberCoroutineScope()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             is ReelEffect.KeepPlace -> onKeepPlace(effect.id, effect.isOnLastPage)
             is ReelEffect.Navigate -> onNavigate(effect.key)
             ReelEffect.ShowSaveFailure -> snackbarScope.showMessage(snackbarHostState, saveFailure)
+            ReelEffect.ShowAddWidgetFailure -> snackbarScope.showMessage(snackbarHostState, widgetFailure)
             ReelEffect.GoBack -> onGoBack()
             ReelEffect.LeaveMissingDesign -> onLeaveMissingDesign()
         }
@@ -209,6 +212,7 @@ private fun ReelPages(
                 reelDesign != null -> ReelPage(
                     reelDesign = reelDesign,
                     showsBack = showsBack,
+                    showsWidgets = state.showsWidgets,
                     pageActions = pageActions,
                     onIntent = { intent ->
                         showThisPage()

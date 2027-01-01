@@ -56,6 +56,14 @@ class ReelScreenshotTest {
     fun widgetTurned() = capture(reelOf(widgetPage), darkTheme = false)
 
     @Test
+    @Config(qualifiers = "w568dp-h320dp-xhdpi")
+    fun widgetTurnedNarrow() = capture(reelOf(widgetPage), darkTheme = false)
+
+    @Test
+    @Config(qualifiers = "w412dp-h915dp-xhdpi", fontScale = 2f)
+    fun widgetLargeFont() = capture(reelOf(widgetPage), darkTheme = false)
+
+    @Test
     fun notFoundLight() = capture(pageWithoutDesign, darkTheme = false)
 
     @Test
