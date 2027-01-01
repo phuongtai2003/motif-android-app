@@ -51,6 +51,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time on a desk", "title": "Coffee Clock",
+      "lines": ["art: ☕", "label: Right on time"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "today on a pin board", "title": "Pinned Today",
+      "lines": ["art: 📌"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month on a paper clip", "title": "Paperclip Month",
+      "lines": ["art: 📎", "label: Held together"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for the way to work", "title": "Commute Sky",
+      "lines": ["label: Tallinn"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a party", "title": "Confetti Plan",
+      "lines": ["art: 🎉", "label: days to the party"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "a year in an hourglass", "title": "Hourglass Year",
+      "lines": ["art: ⏳"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "notes under a calendar", "title": "Desk Whispers",
+      "lines": [
+        "art: 📝",
+        "label: Under the calendar",
+        "title: The list is done. There is a second list.",
+        "title: The meeting about meetings ran late.",
+        "title: Somebody gave Tuesday the afternoon off.",
+        "title: I wrote it down and lost the paper.",
+        "title: The sticky note fell behind the desk again.",
+        "title: Five minutes early is when the bus leaves.",
+        "title: Nothing is planned, and it starts at noon."
+      ]
+    },
+    {
       "type": "card", "subject": "a tool that was borrowed", "title": "Borrowed Drill",
       "lines": [
         "label: From you, last May",

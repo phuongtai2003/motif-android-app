@@ -49,6 +49,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time beside a piggy bank", "title": "Piggy Time",
+      "lines": ["art: 🐷", "label: Time is free"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a receipt for today", "title": "Dated Receipt",
+      "lines": ["art: 🧾"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month on an abacus", "title": "Abacus Month",
+      "lines": ["art: 🧮", "label: It all adds up"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for a flea market", "title": "Market Sky",
+      "lines": ["label: Zurich"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "saving coins for the fair", "title": "Ferris Wheel",
+      "lines": ["art: 🎡", "label: days to the fair"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "a year that fills like a sack", "title": "Filling Sack",
+      "lines": ["art: 💰"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "what is said at a till", "title": "Till Talk",
+      "lines": [
+        "art: 👛",
+        "label: Beside the till",
+        "title: The coin under the couch has seen things.",
+        "title: The receipt is longer than my arm.",
+        "title: A button got into the tip jar.",
+        "title: Nine coffee cards, and none of them is full.",
+        "title: The piggy bank rattles when nobody is near.",
+        "title: Three people paid. Four people ate.",
+        "title: The price tag cost more than the sticker."
+      ]
+    },
+    {
       "type": "card", "subject": "a coin in an old coat", "title": "Coat Coin",
       "lines": [
         "art: 🧥",

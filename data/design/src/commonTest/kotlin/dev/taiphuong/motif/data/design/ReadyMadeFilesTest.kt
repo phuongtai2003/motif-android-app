@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.data.design
 
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.testing.fixture.placementProblems
 import dev.taiphuong.motif.core.testing.fixture.screenSizes
 import dev.taiphuong.motif.data.design.mapper.asObject
@@ -16,6 +15,7 @@ import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.blocks.toLines
 import dev.taiphuong.motif.domain.design.model.ReadyMade
 import dev.taiphuong.motif.domain.design.rule.blocks
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +27,10 @@ private const val SCREENS_OF_A_THEME = 4
 private const val DESIGNS_OF_ANOTHER_TYPE = 2
 private const val FEWEST_KINDS_OF_A_SCREEN = 4
 private const val WORDS_OF_A_TITLE = 2
+private const val LONGEST_CAPTION = 18
+private const val LONGEST_WORD_OF_A_CITY = 7
+private const val LINES_OF_A_QUOTE = 7
+private const val LONGEST_LINE_OF_A_QUOTE = 45
 private const val EMOJI_JOINER = '\u200D'
 
 private val longestTexts = mapOf(
@@ -41,6 +45,7 @@ private val longestTexts = mapOf(
 
 private val linesOfType = mapOf(
     ComponentType.SCREEN to 5..10,
+    ComponentType.WIDGET to 1..9,
     ComponentType.CARD to 3..5,
     ComponentType.BUTTON to 1..2,
     ComponentType.INPUT to 2..3,
@@ -55,6 +60,8 @@ private val linesOfType = mapOf(
 
 class ReadyMadeFilesTest {
     private val designs = readReadyMade()
+    private val widgets = designs.filter { it.blocks.type == ComponentType.WIDGET }
+    private val designsOnPages = designs - widgets.toSet()
     private val writtenLines = READY_MADE_JSON_BY_FILE.values.flatMap { json ->
         Json.parseToJsonElement(json).asObject("a file").list("designs").map { design ->
             design.asObject("a design").list("lines").map { it.asText("a line") }
@@ -62,16 +69,21 @@ class ReadyMadeFilesTest {
     }
 
     @Test
-    fun `each theme has 4 screens and 2 designs of each other type`() {
+    fun `each theme has 4 screens and each kind of widget once and 2 designs of each other type`() {
         val themes = parseThemeTexts(THEME_TEXTS_JSON).themes.map { it.name }
 
         assertEquals(themes.sorted(), READY_MADE_JSON_BY_FILE.keys.map { it.removeSuffix(".json") })
         themes.forEach { theme ->
             val counts = designs.filter { it.theme == theme }.groupingBy { it.blocks.type }.eachCount()
-            val expected = typesInFeed.associateWith { type ->
-                if (type == ComponentType.SCREEN) SCREENS_OF_A_THEME else DESIGNS_OF_ANOTHER_TYPE
+            val expected = ComponentType.entries.associateWith { type ->
+                when (type) {
+                    ComponentType.SCREEN -> SCREENS_OF_A_THEME
+                    ComponentType.WIDGET -> WidgetKind.entries.size
+                    else -> DESIGNS_OF_ANOTHER_TYPE
+                }
             }
             assertEquals(expected, counts, theme)
+            assertEquals(WidgetKind.entries, widgets.filter { it.theme == theme }.map { it.blocks.widget }, theme)
         }
     }
 
@@ -104,13 +116,13 @@ class ReadyMadeFilesTest {
     }
 
     @Test
-    fun `every design fits on its page as it is written`() = designs.forEach { design ->
+    fun `every design fits on its page as it is written`() = designsOnPages.forEach { design ->
         assertEquals(design.blocks, design.blocks.fitIntoPage(), design.title)
     }
 
     @Test
     fun `no block overlaps another or leaves the page on a phone and foldable and tablet and turned phone`() {
-        val misplaced = designs.flatMap { design ->
+        val misplaced = designsOnPages.flatMap { design ->
             val random = Random(design.title.hashCode())
             val randomLooks = design.blocks.copy(looks = design.blocks.kinds.associateWith { it.looks.random(random) })
             (screenSizes + pageSizeOf(design.blocks.type)).distinct().flatMap { size ->
@@ -127,10 +139,11 @@ class ReadyMadeFilesTest {
         designs.zip(writtenLines).forEach { (design, lines) ->
             val type = design.blocks.type
             val (main, others) = type.blocks
+            val kinds = design.blockList().map { it.kind }.toSet()
 
             assertTrue(lines.size in linesOfType.getValue(type), "${design.title} has ${lines.size} lines")
-            assertTrue(main.isEmpty() || design.blocks.kinds.any { it in main }, design.title)
-            assertEquals(emptySet(), design.blocks.kinds - (main + others).toSet(), design.title)
+            assertTrue(main.isEmpty() || kinds.any { it in main }, design.title)
+            assertEquals(emptySet(), kinds - (main + others).toSet(), design.title)
         }
     }
 
@@ -158,7 +171,7 @@ class ReadyMadeFilesTest {
     @Test
     fun `texts are short enough and stars are whole and a bar has 3 to 5 places`() = designs.forEach { design ->
         design.blockList().forEach { block ->
-            longestTexts[block.kind]?.let { longest ->
+            longestTexts[block.kind]?.takeIf { design.blocks.widget == null }?.let { longest ->
                 block.lines.flatten().forEach { assertTrue(it.length <= longest, "${design.title}: $it") }
             }
             if (block.kind == BlockKind.STARS) assertTrue(block.value(0).toIntOrNull() in 1..5, design.title)
@@ -170,6 +183,53 @@ class ReadyMadeFilesTest {
     fun `no emoji is put together from others`() = writtenLines.flatten().forEach { line ->
         assertTrue(EMOJI_JOINER !in line, line)
     }
+
+    @Test
+    fun `the widgets of a theme and those of a kind have different pictures`() {
+        val widgetsWithPicture = widgets.filter { it.blocks.widget != WidgetKind.WEATHER }
+
+        (widgetsWithPicture.groupBy { it.theme } + widgetsWithPicture.groupBy { it.blocks.widget }).forEach {
+            val pictures = it.value.map { widget -> widget.textsOf(BlockKind.PICTURE) }
+            assertEquals(pictures.distinct(), pictures, "${it.key}")
+        }
+    }
+
+    @Test
+    fun `a widget has a short caption and a city short words and a quote 7 lines of its own`() {
+        widgets.forEach { widget ->
+            widget.textsOf(BlockKind.CAPTION).forEach { assertTrue(it.length <= LONGEST_CAPTION, widget.title) }
+        }
+        val cities = widgetsOfKind(WidgetKind.WEATHER).flatMap { it.textsOf(BlockKind.CAPTION) }
+        assertEquals(cities.distinct(), cities)
+        cities.flatMap { it.split(' ') }.forEach { assertTrue(it.length <= LONGEST_WORD_OF_A_CITY, it) }
+        val quotes = widgetsOfKind(WidgetKind.QUOTE).map { it.textsOf(BlockKind.HEADING) }
+        quotes.forEach { assertEquals(LINES_OF_A_QUOTE, it.size) }
+        assertEquals(quotes.flatten().distinct(), quotes.flatten())
+        quotes.flatten().forEach { assertTrue(it.length <= LONGEST_LINE_OF_A_QUOTE, it) }
+    }
+
+    @Test
+    fun `a widget without one of its blocks or of an unknown kind names its theme and its design`() {
+        val failures = listOf("clock", "toaster").map { kind ->
+            val json = """{ "designs": [
+                { "type": "widget", "widget": "$kind", "subject": "a cat", "title": "Loud Cat", "lines": ["art: 🐈"] }
+            ] }"""
+            assertFailsWith<IllegalArgumentException> { parseReadyMade("nature", json) }.message
+        }
+
+        assertEquals(
+            listOf<String?>(
+                "Theme nature: Loud Cat: a block of the widget is missing",
+                "Theme nature: Loud Cat: unknown widget \"toaster\"",
+            ),
+            failures,
+        )
+    }
+
+    private fun widgetsOfKind(kind: WidgetKind) = widgets.filter { it.blocks.widget == kind }
+
+    private fun ReadyMade.textsOf(kind: BlockKind): List<String> =
+        blockList().filter { it.kind == kind }.flatMap { it.lines.flatten() }
 
     private fun ReadyMade.blockList(): List<Block> = blocks.rows.flatMap { it.blocks }
 }

@@ -48,6 +48,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time while reading", "title": "Owl Hours",
+      "lines": ["art: 🦉", "label: Story time"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a bookmark for today", "title": "Bookmark Today",
+      "lines": ["art: 🔖"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month on a shelf", "title": "Shelf Month",
+      "lines": ["art: 📚", "label: A shelf of days"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for reading outside", "title": "Porch Reading",
+      "lines": ["label: Dublin"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for the book club", "title": "Club Cookies",
+      "lines": ["art: 🍪", "label: days to book club"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "the year as a long novel", "title": "Yearlong Novel",
+      "lines": ["art: 📖"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "notes in the margin of a book", "title": "Margin Notes",
+      "lines": [
+        "art: 🐛",
+        "label: From the margin",
+        "title: The bookmark gave up on page 12.",
+        "title: I bought the book for the cat on the cover.",
+        "title: That was only the prologue, and it is two.",
+        "title: The butler has an alibi and a nice coat.",
+        "title: This shelf holds books and one old sandwich.",
+        "title: The map on page one is wrong by a river.",
+        "title: The library smells of rain and old glue."
+      ]
+    },
+    {
       "type": "card", "subject": "a borrowed book", "title": "Lent Out",
       "lines": [
         "art: 📚",

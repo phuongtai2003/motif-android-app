@@ -50,6 +50,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time in headphones", "title": "Hummed Hours",
+      "lines": ["art: 🎧", "label: On the beat"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a fanfare for today", "title": "Trumpet Today",
+      "lines": ["art: 🎺"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month on piano keys", "title": "Piano Month",
+      "lines": ["art: 🎹", "label: Key after key"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for an open-air concert", "title": "Festival Sky",
+      "lines": ["label: Havana"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a concert", "title": "Encore Wait",
+      "lines": ["art: 🎸", "label: days to the show"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "the year as one long record", "title": "Long Record",
+      "lines": ["art: 💿"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "what is said on a stage", "title": "Backstage Lines",
+      "lines": [
+        "art: 🥁",
+        "label: Between two songs",
+        "title: The drummer counts to four and means it.",
+        "title: The triangle waited forty bars for this.",
+        "title: Every bus has one person who hums.",
+        "title: The neighbor's knock was nearly in time.",
+        "title: The cello takes up a whole seat on the tram.",
+        "title: We only know the chorus, but loudly.",
+        "title: The tambourine can't keep a secret."
+      ]
+    },
+    {
       "type": "card", "subject": "a song of the week", "title": "Loud Kettle",
       "lines": [
         "art: 🎧",

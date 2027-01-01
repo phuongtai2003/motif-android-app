@@ -50,6 +50,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time at a station", "title": "Platform Clock",
+      "lines": ["art: 🧳", "label: Local time"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a ticket for today", "title": "Ticket Date",
+      "lines": ["art: 🎫"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month on a sailboat", "title": "Sailing Month",
+      "lines": ["art: ⛵", "label: Wind permitting"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for a day by the ocean", "title": "Harbor Sky",
+      "lines": ["label: Cape Town"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for the sea", "title": "Palm Countdown",
+      "lines": ["art: 🌴", "label: days to the sea"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "a year seen from a train", "title": "Yearlong Train",
+      "lines": ["art: 🚂"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "lines on the back of a postcard", "title": "Roadside Lines",
+      "lines": [
+        "art: 💌",
+        "label: Sent from the road",
+        "title: The suitcase had a better trip than we did.",
+        "title: We took the scenic route by mistake.",
+        "title: The hotel soap was the size of a stamp.",
+        "title: Ask for the station and you get a story.",
+        "title: The window seat looked out at a wing.",
+        "title: The map was right. The street had moved.",
+        "title: One sock stayed behind in every town."
+      ]
+    },
+    {
       "type": "card", "subject": "a postcard from a hike", "title": "Postcard Home",
       "lines": [
         "label: Day 3, somewhere in Crete",

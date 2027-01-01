@@ -11,6 +11,8 @@ import dev.taiphuong.motif.domain.design.model.TokenSpec
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.design.model.sharedTokens
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import java.io.File
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -23,6 +25,14 @@ import kotlinx.serialization.json.jsonPrimitive
 private val assetsFolder = projectRoot.resolve("data/design/assets")
 
 internal val readyMadeByTheme: Map<String, List<ReadyMade>> by lazy {
+    allReadyMadeByTheme.mapValues { (_, designs) -> designs.filter { it.blocks.widget == null } }
+}
+
+internal val readyMadeWidgetsByTheme: Map<String, List<ReadyMade>> by lazy {
+    allReadyMadeByTheme.mapValues { (_, designs) -> designs.filter { it.blocks.widget != null } }
+}
+
+private val allReadyMadeByTheme: Map<String, List<ReadyMade>> by lazy {
     assetsFolder.resolve("ready-made").listFiles().orEmpty().sorted().associate { file ->
         val theme = file.nameWithoutExtension
         theme to readJson(file).getValue("designs").jsonArray.map { readDesign(theme, it.jsonObject) }
@@ -53,7 +63,12 @@ private fun readDesign(theme: String, design: JsonObject) = ReadyMade(
 private fun readArrangement(design: JsonObject): BlockArrangement {
     val type = ComponentType.valueOf(design.textOf("type").uppercase())
     val lines = design.getValue("lines").jsonArray.joinToString("\n") { it.jsonPrimitive.content }
-    return checkNotNull(readBlocks(lines, type)) { "$design has no lines" }
+    val blocks = if (type == ComponentType.WIDGET) {
+        readWidget(lines, WidgetKind.valueOf(design.textOf("widget").uppercase()))
+    } else {
+        readBlocks(lines, type)
+    }
+    return checkNotNull(blocks) { "$design has no lines" }
 }
 
 private fun JsonObject.textOf(name: String): String = getValue(name).jsonPrimitive.content

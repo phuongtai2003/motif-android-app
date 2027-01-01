@@ -16,6 +16,7 @@ import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.rule.looksAlmostLike
 import dev.taiphuong.motif.domain.design.rule.shuffleRecipe
 import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -52,7 +53,8 @@ class VaguePromptOfDesignsTest {
             assertEquals(phrases.size, tokenDetails.size, "$design")
             assertTrue(tokenDetails.all { detail -> phrases.any { detail.text.startsWith(it) } }, "$details")
             assertEquals(design.blocks?.kinds?.size ?: 1, partDetails.size, "$design")
-            assertEquals((tokenDetails + partDetails).filter { it.text != type }, leftOpen)
+            val namedInText = listOfNotNull(type, "calendar".takeIf { design.blocks?.widget == WidgetKind.MONTH })
+            assertEquals((tokenDetails + partDetails).filter { it.text !in namedInText }, leftOpen)
             assertEquals(leftOpen.size, leftOpen.map { it.text }.distinct().size, "$leftOpen")
         }
     }

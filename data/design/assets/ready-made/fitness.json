@@ -48,6 +48,44 @@
       ]
     },
     {
+      "type": "widget", "widget": "clock", "subject": "the time at the running track", "title": "Lap Clock",
+      "lines": ["art: 👟", "label: Laces are tied"]
+    },
+    {
+      "type": "widget", "widget": "date", "subject": "a jersey for today", "title": "Jersey Day",
+      "lines": ["art: 🎽"]
+    },
+    {
+      "type": "widget", "widget": "month", "subject": "a month on a basketball court", "title": "Court Month",
+      "lines": ["art: 🏀", "label: Bounce by bounce"]
+    },
+    {
+      "type": "widget", "widget": "weather", "subject": "the weather for a long run", "title": "Trail Sky",
+      "lines": ["label: Nairobi"]
+    },
+    {
+      "type": "widget", "widget": "countdown", "subject": "waiting for a race", "title": "Finish Flag",
+      "lines": ["art: 🏁", "label: days to race day"]
+    },
+    {
+      "type": "widget", "widget": "progress", "subject": "the year as one long lap", "title": "Long Lap",
+      "lines": ["art: 🏃"]
+    },
+    {
+      "type": "widget", "widget": "quote", "subject": "what is said beside the field", "title": "Sideline Talk",
+      "lines": [
+        "art: 📣",
+        "label: Heard at the gym",
+        "title: The treadmill and I went nowhere together.",
+        "title: My towel got here before I did.",
+        "title: The whistle is louder than the coach.",
+        "title: Everybody is fast on the way to the showers.",
+        "title: The locker remembers a code that I forgot.",
+        "title: Somebody left one glove and a banana.",
+        "title: The ball was in. The net disagrees."
+      ]
+    },
+    {
       "type": "card", "subject": "old running shoes", "title": "Loose Laces",
       "lines": [
         "title: These shoes ran 612 km",

@@ -29,8 +29,12 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.render.widget.LocalClock
+import dev.taiphuong.motif.core.render.widget.clockAt
+import dev.taiphuong.motif.core.render.widget.sampleDay
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
@@ -62,6 +66,7 @@ private const val COMPONENTS_IN_ROW = 7
 
 private val screenWidth = 360.dp
 private val componentWidth = 200.dp
+private val pageOfWidget = DpSize(358.dp, 734.dp)
 private val gap = 16.dp
 private val paper = Color(0xFFFCFAF0)
 
@@ -93,7 +98,7 @@ class ReadyMadeSheetsTest {
     private val drawnFrame = mutableIntStateOf(0)
 
     @Test
-    fun `two sheets for each theme are drawn when a folder is named`() {
+    fun `three sheets for each theme are drawn when a folder is named`() {
         val path = System.getenv(SHEETS_FOLDER_VARIABLE).orEmpty()
         assumeTrue("$SHEETS_FOLDER_VARIABLE names no folder", path.isNotEmpty())
         val folder = File(path)
@@ -106,6 +111,8 @@ class ReadyMadeSheetsTest {
         readyMadeByTheme.forEach { (theme, designs) ->
             drawSheet(recipesInRandomLooks(designs), folder.resolve("ready-made-$theme.png"))
             drawSheet(recipesWithLeastRoom(designs), folder.resolve("ready-made-$theme-wide.png"))
+            val widgets = recipesInRandomLooks(readyMadeWidgetsByTheme.getValue(theme))
+            drawSheet(widgets, folder.resolve("ready-made-$theme-widgets.png"))
         }
     }
 
@@ -175,9 +182,10 @@ private fun DesignRow(recipes: List<Recipe>, width: Dp) {
 
 @Composable
 private fun NamedDesign(recipe: Recipe, width: Dp) {
-    val size = designPageSize(checkNotNull(recipe.blocks).type)
+    val blocks = checkNotNull(recipe.blocks)
+    val size = if (blocks.widget == null) designPageSize(blocks.type) else pageOfWidget
     Column(Modifier.width(width).testTag(recipe.title), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        CompositionLocalProvider(LocalDesignMoves provides false) {
+        CompositionLocalProvider(LocalDesignMoves provides false, LocalClock provides clockAt(sampleDay)) {
             LiveDesign(
                 recipe = recipe,
                 size = size,
