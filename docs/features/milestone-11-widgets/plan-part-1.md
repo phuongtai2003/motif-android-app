@@ -117,7 +117,7 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 **2. `milestone-11/1b-widgets-in-feed`**
 
 - [x] 7. The 84 widgets, `ReadyMadeJson.kt`, `SampleReadyMade.kt` in `:core:testing`
-- [x] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`. A subject rests for 60 designs in place of 40, so that three pages of "Widgets" bring no title twice
+- [x] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`
 - [x] 9. `ReelPage.kt`, `ReelScreen.kt`, `Stage.kt`, `DetailScreen.kt`, `PromptPanel.kt`, `PromptContract.kt`, previews
 - [x] 10. `GuessPrompt.kt`, `GuessReply.kt`. `WholeDesign.kt` shows the three sizes without a change
 - [ ] 11. Pictures on Android and iOS, this folder's docs. Android is recorded, iOS needs a Mac
@@ -135,7 +135,7 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 | T-7 | AC-3 | UI | For each kind, size and font with the loudest looks: no text or picture leaves the widget, and no value is cut | `WidgetViewTest` (new) |
 | T-8 | AC-3 | Pictures | 7 kinds in 3 sizes, 3 other styles, glass, 2 January. Android and iOS | `WidgetScreenshotTest` (new) |
 | T-9 | AC-3 | Unit | Each theme has each kind once. Limits of the texts, unique titles and subjects | `ReadyMadeFilesTest` |
-| T-10 | AC-3 | Unit | 100 mixed pages with 7, 2, 2 and 1 of each. Three pages of "Widgets" without a repeated title. `planArranged` never picks a widget | `PagePlanTest` |
+| T-10 | AC-3 | Unit | 100 mixed pages with 7, 2, 2 and 1 of each. Two pages of "Widgets" without a repeated title. `planArranged` never picks a widget | `PagePlanTest` |
 | T-11 | AC-3 | Unit | With a model that arranges, widgets are stored without asking it, and the other places still ask | `FillFeedPageTest` |
 | T-12 | AC-3 | Unit | The list of types in Create and in the sorting prompt is the same as before | `CreateViewModelTest`, `SortingPromptTest` |
 | T-13 | AC-3 | UI | The bar lists "Widgets" second. The reel says "Widget". Customize has no size buttons, the prompt two buttons | `FeedScreenTest`, `ReelScreenTest`, `DetailScreenTest`, `PromptScreenTest` |
