@@ -5,6 +5,7 @@ import android.app.Notification
 import android.app.NotificationManager
 import dev.taiphuong.motif.data.generation.addLauncherActivity
 import dev.taiphuong.motif.data.generation.assertOpensAppLikeItsIcon
+import dev.taiphuong.motif.data.generation.switchLauncherEntry
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -46,6 +47,16 @@ class NightlyNotificationTest {
 
         assertOpensAppLikeItsIcon(context, shown().contentIntent)
         assertTrue(shown().flags and Notification.FLAG_AUTO_CANCEL != 0)
+    }
+
+    @Test
+    fun `a tap still opens the app after the icon changed`() {
+        addLauncherActivity(context)
+        notification.show(designs = 20)
+
+        switchLauncherEntry(context)
+
+        assertOpensAppLikeItsIcon(context, shown().contentIntent)
     }
 
     @Test
