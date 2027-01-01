@@ -20,6 +20,7 @@ Screens are in `feature/<name>/impl`, and the logic is in `domain/<name>`:
 | Load more, last page of the reel | `feed`: `LoadMoreFooter`, `LastPageContent` | `generation`: `LoadMore`, `FillFeedPage` |
 | Reel, Prompt sheet | `detail`: `ReelScreen`, `PromptScreen` | `design`: `ObserveIdsOfList`, `PromptCompiler`, `VaguePrompt` |
 | Customize, locks, Shuffle | `detail`: `DetailScreen` | `design`: `ShuffleDesign`, `Shuffle` |
+| Remix in Customize | `detail`: `RemixPanel` | `generation`: `RemixDesign` |
 | Create | `create`: `CreateScreen` | `generation`: `ReadDesignRequest`, `CreateDesign` |
 | Saved, Collections, History | `library`: one folder each | `design`: `DesignRepository`, `CollectionRepository` |
 | Practice, the fourth place | `practice`: `PracticeScreen` | `practice`: `CheckGuess`, `PickPracticeDesign` |

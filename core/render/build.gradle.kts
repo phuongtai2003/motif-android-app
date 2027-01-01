@@ -13,6 +13,7 @@ kotlin {
             implementation(projects.core.testing)
         }
         getByName("androidHostTest").dependencies {
+            implementation(libs.haze.blur)
             implementation(libs.kotlinx.serialization.json)
         }
     }
