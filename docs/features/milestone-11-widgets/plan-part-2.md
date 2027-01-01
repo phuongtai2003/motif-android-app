@@ -118,7 +118,7 @@ Pictures: `evidence/part-2/plan/1-flow.png` to `5-no-kind.png`.
 - **Flow:** as today. Type, "Make it", the tiles fill, the reel opens with the saved widget in three sizes.
 - **Type tile:** "Clock widget", "Date widget", "Month widget", "Weather widget", "Countdown widget", "Progress widget", "Quote widget", each with its own icon.
 - **Chooser:** the seven kinds under "Widget", as "Clock", "Date", "Month", "Weather", "Countdown", "Progress", "Quote", because "Countdown widget" doesn't fit. A screen reader says the full name. After a request for a widget they come first, with "Other types" above the rest. Otherwise they stand below today's cards. "From my tastes" never picks a widget.
-- **Changing the kind:** "Make it" appears. The model gets "a clock widget in pastel pink, but as a weather widget", next to today's "but about …".
+- **Changing the kind:** "Make it" appears, after a finished design "Make it again", as today. The model gets "a clock widget in pastel pink, but as a weather widget", next to today's "but about …".
 - **No kind fits,** such as "a battery widget": nothing is written. The type tile says "Widget" in the error color. The panel says "Motif has no widget for that" and "It makes clock, date, month, weather, countdown, progress and quote widgets." "Pick a widget" opens the chooser, "Make a card" makes a card about a battery. The problem goes with a picked kind or another type.
 - **A small model** can't arrange: "This model can't make a widget", with today's text and buttons. Its chooser shows no widgets. Qwen3 1.7B found 6 of 20 by itself, so the word in the text has to decide.
 - **No model:** "Create needs a model", as today.
@@ -191,5 +191,5 @@ Nothing open. No new library, permission or connection. No database migration: t
 ## Checks
 
 - [x] Review: three problems, two fixed, one is part of decision 5 (2 January 2027, 17f90d73)
-- [ ] Testing
-- [ ] Security testing
+- [x] Testing: AC-1 and AC-2 met, 20 of 20 requests for widgets and 18 of 20 others (2 January 2027, 4cd9a7ad)
+- [x] Security testing: nothing found (2 January 2027, 4cd9a7ad)
