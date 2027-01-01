@@ -17,6 +17,7 @@ import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
 import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
@@ -45,7 +46,7 @@ class NavigationPlaceTest {
     }
 
     @Test
-    fun `Feed, Create, Library, Collections, a collection and History show the navigation in both layouts`() {
+    fun `Feed, Create, Library, Collections, a collection, History and Practice show the navigation in both layouts`() {
         val keys = listOf(
             FeedNavKey,
             CreateNavKey,
@@ -53,6 +54,7 @@ class NavigationPlaceTest {
             CollectionListNavKey,
             CollectionNavKey(CollectionId(1)),
             HistoryNavKey,
+            PracticeNavKey,
         )
 
         assertEquals(keys, keys.filter { showsNavigation(it, PaneLayout.OnePane) })
@@ -88,6 +90,15 @@ class NavigationPlaceTest {
 
         assertEquals(emptyList(), keys.filter { showsNavigation(it, PaneLayout.OnePane) })
         assertEquals(emptyList(), keys.filter { showsNavigation(it, twoPanes) })
+    }
+
+    @Test
+    fun `only Practice makes room for the keyboard and only in a low window`() {
+        val low = DpSize(915.dp, 412.dp)
+
+        assertTrue(makesRoomForKeyboard(PracticeNavKey, low))
+        assertFalse(makesRoomForKeyboard(PracticeNavKey, DpSize(880.dp, 600.dp)))
+        assertFalse(makesRoomForKeyboard(CreateNavKey, low))
     }
 
     @Test

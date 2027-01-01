@@ -50,6 +50,7 @@ import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.feature.settings.api.SettingsNavKey
 import dev.taiphuong.motif.shared.MotifShell
 import dev.taiphuong.motif.shared.navigation.rememberBackStacks
@@ -71,6 +72,7 @@ private const val LIBRARY_LIST = "Library list"
 private const val COLLECTION_LIST = "Collection list"
 private const val COLLECTION = "Collection"
 private const val HISTORY = "History"
+private const val PRACTICE = "Practice screen"
 private const val SHEET = "Sheet"
 private const val REEL = "Reel"
 private const val CUSTOMIZE = "Customize"
@@ -183,6 +185,21 @@ class PaneScenesTest {
 
         composeRule.onNodeWithTag(SETTINGS).assertIsDisplayed()
         composeRule.onNodeWithTag(FEED_LIST).assertDoesNotExist()
+        composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
+    }
+
+    @Test
+    fun `Practice fills the window beside the rail also below the prompt sheet`() {
+        show()
+        select(PracticeNavKey)
+        waitForPickADesign()
+        val windowWidth = windowRight()
+        assertEquals(windowWidth - 96.dp, boundsOf(PRACTICE).width)
+
+        open(PromptNavKey(DesignId(1)))
+
+        composeRule.onNodeWithTag(SHEET).assertIsDisplayed()
+        assertEquals(windowWidth - 96.dp, boundsOf(PRACTICE).width)
         composeRule.onNodeWithText(PICK_A_DESIGN).assertDoesNotExist()
     }
 
@@ -569,6 +586,7 @@ private fun StandInShell(onNavigator: (Navigator) -> Unit) {
             entry<CollectionListNavKey> { StandIn(COLLECTION_LIST) }
             entry<CollectionNavKey> { StandIn(COLLECTION) }
             entry<HistoryNavKey> { StandIn(HISTORY) }
+            entry<PracticeNavKey> { StandIn(PRACTICE) }
             entry<AddToCollectionNavKey> { StandIn(SHEET) }
             entry<DetailNavKey> { StandIn(CUSTOMIZE) }
             entry<PromptNavKey> { StandIn(SHEET) }

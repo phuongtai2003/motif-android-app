@@ -1,5 +1,6 @@
 package dev.taiphuong.motif
 
+import androidx.lifecycle.SavedStateHandle
 import dev.taiphuong.motif.core.model.DesignList
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.api.PromptNavKey
@@ -50,7 +51,10 @@ class MotifGraphTest {
 
     @OptIn(KoinExperimentalAPI::class)
     private fun checkGraph(graph: Module) =
-        graph.verify(extraTypes = navKeys + typesOfTestConstructors + typeOfFunctionsWrittenInPlace)
+        graph.verify(
+            extraTypes =
+                navKeys + SavedStateHandle::class + typesOfTestConstructors + typeOfFunctionsWrittenInPlace,
+        )
 }
 
 private class MissingPart

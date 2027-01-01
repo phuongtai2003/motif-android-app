@@ -27,7 +27,7 @@ class PastGuessesRuleTest {
     fun `two guesses give the average of their percentages and what both left out`() {
         val guesses = listOf(guess(found = 1, FONT, SPACE).copy(total = 3), guess(found = 9, FONT, BORDER))
 
-        assertEquals(PastGuesses(averagePercent = 62, listOf(FONT)), pastGuessesOf(guesses))
+        assertEquals(PastGuesses(count = 2, averagePercent = 62, listOf(FONT)), pastGuessesOf(guesses))
     }
 
     @Test
@@ -43,7 +43,7 @@ class PastGuessesRuleTest {
             guess(found = index).copy(missedKinds = missed)
         }
 
-        assertEquals(PastGuesses(averagePercent = 45, listOf(FONT, SPACE, CORNERS)), pastGuessesOf(guesses))
+        assertEquals(PastGuesses(count = 10, averagePercent = 45, listOf(FONT, SPACE, CORNERS)), pastGuessesOf(guesses))
         assertEquals(listOf(FONT, SPACE, CORNERS), pastGuessesOf(guesses.reversed())?.oftenLeftOut)
     }
 

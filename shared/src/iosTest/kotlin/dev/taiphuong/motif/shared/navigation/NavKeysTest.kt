@@ -25,6 +25,7 @@ import dev.taiphuong.motif.feature.onboarding.api.OnboardingNavKey
 import dev.taiphuong.motif.feature.onboarding.api.StartOverNavKey
 import dev.taiphuong.motif.feature.onboarding.api.TastePart
 import dev.taiphuong.motif.feature.onboarding.api.TastesNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import dev.taiphuong.motif.feature.settings.api.AppearanceNavKey
 import dev.taiphuong.motif.feature.settings.api.ChooseModelNavKey
@@ -52,6 +53,7 @@ class NavKeysTest {
             CollectionListNavKey,
             CollectionNavKey(CollectionId(9)),
             HistoryNavKey,
+            PracticeNavKey,
             SettingsNavKey,
             AppearanceNavKey,
             AiModelsNavKey,

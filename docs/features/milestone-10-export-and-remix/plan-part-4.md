@@ -171,4 +171,4 @@ The decisions, above all 1 and 3, and one line in `conventions.md`: who changes 
 One review after the second pull request, which tries to get code that doesn't compile. Security testing is left out: no stored data, no network, and the clipboard is filled only by "Copy".
 
 - [x] Review, 2027-01-01: 591 odd designs exported and compiled. One fault in the code and two in the layout, all fixed with a test
-- [x] Testing on Android, 2027-01-01: ready. All 13 exported files compile in a plain new project (T-11)
+- [x] Testing, 2027-01-01: ready on both platforms. All 13 exported files compile in a plain new project (T-11), and "Code" and "Copy" were tried by hand on the emulator and the iPhone simulator

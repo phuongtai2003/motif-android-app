@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.shared.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -12,6 +13,8 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import kotlin.test.assertEquals
@@ -19,6 +22,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 private const val BAR_WINDOW = "w412dp-h915dp-xxhdpi"
@@ -33,11 +37,11 @@ class MotifNavigationTest {
 
     @Test
     @Config(qualifiers = BAR_WINDOW)
-    fun `the bar has three items, and the selected one is read as selected`() = assertItems()
+    fun `the bar has four items, and the selected one is read as selected`() = assertItems()
 
     @Test
     @Config(qualifiers = RAIL_WINDOW)
-    fun `the rail has three items, and the selected one is read as selected`() = assertItems()
+    fun `the rail has four items, and the selected one is read as selected`() = assertItems()
 
     @Test
     fun `a tap on another item selects its destination`() {
@@ -58,6 +62,14 @@ class MotifNavigationTest {
     fun `every item of the rail has room for a finger`() = assertRoomForAFinger()
 
     @Test
+    @Config(qualifiers = "w360dp-h800dp-xhdpi")
+    fun `each name in the bar of a small phone stays on one line with the largest text`() = assertNamesOnOneLine()
+
+    @Test
+    @Config(qualifiers = RAIL_WINDOW)
+    fun `each name in the rail stays on one line with the largest text`() = assertNamesOnOneLine()
+
+    @Test
     fun `a screen without navigation has no item`() {
         show(isVisible = false)
 
@@ -67,11 +79,12 @@ class MotifNavigationTest {
     private fun assertItems() {
         show()
 
-        composeRule.onAllNodes(isSelectable()).assertCountEquals(3)
+        composeRule.onAllNodes(isSelectable()).assertCountEquals(4)
         composeRule.onNodeWithText("Feed").assertIsDisplayed().assertIsSelected()
         composeRule.onNodeWithText("Create").assertIsDisplayed().assertIsNotSelected()
         composeRule.onNodeWithText("Library").assertIsDisplayed().assertIsNotSelected()
-        assertEquals(listOf("Feed", "Create", "Library"), itemsInOrder())
+        composeRule.onNodeWithText("Practice").assertIsDisplayed().assertIsNotSelected()
+        assertEquals(listOf("Feed", "Create", "Library", "Practice"), itemsInOrder())
     }
 
     private fun itemsInOrder(): List<String> = composeRule.onAllNodes(isSelectable()).fetchSemanticsNodes()
@@ -81,8 +94,21 @@ class MotifNavigationTest {
     private fun assertRoomForAFinger() {
         show()
 
-        listOf("Feed", "Create", "Library").forEach { name ->
+        listOf("Feed", "Create", "Library", "Practice").forEach { name ->
             composeRule.onNodeWithText(name).assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        }
+    }
+
+    private fun assertNamesOnOneLine() {
+        RuntimeEnvironment.setFontScale(2f)
+        show()
+
+        AppDestination.entries.forEachIndexed { index, _ ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            composeRule.onAllNodes(isSelectable())[index].performSemanticsAction(SemanticsActions.GetTextLayoutResult) {
+                it(layouts)
+            }
+            assertEquals(1, layouts.single().lineCount, layouts.single().layoutInput.text.text)
         }
     }
 

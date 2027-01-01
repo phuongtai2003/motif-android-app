@@ -94,7 +94,7 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 
 - **F7. Compose export.** Copy the design as standalone Kotlin (6.6). Done when every look and every template compiles.
 - **F8. Remix (AI).** "Calmer" changes only tokens. Each remix is a new version with its parent.
-- **F9. Guess the prompt (AI).** The user writes the prompt of a design. Gemma extracts the named attributes, and code scores them.
+- **F9. Guess the prompt (AI).** Built. The user writes the prompt of a design from Feed, and Practice shows which of its details the words name and which they leave out. A list of about 500 English phrases reads the guess offline. Gemma only adds details, each with the user's own words as proof, and code scores them.
 - **F10. Vague vs specific.** A vague prompt beside the full one, with the details it leaves open.
 - **F15. Appearance.** Built. Mode, and one theme each for light and dark: Lime Soda, Bubblegum, Tangerine, Blueberry or Dynamic. The app never competes with a design's colors.
 - **F16. App icon.** The "Sticker M" in the colors of one of the four themes, picked in Appearance apart from the themes. Android needs one `activity-alias` for each, switched when the user leaves the app.
@@ -132,7 +132,7 @@ Done when: a second device gets the same designs and collections, a second accou
 
 ## 4. Screens
 
-Onboarding, Feed, Detail, Create, Library, Practice, Choose a model, Settings. The bar or rail has Feed, Create and Library today. Practice joins with its milestone.
+Onboarding, Feed, Detail, Create, Library, Practice, Choose a model, Settings. The bar or rail has Feed, Create, Library and Practice.
 
 ### 4.1 Onboarding
 
@@ -180,7 +180,7 @@ Layouts follow the window or pane, never the device type.
 
 ## 5. Project structure
 
-Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conventions.md`. A module is created when a milestone first needs it. Planned: `feature/practice`, `domain/practice`, `data/practice`, `domain/backup`, `data/backup`, `feature/widget`, `domain/widget`, `data/widget`.
+Modules in three layers: see `docs/project-overview.md` and `.claude/rules/conventions.md`. A module is created when a milestone first needs it. Planned: `domain/backup`, `data/backup`, `feature/widget`, `domain/widget`, `data/widget`.
 
 ## 6. Templates and recipes
 
@@ -333,7 +333,7 @@ A short call sorts it into `DesignWishes(component, theme, styles, tone)`, with 
 | `collections`, `collection_designs` | id, name, createdAt; collectionId, designId, addedAt |
 | `tag_weights` | kind, tag, pickedAt, learned, answered |
 | `design_lessons` | designId, amount |
-| `guess_attempts` (Milestone 10) | id, designId, guess, score, missedJson, createdAt |
+| `guess_attempts` | id, designId, found, total, missedKinds, createdAt. Never the guess itself |
 
 Later: `backupId` and `backup_session` (12), `design_vectors` (13). Saved designs survive every change.
 

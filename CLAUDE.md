@@ -24,6 +24,7 @@ Screens are in `feature/<name>/impl`, and the logic is in `domain/<name>`:
 | "Code" in the Prompt sheet and in Customize | `detail`: `PromptPanel`, `ComposeCodePanel` | `core/render`: `composeCodeOf` in `code/` |
 | Create | `create`: `CreateScreen` | `generation`: `ReadDesignRequest`, `CreateDesign` |
 | Saved, Collections, History | `library`: one folder each | `design`: `DesignRepository`, `CollectionRepository` |
+| Practice, the fourth place | `practice`: `PracticeScreen` | `practice`: `CheckGuess`, `PickPracticeDesign` |
 | Save, "Not for me" | `core/ui`: `DesignGridCell`, `DesignCellMenu` | `taste`: `RateDesign` |
 | Welcome, Tastes, "Start over" | `onboarding`: `OnboardingScreen`, `TastesScreen`, `StartOverScreen` | `taste`: `MakeTasteDesigns`, `ChangeTaste` |
 | Appearance, app icon | `settings`: `AppearanceScreen` | `settings`: `AppearanceRepository` |

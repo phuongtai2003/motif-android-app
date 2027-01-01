@@ -10,6 +10,7 @@
     <string name="destination_feed">Feed</string>
     <string name="destination_create">Create</string>
     <string name="destination_library">Library</string>
+    <string name="destination_practice">Practice</string>
     <string name="pick_a_design">Pick a design</string>
     <string name="your_design_appears_here">Your design appears here</string>
 </resources>

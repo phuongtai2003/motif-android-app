@@ -31,5 +31,6 @@ internal fun pastGuessesOf(guesses: List<PastGuess>): PastGuesses? {
         .sortedWith(compareByDescending<Map.Entry<DetailKind, Int>> { it.value }.thenBy { it.key })
         .take(MOST_KINDS_LEFT_OUT)
         .map { it.key }
-    return PastGuesses(guesses.map { it.found * 100.0 / it.total }.average().roundToInt(), oftenLeftOut)
+    val averagePercent = guesses.map { it.found * 100.0 / it.total }.average().roundToInt()
+    return PastGuesses(guesses.size, averagePercent, oftenLeftOut)
 }

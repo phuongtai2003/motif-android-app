@@ -29,6 +29,7 @@ graph TD
 | `:feature:create` | A typed request, read and made into a saved design |
 | `:feature:detail` | The reel with its prompt sheet, and Customize: one design with its controls, prompt, locks, Shuffle and Remix |
 | `:feature:library` | Saved, Collections, History, a collection, the sheet Add to collection |
+| `:feature:practice` | A design to describe, and what the guess named and left out |
 | `:feature:settings` | Settings, Appearance, AI models, Choose a model |
 | `:feature:benchmark` | The test screen for the models, debug only |
 | `:domain:design` | Recipes, manifests, tokens, presets, validation, prompt compiler, shuffle, collections |

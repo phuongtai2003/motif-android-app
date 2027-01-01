@@ -14,6 +14,7 @@ import dev.taiphuong.motif.domain.design.prompt.DetailKind.MAIN_COLOR
 import dev.taiphuong.motif.domain.design.prompt.DetailKind.TYPE
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.practice.model.CheckedGuess
 import dev.taiphuong.motif.domain.practice.model.PastGuess
@@ -23,11 +24,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 
 private const val GUESS = "a card with teal and bo tròn"
@@ -112,12 +113,21 @@ class CheckGuessTest {
     }
 
     @Test
-    @OptIn(ExperimentalCoroutinesApi::class)
     fun `a check that is cancelled while the model reads stores nothing`() = runTest {
-        engine.replyMillis = 5_000
-        val job = launch { check() }
-        advanceTimeBy(1_000)
-        assertEquals(1, engine.prompts.size)
+        val hasAsked = CompletableDeferred<Unit>()
+        val waitingEngine = object : ModelEngine by engine {
+            override suspend fun reply(
+                prompt: String,
+                seed: Int?,
+                maxOutputTokens: Int,
+                jsonSchema: String?,
+            ): EngineReply {
+                hasAsked.complete(Unit)
+                awaitCancellation()
+            }
+        }
+        val job = launch { check(engine = waitingEngine) }
+        hasAsked.await()
 
         job.cancelAndJoin()
 
@@ -131,6 +141,7 @@ class CheckGuessTest {
         guess: String = GUESS,
         models: FakeModelRepository = arranging,
         guesses: FakeGuessRepository = this@CheckGuessTest.guesses,
+        engine: ModelEngine = this@CheckGuessTest.engine,
     ): CheckedGuess {
         val session = ModelSession(engine, models, backgroundScope)
         return CheckGuess(session, models, FakeTemplateRepository(), guesses)(guess, design)
