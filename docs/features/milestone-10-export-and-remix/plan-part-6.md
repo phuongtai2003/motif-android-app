@@ -67,7 +67,7 @@ CodePanel(code: String, importsToAdd: Int?)               // was ComposeCodePane
 - **Fonts:** the system fonts of the iPhone, `default`, `.serif` and `.monospaced`. Motif on an iPhone draws the same families.
 - **Texts** always reach `Text` as a `String`, never as a literal. A literal would read `*` and `%@` as formatting. In the file, `\`, `"`, line breaks and tabs are escaped.
 - **Numbers** have the size that the Compose export picks, and `minimumScaleFactor(0.5)`, so a wide one shrinks.
-- **Text inside a ring** doesn't grow with the text size, because the ring doesn't.
+- **Text inside a large ring** doesn't grow with the text size, because the ring doesn't.
 - **Pressing** is one `ButtonStyle`. Parts that can be pressed keep their state as in the app, with Apple's words for the screen reader (`isSelected`, `isToggle`).
 - **No comma after the last argument,** which Swift allows only since 6.1.
 
