@@ -86,7 +86,7 @@ private fun loudestLookOf(kind: BlockKind): BlockLook = when (kind) {
 
 private val SemanticsNode.text: String get() = config[SemanticsProperties.Text].joinToString("") { it.text }
 
-private fun SemanticsNode.isCut(): Boolean {
+internal fun SemanticsNode.isCut(): Boolean {
     val layouts = mutableListOf<TextLayoutResult>()
     config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
     val layout = layouts.single()

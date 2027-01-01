@@ -62,6 +62,19 @@ class WidgetBlocksTest {
     }
 
     @Test
+    fun `one day is left on the day before the last one`() {
+        val bar = filledBlocks(WidgetKind.PROGRESS, LocalDate(2027, 12, 30)).last()
+
+        assertEquals("1 day left", bar.value(2))
+    }
+
+    @Test
+    fun `a quote has a line on a phone whose clock was reset west of Greenwich`() {
+        assertEquals("Three", lineOfQuoteAt(LocalDate(1969, 12, 31)))
+        assertEquals("One", lineOfQuoteAt(LocalDate(1970, 1, 1)))
+    }
+
+    @Test
     fun `each kind has its own blocks and then the filled ones`() {
         WidgetKind.entries.forEach { kind ->
             val kinds = sampleWidget(kind).blocksAt(firstDay).map { it.kind }

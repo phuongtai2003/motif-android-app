@@ -5,6 +5,7 @@ import dev.taiphuong.motif.core.render.blocks.BlocksStyle
 import dev.taiphuong.motif.core.render.blocks.arrangedRecipe
 import dev.taiphuong.motif.core.render.blocks.cool
 import dev.taiphuong.motif.core.render.blocks.pastel
+import dev.taiphuong.motif.core.render.blocks.warm
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
@@ -84,3 +85,6 @@ internal val widgetSamples: Map<WidgetKind, Recipe> = mapOf(
         BlockLook.HEADING_COLORED,
     ),
 )
+
+internal val cityInChip: Recipe =
+    widgetRecipe(WidgetKind.WEATHER, "label: Copenhagen", BlocksStyle.PLAYFUL, warm, BlockLook.CAPTION_CHIP)

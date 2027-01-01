@@ -61,7 +61,8 @@ class WidgetPromptTest {
             "It shows a small caption “Hoi An”, a huge “28°” with the caption “▲ 31°  ▼ 24°” " +
             "and a large drawn ⛅ on a {accent} flower shape. " +
             "The weather is an example: the widget shows the forecast of now. " +
-            "The panel color is {surface}. It has {space}. Its shapes have {radius} and {borderWidth}. $GLASS",
+            "Its largest size has a {surface} panel with the next four times, such as “12:00”, ⛅ and “30°”. " +
+            "It has {space}. Its shapes have {radius} and {borderWidth}. $GLASS",
         WidgetKind.WEATHER,
         BlockLook.PICTURE_FLOWER,
     )
@@ -132,11 +133,27 @@ class WidgetPromptTest {
     }
 
     @Test
+    fun `the vague prompt of a month does not leave open the calendar that it names`() {
+        val recipe = recipeOf(widget(WidgetKind.MONTH), "Slow Month", tags = emptyList())
+        val manifest = checkNotNull(recipe.blocks).toManifest(recipe.title)
+
+        val vague = vaguePromptOf(recipe, manifest, sampleTokenWording, styles = emptySet())
+
+        assertEquals("Design a nice calendar widget called “Slow Month”.", vague.text)
+        assertEquals(listOf("picture", "caption"), vague.leftOpen.map { it.text }.takeLast(2))
+    }
+
+    @Test
     fun `each kind says how it looks in three sizes`() {
         val clock = "Show it in three sizes: 4 by 2 cells with the words on the left and the picture on the right, " +
             "2 by 2 with a small picture in the top corner, and 4 by 4 with everything larger and the picture on top."
 
+        val weather = "Show it in three sizes: 4 by 2 cells with the words on the left and the picture on the right, " +
+            "2 by 2 with a small picture in the top corner, " +
+            "and 4 by 4 with the picture on the right and the panel with the next four times below."
+
         assertEquals(clock, widget(WidgetKind.CLOCK).toManifest("Sample").responsivePrompt)
+        assertEquals(weather, widget(WidgetKind.WEATHER).toManifest("Sample").responsivePrompt)
         WidgetKind.entries.forEach { kind ->
             val sizes = widget(kind).toManifest("Sample").responsivePrompt
             listOf("4 by 2 cells with", ", 2 by 2 with", ", and 4 by 4 with").forEach { assertTrue(it in sizes, sizes) }

@@ -45,8 +45,8 @@ internal fun boldStyle(largestSize: Int): TextStyle =
     TextStyle(fontSize = largestSize.sp, lineHeight = 1.14.em, fontWeight = FontWeight.Bold)
 
 @Composable
-internal fun Caption(design: WidgetDesign) {
-    CaptionBlock(design.block(BlockKind.CAPTION), design.lookOf(BlockKind.CAPTION), design.colors)
+internal fun Caption(design: WidgetDesign, look: BlockLook = design.lookOf(BlockKind.CAPTION)) {
+    CaptionBlock(design.block(BlockKind.CAPTION), look, design.colors)
 }
 
 @Composable

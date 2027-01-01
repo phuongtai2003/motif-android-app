@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.taiphuong.motif.core.render.blocks.reading.CaptionBlock
 import dev.taiphuong.motif.core.render.blocks.shape
 import dev.taiphuong.motif.core.render.part
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
@@ -35,9 +34,8 @@ internal fun DateWidget(design: WidgetDesign, size: WidgetSize) {
 
 @Composable
 private fun SmallDate(design: WidgetDesign) {
-    val captionLook = design.lookOf(BlockKind.CAPTION).takeIf { it != BlockLook.CAPTION_CHIP }
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.SpaceBetween) {
-        WeekdayAndMonth(design, largestSize = 21, captionLook ?: BlockLook.CAPTION_PLAIN)
+        WeekdayAndMonth(design, largestSize = 21, design.captionLookWithoutChip())
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -83,7 +81,7 @@ private fun LargeDate(design: WidgetDesign) {
 private fun WeekdayAndMonth(design: WidgetDesign, largestSize: Int, captionLook: BlockLook) {
     Column {
         Weekday(design, largestSize)
-        CaptionBlock(design.block(BlockKind.CAPTION), captionLook, design.colors)
+        Caption(design, captionLook)
     }
 }
 

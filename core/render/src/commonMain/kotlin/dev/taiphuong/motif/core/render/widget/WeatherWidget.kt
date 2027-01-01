@@ -45,7 +45,7 @@ internal fun WeatherWidget(design: WidgetDesign, size: WidgetSize) {
 private fun SmallWeather(design: WidgetDesign) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Box(Modifier.weight(1f)) { Caption(design) }
+            Box(Modifier.weight(1f)) { Caption(design, design.captionLookWithoutChip()) }
             Picture(design, 44.dp)
         }
         BigValue(design, WIDEST_TEMPERATURE, largestSize = 54)

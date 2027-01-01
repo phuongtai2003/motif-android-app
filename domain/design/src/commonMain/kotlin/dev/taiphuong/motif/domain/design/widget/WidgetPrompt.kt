@@ -26,13 +26,12 @@ private val looksWithBorder = setOf(
 internal fun BlockArrangement.widgetPrompt(title: String): String {
     val kind = checkNotNull(widget)
     val looks = kinds.map { lookOf(it) }
-    val hasPanels = kind == WidgetKind.WEATHER || BlockLook.CALENDAR_TILES in looks
     return listOfNotNull(
         "Design a home screen widget ${quote(title)}, ${kind.meaning}, on a {bg} background, " +
             "with {text} text in {font}.",
         "It shows ${partsAt(exampleDay)}.",
         kind.exampleSentence,
-        "The panel color is {surface}.".takeIf { hasPanels },
+        panelSentence(kind, looks),
         "It has {space}.",
         shapesSentence(
             hasCorners = kind == WidgetKind.WEATHER || looks.any { it in looksWithCorners },
@@ -46,6 +45,18 @@ internal fun BlockArrangement.widgetPrompt(title: String): String {
 private fun BlockArrangement.partsAt(day: LocalDate): String {
     val parts = blocksAt(day).map { it.sentence(lookOf(it.kind)) }
     return "${parts.dropLast(1).joinToString()} and ${parts.last()}"
+}
+
+private fun panelSentence(kind: WidgetKind, looks: List<BlockLook>): String? = when {
+    kind == WidgetKind.WEATHER -> {
+        val (hour, sky, degrees) = exampleHours.first()
+        "Its largest size has a {surface} panel with the next four times, " +
+            "such as ${quote(hour)}, $sky and ${quote(degrees)}."
+    }
+
+    BlockLook.CALENDAR_TILES in looks -> "The panel color is {surface}."
+
+    else -> null
 }
 
 private fun shapesSentence(hasCorners: Boolean, hasBorder: Boolean): String? {
@@ -76,9 +87,13 @@ private val WidgetKind.exampleSentence: String
     }
 
 internal fun WidgetKind.sizesPrompt(): String = "Show it in three sizes: 4 by 2 cells " + when (this) {
-    WidgetKind.CLOCK, WidgetKind.COUNTDOWN, WidgetKind.WEATHER, WidgetKind.QUOTE ->
+    WidgetKind.CLOCK, WidgetKind.COUNTDOWN, WidgetKind.QUOTE ->
         "with the words on the left and the picture on the right, 2 by 2 with a small picture in the top corner, " +
             "and 4 by 4 with everything larger and the picture on top."
+
+    WidgetKind.WEATHER ->
+        "with the words on the left and the picture on the right, 2 by 2 with a small picture in the top corner, " +
+            "and 4 by 4 with the picture on the right and the panel with the next four times below."
 
     WidgetKind.DATE ->
         "with the day on the left and the rest beside it, 2 by 2 with a small picture in the bottom corner, " +

@@ -21,7 +21,7 @@ fun BlockArrangement.blocksAt(day: LocalDate): List<Block> =
     rows.flatMap { it.blocks }.map { it.withLineOf(day) } + checkNotNull(widget).blocksFilledAt(day)
 
 private fun Block.withLineOf(day: LocalDate): Block =
-    copy(lines = listOf(lines[(day.toEpochDays() % lines.size).toInt()]))
+    copy(lines = listOf(lines[day.toEpochDays().mod(lines.size)]))
 
 private fun WidgetKind.blocksFilledAt(day: LocalDate): List<Block> = when (this) {
     WidgetKind.CLOCK -> listOf(block(BlockKind.BIG_VALUE, "9:41"))
@@ -49,9 +49,11 @@ private fun WidgetKind.blocksFilledAt(day: LocalDate): List<Block> = when (this)
 private fun progressOfYearAt(day: LocalDate): List<Block> {
     val daysInYear = LocalDate(day.year, Month.DECEMBER, 31).dayOfYear
     val percent = "${day.dayOfYear * 100 / daysInYear}"
+    val daysLeft = daysInYear - day.dayOfYear
+    val textOfDaysLeft = if (daysLeft == 1) "1 day left" else "$daysLeft days left"
     return listOf(
         block(BlockKind.RING, percent, "of ${day.year}"),
-        block(BlockKind.PROGRESS, percent, "Day ${day.dayOfYear}", "${daysInYear - day.dayOfYear} days left"),
+        block(BlockKind.PROGRESS, percent, "Day ${day.dayOfYear}", textOfDaysLeft),
     )
 }
 

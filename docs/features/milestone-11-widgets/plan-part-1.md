@@ -83,7 +83,7 @@ Progress is `day * 100 / days in the year`, rounded down. On 2 January it says 0
 
 - **Colors:** the widget has the color `bg`. Below 100% `surfaceAlpha`, two soft circles shine through. Their edge gets softer with `blur`. They are drawn as a color fade, so the picture for the home screen in part 3 needs no blur effect. `surface` is the color of panels inside.
 - **The small home screen:** 4 x 2, then 2 x 2 beside four empty icons, then 4 x 4. Below each other or 4 x 4 on the left, whichever gets larger. A cell shows 4 x 2 and 2 x 2 only. The background goes from `accent` to `primary`, lightened, or darkened for dark widgets, and in the reel it runs under the status bar.
-- **In 2 x 2** a clock or countdown leaves out its caption when the caption is a chip or the value is filled. A month shows its caption only in 4 x 4.
+- **In 2 x 2** a clock or countdown leaves out its caption when the caption is a chip or the value is filled. The weather shows its city there without the chip. A month shows its caption only in 4 x 4.
 - **Today** is read when a design is first drawn. A design that stays open over midnight keeps its day.
 - **Display only:** nothing inside a widget can be pressed or focused, so the prompt has no press animation.
 - **Customize** shows all three sizes at once, so "Phone", "Foldable" and "Tablet" are not there.
@@ -166,6 +166,6 @@ Nothing new. kotlinx-datetime was approved on 30 December 2026. No database migr
 
 ## Checks
 
-- [ ] Review
+- [x] Review: five problems, two medium, all fixed (1 January 2027, 8004adca)
 - [ ] Testing
 - [ ] Security testing

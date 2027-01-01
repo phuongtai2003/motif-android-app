@@ -15,12 +15,16 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import dev.taiphuong.motif.core.render.toDesignTokens
 import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,6 +54,17 @@ class WidgetViewTest {
         }
 
         assertEquals(emptyList(), problems)
+    }
+
+    @Test
+    fun `a city in a chip is whole in the small weather`() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalClock provides clockAt(sampleDay)) {
+                WidgetView(checkNotNull(cityInChip.blocks), cityInChip.toDesignTokens(), WidgetSize.SMALL)
+            }
+        }
+
+        assertFalse(composeRule.onNodeWithText("Copenhagen").fetchSemanticsNode().isCut())
     }
 
     @Test
