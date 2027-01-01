@@ -19,7 +19,7 @@ private const val HEADING_KEY = "title"
 private const val COLORS_KEY = "colors"
 
 private val actions = setOf(BlockKind.BUTTON, BlockKind.SECOND_BUTTON)
-private val hexColor = Regex("#[0-9A-Fa-f]{6}")
+internal val hexColor = Regex("#[0-9A-Fa-f]{6}")
 
 internal fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
     val isCut = stats != null && stats.outputTokens >= maxOutputTokens

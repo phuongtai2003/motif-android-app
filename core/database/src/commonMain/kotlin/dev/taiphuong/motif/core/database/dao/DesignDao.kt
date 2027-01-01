@@ -17,6 +17,9 @@ private const val IS_KEPT = """
         SELECT 1 FROM designs AS copies WHERE copies.parentId = designs.id AND copies.bookmarkedAt IS NOT NULL
     ))
 """
+private const val FIRST_VERSION = """
+    (SELECT CASE source WHEN 'REMIX' THEN parentId ELSE id END FROM designs WHERE id = :id)
+"""
 
 @Dao
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
@@ -149,7 +152,16 @@ interface DesignDao {
     fun observeDesign(id: Long): Flow<DesignEntity?>
 
     @Insert
-    suspend fun insertAll(designs: List<DesignEntity>)
+    suspend fun insertAll(designs: List<DesignEntity>): List<Long>
+
+    @Query(
+        """
+        SELECT * FROM designs
+        WHERE id = $FIRST_VERSION OR (parentId = $FIRST_VERSION AND source = 'REMIX')
+        ORDER BY id
+        """,
+    )
+    fun observeVersions(id: Long): Flow<List<DesignEntity>>
 
     @Query("SELECT * FROM designs WHERE bookmarkedAt IS NOT NULL ORDER BY bookmarkedAt DESC, id DESC")
     fun observeSaved(): Flow<List<DesignEntity>>

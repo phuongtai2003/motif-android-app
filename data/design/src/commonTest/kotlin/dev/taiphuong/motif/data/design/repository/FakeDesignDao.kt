@@ -93,9 +93,17 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
 
     override fun observeDesign(id: Long): Flow<DesignEntity?> = table.map { rows -> rows.find { it.id == id } }
 
-    override suspend fun insertAll(designs: List<DesignEntity>) {
+    override suspend fun insertAll(designs: List<DesignEntity>): List<Long> {
         checkWritable()
-        write { it + designs.mapIndexed { index, design -> design.copy(id = nextId(it) + index) } }
+        val firstId = nextId(rows)
+        val newRows = designs.mapIndexed { index, design -> design.copy(id = firstId + index) }
+        write { it + newRows }
+        return newRows.map { it.id }
+    }
+
+    override fun observeVersions(id: Long): Flow<List<DesignEntity>> = table.map { rows ->
+        val first = rows.find { it.id == id }?.let { if (it.isRemix) it.parentId else it.id }
+        rows.filter { it.id == first || (it.isRemix && it.parentId == first) }.sortedBy { it.id }
     }
 
     override fun observeSaved(): Flow<List<DesignEntity>> = table.map { rows ->
@@ -163,6 +171,8 @@ internal class FakeDesignDao(rows: List<DesignEntity> = emptyList()) : DesignDao
     private fun DesignEntity.isKept(rows: List<DesignEntity>, oldestCreatedAt: Long): Boolean =
         createdAt >= oldestCreatedAt || bookmarkedAt != null ||
             rows.any { it.bookmarkedAt != null && it.parentId == id }
+
+    private val DesignEntity.isRemix: Boolean get() = source == DesignSource.REMIX.name
 
     private fun nextId(rows: List<DesignEntity>): Long = (rows.maxOfOrNull { it.id } ?: 0) + 1
 }
