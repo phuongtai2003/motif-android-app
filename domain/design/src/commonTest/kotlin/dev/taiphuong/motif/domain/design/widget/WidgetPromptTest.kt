@@ -112,13 +112,10 @@ class WidgetPromptTest {
         val withoutShapes = widget(WidgetKind.CLOCK, BlockLook.PICTURE_FLOWER)
         val withBorder = widget(WidgetKind.CLOCK, BlockLook.PICTURE_CIRCLE)
         val withBoth = widget(WidgetKind.CLOCK, BlockLook.PICTURE_SCENE)
-        val sceneInMonth = widget(WidgetKind.MONTH, BlockLook.PICTURE_SCENE)
 
         assertEquals(emptySet(), withoutShapes.shapeTokens())
         assertEquals(setOf("borderWidth"), withBorder.shapeTokens())
         assertEquals(setOf("radius", "borderWidth"), withBoth.shapeTokens())
-        assertEquals(setOf("borderWidth"), sceneInMonth.shapeTokens())
-        assertTrue("on a {accent} circle" in sceneInMonth.toManifest("Sample").prompt)
     }
 
     @Test

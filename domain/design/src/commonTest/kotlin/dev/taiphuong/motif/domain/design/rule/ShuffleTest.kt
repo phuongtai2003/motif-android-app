@@ -6,6 +6,8 @@ import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Palette
@@ -385,6 +387,28 @@ class ShuffleTest {
             assertEquals(widget.tokens["primary"], result.tokens["primary"])
         }
         assertTrue(results.map { it.tokens["bg"] }.distinct().size > 1, "$kind")
+    }
+
+    @Test
+    fun `a widget without room for a scene never gets one`() {
+        val loudPresets = blockPresets.copy(styles = listOf(brutalist))
+
+        val kindsWithScene = WidgetKind.entries.filter { kind ->
+            (0 until 100).any { seed ->
+                val widget = shuffled(widgetRecipe(kind), presets = loudPresets, seed = seed).blocks
+                widget?.lookOf(BlockKind.PICTURE) == BlockLook.PICTURE_SCENE
+            }
+        }
+
+        assertEquals(
+            listOf(WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.COUNTDOWN, WidgetKind.QUOTE),
+            kindsWithScene,
+        )
+    }
+
+    @Test
+    fun `every look is open to a design that is no widget`() = sampleBlocks.forEach { sample ->
+        sample.arrangement.kinds.forEach { assertEquals(it.looks, sample.arrangement.looksFor(it)) }
     }
 
     private fun widgetRecipe(kind: WidgetKind) =

@@ -48,7 +48,11 @@ internal fun shuffleBlocks(
 
 fun BlockArrangement.withRandomLooks(style: StylePreset, random: Random): BlockArrangement {
     val allowsLoud = style.name in loudStyles
-    return copy(looks = kinds.associateWith { kind -> kind.looks.filter { allowsLoud || !it.isLoud }.random(random) })
+    return copy(
+        looks = kinds.associateWith { kind ->
+            looksFor(kind).filter { allowsLoud || !it.isLoud }.random(random)
+        },
+    )
 }
 
 private fun readableCandidate(candidates: List<Candidate>, openTokens: Set<String>): Candidate {

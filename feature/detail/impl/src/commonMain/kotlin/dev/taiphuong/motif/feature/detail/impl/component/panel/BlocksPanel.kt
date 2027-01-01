@@ -30,7 +30,7 @@ internal fun BlocksPanel(
             text = stringResource(Res.string.detail_blocks_hint),
             style = MaterialTheme.typography.bodyMedium,
         )
-        blocks.kinds.forEach { kind -> LookButtons(blocks.lookOf(kind), onLookSelect) }
+        blocks.kinds.forEach { kind -> LookButtons(blocks.looksFor(kind), blocks.lookOf(kind), onLookSelect) }
     }
 }
 
@@ -46,8 +46,7 @@ private fun BlocksHeading(isLocked: Boolean, onLockedChange: (Boolean) -> Unit) 
 }
 
 @Composable
-private fun LookButtons(selectedLook: BlockLook, onLookSelect: (BlockLook) -> Unit) {
-    val looks = selectedLook.kind.looks
+private fun LookButtons(looks: List<BlockLook>, selectedLook: BlockLook, onLookSelect: (BlockLook) -> Unit) {
     Column(Modifier.padding(top = 8.dp)) {
         Text(text = stringResource(selectedLook.kind.label), style = MaterialTheme.typography.bodyMedium)
         ChoiceButtons(

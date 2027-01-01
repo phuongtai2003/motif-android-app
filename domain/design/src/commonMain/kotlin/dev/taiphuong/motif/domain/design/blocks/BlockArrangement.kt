@@ -5,6 +5,7 @@ import dev.taiphuong.motif.domain.design.widget.WidgetKind
 
 internal const val MOST_BLOCKS_IN_ROW = 2
 private const val MOST_ROWS_IN_ONE_COLUMN = 2
+private val widgetsWithoutScene = setOf(WidgetKind.MONTH, WidgetKind.WEATHER, WidgetKind.PROGRESS)
 
 data class BlockArrangement(
     val type: ComponentType,
@@ -28,6 +29,9 @@ data class BlockArrangement(
         get() = type == ComponentType.SCREEN && rows.size > MOST_ROWS_IN_ONE_COLUMN
 
     fun lookOf(kind: BlockKind): BlockLook = looks[kind] ?: kind.defaultLook
+
+    fun looksFor(kind: BlockKind): List<BlockLook> =
+        if (widget in widgetsWithoutScene) kind.looks - BlockLook.PICTURE_SCENE else kind.looks
 }
 
 data class BlockRow(val blocks: List<Block>, val isOnPanel: Boolean) {

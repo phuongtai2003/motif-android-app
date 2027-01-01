@@ -1,15 +1,12 @@
 package dev.taiphuong.motif.domain.design.widget
 
 import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
-import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.quote
 import dev.taiphuong.motif.domain.design.blocks.sentence
 import kotlinx.datetime.LocalDate
 
 private val exampleDay = LocalDate(2027, 5, 14)
-
-private val kindsWithScene = setOf(WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.COUNTDOWN, WidgetKind.QUOTE)
 
 private val looksWithCorners = setOf(
     BlockLook.HEADING_MARKER,
@@ -28,7 +25,7 @@ private val looksWithBorder = setOf(
 
 internal fun BlockArrangement.widgetPrompt(title: String): String {
     val kind = checkNotNull(widget)
-    val looks = kinds.map { shownLookOf(it) }
+    val looks = kinds.map { lookOf(it) }
     val hasPanels = kind == WidgetKind.WEATHER || BlockLook.CALENDAR_TILES in looks
     return listOfNotNull(
         "Design a home screen widget ${quote(title)}, ${kind.meaning}, on a {bg} background, " +
@@ -47,13 +44,8 @@ internal fun BlockArrangement.widgetPrompt(title: String): String {
 }
 
 private fun BlockArrangement.partsAt(day: LocalDate): String {
-    val parts = blocksAt(day).map { it.sentence(shownLookOf(it.kind)) }
+    val parts = blocksAt(day).map { it.sentence(lookOf(it.kind)) }
     return "${parts.dropLast(1).joinToString()} and ${parts.last()}"
-}
-
-private fun BlockArrangement.shownLookOf(kind: BlockKind): BlockLook {
-    val look = lookOf(kind)
-    return if (look == BlockLook.PICTURE_SCENE && widget !in kindsWithScene) BlockLook.PICTURE_CIRCLE else look
 }
 
 private fun shapesSentence(hasCorners: Boolean, hasBorder: Boolean): String? {

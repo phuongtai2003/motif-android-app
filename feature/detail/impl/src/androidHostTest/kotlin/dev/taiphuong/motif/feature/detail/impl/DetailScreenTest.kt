@@ -108,6 +108,8 @@ import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.remix.RemixDesign
@@ -130,6 +132,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ShowVersion
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.component.panel.BlocksPanel
 import dev.taiphuong.motif.feature.detail.impl.component.prompt.phraseBoxes
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
@@ -1452,6 +1455,18 @@ class DetailScreenTest {
             .performSemanticsAction(SemanticsActions.OnClick)
 
         assertEquals(listOf(SetLook(BlockLook.STEPPER_JOINED), SetLooksLocked(true)), intents)
+    }
+
+    @Test
+    fun `the panel of a month offers no scene, which it has no room for`() {
+        val month = checkNotNull(readWidget("art: 🐢\nlabel: Slow and steady", WidgetKind.MONTH))
+
+        composeRule.setContent {
+            MotifTheme { BlocksPanel(month, isLocked = false, onLockedChange = {}, onLookSelect = {}) }
+        }
+
+        composeRule.onNodeWithText("Flower").assertExists()
+        composeRule.onNodeWithText("Scene").assertDoesNotExist()
     }
 
     private fun Rect.withRoomForAFinger(): Rect {
