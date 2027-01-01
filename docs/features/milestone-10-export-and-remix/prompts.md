@@ -52,25 +52,36 @@ What mattered: in the first wordings Gemma repeated the look of today or copied 
 ```
 Read how someone describes a UI design: "{guess}"
 
-Answer with these five lines. Write "not said" when the description does not say it. Never guess.
+Answer with these five lines. Copy the words of the description exactly, in their own language, then "=" and what they mean. Write "not said" when the description does not say it. Never guess.
 type: screen, card, button, input, toggle, navigation, list, chart, loader, date picker or empty state
-colors: each color word of the description with its part and its #RRGGBB, such as: dark red page #7F1D1D; mint letters #A7F3D0
-font: serif, sans or mono
-shape: sharp corners, round corners, tight space, airy space, no border, thin border or thick border
-parts: from this list only: heading, text, caption, big number, two sides, song lines, picture, list, checklist, table, tags, chat, bar chart, line chart, ring, progress bar, play button, stars, button, text button, text field, switch, slider, stepper, keypad, choices, calendar, menu bar, loading dots
+colors: the words of each color = its #RRGGBB
+font: the words about the letters = serif, sans or mono
+shape: the words about the shape = sharp corners, round corners, tight space, airy space, thin border or thick border
+parts: the words of each part = one of this list: heading, text, caption, big number, two sides, song lines, picture, list, checklist, table, tags, chat, bar chart, line chart, ring, progress bar, play button, stars, button, text button, text field, switch, slider, stepper, keypad, choices, calendar, menu bar, loading dots
 
-Example. "sushi prices on a dark red page, thin lines around everything"
-type: not said
-colors: dark red page #7F1D1D
+Example. "sushi prices on a dark red page, letters like on an old typewriter, thin lines around everything"
+type: page = screen
+colors: dark red = #7F1D1D
+font: letters like on an old typewriter = mono
+shape: thin lines around everything = thin border
+parts: prices = list
+
+Example. "nút màu xanh lá, chữ trắng"
+type: nút = button
+colors: xanh lá = #22C55E; trắng = #FFFFFF
 font: not said
-shape: thin border
-parts: list
+shape: not said
+parts: nút = button
 
 Now read: "{guess}"
 ```
 
 What mattered:
 
-- An earlier wording had 12 separate lines, one for each color role and token. Gemma invented a lot: 56 details found and 36 wrong in the first 20 guesses. This one found 66, with 9 wrong.
+- An answer copies the words it stands for. Code drops it when those words aren't in the guess, because Gemma invents details.
 - The colors stand in one line, because Gemma mixes up their roles.
-- Code drops a color whose word isn't in the guess.
+- "sans" is ignored. Each time Gemma invented a font, it was that one.
+- The second example is Vietnamese, so that guesses in other languages keep their own words in the answer. It helped a little.
+- Asking with the details of the design in the prompt invented 48 of them in 24 guesses.
+
+Tried on 1 January 2027 with Gemma 4 E2B on a computer: about 400 tokens in, 54 out on average and 99 at most.
