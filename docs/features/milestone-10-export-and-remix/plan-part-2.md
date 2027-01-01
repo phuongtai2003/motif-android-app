@@ -1,6 +1,6 @@
 # Milestone 10, part 2: a vague prompt beside the full one, plan
 
-Status: Waiting for review
+Status: Approved
 
 Issue #421. The Prompt panel gets the buttons "Full" and "Vague". "Vague" shows a short prompt, three other designs that fit it just as well, and the details it leaves open.
 
