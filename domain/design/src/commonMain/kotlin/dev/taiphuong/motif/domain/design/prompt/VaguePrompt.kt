@@ -14,7 +14,8 @@ fun vaguePromptOf(
     styles: Set<String>,
 ): VaguePrompt {
     val type = manifest.type.word
-    val named = listOfNotNull(recipe.tags.firstOrNull { it in styles }, type).joinToString(" ")
+    val style = recipe.tags.firstOrNull { it in styles }
+    val named = listOfNotNull(style, recipe.blocks?.widget?.word, type).joinToString(" ")
     return VaguePrompt(
         text = "Design a nice $named called ${quote(recipe.title)}.",
         leftOpen = detailsOf(recipe, manifest, wording).filter { it.text != type },

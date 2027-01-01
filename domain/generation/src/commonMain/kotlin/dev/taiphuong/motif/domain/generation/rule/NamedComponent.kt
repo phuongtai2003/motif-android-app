@@ -11,6 +11,7 @@ internal fun ComponentType.isNamedIn(text: String): Boolean {
 
 private fun namesOf(type: ComponentType): List<String> = when (type) {
     ComponentType.SCREEN -> emptyList()
+    ComponentType.WIDGET -> listOf("widget")
     ComponentType.CARD -> listOf("card")
     ComponentType.BUTTON -> listOf("button")
     ComponentType.INPUT -> listOf("input", "field", "search", "box", "type")

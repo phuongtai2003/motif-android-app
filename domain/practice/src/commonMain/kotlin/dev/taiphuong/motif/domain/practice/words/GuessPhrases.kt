@@ -19,6 +19,7 @@ private const val LINES = "border, outline, line, frame"
 
 private val phrasesOfTypes = mapOf(
     ComponentType.SCREEN to "screen, page, app",
+    ComponentType.WIDGET to "widget",
     ComponentType.CARD to "card, widget, tile",
     ComponentType.BUTTON to "button, pill button, cta",
     ComponentType.INPUT to

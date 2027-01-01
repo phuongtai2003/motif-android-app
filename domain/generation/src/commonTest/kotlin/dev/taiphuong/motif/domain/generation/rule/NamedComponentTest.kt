@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesKnownToModels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -50,13 +51,13 @@ private val notNamed = mapOf(
 class NamedComponentTest {
     @Test
     fun `a request names a component with one of its words in any case and between any signs`() {
-        assertEquals(ComponentType.entries.toSet(), named.keys)
+        assertEquals(typesKnownToModels.toSet(), named.keys)
         named.forEach { (type, texts) -> texts.forEach { assertTrue(type.isNamedIn(it), "$type: $it") } }
     }
 
     @Test
     fun `another word or a part of a longer word names no component`() {
-        assertEquals(ComponentType.entries.toSet() - ComponentType.SCREEN, notNamed.keys)
+        assertEquals(typesKnownToModels.toSet() - ComponentType.SCREEN, notNamed.keys)
         notNamed.forEach { (type, texts) -> texts.forEach { assertFalse(type.isNamedIn(it), "$type: $it") } }
     }
 }

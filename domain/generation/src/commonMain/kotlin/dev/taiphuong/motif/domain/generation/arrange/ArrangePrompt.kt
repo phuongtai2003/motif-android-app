@@ -83,7 +83,7 @@ private fun promptNameOf(type: ComponentType): String = when (type) {
 
 private fun lineCountOf(type: ComponentType): String = when (type) {
     ComponentType.SCREEN -> "6 to 9 lines"
-    ComponentType.CARD -> "3 to 5 lines"
+    ComponentType.WIDGET, ComponentType.CARD -> "3 to 5 lines"
     ComponentType.BUTTON, ComponentType.TOGGLE, ComponentType.LOADER -> "1 or 2 lines"
     ComponentType.INPUT, ComponentType.DATE_PICKER -> "2 or 3 lines"
     ComponentType.NAVIGATION -> "1 line"

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.generation.model
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesKnownToModels
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -15,8 +16,8 @@ class SortingCasesTest {
 
     @Test
     fun `there are two requests for each component type and none for a screen`() {
-        val requestsOfType = ComponentType.entries.associateWith { type -> sortingCases.count { it.component == type } }
+        val requestsOfType = typesKnownToModels.associateWith { type -> sortingCases.count { it.component == type } }
 
-        assertEquals(ComponentType.entries.associateWith { 2 } + (ComponentType.SCREEN to 0), requestsOfType)
+        assertEquals(typesKnownToModels.associateWith { 2 } + (ComponentType.SCREEN to 0), requestsOfType)
     }
 }

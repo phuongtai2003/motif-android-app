@@ -1,5 +1,6 @@
 <resources>
     <string name="design_grid_screen">%1$s, screen</string>
+    <string name="design_grid_widget">%1$s, widget</string>
     <string name="design_grid_card">%1$s, card</string>
     <string name="design_grid_button">%1$s, button</string>
     <string name="design_grid_input">%1$s, input</string>

@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.domain.taste.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
 import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.model.Design
@@ -25,7 +26,7 @@ private const val CARDS_IN_A_PAGE = 3
 
 private val typesOfAPage = List(SCREENS_IN_A_PAGE - 1) { ComponentType.SCREEN } +
     List(CARDS_IN_A_PAGE - 1) { ComponentType.CARD } +
-    ComponentType.entries
+    typesInFeed
 
 data class PageWish(
     val type: ComponentType?,

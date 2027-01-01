@@ -6,6 +6,7 @@ import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.BlockRow
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -13,12 +14,15 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 
+private const val WIDGET = "widget"
+
 internal fun BlockArrangement.toJson(): String = JsonObject(
-    mapOf(
+    listOfNotNull(
         "type" to JsonPrimitive(type.name),
         "rows" to JsonArray(rows.map { it.toJson() }),
         "looks" to JsonObject(looks.entries.associate { (kind, look) -> kind.name to JsonPrimitive(look.name) }),
-    ),
+        widget?.let { WIDGET to JsonPrimitive(it.name) },
+    ).toMap(),
 ).toString()
 
 internal fun parseBlocks(json: String): BlockArrangement {
@@ -29,6 +33,7 @@ internal fun parseBlocks(json: String): BlockArrangement {
         looks = root.obj("looks").entries.associate { (kind, look) ->
             BlockKind.entries.named(kind) to BlockLook.entries.named(look.asText(kind))
         },
+        widget = root[WIDGET]?.let { WidgetKind.entries.named(it.asText(WIDGET)) },
     )
 }
 

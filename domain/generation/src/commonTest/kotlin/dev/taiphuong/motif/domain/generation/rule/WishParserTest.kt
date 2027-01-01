@@ -50,6 +50,7 @@ class WishParserTest {
     @Test
     fun `an unknown name empties only its own wish`() {
         assertEquals(allWishes.copy(component = null), parse(WHOLE_REPLY.replace("date picker", "carousel")))
+        assertEquals(allWishes.copy(component = null), parse(WHOLE_REPLY.replace("date picker", "widget")))
         assertEquals(allWishes.copy(theme = null), parse(WHOLE_REPLY.replace("travel", "dinosaurs")))
         assertEquals(allWishes.copy(styles = listOf("minimal")), parse(WHOLE_REPLY.replace("retro", "baroque")))
         assertEquals(allWishes.copy(tone = null), parse(WHOLE_REPLY.replace("warm", "sepia")))

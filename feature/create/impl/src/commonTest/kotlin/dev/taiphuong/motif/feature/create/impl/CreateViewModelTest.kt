@@ -507,7 +507,7 @@ class CreateViewModelTest {
         engine.queueReplies(musicReply)
         val viewModel = doneViewModel()
         val typesOfTemplates = listOf(ComponentType.CARD, ComponentType.BUTTON).map(Choice::Type)
-        val everyType = ComponentType.entries.map(Choice::Type)
+        val everyType = (ComponentType.entries - ComponentType.WIDGET).map(Choice::Type)
         assertEquals(typesOfTemplates + Choice.FromTastes(Wish.TYPE), viewModel.choicesFor(Wish.TYPE))
 
         models.pick(arrangingModel.id)

@@ -5,6 +5,8 @@ import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
+import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.defaultTokens
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Presets
@@ -17,6 +19,8 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TonePreset
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.sharedTokens
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.sampleWidget
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -353,6 +357,38 @@ class ShuffleTest {
             assertEquals(tokens, result.tokens.filterKeys { it in tokens }, sample.title)
         }
     }
+
+    @Test
+    fun `a shuffled widget gets new looks for own and filled blocks and keeps its texts`() =
+        WidgetKind.entries.forEach { kind ->
+            val widget = widgetRecipe(kind)
+
+            val results = (0 until 100).map { shuffled(widget, presets = blockPresets, seed = it) }
+
+            val arrangements = results.map { checkNotNull(it.blocks) }
+            assertEquals(setOf(widget.blocks?.rows), arrangements.map { it.rows }.toSet())
+            (kind.own + kind.filled).forEach { block ->
+                assertTrue(arrangements.map { it.looks.getValue(block) }.distinct().size > 1, "$block of $kind")
+            }
+            assertTrue(results.all { it.textContrast() >= MIN_TEXT_CONTRAST }, "$kind")
+        }
+
+    @Test
+    fun `locked looks and a locked token of a widget stay`() = WidgetKind.entries.forEach { kind ->
+        val widget = shuffled(widgetRecipe(kind), presets = blockPresets)
+        val locks = ShuffleLocks(setOf("primary"), areLooksLocked = true)
+
+        val results = seeds.map { shuffled(widget, locks, blockPresets, it) }
+
+        results.forEach { result ->
+            assertEquals(widget.blocks, result.blocks)
+            assertEquals(widget.tokens["primary"], result.tokens["primary"])
+        }
+        assertTrue(results.map { it.tokens["bg"] }.distinct().size > 1, "$kind")
+    }
+
+    private fun widgetRecipe(kind: WidgetKind) =
+        Recipe(ARRANGED_TEMPLATE, "Sample", emptyMap(), defaultTokens, emptyList(), sampleWidget(kind))
 
     private fun Recipe.textContrast(): Double {
         val (text, page) = listOf("text", "bg").map { (tokens.getValue(it) as TokenValue.Color).hex }

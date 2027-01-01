@@ -2,6 +2,7 @@ package dev.taiphuong.motif.domain.taste.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
@@ -59,7 +60,7 @@ class PagePlanTest {
     )
     private val severalTastes = Tastes(severalPicks.tags.associateWith { WEIGHT_OF_A_PICK })
     private val typesOfAPage =
-        ComponentType.entries.associateWith { 1 } + mapOf(ComponentType.SCREEN to 8, ComponentType.CARD to 3)
+        typesInFeed.associateWith { 1 } + mapOf(ComponentType.SCREEN to 8, ComponentType.CARD to 3)
 
     @Test
     fun `a page has 20 recipes of the wished type`() {
@@ -232,7 +233,7 @@ class PagePlanTest {
 
     @Test
     fun `a picked type fills three pages with 20 subjects each and a returning one has other colors`() {
-        ComponentType.entries.forEach { type ->
+        typesInFeed.forEach { type ->
             val designs = mixedPages(count = 3, type)
 
             assertEquals(60, designs.size)
@@ -268,7 +269,7 @@ class PagePlanTest {
 
     @Test
     fun `the model gets only templates for cards and buttons and nothing for another type`() {
-        ComponentType.entries.forEach { type ->
+        typesInFeed.forEach { type ->
             val templates = mixedPages(count = 1, type, isForModel = true).count { it.blocks == null }
 
             assertEquals(if (type == ComponentType.CARD || type == ComponentType.BUTTON) 20 else 0, templates, "$type")
@@ -294,7 +295,7 @@ class PagePlanTest {
         val designs = arrangedDesigns(DesignWishes(), severalTastes)
 
         val types = designs.groupingBy { it.blocks?.type }.eachCount()
-        assertEquals(ComponentType.entries.toSet<ComponentType?>(), types.keys)
+        assertEquals(typesInFeed.toSet<ComponentType?>(), types.keys)
         assertEquals(ComponentType.SCREEN, types.maxBy { it.value }.key)
         TagKind.entries.forEachIndexed { place, kind ->
             assertTrue(designs.count { it.tags[place] in severalPicks.namesOf(kind) } > designs.size / 2, "$kind")

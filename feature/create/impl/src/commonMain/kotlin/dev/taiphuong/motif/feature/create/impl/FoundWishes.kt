@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.create.impl
 
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesKnownToModels
 import dev.taiphuong.motif.domain.design.model.DesignWishes
 import dev.taiphuong.motif.domain.design.model.Palette
 import dev.taiphuong.motif.domain.design.model.Recipe
@@ -32,7 +33,7 @@ internal data class TileChoices(
     val tones: List<TonePreset>,
 ) {
     fun typesFor(canArrange: Boolean): List<ComponentType> =
-        if (canArrange) ComponentType.entries else typesOfTemplates
+        if (canArrange) typesKnownToModels else typesOfTemplates
 }
 
 internal fun FoundWishes.choicesFor(wish: Wish, canArrange: Boolean): List<Choice> {

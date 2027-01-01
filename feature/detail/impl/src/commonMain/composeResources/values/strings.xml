@@ -105,6 +105,7 @@
     <string name="detail_next_design">Next design</string>
     <string name="detail_previous_design">Previous design</string>
     <string name="detail_type_screen">Screen</string>
+    <string name="detail_type_widget">Widget</string>
     <string name="detail_type_card">Card</string>
     <string name="detail_type_button">Button</string>
     <string name="detail_type_input">Input</string>

@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
 import dev.taiphuong.motif.core.model.ComponentType
+import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.feature.feed.impl.Res
 import dev.taiphuong.motif.feature.feed.impl.feed_type_all
 import dev.taiphuong.motif.feature.feed.impl.feed_type_button
@@ -24,6 +25,7 @@ import dev.taiphuong.motif.feature.feed.impl.feed_type_loader
 import dev.taiphuong.motif.feature.feed.impl.feed_type_navigation
 import dev.taiphuong.motif.feature.feed.impl.feed_type_screen
 import dev.taiphuong.motif.feature.feed.impl.feed_type_toggle
+import dev.taiphuong.motif.feature.feed.impl.feed_type_widget
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -34,7 +36,7 @@ internal fun TypeBar(
     modifier: Modifier = Modifier,
 ) {
     ChoiceChips(
-        choices = listOf(null) + ComponentType.entries,
+        choices = listOf(null) + typesInFeed,
         selectedChoice = selectedType,
         onSelect = onTypeSelect,
         label = { type -> stringResource(type.labelResource()) },
@@ -48,6 +50,7 @@ internal fun TypeBar(
 private fun ComponentType?.labelResource(): StringResource = when (this) {
     null -> Res.string.feed_type_all
     ComponentType.SCREEN -> Res.string.feed_type_screen
+    ComponentType.WIDGET -> Res.string.feed_type_widget
     ComponentType.CARD -> Res.string.feed_type_card
     ComponentType.BUTTON -> Res.string.feed_type_button
     ComponentType.INPUT -> Res.string.feed_type_input
