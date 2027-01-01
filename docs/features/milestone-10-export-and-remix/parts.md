@@ -9,7 +9,7 @@ Criteria are in `requirements.md`, shared decisions in `plan.md`, the screens in
 | 1 | Four app icons | AC-20 to 22 | Nothing | Small | Done, a real phone waits |
 | 2 | Vague beside full | AC-5 to 7 | Nothing | Small | Done |
 | 3 | Remix in Customize | AC-8 to 14 | Nothing | Medium | Done |
-| 4 | Compose export | AC-1 to 4 | Part 2 | Big | Open |
+| 4 | Compose export | AC-1 to 4 | Part 2 | Big | Done |
 | 5 | Practice | AC-15 to 19 | Part 2 | Big | Open |
 
 Parts 1, 2 and 3 can run at the same time, and so can 4 and 5 after part 2. Each part is useful on its own. The milestone is done when all five are.

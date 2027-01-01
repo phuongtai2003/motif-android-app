@@ -163,11 +163,12 @@ The decisions, above all 1 and 3, and one line in `conventions.md`: who changes 
 
 - **A look that changes later needs its piece changed too.** T-6 shows the difference only when somebody looks, so `conventions.md` gets a line for it.
 - **About 3,500 lines of exported code in the tests.** They are output, so a reviewer reads the pieces and looks at the pictures.
-- **Other versions of Compose:** the pieces use only functions that have been stable for long. T-11 shows it for one version.
+- **Other versions of Compose:** the code compiles from the Compose BOM 2025.04.01 on. Before that, `FlowRow` was experimental.
 - **Issue 422 changes Customize too,** so part 3 waits for it and records its pictures again.
 
 ## Checks
 
 One review after the second pull request, which tries to get code that doesn't compile. Security testing is left out: no stored data, no network, and the clipboard is filled only by "Copy".
 
-The review exported and compiled 591 odd designs. It found one fault in the code and two in the layout, all fixed with a test.
+- [x] Review, 2027-01-01: 591 odd designs exported and compiled. One fault in the code and two in the layout, all fixed with a test
+- [x] Testing on Android, 2027-01-01: ready. All 13 exported files compile in a plain new project (T-11)
