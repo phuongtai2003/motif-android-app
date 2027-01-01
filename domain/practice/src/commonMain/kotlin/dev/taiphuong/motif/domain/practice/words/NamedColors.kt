@@ -8,7 +8,6 @@ import dev.taiphuong.motif.domain.practice.model.NamedColor
 import dev.taiphuong.motif.domain.practice.model.Tone
 
 private const val NEAR_BELOW = 24.0
-private const val LOOKS_THE_SAME_BELOW = 6.0
 private const val SHARE_OF_TONE = 0.6
 
 private val hexOfColors = mapOf(
@@ -79,7 +78,20 @@ private val colorsByWord = hexOfColors.keys.associateWith { it } + mapOf(
     "brownish" to "brown",
 )
 
-private val namesInTheApp = mapOf("gold" to "amber", "purple" to "violet")
+private class NameInTheApp(val name: String, val tone: Tone? = null)
+
+private val namesInTheApp = mapOf(
+    "gold" to NameInTheApp("amber"),
+    "purple" to NameInTheApp("violet"),
+    "lilac" to NameInTheApp("violet", Tone.LIGHT),
+    "lavender" to NameInTheApp("violet", Tone.LIGHT),
+    "sky" to NameInTheApp("blue", Tone.LIGHT),
+    "mint" to NameInTheApp("green", Tone.LIGHT),
+    "peach" to NameInTheApp("orange", Tone.LIGHT),
+    "navy" to NameInTheApp("blue", Tone.DARK),
+    "burgundy" to NameInTheApp("red", Tone.DARK),
+    "maroon" to NameInTheApp("red", Tone.DARK),
+)
 
 private val tonesByWord =
     listOf("dark", "deep", "darkest", "midnight").associateWith { Tone.DARK } +
@@ -115,7 +127,7 @@ internal fun colorsNamedBy(colors: List<NamedColor>, hexByKind: Map<DetailKind, 
         val nearest = allowed.values.filter { colorName(it) == color.words }
             .ifEmpty { allowed.values.filter { colorDistance(color.hex, it) < NEAR_BELOW || color.hasNameOf(it) } }
             .minByOrNull { colorDistance(color.hex, it) }
-        if (nearest == null) emptySet() else allowed.filterValues { looksTheSame(it, nearest) }.keys
+        if (nearest == null) emptySet() else allowed.filterValues { colorName(it) == colorName(nearest) }.keys
     }.toSet()
 
 internal fun isTextAfterColor(words: List<String>, place: Int): Boolean =
@@ -138,13 +150,12 @@ private fun hexOf(name: String, tone: Tone?): String {
 
 private fun NamedColor.hasNameOf(hex: String): Boolean {
     if (name == null) return false
+    val named = nameInTheApp(name)
+    val toneOfGuess = tone ?: named.tone
     val words = colorName(hex).split(' ')
     val toneOfName = if (words.size > 1) tonesByWord[words.first()] else null
-    val hasOtherTone = tone != null && toneOfName != null && tone != toneOfName
-    return !hasOtherTone && nameInTheApp(name) in words.map(::nameInTheApp)
+    val hasOtherTone = toneOfGuess != null && toneOfName != null && toneOfGuess != toneOfName
+    return !hasOtherTone && named.name in words.map { nameInTheApp(it).name }
 }
 
-private fun nameInTheApp(name: String): String = namesInTheApp[name] ?: name
-
-private fun looksTheSame(first: String, second: String): Boolean =
-    colorDistance(first, second) < LOOKS_THE_SAME_BELOW || colorName(first) == colorName(second)
+private fun nameInTheApp(name: String): NameInTheApp = namesInTheApp[name] ?: NameInTheApp(name)
