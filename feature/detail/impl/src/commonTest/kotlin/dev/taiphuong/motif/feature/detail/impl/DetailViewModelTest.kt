@@ -820,30 +820,6 @@ class DetailViewModelTest {
         assertEquals(listOf<DetailEffect>(DetailEffect.ShowMessage(DetailMessage.EVERYTHING_LOCKED)), effects)
     }
 
-    private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {
-        viewModelScope.launch { effects.toList(it) }
-    }
-
-    private fun savedDesigns(): List<Design> = runBlocking { designs.observeSavedDesigns().first() }
-
-    private fun stored(id: DesignId): Design? = runBlocking { designs.observeDesign(id).first() }
-
-    private fun viewModel(
-        id: Long = 1,
-        templates: List<TemplateManifest> = listOf(musicCard03),
-        presets: Presets = samplePresets,
-    ): DetailViewModel {
-        val templateRepository = FakeTemplateRepository(templates, presets = presets)
-        return DetailViewModel(
-            designs,
-            templateRepository,
-            ShuffleDesign(templateRepository),
-            FindOtherDesigns(templateRepository),
-            RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
-            DetailNavKey(DesignId(id)),
-        )
-    }
-
     @Test
     fun `a new color changes the list of left open details and keeps the three other designs`() {
         val viewModel = viewModel(presets = variedPresets)
@@ -876,6 +852,30 @@ class DetailViewModelTest {
         assertEquals(3, after.otherDesigns.size)
         assertTrue(after.otherDesigns.none { it in before.otherDesigns })
         assertEquals(listOf(before, after), states)
+    }
+
+    private fun DetailViewModel.recordEffects(): MutableList<DetailEffect> = mutableListOf<DetailEffect>().also {
+        viewModelScope.launch { effects.toList(it) }
+    }
+
+    private fun savedDesigns(): List<Design> = runBlocking { designs.observeSavedDesigns().first() }
+
+    private fun stored(id: DesignId): Design? = runBlocking { designs.observeDesign(id).first() }
+
+    private fun viewModel(
+        id: Long = 1,
+        templates: List<TemplateManifest> = listOf(musicCard03),
+        presets: Presets = samplePresets,
+    ): DetailViewModel {
+        val templateRepository = FakeTemplateRepository(templates, presets = presets)
+        return DetailViewModel(
+            designs,
+            templateRepository,
+            ShuffleDesign(templateRepository),
+            FindOtherDesigns(templateRepository),
+            RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
+            DetailNavKey(DesignId(id)),
+        )
     }
 
     private fun Design.withTags(vararg tags: String): Design = copy(recipe = recipe.copy(tags = tags.toList()))

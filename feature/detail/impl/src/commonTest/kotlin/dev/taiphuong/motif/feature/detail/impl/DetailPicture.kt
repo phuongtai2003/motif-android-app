@@ -18,7 +18,9 @@ import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenPhrase
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TokenWording
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
@@ -104,6 +106,8 @@ internal val ringRingState = blocksStateOf(
 )
 
 internal val brothBuddyVagueState = brothBuddyState.withVaguePrompt(
+    corners = "very rounded corners",
+    border = "no border",
     otherDesigns = listOf(
         brothBuddyWith(
             colors = listOf("#0F4469", "#1A5A85", "#6FD0F5", "#7A6BE8", "#EAF6FF"),
@@ -126,6 +130,8 @@ internal val brothBuddyVagueState = brothBuddyState.withVaguePrompt(
     ),
 )
 internal val ringRingVagueState = ringRingState.withVaguePrompt(
+    corners = "sharp corners",
+    border = "thick border",
     otherDesigns = listOf(
         ringRingWith(
             colors = listOf("#EAF2F8", "#FFFFFF", "#0B6FA4", "#2BA6B8", "#0E2A3B"),
@@ -145,16 +151,23 @@ internal val ringRingVagueState = ringRingState.withVaguePrompt(
     ),
 )
 
-private fun DetailUiState.withVaguePrompt(otherDesigns: List<Recipe>) = copy(
+private fun DetailUiState.withVaguePrompt(corners: String, border: String, otherDesigns: List<Recipe>) = copy(
     vague = vaguePromptOf(
         recipe = checkNotNull(recipe),
         manifest = checkNotNull(manifest),
-        wording = sampleTokenWording,
+        wording = sampleTokenWording + mapOf(
+            "radius" to onlyPhrase(corners),
+            "borderWidth" to onlyPhrase(border),
+            "surfaceAlpha" to onlyPhrase("fully solid"),
+            "blur" to onlyPhrase("no background blur"),
+        ),
         styles = setOf("playful", "brutalist"),
     ),
     otherDesigns = otherDesigns,
     promptView = PromptView.VAGUE,
 )
+
+private fun onlyPhrase(text: String) = TokenWording("px", listOf(TokenPhrase(text, max = 100)))
 
 private fun brothBuddyWith(colors: List<String>, numbers: List<Int>, font: String, looks: List<BlockLook>) =
     checkNotNull(
