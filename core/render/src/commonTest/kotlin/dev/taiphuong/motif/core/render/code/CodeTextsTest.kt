@@ -42,4 +42,17 @@ class CodeTextsTest {
     }
 
     private fun nameOf(title: String): String = functionNameOf(title, takenNames = setOf("Text", "Column"))
+
+    @Test
+    fun `a call that is too long has one argument in each line`() {
+        val first = "a, b) ".repeat(12).trim()
+        val second = "\\\"c\\\" ".repeat(10).trim()
+        val line = "    Lines(\"$first\", \"$second\", size = 4.dp)"
+
+        assertEquals(
+            listOf("    Lines(", "        \"$first\",", "        \"$second\",", "        size = 4.dp,", "    )"),
+            callInShortLines(line),
+        )
+        assertEquals(listOf("    Lines(\"a\", \"b\")"), callInShortLines("    Lines(\"a\", \"b\")"))
+    }
 }

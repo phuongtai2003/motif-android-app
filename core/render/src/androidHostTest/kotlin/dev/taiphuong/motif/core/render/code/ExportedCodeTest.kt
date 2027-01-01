@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.core.render.code
 
 import dev.taiphuong.motif.core.render.projectRoot
-import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import java.io.File
 import kotlin.test.assertEquals
@@ -17,7 +16,7 @@ class ExportedCodeTest {
         val changed = exportedDesigns.filter { it.codeInPackage() != it.fileIn(EXPORTED_FOLDER).textOrNull() }
         changed.forEach { design ->
             val newFile = design.fileIn(NEW_FOLDER)
-            newFile.parentFile.mkdirs()
+            newFile.parentFile?.mkdirs()
             newFile.writeText(design.codeInPackage())
         }
         val names = changed.joinToString(" ") { "$NEW_FOLDER/${it.name}" }
@@ -25,13 +24,13 @@ class ExportedCodeTest {
     }
 
     @Test
-    fun `the four designs show every look of the blocks for reading`() {
+    fun `the four designs show every look`() {
         val looks = designsWithEveryLook.flatMap { design ->
             val arrangement = checkNotNull(design.recipe.blocks)
             arrangement.kinds.map(arrangement::lookOf)
         }
 
-        assertEquals(BlockLook.entries.filter { it.kind <= BlockKind.CHAT }.toSet(), looks.toSet())
+        assertEquals(BlockLook.entries.toSet(), looks.toSet())
     }
 
     @Test

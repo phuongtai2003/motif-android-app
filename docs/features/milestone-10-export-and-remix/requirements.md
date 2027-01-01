@@ -33,7 +33,7 @@ Code:
 - **AC-1** "Code" shows the design as it is now, also with unsaved changes. "Copy" copies a whole Kotlin file with its imports.
 - **AC-2** The code compiles without a change for every look of every block and for the three templates, also when a text holds quotes, `$`, `\` or an emoji.
 - **AC-3** The compiled code looks like the design at 360 x 740 dp: same order, texts, colors, corners, borders and font.
-- **AC-4** The code needs only Foundation and Material 3. When a design has blur, the first line names the library for it.
+- **AC-4** The code needs only Foundation and Material 3, and `ui-tooling-preview` for its preview. When a design has blur, the first line names the library for it.
 
 Vague and full:
 

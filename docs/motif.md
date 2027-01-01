@@ -92,7 +92,7 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 
 ### Phase 2
 
-- **F7. Compose export.** Copy the design as standalone Kotlin (6.6). Done when the export of every template compiles.
+- **F7. Compose export.** Copy the design as standalone Kotlin (6.6). Done when every look and every template compiles.
 - **F8. Remix (AI).** "Calmer" changes only tokens. Each remix is a new version with its parent.
 - **F9. Guess the prompt (AI).** Built. The user writes the prompt of a design from Feed, and Practice shows which of its details the words name and which they leave out. A list of about 500 English phrases reads the guess offline. Gemma only adds details, each with the user's own words as proof, and code scores them.
 - **F10. Vague vs specific.** A vague prompt beside the full one, with the details it leaves open.
@@ -213,7 +213,7 @@ Example: `data/design/assets/templates/music_card_03.json`. The `prompt` names e
 
 ### 6.5 Rules for every template
 
-The export depends on them. Example: `MusicCard03.kt`.
+Example: `MusicCard03.kt`.
 
 - Read tokens only as `t.name` and texts only as `s["name"]`.
 - Each `.part(...)` is on its own line and names the tokens of that element.
@@ -223,7 +223,7 @@ The export depends on them. Example: `MusicCard03.kt`.
 
 ### 6.6 Compose export
 
-The template file is the source. The exporter puts literals in place of `t.name` and `s["name"]`, removes the `.part(` lines, drops parameters and package, and adds the glass helpers when they are used.
+Each look of a block and each template has its own short piece of code in `:core:render`. The exporter joins the pieces of a design, puts in its values and texts, and adds the imports and the blur library when they are used. The tests compile every look.
 
 ### 6.7 Recipe
 

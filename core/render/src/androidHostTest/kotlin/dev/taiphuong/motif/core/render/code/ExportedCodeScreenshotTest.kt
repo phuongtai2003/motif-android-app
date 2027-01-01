@@ -23,7 +23,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import dev.taiphuong.motif.core.render.DesignView
-import dev.taiphuong.motif.core.render.LocalDesignMoves
 import dev.taiphuong.motif.core.render.blocks.rememberCountLines
 import dev.taiphuong.motif.core.render.blocks.withFontOf
 import dev.taiphuong.motif.core.render.designTextStyle
@@ -32,11 +31,19 @@ import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.guessLinesInWidestFont
 import dev.taiphuong.motif.domain.design.blocks.pageSizeOf
 import dev.taiphuong.motif.domain.design.blocks.placeBlocks
+import exported.biscuit.BiscuitAlert
 import exported.brutalist.Brutalist
+import exported.cta.CallToActionButtonPair
 import exported.glass.Glass
+import exported.hive.HiveBar
+import exported.karaoke.KaraokeNight
+import exported.moon.MoonSleep
+import exported.music.MusicPlayerCard
 import exported.playful.Playful
 import exported.retro.Retro
+import exported.sampler.SampleCard
 import exported.special.CashX
+import exported.water.HighWater
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 import kotlin.test.assertEquals
@@ -48,6 +55,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
 
 private const val GAP = 40
+private const val TEMPLATE_WIDTH = 360
+private const val TEMPLATE_HEIGHT = 450
 
 private val exportedCode: Map<String, @Composable () -> Unit> = mapOf(
     "playful" to { Playful() },
@@ -55,12 +64,20 @@ private val exportedCode: Map<String, @Composable () -> Unit> = mapOf(
     "brutalist" to { Brutalist() },
     "retro" to { Retro() },
     "special" to { CashX() },
+    "karaoke" to { KaraokeNight() },
+    "moon" to { MoonSleep() },
+    "water" to { HighWater() },
+    "biscuit" to { BiscuitAlert() },
+    "hive" to { HiveBar() },
+    "cta" to { CallToActionButtonPair() },
+    "music" to { MusicPlayerCard() },
+    "sampler" to { SampleCard() },
 )
 
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 internal class ExportedCodeScreenshotTest(private val design: ExportedDesign) {
-    private val widthDp = pageSizeOf(checkNotNull(design.recipe.blocks).type).width.toInt()
+    private val widthDp = design.recipe.blocks?.let { pageSizeOf(it.type).width.toInt() } ?: TEMPLATE_WIDTH
 
     init {
         val windowWidth = 2 * widthDp + GAP
@@ -93,9 +110,7 @@ internal class ExportedCodeScreenshotTest(private val design: ExportedDesign) {
             horizontalArrangement = Arrangement.spacedBy(GAP.dp),
         ) {
             Box(Modifier.size(widthDp.dp, heightDp.dp).testTag("app")) {
-                CompositionLocalProvider(LocalDesignMoves provides false) {
-                    DesignView(design.recipe, highlightedToken = null, Modifier.fillMaxSize())
-                }
+                DesignView(design.recipe, highlightedToken = null, Modifier.fillMaxSize())
             }
             Box(Modifier.size(widthDp.dp, heightDp.dp).testTag("exported")) { exportedCode.getValue(design.name)() }
         }
@@ -117,7 +132,7 @@ internal class ExportedCodeScreenshotTest(private val design: ExportedDesign) {
 }
 
 private fun ExportedDesign.fullHeight(countLines: CountLines): Int {
-    val arrangement = checkNotNull(recipe.blocks)
+    val arrangement = recipe.blocks ?: return TEMPLATE_HEIGHT
     val size = pageSizeOf(arrangement.type)
     val space = recipe.toDesignTokens().space.value.roundToInt()
     val page = placeBlocks(arrangement, space, size.width, size.height, countLines)
