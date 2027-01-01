@@ -11,6 +11,8 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import kotlin.test.Test
 
+private const val MILLIS_UNTIL_BAR_MOVED = 1_000L
+
 @OptIn(ExperimentalTestApi::class)
 class DetailScreenScreenshotTest {
     @Test
@@ -43,7 +45,7 @@ class DetailScreenScreenshotTest {
         "selectedPhrase",
         musicCardState.copy(highlightedToken = "radius"),
         darkTheme = false,
-    )
+    ) { scrollToPrompt() }
 
     @Test
     fun tabletSize() = capture("tabletSize", musicCardState.copy(size = DesignSize.TABLET), darkTheme = false)
@@ -99,10 +101,18 @@ class DetailScreenScreenshotTest {
     fun stageSizesDark() = captureStages("stageSizesDark", 380, 1029) { StageSizesPicture(darkTheme = true) }
 
     @Test
-    fun questionLight() = capture("questionLight", musicCardState.copy(asksToKeepChanges = true), darkTheme = false)
+    fun questionLight() = capture(
+        "questionLight",
+        musicCardState.copy(asksBefore = AfterChanges.GoBack),
+        darkTheme = false,
+    )
 
     @Test
-    fun questionDark() = capture("questionDark", musicCardState.copy(asksToKeepChanges = true), darkTheme = true)
+    fun questionDark() = capture(
+        "questionDark",
+        musicCardState.copy(asksBefore = AfterChanges.GoBack),
+        darkTheme = true,
+    )
 
     @Test
     fun blocksScreen() = capture("blocksScreen", brothBuddyState, darkTheme = false)
@@ -128,6 +138,36 @@ class DetailScreenScreenshotTest {
         capture("blocksWide", brothBuddyState, darkTheme = false, widthDp = 1280, heightDp = 800, density = 2f)
 
     @Test
+    fun remixWorkingLight() = captureWorking("remixWorkingLight", remixWorking, darkTheme = false)
+
+    @Test
+    fun remixVersions() = capture("remixVersions", twoVersions, darkTheme = false)
+
+    @Test
+    fun remixWorkingVersions() = captureWorking("remixWorkingVersions", twoVersionsWorking, darkTheme = false)
+
+    @Test
+    fun remixFourVersionsLight() = capture("remixFourVersionsLight", fourVersions, darkTheme = false)
+
+    @Test
+    fun remixNoModel() = capture("remixNoModel", remixWithoutModel, darkTheme = false)
+
+    @Test
+    fun remixNothingChanged() = capture("remixNothingChanged", remixWithoutChange, darkTheme = false)
+
+    @Test
+    fun remixFailed() = capture("remixFailed", remixTooSlow, darkTheme = false)
+
+    @Test
+    fun remixWorkingDark() = captureWorking("remixWorkingDark", remixWorking, darkTheme = true)
+
+    @Test
+    fun remixFourVersionsDark() = capture("remixFourVersionsDark", fourVersions, darkTheme = true)
+
+    @Test
+    fun remixQuestion() = capture("remixQuestion", questionBeforeVersion, darkTheme = false)
+
+    @Test
     fun vaguePrompt() = capture("vaguePrompt", brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
 
     @Test
@@ -151,10 +191,14 @@ class DetailScreenScreenshotTest {
     }
 
     private fun captureAllPanels(name: String, state: DetailUiState, darkTheme: Boolean) =
-        capture(name, state, darkTheme, heightDp = 3900, density = 2f)
+        capture(name, state, darkTheme, heightDp = 4450, density = 2f)
+
+    private fun captureWorking(name: String, state: DetailUiState, darkTheme: Boolean) =
+        capture(name, state, darkTheme, stoppedAtMillis = MILLIS_UNTIL_BAR_MOVED)
 
     private fun captureCopyMenu(name: String, includeScreenSizes: Boolean, darkTheme: Boolean) =
         capture(name, musicCardState.copy(includeScreenSizes = includeScreenSizes), darkTheme) {
+            scrollToPrompt()
             onNodeWithContentDescription("More copy options").performSemanticsAction(SemanticsActions.OnClick)
         }
 
@@ -169,6 +213,7 @@ class DetailScreenScreenshotTest {
         heightDp: Int = 915,
         density: Float = 3f,
         fontScale: Float = 1f,
+        stoppedAtMillis: Long? = null,
         beforePicture: SkikoComposeUiTest.() -> Unit = {},
     ) = iosPicture(
         name = "${this::class.qualifiedName}.$name",
@@ -176,6 +221,7 @@ class DetailScreenScreenshotTest {
         heightDp = heightDp,
         density = density,
         fontScale = fontScale,
+        stoppedAtMillis = stoppedAtMillis,
         beforePicture = beforePicture,
     ) {
         DetailPicture(state, darkTheme)

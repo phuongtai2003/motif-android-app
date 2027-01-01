@@ -19,6 +19,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private const val MILLIS_INTO_PROGRESS = 900L
+
+private val askingState = musicCardState.copy(asksBefore = AfterChanges.GoBack)
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w412dp-h915dp-xxhdpi")
@@ -46,25 +50,27 @@ class DetailScreenScreenshotTest {
     fun expanded() = capture(musicCardState.copy(isExpanded = true), darkTheme = false)
 
     @Test
-    fun selectedPhrase() = capture(musicCardState.copy(highlightedToken = "radius"), darkTheme = false)
+    fun selectedPhrase() = capture(musicCardState.copy(highlightedToken = "radius"), darkTheme = false) {
+        scrollToPrompt()
+    }
 
     @Test
     fun tabletSize() = capture(musicCardState.copy(size = DesignSize.TABLET), darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun controlsLight() = capture(smoothPressState, darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun controlsDark() = capture(smoothPressState, darkTheme = true)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun locksLight() = capture(stateWithLocks, darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun locksDark() = capture(stateWithLocks, darkTheme = true)
 
     @Test
@@ -108,10 +114,10 @@ class DetailScreenScreenshotTest {
     fun stageSizesDark() = captureStages { StageSizesPicture(darkTheme = true) }
 
     @Test
-    fun questionLight() = captureQuestion(darkTheme = false)
+    fun questionLight() = captureQuestion(askingState, darkTheme = false)
 
     @Test
-    fun questionDark() = captureQuestion(darkTheme = true)
+    fun questionDark() = captureQuestion(askingState, darkTheme = true)
 
     @Test
     fun blocksScreen() = capture(brothBuddyState, darkTheme = false)
@@ -137,6 +143,36 @@ class DetailScreenScreenshotTest {
     fun blocksWide() = capture(brothBuddyState, darkTheme = false)
 
     @Test
+    fun remixWorkingLight() = captureWorking(remixWorking, darkTheme = false)
+
+    @Test
+    fun remixVersions() = capture(twoVersions, darkTheme = false)
+
+    @Test
+    fun remixWorkingVersions() = captureWorking(twoVersionsWorking, darkTheme = false)
+
+    @Test
+    fun remixFourVersionsLight() = capture(fourVersions, darkTheme = false)
+
+    @Test
+    fun remixNoModel() = capture(remixWithoutModel, darkTheme = false)
+
+    @Test
+    fun remixNothingChanged() = capture(remixWithoutChange, darkTheme = false)
+
+    @Test
+    fun remixFailed() = capture(remixTooSlow, darkTheme = false)
+
+    @Test
+    fun remixWorkingDark() = captureWorking(remixWorking, darkTheme = true)
+
+    @Test
+    fun remixFourVersionsDark() = capture(fourVersions, darkTheme = true)
+
+    @Test
+    fun remixQuestion() = captureQuestion(questionBeforeVersion, darkTheme = false)
+
+    @Test
     fun vaguePrompt() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
 
     @Test
@@ -159,17 +195,25 @@ class DetailScreenScreenshotTest {
         composeRule.onRoot().captureRoboImage()
     }
 
+    private fun captureWorking(state: DetailUiState, darkTheme: Boolean) {
+        composeRule.mainClock.autoAdvance = false
+        show(state, darkTheme)
+        composeRule.mainClock.advanceTimeBy(MILLIS_INTO_PROGRESS)
+        composeRule.onRoot().captureRoboImage()
+    }
+
     @OptIn(ExperimentalRoborazziApi::class)
     private fun captureCopyMenu(includeScreenSizes: Boolean, darkTheme: Boolean) {
         show(musicCardState.copy(includeScreenSizes = includeScreenSizes), darkTheme)
+        scrollToPrompt()
         composeRule.onNodeWithContentDescription("More copy options").performSemanticsAction(SemanticsActions.OnClick)
         composeRule.waitForIdle()
         captureScreenRoboImage()
     }
 
     @OptIn(ExperimentalRoborazziApi::class)
-    private fun captureQuestion(darkTheme: Boolean) {
-        show(musicCardState.copy(asksToKeepChanges = true), darkTheme)
+    private fun captureQuestion(state: DetailUiState, darkTheme: Boolean) {
+        show(state, darkTheme)
         composeRule.waitForIdle()
         captureScreenRoboImage()
     }

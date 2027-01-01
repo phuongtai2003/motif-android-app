@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
+private const val OFF_ALPHA = 0.38f
 private val ToggleSize = 40.dp
 
 @Composable
@@ -33,6 +35,7 @@ fun StickerToggleButton(
     name: String,
     stateName: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
     contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     contentColorWhenOff: Color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -51,11 +54,13 @@ fun StickerToggleButton(
         modifier = modifier
             .minimumInteractiveComponentSize()
             .size(ToggleSize)
+            .alpha(if (enabled) 1f else OFF_ALPHA)
             .semantics {
                 role = Role.Switch
                 contentDescription = name
                 stateDescription = stateName
             },
+        enabled = enabled,
         shape = circleToCookieShape(cookieFraction),
         color = stickerColor,
         contentColor = if (isOn) contentColor else contentColorWhenOff,

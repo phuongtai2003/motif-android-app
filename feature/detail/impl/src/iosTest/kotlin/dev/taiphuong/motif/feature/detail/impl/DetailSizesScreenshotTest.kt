@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalPlatformWindowInsets
 import androidx.compose.ui.platform.PlatformInsets
 import androidx.compose.ui.platform.PlatformWindowInsets
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -78,6 +79,21 @@ class DetailSizesScreenshotTest {
     @Test
     fun landscapeKeyboardDark() = captureKeyboard("landscapeKeyboardDark", darkTheme = true)
 
+    @Test
+    fun remixWidth360() = capture("remixWidth360", 360, 800, density = 2f, darkTheme = false, state = twoVersions)
+
+    @Test
+    fun remixPane() = capture("remixPane", 704, 800, density = 2f, darkTheme = false, state = twoVersions)
+
+    @Test
+    fun remixLargeFont() =
+        capture("remixLargeFont", 412, 915, density = 2f, darkTheme = false, fontScale = 2f, state = twoVersions)
+
+    @Test
+    fun remixLandscapeKeyboard() = captureKeyboard("remixLandscapeKeyboard", darkTheme = false, twoVersions) {
+        onNodeWithText("Or say what should change").performScrollTo().performClick()
+    }
+
     private fun capturePane(name: String, widthDp: Int, heightDp: Int, density: Float, darkTheme: Boolean) =
         capture(name, widthDp, heightDp, density, darkTheme)
 
@@ -98,11 +114,17 @@ class DetailSizesScreenshotTest {
         darkTheme: Boolean,
         fontScale: Float = 1f,
         tabletopFold: Rect? = null,
+        state: DetailUiState = musicCardState,
     ) = iosPicture("${this::class.qualifiedName}.$name", widthDp, heightDp, density, fontScale) {
-        DetailPicture(musicCardState, darkTheme, tabletopFold)
+        DetailPicture(state, darkTheme, tabletopFold)
     }
 
-    private fun captureKeyboard(name: String, darkTheme: Boolean) {
+    private fun captureKeyboard(
+        name: String,
+        darkTheme: Boolean,
+        state: DetailUiState = musicCardState,
+        openField: SkikoComposeUiTest.() -> Unit = { openHexField() },
+    ) {
         val density = 2f
         val keyboardHeight = mutableIntStateOf(0)
         iosPicture(
@@ -111,13 +133,17 @@ class DetailSizesScreenshotTest {
             heightDp = 412,
             density = density,
             beforePicture = {
-                onNodeWithText("Primary").performScrollTo().performClick()
-                onNodeWithText("Hex").performScrollTo().performClick()
+                openField()
                 keyboardHeight.intValue = (KEYBOARD_HEIGHT_DP * density).toInt()
             },
         ) {
-            WithKeyboard(keyboardHeight.intValue) { DetailPicture(musicCardState, darkTheme) }
+            WithKeyboard(keyboardHeight.intValue) { DetailPicture(state, darkTheme) }
         }
+    }
+
+    private fun SkikoComposeUiTest.openHexField() {
+        onNodeWithText("Primary").performScrollTo().performClick()
+        onNodeWithText("Hex").performScrollTo().performClick()
     }
 }
 

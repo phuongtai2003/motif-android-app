@@ -23,7 +23,10 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.TokenWording
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
+import dev.taiphuong.motif.domain.design.repository.DesignVersion
+import dev.taiphuong.motif.domain.design.repository.VersionKind
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.generation.remix.RemixWish
 import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
 
 internal val musicCardDesign = sampleDesign(1, "Tidal Glass")
@@ -103,6 +106,57 @@ internal val ringRingState = blocksStateOf(
     numbers = listOf(100, 0, 2, 18, 4),
     font = "sans",
     looks = listOf(BlockLook.BUTTON_SHADOW),
+)
+
+private val brothBuddyOriginal = versionOf(brothBuddyState, id = 1, VersionKind.First)
+private val calmerState = brothBuddyState.withLook(
+    colors = listOf("#FDFCFB", "#F2F0E9", "#C6735B", "#E0A87F", "#4A332D"),
+    radius = 12,
+    borderWidth = 0,
+    font = "sans",
+)
+private val byHandState = calmerState.withLook(
+    colors = listOf("#FDFCFB", "#F2F0E9", "#C6735B", "#E0A87F", "#4A332D"),
+    radius = 32,
+    borderWidth = 2,
+    font = "serif",
+)
+private val darkerState = byHandState.withLook(
+    colors = listOf("#121212", "#1E1E1E", "#C8705A", "#D9A380", "#E0E0E0"),
+    radius = 32,
+    borderWidth = 2,
+    font = "serif",
+)
+private val calmerVersion = versionOf(calmerState, id = 2, VersionKind.Remix(RemixWish.CALMER.words))
+private val byHandVersion = versionOf(byHandState, id = 3, VersionKind.ByHand)
+private val darkerVersion = versionOf(darkerState, id = 4, VersionKind.Remix(RemixWish.DARKER.words))
+
+internal val remixWorking = brothBuddyState.copy(
+    remix = RemixUiState(hasModel = true, workingOn = RemixWish.CALMER.words),
+)
+internal val twoVersions = calmerState.copy(
+    design = calmerVersion.design,
+    versions = listOf(brothBuddyOriginal, calmerVersion),
+)
+internal val twoVersionsWorking = byHandState.copy(
+    design = calmerVersion.design,
+    versions = twoVersions.versions,
+    remix = RemixUiState(hasModel = true, workingOn = RemixWish.DARKER.words),
+)
+internal val fourVersions = darkerState.copy(
+    design = darkerVersion.design,
+    versions = twoVersions.versions + byHandVersion + darkerVersion,
+)
+internal val remixWithoutModel = brothBuddyState.copy(remix = RemixUiState(hasModel = false))
+internal val remixWithoutChange = brothBuddyState.copy(
+    remix = RemixUiState(text = "asdf", hasModel = true, problem = RemixProblem.NOTHING_CHANGED),
+)
+internal val remixTooSlow = twoVersions.copy(
+    remix = RemixUiState(text = "like a rainy evening", hasModel = true, problem = RemixProblem.TOO_SLOW),
+)
+internal val questionBeforeVersion = twoVersions.copy(
+    recipe = byHandState.recipe,
+    asksBefore = AfterChanges.ShowVersion(DesignId(1)),
 )
 
 internal val brothBuddyVagueState = brothBuddyState.withVaguePrompt(
@@ -221,6 +275,7 @@ private fun stateOf(recipe: Recipe) = DetailUiState(
     swatches = recipe.resolved(musicCard03).distinctColors(),
     prompt = compilePrompt(recipe, musicCard03, sampleTokenWording, includeScreenSizes = true),
     isLoading = false,
+    remix = RemixUiState(hasModel = true),
 )
 
 private fun blocksStateOf(
@@ -258,5 +313,27 @@ private fun blocksStateOf(
         swatches = recipe.distinctColors(),
         prompt = compilePrompt(recipe, manifest, sampleTokenWording, includeScreenSizes = true),
         isLoading = false,
+        remix = RemixUiState(hasModel = true),
     )
 }
+
+private fun DetailUiState.withLook(
+    colors: List<String>,
+    radius: Int,
+    borderWidth: Int,
+    font: String,
+): DetailUiState {
+    val newTokens = listOf("bg", "surface", "primary", "accent", "text").zip(colors.map(TokenValue::Color)).toMap() +
+        ("radius" to TokenValue.Number(radius)) +
+        ("borderWidth" to TokenValue.Number(borderWidth)) +
+        ("font" to TokenValue.Option(font))
+    val newRecipe = checkNotNull(recipe).run { copy(tokens = tokens + newTokens) }
+    return copy(
+        recipe = newRecipe,
+        swatches = newRecipe.distinctColors(),
+        prompt = compilePrompt(newRecipe, checkNotNull(manifest), sampleTokenWording, includeScreenSizes = true),
+    )
+}
+
+private fun versionOf(state: DetailUiState, id: Long, kind: VersionKind) =
+    DesignVersion(Design(DesignId(id), checkNotNull(state.recipe)), kind)
