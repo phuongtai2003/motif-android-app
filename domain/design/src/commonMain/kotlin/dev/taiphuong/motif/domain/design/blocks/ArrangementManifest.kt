@@ -108,7 +108,7 @@ private fun BlockArrangement.partOf(row: BlockRow): String {
 private fun BlockArrangement.panelSentence(): String? = when {
     rows.any { it.isOnPanel } ->
         "Panels are {surface}, {surfaceAlpha}, with {blur} behind them. " +
-            "Where they are see-through, a soft {accent} circle and a soft {primary} circle lie behind them."
+            "Where they are see-through, a large {accent} circle and a large {primary} circle lie behind them."
 
     kinds.any { lookOf(it) in looksInPanelColor } ->
         "The panel color is {surface}, {surfaceAlpha}, with {blur} behind it."
