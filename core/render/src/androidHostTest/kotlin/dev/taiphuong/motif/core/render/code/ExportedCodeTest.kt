@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.core.render.code
 
+import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
+import dev.taiphuong.motif.core.render.code.swiftui.swiftUiCodeOf
 import dev.taiphuong.motif.core.render.projectRoot
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import java.io.File
@@ -9,6 +11,8 @@ import org.junit.Test
 
 private const val EXPORTED_FOLDER = "core/render/src/androidHostTest/kotlin/exported"
 private const val NEW_FOLDER = "core/render/build/exported"
+private const val EXPORTED_SWIFT_FOLDER = "core/render/src/androidHostTest/swift"
+private const val NEW_SWIFT_FOLDER = "core/render/build/swift"
 
 class ExportedCodeTest {
     @Test
@@ -21,6 +25,23 @@ class ExportedCodeTest {
         }
         val names = changed.joinToString(" ") { "$NEW_FOLDER/${it.name}" }
         assertTrue(changed.isEmpty(), "The exported code changed. Look at it, then run: cp -r $names $EXPORTED_FOLDER/")
+    }
+
+    @Test
+    fun `the exported Swift files are what the app copies today`() {
+        val changed = exportedSwiftDesigns.filter {
+            swiftUiCodeOf(it.recipe) != it.swiftFileIn(EXPORTED_SWIFT_FOLDER).textOrNull()
+        }
+        changed.forEach { design ->
+            val newFile = design.swiftFileIn(NEW_SWIFT_FOLDER)
+            newFile.parentFile?.mkdirs()
+            newFile.writeText(swiftUiCodeOf(design.recipe))
+        }
+        val files = changed.joinToString(" ") { "$NEW_SWIFT_FOLDER/${it.fileName}.swift" }
+        assertTrue(
+            changed.isEmpty(),
+            "The exported Swift code changed. Look at it, then run: cp $files $EXPORTED_SWIFT_FOLDER/",
+        )
     }
 
     @Test
@@ -46,7 +67,9 @@ class ExportedCodeTest {
 }
 
 private fun ExportedDesign.fileIn(folder: String): File =
-    projectRoot.resolve("$folder/$name/${name.replaceFirstChar(Char::uppercase)}.kt")
+    projectRoot.resolve("$folder/$name/$fileName.kt")
+
+private fun ExportedDesign.swiftFileIn(folder: String): File = projectRoot.resolve("$folder/$fileName.swift")
 
 private fun ExportedDesign.codeInPackage(): String =
     composeCodeOf(recipe).file.replaceFirst("import ", "package exported.$name\n\nimport ")

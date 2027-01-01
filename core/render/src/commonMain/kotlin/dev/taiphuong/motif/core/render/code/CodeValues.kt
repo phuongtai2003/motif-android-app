@@ -1,10 +1,6 @@
 package dev.taiphuong.motif.core.render.code
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.TweenSpec
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.render.DesignTokens
@@ -14,23 +10,29 @@ import dev.taiphuong.motif.domain.design.blocks.gapOnPanel
 import kotlin.math.roundToInt
 
 internal const val ON_PANEL = "OnPanel"
+private const val PRESSED_SCALE = 0.93f
 private val OutlineWithoutBorder = 1.5.dp
-private val namesForEqualValues = listOf("TextColor", "Primary", "Corners")
-private val namesThatStay = setOf("Background", "PanelColor", "FillColor", "AccentCircle", "PrimaryCircle")
-private val borderOfDesign = Regex("""\n *\.border\(BorderWidth, \w+, \w+\)""")
 
 internal class CodeValues(
-    private val ofPage: Map<String, String>,
-    private val ofPanel: Map<String, String>,
-    private val literals: Map<String, String>,
+    private val language: CodeLanguage,
+    ofPage: Map<String, String>,
+    ofPanel: Map<String, String>,
+    literals: Map<String, String>,
 ) {
-    private val values = ofPage + ofPanel.mapKeys { it.key + ON_PANEL }
-    private val hasBorder = "BorderWidth" in literals
+    private val ofPage = ofPage.mapKeys { language.name(it.key) }
+    private val ofPanel = ofPanel.mapKeys { language.name(it.key) }
+    private val literals = literals.mapKeys { language.name(it.key) }
+    private val values = this.ofPage + this.ofPanel.mapKeys { it.key + ON_PANEL }
+    private val textColor = language.name("TextColor")
+    private val namesForEqualValues = listOf("TextColor", "Primary", "Corners").map(language::name)
+    private val namesThatStay =
+        listOf("Background", "PanelColor", "FillColor", "AccentCircle", "PrimaryCircle").map(language::name)
 
     val names: Set<String> = values.keys
 
     fun putInto(piece: String, isOnPanel: Boolean): String {
-        val drawn = if (hasBorder) piece else borderOfDesign.replace(piece, "")
+        val hasBorder = language.name("BorderWidth") in literals
+        val drawn = if (hasBorder) piece else language.borderOfDesign.replace(piece, "")
         return drawn.replaceWords { word -> literals[word] ?: nameOf(word, isOnPanel) }
     }
 
@@ -38,7 +40,7 @@ internal class CodeValues(
         val namesInCode = namesIn(code)
         val namesInValues = values.filterKeys { it in namesInCode }.values.flatMap(::namesIn)
         return values.filterKeys { it in namesInCode + namesInValues }
-            .map { (name, value) -> "private val $name = $value" }
+            .map { (name, value) -> language.definition(name, value) }
     }
 
     private fun nameOf(word: String, isOnPanel: Boolean): String {
@@ -47,47 +49,48 @@ internal class CodeValues(
         return when {
             word in namesThatStay -> if (ofPage[word] == value) word else word + ON_PANEL
             nameOfEqualValue != null -> nameOfEqualValue
-            isOnPanel && ofPanel["TextColor"] == value -> "TextColor$ON_PANEL"
+            isOnPanel && ofPanel[textColor] == value -> textColor + ON_PANEL
             ofPage[word] == value -> word
             else -> word + ON_PANEL
         }
     }
 }
 
-internal fun codeValuesOf(tokens: DesignTokens): CodeValues {
+internal fun codeValuesOf(tokens: DesignTokens, language: CodeLanguage): CodeValues {
     val colors = tokens.pageColors()
     val textOnPanel = if (colors.onPanel.text == colors.onPage.text) "TextColor" else "TextColor$ON_PANEL"
     return CodeValues(
+        language = language,
         ofPage = mapOf(
-            "Background" to tokens.bg.code(),
-            "PanelColor" to tokens.surface.copy(alpha = tokens.surfaceAlpha).code(),
-        ) + colorsOf(colors.onPage, textName = "TextColor") + mapOf(
-            "AccentCircle" to colors.accentCircle.code(),
-            "PrimaryCircle" to colors.primaryCircle.code(),
-        ) + cornersOf(tokens.radius) + mapOf("PressMotion" to tokens.pressMotion()),
-        ofPanel = colorsOf(colors.onPanel, textName = textOnPanel),
-        literals = literalsOf(tokens),
+            "Background" to language.color(tokens.bg),
+            "PanelColor" to language.color(tokens.surface.copy(alpha = tokens.surfaceAlpha)),
+        ) + language.colorsOf(colors.onPage, textName = "TextColor") + mapOf(
+            "AccentCircle" to language.color(colors.accentCircle),
+            "PrimaryCircle" to language.color(colors.primaryCircle),
+        ) + language.cornersOf(tokens.radius) + mapOf("PressMotion" to language.pressMotion(tokens.press)),
+        ofPanel = language.colorsOf(colors.onPanel, textName = textOnPanel),
+        literals = literalsOf(tokens, language),
     )
 }
 
-private fun colorsOf(colors: BlockColors, textName: String): Map<String, String> = mapOf(
-    "TextColor" to colors.text.code(),
-    "QuietText" to colors.quiet.code(),
-    "LineColor" to "$textName.copy(alpha = ${colors.line.alphaCode()}f)",
-    "TrackColor" to "$textName.copy(alpha = ${colors.track.alphaCode()}f)",
-    "Primary" to colors.primary.code(),
-    "OnPrimary" to colors.onPrimary.code(),
-    "PrimaryText" to colors.strong.code(),
-    "Accent" to colors.accent.code(),
-    "OnAccent" to colors.onAccent.code(),
-    "FillColor" to colors.fill.code(),
-    "FillText" to colors.textOnFill.code(),
-    "QuietOnFill" to colors.quietOnFill.code(),
-    "EmptyStar" to colors.track.compositeOver(colors.behind).code(),
-    "ThumbEdge" to colors.behind.code(),
+private fun CodeLanguage.colorsOf(colors: BlockColors, textName: String): Map<String, String> = mapOf(
+    "TextColor" to color(colors.text),
+    "QuietText" to color(colors.quiet),
+    "LineColor" to fadedColor(name(textName), colors.line.alpha),
+    "TrackColor" to fadedColor(name(textName), colors.track.alpha),
+    "Primary" to color(colors.primary),
+    "OnPrimary" to color(colors.onPrimary),
+    "PrimaryText" to color(colors.strong),
+    "Accent" to color(colors.accent),
+    "OnAccent" to color(colors.onAccent),
+    "FillColor" to color(colors.fill),
+    "FillText" to color(colors.textOnFill),
+    "QuietOnFill" to color(colors.quietOnFill),
+    "EmptyStar" to color(colors.track.compositeOver(colors.behind)),
+    "ThumbEdge" to color(colors.behind),
 )
 
-private fun cornersOf(radius: Dp): Map<String, String> = mapOf(
+private fun CodeLanguage.cornersOf(radius: Dp): Map<String, String> = mapOf(
     "Corners" to corners(radius),
     "MarkerCorners" to corners(minOf(radius, 20.dp)),
     "CardCorners" to corners(minOf(radius, 20.dp)),
@@ -95,7 +98,7 @@ private fun cornersOf(radius: Dp): Map<String, String> = mapOf(
     "TagCorners" to corners(minOf(radius, 16.dp)),
     "HeaderCorners" to corners(minOf(radius * 0.5f, 12.dp)),
     "BoxCorners" to corners(minOf(radius * 0.4f, 8.dp)),
-    "BarCorners" to minOf(radius / 2, 12.dp).code().let { "RoundedCornerShape(topStart = $it, topEnd = $it)" },
+    "BarCorners" to minOf(radius / 2, 12.dp).let { corners(it, it, 0.dp, 0.dp) },
     "ProgressCorners" to corners(minOf(radius, 7.dp)),
     "PieceCorners" to corners(minOf(radius * 0.3f, 8.dp)),
     "ButtonCorners" to corners(minOf(radius, 29.dp)),
@@ -110,33 +113,20 @@ private fun cornersOf(radius: Dp): Map<String, String> = mapOf(
     "NavigationCorners" to corners(minOf(radius, 20.dp)),
 ) + messageCornersOf(round = minOf(radius, 20.dp), sharp = minOf(radius, 4.dp))
 
-private fun messageCornersOf(round: Dp, sharp: Dp): Map<String, String> = if (round == sharp) {
+private fun CodeLanguage.messageCornersOf(round: Dp, sharp: Dp): Map<String, String> = if (round == sharp) {
     mapOf("MyMessageCorners" to corners(round), "MessageCorners" to corners(round))
 } else {
     mapOf(
-        "MyMessageCorners" to "RoundedCornerShape(${round.code()}, ${round.code()}, ${sharp.code()}, ${round.code()})",
-        "MessageCorners" to "RoundedCornerShape(${round.code()}, ${round.code()}, ${round.code()}, ${sharp.code()})",
+        "MyMessageCorners" to corners(round, round, sharp, round),
+        "MessageCorners" to corners(round, round, round, sharp),
     )
 }
 
-internal fun corners(radius: Dp): String = "RoundedCornerShape(${radius.code()})"
-
-internal fun literalsOf(tokens: DesignTokens): Map<String, String> = listOfNotNull(
-    ("BorderWidth" to tokens.borderWidth.code()).takeIf { tokens.borderWidth > 0.dp },
-    "OutlineWidth" to (if (tokens.borderWidth > 0.dp) tokens.borderWidth else OutlineWithoutBorder).code(),
-    "PanelPadding" to tokens.space.code(),
-    "PanelGap" to gapOnPanel(tokens.space.value.roundToInt()).roundToInt().dp.code(),
-    "BlurRadius" to tokens.blur.code(),
-    "PressedScale" to "0.93f",
+internal fun literalsOf(tokens: DesignTokens, language: CodeLanguage): Map<String, String> = listOfNotNull(
+    ("BorderWidth" to language.length(tokens.borderWidth)).takeIf { tokens.borderWidth > 0.dp },
+    "OutlineWidth" to language.length(if (tokens.borderWidth > 0.dp) tokens.borderWidth else OutlineWithoutBorder),
+    "PanelPadding" to language.length(tokens.space),
+    "PanelGap" to language.length(gapOnPanel(tokens.space.value.roundToInt()).roundToInt().dp),
+    "BlurRadius" to language.blurRadius(tokens.blur),
+    "PressedScale" to language.factor(PRESSED_SCALE),
 ).toMap()
-
-internal fun DesignTokens.pressMotion(): String {
-    val motion = press
-    if (motion !is TweenSpec) return "spring<Float>(dampingRatio = 0.45f, stiffness = 500f)"
-    val easing = if (motion.easing == LinearEasing) "LinearEasing" else "FastOutSlowInEasing"
-    return "tween<Float>(${motion.durationMillis}, easing = $easing)"
-}
-
-internal fun Color.code(): String = "Color(0x${toArgb().toUInt().toString(16).uppercase().padStart(8, '0')})"
-
-private fun Color.alphaCode(): String = ((alpha * 100).roundToInt() / 100f).toString()

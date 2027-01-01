@@ -2,14 +2,14 @@
 
 Status: Clarified
 
-A design can become Compose code (F7), or a calmer or warmer version of itself (F8). The user sees what a vague prompt leaves open (F10), and practices by writing the prompt of a design (F9). The app icon can take the colors of each theme (F16).
+A design can become Compose or SwiftUI code (F7), or a calmer or warmer version of itself (F8). The user sees what a vague prompt leaves open (F10), and practices by writing the prompt of a design (F9). The app icon can take the colors of each theme (F16).
 
 ## Flow
 
 **Prompt sheet,** in the reel, and the same panel in Customize
-1. Three buttons choose what the panel shows: "Full", "Vague" or "Code". It always opens with "Full".
+1. Four buttons choose what the panel shows: "Full", "Vague", "Compose" or "SwiftUI". It always opens with "Full".
 2. "Vague" shows a short prompt, three other designs that fit it just as well, and the details it leaves open.
-3. "Code" shows the design as Compose code.
+3. "Compose" and "SwiftUI" show the design as code.
 4. "Copy" copies what is shown.
 
 **Remix,** the first panel in Customize
@@ -30,10 +30,17 @@ A design can become Compose code (F7), or a calmer or warmer version of itself (
 
 Code:
 
-- **AC-1** "Code" shows the design as it is now, also with unsaved changes. "Copy" copies a whole Kotlin file with its imports.
+- **AC-1** "Compose" shows the design as it is now, also with unsaved changes. "Copy" copies a whole Kotlin file with its imports.
 - **AC-2** The code compiles without a change for every look of every block and for the three templates, also when a text holds quotes, `$`, `\` or an emoji.
 - **AC-3** The compiled code looks like the design at 360 x 740 dp: same order, texts, colors, corners, borders and font.
 - **AC-4** The code needs only Foundation and Material 3, and `ui-tooling-preview` for its preview. When a design has blur, the first line names the library for it.
+
+SwiftUI code:
+
+- **AC-23** "SwiftUI" shows the design as it is now, also with unsaved changes. "Copy" copies the whole Swift file.
+- **AC-24** The file compiles without a change for iOS 17 and later, in Swift 5 and Swift 6 mode, for every look of every block and for the three templates, also when a text holds quotes, `\`, `\(x)`, `%@`, `*` or an emoji.
+- **AC-25** On an iPhone it looks like the design in Motif at 360 x 740: same order, texts, colors, corners, borders and font. A line may break at another word.
+- **AC-26** The file needs nothing but SwiftUI, also for blur. Its texts grow with the text size of the phone.
 
 Vague and full:
 
@@ -95,7 +102,7 @@ Tried on 1 January 2027 with the real Gemma 4 E2B on a computer. Times are token
 
 ## Out of scope
 
-- Saving the code as a file, other languages than Compose, colored code.
+- Saving the code as a file, other languages than Compose and SwiftUI, colored code.
 - Mixing two designs (F12), and remixing order, texts or looks.
 - Points, streaks and reminders in Practice.
 - An icon that follows light and dark by itself.

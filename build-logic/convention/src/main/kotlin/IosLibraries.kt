@@ -9,6 +9,7 @@ import kotlin.io.path.moveTo
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.Task
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskProvider
 
 private const val ENGINE_RELEASES = "https://github.com/google-ai-edge/LiteRT-LM/releases/download"
@@ -18,6 +19,8 @@ private const val ENGINE_LIBRARY_SHA256 = "45650db5a5012db342c76a8ada99c609aac86
 private const val CIPHER_RELEASES = "https://github.com/sqlcipher/SQLCipher.swift/releases/download"
 private const val CIPHER_ARCHIVE_SHA256 = "6f9bb444b0044ef5d05dd4fdcc85c0b4d4b5ce4ed938d7b6684c6b23fd4d960a"
 private const val CIPHER_LIBRARY_SHA256 = "475be81eb26868d936de01d282c0233896633ef89db4512a0506acc5ebbffa3d"
+
+private val swiftModes = listOf("5", "6")
 
 fun Project.engineLibraryFolder(): File =
     rootDir.resolve("engine/ios/${versionOf("litertlm-android")}/CLiteRTLM.xcframework")
@@ -42,6 +45,27 @@ fun Project.registerFetchCipherLibrary(): TaskProvider<Task> = registerFetchLibr
     librarySha256 = CIPHER_LIBRARY_SHA256,
     entries = listOf("SQLCipher.xcframework/ios-arm64/*", "SQLCipher.xcframework/ios-arm64_x86_64-simulator/*"),
 )
+
+fun Project.registerCompileSwift(taskName: String, folder: File): TaskProvider<Task> = tasks.register(taskName) {
+    val compiledModes = layout.buildDirectory.file("$taskName.txt").get().asFile
+    enabled = System.getProperty("os.name").startsWith("Mac")
+    inputs.dir(folder).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(compiledModes)
+    doLast {
+        swiftModes.forEach { mode -> compileSwift(folder, mode) }
+        compiledModes.writeText(swiftModes.joinToString())
+    }
+}
+
+private fun compileSwift(folder: File, mode: String) {
+    val files = folder.listFiles { file -> file.extension == "swift" }.orEmpty().sorted().map { it.path }
+    runCommand(
+        "xcrun", "--sdk", "iphonesimulator", "swiftc", "-typecheck", "-parse-as-library", "-warnings-as-errors",
+        "-target", "arm64-apple-ios17.0-simulator", "-swift-version", mode,
+        *files.toTypedArray(),
+        failure = "The Swift files in $folder don't compile in Swift $mode mode.",
+    )
+}
 
 private fun Project.versionOf(alias: String): String? = lib(alias).get().version
 

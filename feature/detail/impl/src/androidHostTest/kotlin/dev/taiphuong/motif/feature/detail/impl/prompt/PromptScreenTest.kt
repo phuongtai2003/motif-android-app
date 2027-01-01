@@ -16,7 +16,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
-import dev.taiphuong.motif.core.render.code.composeCodeOf
+import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyAtMidnight
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyCodeState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
