@@ -3,7 +3,9 @@ package dev.taiphuong.motif.domain.practice.usecase
 import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeTemplateRepository
+import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.domain.design.model.resolved
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -16,7 +18,12 @@ class FindPracticeDesignTest {
 
     @Test
     fun `a design is found also when a hundred newer ones came`() = runTest {
-        assertEquals(designs.first(), findPracticeDesign(DesignId(1)))
+        assertEquals(DesignId(1), findPracticeDesign(DesignId(1))?.id)
+    }
+
+    @Test
+    fun `values that the stored design lacks come from its template`() = runTest {
+        assertEquals(designs.first().recipe.resolved(musicCard03), findPracticeDesign(DesignId(1))?.recipe)
     }
 
     @Test

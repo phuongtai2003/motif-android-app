@@ -15,6 +15,7 @@ import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignVersion
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.rule.ShuffleLocks
@@ -166,11 +167,17 @@ internal class DetailViewModel(
                 if (design == null) {
                     send(DetailEffect.LeaveMissingDesign)
                 } else {
-                    _state.update { it.withMarksOf(design).copy(versions = versions) }
+                    val resolvedVersions = versions.map { it.resolved() }
+                    _state.update { it.withMarksOf(design).copy(versions = resolvedVersions) }
                     if (state.value.design == null) open(design)
                 }
             }
         }
+    }
+
+    private suspend fun DesignVersion.resolved(): DesignVersion {
+        val manifest = templateRepository.manifestOf(design.recipe) ?: return this
+        return copy(design = design.copy(recipe = design.recipe.resolved(manifest)))
     }
 
     private fun shuffle() {
