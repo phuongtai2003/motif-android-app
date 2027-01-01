@@ -212,7 +212,7 @@ The hour and the midnight run by script and don't count as device time. A tempor
 Pull request 1:
 
 - [x] Review: ten problems, all fixed (2 January 2027, 1aa06da0)
-- [ ] Testing
+- [x] Testing: T-1 to T-6, T-8 and T-9 pass on both platforms (2 January 2027, a3142eba)
 - [x] Security testing: three problems. The plan now names the stored members and what happens with a damaged `home.json`, and part 4 keeps the folder on iOS out of the backup (2 January 2027, 55bbdd95)
 
 Pull request 2:
