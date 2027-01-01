@@ -7,9 +7,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,7 +49,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private val IconSize = 62.dp
+private val ButtonSize = 72.dp
 private val IconShape = RoundedCornerShape(15.dp)
 private val RingWidth = 3.dp
 private val RingGap = 2.dp
@@ -57,13 +60,14 @@ private val CheckSize = 24.dp
 internal fun AppIconList(pickedIcon: AppIcon, onIconPick: (AppIcon) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GroupHeading(stringResource(Res.string.settings_app_icon), pickedName = stringResource(pickedIcon.label))
-        FlowRow(
-            modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
+        Row(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AppIcon.entries.forEach { icon ->
-                AppIconButton(icon, isSelected = icon == pickedIcon, onClick = { onIconPick(icon) })
+                AppIconButton(
+                    icon = icon,
+                    isSelected = icon == pickedIcon,
+                    onClick = { onIconPick(icon) },
+                    modifier = Modifier.weight(1f, fill = false).widthIn(max = ButtonSize).aspectRatio(1f),
+                )
             }
         }
         if (changesIconAfterLeaving) {
@@ -77,13 +81,18 @@ internal fun AppIconList(pickedIcon: AppIcon, onIconPick: (AppIcon) -> Unit) {
 }
 
 @Composable
-private fun AppIconButton(icon: AppIcon, isSelected: Boolean, onClick: () -> Unit) {
+private fun AppIconButton(
+    icon: AppIcon,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val description = stringResource(Res.string.settings_app_icon_description, stringResource(icon.label))
     val ringColor = MaterialTheme.colorScheme.primary
     val ring = if (isSelected) Modifier.border(RingWidth, ringColor, RingShape) else Modifier
     val interactionSource = remember { MutableInteractionSource() }
     Box(
-        modifier = Modifier
+        modifier = modifier
             .selectable(
                 selected = isSelected,
                 interactionSource = interactionSource,
@@ -101,7 +110,7 @@ private fun AppIconButton(icon: AppIcon, isSelected: Boolean, onClick: () -> Uni
                 .indication(interactionSource, ripple())
                 .then(ring)
                 .padding(RingWidth + RingGap)
-                .size(IconSize)
+                .fillMaxSize()
                 .clip(IconShape),
         )
         if (isSelected) {
