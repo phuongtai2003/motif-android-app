@@ -46,7 +46,10 @@ class WidgetPage(val area: WidgetArea, val key: PageKey, val texts: List<LiveTex
 fun HomeWidget.pageKeyOn(day: LocalDate): PageKey         // "always", "line 3" or a date
 fun daysLeft(until: LocalDate, today: LocalDate): Int     // never below 0
 
-interface WidgetPainter { suspend fun paint(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage? }
+interface WidgetPainter {
+    suspend fun paint(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage?
+    suspend fun paintPreview(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage?
+}
 interface HomeScreen {
     val showsWidgets: Boolean                             // false on iOS until part 4
     fun places(): Map<PlaceId, Set<WidgetArea>>
@@ -55,19 +58,21 @@ interface HomeScreen {
 }
 interface HomeWidgetRepository {
     suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget?   // null: no space
-    suspend fun widgetAt(place: PlaceId): HomeWidget?     // an unknown place takes the ready widget
-    suspend fun put(id: HomeWidgetId, place: PlaceId)
+    suspend fun widgetAt(place: PlaceId): HomeWidget?     // an unknown place takes the ready widget and keeps it
+    suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean
     suspend fun keepOnly(places: Set<PlaceId>)            // deletes the rest, except the ready widget
     suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage?
     suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey>
     suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean
+    suspend fun keepPages(id: HomeWidgetId, pages: Map<WidgetArea, Set<PageKey>>)   // deletes past days and old areas
 }
 class AddWidget { suspend operator fun invoke(recipe: Recipe, setup: WidgetSetup = None): AddWidgetResult }
 enum class AddWidgetResult { ASKED, BY_HAND, NEEDS_DAY, FAILED }
 class KeepWidgetsRight { suspend operator fun invoke() }  // updates each place, then draws ahead and deletes
 
 // :core:render, widget/
-@Composable fun HomeWidgetPage(recipe: Recipe, area: WidgetArea, day: LocalDate, liveTexts: LiveTexts?)
+class DayNames(val weekdays: List<String>, val months: List<String>)   // of the phone, Monday and January first
+@Composable fun HomeWidgetPage(recipe: Recipe, area: WidgetArea, day: LocalDate, liveTexts: LiveTexts?, daysLeft: Int, names: DayNames?)
 
 // :feature:widget:api (new)
 @Serializable data class AddWidgetNavKey(val designId: DesignId) : NavKey
@@ -120,7 +125,7 @@ home.json                       ready widget, widget of each place
 ```
 
 - Each file is written under another name and then renamed, the `.json` after its `.png`. A picture without its `.json` is drawn again.
-- A removed widget's folder goes at once. Opening Motif deletes all that are neither ready nor on the home screen.
+- A removed widget's folder goes at once, pictures of past days and of areas that are gone with the next run. Opening Motif deletes all that are neither ready nor on the home screen.
 - **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
 
 **App icons:** the tap aims at `MotifActivity`, never at one of the four `activity-alias` entries, with the same intent as the notifications (`OpenAppIntent.android.kt`). Motif comes back where it was, or starts on its first screen.
@@ -141,15 +146,15 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 ### Pull request 1: `milestone-11/3a-widget-values`, hidden
 
-- [ ] 1. `:domain:widget` (new): `model/`, `rule/` (`PageKey.kt`, `PagesToDraw.kt`, `DaysLeft.kt`), `repository/HomeWidgetRepository.kt`, `HomeScreen.kt`, `WidgetPainter.kt`. `WidgetBlocks.kt`: `blocksAt(day, daysLeft = 12)`, and `BlockArrangement.withCaption(text)`
-- [ ] 2. `core/render/widget/`: `LiveText.kt`, `HomeWidgetPage.kt` (new), `WidgetView.kt` (any area), `WidgetParts.kt`, `ValueWidget.kt`, `DateWidget.kt`. The marker encloses the whole word in all three fonts: in `mono` the "y" of "Friday" sticks out today. The recorded pictures of Motif stay the same (AC-6)
-- [ ] 3. `:data:widget` (new): `FileHomeWidgetRepository.kt` with okio, `mapper/`, the folder of each platform, Koin module (AC-9)
-- [ ] 4. `usecase/AddWidget.kt`, `usecase/KeepWidgetsRight.kt`, and fakes in `core/testing/fake/widget/` (AC-4, AC-8)
-- [ ] 5. `settings.gradle.kts`, `SharedModules.kt` (only `:data:widget`, because the use cases need the classes of step 6), `docs/project-overview.md`
+- [x] 1. `:domain:widget` (new): `model/`, `rule/` (`PageKey.kt`, `PagesToDraw.kt`, `DaysLeft.kt`), `repository/HomeWidgetRepository.kt`, `HomeScreen.kt`, `WidgetPainter.kt`. `WidgetBlocks.kt`: `blocksAt(day, daysLeft = 12)`, and `BlockArrangement.withCaption(text)`
+- [x] 2. `core/render/widget/`: `HomeWidgetPage.kt` (new, with `LiveTexts`), `WidgetView.kt` (any area), `WidgetParts.kt`, `ValueWidget.kt`, `DateWidget.kt`. The recorded pictures of Motif stay the same (AC-6)
+- [x] 3. `:data:widget` (new): `FileHomeWidgetRepository.kt` with okio, `mapper/`, the folder of each platform, Koin module (AC-9)
+- [x] 4. `usecase/AddWidget.kt`, `usecase/KeepWidgetsRight.kt`, and fakes in `core/testing/fake/widget/` (AC-4, AC-8)
+- [x] 5. `settings.gradle.kts`, `SharedModules.kt` (only `:data:widget`, because the use cases need the classes of step 6), `docs/project-overview.md`
 
 ### Pull request 2: `milestone-11/3b-home-screen`
 
-- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. Each update removes the old texts first. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
+- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
 - [ ] 7. `:feature:widget:api` and `addwidget/` in `commonMain`: contract, ViewModel, screen with form and three steps, preview, entry (AC-4)
 - [ ] 8. `ReelPage.kt`, `ReelBar.kt`, `ReelContract.kt`, `ReelViewModel.kt`, `strings.xml`, a new icon. In a low window the button keeps the padding of the bar at its right edge (AC-4)
 - [ ] 9. `SheetScenes.kt`, `MotifApp.kt`, `NavKeys.ios.kt`, `MainViewModel.kt` (`KeepWidgetsRight` in `enterApp`, after the first screen)

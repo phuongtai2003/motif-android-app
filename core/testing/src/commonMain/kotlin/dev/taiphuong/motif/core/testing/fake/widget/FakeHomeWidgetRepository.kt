@@ -1,0 +1,72 @@
+package dev.taiphuong.motif.core.testing.fake.widget
+
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.PlaceId
+import dev.taiphuong.motif.domain.widget.model.WidgetArea
+import dev.taiphuong.motif.domain.widget.model.WidgetPage
+import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
+
+class FakeHomeWidgetRepository : HomeWidgetRepository {
+    private var nextId = 1L
+    private val widgets = mutableMapOf<HomeWidgetId, HomeWidget>()
+    private val places = mutableMapOf<PlaceId, HomeWidgetId>()
+    private val pages = mutableMapOf<Triple<HomeWidgetId, WidgetArea, PageKey>, WidgetPage>()
+
+    var readyWidget: HomeWidget? = null
+        private set
+    var canStore: Boolean = true
+    var keptPlaces: Set<PlaceId>? = null
+        private set
+
+    override suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget? {
+        if (!canStore) return null
+        val widget = HomeWidget(HomeWidgetId(nextId++), recipe, setup)
+        widgets[widget.id] = widget
+        readyWidget = widget
+        return widget
+    }
+
+    override suspend fun widgetAt(place: PlaceId): HomeWidget? {
+        val existing = places[place]
+        if (existing != null) return widgets[existing]
+        val ready = readyWidget ?: return null
+        places[place] = ready.id
+        return ready
+    }
+
+    override suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean {
+        if (!canStore) return false
+        places[place] = id
+        return true
+    }
+
+    override suspend fun keepOnly(places: Set<PlaceId>) {
+        keptPlaces = places
+        this.places.keys.retainAll(places)
+        val keptIds = (this.places.values + listOfNotNull(readyWidget?.id)).toSet()
+        widgets.keys.retainAll(keptIds)
+        pages.keys.retainAll { it.first in keptIds }
+    }
+
+    override suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage? =
+        pages[Triple(id, area, key)]
+
+    override suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey> =
+        pages.keys.filter { it.first == id && it.second == area }.map { it.third }.toSet()
+
+    override suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean {
+        if (!canStore) return false
+        pages[Triple(id, page.area, page.key)] = page
+        return true
+    }
+
+    override suspend fun keepPages(id: HomeWidgetId, pages: Map<WidgetArea, Set<PageKey>>) {
+        this.pages.keys.retainAll { (widgetId, area, key) ->
+            widgetId != id || key in pages[area].orEmpty()
+        }
+    }
+}

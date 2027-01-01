@@ -37,11 +37,13 @@ graph TD
 | `:domain:practice` | Reading and scoring a guess, the average of past guesses, the pick of the next design |
 | `:domain:settings` | Appearance |
 | `:domain:taste` | Tastes, `ComboPicker`, the plan of a page, `AddQuickMix` |
+| `:domain:widget` | Home screen widgets, page keys, days left, drawing ahead, `AddWidget`, `KeepWidgetsRight` |
 | `:data:design` | Designs and collections in Room, the JSON assets |
 | `:data:generation` | `models.json`, downloads, the engine of each platform, the nightly job of each platform |
 | `:data:practice` | Past guesses in Room, without their text |
 | `:data:settings` | Appearance in DataStore |
 | `:data:taste` | Picks, answers and what the app learned about themes, styles and tones, in Room. Sliders and the step of onboarding in DataStore |
+| `:data:widget` | Home screen widgets and their drawn pages in `files/widgets/` |
 | `:core:model` | Small types that several domains share |
 | `:core:database` | Encrypted Room database, DAOs, passphrase |
 | `:core:datastore` | `SavedPreferences`, which reads and saves DataStore values and goes on after a read error, and the folder of the files on iOS |

@@ -5,6 +5,7 @@ import dev.taiphuong.motif.data.generation.di.generationDataModule
 import dev.taiphuong.motif.data.practice.di.practiceDataModule
 import dev.taiphuong.motif.data.settings.settingsDataModule
 import dev.taiphuong.motif.data.taste.di.tasteDataModule
+import dev.taiphuong.motif.data.widget.di.widgetDataModule
 import dev.taiphuong.motif.domain.design.di.designDomainModule
 import dev.taiphuong.motif.domain.generation.di.generationDomainModule
 import dev.taiphuong.motif.domain.practice.di.practiceDomainModule
@@ -33,6 +34,7 @@ val sharedModules: List<Module> = listOf(
     practiceDataModule,
     settingsDataModule,
     tasteDataModule,
+    widgetDataModule,
     designDomainModule,
     generationDomainModule,
     practiceDomainModule,

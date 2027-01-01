@@ -10,6 +10,7 @@ kotlin {
             implementation(projects.domain.practice)
             implementation(projects.domain.settings)
             implementation(projects.domain.taste)
+            implementation(projects.domain.widget)
             implementation(projects.core.model)
             implementation(libs.androidx.paging.common)
             implementation(libs.kotlinx.coroutines.test)

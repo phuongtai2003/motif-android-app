@@ -1,0 +1,78 @@
+package dev.taiphuong.motif.domain.widget.rule
+
+import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.defaultTokens
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
+import dev.taiphuong.motif.domain.widget.model.HomeWidget
+import dev.taiphuong.motif.domain.widget.model.HomeWidgetId
+import dev.taiphuong.motif.domain.widget.model.PageKey
+import dev.taiphuong.motif.domain.widget.model.WidgetSetup
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+
+class PageKeyTest {
+    private val lastDay = LocalDate(2027, 12, 31)
+    private val leapDay = LocalDate(2028, 2, 29)
+
+    @Test
+    fun `clock date countdown and weather always use the same page key`() {
+        listOf(WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.COUNTDOWN, WidgetKind.WEATHER).forEach { kind ->
+            val widget = widgetOf(kind)
+
+            assertEquals(PageKey("always"), widget.pageKeyOn(lastDay), "$kind")
+            assertEquals(PageKey("always"), widget.pageKeyOn(leapDay), "$kind")
+        }
+    }
+
+    @Test
+    fun `month and progress use the date as page key`() {
+        listOf(WidgetKind.MONTH, WidgetKind.PROGRESS).forEach { kind ->
+            val widget = widgetOf(kind)
+
+            assertEquals(PageKey("2027-12-31"), widget.pageKeyOn(lastDay), "$kind")
+            assertEquals(PageKey("2028-02-29"), widget.pageKeyOn(leapDay), "$kind")
+        }
+    }
+
+    @Test
+    fun `a seven line quote has seven distinct keys and repeats after seven days`() {
+        val quote = widgetOf(
+            WidgetKind.QUOTE,
+            "art: 📖\nlabel: Daily\n" + (1..7).joinToString("\n") { "title: Line $it" },
+        )
+
+        listOf(lastDay, leapDay).forEach { start ->
+            val keys = (0..7).map { quote.pageKeyOn(start.plus(it, DateTimeUnit.DAY)) }
+
+            assertEquals(7, keys.take(7).toSet().size, "$start")
+            assertEquals(keys.first(), keys.last(), "$start")
+            assertEquals(true, keys.all { it.value.startsWith("line ") }, "$start")
+        }
+    }
+
+    private fun widgetOf(kind: WidgetKind, lines: String? = null): HomeWidget {
+        val text = lines ?: when (kind) {
+            WidgetKind.CLOCK -> "art: 🍓\nlabel: Clock"
+            WidgetKind.DATE -> "art: 🌿"
+            WidgetKind.MONTH -> "art: 🐢\nlabel: Month"
+            WidgetKind.WEATHER -> "label: Hoi An"
+            WidgetKind.COUNTDOWN -> "art: ⛩️\nlabel: days until Japan"
+            WidgetKind.PROGRESS -> "art: 🚀"
+            WidgetKind.QUOTE -> "art: 📖\nlabel: Daily\ntitle: One"
+        }
+        val recipe = Recipe(
+            template = ARRANGED_TEMPLATE,
+            title = kind.name,
+            slots = emptyMap(),
+            tokens = defaultTokens,
+            tags = emptyList(),
+            blocks = checkNotNull(readWidget(text, kind)),
+        )
+        return HomeWidget(HomeWidgetId(1L), recipe, WidgetSetup.None)
+    }
+}
