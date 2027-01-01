@@ -39,6 +39,8 @@ interface DesignRepository {
 
     fun observeDesign(id: DesignId): Flow<Design?>
 
+    fun observeVersions(id: DesignId): Flow<List<DesignVersion>>
+
     fun observeSavedDesigns(): Flow<List<Design>>
 
     suspend fun save(id: DesignId): DesignWriteResult
@@ -52,6 +54,8 @@ interface DesignRepository {
     suspend fun saveCopy(parent: DesignId, recipe: Recipe): DesignWriteResult
 
     suspend fun saveCreated(recipe: Recipe, userPrompt: String): DesignWriteResult
+
+    suspend fun addRemix(of: DesignId, remix: Recipe, wish: String, changedByHand: Recipe?): DesignWriteResult
 
     suspend fun deleteOldDesigns()
 }

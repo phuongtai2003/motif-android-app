@@ -3,6 +3,7 @@ package dev.taiphuong.motif.domain.generation.di
 import dev.taiphuong.motif.domain.generation.arrange.ArrangeDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMore
+import dev.taiphuong.motif.domain.generation.remix.RemixDesign
 import dev.taiphuong.motif.domain.generation.usecase.CreateDesign
 import dev.taiphuong.motif.domain.generation.usecase.DeleteModel
 import dev.taiphuong.motif.domain.generation.usecase.DownloadModel
@@ -34,5 +35,6 @@ val generationDomainModule: Module = module {
     factoryOf(::MakeNightlyDesigns)
     factoryOf(::PickModel)
     factoryOf(::ReadDesignRequest)
+    factoryOf(::RemixDesign)
     factory { RunSortingBenchmark(get(), get()) }
 }

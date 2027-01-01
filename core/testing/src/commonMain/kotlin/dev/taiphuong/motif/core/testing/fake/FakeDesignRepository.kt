@@ -11,8 +11,10 @@ import dev.taiphuong.motif.domain.design.model.DesignSource
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.repository.DesignRepository
+import dev.taiphuong.motif.domain.design.repository.DesignVersion
 import dev.taiphuong.motif.domain.design.repository.DesignWriteResult
 import dev.taiphuong.motif.domain.design.repository.FeedWriteResult
+import dev.taiphuong.motif.domain.design.repository.VersionKind
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -127,6 +129,11 @@ class FakeDesignRepository(
     override fun observeDesign(id: DesignId): Flow<Design?> =
         storedDesigns.map { stored -> stored.find { it.design.id == id }?.design }
 
+    override fun observeVersions(id: DesignId): Flow<List<DesignVersion>> = storedDesigns.map { stored ->
+        val first = stored.find { it.design.id == id }?.firstVersion
+        stored.filter { it.firstVersion == first }.map { DesignVersion(it.design, it.versionKind) }
+    }
+
     override fun observeSavedDesigns(): Flow<List<Design>> = storedDesigns.map { stored ->
         stored.filter { it.design.isSaved }.sortedByDescending { it.saveNumber }.map { it.design }
     }
@@ -151,6 +158,19 @@ class FakeDesignRepository(
         return addSaved(recipe) { it.copy(userPrompt = userPrompt) }
     }
 
+    override suspend fun addRemix(
+        of: DesignId,
+        remix: Recipe,
+        wish: String,
+        changedByHand: Recipe?,
+    ): DesignWriteResult {
+        delay(writeMillis)
+        val parent = find(of)
+        if (failsWrites || parent == null) return DesignWriteResult.Failed
+        changedByHand?.let { addVersion(parent, it, wish = null) }
+        return DesignWriteResult.Written(addVersion(parent, remix, wish))
+    }
+
     override suspend fun deleteOldDesigns() {
         deleteOldCount++
     }
@@ -159,6 +179,18 @@ class FakeDesignRepository(
         val design = Design(nextId(), recipe, isSaved = true)
         storedDesigns.update { it + complete(StoredDesign(design, saveNumber = ++saveCount, feedNumber = null)) }
         return DesignWriteResult.Written(design.id)
+    }
+
+    private fun addVersion(parent: StoredDesign, recipe: Recipe, wish: String?): DesignId {
+        val version = StoredDesign(
+            design = Design(nextId(), recipe.copy(title = parent.design.title)),
+            parent = parent.firstVersion,
+            userPrompt = wish,
+            source = DesignSource.REMIX,
+            feedNumber = null,
+        )
+        storedDesigns.update { it + version }
+        return version.design.id
     }
 
     private fun feedNumberOf(stored: List<StoredDesign>): Long? = stored.mapNotNull { it.feedNumber }.maxOrNull()
@@ -213,6 +245,14 @@ class FakeDesignRepository(
         val feedNumber: Long? = 1,
         val visitNumber: Int? = null,
     ) {
+        private val isRemix: Boolean get() = source == DesignSource.REMIX
+        val firstVersion: DesignId? get() = if (isRemix) parent else design.id
+        val versionKind: VersionKind
+            get() = when {
+                !isRemix -> VersionKind.First
+                userPrompt == null -> VersionKind.ByHand
+                else -> VersionKind.Remix(userPrompt)
+            }
         val isInFeed: Boolean get() = feedNumber != null
         val isSeen: Boolean get() = visitNumber != null
         val isUnseenInFeed: Boolean get() = isInFeed && !isHidden && !isSeen
