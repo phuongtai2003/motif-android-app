@@ -18,9 +18,9 @@ private const val LONGEST_LINE = 120
 private val quotedText = Regex(""""[^"\\]*(?:\\.[^"\\]*)*"""")
 private val commaAfterLastArgument = Regex(""",\s*[)\]]""")
 private val definedName =
-    Regex("""(?m)^(?:private )?(?:struct|let|extension) (\w+)|^ {4}func (style)|^ {4}init\((hex)""")
+    Regex("""(?m)^(?:private )?(?:struct|func|let|extension) (\w+)|^ {4}func (style)|^ {4}init\((hex)""")
 
-private val everyKindToRead = """
+private val everyKind = """
     label: Today
     title: Soup
     art: 🍜
@@ -35,6 +35,24 @@ private val everyKindToRead = """
     cells: Mon | Ramen
     tags: Warm | Quick
     me: Two more minutes, then you can bring the bowls and the big spoon.
+    bars: 4 7 5.5 9 -2
+    curve: 3 7 9 8
+    ring: 82 | Of the soup is left
+    ring: 20 || ring: 64 | Warm
+    progress: 64 | Step 3 of 5 | 18 min left
+    player: 46 | 1:32 | 3:20
+    stars: 4.5
+    button: Start cooking
+    link: Not now
+    input: Add a note
+    switch: Keep it warm | on
+    slider: Heat | 64
+    stepper: Salt | -2
+    keys: 1 | | Delete
+    choice: Mild | Warm | Hot
+    days: October | 14
+    nav: 🍜 Soup | Shopping
+    loader: Heating the big pot
 """.trimIndent()
 
 class SwiftUiCodeOfTest {
@@ -79,13 +97,13 @@ class SwiftUiCodeOfTest {
     }
 
     private fun codeOfEveryLook(): List<String> {
-        val kinds = checkNotNull(readBlocks(everyKindToRead, ComponentType.SCREEN)).kinds
-        val linesOnPanel = everyKindToRead.lines().joinToString("\n") { "> $it" }
+        val kinds = checkNotNull(readBlocks(everyKind, ComponentType.SCREEN)).kinds
+        val linesOnPanel = everyKind.lines().joinToString("\n") { "> $it" }
         val palettes = listOf(midnight, midnight.copy(surface = "#FFFFFF"))
         return (0 until kinds.maxOf { it.looks.size }).flatMap { index ->
             val looks: Array<BlockLook> = kinds.map { it.looks[index % it.looks.size] }.toTypedArray()
             palettes.flatMap { palette ->
-                val onPage = recipeOf(everyKindToRead, *looks, palette = palette)
+                val onPage = recipeOf(everyKind, *looks, palette = palette)
                 val onPanel = recipeOf(linesOnPanel, *looks, palette = palette)
                 listOf(onPage, onPanel, onPage.withRowsOf(onPanel)).map(::swiftUiCodeOf)
             }

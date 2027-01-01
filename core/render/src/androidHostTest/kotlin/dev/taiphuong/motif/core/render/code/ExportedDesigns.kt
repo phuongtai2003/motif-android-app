@@ -315,18 +315,6 @@ internal val exportedDesigns: List<ExportedDesign> = designsWithEveryLook + list
     ExportedDesign("sampler", template("sampler_01")),
 )
 
-internal val kindsToRead = BlockKind.entries.filter { it <= BlockKind.CHAT }
-
-internal val exportedSwiftDesigns: List<ExportedDesign> =
-    (designsWithEveryLook + ExportedDesign("special", special)).map { ExportedDesign(it.name, it.recipe.onlyToRead()) }
-
-private fun Recipe.onlyToRead(): Recipe {
-    val arrangement = checkNotNull(blocks)
-    val rows = arrangement.rows.filter { row -> row.blocks.all { it.kind in kindsToRead } }
-    val looks = arrangement.looks.filterKeys { it in kindsToRead }
-    return copy(blocks = arrangement.copy(rows = rows, looks = looks))
-}
-
 private fun sample(title: String): Recipe = sampleRecipes.first { it.title == title }
 
 private fun template(id: String): Recipe = templateFiles.first { it.id == id }.defaults

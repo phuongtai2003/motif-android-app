@@ -5,15 +5,23 @@ private let panelColor = Color(hex: 0xFFFFFF)
 private let textColor = Color(hex: 0x2B1712)
 private let quietText = Color(hex: 0x65514B)
 private let lineColor = textColor.opacity(0.18)
+private let trackColor = textColor.opacity(0.14)
 private let primary = Color(hex: 0xC8452B)
 private let onPrimary = Color(hex: 0xFFFFFF)
 private let primaryText = Color(hex: 0xB74129)
 private let accent = Color(hex: 0xF2A541)
 private let onAccent = Color(hex: 0x111111)
+private let fillColor = Color(hex: 0xFFFFFF)
+private let emptyStar = Color(hex: 0xE1D5CD)
 private let corners = RoundedRectangle(cornerRadius: 32, style: .circular)
 private let cardCorners = RoundedRectangle(cornerRadius: 20, style: .circular)
 private let stickerCorners = RoundedRectangle(cornerRadius: 22, style: .circular)
 private let tagCorners = RoundedRectangle(cornerRadius: 16, style: .circular)
+private let barCorners = UnevenRoundedRectangle(
+    topLeadingRadius: 12, bottomLeadingRadius: 0, bottomTrailingRadius: 0, topTrailingRadius: 12, style: .circular
+)
+private let buttonCorners = RoundedRectangle(cornerRadius: 29, style: .circular)
+private let chipCorners = RoundedRectangle(cornerRadius: 20, style: .circular)
 private let myMessageCorners = UnevenRoundedRectangle(
     topLeadingRadius: 20, bottomLeadingRadius: 20, bottomTrailingRadius: 4, topTrailingRadius: 20, style: .circular
 )
@@ -23,6 +31,7 @@ private let messageCorners = UnevenRoundedRectangle(
 private let pressMotion = Animation.spring(response: 0.28, dampingFraction: 0.45)
 private let quietTextOnPanel = Color(hex: 0x655450)
 private let fillColorOnPanel = Color(hex: 0xFFF4EC, opacity: 0.55)
+private let thumbEdgeOnPanel = Color(hex: 0xFFFFFF)
 
 struct PlayfulView: View {
     var body: some View {
@@ -75,9 +84,34 @@ struct PlayfulView: View {
                             CellRow(cells: ["Tue", "Borscht", "12"])
                         }
                         Tags(words: ["Warm", "Quick", "For four"])
+                        Bars(numbers: [4, 7, 5.5, 9, -2], height: 110)
+                        Panel {
+                            Curve(numbers: [3, 7, 9, 8, 5, 2, 1, 3, 6, 9], height: 96)
+                        }
+                        Ring(percent: 82, caption: "Of the soup is left", size: 220)
+                        HStack(spacing: 12) {
+                            Ring(percent: 20, size: 150)
+                            Ring(percent: 64, caption: "Warm", size: 150)
+                        }
+                        Panel {
+                            ProgressRow(percent: 64, start: "Step 3 of 5", end: "18 min left")
+                        }
+                        Stars(picked: "4.5")
+                        Setting(name: "Keep it warm", isOn: true)
+                        Setting(name: "Ring when the noodles are soft enough to eat with a spoon", isOn: false)
+                        Panel {
+                            ValueSlider(name: "Heat", percent: 64)
+                            Counter(name: "Plates", number: 4)
+                        }
+                        Choice(words: ["Mild", "Warm", "Hot", "Very hot", "Dragon"])
+                        Loader(text: "Heating the big pot")
                     }
-                    .padding(.top, 17)
+                    .padding(.vertical, 17)
                     Spacer(minLength: 0)
+                    VStack(alignment: .leading, spacing: 17) {
+                        MainButton(text: "Start cooking") {}
+                        NavigationRow(items: [("🍜", "Soup"), ("🥕", "Shopping"), ("👤", "Me")])
+                    }
                 }
                 .padding(24)
                 .frame(maxWidth: 360, minHeight: page.size.height)
@@ -490,6 +524,444 @@ private struct WrappingRow: Layout {
             rowHeight = max(rowHeight, size.height)
             return frame
         }
+    }
+}
+
+private struct Bars: View {
+    let numbers: [CGFloat]
+    let height: CGFloat
+
+    var body: some View {
+        let heights = heightsOf(numbers)
+        let highest = heights.firstIndex(of: heights.max() ?? 1)
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach(heights.indices, id: \.self) { index in
+                barCorners
+                    .fill(index == highest ? primary : accent)
+                    .frame(height: height * heights[index])
+                    .frame(maxWidth: 64)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private func heightsOf(_ numbers: [CGFloat]) -> [CGFloat] {
+    let ground = min(numbers.min() ?? 0, 0)
+    let span = (numbers.max() ?? 0) - ground
+    return numbers.map { number in span > 0 ? max((number - ground) / span, 0.05) : 0.05 }
+}
+
+private struct Curve: View {
+    let numbers: [CGFloat]
+    let height: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let points = pointsOf(numbers, in: size)
+            let line = smoothPath(through: points)
+            var area = line
+            area.addLine(to: CGPoint(x: points[points.count - 1].x, y: size.height))
+            area.addLine(to: CGPoint(x: points[0].x, y: size.height))
+            area.closeSubpath()
+            let colors = Gradient(colors: [accent.opacity(0.75), accent.opacity(0.12)])
+            let bottom = CGPoint(x: 0, y: size.height)
+            context.fill(area, with: .linearGradient(colors, startPoint: .zero, endPoint: bottom))
+            let style = StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)
+            context.stroke(line, with: .color(primary), style: style)
+        }
+        .frame(height: height)
+    }
+}
+
+private func smoothPath(through points: [CGPoint]) -> Path {
+    var path = Path()
+    path.move(to: points[0])
+    for (from, to) in zip(points, points.dropFirst()) {
+        let middle = (from.x + to.x) / 2
+        path.addCurve(to: to, control1: CGPoint(x: middle, y: from.y), control2: CGPoint(x: middle, y: to.y))
+    }
+    return path
+}
+
+private func pointsOf(_ numbers: [CGFloat], in size: CGSize) -> [CGPoint] {
+    let lowest = numbers.min() ?? 0
+    let span = (numbers.max() ?? 0) - lowest
+    let room: CGFloat = 8
+    let step = (size.width - 2 * room) / CGFloat(numbers.count - 1)
+    return numbers.indices.map { index in
+        let part = span > 0 ? (numbers[index] - lowest) / span * 0.92 : 0
+        return CGPoint(x: room + step * CGFloat(index), y: room + (size.height - 2 * room) * (1 - part))
+    }
+}
+
+private struct Ring: View {
+    let percent: Int
+    var caption = ""
+    let size: CGFloat
+
+    var body: some View {
+        let label = "\(percent)%"
+        let line = StrokeStyle(lineWidth: size / 11, lineCap: .round)
+        VStack(spacing: 6) {
+            ZStack(alignment: .bottom) {
+                HalfRing(percent: 100).stroke(trackColor, style: line)
+                HalfRing(percent: percent).stroke(primary, style: line)
+                Text(label)
+                    .style(size: size * 0.18, weight: .bold, lineHeight: size * 0.2)
+                    .foregroundStyle(textColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+            .frame(width: size, height: size * 0.5545)
+            if !caption.isEmpty {
+                Text(caption)
+                    .style(size: 13, lineHeight: 18)
+                    .foregroundStyle(quietText)
+                    .lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct HalfRing: Shape {
+    let percent: Int
+
+    func path(in rect: CGRect) -> Path {
+        let line = rect.width / 11
+        let height = (rect.height - line) * 2
+        let oval = CGRect(x: line / 2, y: line / 2, width: rect.width - line, height: height)
+        return Path(ellipseIn: oval).trimmedPath(from: 0.5, to: 0.5 + CGFloat(percent) / 200)
+    }
+}
+
+private struct ProgressRow: View {
+    let percent: Int
+    var start = ""
+    var end = ""
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if !start.isEmpty || !end.isEmpty {
+                HStack(spacing: 8) {
+                    Text(start)
+                        .style(size: 13, weight: .bold, lineHeight: 18)
+                        .foregroundStyle(textColor)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(end)
+                        .style(size: 13, lineHeight: 18)
+                        .foregroundStyle(quietTextOnPanel)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .lineLimit(1)
+            }
+            Canvas { context, size in
+                let line = StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round)
+                let start = CGPoint(x: 2.5, y: size.height / 2)
+                let waveWidth = max((size.width - 5) * CGFloat(percent) / 100 - 2.5, 1)
+                let wave = wavePath(from: start, width: waveWidth, waveLength: 26, waveHeight: 4.5)
+                var rest = Path()
+                rest.move(to: CGPoint(x: start.x + waveWidth + 12, y: start.y))
+                rest.addLine(to: CGPoint(x: size.width - 2.5, y: start.y))
+                if start.x + waveWidth + 12 < size.width - 2.5 {
+                    context.stroke(rest, with: .color(trackColor), style: line)
+                }
+                context.stroke(wave, with: .color(primary), style: line)
+            }
+            .frame(height: 16)
+        }
+    }
+}
+
+private func wavePath(
+    from start: CGPoint,
+    width: CGFloat,
+    waveLength: CGFloat,
+    waveHeight: CGFloat,
+    turn: CGFloat = 0
+) -> Path {
+    var path = Path()
+    let steps = max(Int(width / 2), 1)
+    for step in 0...steps {
+        let x = width * CGFloat(step) / CGFloat(steps)
+        let angle = 2 * .pi * (x / waveLength - turn)
+        let point = CGPoint(x: start.x + x, y: start.y + waveHeight * sin(angle))
+        if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+    }
+    return path
+}
+
+private struct Stars: View {
+    @State var picked: String
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(picked)
+                .style(size: 40, weight: .bold, lineHeight: 48)
+                .tracking(-0.4)
+                .foregroundStyle(textColor)
+                .lineLimit(1)
+                .padding(.trailing, 6)
+            ForEach(1...5, id: \.self) { star in
+                let isFull = Double(star) - 0.5 <= Double(picked) ?? 0
+                Button { picked = String(star) } label: {
+                    Star()
+                        .fill(isFull ? primary : emptyStar)
+                        .stroke(isFull ? primary : emptyStar, style: StrokeStyle(lineWidth: 4, lineJoin: .round))
+                        .frame(width: 26, height: 26)
+                }
+                .buttonStyle(SmallerWhilePressed())
+                .accessibilityLabel(String(star))
+                .accessibilityAddTraits(picked == String(star) ? .isSelected : [])
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+    }
+}
+
+private struct Star: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for index in 0..<10 {
+            let angle = CGFloat(index) * .pi / 5
+            let radius = index.isMultiple(of: 2) ? rect.width / 2 : rect.width * 0.24
+            let point = CGPoint(x: rect.midX + radius * sin(angle), y: rect.height * 0.525 - radius * cos(angle))
+            if index == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct Setting: View {
+    let name: String
+    @State var isOn: Bool
+
+    var body: some View {
+        Button { isOn.toggle() } label: {
+            HStack(spacing: 12) {
+                Text(name)
+                    .style(size: 16, weight: .medium, lineHeight: 24)
+                    .foregroundStyle(textColor)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                SwitchTrack(isOn: isOn)
+            }
+            .frame(minHeight: 40)
+        }
+        .buttonStyle(SmallerWhilePressed())
+        .accessibilityValue(isOn ? "On" : "Off")
+        .accessibilityAddTraits(.isToggle)
+    }
+}
+
+private struct SwitchTrack: View {
+    let isOn: Bool
+
+    var body: some View {
+        Circle()
+            .fill(isOn ? onPrimary : textColor)
+            .frame(width: 24, height: 24)
+            .padding(4)
+            .frame(width: 56, height: 32, alignment: isOn ? .trailing : .leading)
+            .background(isOn ? primary : trackColor, in: Capsule(style: .circular))
+            .overlay { if !isOn { Capsule(style: .circular).strokeBorder(textColor, lineWidth: 1.5) } }
+            .animation(.default, value: isOn)
+    }
+}
+
+private struct ValueSlider: View {
+    let name: String
+    let percent: Int
+    var gap: CGFloat = 8
+
+    var body: some View {
+        let label = "\(percent)%"
+        VStack(spacing: gap) {
+            HStack(spacing: 8) {
+                Text(name)
+                    .style(size: 13, weight: .bold, lineHeight: 18)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(label)
+                    .style(size: 13, weight: .bold, lineHeight: 18)
+            }
+            .foregroundStyle(textColor)
+            .lineLimit(1)
+            GeometryReader { track in
+                let part = CGFloat(percent) / 100
+                ZStack(alignment: .leading) {
+                    trackColor
+                        .overlay(alignment: .leading) { primary.frame(width: track.size.width * part) }
+                        .clipShape(Capsule(style: .circular))
+                        .frame(height: 10)
+                    Circle()
+                        .fill(primary)
+                        .padding(3)
+                        .background(thumbEdgeOnPanel, in: Circle())
+                        .frame(width: 28, height: 28)
+                        .offset(x: (track.size.width - 28) * part)
+                }
+                .frame(height: 30)
+            }
+            .frame(height: 30)
+        }
+    }
+}
+
+private struct Counter: View {
+    let name: String
+    var least = 0
+    @State var number: Int
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(name)
+                .style(size: 16, weight: .medium, lineHeight: 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 0) {
+                StepButton(sign: "minus", name: "Minus") { number = max(number - 1, least) }
+                Text(String(number))
+                    .style(size: 20, weight: .bold, lineHeight: 26)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: 48)
+                StepButton(sign: "plus", name: "Plus") { number += 1 }
+            }
+        }
+        .foregroundStyle(textColor)
+        .lineLimit(1)
+        .frame(minHeight: 48)
+    }
+}
+
+private struct StepButton: View {
+    let sign: String
+    let name: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: sign)
+                .font(.system(size: 18, weight: .bold))
+                .foregroundStyle(onPrimary)
+                .frame(width: 44, height: 44)
+                .background(primary, in: Circle())
+        }
+        .buttonStyle(SmallerWhilePressed())
+        .accessibilityLabel(name)
+    }
+}
+
+private struct Choice: View {
+    let words: [String]
+    @State var pickedIndex = 0
+
+    var body: some View {
+        WrappingRow(spacing: 8) {
+            ForEach(words.indices, id: \.self) { index in
+                let isPicked = index == pickedIndex
+                Button { pickedIndex = index } label: {
+                    Text(words[index])
+                        .style(size: 13, weight: .bold, lineHeight: 18)
+                        .foregroundStyle(isPicked ? onPrimary : textColor)
+                        .lineLimit(1)
+                        .padding(.horizontal, 16)
+                        .frame(minHeight: 40)
+                        .background(isPicked ? primary : fillColor, in: chipCorners)
+                        .overlay { if !isPicked { chipCorners.strokeBorder(textColor, lineWidth: 1.5) } }
+                }
+                .buttonStyle(SmallerWhilePressed())
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct Loader: View {
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            TimelineView(.animation) { timeline in
+                let seconds = timeline.date.timeIntervalSinceReferenceDate
+                let turn = seconds.truncatingRemainder(dividingBy: 1.4) / 1.4
+                HStack(spacing: 10) {
+                    ForEach(0..<3, id: \.self) { index in
+                        let angle = 2 * .pi * (turn - 0.15 * Double(index))
+                        let jump = max(sin(angle), 0)
+                        Circle()
+                            .fill(primary)
+                            .frame(width: 18, height: 18)
+                            .offset(y: -10 * jump)
+                    }
+                }
+                .frame(height: 34)
+            }
+            Text(text)
+                .style(size: 15, weight: .bold, lineHeight: 20)
+                .foregroundStyle(textColor)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct MainButton: View {
+    let text: String
+    var height: CGFloat = 52
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .style(size: 16, weight: .bold, lineHeight: 22)
+                .foregroundStyle(onPrimary)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .background(primary, in: buttonCorners)
+        }
+        .buttonStyle(SmallerWhilePressed())
+    }
+}
+
+private struct NavigationRow: View {
+    let items: [(icon: String, name: String)]
+    var height: CGFloat = 68
+    @State var pickedIndex = 0
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                let isPicked = index == pickedIndex
+                Button { pickedIndex = index } label: {
+                    HStack(spacing: 6) {
+                        Text(item.icon)
+                            .style(size: 21, lineHeight: 25)
+                        if isPicked {
+                            Text(item.name)
+                                .style(size: 13, weight: .bold, lineHeight: 18)
+                        }
+                    }
+                    .foregroundStyle(isPicked ? onPrimary : textColor)
+                    .lineLimit(1)
+                    .padding(.horizontal, isPicked ? 16 : 0)
+                    .frame(maxWidth: isPicked ? nil : .infinity, minHeight: 50)
+                    .background(isPicked ? primary : Color.clear, in: Capsule(style: .circular))
+                }
+                .buttonStyle(SmallerWhilePressed())
+                .layoutPriority(isPicked ? 1 : 0)
+                .accessibilityLabel(item.name)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 8)
+        .frame(minHeight: height)
+        .background(fillColor, in: Capsule(style: .circular))
     }
 }
 

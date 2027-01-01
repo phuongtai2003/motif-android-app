@@ -29,7 +29,7 @@ class ExportedCodeTest {
 
     @Test
     fun `the exported Swift files are what the app copies today`() {
-        val changed = exportedSwiftDesigns.filter {
+        val changed = exportedDesigns.filter {
             swiftUiCodeOf(it.recipe) != it.swiftFileIn(EXPORTED_SWIFT_FOLDER).textOrNull()
         }
         changed.forEach { design ->
