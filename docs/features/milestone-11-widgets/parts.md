@@ -68,7 +68,7 @@ Two pull requests:
 1. Cities and forecasts from Open-Meteo in `:data:widget`, the values for each hour, and the architecture test for the new connection. Hidden.
 2. The sheet with the city, the credit, and new forecasts in the background on both platforms.
 
-- **Decide in the plan:** whether the iPhone's widget gets the forecast itself, which WidgetKit allows, or only Motif does. `NetworkRulesTest` and two rules in `conventions.md` change with it: today nothing but model downloads goes online, and nothing opens an address.
+- **Decide in the plan:** whether the iPhone's widget gets the forecast itself, which WidgetKit allows, or only Motif does, and how a long city name such as "Copenhagen" fits into 2 x 2. `NetworkRulesTest` and two rules in `conventions.md` change with it: today nothing but model downloads goes online, and nothing opens an address.
 
 ## Part 6: design of the day
 

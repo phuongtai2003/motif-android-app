@@ -97,7 +97,7 @@ Progress is `day * 100 / days in the year`, rounded down. On 2 January it says 0
 84: each of the 12 themes has each kind once. Two for each theme, as for other types, would repeat on the second page of "Widgets".
 
 - In `assets/ready-made/<theme>.json`: `"type": "widget", "widget": "clock"`, then subject, title and lines as for the others.
-- Captions have at most 18 characters. A quote has 7 lines of at most 45, in Motif's own words and without names. A countdown's caption reads on from the number, such as "days until the fair". Cities are real.
+- Captions have at most 18 characters. A quote has 7 lines of at most 45, in Motif's own words and without names. A countdown's caption reads on from the number, such as "days until the fair". Cities are real, with words of at most 7 letters, because a longer one breaks in 2 x 2.
 - The developer gets a picture of all 84 with the second pull request.
 
 ## Steps
