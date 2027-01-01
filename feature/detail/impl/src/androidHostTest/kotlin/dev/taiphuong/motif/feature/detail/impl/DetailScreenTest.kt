@@ -93,6 +93,7 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
@@ -1640,7 +1641,14 @@ class DetailScreenTest {
     ): DetailViewModel {
         val templates = FakeTemplateRepository()
         val rateDesign = RateDesign(designs, FakeCollectionRepository(), templates, FakeTasteRepository())
-        return DetailViewModel(designs, templates, ShuffleDesign(templates), rateDesign, DetailNavKey(DesignId(1)))
+        return DetailViewModel(
+            designs,
+            templates,
+            ShuffleDesign(templates),
+            FindOtherDesigns(templates),
+            rateDesign,
+            DetailNavKey(DesignId(1)),
+        )
     }
 
     private fun showWithViewModel(
