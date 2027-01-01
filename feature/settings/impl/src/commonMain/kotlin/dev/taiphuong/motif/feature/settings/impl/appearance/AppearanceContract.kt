@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.feature.settings.impl.appearance
 
+import dev.taiphuong.motif.core.model.AppIcon
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -12,6 +13,8 @@ internal sealed interface AppearanceIntent {
     data class PickLightTheme(val theme: ColorTheme) : AppearanceIntent
 
     data class PickDarkTheme(val theme: ColorTheme) : AppearanceIntent
+
+    data class PickIcon(val icon: AppIcon) : AppearanceIntent
 
     data object GoBack : AppearanceIntent
 }
