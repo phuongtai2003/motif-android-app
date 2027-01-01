@@ -3,12 +3,15 @@ package dev.taiphuong.motif.feature.feed.impl
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.render.widget.LocalClock
+import dev.taiphuong.motif.core.testing.fixture.sampleClock
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.domain.generation.loadmore.LoadMoreState
 import org.jetbrains.compose.resources.stringResource
@@ -63,21 +66,23 @@ internal fun FeedPicture(
     val snackbarHostState = remember { SnackbarHostState() }
     if (offersUndo) OfferUndo(snackbarHostState)
     MotifTheme(darkTheme = darkTheme) {
-        FeedContent(
-            state = feedStateOf(cells).copy(
-                selectedType = selectedType,
-                mix = mix,
-                hasModel = loadMore != null,
-                canArrange = canArrange,
-                loadMore = loadMore ?: LoadMoreState.Ready,
-            ),
-            cells = cells.asLoadedPages(),
-            selectedDesign = selectedDesign,
-            snackbarHostState = snackbarHostState,
-            onIntent = {},
-            onModelBenchmarkClick = onModelBenchmarkClick,
-            modifier = modifier,
-        )
+        CompositionLocalProvider(LocalClock provides sampleClock) {
+            FeedContent(
+                state = feedStateOf(cells).copy(
+                    selectedType = selectedType,
+                    mix = mix,
+                    hasModel = loadMore != null,
+                    canArrange = canArrange,
+                    loadMore = loadMore ?: LoadMoreState.Ready,
+                ),
+                cells = cells.asLoadedPages(),
+                selectedDesign = selectedDesign,
+                snackbarHostState = snackbarHostState,
+                onIntent = {},
+                onModelBenchmarkClick = onModelBenchmarkClick,
+                modifier = modifier,
+            )
+        }
     }
 }
 

@@ -236,18 +236,18 @@ class FillFeedPageTest {
     }
 
     @Test
-    fun `on a mixed page the model writes the 4 templates and all 20 are stored in the order of the page`() = runTest {
+    fun `on a mixed page the model writes the 3 templates and all 20 are stored in the order of the page`() = runTest {
         val planned = mixedPage(type = null)
-        queueGoodReplies(1..4)
+        queueGoodReplies(1..3)
 
         val steps = fillMixed(type = null)
 
-        assertEquals(4, engine.prompts.size)
+        assertEquals(3, engine.prompts.size)
         assertEquals(FillStep.Stored(20), steps.last())
         val stored = designs.addedPages.flatten()
         assertEquals(planned.map { it.tags }, stored.map { it.tags })
         assertEquals(planned.filter { it.blocks != null }, stored.filter { it.blocks != null })
-        assertEquals((1..4).map { "Design $it" }, stored.filter { it.blocks == null }.map { it.title })
+        assertEquals((1..3).map { "Design $it" }, stored.filter { it.blocks == null }.map { it.title })
     }
 
     @Test

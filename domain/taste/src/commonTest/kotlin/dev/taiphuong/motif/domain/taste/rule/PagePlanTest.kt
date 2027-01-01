@@ -2,7 +2,6 @@ package dev.taiphuong.motif.domain.taste.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.testing.fixture.ctaButton01
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
@@ -59,8 +58,8 @@ class PagePlanTest {
             listOf("warm", "mono").map { Tag(TagKind.TONE, it) },
     )
     private val severalTastes = Tastes(severalPicks.tags.associateWith { WEIGHT_OF_A_PICK })
-    private val typesOfAPage =
-        typesInFeed.associateWith { 1 } + mapOf(ComponentType.SCREEN to 8, ComponentType.CARD to 3)
+    private val typesOfAPage = ComponentType.entries.associateWith { 1 } +
+        mapOf(ComponentType.SCREEN to 7, ComponentType.CARD to 2, ComponentType.WIDGET to 2)
 
     @Test
     fun `a page has 20 recipes of the wished type`() {
@@ -169,7 +168,7 @@ class PagePlanTest {
     }
 
     @Test
-    fun `each of 100 mixed pages has 8 screens and 3 cards and one of each other type and no subject comes too soon`() {
+    fun `each of 100 mixed pages has 7 screens and 2 cards and 2 widgets and no subject comes too soon`() {
         listOf(Tastes(), severalTastes).forEach { tastes ->
             val designs = mixedPages(PAGES, tastes = tastes)
 
@@ -183,7 +182,7 @@ class PagePlanTest {
     }
 
     @Test
-    fun `5 designs of the onboarding are followed by 8 screens and 7 types that are still missing`() {
+    fun `5 designs of the onboarding are followed by 7 screens and 8 types that are still missing`() {
         repeat(PAGES) { seed ->
             val firstDesigns = planTaste(mixedMaterial, severalPicks, severalTastes, Random(seed))
 
@@ -192,9 +191,9 @@ class PagePlanTest {
             assertEquals(firstDesigns, page.take(5))
             assertEquals(20, page.size)
             val otherTypes = page.drop(5).map(::typeOf)
-            assertEquals(8, otherTypes.count { it == ComponentType.SCREEN })
-            val componentTypes = otherTypes - List(8) { ComponentType.SCREEN }.toSet()
-            assertEquals(7, componentTypes.distinct().size)
+            assertEquals(7, otherTypes.count { it == ComponentType.SCREEN })
+            val componentTypes = otherTypes - List(7) { ComponentType.SCREEN }.toSet()
+            assertEquals(8, componentTypes.distinct().size)
             assertTrue(componentTypes.none { it in firstDesigns.map(::typeOf) }, "$componentTypes")
         }
     }
@@ -233,7 +232,7 @@ class PagePlanTest {
 
     @Test
     fun `a picked type fills three pages with 20 subjects each and a returning one has other colors`() {
-        typesInFeed.forEach { type ->
+        ComponentType.entries.forEach { type ->
             val designs = mixedPages(count = 3, type)
 
             assertEquals(60, designs.size)
@@ -256,20 +255,20 @@ class PagePlanTest {
     }
 
     @Test
-    fun `on a page for the model only the 3 cards and the button come from templates`() {
+    fun `on a page for the model only the 2 cards and the button come from templates`() {
         repeat(PAGES) { seed ->
             val page = mixedPages(count = 1, isForModel = true, seed = seed)
 
             assertEquals(typesOfAPage, page.typeCounts())
-            assertEquals(16, page.count { it.blocks != null })
+            assertEquals(17, page.count { it.blocks != null })
             val typesOfTemplates = page.filter { it.blocks == null }.map(::typeOf)
-            assertEquals(List(3) { ComponentType.CARD } + ComponentType.BUTTON, typesOfTemplates.sorted())
+            assertEquals(List(2) { ComponentType.CARD } + ComponentType.BUTTON, typesOfTemplates.sorted())
         }
     }
 
     @Test
     fun `the model gets only templates for cards and buttons and nothing for another type`() {
-        typesInFeed.forEach { type ->
+        ComponentType.entries.forEach { type ->
             val templates = mixedPages(count = 1, type, isForModel = true).count { it.blocks == null }
 
             assertEquals(if (type == ComponentType.CARD || type == ComponentType.BUTTON) 20 else 0, templates, "$type")
@@ -291,11 +290,11 @@ class PagePlanTest {
     }
 
     @Test
-    fun `without wishes an arranged design has a type like a page of Feed and follows the tastes`() {
+    fun `without wishes an arranged design has any type but a widget and follows the tastes`() {
         val designs = arrangedDesigns(DesignWishes(), severalTastes)
 
         val types = designs.groupingBy { it.blocks?.type }.eachCount()
-        assertEquals(typesInFeed.toSet<ComponentType?>(), types.keys)
+        assertEquals((ComponentType.entries - ComponentType.WIDGET).toSet<ComponentType?>(), types.keys)
         assertEquals(ComponentType.SCREEN, types.maxBy { it.value }.key)
         TagKind.entries.forEachIndexed { place, kind ->
             assertTrue(designs.count { it.tags[place] in severalPicks.namesOf(kind) } > designs.size / 2, "$kind")

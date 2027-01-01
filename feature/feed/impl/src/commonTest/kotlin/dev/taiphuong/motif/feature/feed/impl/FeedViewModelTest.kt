@@ -6,7 +6,6 @@ import androidx.paging.PagingData
 import androidx.paging.testing.asSnapshot
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -758,7 +757,7 @@ class FeedViewModelTest {
     @Test
     fun `each type without a design in Feed fills itself with 20 of its own`() = runTest {
         useQueuedMain()
-        typesInFeed.forEach { type ->
+        ComponentType.entries.forEach { type ->
             val otherType = if (type == ComponentType.CARD) lemonPress else tidalGlass
             val repository = FakeDesignRepository(listOf(otherType), bothTemplates)
             val viewModel = viewModelOf(repository, FakeTemplateRepository(bothTemplates, readyMade = sampleReadyMade))

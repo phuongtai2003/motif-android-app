@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ChoiceChips
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.core.model.typesInFeed
 import dev.taiphuong.motif.feature.feed.impl.Res
 import dev.taiphuong.motif.feature.feed.impl.feed_type_all
 import dev.taiphuong.motif.feature.feed.impl.feed_type_button
@@ -36,7 +35,7 @@ internal fun TypeBar(
     modifier: Modifier = Modifier,
 ) {
     ChoiceChips(
-        choices = listOf(null) + typesInFeed,
+        choices = listOf(null) + ComponentType.entries,
         selectedChoice = selectedType,
         onSelect = onTypeSelect,
         label = { type -> stringResource(type.labelResource()) },

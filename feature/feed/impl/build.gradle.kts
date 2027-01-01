@@ -18,6 +18,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
         }
         commonTest.dependencies {
+            implementation(projects.core.render)
             implementation(libs.androidx.paging.testing)
         }
     }

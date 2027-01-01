@@ -11,6 +11,7 @@ import dev.taiphuong.motif.core.testing.fixture.SampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.sampleWidgets
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.core.ui.DesignCell
 import dev.taiphuong.motif.core.ui.toCells
@@ -34,6 +35,9 @@ internal val cellsOfMixedFeed = blockCells(sampleBlocks.filter { it.title in tit
     .sortedBy { titlesOfMixedFeed.indexOf(it.title) } + buttonCell(100, "Lemon Press")
 
 internal val cellsOfScreens = blockCells(sampleBlocks.filter { it.type == ComponentType.SCREEN })
+
+internal val cellsOfWidgets = sampleWidgets.mapIndexed { index, widget -> Design(DesignId(index + 1L), widget) }
+    .toCells(templates = emptyMap())
 
 private fun blockCells(samples: List<SampleBlocks>): List<DesignCell> {
     val palettes = variedPresets.tones.flatMap { it.palettes }

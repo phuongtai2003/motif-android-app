@@ -32,6 +32,12 @@ class FeedScreenScreenshotTest {
     }
 
     @Test
+    fun widgetsPickedLight() = captureWidgets("widgetsPickedLight", darkTheme = false)
+
+    @Test
+    fun widgetsPickedDark() = captureWidgets("widgetsPickedDark", darkTheme = true)
+
+    @Test
     fun mixedPane() = iosPicture("${this::class.qualifiedName}.mixedPane", 800, 1000, density = 1.5f) {
         FeedPicture(cellsOfMixedFeed, darkTheme = false, selectedDesign = cellsOfMixedFeed.first().id)
     }
@@ -102,6 +108,11 @@ class FeedScreenScreenshotTest {
     @Test
     fun loadMoreNoMemoryDark() =
         captureLoadMore("loadMoreNoMemoryDark", LoadMoreState.Failed(FailureReason.OUT_OF_MEMORY), darkTheme = true)
+
+    private fun captureWidgets(name: String, darkTheme: Boolean) =
+        iosPicture("${this::class.qualifiedName}.$name", 412, 915, density = 3f) {
+            FeedPicture(cellsOfWidgets, darkTheme, selectedType = ComponentType.WIDGET)
+        }
 
     private fun captureLoadMore(
         name: String,

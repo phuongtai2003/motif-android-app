@@ -70,18 +70,31 @@ class FillFeedPageArrangedTest {
     private val designs = FakeDesignRepository(templates = templates)
 
     @Test
-    fun `all 20 designs are stored one by one with the name and tags and colors of the plan`() = runTest {
-        val planned = plannedPage(type = null)
+    fun `all 20 designs have the name and tags and colors of the plan and only widgets its blocks`() = runTest {
+        val seed = (0 until 100).first { seed -> plannedPage(type = null, seed).all { it.blocks != null } }
+        val planned = plannedPage(type = null, seed)
 
-        val steps = fillFeedPage()(type = null, Random(SEED)).toList()
+        val steps = fillFeedPage()(type = null, Random(seed)).toList()
 
-        assertEquals(List(20) { FillStep.Stored(it + 1) }, steps)
-        assertEquals(List(20) { DesignSource.FEED }, designs.addedSources)
-        storedPage().zip(planned).forEach { (stored, plan) ->
+        assertEquals(FillStep.Stored(20), steps.last())
+        assertEquals(18, designs.addedSources.count { it == DesignSource.FEED })
+        designs.addedPages.flatten().zip(planned).forEach { (stored, plan) ->
             assertEquals(plan.copy(blocks = null), stored.copy(blocks = null))
             assertEquals(plan.blocks?.type, stored.blocks?.type)
-            assertTrue(stored.blocks != plan.blocks, plan.title)
+            assertEquals(plan.blocks?.type == ComponentType.WIDGET, stored.blocks == plan.blocks, plan.title)
         }
+    }
+
+    @Test
+    fun `a page of widgets is stored in one write without the model also while the phone rests`() = runTest {
+        phoneCondition.reason = RestReason.BATTERY_SAVER
+
+        val steps = fillFeedPage()(ComponentType.WIDGET, Random(SEED)).toList()
+
+        assertEquals(listOf<FillStep>(FillStep.Stored(20)), steps)
+        assertEquals(listOf(plannedPage(ComponentType.WIDGET)), designs.addedPages)
+        assertEquals(listOf(DesignSource.SHUFFLE), designs.addedSources)
+        assertEquals(emptyList(), engine.prompts)
     }
 
     @Test
@@ -110,8 +123,8 @@ class FillFeedPageArrangedTest {
 
         fillFeedPage(answering)(type = null, Random(seed)).toList()
 
-        assertEquals("Written by the model", storedPage()[place].title)
-        assertEquals(List(20) { DesignSource.FEED }, designs.addedSources)
+        assertEquals("Written by the model", designs.addedPages.flatten()[place].title)
+        assertEquals(18, designs.addedSources.count { it == DesignSource.FEED })
     }
 
     @Test
