@@ -21,11 +21,11 @@ private val shapes: Map<String, Meaning> = mapOf(
 private class Answer(val key: String, val quote: String, val value: String)
 
 internal fun readGuessReply(reply: String, guess: String): ReadGuess {
-    val wordsOfGuess = wordsIn(guess).joinToString(" ")
+    val wordsOfGuess = " ${wordsIn(guess).joinToString(" ")} "
     val answers = reply.trim().substringBefore("\n\n").lines().flatMap(::answersIn)
         .filter { answer ->
             val quote = wordsIn(answer.quote).joinToString(" ")
-            quote.isNotEmpty() && quote in wordsOfGuess
+            quote.isNotEmpty() && " $quote " in wordsOfGuess
         }
     return ReadGuess(
         meanings = answers.mapNotNull(::meaningOf).toSet(),

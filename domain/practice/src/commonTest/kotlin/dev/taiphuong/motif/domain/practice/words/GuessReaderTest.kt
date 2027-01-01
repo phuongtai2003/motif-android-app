@@ -7,6 +7,7 @@ import dev.taiphuong.motif.domain.practice.model.Meaning.Block
 import dev.taiphuong.motif.domain.practice.model.Meaning.Type
 import dev.taiphuong.motif.domain.practice.model.Tone
 import kotlin.test.Test
+import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class GuessReaderTest {
@@ -63,6 +64,52 @@ class GuessReaderTest {
     fun `text without a known phrase says nothing`() {
         listOf("", "?!", "nền tím đậm", "buttonhole").forEach { assertMeanings(it) }
     }
+
+    @Test
+    fun `dark counts for the page when another color follows after a comma`() {
+        listOf("dark background, white text", "dark mode, orange button").forEach { guess ->
+            val read = readPhrases(guess)
+            assertContains(read.meanings, Meaning.Dark, guess)
+            assertEquals(listOf(null), read.colors.map { it.tone }, guess)
+        }
+    }
+
+    @Test
+    fun `a phrase does not reach over a comma`() {
+        assertMeanings("heading, text, button", *partsAndType())
+    }
+
+    @Test
+    fun `a break ends a pair and a tone and hyphens do not`() {
+        listOf(",", ".", ";", ":", "\n", " (", ")", "?", "!").forEach { mark ->
+            assertMeanings("thin$mark frame", Meaning.Border.ANY)
+            assertEquals(listOf(null), readPhrases("deep$mark blue").colors.map { it.tone }, mark)
+        }
+        assertMeanings("see-through", Meaning.SeeThrough)
+    }
+
+    @Test
+    fun `a tone belongs to a color only over tone and color words`() {
+        assertEquals(listOf(Tone.LIGHT), readPhrases("soft pastel pink").colors.map { it.tone })
+        assertEquals(listOf(Tone.DARK, Tone.DARK), readPhrases("dark mint green").colors.map { it.tone })
+        assertMeanings("dark with green", Meaning.Dark)
+        assertEquals(listOf(null), readPhrases("dark with green").colors.map { it.tone })
+    }
+
+    @Test
+    fun `corners without rounding are sharp and almost solid is see-through`() {
+        listOf("without rounded corners", "without round corners", "no round corners").forEach {
+            assertMeanings(it, Meaning.Corners.SHARP)
+        }
+        assertMeanings("almost solid", Meaning.SeeThrough)
+    }
+
+    private fun partsAndType(): Array<Meaning> = arrayOf(
+        Block(BlockKind.HEADING),
+        Block(BlockKind.TEXT),
+        Block(BlockKind.BUTTON),
+        Type(ComponentType.BUTTON),
+    )
 
     private fun assertMeanings(guess: String, vararg meanings: Meaning) =
         assertEquals(meanings.toSet(), readPhrases(guess).meanings, guess)

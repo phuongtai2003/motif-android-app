@@ -77,14 +77,16 @@ private val phrasesOfLook = mapOf(
         "mono, mono font, monospace, monospaced, monospace font, typewriter, terminal, code font, " +
         "coding font",
     Meaning.Corners.ROUND to "rounded, rounder, soft corner, pill shape, pill shaped",
-    Meaning.Corners.SHARP to "sharp, angular, no rounding, no rounded corner, not rounded",
+    Meaning.Corners.SHARP to "sharp, angular, no rounding, not rounded, no rounded corner, no round corner, " +
+        "without rounded corner, without round corner",
     Meaning.Space.TIGHT to "tight, compact, dense, little space, narrow spacing",
     Meaning.Space.COMFORTABLE to "comfortable",
     Meaning.Space.AIRY to
         "airy, spacious, roomy, generous, lots of space, lots of white space, white space, whitespace, " +
         "breathing room, wide spacing, loose",
     Meaning.Border.ANY to "border, bordered, outline, outlined, frame, framed",
-    Meaning.SeeThrough to "glass, glassy, frosted, blur, blurry, blurred, transparent, translucent, see through",
+    Meaning.SeeThrough to "glass, glassy, frosted, blur, blurry, blurred, transparent, translucent, see through, " +
+        "almost solid",
 )
 
 private val pairsWithWordsBetween = listOf(

@@ -28,6 +28,11 @@ internal sealed interface Meaning {
     data object LightPage : Meaning
 }
 
-internal data class NamedColor(val hex: String, val name: String? = null, val tone: Tone? = null)
+internal data class NamedColor(
+    val hex: String,
+    val name: String? = null,
+    val tone: Tone? = null,
+    val words: String? = null,
+)
 
 internal enum class Tone { DARK, LIGHT }

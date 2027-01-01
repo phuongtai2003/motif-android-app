@@ -26,8 +26,8 @@ AC-15 to AC-19 of `requirements.md`, and AC-13, which a real phone has to show.
 
 - **Counted:** the type, each color with its part, corners, space, border, see-through panels, font, and each kind of block once. That makes 12 to 19 details for a screen and 8 to 17 for a component.
 - **Not counted,** because nobody can see it: the press animation, "no border", "fully solid panels" and the blur. Also a part whose word is the type, and the component of a template.
-- **A color word counts for the color of the design that is nearest to it,** if it is near (Lab distance below 24) or stands in the app's own name for that color. Others that look the same (below 6) or have the same name count with it. Which part the guess gives it to doesn't matter.
-- "Dark" without a color counts for a dark background, "light background" for a light one.
+- **A color word counts for the color of the design that is nearest to it,** if it is near (Lab distance below 24) or stands in the app's own name for that color. Others that look the same (below 6) or have the same name count with it. Which part the guess gives it to doesn't matter. The exact name that the app gives a color, such as "dark red", wins over the nearest one.
+- A tone word belongs to a color only when nothing but tone or color words stands between them. "Dark" without a color counts for a dark background, "light background" for a light one.
 - "Round" counts for every rounded corner, "border" for a hairline or thin one. A thick border needs "thick".
 
 ## The phrases
@@ -41,7 +41,7 @@ About 500, in Kotlin in `:domain:practice`, English only. A file would need a pa
 | 29 kinds of blocks | 260 | headline, donut, to-do list, big number |
 | Font, corners, space, border, glass | 140 | typewriter, rounded, airy, thin line, frosted |
 
-Some phrases allow up to two words in between, such as "thin black border". Plurals count too.
+Some phrases allow up to two words in between, such as "thin black border". Plurals count too. No phrase and no tone reaches over punctuation, except hyphens, slashes and apostrophes.
 
 ## Signatures
 

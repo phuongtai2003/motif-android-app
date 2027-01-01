@@ -71,6 +71,13 @@ class GuessReplyTest {
     }
 
     @Test
+    fun `an answer whose words are only a piece of a word in the guess is dropped`() {
+        val guess = "a bordered card that feels like spring"
+
+        assertEquals(ReadGuess(), readGuessReply("colors: red = #DC2626\nparts: ring = ring", guess))
+    }
+
+    @Test
     fun `missing lines and unreadable values and text after the answer add nothing`() {
         val guess = "a page with a calendar in a nice red"
 

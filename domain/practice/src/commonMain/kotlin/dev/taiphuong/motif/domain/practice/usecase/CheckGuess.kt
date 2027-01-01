@@ -22,7 +22,7 @@ import dev.taiphuong.motif.domain.practice.rule.pastGuessesOf
 import dev.taiphuong.motif.domain.practice.rule.scoredDesignOf
 import dev.taiphuong.motif.domain.practice.words.readPhrases
 
-private const val MOST_TOKENS_OF_A_REPLY = 160
+private const val MOST_TOKENS_OF_A_REPLY = 250
 private const val GUESSES_OF_THE_AVERAGE = 10
 
 class CheckGuess(

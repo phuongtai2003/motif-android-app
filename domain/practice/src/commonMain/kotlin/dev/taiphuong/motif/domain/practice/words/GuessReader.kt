@@ -5,8 +5,15 @@ import dev.taiphuong.motif.domain.practice.model.ReadGuess
 
 private const val MOST_WORDS_BETWEEN = 2
 
+private val endsOfStretches = charArrayOf(',', '.', ';', ':', '?', '!', '(', ')', '[', ']', '{', '}', '\n', '\r')
+
 internal fun readPhrases(guess: String): ReadGuess {
-    val freeWords: MutableList<String?> = wordsIn(guess.withOffWhiteAsOneWord()).toMutableList()
+    val stretches = guess.withOffWhiteAsOneWord().split(*endsOfStretches).map { readStretch(wordsIn(it)) }
+    return ReadGuess(stretches.flatMap { it.meanings }.toSet(), stretches.flatMap { it.colors })
+}
+
+private fun readStretch(words: List<String>): ReadGuess {
+    val freeWords: MutableList<String?> = words.toMutableList()
     val meanings = mutableSetOf<Meaning>()
     guessPhrases.forEach { phrase ->
         freeWords.indices.forEach { start ->
