@@ -14,6 +14,7 @@ import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
 import dev.taiphuong.motif.feature.create.api.CreateNavKey
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.shared.navigation.AppDestination
 import dev.taiphuong.motif.shared.navigation.MotifNavigation
 import dev.taiphuong.motif.shared.navigation.rememberBackStacks
@@ -40,6 +41,7 @@ internal fun PaneShellPicture(darkTheme: Boolean) {
                     entry<FeedNavKey> { StandInList() }
                     entry<CreateNavKey> { StandInList() }
                     entry<LibraryNavKey> { StandInList() }
+                    entry<PracticeNavKey> { StandInList() }
                 },
             )
         }

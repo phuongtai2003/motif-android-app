@@ -35,6 +35,7 @@ import dev.taiphuong.motif.feature.detail.impl.navigation.promptEntry
 import dev.taiphuong.motif.feature.detail.impl.navigation.reelEntry
 import dev.taiphuong.motif.feature.feed.api.FeedNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.shared.start.StartScreen
 import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
@@ -220,6 +221,7 @@ class ReelWayTest {
                         entry<FeedNavKey> { }
                         entry<CreateNavKey> { }
                         entry<LibraryNavKey> { }
+                        entry<PracticeNavKey> { }
                         reelEntry(shownNavigator)
                         promptEntry()
                         detailEntry(shownNavigator)

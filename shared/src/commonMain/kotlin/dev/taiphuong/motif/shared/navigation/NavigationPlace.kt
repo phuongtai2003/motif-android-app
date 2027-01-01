@@ -11,6 +11,7 @@ import dev.taiphuong.motif.feature.library.api.CollectionListNavKey
 import dev.taiphuong.motif.feature.library.api.CollectionNavKey
 import dev.taiphuong.motif.feature.library.api.HistoryNavKey
 import dev.taiphuong.motif.feature.library.api.LibraryNavKey
+import dev.taiphuong.motif.feature.practice.api.PracticeNavKey
 import dev.taiphuong.motif.shared.pane.PaneLayout
 
 private val WideWindowWidth = 600.dp
@@ -28,7 +29,19 @@ internal fun navigationPlace(window: DpSize): NavigationPlace =
     }
 
 internal fun showsNavigation(key: NavKey, layout: PaneLayout): Boolean = when (key) {
-    FeedNavKey, CreateNavKey, LibraryNavKey, CollectionListNavKey, is CollectionNavKey, HistoryNavKey -> true
+    FeedNavKey,
+    CreateNavKey,
+    LibraryNavKey,
+    CollectionListNavKey,
+    is CollectionNavKey,
+    HistoryNavKey,
+    PracticeNavKey,
+    -> true
+
     is DetailNavKey, is ReelNavKey -> layout is PaneLayout.TwoPanes
+
     else -> false
 }
+
+internal fun makesRoomForKeyboard(key: NavKey, window: DpSize): Boolean =
+    key == PracticeNavKey && window.height < LowWindowHeight

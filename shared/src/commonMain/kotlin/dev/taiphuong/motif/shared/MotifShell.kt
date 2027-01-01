@@ -14,11 +14,13 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.ui.NavDisplay
+import dev.taiphuong.motif.core.designsystem.isKeyboardOpen
 import dev.taiphuong.motif.core.navigation.LocalShowsTwoPanes
 import dev.taiphuong.motif.core.navigation.Navigator
 import dev.taiphuong.motif.shared.navigation.AppDestination
 import dev.taiphuong.motif.shared.navigation.MotifNavigation
 import dev.taiphuong.motif.shared.navigation.SheetSceneStrategy
+import dev.taiphuong.motif.shared.navigation.makesRoomForKeyboard
 import dev.taiphuong.motif.shared.navigation.rememberEntriesInUse
 import dev.taiphuong.motif.shared.navigation.screenBelowSheets
 import dev.taiphuong.motif.shared.navigation.showsNavigation
@@ -32,15 +34,17 @@ internal fun MotifShell(
     backStacks: Map<NavKey, NavBackStack<NavKey>>,
     entryProvider: (NavKey) -> NavEntry<NavKey>,
 ) {
-    val layout = paneLayout(LocalWindowInfo.current.containerDpSize)
+    val window = LocalWindowInfo.current.containerDpSize
+    val layout = paneLayout(window)
     val entries = rememberEntriesInUse(navigator, backStacks, entryProvider)
     val screenBelowSheets = backStacks.getValue(navigator.destination).screenBelowSheets()
     val sheetStrategy = remember { SheetSceneStrategy() }
+    val hidesForKeyboard = makesRoomForKeyboard(screenBelowSheets, window) && isKeyboardOpen()
     val fadeMotion = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
 
     MotifNavigation(
         selected = AppDestination.entries.first { it.key == navigator.destination },
-        isVisible = showsNavigation(screenBelowSheets, layout),
+        isVisible = showsNavigation(screenBelowSheets, layout) && !hidesForKeyboard,
         onSelect = { navigator.selectDestination(it.key) },
     ) {
         CompositionLocalProvider(LocalShowsTwoPanes provides (layout is PaneLayout.TwoPanes)) {
