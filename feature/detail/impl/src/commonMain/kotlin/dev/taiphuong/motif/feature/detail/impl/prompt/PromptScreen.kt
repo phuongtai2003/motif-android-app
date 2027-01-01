@@ -28,10 +28,14 @@ internal fun PromptContent(state: PromptUiState, onIntent: (PromptIntent) -> Uni
 
             else -> PromptPanel(
                 prompt = state.prompt,
+                vague = state.vague,
+                otherDesigns = state.otherDesigns,
+                view = state.view,
                 highlightedToken = null,
                 includeScreenSizes = state.includeScreenSizes,
                 onPhraseClick = null,
                 onIncludeScreenSizesChange = { onIntent(PromptIntent.SetIncludeScreenSizes(it)) },
+                onViewChange = { onIntent(PromptIntent.SelectView(it)) },
             )
         }
     }

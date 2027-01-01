@@ -103,6 +103,7 @@ import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.model.resolved
 import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.remix.RemixDesign
@@ -855,6 +856,7 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
     fun `a touch at the first and at the last character of a phrase asks for its token`() {
         show(musicCard())
         val start = promptLayout().layoutInput.text.indexOf("very rounded corners (32px)")
@@ -878,6 +880,7 @@ class DetailScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w412dp-h1200dp-xxhdpi")
     fun `a swipe that starts on a phrase scrolls the panels and selects nothing`() {
         show(musicCard())
         composeRule.onNode(promptHeading).performScrollTo()
@@ -1774,8 +1777,16 @@ class DetailScreenTest {
         val templates = FakeTemplateRepository()
         val rateDesign = RateDesign(designs, FakeCollectionRepository(), templates, FakeTasteRepository())
         val remixDesign = RemixDesign(ModelSession(engine, models), designs, templates)
-        val key = DetailNavKey(DesignId(1))
-        return DetailViewModel(designs, templates, ShuffleDesign(templates), rateDesign, remixDesign, models, key)
+        return DetailViewModel(
+            designs,
+            templates,
+            ShuffleDesign(templates),
+            FindOtherDesigns(templates),
+            rateDesign,
+            remixDesign,
+            models,
+            DetailNavKey(DesignId(1)),
+        )
     }
 
     private fun showWithViewModel(

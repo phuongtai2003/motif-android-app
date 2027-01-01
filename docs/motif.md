@@ -95,7 +95,7 @@ Done when: one swipe moves by one design, a design always fits the page, and Bac
 - **F7. Compose export.** Copy the design as standalone Kotlin (6.6). Done when the export of every template compiles.
 - **F8. Remix (AI).** "Calmer" changes only tokens. Each remix is a new version with its parent.
 - **F9. Guess the prompt (AI).** The user writes the prompt of a design. Gemma extracts the named attributes, and code scores them.
-- **F10. Vague vs specific.** The `vaguePrompt` beside the full one, with the details that matter marked.
+- **F10. Vague vs specific.** A vague prompt beside the full one, with the details it leaves open.
 - **F15. Appearance.** Built. Mode, and one theme each for light and dark: Lime Soda, Bubblegum, Tangerine, Blueberry or Dynamic. The app never competes with a design's colors.
 - **F16. App icon by theme.** The "Sticker M" in the colors of each theme. Android needs one `activity-alias` for each, switched when the user leaves the app. "Dynamic" uses Lime Soda.
 

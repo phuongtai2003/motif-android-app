@@ -82,7 +82,6 @@ class CreatedDesignContrastTest {
             tokens = defaults.tokens + planned,
             prompt = "",
             responsivePrompt = "",
-            vaguePrompt = "",
         )
         val raw = RawRecipe(template, "Tidal Glass", defaults.slots, mapOf(*colors), emptyList())
         val checked = assertIs<ValidationResult.Valid>(validateRecipe(raw, listOf(manifest))).recipe.resolved(manifest)

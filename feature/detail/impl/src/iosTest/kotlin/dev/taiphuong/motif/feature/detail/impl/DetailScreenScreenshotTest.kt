@@ -165,9 +165,22 @@ class DetailScreenScreenshotTest {
     @Test
     fun remixQuestion() = capture("remixQuestion", questionBeforeVersion, darkTheme = false)
 
+    @Test
+    fun vaguePrompt() = capture("vaguePrompt", brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
+
+    @Test
+    fun vaguePromptWide() = capture(
+        name = "vaguePromptWide",
+        state = brothBuddyVagueState,
+        darkTheme = false,
+        widthDp = 840,
+        heightDp = 600,
+        density = 2f,
+    ) { scrollToPrompt() }
+
     private fun SkikoComposeUiTest.scrollToPrompt() {
-        onNodeWithText("Design a music player card", substring = true).performScrollTo()
-        onNodeWithText("Copy").performScrollTo()
+        onNodeWithText("Font").performScrollTo()
+        onNodeWithText("Prompt").performScrollTo()
     }
 
     private fun SkikoComposeUiTest.openPrimaryColor() {
@@ -176,7 +189,7 @@ class DetailScreenScreenshotTest {
     }
 
     private fun captureAllPanels(name: String, state: DetailUiState, darkTheme: Boolean) =
-        capture(name, state, darkTheme, heightDp = 3900, density = 2f)
+        capture(name, state, darkTheme, heightDp = 4450, density = 2f)
 
     private fun captureCopyMenu(name: String, includeScreenSizes: Boolean, darkTheme: Boolean) =
         capture(name, musicCardState.copy(includeScreenSizes = includeScreenSizes), darkTheme) {

@@ -53,7 +53,7 @@ data class Appearance(/* as today, */ val icon: AppIcon = AppIcon.LIME_SODA)
 enum class DetailKind { TYPE, BACKGROUND, PANELS, MAIN_COLOR, SECOND_COLOR, TEXT_COLOR, FONT, CORNERS, SPACE, BORDER, GLASS, MOTION, PART }
 data class PromptDetail(val kind: DetailKind, val text: String, val block: BlockKind? = null)
 fun detailsOf(recipe: Recipe, manifest: TemplateManifest, wording: Map<String, TokenWording>): List<PromptDetail>
-fun vaguePromptOf(recipe: Recipe, type: ComponentType): String
+fun vaguePromptOf(recipe: Recipe, manifest: TemplateManifest, wording: Map<String, TokenWording>, styles: Set<String>): VaguePrompt
 interface DesignRepository {
     /* as today, and */
     fun observeVersions(id: DesignId): Flow<List<DesignVersion>>
@@ -99,7 +99,7 @@ interface GuessRepository {
 
 **Vague**
 
-- The three other designs come from Shuffle with everything unlocked. They are drawn once for each opening of the sheet, and differ from each other in their background.
+- The three other designs come from Shuffle with everything unlocked, in the style that the prompt names. They are drawn once for each opening of the sheet, and differ from each other in their background.
 
 **Remix**
 

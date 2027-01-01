@@ -59,7 +59,6 @@ class PromptCompilerTest {
         ),
         prompt = prompt,
         responsivePrompt = "Keep it at most 320px wide.",
-        vaguePrompt = "Design a nice card.",
     )
 
     private fun compile(

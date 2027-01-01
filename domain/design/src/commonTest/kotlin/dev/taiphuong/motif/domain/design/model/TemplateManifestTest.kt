@@ -23,7 +23,6 @@ class TemplateManifestTest {
         tokens = tokens,
         prompt = prompt,
         responsivePrompt = "Keep the card at most 320px wide.",
-        vaguePrompt = "Design a nice card.",
     )
 
     private fun assertRejected(vararg expected: String, create: () -> TemplateManifest) {

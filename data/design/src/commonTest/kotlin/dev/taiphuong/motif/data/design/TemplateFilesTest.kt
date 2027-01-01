@@ -20,7 +20,6 @@ class TemplateFilesTest {
           "tokens": { "bg": "#1B1740", "radius": 28, "font": "sans" },
           "prompt": "Design a date picker on {bg} with {radius} and {font}.",
           "responsivePrompt": "Keep it at most 320px wide.",
-          "vaguePrompt": "Design a nice date picker.",
           "note": "ignored"
         }
     """.trimIndent()
@@ -54,7 +53,6 @@ class TemplateFilesTest {
             "tokens",
             "prompt",
             "responsivePrompt",
-            "vaguePrompt",
         ).forEach { key ->
             assertRejected(validJson.replace("\"$key\":", "\"other\":"), key, "test_date_01")
         }

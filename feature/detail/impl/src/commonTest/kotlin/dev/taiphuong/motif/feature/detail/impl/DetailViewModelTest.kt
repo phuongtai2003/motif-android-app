@@ -12,17 +12,26 @@ import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleBlocks
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
+import dev.taiphuong.motif.core.testing.fixture.samplePresets
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
 import dev.taiphuong.motif.core.testing.fixture.smallModel
+import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.toManifest
 import dev.taiphuong.motif.domain.design.model.Design
+import dev.taiphuong.motif.domain.design.model.Presets
+import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.SlotSpec
 import dev.taiphuong.motif.domain.design.model.TemplateManifest
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.model.TonePreset
+import dev.taiphuong.motif.domain.design.prompt.DetailKind
+import dev.taiphuong.motif.domain.design.prompt.vaguePromptOf
+import dev.taiphuong.motif.domain.design.repository.TemplateRepository
 import dev.taiphuong.motif.domain.design.repository.VersionKind
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
+import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
@@ -42,6 +51,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.GoBack
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.KeepChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.OpenAiModels
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Remix
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectPromptView
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetIncludeScreenSizes
@@ -57,6 +67,7 @@ import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Shuffle
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.StayWithChanges
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.TogglePhrase
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.ToggleSave
+import dev.taiphuong.motif.feature.detail.impl.prompt.PromptView
 import dev.taiphuong.motif.feature.library.api.AddToCollectionNavKey
 import dev.taiphuong.motif.feature.settings.api.AiModelsNavKey
 import kotlin.test.AfterTest
@@ -70,6 +81,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
@@ -1159,6 +1171,102 @@ class DetailViewModelTest {
         assertNull(viewModel.state.value.remix.workingOn)
     }
 
+    @Test
+    fun `a new color changes the list of left open details and keeps the three other designs`() {
+        val viewModel = viewModel(presets = variedPresets)
+        viewModel.onIntent(SelectPromptView(PromptView.VAGUE))
+        val before = viewModel.state.value
+        assertEquals(PromptView.VAGUE, before.promptView)
+        assertEquals(3, before.otherDesigns.size)
+
+        viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
+
+        val after = viewModel.state.value
+        val mainColor = after.vague?.leftOpen?.single { it.kind == DetailKind.MAIN_COLOR }
+        assertEquals("bright green main color", mainColor?.text)
+        assertEquals(before.vague?.text, after.vague?.text)
+        assertEquals(before.otherDesigns, after.otherDesigns)
+    }
+
+    @Test
+    fun `Shuffle brings a new vague prompt and list and three new designs in one update`() = runTest {
+        val viewModel = viewModel(presets = variedPresets)
+        val before = viewModel.state.value
+        val states = mutableListOf<DetailUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+        viewModel.onIntent(Shuffle)
+
+        val after = viewModel.state.value
+        assertNotEquals(before.vague?.text, after.vague?.text)
+        assertNotEquals(before.vague?.leftOpen, after.vague?.leftOpen)
+        assertEquals(3, after.otherDesigns.size)
+        assertTrue(after.otherDesigns.none { it in before.otherDesigns })
+        assertEquals(listOf(before, after), states)
+    }
+
+    @Test
+    fun `a remix and Original each come with their own vague prompt and three other designs in one update`() = runTest {
+        val backgrounds = listOf("#FFD8C2", "#C9DDF5", "#39FF88", "#0E2A33")
+        val palette = samplePresets.tones.single().palettes.single()
+        val tones = backgrounds.map { background ->
+            TonePreset(background, listOf(palette.copy(palette.colors + ("bg" to TokenValue.Color(background)))))
+        }
+        val presets = variedPresets.copy(tones = tones)
+        val viewModel = viewModel(presets = presets)
+        val states = mutableListOf<DetailUiState>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.state.toList(states) }
+
+        remix(viewModel, "background: #C9DDF5")
+        assertEquals("#C9DDF5", viewModel.state.value.recipe?.background())
+        viewModel.onIntent(ShowVersion(design.id))
+        assertEquals("#0E2A33", viewModel.state.value.recipe?.background())
+
+        val styles = presets.styles.map { it.name }.toSet()
+        states.forEach { state ->
+            val recipe = checkNotNull(state.recipe)
+            assertEquals(backgrounds.toSet() - recipe.background(), state.otherDesigns.map { it.background() }.toSet())
+            assertEquals(vaguePromptOf(recipe, musicCard03, sampleTokenWording, styles), state.vague)
+        }
+    }
+
+    @Test
+    fun `a change made while another version opens stays and the question comes`() = runTest {
+        val slowTemplates = object : TemplateRepository by FakeTemplateRepository() {
+            override suspend fun presets(): Presets {
+                delay(REPLY_MILLIS)
+                return samplePresets
+            }
+        }
+        val viewModel = viewModel(templateRepository = slowTemplates)
+        advanceUntilIdle()
+        remix(viewModel, "corners: 4")
+        val remixed = viewModel.state.value
+
+        viewModel.onIntent(ShowVersion(design.id))
+        assertEquals(remixed, viewModel.state.value)
+        viewModel.onIntent(SetToken("radius", TokenValue.Number(9)))
+        advanceUntilIdle()
+        assertEquals(remixed.design, viewModel.state.value.design)
+        assertEquals(TokenValue.Number(9), viewModel.state.value.recipe?.tokens?.get("radius"))
+        assertEquals(AfterChanges.ShowVersion(design.id), viewModel.state.value.asksBefore)
+
+        viewModel.onIntent(DiscardChanges)
+        viewModel.onIntent(Shuffle)
+        advanceUntilIdle()
+        assertEquals(remixed.design, viewModel.state.value.design)
+        assertEquals(TokenValue.Number(2), viewModel.state.value.recipe?.tokens?.get("radius"))
+        assertEquals(AfterChanges.ShowVersion(design.id), viewModel.state.value.asksBefore)
+
+        viewModel.onIntent(DiscardChanges)
+        advanceUntilIdle()
+        assertEquals(design, viewModel.state.value.design)
+        assertFalse(viewModel.state.value.isChanged)
+        assertNull(viewModel.state.value.asksBefore)
+    }
+
+    private fun Recipe.background(): String = (tokens.getValue("bg") as TokenValue.Color).hex
+
     private fun gemma() = FakeModelRepository(readyModels = listOf(arrangingModel), allModels = gemmaModels)
 
     private fun reply(text: String) = engine.queueReplies(EngineReply.Text(text, stats = null))
@@ -1180,18 +1288,18 @@ class DetailViewModelTest {
     private fun viewModel(
         id: Long = 1,
         templates: List<TemplateManifest> = listOf(musicCard03),
-    ): DetailViewModel {
-        val templateRepository = FakeTemplateRepository(templates)
-        return DetailViewModel(
-            designs,
-            templateRepository,
-            ShuffleDesign(templateRepository),
-            RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
-            RemixDesign(ModelSession(engine, models, MainScope()), designs, templateRepository),
-            models,
-            DetailNavKey(DesignId(id)),
-        )
-    }
+        presets: Presets = samplePresets,
+        templateRepository: TemplateRepository = FakeTemplateRepository(templates, presets = presets),
+    ): DetailViewModel = DetailViewModel(
+        designs,
+        templateRepository,
+        ShuffleDesign(templateRepository),
+        FindOtherDesigns(templateRepository),
+        RateDesign(designs, FakeCollectionRepository(), templateRepository, tasteRepository),
+        RemixDesign(ModelSession(engine, models, MainScope()), designs, templateRepository),
+        models,
+        DetailNavKey(DesignId(id)),
+    )
 
     private fun Design.withTags(vararg tags: String): Design = copy(recipe = recipe.copy(tags = tags.toList()))
 

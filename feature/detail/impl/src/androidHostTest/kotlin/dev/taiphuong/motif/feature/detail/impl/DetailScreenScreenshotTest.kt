@@ -58,19 +58,19 @@ class DetailScreenScreenshotTest {
     fun tabletSize() = capture(musicCardState.copy(size = DesignSize.TABLET), darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun controlsLight() = capture(smoothPressState, darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun controlsDark() = capture(smoothPressState, darkTheme = true)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun locksLight() = capture(stateWithLocks, darkTheme = false)
 
     @Test
-    @Config(qualifiers = "w412dp-h3900dp-xhdpi")
+    @Config(qualifiers = "w412dp-h4450dp-xhdpi")
     fun locksDark() = capture(stateWithLocks, darkTheme = true)
 
     @Test
@@ -172,9 +172,16 @@ class DetailScreenScreenshotTest {
     @Test
     fun remixQuestion() = captureQuestion(questionBeforeVersion, darkTheme = false)
 
+    @Test
+    fun vaguePrompt() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun vaguePromptWide() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
+
     private fun scrollToPrompt() {
-        composeRule.onNodeWithText("Design a music player card", substring = true).performScrollTo()
-        composeRule.onNodeWithText("Copy").performScrollTo()
+        composeRule.onNodeWithText("Font").performScrollTo()
+        composeRule.onNodeWithText("Prompt").performScrollTo()
     }
 
     private fun openPrimaryColor() {
