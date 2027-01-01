@@ -78,7 +78,7 @@ CodePanel(code: String, importsToAdd: Int?)               // was ComposeCodePane
 - **Four buttons,** "Full", "Vague", "Compose", "SwiftUI", in the sheet and in Customize. The panel still opens with "Full", and nothing new is stored.
 - **"SwiftUI"** has the heading "SwiftUI code", a plain "Copy", the first 20 lines and "Show all {n} lines". There is no line about imports, because the code starts with its only one.
 - **"Show all"** closes again when another button is tapped, as today.
-- At 200% font size the four buttons stay in one row. For that, the smallest text of `ChoiceButtons` goes from 8 to 7 sp.
+- At 200% font size the four buttons stay in one row. For that, the smallest text of `ChoiceButtons` is 8 dp instead of 8 sp, so it can shrink further only when the phone's text is enlarged. A size counts only when the whole label fits on its line.
 
 ## Steps
 
@@ -140,7 +140,7 @@ Decisions 1 and 2, the Gradle task that calls Xcode's compiler, and the script i
 - **Every look now exists three times:** in the app, in Compose and in SwiftUI. Who changes a look changes all three. `swiftUiPieceOf` without `else` finds a missing look, and only T-6 finds one that looks different.
 - **The type check runs only on a Mac,** so a fault in a Swift piece that was written on Linux shows up there first.
 - **Lines are guessed as in Compose,** so a picture, a chart or a panel can stand a little higher or lower than in the app.
-- **At 200% font size on a phone 360 dp wide** "Compose" may not fit even at 7 sp. Step 7 tries it first.
+- **At 200% font size on a phone 360 dp wide** the labels fit, but "Compose" is small.
 - **Step 1 changes working Compose code.** Its 13 exported files show any difference.
 
 ## Checks

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,16 +17,22 @@ import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.taiphuong.motif.core.designsystem.MotifIcons
 import org.jetbrains.compose.resources.painterResource
 
 private const val SELECTED_WEIGHT = 1.3f
+private const val FONT_SIZE_STEP = 0.25f
+private val SmallestLabel = 8.dp
 
 @Composable
 fun ChoiceButtons(
@@ -88,10 +95,11 @@ private fun ChoiceButton(
     ) {
         Text(
             text = label,
-            autoSize = TextAutoSize.StepBased(
-                minFontSize = 7.sp,
+            autoSize = WholeLineAutoSize(
+                minFontSize = with(LocalDensity.current) { SmallestLabel.toSp() },
                 maxFontSize = MaterialTheme.typography.labelLarge.fontSize,
             ),
+            softWrap = false,
             maxLines = 1,
         )
     }
@@ -107,4 +115,17 @@ private fun connectedShapes(index: Int, lastIndex: Int): ToggleButtonShapes = wh
     0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
     lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
     else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+}
+
+private data class WholeLineAutoSize(
+    private val minFontSize: TextUnit,
+    private val maxFontSize: TextUnit,
+) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        var fontSize = maxFontSize
+        while (fontSize > minFontSize && performLayout(constraints, text, fontSize).hasVisualOverflow) {
+            fontSize = maxOf(fontSize.value - FONT_SIZE_STEP, minFontSize.value).sp
+        }
+        return fontSize
+    }
 }
