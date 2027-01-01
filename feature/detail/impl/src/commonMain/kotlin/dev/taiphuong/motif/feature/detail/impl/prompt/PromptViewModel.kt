@@ -53,7 +53,13 @@ internal class PromptViewModel(
         state.map { it.includeScreenSizes }.distinctUntilChanged().collect { includeScreenSizes ->
             val prompt = compilePrompt(design, manifest, wording, includeScreenSizes)
             _state.update {
-                it.copy(prompt = prompt, vague = vague, otherDesigns = otherDesigns, isLoading = false)
+                it.copy(
+                    prompt = prompt,
+                    vague = vague,
+                    otherDesigns = otherDesigns,
+                    recipe = design,
+                    isLoading = false,
+                )
             }
         }
     }

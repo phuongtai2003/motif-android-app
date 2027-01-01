@@ -10,7 +10,7 @@ import dev.taiphuong.motif.feature.detail.impl.musicCardState
 @Composable
 internal fun PromptPicture(
     darkTheme: Boolean,
-    state: PromptUiState = PromptUiState(prompt = musicCardState.prompt, isLoading = false),
+    state: PromptUiState = sheetStateOf(musicCardState),
 ) {
     MotifTheme(darkTheme = darkTheme) {
         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -25,4 +25,5 @@ internal fun sheetStateOf(state: DetailUiState) = PromptUiState(
     vague = state.vague,
     otherDesigns = state.otherDesigns,
     view = state.promptView,
+    recipe = state.recipe,
 )

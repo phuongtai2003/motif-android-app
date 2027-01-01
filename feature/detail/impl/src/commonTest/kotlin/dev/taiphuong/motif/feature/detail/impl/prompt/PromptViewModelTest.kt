@@ -68,6 +68,16 @@ class PromptViewModelTest {
         assertEquals(opened.otherDesigns, after.otherDesigns)
     }
 
+    @Test
+    fun `the sheet has the design with all its values for the code`() {
+        val viewModel = promptOf(design.id)
+
+        viewModel.onIntent(PromptIntent.SelectView(PromptView.CODE))
+
+        assertEquals(PromptView.CODE, viewModel.state.value.view)
+        assertEquals(design.recipe.resolved(musicCard03), viewModel.state.value.recipe)
+    }
+
     private fun promptOf(id: DesignId): PromptViewModel {
         val templates = FakeTemplateRepository(presets = variedPresets)
         return PromptViewModel(

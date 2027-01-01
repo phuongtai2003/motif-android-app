@@ -4,7 +4,7 @@ import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.prompt.VaguePrompt
 
-internal enum class PromptView { FULL, VAGUE }
+internal enum class PromptView { FULL, VAGUE, CODE }
 
 internal data class PromptUiState(
     val prompt: CompiledPrompt? = null,
@@ -13,6 +13,7 @@ internal data class PromptUiState(
     val vague: VaguePrompt? = null,
     val otherDesigns: List<Recipe> = emptyList(),
     val view: PromptView = PromptView.FULL,
+    val recipe: Recipe? = null,
 )
 
 internal sealed interface PromptIntent {

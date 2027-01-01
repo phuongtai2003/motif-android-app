@@ -22,6 +22,7 @@ private val previewState = PromptUiState(
             PromptSegment.Plain(" play button."),
         ),
     ),
+    recipe = previewDesigns.first().recipe,
     isLoading = false,
 )
 
@@ -47,6 +48,10 @@ internal fun PromptPreview() = PreviewOf(previewState)
 @Preview(widthDp = 412, heightDp = 915)
 @Composable
 internal fun VaguePromptPreview() = PreviewOf(vaguePreviewState)
+
+@Preview(widthDp = 412, heightDp = 915)
+@Composable
+internal fun ComposeCodePreview() = PreviewOf(previewState.copy(view = PromptView.CODE))
 
 @Composable
 private fun PreviewOf(state: PromptUiState) {

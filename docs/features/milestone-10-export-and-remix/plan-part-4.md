@@ -120,8 +120,8 @@ Check of each step: the tests of the changed modules.
 
 **3. `milestone-10/4c-code-view`,** after issue 422 is merged
 
-- [ ] 7. `PromptContract.kt`, `PromptViewModel.kt`, `PromptPanel.kt`, `ComposeCodePanel.kt` (new), `CopyButton.kt`, `PromptScreen.kt`, `DetailScreen.kt`, `strings.xml`, `PromptPreview.kt`, `design.md`
-- [ ] 8. Android pictures and iOS twins
+- [x] 7. `PromptContract.kt`, `PromptViewModel.kt`, `PromptPanel.kt`, `ComposeCodePanel.kt` (new), `CopyButton.kt`, `PromptScreen.kt`, `DetailScreen.kt`, `strings.xml`, `PromptPreview.kt`, `design.md`
+- [x] 8. Android pictures and iOS twins
 
 ## How the code is proven
 

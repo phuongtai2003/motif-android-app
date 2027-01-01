@@ -377,9 +377,10 @@ private fun Panels(
                         onLockedChange = { onIntent(SetTemplateLocked(it)) },
                     )
                 }
-                if (state.prompt != null) {
+                if (state.prompt != null && state.recipe != null) {
                     PromptPanel(
                         prompt = state.prompt,
+                        recipe = state.recipe,
                         vague = state.vague,
                         otherDesigns = state.otherDesigns,
                         view = state.promptView,

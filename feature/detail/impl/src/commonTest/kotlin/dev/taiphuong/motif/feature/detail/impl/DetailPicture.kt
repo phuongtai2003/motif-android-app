@@ -183,6 +183,7 @@ internal val brothBuddyVagueState = brothBuddyState.withVaguePrompt(
         ),
     ),
 )
+internal val brothBuddyCodeState = brothBuddyState.copy(promptView = PromptView.CODE)
 internal val ringRingVagueState = ringRingState.withVaguePrompt(
     corners = "sharp corners",
     border = "thick border",
