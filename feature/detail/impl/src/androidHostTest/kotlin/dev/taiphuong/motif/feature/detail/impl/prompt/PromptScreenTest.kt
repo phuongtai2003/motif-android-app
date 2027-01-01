@@ -2,6 +2,9 @@ package dev.taiphuong.motif.feature.detail.impl.prompt
 
 import android.content.ClipboardManager
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -11,7 +14,11 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.render.code.composeCodeOf
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyAtMidnight
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyCodeState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.musicCardState
 import kotlin.test.assertEquals
@@ -28,11 +35,13 @@ class PromptScreenTest {
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
     private val prompt = musicCardState.prompt!!
+    private val code = composeCodeOf(checkNotNull(brothBuddyCodeState.recipe))
+    private val firstLines = code.shown.lines().take(20).joinToString("\n")
     private val intents = mutableListOf<PromptIntent>()
 
     @Test
     fun `the marked words of the prompt have no action`() {
-        show(PromptUiState(prompt, isLoading = false))
+        show(sheetStateOf(musicCardState))
 
         composeRule.onNodeWithText(prompt.text)
             .assertIsDisplayed()
@@ -41,7 +50,7 @@ class PromptScreenTest {
 
     @Test
     fun `Copy writes the prompt, and its menu leaves out the screen sizes`() {
-        show(PromptUiState(prompt, isLoading = false))
+        show(sheetStateOf(musicCardState))
 
         composeRule.onNodeWithText("Copy").performClick()
         composeRule.waitForIdle()
@@ -63,7 +72,7 @@ class PromptScreenTest {
 
     @Test
     fun `Vague sends its intent`() {
-        show(PromptUiState(prompt, isLoading = false))
+        show(sheetStateOf(musicCardState))
 
         composeRule.onNodeWithText("Vague").performClick()
 
@@ -90,6 +99,57 @@ class PromptScreenTest {
         composeRule.onNodeWithContentDescription("Three designs with the same texts and other colors")
             .assertHasNoClickAction()
         composeRule.onNodeWithText("progress bar").assertHasNoClickAction()
+    }
+
+    @Test
+    fun `Code sends its intent`() {
+        show(sheetStateOf(musicCardState))
+
+        composeRule.onNodeWithText("Code").performClick()
+
+        assertEquals(listOf<PromptIntent>(PromptIntent.SelectView(PromptView.CODE)), intents)
+    }
+
+    @Test
+    fun `Copy on the code writes the whole file while only its first lines are shown`() {
+        show(sheetStateOf(brothBuddyCodeState))
+        composeRule.onNodeWithText(firstLines).assertIsDisplayed()
+
+        composeRule.onNodeWithText("Copy").performClick()
+        composeRule.waitForIdle()
+
+        val clip = composeRule.activity.getSystemService(ClipboardManager::class.java).primaryClip
+        assertEquals(code.file, clip?.getItemAt(0)?.text)
+        assertEquals("Compose code", clip?.description?.label)
+        composeRule.onNodeWithContentDescription("More copy options").assertDoesNotExist()
+    }
+
+    @Test
+    fun `Show all opens the rest of the code and Show less closes it`() {
+        show(sheetStateOf(brothBuddyCodeState))
+
+        composeRule.onNodeWithText(
+            "Show all ${code.shown.trimEnd().lines().size} lines",
+        ).performScrollTo().performClick()
+        composeRule.onNodeWithText(code.shown.trimEnd()).assertExists()
+
+        composeRule.onNodeWithText("Show less").performScrollTo().performClick()
+        composeRule.onNodeWithText(firstLines).assertExists()
+    }
+
+    @Test
+    fun `all lines stay open while the design changes and close with another view`() {
+        var state by mutableStateOf(sheetStateOf(brothBuddyCodeState))
+        composeRule.setContent { MotifTheme(darkTheme = false) { PromptContent(state, onIntent = intents::add) } }
+        composeRule.onNodeWithText("Show all", substring = true).performScrollTo().performClick()
+
+        state = sheetStateOf(brothBuddyAtMidnight.copy(promptView = PromptView.CODE))
+        composeRule.onNodeWithText("Show less").assertExists()
+
+        state = state.copy(view = PromptView.FULL)
+        composeRule.waitForIdle()
+        state = state.copy(view = PromptView.CODE)
+        composeRule.onNodeWithText("Show all", substring = true).assertExists()
     }
 
     private fun show(state: PromptUiState) = composeRule.setContent {

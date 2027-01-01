@@ -52,25 +52,26 @@ internal fun CopyButton(
 }
 
 @Composable
-internal fun PlainCopyButton(prompt: String) {
-    Button(onClick = rememberCopy(prompt)) {
+internal fun PlainCopyButton(text: String, clipLabel: String) {
+    Button(onClick = rememberCopy(text, clipLabel)) {
         Text(text = stringResource(Res.string.detail_copy))
     }
 }
 
 @Composable
 private fun CopyPromptButton(prompt: String) {
-    SplitButtonDefaults.LeadingButton(onClick = rememberCopy(prompt)) {
+    SplitButtonDefaults.LeadingButton(
+        onClick = rememberCopy(prompt, clipLabel = stringResource(Res.string.detail_prompt)),
+    ) {
         Text(text = stringResource(Res.string.detail_copy))
     }
 }
 
 @Composable
-private fun rememberCopy(prompt: String): () -> Unit {
+private fun rememberCopy(text: String, clipLabel: String): () -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val clipLabel = stringResource(Res.string.detail_prompt)
-    return { scope.launch { clipboard.setClipEntry(plainTextClip(clipLabel, prompt)) } }
+    return { scope.launch { clipboard.setClipEntry(plainTextClip(clipLabel, text)) } }
 }
 
 @Composable

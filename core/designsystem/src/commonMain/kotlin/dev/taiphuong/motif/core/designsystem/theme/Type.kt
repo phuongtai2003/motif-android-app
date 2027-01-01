@@ -3,14 +3,23 @@ package dev.taiphuong.motif.core.designsystem.theme
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import dev.taiphuong.motif.core.designsystem.Res
 import dev.taiphuong.motif.core.designsystem.google_sans_flex
 import org.jetbrains.compose.resources.Font
 
 private const val DEFAULT_OPTICAL_SIZE = 18f
+
+val CodeTextStyle = TextStyle(
+    fontFamily = FontFamily.Monospace,
+    fontSize = 12.sp,
+    letterSpacing = 0.5.sp,
+    lineHeight = 17.sp,
+)
 
 @Composable
 internal fun googleSansFlex(): FontFamily = flexFamily(roundness = 0f)

@@ -659,7 +659,7 @@ private fun LineBesideMessage(color: Color) {
 private fun Curve(vararg numbers: Float, height: Dp) {
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val points = pointsOf(numbers)
-        points.zipWithNext { from, to ->
+        points.zipWithNext().forEach { (from, to) ->
             drawLine(LineColor, from, to, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
         }
         points.forEach { point -> drawCircle(Primary, radius = 7.dp.toPx(), center = point) }

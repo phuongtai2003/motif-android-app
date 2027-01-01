@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import dev.taiphuong.motif.feature.detail.impl.prompt.ComposeCodePreview
 import dev.taiphuong.motif.feature.detail.impl.prompt.PromptPreview
 import dev.taiphuong.motif.feature.detail.impl.prompt.VaguePromptPreview
 import dev.taiphuong.motif.feature.detail.impl.reel.ReelPreview
@@ -52,5 +53,12 @@ class PreviewsTest {
         composeRule.setContent { VaguePromptPreview() }
 
         composeRule.onNodeWithText("What it leaves open").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the preview of the code shows its first lines without Koin`() {
+        composeRule.setContent { ComposeCodePreview() }
+
+        composeRule.onNodeWithText("private val Background", substring = true).assertIsDisplayed()
     }
 }

@@ -21,6 +21,7 @@ Screens are in `feature/<name>/impl`, and the logic is in `domain/<name>`:
 | Reel, Prompt sheet | `detail`: `ReelScreen`, `PromptScreen` | `design`: `ObserveIdsOfList`, `PromptCompiler`, `VaguePrompt` |
 | Customize, locks, Shuffle | `detail`: `DetailScreen` | `design`: `ShuffleDesign`, `Shuffle` |
 | Remix in Customize | `detail`: `RemixPanel` | `generation`: `RemixDesign` |
+| "Code" in the Prompt sheet and in Customize | `detail`: `PromptPanel`, `ComposeCodePanel` | `core/render`: `composeCodeOf` in `code/` |
 | Create | `create`: `CreateScreen` | `generation`: `ReadDesignRequest`, `CreateDesign` |
 | Saved, Collections, History | `library`: one folder each | `design`: `DesignRepository`, `CollectionRepository` |
 | Practice, the fourth place | `practice`: `PracticeScreen` | `practice`: `CheckGuess`, `PickPracticeDesign` |

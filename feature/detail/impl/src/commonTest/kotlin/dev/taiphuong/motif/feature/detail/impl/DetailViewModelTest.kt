@@ -2,6 +2,7 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
+import dev.taiphuong.motif.core.render.code.composeCodeOf
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
@@ -278,6 +279,19 @@ class DetailViewModelTest {
 
         assertEquals(TokenValue.Color("#00FF00"), viewModel.state.value.recipe?.tokens?.get("primary"))
         assertTrue("bright green (#00FF00)" in viewModel.state.value.prompt?.text.orEmpty())
+    }
+
+    @Test
+    fun `a new color is in the code before the design is saved`() {
+        val viewModel = viewModel()
+        viewModel.onIntent(SelectPromptView(PromptView.CODE))
+
+        viewModel.onIntent(SetToken("primary", TokenValue.Color("#00FF00")))
+
+        val state = viewModel.state.value
+        assertEquals(PromptView.CODE, state.promptView)
+        assertTrue(state.isChanged)
+        assertTrue("private val Primary = Color(0xFF00FF00)" in composeCodeOf(checkNotNull(state.recipe)).body)
     }
 
     @Test

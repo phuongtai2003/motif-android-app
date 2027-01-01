@@ -179,9 +179,16 @@ class DetailScreenScreenshotTest {
     @Config(qualifiers = "w840dp-h600dp-xhdpi")
     fun vaguePromptWide() = capture(brothBuddyVagueState, darkTheme = false) { scrollToPrompt() }
 
-    private fun scrollToPrompt() {
+    @Test
+    fun codePrompt() = capture(brothBuddyCodeState, darkTheme = false) { scrollToPrompt("Compose code") }
+
+    @Test
+    @Config(qualifiers = "w840dp-h600dp-xhdpi")
+    fun codePromptWide() = capture(brothBuddyCodeState, darkTheme = false) { scrollToPrompt("Compose code") }
+
+    private fun scrollToPrompt(heading: String = "Prompt") {
         composeRule.onNodeWithText("Font").performScrollTo()
-        composeRule.onNodeWithText("Prompt").performScrollTo()
+        composeRule.onNodeWithText(heading).performScrollTo()
     }
 
     private fun openPrimaryColor() {

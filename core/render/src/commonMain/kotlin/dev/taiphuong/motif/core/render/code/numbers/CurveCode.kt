@@ -28,7 +28,7 @@ private fun DrawScope.pointsOf(numbers: FloatArray): List<Offset> {
 internal val smoothPath = """
 private fun smoothPathThrough(points: List<Offset>) = Path().apply {
     moveTo(points.first().x, points.first().y)
-    points.zipWithNext { from, to ->
+    points.zipWithNext().forEach { (from, to) ->
         val middle = (from.x + to.x) / 2
         cubicTo(middle, from.y, middle, to.y, to.x, to.y)
     }
@@ -67,7 +67,7 @@ internal val curveWithDots = """
 private fun Curve(vararg numbers: Float, height: Dp) {
     Canvas(Modifier.fillMaxWidth().height(height)) {
         val points = pointsOf(numbers)
-        points.zipWithNext { from, to ->
+        points.zipWithNext().forEach { (from, to) ->
             drawLine(LineColor, from, to, strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
         }
         points.forEach { point -> drawCircle(Primary, radius = 7.dp.toPx(), center = point) }

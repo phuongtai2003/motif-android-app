@@ -180,9 +180,22 @@ class DetailScreenScreenshotTest {
         density = 2f,
     ) { scrollToPrompt() }
 
-    private fun SkikoComposeUiTest.scrollToPrompt() {
+    @Test
+    fun codePrompt() = capture("codePrompt", brothBuddyCodeState, darkTheme = false) { scrollToPrompt("Compose code") }
+
+    @Test
+    fun codePromptWide() = capture(
+        name = "codePromptWide",
+        state = brothBuddyCodeState,
+        darkTheme = false,
+        widthDp = 840,
+        heightDp = 600,
+        density = 2f,
+    ) { scrollToPrompt("Compose code") }
+
+    private fun SkikoComposeUiTest.scrollToPrompt(heading: String = "Prompt") {
         onNodeWithText("Font").performScrollTo()
-        onNodeWithText("Prompt").performScrollTo()
+        onNodeWithText(heading).performScrollTo()
     }
 
     private fun SkikoComposeUiTest.openPrimaryColor() {

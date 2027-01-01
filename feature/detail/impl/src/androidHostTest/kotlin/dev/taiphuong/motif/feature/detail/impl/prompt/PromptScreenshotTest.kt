@@ -3,6 +3,7 @@ package dev.taiphuong.motif.feature.detail.impl.prompt
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import dev.taiphuong.motif.feature.detail.impl.brothBuddyCodeState
 import dev.taiphuong.motif.feature.detail.impl.brothBuddyVagueState
 import dev.taiphuong.motif.feature.detail.impl.ringRingVagueState
 import org.junit.Rule
@@ -37,6 +38,16 @@ class PromptScreenshotTest {
 
     @Test
     fun vagueButton() = capture(darkTheme = false, sheetStateOf(ringRingVagueState))
+
+    @Test
+    fun codeLight() = capture(darkTheme = false, sheetStateOf(brothBuddyCodeState))
+
+    @Test
+    fun codeDark() = capture(darkTheme = true, sheetStateOf(brothBuddyCodeState))
+
+    @Test
+    @Config(qualifiers = "w412dp-h1500dp-xhdpi", fontScale = 2f)
+    fun codeLargeFont() = capture(darkTheme = false, sheetStateOf(brothBuddyCodeState))
 
     private fun capture(darkTheme: Boolean) {
         composeRule.setContent { PromptPicture(darkTheme) }

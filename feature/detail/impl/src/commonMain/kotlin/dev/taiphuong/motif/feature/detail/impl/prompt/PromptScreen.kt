@@ -24,10 +24,11 @@ internal fun PromptContent(state: PromptUiState, onIntent: (PromptIntent) -> Uni
         when {
             state.isLoading -> Unit
 
-            state.prompt == null -> NotFound()
+            state.prompt == null || state.recipe == null -> NotFound()
 
             else -> PromptPanel(
                 prompt = state.prompt,
+                recipe = state.recipe,
                 vague = state.vague,
                 otherDesigns = state.otherDesigns,
                 view = state.view,
