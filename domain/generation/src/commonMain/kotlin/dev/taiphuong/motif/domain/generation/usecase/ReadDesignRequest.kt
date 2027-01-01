@@ -10,6 +10,7 @@ import dev.taiphuong.motif.domain.generation.rule.WishChoices
 import dev.taiphuong.motif.domain.generation.rule.buildSortingPrompt
 import dev.taiphuong.motif.domain.generation.rule.isNamedIn
 import dev.taiphuong.motif.domain.generation.rule.parseWishes
+import dev.taiphuong.motif.domain.generation.rule.withWidgetNamedIn
 
 class ReadDesignRequest(
     private val session: ModelSession,
@@ -21,9 +22,17 @@ class ReadDesignRequest(
             is EngineReply.Failed -> ReadRequestResult.Failed(reply.reason)
 
             is EngineReply.Text -> {
-                val wishes = parseWishes(reply.text, choices)
+                val wishes = parseWishes(reply.text, choices).withWidgetNamedIn(text)
                 val namedComponent = wishes.component?.takeIf { it.isNamedIn(text) } ?: ComponentType.SCREEN
-                ReadRequestResult.Read(if (canArrange) wishes.copy(component = namedComponent) else wishes)
+                val named = if (canArrange) {
+                    wishes.copy(
+                        component = namedComponent,
+                        widget = wishes.widget.takeIf { namedComponent == ComponentType.WIDGET },
+                    )
+                } else {
+                    wishes
+                }
+                ReadRequestResult.Read(named)
             }
         }
     }

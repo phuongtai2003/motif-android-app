@@ -48,11 +48,19 @@ import dev.taiphuong.motif.core.designsystem.text.WholeWordsAutoSize
 import dev.taiphuong.motif.core.designsystem.text.withRelativeLineHeight
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.ui.taste.displayNames
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.taste.model.TagKind
 import dev.taiphuong.motif.feature.create.impl.FoundWishes
 import dev.taiphuong.motif.feature.create.impl.Res
 import dev.taiphuong.motif.feature.create.impl.Wish
 import dev.taiphuong.motif.feature.create.impl.create_change
+import dev.taiphuong.motif.feature.create.impl.create_kind_clock
+import dev.taiphuong.motif.feature.create.impl.create_kind_countdown
+import dev.taiphuong.motif.feature.create.impl.create_kind_date
+import dev.taiphuong.motif.feature.create.impl.create_kind_month
+import dev.taiphuong.motif.feature.create.impl.create_kind_progress
+import dev.taiphuong.motif.feature.create.impl.create_kind_quote
+import dev.taiphuong.motif.feature.create.impl.create_kind_weather
 import dev.taiphuong.motif.feature.create.impl.create_type_button
 import dev.taiphuong.motif.feature.create.impl.create_type_card
 import dev.taiphuong.motif.feature.create.impl.create_type_chart
@@ -65,6 +73,13 @@ import dev.taiphuong.motif.feature.create.impl.create_type_navigation
 import dev.taiphuong.motif.feature.create.impl.create_type_screen
 import dev.taiphuong.motif.feature.create.impl.create_type_toggle
 import dev.taiphuong.motif.feature.create.impl.create_type_widget
+import dev.taiphuong.motif.feature.create.impl.create_widget_clock
+import dev.taiphuong.motif.feature.create.impl.create_widget_countdown
+import dev.taiphuong.motif.feature.create.impl.create_widget_date
+import dev.taiphuong.motif.feature.create.impl.create_widget_month
+import dev.taiphuong.motif.feature.create.impl.create_widget_progress
+import dev.taiphuong.motif.feature.create.impl.create_widget_quote
+import dev.taiphuong.motif.feature.create.impl.create_widget_weather
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -94,11 +109,33 @@ internal fun tileLook(wish: Wish, found: FoundWishes?, canArrange: Boolean, isRe
 }
 
 private fun FoundWishes.namesOf(wish: Wish): List<StringResource> = when (wish) {
-    Wish.TYPE -> listOfNotNull(wishes.component?.displayName)
+    Wish.TYPE -> listOfNotNull(wishes.widget?.displayName ?: wishes.component?.displayName)
     Wish.THEME -> listOfNotNull(wishes.theme).map(TagKind.THEME.displayNames::getValue)
     Wish.STYLE -> wishes.styles.map(TagKind.STYLE.displayNames::getValue)
     Wish.COLORS -> listOfNotNull(wishes.tone).map(TagKind.TONE.displayNames::getValue)
 }
+
+internal val WidgetKind.shortName: StringResource
+    get() = when (this) {
+        WidgetKind.CLOCK -> Res.string.create_kind_clock
+        WidgetKind.DATE -> Res.string.create_kind_date
+        WidgetKind.MONTH -> Res.string.create_kind_month
+        WidgetKind.WEATHER -> Res.string.create_kind_weather
+        WidgetKind.COUNTDOWN -> Res.string.create_kind_countdown
+        WidgetKind.PROGRESS -> Res.string.create_kind_progress
+        WidgetKind.QUOTE -> Res.string.create_kind_quote
+    }
+
+internal val WidgetKind.displayName: StringResource
+    get() = when (this) {
+        WidgetKind.CLOCK -> Res.string.create_widget_clock
+        WidgetKind.DATE -> Res.string.create_widget_date
+        WidgetKind.MONTH -> Res.string.create_widget_month
+        WidgetKind.WEATHER -> Res.string.create_widget_weather
+        WidgetKind.COUNTDOWN -> Res.string.create_widget_countdown
+        WidgetKind.PROGRESS -> Res.string.create_widget_progress
+        WidgetKind.QUOTE -> Res.string.create_widget_quote
+    }
 
 internal val ComponentType.displayName: StringResource
     get() = when (this) {

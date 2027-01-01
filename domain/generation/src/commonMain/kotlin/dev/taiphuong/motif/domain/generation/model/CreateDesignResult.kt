@@ -9,6 +9,8 @@ sealed interface CreateDesignResult {
 
     data class NoTemplate(val component: ComponentType) : CreateDesignResult
 
+    data object NoWidgetKind : CreateDesignResult
+
     data class Failed(val reason: FailureReason) : CreateDesignResult
 
     data object NotStored : CreateDesignResult

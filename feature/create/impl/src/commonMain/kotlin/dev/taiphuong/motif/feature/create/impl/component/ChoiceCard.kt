@@ -40,6 +40,7 @@ private val Wish.pictureHeight: Dp
 private val Choice.displayName: StringResource
     get() = when (this) {
         is Choice.Type -> type.displayName
+        is Choice.Widget -> kind.shortName
         is Choice.Theme -> TagKind.THEME.displayNames.getValue(name)
         is Choice.Style -> TagKind.STYLE.displayNames.getValue(name)
         is Choice.Tone -> TagKind.TONE.displayNames.getValue(name)
@@ -60,7 +61,10 @@ internal fun ChoiceCard(choice: Choice, found: FoundWishes, onPick: () -> Unit) 
             color = color,
         ) { ChoicePicture(choice, found) }
     } else {
-        PickButton(name, isPicked, onPick, color = color, role = Role.RadioButton) { ChoicePicture(choice, found) }
+        val description = (choice as? Choice.Widget)?.let { stringResource(it.kind.displayName) }
+        PickButton(name, isPicked, onPick, color = color, role = Role.RadioButton, description = description) {
+            ChoicePicture(choice, found)
+        }
     }
 }
 
@@ -69,6 +73,8 @@ private fun ChoicePicture(choice: Choice, found: FoundWishes) {
     Box(Modifier.height(choice.wish.pictureHeight), contentAlignment = Alignment.Center) {
         when (choice) {
             is Choice.Type -> TypePicture(choice.type, canMakeType = true, StickerSize)
+
+            is Choice.Widget -> TypeSticker(choice.kind.icon, canMakeType = true, StickerSize)
 
             is Choice.Theme -> ThemePicture(choice.name, StickerSize)
 

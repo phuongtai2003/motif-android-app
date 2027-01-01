@@ -2,9 +2,11 @@ package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.model.typesKnownToModels
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.model.requestName
 
 internal const val MOST_STYLES = 2
+internal const val OTHER_WIDGET = "other widget"
 
 private val whitespace = Regex("\\s+")
 
@@ -31,10 +33,21 @@ private val sortingExamples = """
     {"component":"none","theme":"nature","styles":["none"],"tone":"none"}
 """.trimIndent()
 
+private val widgetExamples = """
+    Request: "my unread mail as a widget"
+    {"component":"other widget","theme":"none","styles":["none"],"tone":"none"}
+    Request: "widget with a daily thought about cooking, retro"
+    {"component":"quote widget","theme":"food","styles":["retro"],"tone":"none"}
+""".trimIndent()
+
 internal data class WishChoices(val themes: List<String>, val styles: List<String>, val tones: List<String>)
 
 internal fun buildSortingPrompt(text: String, choices: WishChoices): String = buildString {
-    val components = typesKnownToModels.joinToString { withHint(it.requestName, hintOf(it)) }
+    val types = typesKnownToModels.map { withHint(it.requestName, hintOf(it)) }
+    val namesWidget = ComponentType.WIDGET.isNamedIn(text)
+    val widgets = WidgetKind.entries.map { withHint(it.requestName, hintOf(it)) } +
+        withHint(OTHER_WIDGET, "any other thing, such as a battery, steps, music, a photo or money")
+    val components = (if (namesWidget) types + widgets else types).joinToString()
     val tones = choices.tones.joinToString { withHint(it, toneHints[it]) }
     appendLine("Sort a request for a UI design. Write down only what the request says. Never guess.")
     appendLine("component: $components.")
@@ -47,6 +60,7 @@ internal fun buildSortingPrompt(text: String, choices: WishChoices): String = bu
     appendLine("Reply with one line of minified JSON and nothing else.")
     appendLine("Examples:")
     appendLine(sortingExamples)
+    if (namesWidget) appendLine(widgetExamples)
     append("Request: \"${asOneLineWithoutQuotes(text)}\"")
 }
 
@@ -54,6 +68,16 @@ fun asOneLineWithoutQuotes(text: String): String =
     text.trim().replace(whitespace, " ").replace('"', '\'')
 
 internal fun withHint(name: String, hint: String?): String = if (hint == null) name else "$name ($hint)"
+
+private fun hintOf(kind: WidgetKind): String = when (kind) {
+    WidgetKind.CLOCK -> "the time"
+    WidgetKind.DATE -> "which day is today"
+    WidgetKind.MONTH -> "the days of the month"
+    WidgetKind.WEATHER -> "the weather of a city, such as sun, rain or temperature"
+    WidgetKind.COUNTDOWN -> "days until something"
+    WidgetKind.PROGRESS -> "how much of the year is over"
+    WidgetKind.QUOTE -> "a line to read each day, such as a saying or some motivation"
+}
 
 private fun hintOf(component: ComponentType): String? = when (component) {
     ComponentType.SCREEN ->

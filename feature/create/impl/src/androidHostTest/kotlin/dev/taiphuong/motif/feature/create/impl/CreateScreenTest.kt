@@ -70,6 +70,7 @@ import dev.taiphuong.motif.core.testing.fixture.sampleReadyMade
 import dev.taiphuong.motif.core.testing.fixture.sampler01
 import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.FailureReason
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
@@ -130,8 +131,8 @@ class CreateScreenTest {
     fun `a model that arranges is asked for a screen or a component and has its own examples`() {
         show(CreateUiState(hasModel = true, canArrange = true))
 
-        composeRule.onNodeWithText("Describe a screen or a component").assertIsDisplayed()
-        listOf("A login screen for a plant shop", "A bold button for a game", "The weather on Mars").forEach {
+        composeRule.onNodeWithText("Describe a screen, a component or a widget").assertIsDisplayed()
+        listOf("A login screen for a plant shop", "A bold button for a game", "A clock widget in pastel pink").forEach {
             composeRule.onNodeWithText(it).performClick()
             assertEquals(CreateIntent.ChangeText(it), intents.last())
         }
@@ -298,6 +299,7 @@ class CreateScreenTest {
     fun `each type that a small model can't make is named and offers AI models, a card and a button`() {
         val titles = mapOf(
             ComponentType.SCREEN to "This model can't make a screen",
+            ComponentType.WIDGET to "This model can't make a widget",
             ComponentType.INPUT to "This model can't make an input",
             ComponentType.TOGGLE to "This model can't make a toggle",
             ComponentType.NAVIGATION to "This model can't make a navigation bar",
@@ -805,6 +807,73 @@ class CreateScreenTest {
         composeRule.onNodeWithText("Open AI models").performClick()
         composeRule.waitForIdle()
         assertEquals(listOf<Any>(AiModelsNavKey), opened)
+    }
+
+    @Test
+    fun `after a widget request the chooser shows widgets first with full names for a screen reader`() {
+        val clock = DesignWishes(ComponentType.WIDGET, widget = WidgetKind.CLOCK)
+        val widgetFound = found.copy(read = clock, wishes = clock, choices = allChoices)
+        val request = (previewDone.request as CreateRequest.Done).copy(found = widgetFound, madeFrom = clock)
+        show(previewDone.copy(request = request, openTile = Wish.TYPE, canArrange = true))
+
+        val widgetHeadingTop = composeRule.onNode(hasText("Widget") and isHeading())
+            .fetchSemanticsNode().positionInRoot.y
+        val otherTypesHeadingTop = composeRule.onNode(hasText("Other types") and isHeading())
+            .fetchSemanticsNode().positionInRoot.y
+        assertTrue(widgetHeadingTop < otherTypesHeadingTop)
+
+        val fullNames = mapOf(
+            WidgetKind.CLOCK to "Clock\u00A0widget",
+            WidgetKind.DATE to "Date\u00A0widget",
+            WidgetKind.MONTH to "Month\u00A0widget",
+            WidgetKind.WEATHER to "Weather\u00A0widget",
+            WidgetKind.COUNTDOWN to "Countdown widget",
+            WidgetKind.PROGRESS to "Progress\u00A0widget",
+            WidgetKind.QUOTE to "Quote\u00A0widget",
+        )
+        fullNames.forEach { (kind, description) ->
+            val card = composeRule.onNode(hasContentDescription(description) and hasRole(Role.RadioButton))
+                .performScrollTo()
+            if (kind == WidgetKind.CLOCK) card.assertIsSelected() else card.assertIsNotSelected()
+            card.performClick()
+            assertEquals(CreateIntent.Pick(Choice.Widget(kind)), intents.last())
+        }
+    }
+
+    @Test
+    fun `after a non-widget request the chooser puts widgets below the other types without an other types heading`() {
+        show(stateWithChooser(Wish.TYPE).copy(canArrange = true))
+
+        composeRule.onNodeWithText("Other types").assertDoesNotExist()
+        val screenTop = composeRule.onNodeWithText("Screen").fetchSemanticsNode().positionInRoot.y
+        val widgetHeadingTop = composeRule.onNode(hasText("Widget") and isHeading())
+            .performScrollTo().fetchSemanticsNode().positionInRoot.y
+        assertTrue(screenTop < widgetHeadingTop)
+    }
+
+    @Test
+    fun `no widget kind shows its text and both buttons`() {
+        val noKind = DesignWishes(ComponentType.WIDGET)
+        val noKindFound = found.copy(read = noKind, wishes = noKind, choices = allChoices)
+        show(
+            CreateUiState(
+                text = noKindFound.text,
+                hasModel = true,
+                canArrange = true,
+                request = CreateRequest.Failed(noKindFound.text, noKindFound, CreateProblem.NoWidgetKind),
+            ),
+        )
+
+        assertAnnounced(
+            "Motif has no widget for that",
+            "It makes clock, date, month, weather, countdown, progress and quote widgets.",
+        )
+        composeRule.onNodeWithText("Pick a widget").performClick()
+        composeRule.onNodeWithText("Make a card").performClick()
+        assertEquals(
+            listOf(CreateIntent.OpenChooser(Wish.TYPE), CreateIntent.MakeAs(ComponentType.CARD)),
+            intents,
+        )
     }
 
     private fun show(firstState: CreateUiState) {

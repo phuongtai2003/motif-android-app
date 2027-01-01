@@ -2,6 +2,8 @@ package dev.taiphuong.motif.domain.generation.rule
 
 import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.domain.design.model.DesignWishes
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.generation.model.requestName
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -96,5 +98,30 @@ class WishParserTest {
         val reply = WHOLE_REPLY.replace("""["retro","minimal"]""", """["retro","Retro","playful","minimal"]""")
 
         assertEquals(listOf("retro", "playful"), parse(reply).styles)
+    }
+
+    @Test
+    fun `each widget kind is read as widget with its kind`() {
+        WidgetKind.entries.forEach { kind ->
+            val reply = WHOLE_REPLY.replace("date picker", kind.requestName)
+
+            assertEquals(allWishes.copy(component = ComponentType.WIDGET, widget = kind), parse(reply), kind.name)
+        }
+    }
+
+    @Test
+    fun `other widget is read as widget without a kind`() {
+        val reply = WHOLE_REPLY.replace("date picker", "other widget")
+
+        assertEquals(allWishes.copy(component = ComponentType.WIDGET, widget = null), parse(reply))
+    }
+
+    @Test
+    fun `any other widget text is no widget`() {
+        listOf("widget", "month widget", "battery widget").forEach { name ->
+            val reply = WHOLE_REPLY.replace("date picker", name)
+
+            assertEquals(allWishes.copy(component = null, widget = null), parse(reply), name)
+        }
     }
 }

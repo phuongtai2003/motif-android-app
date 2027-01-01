@@ -233,14 +233,14 @@ class BenchmarkScreenTest {
     fun `without a model sorting is off`() {
         show(BenchmarkUiState(models = noReadyModel))
 
-        shown("Sort 20 requests").assertIsNotEnabled()
+        shown("Sort 40 requests").assertIsNotEnabled()
     }
 
     @Test
     fun `a tap on the sorting button sorts the requests`() {
         show(BenchmarkUiState(models = oneReadyModel))
 
-        shown("Sort 20 requests").assertIsEnabled().performClick()
+        shown("Sort 40 requests").assertIsEnabled().performClick()
 
         assertEquals(listOf<BenchmarkIntent>(BenchmarkIntent.SortRequests), intents)
     }
@@ -249,9 +249,9 @@ class BenchmarkScreenTest {
     fun `during sorting the progress counts its own requests and Cancel takes the place of the buttons`() {
         show(sortingState.copy(phase = RunPhase.RUNNING, sortingRows = sampleSortingRows.take(3)))
 
-        composeRule.onNodeWithText("Sort 20 requests").assertDoesNotExist()
+        composeRule.onNodeWithText("Sort 40 requests").assertDoesNotExist()
         shown("Cancel").assertIsDisplayed()
-        shown("Request 4 of 20").assertIsDisplayed()
+        shown("Request 4 of 40").assertIsDisplayed()
         composeRule.onNodeWithText("Right type:", substring = true).assertDoesNotExist()
     }
 
@@ -273,8 +273,8 @@ class BenchmarkScreenTest {
     fun `the end of the sorting shows the right types and the times`() {
         show(sortingState)
 
-        shown("Right type: 17 of 20").assertIsDisplayed()
-        shown("Slowest 4.0 s, median 3.1 s").assertIsDisplayed()
+        shown("Right type: 37 of 40").assertIsDisplayed()
+        shown("Slowest 6.0 s, median 4.1 s").assertIsDisplayed()
     }
 
     @Test

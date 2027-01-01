@@ -26,6 +26,7 @@ import dev.taiphuong.motif.feature.create.impl.CreateProblem
 import dev.taiphuong.motif.feature.create.impl.CreateRequest
 import dev.taiphuong.motif.feature.create.impl.CreateUiState
 import dev.taiphuong.motif.feature.create.impl.Res
+import dev.taiphuong.motif.feature.create.impl.Wish
 import dev.taiphuong.motif.feature.create.impl.create_bad_answer
 import dev.taiphuong.motif.feature.create.impl.create_bad_answer_text
 import dev.taiphuong.motif.feature.create.impl.create_cancel
@@ -50,9 +51,13 @@ import dev.taiphuong.motif.feature.create.impl.create_no_space
 import dev.taiphuong.motif.feature.create.impl.create_no_space_text
 import dev.taiphuong.motif.feature.create.impl.create_no_template_text
 import dev.taiphuong.motif.feature.create.impl.create_no_toggle
+import dev.taiphuong.motif.feature.create.impl.create_no_widget
+import dev.taiphuong.motif.feature.create.impl.create_no_widget_kind
+import dev.taiphuong.motif.feature.create.impl.create_no_widget_kind_text
 import dev.taiphuong.motif.feature.create.impl.create_not_stored
 import dev.taiphuong.motif.feature.create.impl.create_not_stored_text
 import dev.taiphuong.motif.feature.create.impl.create_open_models
+import dev.taiphuong.motif.feature.create.impl.create_pick_widget
 import dev.taiphuong.motif.feature.create.impl.create_reading
 import dev.taiphuong.motif.feature.create.impl.create_reading_first
 import dev.taiphuong.motif.feature.create.impl.create_retry
@@ -68,6 +73,7 @@ private data class PanelTexts(val title: StringResource, val text: StringResourc
 private enum class PanelAction(val label: StringResource, val intent: CreateIntent, val isTonal: Boolean = false) {
     RETRY(Res.string.create_retry, CreateIntent.Make),
     OPEN_MODELS(Res.string.create_open_models, CreateIntent.OpenModels),
+    PICK_WIDGET(Res.string.create_pick_widget, CreateIntent.OpenChooser(Wish.TYPE)),
     MAKE_CARD(Res.string.create_make_card, CreateIntent.MakeAs(ComponentType.CARD), isTonal = true),
     MAKE_BUTTON(Res.string.create_make_button, CreateIntent.MakeAs(ComponentType.BUTTON), isTonal = true),
 }
@@ -177,6 +183,12 @@ private fun CreateProblem.texts(): PanelTexts = when (this) {
     is CreateProblem.NoTemplate ->
         PanelTexts(component.noTemplateTitle(), Res.string.create_no_template_text, templateActions)
 
+    CreateProblem.NoWidgetKind -> PanelTexts(
+        Res.string.create_no_widget_kind,
+        Res.string.create_no_widget_kind_text,
+        listOf(PanelAction.PICK_WIDGET, PanelAction.MAKE_CARD),
+    )
+
     CreateProblem.NotStored ->
         PanelTexts(Res.string.create_not_stored, Res.string.create_not_stored_text, listOf(PanelAction.RETRY))
 }
@@ -204,7 +216,8 @@ private fun FailureReason.texts(): PanelTexts = when (this) {
 }
 
 private fun ComponentType.noTemplateTitle(): StringResource = when (this) {
-    ComponentType.WIDGET, ComponentType.CARD, ComponentType.BUTTON -> Res.string.create_unknown
+    ComponentType.WIDGET -> Res.string.create_no_widget
+    ComponentType.CARD, ComponentType.BUTTON -> Res.string.create_unknown
     ComponentType.SCREEN -> Res.string.create_no_screen
     ComponentType.INPUT -> Res.string.create_no_input
     ComponentType.TOGGLE -> Res.string.create_no_toggle

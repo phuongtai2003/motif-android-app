@@ -1,7 +1,7 @@
 <resources>
     <string name="create_title">Create</string>
     <string name="create_placeholder">Describe a card or a button</string>
-    <string name="create_placeholder_every_type">Describe a screen or a component</string>
+    <string name="create_placeholder_every_type">Describe a screen, a component or a widget</string>
     <string name="create_text_box">Describe a design</string>
     <string name="create_text_length">%1$s/%2$s</string>
     <string name="create_make">Make it</string>
@@ -27,6 +27,21 @@
     <string name="create_from_tastes">From&#160;my&#160;tastes</string>
     <string name="create_type_screen">Screen</string>
     <string name="create_type_widget">Widget</string>
+    <string name="create_other_types">Other types</string>
+    <string name="create_kind_clock">Clock</string>
+    <string name="create_kind_date">Date</string>
+    <string name="create_kind_month">Month</string>
+    <string name="create_kind_weather">Weather</string>
+    <string name="create_kind_countdown">Countdown</string>
+    <string name="create_kind_progress">Progress</string>
+    <string name="create_kind_quote">Quote</string>
+    <string name="create_widget_clock">Clock&#160;widget</string>
+    <string name="create_widget_date">Date&#160;widget</string>
+    <string name="create_widget_month">Month&#160;widget</string>
+    <string name="create_widget_weather">Weather&#160;widget</string>
+    <string name="create_widget_countdown">Countdown widget</string>
+    <string name="create_widget_progress">Progress&#160;widget</string>
+    <string name="create_widget_quote">Quote&#160;widget</string>
     <string name="create_type_card">Card</string>
     <string name="create_type_button">Button</string>
     <string name="create_type_input">Input</string>
@@ -39,7 +54,7 @@
     <string name="create_type_empty_state">Empty&#160;state</string>
     <string name="create_examples">Try one</string>
     <string name="create_example_login">A login screen for a plant shop</string>
-    <string name="create_example_weather">The weather on Mars</string>
+    <string name="create_example_clock">A clock widget in pastel pink</string>
     <string name="create_example_music">A music player for late nights</string>
     <string name="create_example_game">A bold button for a game</string>
     <string name="create_example_plants">A soft card about my plants</string>
@@ -51,6 +66,7 @@
     <string name="create_no_model">Create needs a model</string>
     <string name="create_no_model_text">Download one over Wi-Fi. After that, Create works offline.</string>
     <string name="create_no_screen">This model can't make a screen</string>
+    <string name="create_no_widget">This model can't make a widget</string>
     <string name="create_no_input">This model can't make an input</string>
     <string name="create_no_toggle">This model can't make a toggle</string>
     <string name="create_no_navigation">This model can't make a navigation bar</string>
@@ -60,6 +76,9 @@
     <string name="create_no_date_picker">This model can't make a date picker</string>
     <string name="create_no_empty_state">This model can't make an empty state</string>
     <string name="create_no_template_text">It makes cards and buttons. A larger model makes every type.</string>
+    <string name="create_no_widget_kind">Motif has no widget for that</string>
+    <string name="create_no_widget_kind_text">It makes clock, date, month, weather, countdown, progress and quote widgets.</string>
+    <string name="create_pick_widget">Pick a widget</string>
     <string name="create_timed_out">That took too long</string>
     <string name="create_timed_out_text">The model stopped after a minute. Your text is still here.</string>
     <string name="create_no_memory">Not enough free memory</string>

@@ -10,6 +10,8 @@ import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.model.TokenValue
 import dev.taiphuong.motif.domain.design.rule.cutTo
 import dev.taiphuong.motif.domain.design.rule.onlyBlocksOfType
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.generation.engine.EngineReply
 
 private const val FEWEST_BLOCKS_OF_A_SCREEN = 3
@@ -27,17 +29,23 @@ fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
 }
 
 internal fun readArrangedReply(reply: String, request: ArrangeRequest): ArrangeResult.Arranged? {
-    val lines = linesOfFirstDesign(reply)
+    val lines = linesOfFirstDesign(reply, isQuote = request.widget == WidgetKind.QUOTE)
     val name = lines.valueOf(NAME_KEY)?.cutTo(LONGEST_NAME)?.ifEmpty { null } ?: return null
+    if (request.widget != null) {
+        val widget = readWidget(lines.joinToString("\n"), request.widget)
+            ?.withCheckedTexts(request.text) ?: return null
+        return ArrangeResult.Arranged(name, if (request.asksForColors) colorsIn(lines) else emptyMap(), widget)
+    }
     val blocks = readBlocks(lines.joinToString("\n"), request.type)
         ?.withoutRepeats()?.onlyBlocksOfType()?.fitIntoPage() ?: return null
     if (request.type == ComponentType.SCREEN && blocks.blockCount() < FEWEST_BLOCKS_OF_A_SCREEN) return null
     return ArrangeResult.Arranged(name, if (request.asksForColors) colorsIn(lines) else emptyMap(), blocks)
 }
 
-private fun linesOfFirstDesign(reply: String): List<String> {
+private fun linesOfFirstDesign(reply: String, isQuote: Boolean): List<String> {
     val lines = reply.lines()
-    val secondStarts = listOf(NAME_KEY, HEADING_KEY).mapNotNull { key ->
+    val keys = if (isQuote) listOf(NAME_KEY) else listOf(NAME_KEY, HEADING_KEY)
+    val secondStarts = keys.mapNotNull { key ->
         lines.indices.filter { key in keysOf(lines[it]) }.getOrNull(1)
     }
     return lines.take(secondStarts.minOrNull() ?: lines.size)

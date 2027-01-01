@@ -33,8 +33,14 @@ internal enum class CreatePictureState(val state: CreateUiState, val isKeyboardO
     CANCELED(stateWith(CreateRequest.Canceled(previewWishes))),
     FAILED(stateWith(failedWith(previewWishes, CreateProblem.Model(FailureReason.TIMED_OUT)))),
     NO_TEMPLATE(stateWith(failedWith(loginWishes, CreateProblem.NoTemplate(ComponentType.SCREEN)))),
+    NO_WIDGET_TEMPLATE(stateWith(failedWith(clockWidgetWishes, CreateProblem.NoTemplate(ComponentType.WIDGET)))),
+    NO_WIDGET_KIND(
+        stateWith(failedWith(noWidgetKindWishes, CreateProblem.NoWidgetKind)).copy(canArrange = true),
+    ),
+    WIDGET_DONE(clockWidgetDone),
     NO_MODEL(CreateUiState(hasModel = false)),
     CHOOSER_TYPE(loginDone.copy(openTile = Wish.TYPE)),
+    CHOOSER_WIDGET(clockWidgetDone.copy(openTile = Wish.TYPE)),
     CHOOSER_THEME(stateWithChooser(Wish.THEME)),
     CHOOSER_STYLE(stateWithChooser(Wish.STYLE, styles = listOf("minimal", "retro"))),
     CHOOSER_COLORS(stateWithChooser(Wish.COLORS)),
@@ -96,7 +102,7 @@ internal val sizePictures: List<CreatePictureCase> =
             turnedAndLargeFontLooks + CreateLook.WIDTH_360 + CreateLook.PANE_800,
         ) +
         casesOf(
-            listOf(CreatePictureState.CHOOSER_TYPE),
+            listOf(CreatePictureState.CHOOSER_TYPE, CreatePictureState.CHOOSER_WIDGET),
             listOf(CreateLook.LARGE_FONT, CreateLook.WIDTH_360, CreateLook.PANE_800),
         )
 
