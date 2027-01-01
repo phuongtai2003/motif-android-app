@@ -72,7 +72,7 @@ Progress is `day * 100 / days in the year`, rounded down. On 2 January it says 0
 
 ## The prompt
 
-> Design a home screen widget “Strawberry O'Clock”, a clock, on a {bg} background, with {text} text in {font}. It shows a large drawn 🍓 on a {accent} flower shape, a small caption “Strawberry o'clock” and a huge {primary} “9:41”. The time is an example: the widget always shows the current one. It has {space}. The widget itself is {surfaceAlpha}, with {blur} behind it. Where it is see-through, a soft {accent} circle and a soft {primary} circle lie behind it.
+> Design a home screen widget “Strawberry O'Clock”, a clock, on a {bg} background, with {text} text in {font}. It shows a large drawn 🍓 on a {accent} flower shape, a small caption “Strawberry o'clock” and a huge {primary} “9:41”. The time is an example: the widget always shows the current one. It has {space}. The widget itself is {surfaceAlpha}, with {blur} behind it. Where it is see-through, a large {accent} circle and a large {primary} circle lie behind it.
 
 - The parts come from `Block.sentence(look)`, as for every design. Each kind has its own words for what it is and what is an example. The day in the prompt is always Friday, 14 May 2027, so a copied prompt never depends on the date.
 - "Its shapes have {radius} and {borderWidth}." stands there only when a look shows them. "The panel color is {surface}." only for weather and a month with tiles.
@@ -168,5 +168,5 @@ Nothing new. kotlinx-datetime was approved on 30 December 2026. No database migr
 ## Checks
 
 - [x] Review: first pull request five problems, second one, all fixed (1 January 2027, 70feba45)
-- [x] Testing: 5,590 tests without a failure on both platforms, and T-15 by hand on the emulator and the simulator (1 January 2027, e2d9a333). Open, older than this part: in the typewriter font an iPhone draws a few emoji, such as ☔, black and small
+- [x] Testing: 5,590 tests without a failure on both platforms, and T-15 by hand on the emulator and the simulator (1 January 2027, e2d9a333).
 - [x] Security testing: nothing to fix, the release build works (1 January 2027, 653beea2)

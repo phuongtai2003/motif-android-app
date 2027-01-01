@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import dev.taiphuong.motif.core.render.DesignTokens
+import dev.taiphuong.motif.core.render.EmojiFont
 import dev.taiphuong.motif.core.render.part
 import dev.taiphuong.motif.domain.design.blocks.CountLines
 
@@ -73,6 +74,7 @@ internal fun Emoji(emoji: String, size: TextUnit, color: Color = Color.Unspecifi
         modifier = Modifier.wrapContentHeight(unbounded = true),
         color = color,
         fontSize = size,
+        fontFamily = if (emoji.any(Char::isLetterOrDigit)) null else EmojiFont,
         lineHeight = size * EMOJI_LINE_HEIGHT,
         maxLines = 1,
     )
