@@ -168,5 +168,5 @@ Pull request 1, 2027-01-01:
 
 Pull request 2, 2027-01-01:
 - [x] Review: one problem, fixed. Accepted: a Cancel in the few milliseconds after a version is stored leaves it in the row
-- [ ] Testing
-- [ ] Security testing
+- [x] Testing: ready on both platforms, also by hand with the real model (T-15)
+- [x] Security testing: ready, no problem
