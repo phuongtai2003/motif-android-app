@@ -50,7 +50,7 @@ DesignRepository.newestNotHidden(count: Int): List<Design>?
 // :domain:practice
 data class GuessResult(val found: List<PromptDetail>, val missed: List<PromptDetail>)
 data class PastGuess(val design: DesignId, val found: Int, val total: Int, val missedKinds: Set<DetailKind>)
-data class PastGuesses(val averagePercent: Int, val oftenLeftOut: List<DetailKind>)
+data class PastGuesses(val count: Int, val averagePercent: Int, val oftenLeftOut: List<DetailKind>)
 data class CheckedGuess(val result: GuessResult, val past: PastGuesses?, val isStored: Boolean)
 class CheckGuess { suspend operator fun invoke(guess: String, design: Design): CheckedGuess }
 class PickPracticeDesign { suspend operator fun invoke(other: DesignId?, random: Random = Random.Default): Design? }
@@ -104,8 +104,9 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 
 - [x] 7. `:feature:practice:api` and `impl`: contract, ViewModel, screen, result, previews, texts (AC-15 to AC-19)
 - [x] 8. The fourth place. `AppDestination`, `NavigationPlace`, `MotifScreens`, `NavKeys.ios.kt`, both graph tests, ABI dump
-- [x] 9. Android pictures, iOS twins. iOS twins on a Mac open
-- [ ] 10. Brief (F9, screens, table, milestone), parts and plan ticked. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then
+- [x] 9. Android pictures, iOS twins
+- [x] 10. Brief (F9, screens, table), parts and plan ticked
+- [ ] 11. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then
 
 ## Test cases
 
@@ -157,3 +158,5 @@ For each pull request: review (stored data, and a model that reads typed text), 
 - [x] Testing of pull request 1: ready on Android and iOS (1 January 2027, 3b0e725)
 - [x] Approver of pull request 1: approved (1 January 2027, 3b0e725)
 - [x] Review of pull request 2: two problems, fixed (1 January 2027, 27b534f)
+- [x] Security testing of pull request 2: ready (1 January 2027, ee3a3fc)
+- [x] Testing of pull request 2: ready on Android and iOS, and tried by hand with the real model on the emulator and the iOS simulator (1 January 2027, ee3a3fc). That led to four small changes, tested in 2bd6dee
