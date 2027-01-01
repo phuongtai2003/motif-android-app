@@ -55,7 +55,7 @@ private struct Picture: View {
 }
 
 private struct Flower: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         for degrees in stride(from: 0.0, to: 360, by: 2) {
             let angle = degrees * .pi / 180

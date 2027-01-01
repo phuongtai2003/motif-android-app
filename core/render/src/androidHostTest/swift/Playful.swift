@@ -413,7 +413,7 @@ private struct CheckBox<Outline: InsettableShape>: View {
 }
 
 private struct CheckMark: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.width * 0.08, y: rect.height * 0.55))
         path.addLine(to: CGPoint(x: rect.width * 0.38, y: rect.height * 0.85))
@@ -628,7 +628,7 @@ private struct Ring: View {
 private struct HalfRing: Shape {
     let percent: Int
 
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         let line = rect.width / 11
         let height = (rect.height - line) * 2
         let oval = CGRect(x: line / 2, y: line / 2, width: rect.width - line, height: height)
@@ -721,7 +721,7 @@ private struct Stars: View {
 }
 
 private struct Star: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         for index in 0..<10 {
             let angle = CGFloat(index) * .pi / 5

@@ -20,7 +20,11 @@ private const val CIPHER_RELEASES = "https://github.com/sqlcipher/SQLCipher.swif
 private const val CIPHER_ARCHIVE_SHA256 = "6f9bb444b0044ef5d05dd4fdcc85c0b4d4b5ce4ed938d7b6684c6b23fd4d960a"
 private const val CIPHER_LIBRARY_SHA256 = "475be81eb26868d936de01d282c0233896633ef89db4512a0506acc5ebbffa3d"
 
-private val swiftModes = listOf("5", "6")
+private val swiftModes = listOf(
+    listOf("-swift-version", "5"),
+    listOf("-swift-version", "6"),
+    listOf("-swift-version", "6", "-default-isolation", "MainActor"),
+)
 
 fun Project.engineLibraryFolder(): File =
     rootDir.resolve("engine/ios/${versionOf("litertlm-android")}/CLiteRTLM.xcframework")
@@ -57,13 +61,14 @@ fun Project.registerCompileSwift(taskName: String, folder: File): TaskProvider<T
     }
 }
 
-private fun compileSwift(folder: File, mode: String) {
+private fun compileSwift(folder: File, mode: List<String>) {
     val files = folder.listFiles { file -> file.extension == "swift" }.orEmpty().sorted().map { it.path }
     runCommand(
         "xcrun", "--sdk", "iphonesimulator", "swiftc", "-typecheck", "-parse-as-library", "-warnings-as-errors",
-        "-target", "arm64-apple-ios17.0-simulator", "-swift-version", mode,
+        "-target", "arm64-apple-ios17.0-simulator",
+        *mode.toTypedArray(),
         *files.toTypedArray(),
-        failure = "The Swift files in $folder don't compile in Swift $mode mode.",
+        failure = "The Swift files in $folder don't compile with ${mode.joinToString(" ")}.",
     )
 }
 

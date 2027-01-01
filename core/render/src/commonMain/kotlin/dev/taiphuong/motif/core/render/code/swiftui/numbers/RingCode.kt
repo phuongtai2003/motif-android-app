@@ -149,7 +149,7 @@ private struct Ring: View {
 private struct HalfRing: Shape {
     let percent: Int
 
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         let line = rect.width / 11
         let height = (rect.height - line) * 2
         let oval = CGRect(x: line / 2, y: line / 2, width: rect.width - line, height: height)

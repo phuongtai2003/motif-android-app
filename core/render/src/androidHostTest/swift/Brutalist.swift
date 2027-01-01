@@ -299,7 +299,7 @@ private struct CheckBoxOnPanel<Outline: InsettableShape>: View {
 }
 
 private struct CheckMark: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.width * 0.08, y: rect.height * 0.55))
         path.addLine(to: CGPoint(x: rect.width * 0.38, y: rect.height * 0.85))
@@ -939,7 +939,7 @@ private struct Stars: View {
 }
 
 private struct Star: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         for index in 0..<10 {
             let angle = CGFloat(index) * .pi / 5
