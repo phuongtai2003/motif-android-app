@@ -98,6 +98,7 @@ Progress is `day * 100 / days in the year`, rounded down. On 2 January it says 0
 
 - In `assets/ready-made/<theme>.json`: `"type": "widget", "widget": "clock"`, then subject, title and lines as for the others.
 - Captions have at most 18 characters. A quote has 7 lines of at most 45, in Motif's own words and without names. A countdown's caption reads on from the number, such as "days until the fair". Cities are real, with words of at most 7 letters, because a longer one breaks in 2 x 2.
+- The widgets of one theme have different pictures, and so have those of one kind. Pictures are from Unicode 12 or older, because the font of the picture tests lacks newer ones.
 - The developer gets a picture of all 84 with the second pull request.
 
 ## Steps
@@ -115,11 +116,11 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 **2. `milestone-11/1b-widgets-in-feed`**
 
-- [ ] 7. The 84 widgets, `ReadyMadeJson.kt`, `SampleReadyMade.kt` in `:core:testing`
-- [ ] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`
-- [ ] 9. `ReelPage.kt`, `ReelScreen.kt`, `Stage.kt`, `DetailScreen.kt`, `PromptPanel.kt`, `PromptContract.kt`, previews
-- [ ] 10. `GuessPrompt.kt`, `WholeDesign.kt`
-- [ ] 11. Pictures on Android and iOS, `docs/sample-prompts.md`, this folder's docs
+- [x] 7. The 84 widgets, `ReadyMadeJson.kt`, `SampleReadyMade.kt` in `:core:testing`
+- [x] 8. `PagePlan.kt`, `FillFeedPage.kt`, `TypeBar.kt`. A subject rests for 60 designs in place of 40, so that three pages of "Widgets" bring no title twice
+- [x] 9. `ReelPage.kt`, `ReelScreen.kt`, `Stage.kt`, `DetailScreen.kt`, `PromptPanel.kt`, `PromptContract.kt`, previews
+- [x] 10. `GuessPrompt.kt`, `GuessReply.kt`. `WholeDesign.kt` shows the three sizes without a change
+- [ ] 11. Pictures on Android and iOS, this folder's docs. Android is recorded, iOS needs a Mac
 
 ## Test cases
 
