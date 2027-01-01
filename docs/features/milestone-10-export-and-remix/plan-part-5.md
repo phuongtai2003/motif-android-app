@@ -54,6 +54,7 @@ data class PastGuesses(val averagePercent: Int, val oftenLeftOut: List<DetailKin
 data class CheckedGuess(val result: GuessResult, val past: PastGuesses?, val isStored: Boolean)
 class CheckGuess { suspend operator fun invoke(guess: String, design: Design): CheckedGuess }
 class PickPracticeDesign { suspend operator fun invoke(other: DesignId?, random: Random = Random.Default): Design? }
+class FindPracticeDesign { suspend operator fun invoke(id: DesignId): Design? }
 interface GuessRepository {
     suspend fun add(guess: PastGuess): GuessWriteResult
     suspend fun last(count: Int): List<PastGuess>?
@@ -101,9 +102,9 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 
 **Pull request 2, `milestone-10/5b-practice-screen`,** closes #424
 
-- [ ] 7. `:feature:practice:api` and `impl`: contract, ViewModel, screen, result, previews, texts (AC-15 to AC-19)
-- [ ] 8. The fourth place. `AppDestination`, `NavigationPlace`, `MotifScreens`, `NavKeys.ios.kt`, both graph tests, ABI dump
-- [ ] 9. Android pictures, iOS twins
+- [x] 7. `:feature:practice:api` and `impl`: contract, ViewModel, screen, result, previews, texts (AC-15 to AC-19)
+- [x] 8. The fourth place. `AppDestination`, `NavigationPlace`, `MotifScreens`, `NavKeys.ios.kt`, both graph tests, ABI dump
+- [x] 9. Android pictures, iOS twins. iOS twins on a Mac open
 - [ ] 10. Brief (F9, screens, table, milestone), parts and plan ticked. 10 minutes on a real Android phone for AC-13 and a look at Practice, asked for then
 
 ## Test cases
