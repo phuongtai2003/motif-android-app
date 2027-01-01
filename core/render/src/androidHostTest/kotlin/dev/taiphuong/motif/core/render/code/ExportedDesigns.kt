@@ -292,7 +292,7 @@ private val special = arrangedRecipe(
     style = BlocksStyle.PLAYFUL_WITH_BORDER,
     palette = warm,
     title = "\"Cash\" & \${x} \\ 🚀",
-)
+).withNumber("surfaceAlpha", 45)
 
 internal val designsWithEveryLook: List<ExportedDesign> = listOf(
     ExportedDesign("playful", playful),

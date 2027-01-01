@@ -21,7 +21,7 @@ AC-1 to AC-4 of `requirements.md`.
 |---|---|
 | Two blocks in a row | A `Row` with two halves, or 76 dp for a small picture or ring. Same as the app |
 | Blur behind a panel | Works with `haze-blur` alone. The layer with the circles must be 24 dp wider and 12 dp higher than the panel on each side, or the blur gets hard edges |
-| Guessed or measured lines | Same sizes in 60 of 60 cases (20 samples, 3 fonts) |
+| Guessed or measured lines | Same sizes in 274 of 288 ready-made designs. In the others a picture or chart is 5 to 44 dp higher or lower |
 | The longest design | 8 kinds are 320 lines and 13 KB. 12 kinds are about 20 KB (calculated), and the clipboard takes far more |
 | Time | 6 ms on a computer, mostly for one search per name. So the exporter goes through the words once |
 
@@ -169,3 +169,5 @@ The decisions, above all 1 and 3, and one line in `conventions.md`: who changes 
 ## Checks
 
 One review after the second pull request, which tries to get code that doesn't compile. Security testing is left out: no stored data, no network, and the clipboard is filled only by "Copy".
+
+The review exported and compiled 591 odd designs. It found one fault in the code and two in the layout, all fixed with a test.

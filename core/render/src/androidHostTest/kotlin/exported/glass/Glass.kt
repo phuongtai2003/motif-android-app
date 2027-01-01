@@ -347,8 +347,15 @@ private fun Paragraph(text: String) {
 }
 
 @Composable
-private fun TwoSides(firstName: String, first: String, secondName: String, second: String, size: TextUnit) {
-    Row(Modifier.height(90.dp)) {
+private fun TwoSides(
+    firstName: String,
+    first: String,
+    secondName: String,
+    second: String,
+    size: TextUnit,
+    height: Dp = 90.dp,
+) {
+    Row(Modifier.height(height)) {
         Side(firstName, first, size, Modifier.weight(1f))
         Box(Modifier.width(1.5.dp).fillMaxHeight().background(LineColor))
         Side(secondName, second, size, Modifier.weight(1f))
@@ -854,12 +861,12 @@ private fun Modifier.pressable(onClick: () -> Unit): Modifier {
 }
 
 @Composable
-private fun Choice(vararg words: String) {
+private fun Choice(vararg words: String, height: Dp = 46.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         Modifier
             .fillMaxWidth()
-            .height(46.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColorOnPanel, ChoiceCorners)
             .border(1.dp, TextColor, ChoiceCorners)
@@ -994,11 +1001,11 @@ private fun Key(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Field(hint: String) {
+private fun Field(hint: String, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .background(FillColorOnPanel, FieldCorners)
             .border(1.dp, TextColor, FieldCorners)
             .padding(horizontal = 18.dp),
@@ -1016,11 +1023,11 @@ private fun Field(hint: String) {
 }
 
 @Composable
-private fun SecondButton(text: String, onClick: () -> Unit) {
+private fun SecondButton(text: String, onClick: () -> Unit, height: Dp = 48.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .height(height)
             .pressable(onClick)
             .background(FillColorOnPanel, Corners)
             .border(1.dp, TextColor, Corners)
@@ -1073,12 +1080,12 @@ private fun Loader(text: String) {
 }
 
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
     Row(
         Modifier
             .fillMaxWidth()
-            .height(68.dp)
+            .height(height)
             .selectableGroup()
             .background(FillColorOnPanel, NavigationCorners)
             .border(1.dp, TextColor, NavigationCorners)

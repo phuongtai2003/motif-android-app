@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -251,11 +252,11 @@ private fun Tags(vararg words: String) {
 }
 
 @Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
+private fun MainButton(text: String, onClick: () -> Unit, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .pressable(onClick)
             .background(Primary, Corners)
             .padding(horizontal = 14.dp),

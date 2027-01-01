@@ -66,8 +66,12 @@ fun gapBetweenBlocks(space: Int): Float = 8f + space / 2f
 
 fun gapOnPanel(space: Int): Float = 6f + space / 3f
 
-fun PlacedBlock.extraHeight(countLines: CountLines): Float =
-    frame.height - BlockHeights(countLines).heightOf(block, look, frame.width).least
+fun PlacedBlock.extraHeight(countLines: CountLines): Float {
+    val heights = BlockHeights(countLines)
+    val planned = heights.heightOf(block, look, frame.width).least
+    val roomInRows = if (block.kind == BlockKind.LIST) heights.roomInLowListRows(block, look, frame.width) else 0
+    return frame.height - planned + roomInRows
+}
 
 fun placeBlocks(
     arrangement: BlockArrangement,

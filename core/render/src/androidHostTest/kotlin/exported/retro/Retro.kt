@@ -188,7 +188,7 @@ fun Retro(modifier: Modifier = Modifier) {
                         MainButton("Call the studio", onClick = {})
                     }
                     Box(Modifier.weight(1f)) {
-                        SecondButton("Not now", onClick = {})
+                        SecondButton("Not now", onClick = {}, height = 52.dp)
                     }
                 }
                 Loader("Tuning in")
@@ -410,8 +410,15 @@ private fun Line() {
 }
 
 @Composable
-private fun TwoSides(firstName: String, first: String, secondName: String, second: String, size: TextUnit) {
-    Row(Modifier.height(90.dp)) {
+private fun TwoSides(
+    firstName: String,
+    first: String,
+    secondName: String,
+    second: String,
+    size: TextUnit,
+    height: Dp = 90.dp,
+) {
+    Row(Modifier.height(height)) {
         Side(firstName, first, size, Modifier.weight(1f))
         Box(Modifier.width(1.5.dp).fillMaxHeight().background(LineColor))
         Side(secondName, second, size, Modifier.weight(1f))
@@ -906,11 +913,11 @@ private fun Key(text: String, modifier: Modifier) {
 }
 
 @Composable
-private fun Field(hint: String) {
+private fun Field(hint: String, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .border(2.dp, TextColor, Corners)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.CenterStart,
@@ -927,11 +934,11 @@ private fun Field(hint: String) {
 }
 
 @Composable
-private fun FieldOnPanel(hint: String) {
+private fun FieldOnPanel(hint: String, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .border(2.dp, TextColorOnPanel, Corners)
             .padding(horizontal = 18.dp),
         contentAlignment = Alignment.CenterStart,
@@ -948,11 +955,11 @@ private fun FieldOnPanel(hint: String) {
 }
 
 @Composable
-private fun MainButtonOnPanel(text: String, onClick: () -> Unit) {
+private fun MainButtonOnPanel(text: String, onClick: () -> Unit, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .pressable(onClick)
             .border(2.dp, TextColorOnPanel, Corners)
             .padding(horizontal = 14.dp),
@@ -971,11 +978,11 @@ private fun MainButtonOnPanel(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
+private fun MainButton(text: String, onClick: () -> Unit, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .pressable(onClick)
             .border(2.dp, TextColor, Corners)
             .padding(horizontal = 14.dp),
@@ -994,11 +1001,11 @@ private fun MainButton(text: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SecondButton(text: String, onClick: () -> Unit) {
+private fun SecondButton(text: String, onClick: () -> Unit, height: Dp = 34.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(34.dp)
+            .height(height)
             .pressable(onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
@@ -1058,9 +1065,9 @@ private fun wavePath(start: Offset, width: Float, waveLength: Float, waveHeight:
 }
 
 @Composable
-private fun NavigationRow(vararg items: Pair<String, String>) {
+private fun NavigationRow(vararg items: Pair<String, String>, height: Dp = 68.dp) {
     var pickedIndex by remember { mutableIntStateOf(0) }
-    Row(Modifier.fillMaxWidth().height(68.dp).selectableGroup().padding(horizontal = 4.dp)) {
+    Row(Modifier.fillMaxWidth().height(height).selectableGroup().padding(horizontal = 4.dp)) {
         items.forEachIndexed { index, (icon, name) ->
             val isPicked = index == pickedIndex
             Column(

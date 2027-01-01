@@ -20,7 +20,7 @@ import kotlin.math.roundToInt
 
 private const val BLUR_LIBRARY = "dev.chrisbanes.haze:haze-blur:2.3.0"
 
-private val declaredFunction = Regex("""fun (?:Modifier\.)?(\w+)\(""")
+private val declaredFunction = Regex("""fun (?:\w+\.)?(\w+)\(""")
 
 fun composeCodeOf(recipe: Recipe): ComposeCode {
     val arrangement = recipe.blocks ?: return codeOfTemplate(recipe)

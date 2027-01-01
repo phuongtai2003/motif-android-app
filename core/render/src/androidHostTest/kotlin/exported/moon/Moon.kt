@@ -224,11 +224,11 @@ private fun Line() {
 }
 
 @Composable
-private fun MainButton(text: String, onClick: () -> Unit) {
+private fun MainButton(text: String, onClick: () -> Unit, height: Dp = 52.dp) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(52.dp)
+            .height(height)
             .pressable(onClick)
             .background(Primary, Corners)
             .padding(horizontal = 14.dp),
