@@ -114,7 +114,8 @@ private fun fixedPhrases(): List<GuessPhrase> {
     val phrasesByMeaning: Map<Meaning, String> =
         phrasesOfTypes.mapKeys { Meaning.Type(it.key) } +
             phrasesOfBlocks.mapKeys { Meaning.Block(it.key) } +
-            phrasesOfLook
+            phrasesOfLook +
+            (Meaning.QuoteOfWidget to "quote")
     return phrasesByMeaning
         .flatMap { (meaning, phrases) -> phrases.split(", ").map { it to meaning } }
         .groupBy({ (phrase, _) -> phrase }, { (_, meaning) -> meaning })

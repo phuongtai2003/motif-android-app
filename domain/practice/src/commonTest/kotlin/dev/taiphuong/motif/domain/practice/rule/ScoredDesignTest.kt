@@ -4,6 +4,7 @@ import dev.taiphuong.motif.core.model.ComponentType
 import dev.taiphuong.motif.core.testing.fixture.musicCard03
 import dev.taiphuong.motif.core.testing.fixture.sampleTokenWording
 import dev.taiphuong.motif.domain.design.blocks.ARRANGED_TEMPLATE
+import dev.taiphuong.motif.domain.design.blocks.BlockArrangement
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
 import dev.taiphuong.motif.domain.design.blocks.readBlocks
 import dev.taiphuong.motif.domain.design.blocks.toManifest
@@ -22,6 +23,8 @@ import dev.taiphuong.motif.domain.design.prompt.DetailKind.SECOND_COLOR
 import dev.taiphuong.motif.domain.design.prompt.DetailKind.SPACE
 import dev.taiphuong.motif.domain.design.prompt.DetailKind.TEXT_COLOR
 import dev.taiphuong.motif.domain.design.prompt.DetailKind.TYPE
+import dev.taiphuong.motif.domain.design.widget.WidgetKind
+import dev.taiphuong.motif.domain.design.widget.readWidget
 import dev.taiphuong.motif.domain.practice.words.readPhrases
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -100,6 +103,18 @@ class ScoredDesignTest {
         assertEquals(emptySet(), dark.kindsNamedIn("light background"))
     }
 
+    @Test
+    fun `a quote names the heading of a quote widget and only the text of other designs`() {
+        val lines = "art: 💪\nlabel: Fuel\ntitle: Push past limits."
+        val quote = scoredDesignOf(checkNotNull(readWidget(lines, WidgetKind.QUOTE)))
+
+        assertEquals(listOf(BlockKind.HEADING), quote.blocksNamedIn("quote"))
+        assertEquals(listOf(BlockKind.TEXT), screenWith().blocksNamedIn("quote"))
+    }
+
+    private fun ScoredDesign.blocksNamedIn(guess: String): List<BlockKind?> =
+        detailsNamedIn(readPhrases(guess)).map { it.block }
+
     private fun ScoredDesign.kindsNamedIn(guess: String): Set<DetailKind> =
         detailsNamedIn(readPhrases(guess)).map { it.kind }.toSet()
 
@@ -112,9 +127,12 @@ class ScoredDesignTest {
         vararg numbers: Pair<String, Int>,
         background: String = "#FFF4EC",
     ): ScoredDesign {
-        val blocks = checkNotNull(readBlocks(lines, type))
         val tokens = numbers.associate { (name, value) -> name to TokenValue.Number(value) } +
             ("bg" to TokenValue.Color(background))
+        return scoredDesignOf(checkNotNull(readBlocks(lines, type)), tokens)
+    }
+
+    private fun scoredDesignOf(blocks: BlockArrangement, tokens: Map<String, TokenValue> = emptyMap()): ScoredDesign {
         val recipe = Recipe(ARRANGED_TEMPLATE, "Soup", emptyMap(), tokens, emptyList(), blocks)
         return scoredDesignOf(recipe, blocks.toManifest(recipe.title), sampleTokenWording)
     }

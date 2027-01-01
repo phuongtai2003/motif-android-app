@@ -24,6 +24,7 @@ class GuessReaderTest {
     @Test
     fun `a phrase can mean the type and a block`() {
         assertMeanings("bar chart", Type(ComponentType.CHART), Block(BlockKind.BARS))
+        assertMeanings("quote", Block(BlockKind.TEXT), Meaning.QuoteOfWidget)
     }
 
     @Test

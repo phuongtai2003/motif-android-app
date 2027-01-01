@@ -14,6 +14,8 @@ internal sealed interface Meaning {
 
     data class Block(val kind: BlockKind) : Meaning
 
+    data object QuoteOfWidget : Meaning
+
     data class Font(val name: String) : Meaning
 
     enum class Corners : Meaning { ROUND, SHARP }
