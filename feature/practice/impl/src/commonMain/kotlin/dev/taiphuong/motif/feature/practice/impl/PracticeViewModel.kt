@@ -70,6 +70,7 @@ internal class PracticeViewModel(
         val current = state.value
         val design = current.design
         if (design == null || !current.canCheck) return
+        saveDesign(null)
         _state.update { it.copy(check = RunningCheck()) }
         checkJob = viewModelScope.launch { check(current.text, design) }
     }
@@ -79,7 +80,6 @@ internal class PracticeViewModel(
         _state.update { it.copy(check = RunningCheck(isReadByModel)) }
         val checked = checkGuess(text, design)
         currentCoroutineContext().ensureActive()
-        saveDesign(null)
         _state.update { it.copy(check = null, checked = checked) }
         if (!checked.isStored) _effects.trySend(PracticeEffect.GuessNotStored)
     }

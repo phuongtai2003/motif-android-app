@@ -2,6 +2,8 @@ package dev.taiphuong.motif.feature.practice.impl
 
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -31,13 +33,13 @@ import dev.taiphuong.motif.core.model.DesignId
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.feature.practice.impl.component.EmptyPractice
 import dev.taiphuong.motif.feature.practice.impl.component.GuessParts
+import dev.taiphuong.motif.feature.practice.impl.component.PartGap
 import dev.taiphuong.motif.feature.practice.impl.component.ResultButtons
 import dev.taiphuong.motif.feature.practice.impl.component.ResultParts
+import dev.taiphuong.motif.feature.practice.impl.component.ScreenPadding
 import org.jetbrains.compose.resources.stringResource
 
 private val TwoColumnsMinWidth = 600.dp
-private val ScreenPadding = 16.dp
-private val PartGap = 12.dp
 
 @Composable
 internal fun PracticeScreen(viewModel: PracticeViewModel, onShowPrompt: (DesignId) -> Unit) {
@@ -78,7 +80,7 @@ internal fun PracticeContent(
                     )
                 }
             },
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = { Message(snackbarHostState, hasTwoColumns) },
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
             contentWindowInsets = WindowInsets.safeDrawing,
@@ -108,6 +110,14 @@ internal fun PracticeContent(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun Message(snackbarHostState: SnackbarHostState, hasTwoColumns: Boolean) {
+    Row {
+        if (hasTwoColumns) Spacer(Modifier.weight(1f))
+        SnackbarHost(snackbarHostState, Modifier.weight(1f))
     }
 }
 

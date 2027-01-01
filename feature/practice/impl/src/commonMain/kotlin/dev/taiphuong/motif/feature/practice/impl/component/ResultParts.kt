@@ -27,9 +27,6 @@ import dev.taiphuong.motif.feature.practice.impl.practice_next_design
 import dev.taiphuong.motif.feature.practice.impl.practice_title
 import org.jetbrains.compose.resources.stringResource
 
-private val ScreenPadding = 16.dp
-private val PartGap = 12.dp
-
 @Composable
 internal fun ResultParts(
     design: Design,

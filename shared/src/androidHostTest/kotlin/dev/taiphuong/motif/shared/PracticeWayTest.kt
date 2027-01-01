@@ -24,12 +24,19 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
+import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
+import dev.taiphuong.motif.core.testing.fake.FakeModelRepository
+import dev.taiphuong.motif.core.testing.fixture.arrangingModel
 import dev.taiphuong.motif.core.testing.fixture.sampleDesign
 import dev.taiphuong.motif.data.design.di.designDataModule
 import dev.taiphuong.motif.domain.design.repository.TemplateRepository
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
+import dev.taiphuong.motif.domain.generation.engine.ModelEngine
+import dev.taiphuong.motif.domain.generation.repository.ModelState
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.shared.start.StartScreen
 import kotlin.test.assertEquals
+import kotlinx.coroutines.awaitCancellation
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +55,11 @@ private const val MILLIS_AFTER_A_DOUBLE_TAP = 500L
 private const val PHONE_WINDOW = "w412dp-h915dp-mdpi"
 private const val PHONE_WINDOW_IN_LANDSCAPE = "w915dp-h412dp-mdpi"
 
+private class SilentEngine : ModelEngine by FakeModelEngine() {
+    override suspend fun reply(prompt: String, seed: Int?, maxOutputTokens: Int, jsonSchema: String?): EngineReply =
+        awaitCancellation()
+}
+
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = PHONE_WINDOW)
 class PracticeWayTest {
@@ -58,11 +70,16 @@ class PracticeWayTest {
             sampleDesign(index + 1L, song).let { it.copy(recipe = it.recipe.copy(slots = mapOf("title" to song))) }
         },
     )
+    private val models = FakeModelRepository(
+        readyModels = emptyList(),
+        pickedModel = arrangingModel,
+        allModels = listOf(arrangingModel),
+    )
     private val isSong = SemanticsMatcher("is the title of a design") { node -> node.texts().any { it in songs } }
     private val isInSheet = hasAnyAncestor(isDialog())
 
     @get:Rule(order = 0)
-    val koin = KoinWithFakes(designs, realTemplates)
+    val koin = KoinWithFakes(designs, realTemplates, models, SilentEngine())
 
     @get:Rule(order = 1)
     val composeRule = createEmptyComposeRule()
@@ -93,6 +110,23 @@ class PracticeWayTest {
         waitFor(hasText("0/300"))
         composeRule.onAllNodes(hasText(GUESS)).assertCountEquals(0)
         composeRule.onAllNodes(hasText(song)).assertCountEquals(0)
+    }
+
+    @Test
+    fun `an app that the phone killed on Feed during a check comes back without the text`() {
+        models.show(arrangingModel, ModelState.Ready)
+        val app = startPractice()
+        typeGuess()
+        tap(hasText("Check") and isEnabled())
+        waitFor(hasText("The model reads your words"))
+        tap(hasText("Feed") and isSelectable())
+        composeRule.waitForIdle()
+
+        killAndStartAgain(app)
+        tap(hasText("Practice") and isSelectable())
+
+        waitFor(hasText("0/300"))
+        composeRule.onAllNodes(hasText(GUESS)).assertCountEquals(0)
     }
 
     @Test

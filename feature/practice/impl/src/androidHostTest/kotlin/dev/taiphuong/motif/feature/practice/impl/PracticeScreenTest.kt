@@ -2,6 +2,8 @@ package dev.taiphuong.motif.feature.practice.impl
 
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -33,6 +35,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val KEYBOARD_DP = 300
+private const val MESSAGE = "Your guess couldn't be saved"
+private const val MILLIS_UNTIL_MESSAGE_SHOWS = 1_000L
 private const val MILLIS_AFTER_A_DOUBLE_TAP = 500L
 
 @RunWith(RobolectricTestRunner::class)
@@ -122,6 +126,13 @@ class PracticeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "w880dp-h400dp-xhdpi")
+    fun `in two columns the message leaves the buttons of the result free`() = assertMessageLeavesButtonsFree()
+
+    @Test
+    fun `in one column the message leaves the buttons of the result free`() = assertMessageLeavesButtonsFree()
+
+    @Test
     fun `without designs there is a hint and nothing to type`() {
         show(PracticeUiState())
         composeRule.onNodeWithText("No designs yet").assertDoesNotExist()
@@ -142,6 +153,24 @@ class PracticeScreenTest {
         composeRule.onNodeWithText("Soup for a rainy day").assertIsDisplayed()
         composeRule.onNodeWithText("Check").assertIsDisplayed()
         composeRule.onAllNodesWithText("Practice").assertCountEquals(1)
+    }
+
+    private fun assertMessageLeavesButtonsFree() {
+        composeRule.mainClock.autoAdvance = false
+        val snackbarHostState = SnackbarHostState()
+        composeRule.runOnUiThread {
+            composeRule.activity.setContent {
+                PracticeContent(soupResult, onIntent = { intents += it }, snackbarHostState = snackbarHostState)
+                LaunchedEffect(Unit) { snackbarHostState.showSnackbar(MESSAGE) }
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(MILLIS_UNTIL_MESSAGE_SHOWS)
+        composeRule.onNodeWithText(MESSAGE).assertIsDisplayed()
+
+        composeRule.onNodeWithText("Full prompt").performClick()
+        composeRule.onNodeWithText("Next design").performClick()
+
+        assertEquals(listOf(PracticeIntent.ShowPrompt, PracticeIntent.ShowAnotherDesign), intents)
     }
 
     private fun show(first: PracticeUiState) {

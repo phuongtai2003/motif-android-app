@@ -25,8 +25,6 @@ import dev.taiphuong.motif.feature.practice.impl.practice_title
 import org.jetbrains.compose.resources.stringResource
 
 private val LowHeight = 400.dp
-private val ColumnGap = 16.dp
-private val PartGap = 12.dp
 
 @Composable
 internal fun GuessParts(
@@ -40,7 +38,7 @@ internal fun GuessParts(
     BoxWithConstraints(modifier) {
         val isLow = isKeyboardOpen && maxHeight < LowHeight
         if (hasTwoColumns) {
-            Row(horizontalArrangement = Arrangement.spacedBy(ColumnGap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(ScreenPadding)) {
                 WholeDesign(design.recipe, Modifier.weight(1f).fillMaxHeight())
                 Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(PartGap)) {
                     if (!isLow) TitleRow(onIntent)

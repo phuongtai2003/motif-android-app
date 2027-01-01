@@ -173,11 +173,11 @@ class PracticeViewModelTest {
     }
 
     @Test
-    fun `after Check neither the text nor the design is saved`() = runTest {
+    fun `from Check on neither the text nor the design is saved`() = runTest {
         val viewModel = newViewModel()
         viewModel.typeGuess()
+
         viewModel.onIntent(PracticeIntent.Check)
-        viewModel.state.first { it.checked != null }
 
         assertFalse(savedState.keys().any { key -> savedState.get<Any>(key) !in listOf(null, "") })
     }
