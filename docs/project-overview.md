@@ -21,7 +21,7 @@ graph TD
 
 | Module | What it holds |
 |---|---|
-| `:app` | Android start: Koin, WorkManager, `MainActivity` |
+| `:app` | Android start: Koin, WorkManager, `MotifActivity` |
 | `iosApp/` | Xcode project with one Swift file |
 | `:shared` | What both apps start with: `MotifApp`, first screen, database error, back stacks, bar and rail, panes, sheets, the list of Koin modules, the iOS framework |
 | `:feature:onboarding` | Welcome, five steps, "Here's your taste". Tastes with its four screens and "Start over", which Settings opens |

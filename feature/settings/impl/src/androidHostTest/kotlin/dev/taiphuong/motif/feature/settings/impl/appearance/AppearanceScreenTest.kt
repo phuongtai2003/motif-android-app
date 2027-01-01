@@ -16,9 +16,11 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import dev.taiphuong.motif.core.model.AppIcon
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -35,6 +37,7 @@ import org.robolectric.annotation.GraphicsMode
 
 private const val LIGHT_LIST = 1
 private const val DARK_LIST = 2
+private const val ICON_LIST = 3
 private val TangerineLightPrimary = Color(0xFF994700)
 private val LimeSodaDarkPrimary = Color(0xFFADD453)
 private val BlueberryDarkPrimary = Color(0xFFB5C4FF)
@@ -47,6 +50,7 @@ class AppearanceScreenTest {
     val composeRule = createComposeRule()
 
     private val themeNames = listOf("Lime Soda", "Bubblegum", "Tangerine", "Blueberry", "Dynamic")
+    private val iconNames = listOf("Lime Soda", "Bubblegum", "Tangerine", "Blueberry").map { "$it, app icon" }
     private val appearance = Appearance(
         mode = ThemeMode.DARK,
         lightTheme = ColorTheme.TANGERINE,
@@ -66,6 +70,33 @@ class AppearanceScreenTest {
 
         assertEquals(themeNames.map { it to (it == "Tangerine") }, themesOf(LIGHT_LIST))
         assertEquals(themeNames.map { it to (it == "Blueberry") }, themesOf(DARK_LIST))
+    }
+
+    @Test
+    fun `the app icons are four in order with only the picked one selected`() {
+        composeRule.showAppearance(Appearance(icon = AppIcon.BLUEBERRY), darkTheme = false)
+
+        assertEquals(iconNames.map { it to (it == "Blueberry, app icon") }, themesOf(ICON_LIST))
+    }
+
+    @Test
+    fun `the name of the picked icon stands beside the heading`() {
+        composeRule.showAppearance(Appearance(icon = AppIcon.BLUEBERRY), darkTheme = false)
+
+        val heading = composeRule.onNodeWithText("App icon").assert(isHeading()).bounds()
+        val name = composeRule.onNodeWithText("Blueberry").bounds()
+
+        assertEquals(heading.center.y, name.center.y, absoluteTolerance = heading.height / 2)
+        assertTrue(name.left > heading.right)
+    }
+
+    @Test
+    fun `a tap on an icon picks it`() {
+        composeRule.showAppearance(Appearance(icon = AppIcon.BLUEBERRY), darkTheme = false)
+
+        composeRule.onNodeWithContentDescription("Tangerine, app icon").performClick()
+
+        assertEquals(iconNames.map { it to (it == "Tangerine, app icon") }, themesOf(ICON_LIST))
     }
 
     @Test
@@ -97,11 +128,11 @@ class AppearanceScreenTest {
             darkTheme = false,
         )
         val tilePrimaries = setOf(TangerineLightPrimary, LimeSodaDarkPrimary, BlueberryDarkPrimary)
-        assertEquals(setOf(TangerineLightPrimary, LimeSodaDarkPrimary), screenColors() intersect tilePrimaries)
+        assertEquals(setOf(TangerineLightPrimary, LimeSodaDarkPrimary), tileColors() intersect tilePrimaries)
 
         composeRule.onAllNodesWithContentDescription("Blueberry")[1].performClick()
 
-        assertEquals(setOf(TangerineLightPrimary, BlueberryDarkPrimary), screenColors() intersect tilePrimaries)
+        assertEquals(setOf(TangerineLightPrimary, BlueberryDarkPrimary), tileColors() intersect tilePrimaries)
     }
 
     @Test
@@ -111,9 +142,10 @@ class AppearanceScreenTest {
         composeRule.assertControlsHaveRoomForAFinger()
     }
 
-    private fun screenColors(): Set<Color> {
+    private fun tileColors(): Set<Color> {
         val pixels = composeRule.onRoot().captureToImage().toPixelMap()
-        return (0..<pixels.height).flatMapTo(mutableSetOf()) { y -> (0..<pixels.width).map { x -> pixels[x, y] } }
+        val endOfTiles = composeRule.onNodeWithText("Mode").bounds().top.toInt()
+        return (0..<endOfTiles).flatMapTo(mutableSetOf()) { y -> (0..<pixels.width).map { x -> pixels[x, y] } }
     }
 
     private fun themesOf(list: Int): List<Pair<String, Boolean>> =

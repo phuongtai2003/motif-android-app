@@ -1,8 +1,12 @@
 package dev.taiphuong.motif
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Parcel
+import android.os.PowerManager
+import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +15,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.core.view.WindowCompat
+import dev.taiphuong.motif.core.model.AppIcon
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.testing.fake.FakeAppearanceRepository
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
@@ -47,11 +52,14 @@ import org.koin.androidx.viewmodel.ext.android.getViewModel
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowAppTask
 
 private var readObjects = 0
 
 @RunWith(RobolectricTestRunner::class)
-class MainActivityTest {
+class MotifActivityTest {
     @get:Rule
     val composeRule = createEmptyComposeRule()
 
@@ -64,9 +72,9 @@ class MainActivityTest {
 
     @Test
     fun `an object that another app puts in the start intent is never read`() {
-        val intent = Intent(context, MainActivity::class.java).putExtra("object", ObjectOfAnotherApp())
+        val intent = Intent(context, MotifActivity::class.java).putExtra("object", ObjectOfAnotherApp())
 
-        val activity = Robolectric.buildActivity(MainActivity::class.java, intent.sentByAnotherApp()).create().get()
+        val activity = Robolectric.buildActivity(MotifActivity::class.java, intent.sentByAnotherApp()).create().get()
         activity.getViewModel<MainViewModel>()
 
         assertEquals(0, readObjects)
@@ -74,9 +82,9 @@ class MainActivityTest {
 
     @Test
     fun `everything that another app puts in the start intent is gone after the start`() {
-        val intent = Intent(context, MainActivity::class.java).putExtra("object", ObjectOfAnotherApp())
+        val intent = Intent(context, MotifActivity::class.java).putExtra("object", ObjectOfAnotherApp())
 
-        val activity = Robolectric.buildActivity(MainActivity::class.java, intent.sentByAnotherApp()).create().get()
+        val activity = Robolectric.buildActivity(MotifActivity::class.java, intent.sentByAnotherApp()).create().get()
 
         assertEquals(emptySet(), activity.intent.extras?.keySet().orEmpty())
     }
@@ -86,7 +94,7 @@ class MainActivityTest {
         val dark = sampleDesign(1, "Dark")
         val light = sampleDesign(2, "Light").withBackground("#FFFBE0")
         useFakesWith(listOf(dark, light), Appearance(mode = ThemeMode.LIGHT))
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val controller = Robolectric.buildActivity(MotifActivity::class.java).setup()
         val activity = controller.get()
         composeRule.onNodeWithContentDescription("Dark, card").assertIsDisplayed()
         assertEquals(true, activity.hasDarkStatusBarIcons())
@@ -108,6 +116,64 @@ class MainActivityTest {
         controller.pause().stop().destroy()
     }
 
+    @Test
+    fun `turning the phone does not switch to the picked icon`() {
+        val controller = startWithBlueberryPicked()
+
+        controller.recreate()
+
+        assertEquals("dev.taiphuong.motif.MainActivity", context.appList().single().name)
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun `turning the screen off does not switch to the picked icon`() {
+        val controller = startWithBlueberryPicked()
+        shadowOf(context.getSystemService(PowerManager::class.java)).turnScreenOn(false)
+
+        controller.pause().stop()
+
+        assertEquals("dev.taiphuong.motif.MainActivity", context.appList().single().name)
+        controller.destroy()
+    }
+
+    @Test
+    fun `leaving Motif switches to the picked icon`() {
+        val controller = startWithBlueberryPicked()
+        plantTaskOfMotif(activities = 1)
+
+        controller.pause().stop()
+
+        assertEquals("dev.taiphuong.motif.BlueberryIcon", context.appList().single().name)
+        controller.destroy()
+    }
+
+    @Test
+    fun `the phone settings that Motif opens do not switch to the picked icon`() {
+        val controller = startWithBlueberryPicked()
+        val appPage = Uri.fromParts("package", context.packageName, null)
+        controller.get().startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, appPage))
+        plantTaskOfMotif(activities = 2)
+
+        controller.pause().stop()
+
+        assertEquals("dev.taiphuong.motif.MainActivity", context.appList().single().name)
+        controller.destroy()
+    }
+
+    private fun plantTaskOfMotif(activities: Int) {
+        val task = ShadowAppTask.newInstance()
+        shadowOf(task).setTaskInfo(ActivityManager.RecentTaskInfo().also { it.numActivities = activities })
+        shadowOf(context.getSystemService(ActivityManager::class.java)).setAppTasks(listOf(task))
+    }
+
+    private fun startWithBlueberryPicked(): ActivityController<MotifActivity> {
+        useFakesWith(emptyList(), Appearance(icon = AppIcon.BLUEBERRY))
+        val controller = Robolectric.buildActivity(MotifActivity::class.java).setup()
+        composeRule.waitForIdle()
+        return controller
+    }
+
     private fun useFakesWith(designs: List<Design>, appearance: Appearance) =
         with(RuntimeEnvironment.getApplication().getKoin()) {
             declare<DesignStorage>(FakeDesignStorage())
@@ -120,7 +186,7 @@ class MainActivityTest {
             declare<AppearanceRepository>(FakeAppearanceRepository(appearance))
         }
 
-    private fun MainActivity.hasDarkStatusBarIcons(): Boolean =
+    private fun MotifActivity.hasDarkStatusBarIcons(): Boolean =
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars
 
     private fun Design.withBackground(hex: String) =

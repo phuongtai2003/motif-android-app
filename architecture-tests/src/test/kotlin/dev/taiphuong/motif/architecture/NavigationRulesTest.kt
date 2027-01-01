@@ -24,7 +24,7 @@ private val wildcardImportOfAnApi =
     Regex("""(?m)^\s*import\s+dev\.taiphuong\.motif\.feature\.\w+\.api\.(\w+\.)*\*""")
 private val renamedNavKeyImport = Regex("""(?m)^\s*import\s+[\w.]+NavKey\s+as\b""")
 private val savedNavKey = Regex("""(?m)^\s*subclass\((\w+)::class\)""")
-private const val ANDROID_START_VIEW = "app/src/main/kotlin/dev/taiphuong/motif/MainActivity.kt"
+private const val ANDROID_START_VIEW = "app/src/main/kotlin/dev/taiphuong/motif/MotifActivity.kt"
 private const val IOS_START_VIEW = "shared/src/iosMain/kotlin/dev/taiphuong/motif/shared/MainViewController.ios.kt"
 private val valueOfDeveloperTools = Regex("""\bshow(?:DeveloperTools|ModelBenchmark)\s*=\s*([^,)\n]+)""")
 private val debuggableCheck =
@@ -121,11 +121,11 @@ class NavigationRulesTest {
             valuesOfDebugBuilds,
             valuesOfDeveloperTools(sources),
             "The test screen loads any model and shows raw errors, so a release build must not show it. Pass on " +
-                "showsDeveloperTools of MainActivity and Platform.isDebugBinary, and no other value.",
+                "showsDeveloperTools of MotifActivity and Platform.isDebugBinary, and no other value.",
         )
         assertTrue(
             debuggableCheck.containsMatchIn(sources.getValue(ANDROID_START_VIEW)),
-            "showsDeveloperTools of MainActivity asks only whether the build is debuggable.",
+            "showsDeveloperTools of MotifActivity asks only whether the build is debuggable.",
         )
     }
 

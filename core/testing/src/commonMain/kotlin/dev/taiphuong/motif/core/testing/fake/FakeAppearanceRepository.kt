@@ -1,5 +1,6 @@
 package dev.taiphuong.motif.core.testing.fake
 
+import dev.taiphuong.motif.core.model.AppIcon
 import dev.taiphuong.motif.core.model.ColorTheme
 import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.domain.settings.Appearance
@@ -22,6 +23,8 @@ class FakeAppearanceRepository(
     override suspend fun setLightTheme(theme: ColorTheme) = store { it.copy(lightTheme = theme) }
 
     override suspend fun setDarkTheme(theme: ColorTheme) = store { it.copy(darkTheme = theme) }
+
+    override suspend fun setIcon(icon: AppIcon) = store { it.copy(icon = icon) }
 
     private fun store(change: (Appearance) -> Appearance): AppearanceSaveResult {
         if (saveResult == AppearanceSaveResult.Saved) appearance.update(change)

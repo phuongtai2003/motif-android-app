@@ -27,6 +27,7 @@ import dev.taiphuong.motif.core.model.ThemeMode
 import dev.taiphuong.motif.core.navigation.CollectEffects
 import dev.taiphuong.motif.domain.settings.Appearance
 import dev.taiphuong.motif.feature.settings.impl.Res
+import dev.taiphuong.motif.feature.settings.impl.appearance.component.AppIconList
 import dev.taiphuong.motif.feature.settings.impl.appearance.component.GroupHeading
 import dev.taiphuong.motif.feature.settings.impl.appearance.component.PreviewTiles
 import dev.taiphuong.motif.feature.settings.impl.appearance.component.ThemeList
@@ -142,6 +143,7 @@ private fun AppearanceGroups(
             pickedTheme = appearance.darkTheme,
             onThemePick = { onIntent(AppearanceIntent.PickDarkTheme(it)) },
         )
+        AppIconList(appearance.icon) { onIntent(AppearanceIntent.PickIcon(it)) }
     }
 }
 

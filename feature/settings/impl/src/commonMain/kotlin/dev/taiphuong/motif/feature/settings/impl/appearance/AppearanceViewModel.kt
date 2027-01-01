@@ -34,6 +34,7 @@ internal class AppearanceViewModel(
             is AppearanceIntent.PickMode -> save { appearanceRepository.setMode(intent.mode) }
             is AppearanceIntent.PickLightTheme -> save { appearanceRepository.setLightTheme(intent.theme) }
             is AppearanceIntent.PickDarkTheme -> save { appearanceRepository.setDarkTheme(intent.theme) }
+            is AppearanceIntent.PickIcon -> save { appearanceRepository.setIcon(intent.icon) }
             AppearanceIntent.GoBack -> send(AppearanceEffect.GoBack)
         }
     }

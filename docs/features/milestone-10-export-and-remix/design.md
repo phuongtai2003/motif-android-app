@@ -114,7 +114,7 @@ Only styles that exist. Found details have `primaryContainer` with a check, left
 | Remix | "Calmer", "Warmer", "Darker", "Lighter", "Bolder", "More playful". "Or say what should change". "Making it “{wish}”". "Original" |
 | Remix, no model | "Say “calmer” and the model finds new colors, font and shapes. It needs an AI model that makes every type." |
 | Practice | "Another design". "Write the prompt that makes this design". "Check". "{n} of {m}", "details found". "You named", "You left out", "Your words". "Your last {n} guesses: {p}%". "You often leave out {details}." "Full prompt", "Next design" |
-| App icon, Android | "The home screen shows it after you leave Motif." If part 1 finds that launchers drop the icon: "Some phones then take Motif off the home screen. You find it among all apps." |
+| App icon, Android | "When you leave Motif, it closes once and the home screen shows the new icon." If a phone's home screen drops the icon: "Some phones then take Motif off the home screen. You find it among all apps." |
 
 ## Accessibility
 
