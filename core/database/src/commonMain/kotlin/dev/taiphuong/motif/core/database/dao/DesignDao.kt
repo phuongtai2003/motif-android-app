@@ -99,6 +99,16 @@ interface DesignDao {
     @Query("SELECT * FROM designs WHERE feedId IS NOT NULL OR seenAt IS NOT NULL ORDER BY id DESC LIMIT :count")
     suspend fun newestOfFeed(count: Int): List<DesignEntity>
 
+    @Query(
+        """
+        SELECT * FROM designs
+        WHERE (feedId IS NOT NULL OR seenAt IS NOT NULL) AND hiddenAt IS NULL
+        ORDER BY id DESC
+        LIMIT :count
+        """,
+    )
+    suspend fun newestNotHidden(count: Int): List<DesignEntity>
+
     @Transaction
     suspend fun insertAtEndOfFeed(designs: List<DesignEntity>) =
         insertAtEndOfFeed(designs, feedId = highestFeedId() ?: FIRST_FEED)

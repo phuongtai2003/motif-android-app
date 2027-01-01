@@ -21,7 +21,7 @@ private const val COLORS_KEY = "colors"
 private val actions = setOf(BlockKind.BUTTON, BlockKind.SECOND_BUTTON)
 internal val hexColor = Regex("#[0-9A-Fa-f]{6}")
 
-internal fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
+fun EngineReply.Text.wholeLines(maxOutputTokens: Int): String {
     val isCut = stats != null && stats.outputTokens >= maxOutputTokens
     return if (isCut) text.lines().dropLast(1).joinToString("\n") else text
 }
