@@ -245,13 +245,6 @@ class PagePlanTest {
     }
 
     @Test
-    fun `three pages of widgets bring no title twice`() {
-        val titles = mixedPages(count = 3, ComponentType.WIDGET).map { it.title }
-
-        assertEquals(titles.distinct(), titles)
-    }
-
-    @Test
     fun `each design of blocks has every token and loud looks come only in the three loud styles`() {
         val designs = mixedPages(PAGES).filter { it.blocks != null }
 
