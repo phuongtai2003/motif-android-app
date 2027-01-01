@@ -2,18 +2,26 @@ import SwiftUI
 import UIKit
 
 private let scale: CGFloat = 2
+private let sliceHeight: CGFloat = 500
 private let gapBetweenHalves: CGFloat = 40
 private let namesAtLargestTextSize = ["Glass", "Playful"]
 
 @main
-final class Pictures: UIResponder, UIApplicationDelegate {
+final class Pictures: UIResponder, UIApplicationDelegate, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func application(
         _ application: UIApplication,
-        didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds)
+        configurationForConnecting session: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        let configuration = UISceneConfiguration(name: nil, sessionRole: session.role)
+        configuration.delegateClass = Pictures.self
+        return configuration
+    }
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
+        let window = UIWindow(windowScene: scene as! UIWindowScene)
         window.overrideUserInterfaceStyle = .light
         window.rootViewController = UIViewController()
         window.makeKeyAndVisible()
@@ -31,7 +39,6 @@ final class Pictures: UIResponder, UIApplicationDelegate {
             }
             exit(0)
         }
-        return true
     }
 
     private func pictureOfApp(_ name: String) -> UIImage {
@@ -49,17 +56,27 @@ final class Pictures: UIResponder, UIApplicationDelegate {
     }
 
     private func picture(of view: AnyView, size: CGSize) async -> UIImage {
-        let host = UIHostingController(rootView: view)
+        let host = UIHostingController(rootView: withoutBlurredEdge(view))
         host.safeAreaRegions = []
         host.view.frame = CGRect(origin: .zero, size: size)
-        window?.rootViewController?.view.addSubview(host.view)
+        let slice = UIView(frame: CGRect(x: 0, y: 0, width: size.width, height: sliceHeight))
+        slice.addSubview(host.view)
+        window?.rootViewController?.view.addSubview(slice)
         host.view.layoutIfNeeded()
         try? await Task.sleep(for: .seconds(1))
         let picture = draw(size: size) {
-            _ = host.view.drawHierarchy(in: CGRect(origin: .zero, size: size), afterScreenUpdates: true)
+            for top in stride(from: 0, to: size.height, by: sliceHeight) {
+                host.view.frame.origin.y = -top
+                _ = slice.drawHierarchy(in: slice.bounds.offsetBy(dx: 0, dy: top), afterScreenUpdates: true)
+            }
         }
-        host.view.removeFromSuperview()
+        slice.removeFromSuperview()
         return picture
+    }
+
+    private func withoutBlurredEdge(_ view: AnyView) -> AnyView {
+        guard #available(iOS 26, *) else { return view }
+        return AnyView(view.scrollEdgeEffectHidden())
     }
 
     private func save(_ app: UIImage, beside swiftUi: UIImage, as name: String) {

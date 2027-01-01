@@ -23,15 +23,28 @@ private struct Title: View {
     let text: String
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            MarkedTitle(text: text)
+            MarkedTitle(text: text, maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+private struct MarkedTitle: View {
+    let text: String
+    var maxWidth: CGFloat?
+
+    var body: some View {
         Text(text)
             .style(size: 30, weight: .bold, lineHeight: 36)
             .tracking(-0.4)
             .foregroundStyle(onPrimary)
             .lineLimit(2)
+            .frame(maxWidth: maxWidth, alignment: .leading)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(primary, in: markerCorners)
-            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 """

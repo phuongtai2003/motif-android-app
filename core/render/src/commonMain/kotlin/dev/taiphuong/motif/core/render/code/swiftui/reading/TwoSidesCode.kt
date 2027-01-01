@@ -24,7 +24,7 @@ private struct TwoSides: View {
     let secondName: String
     let second: String
     let size: CGFloat
-    var height: CGFloat = $height
+    @ScaledMetric var height: CGFloat = $height
 
     var body: some View {$sides
         .frame(height: height)

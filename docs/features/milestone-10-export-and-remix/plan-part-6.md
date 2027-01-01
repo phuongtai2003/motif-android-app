@@ -64,7 +64,7 @@ CodePanel(code: String, importsToAdd: Int?)               // was ComposeCodePane
 - **Values** start with a small letter. `Background` is `pageColor`, because every SwiftUI view already has a `background`.
 - **Colors** as `Color(hex: 0xEAF2F8)` with a small private helper. Corners as `RoundedRectangle(cornerRadius:, style: .circular)`, because Apple's default is a different curve than the app's.
 - **The page:** a `ScrollView` whose column is at least as high as the phone, so that `Spacer(minLength: 0)` shares the free room as in the app. Greatest width 360. Gaps and heights are the same numbers as in Compose.
-- **Fonts:** the system fonts of the iPhone, `default`, `.serif` and `.monospaced`. Motif on an iPhone draws the same families (seen for the first two, the trial had no monospace design).
+- **Fonts:** the system fonts of the iPhone, `default`, `.serif` and `.monospaced`. Motif on an iPhone draws the same families.
 - **Texts** always reach `Text` as a `String`, never as a literal. A literal would read `*` and `%@` as formatting. In the file, `\`, `"`, line breaks and tabs are escaped.
 - **Numbers** have the size that the Compose export picks, and `minimumScaleFactor(0.5)`, so a wide one shrinks.
 - **Pressing** is one `ButtonStyle`. Parts that can be pressed keep their state as in the app, with Apple's words for the screen reader (`isSelected`, `isToggle`).

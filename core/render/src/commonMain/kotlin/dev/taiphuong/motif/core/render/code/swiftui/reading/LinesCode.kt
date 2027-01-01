@@ -39,17 +39,30 @@ private struct CenteredLines: View {
     var body: some View {
         VStack(spacing: 10) {
             QuietLine(text: first)
-            Text(large)
-                .style(size: 26, weight: .bold, lineHeight: 34)
-                .foregroundStyle(onPrimary)
-                .multilineTextAlignment(.center)
-                .lineLimit(3)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(primary, in: markerCorners)
+            ViewThatFits(in: .horizontal) {
+                MarkedLine(text: large)
+                MarkedLine(text: large, maxWidth: .infinity)
+            }
             QuietLine(text: last)
         }
         .frame(maxWidth: .infinity)
+    }
+}
+
+private struct MarkedLine: View {
+    let text: String
+    var maxWidth: CGFloat?
+
+    var body: some View {
+        Text(text)
+            .style(size: 26, weight: .bold, lineHeight: 34)
+            .foregroundStyle(onPrimary)
+            .multilineTextAlignment(.center)
+            .lineLimit(3)
+            .frame(maxWidth: maxWidth)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .background(primary, in: markerCorners)
     }
 }
 """
