@@ -35,8 +35,12 @@ class RemixDesign(
             is EngineReply.Failed -> RemixResult.Failed(reply.reason)
 
             is EngineReply.Text -> {
-                val values = readRemixReply(reply.wholeLines(MOST_TOKENS_OF_A_REMIX), wish)
-                val newTokens = tokens.remixedWith(values, request.lockedTokens)
+                val values = readRemixReply(reply.wholeLines(MOST_TOKENS_OF_A_REMIX), wish, today = tokens)
+                val newTokens = tokens.remixedWith(
+                    values,
+                    request.lockedTokens,
+                    hasCircleBehindText = recipe.blocks == null,
+                )
                 val hasChanged = namedTokens.any { newTokens[it] != tokens[it] }
                 if (hasChanged) store(request, wish, remixOf(recipe, tokens, newTokens)) else RemixResult.NothingChanged
             }

@@ -28,6 +28,8 @@ private val designsOfTheTrial = mapOf(
 )
 
 class RemixReplyTest {
+    private val today = designsOfTheTrial.getValue("warm")
+
     @Test
     fun `each of the 72 older real replies changes only tokens that are not locked`() = runTest {
         assertEquals(72, olderReplies.size)
@@ -42,7 +44,7 @@ class RemixReplyTest {
 
     @Test
     fun `numbers outside their limits are moved into them and what can't be read is left out`() {
-        val reply = "corners: 90\nspace: 8\nborder: thick\nfont: monospace\ncolors: #112233 #445566\nshadow: 4"
+        val reply = "corners: 90\nspace: 8\nborder: thick\nfont: comic\ncolors: #112233 #445566\nshadow: 4"
 
         assertEquals(mapOf("radius" to TokenValue.Number(40), "space" to TokenValue.Number(12)), read(reply))
         assertEquals(emptyMap(), read("I can't do that."))
@@ -89,15 +91,60 @@ class RemixReplyTest {
     fun `a wish that names only a shape or a font ignores the colors`() {
         val reply = "corners: 30\ncolors: $COLORS"
 
-        listOf("rounder corners", "a Serif font", "more space").forEach { wish ->
-            assertEquals(setOf("radius"), readRemixReply(reply, wish).keys, wish)
+        listOf(
+            "rounder corners",
+            "a Serif font",
+            "more space",
+            "much rounder corners, and a thin border",
+        ).forEach { wish ->
+            assertEquals(setOf("radius"), readRemixReply(reply, wish, today).keys, wish)
         }
-        listOf("rounder corners and dark", "like the sea", "bolder").forEach { wish ->
-            assertEquals(colorNames.toSet() + "radius", readRemixReply(reply, wish).keys, wish)
+        listOf("rounder corners and dark", "like the sea", "bolder", "space").forEach { wish ->
+            assertEquals(colorNames.toSet() + "radius", readRemixReply(reply, wish, today).keys, wish)
         }
     }
 
-    private fun read(reply: String): Map<String, TokenValue> = readRemixReply(reply, wish = "like the sea")
+    @Test
+    fun `the four real replies with a monospace font change the font`() {
+        val fonts = olderReplies.filter { it.wish == "like an old computer" }
+            .map { readRemixReply(it.reply, it.wish, designsOfTheTrial.getValue(it.design))["font"] }
+
+        assertEquals(List(4) { TokenValue.Option("mono") }, fonts)
+    }
+
+    @Test
+    fun `a font is known by its start`() {
+        assertEquals(mapOf("font" to TokenValue.Option("sans")), read("font: Sans-serif"))
+    }
+
+    @Test
+    fun `a wish that is not only about a shape keeps its colors`() {
+        val wishes = listOf(
+            "like outer space",
+            "pastel with round corners",
+            "navy and gold with a serif font",
+            "like an old love letter",
+        )
+
+        assertEquals(
+            emptyList(),
+            wishes.filterNot { readRemixReply("colors: $COLORS", it, today).keys.containsAll(colorNames) },
+        )
+    }
+
+    @Test
+    fun `a tighter design never gets more space than before`() = runTest {
+        val spaces = listOf(8, 10).map { before ->
+            val tokens = newDesigns.getValue("mint") + ("space" to TokenValue.Number(before))
+            val result = remix(recipeWithBlocks.copy(tokens = tokens), "tighter", "space: 8")
+            val after = (result as? RemixResult.Remixed)?.design?.recipe?.tokens ?: tokens
+            before to (after.getValue("space") as TokenValue.Number).value
+        }
+
+        assertEquals(emptyList(), spaces.filter { (before, after) -> after > before })
+    }
+
+    private fun read(reply: String): Map<String, TokenValue> = readRemixReply(reply, "like the sea", today)
 
     private suspend fun TestScope.remixBothDesigns(
         real: RealRemixReply,

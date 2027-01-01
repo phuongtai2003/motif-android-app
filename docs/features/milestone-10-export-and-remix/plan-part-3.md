@@ -64,9 +64,9 @@ sealed interface AfterChanges { data object GoBack; data class ShowVersion(val i
 **Reading the reply**
 
 - At most 100 tokens, one try. A reply at its limit loses its last line.
-- Lines: `corners`, `space`, `border`, `font`, `colors` with five colors, or one color by its name. Corners 0 to 40, space 12 to 32, border 0 to 4. What can't be read is left out.
-- When the wish names only a shape or a font, its colors are ignored.
-- Locked values stay. New colors get texts with 9:1, if that needs a locked color 4.5:1, and the button is moved until it stands out (1.9:1), as in Create. If a locked color still makes that impossible, all five colors stay as they are. Without new colors nothing is repaired.
+- Lines: `corners`, `space`, `border`, `font`, `colors` with five colors, or one color by its name. Corners 0 to 40, space 12 to 32 (or from the space of today, when that is smaller), border 0 to 4. "monospace" is mono, "sans-serif" is sans. What can't be read is left out.
+- When every word of the wish is about a shape or a font ("much rounder corners"), its colors are ignored. Any other word keeps them: "like outer space", "pastel with round corners".
+- Locked values stay. New colors get texts with 9:1, if that needs a locked color 4.5:1, and the button is moved until it stands out (1.9:1), as in Create. On a template the second color gets softer until the text over its circle has 4.5:1. If a locked color still makes that impossible, all five colors stay as they are. Without new colors nothing is repaired.
 - Nothing changed when no value that the prompt of the design names is different. All nine values locked: "Everything is locked", without asking Gemma.
 - New colors take the tone word, such as "warm", off the design, as in Create. So Save teaches nothing wrong.
 
@@ -100,6 +100,10 @@ Check for each step: the tests of the changed module.
 - [x] 1. `observeVersions` and `addRemix` (AC-8 to AC-10). `DesignVersion.kt` (new), `DesignRepository.kt`, `RoomDesignRepository.kt`, `DesignDao.kt`, `FakeDesignRepository.kt`, `FakeDesignDao.kt`
 - [x] 2. `remix/` in `:domain:generation` (new): `RemixWish.kt`, `RemixPrompt.kt`, `RemixReply.kt`, `RemixTokens.kt`, `RemixRequest.kt`, `RemixResult.kt`, `RemixDesign.kt`, and `GenerationDomainModule.kt` (AC-8, AC-11, AC-14)
 - [x] 3. AC-12 with the prompts of the app's own code and the real model on a computer: the six wishes on four designs whose colors were not used so far. The 24 replies go into the tests (`RealRemixReplies.kt`, new). `docs/sample-prompts.md` and `prompts.md` get the final wording
+- [x] Fix (review): on see-through templates a remix left text unreadable over the circle (AC-11)
+- [x] Fix (review): "like outer space" and "pastel with round corners" lost their colors
+- [x] Fix (review): "font: monospace" and "sans-serif" were ignored
+- [x] Fix (review): "tighter" made a design with a small space wider
 
 ### Pull request 2: Remix in Customize, `milestone-10/3b-remix-panel`
 

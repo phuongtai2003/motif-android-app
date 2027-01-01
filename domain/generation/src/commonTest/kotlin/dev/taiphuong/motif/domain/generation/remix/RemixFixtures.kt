@@ -11,6 +11,8 @@ import dev.taiphuong.motif.core.testing.fixture.variedPresets
 import dev.taiphuong.motif.domain.design.model.Design
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.model.TokenValue
+import dev.taiphuong.motif.domain.design.rule.STRONGEST_ACCENT_SHAPE_OPACITY
+import dev.taiphuong.motif.domain.design.rule.blendColors
 import dev.taiphuong.motif.domain.design.rule.colorBehindText
 import dev.taiphuong.motif.domain.design.rule.contrastRatio
 import dev.taiphuong.motif.domain.generation.arrange.colorNames
@@ -47,6 +49,12 @@ internal fun Map<String, TokenValue>.hex(name: String): String = (getValue(name)
 
 internal fun Map<String, TokenValue>.lowestContrastOf(name: String): Double =
     listOf(hex("bg"), checkNotNull(colorBehindText(this))).minOf { contrastRatio(hex(name), it) }
+
+internal fun Map<String, TokenValue>.contrastOnCircle(): Double {
+    val circle = blendColors(hex("accent"), hex("bg"), STRONGEST_ACCENT_SHAPE_OPACITY)
+    val opacity = (getValue("surfaceAlpha") as TokenValue.Number).value / 100.0
+    return contrastRatio(hex("text"), blendColors(hex("surface"), circle, opacity))
+}
 
 internal suspend fun TestScope.remix(
     recipe: Recipe,
