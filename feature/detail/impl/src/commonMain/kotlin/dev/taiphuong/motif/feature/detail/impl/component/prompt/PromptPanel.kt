@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.component.ChoiceButtons
 import dev.taiphuong.motif.core.designsystem.component.StickerShape
-import dev.taiphuong.motif.core.render.code.composeCodeOf
+import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
 import dev.taiphuong.motif.domain.design.model.CompiledPrompt
 import dev.taiphuong.motif.domain.design.model.Recipe
 import dev.taiphuong.motif.domain.design.prompt.VaguePrompt

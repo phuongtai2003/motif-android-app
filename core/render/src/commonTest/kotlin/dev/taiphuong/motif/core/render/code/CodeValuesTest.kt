@@ -2,6 +2,8 @@ package dev.taiphuong.motif.core.render.code
 
 import dev.taiphuong.motif.core.render.blocks.BlocksPalette
 import dev.taiphuong.motif.core.render.blocks.warm
+import dev.taiphuong.motif.core.render.code.compose.ComposeCode
+import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlin.test.Test

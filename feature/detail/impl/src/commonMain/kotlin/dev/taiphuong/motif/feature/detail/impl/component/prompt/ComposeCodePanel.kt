@@ -20,7 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.theme.CodeTextStyle
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
-import dev.taiphuong.motif.core.render.code.ComposeCode
+import dev.taiphuong.motif.core.render.code.compose.ComposeCode
 import dev.taiphuong.motif.feature.detail.impl.Res
 import dev.taiphuong.motif.feature.detail.impl.detail_copy_adds_imports
 import dev.taiphuong.motif.feature.detail.impl.detail_show_all_lines

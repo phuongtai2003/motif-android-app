@@ -1,6 +1,8 @@
 package dev.taiphuong.motif.core.render.code
 
 import dev.taiphuong.motif.domain.design.blocks.CountLines
+import dev.taiphuong.motif.domain.design.model.Recipe
+import dev.taiphuong.motif.domain.design.model.TokenValue
 import kotlin.math.roundToInt
 
 private const val WIDEST_WIDTH = 1.3f
@@ -10,6 +12,12 @@ private const val MARKS_LIKE_DIGITS = "$€+−"
 private const val MARKS_LIKE_LETTERS = "£-–°/()!|"
 private val wideLetters = ('A'..'Z') + 'm' + 'w'
 private val letters = ('a'..'z') - 'm' - 'w'
+
+internal fun Recipe.fontName(): String = when ((tokens["font"] as? TokenValue.Option)?.name) {
+    "serif" -> "Serif"
+    "mono" -> "Monospace"
+    else -> "SansSerif"
+}
 
 internal fun guessNumberLines(fontName: String): CountLines = when (fontName) {
     "Monospace" -> guessNumberLinesInBold(

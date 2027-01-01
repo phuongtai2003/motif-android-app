@@ -1,5 +1,7 @@
 package dev.taiphuong.motif.core.render.code
 
+import dev.taiphuong.motif.core.render.code.compose.ComposeCode
+import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
 import dev.taiphuong.motif.core.render.readyMadeByTheme
 import dev.taiphuong.motif.core.render.recipesInRandomLooks
 import dev.taiphuong.motif.core.render.recipesWithLeastRoom

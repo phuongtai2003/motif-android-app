@@ -2,7 +2,7 @@ package dev.taiphuong.motif.feature.detail.impl
 
 import androidx.lifecycle.viewModelScope
 import dev.taiphuong.motif.core.model.DesignId
-import dev.taiphuong.motif.core.render.code.composeCodeOf
+import dev.taiphuong.motif.core.render.code.compose.composeCodeOf
 import dev.taiphuong.motif.core.testing.fake.FakeCollectionRepository
 import dev.taiphuong.motif.core.testing.fake.FakeDesignRepository
 import dev.taiphuong.motif.core.testing.fake.FakeModelEngine
