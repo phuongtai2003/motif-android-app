@@ -1,7 +1,10 @@
 package dev.taiphuong.motif.feature.practice.impl
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import dev.taiphuong.motif.core.designsystem.theme.MotifTheme
+import dev.taiphuong.motif.core.render.widget.LocalClock
+import dev.taiphuong.motif.core.testing.fixture.sampleClock
 
 internal const val MILLIS_UNTIL_BAR_MOVED = 900L
 
@@ -9,6 +12,7 @@ internal enum class PracticePictureState(val state: PracticeUiState, val isKeybo
     GUESS(previewGuess),
     START(previewGuess.copy(text = "")),
     COMPONENT(PracticeUiState(seedCard, isLoading = false)),
+    WIDGET(PracticeUiState(monthWidget, text = "A green calendar widget with a turtle", isLoading = false)),
     KEYBOARD(previewGuess.copy(text = previewGuess.text.take(67)), isKeyboardOpen = true),
     READING(previewGuess.copy(check = RunningCheck(isReadByModel = true))),
     RESULT(soupResult),
@@ -47,7 +51,8 @@ internal val practicePictures: List<PracticePictureCase> =
         listOf(PracticePictureState.GUESS, PracticePictureState.RESULT)
             .flatMap { state -> otherLooks.map { look -> PracticePictureCase(state, look) } } +
         listOf(PracticeLook.LARGE_FONT, PracticeLook.LANDSCAPE)
-            .map { look -> PracticePictureCase(PracticePictureState.KEYBOARD, look) }
+            .map { look -> PracticePictureCase(PracticePictureState.KEYBOARD, look) } +
+        PracticePictureCase(PracticePictureState.WIDGET, PracticeLook.DARK)
 
 @Composable
 internal fun PracticePicture(
@@ -55,5 +60,7 @@ internal fun PracticePicture(
     isDark: Boolean = false,
     onIntent: (PracticeIntent) -> Unit = {},
 ) {
-    MotifTheme(darkTheme = isDark) { PracticeContent(state, onIntent) }
+    MotifTheme(darkTheme = isDark) {
+        CompositionLocalProvider(LocalClock provides sampleClock) { PracticeContent(state, onIntent) }
+    }
 }

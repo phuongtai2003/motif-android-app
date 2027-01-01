@@ -1,7 +1,6 @@
 package dev.taiphuong.motif.domain.practice.reading
 
 import dev.taiphuong.motif.core.model.ComponentType
-import dev.taiphuong.motif.core.model.typesKnownToModels
 import dev.taiphuong.motif.domain.design.model.isHexColor
 import dev.taiphuong.motif.domain.practice.model.Meaning
 import dev.taiphuong.motif.domain.practice.model.NamedColor
@@ -61,7 +60,7 @@ private fun meaningOf(answer: Answer): Meaning? = when (answer.key) {
 }
 
 private fun typeOf(value: String): ComponentType? =
-    if (value == "calendar") ComponentType.DATE_PICKER else typesKnownToModels.find { it.name == nameOf(value) }
+    if (value == "calendar") ComponentType.DATE_PICKER else ComponentType.entries.find { it.name == nameOf(value) }
 
 private fun nameOf(value: String): String = value.uppercase().replace(' ', '_')
 

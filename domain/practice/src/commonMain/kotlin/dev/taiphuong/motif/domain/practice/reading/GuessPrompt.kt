@@ -41,7 +41,7 @@ internal fun buildGuessPrompt(guess: String): String {
 Read how someone describes a UI design: "$words"
 
 Answer with these five lines. Copy the words of the description exactly, in their own language, then "=" and what they mean. Write "not said" when the description does not say it. Never guess.
-type: screen, card, button, input, toggle, navigation, list, chart, loader, date picker or empty state
+type: screen, widget, card, button, input, toggle, navigation, list, chart, loader, date picker or empty state
 colors: the words of each color = its #RRGGBB
 font: the words about the letters = serif, sans or mono
 shape: the words about the shape = sharp corners, round corners, tight space, airy space, thin border or thick border
