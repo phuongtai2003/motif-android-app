@@ -5,6 +5,7 @@ private let panelColor = Color(hex: 0x21382E)
 private let textColor = Color(hex: 0x21382E)
 private let quietText = Color(hex: 0x546C60)
 private let lineColor = textColor.opacity(0.18)
+private let trackColor = textColor.opacity(0.14)
 private let primary = Color(hex: 0x6DBB9A)
 private let onPrimary = Color(hex: 0x111111)
 private let primaryText = Color(hex: 0x457661)
@@ -15,6 +16,7 @@ private let pressMotion = Animation.spring(response: 0.28, dampingFraction: 0.45
 private let textColorOnPanel = Color(hex: 0xF5F5F5)
 private let quietTextOnPanel = Color(hex: 0xB0B8B4)
 private let lineColorOnPanel = textColorOnPanel.opacity(0.18)
+private let trackColorOnPanel = textColorOnPanel.opacity(0.14)
 
 struct RetroView: View {
     var body: some View {
@@ -69,9 +71,30 @@ struct RetroView: View {
                             Message(text: "Play the puddle song!", isMine: false, maxWidth: 250)
                             Message(text: "After the news.", isMine: true, maxWidth: 250)
                         }
+                        Curve(numbers: [3, 7, 2, 8, 5], height: 96)
+                        Player(percent: 46, now: "1:32", length: "3:20")
+                        Panel {
+                            PlayerOnPanel(percent: 0, now: "0:00", length: "4:10")
+                        }
+                        Counter(name: "Volume", number: 3)
+                        Panel {
+                            CounterOnPanel(name: "Bass", least: -2, number: -2)
+                        }
+                        KeyRow(keys: ["1", "2", "3"], height: 50)
+                        Field(hint: "Name of your song")
+                        Panel {
+                            FieldOnPanel(hint: "Who is it for?")
+                            MainButtonOnPanel(text: "Play it next") {}
+                        }
+                        HStack(spacing: 12) {
+                            MainButton(text: "Call the studio") {}
+                            SecondButton(text: "Not now", height: 52) {}
+                        }
+                        Loader(text: "Tuning in")
                     }
-                    .padding(.top, 17)
+                    .padding(.vertical, 17)
                     Spacer(minLength: 0)
+                    NavigationRow(items: [("📻", "Radio"), ("🎺", "Songs"), ("👤", "Me")])
                 }
                 .padding(24)
                 .frame(maxWidth: 360, minHeight: page.size.height)
@@ -387,7 +410,7 @@ private struct CheckBox<Outline: InsettableShape>: View {
 }
 
 private struct CheckMark: Shape {
-    func path(in rect: CGRect) -> Path {
+    nonisolated func path(in rect: CGRect) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: rect.width * 0.08, y: rect.height * 0.55))
         path.addLine(to: CGPoint(x: rect.width * 0.38, y: rect.height * 0.85))
@@ -514,6 +537,421 @@ private struct Message: View {
             }
             .frame(maxWidth: maxWidth, alignment: isMine ? .trailing : .leading)
             .frame(maxWidth: .infinity, alignment: isMine ? .trailing : .leading)
+    }
+}
+
+private struct Curve: View {
+    let numbers: [CGFloat]
+    let height: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            let points = pointsOf(numbers, in: size)
+            for (from, to) in zip(points, points.dropFirst()) {
+                var line = Path()
+                line.move(to: from)
+                line.addLine(to: to)
+                context.stroke(line, with: .color(lineColor), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+            }
+            for point in points {
+                let dot = CGRect(x: point.x - 7, y: point.y - 7, width: 14, height: 14)
+                context.fill(Path(ellipseIn: dot), with: .color(primary))
+            }
+        }
+        .frame(height: height)
+    }
+}
+
+private func pointsOf(_ numbers: [CGFloat], in size: CGSize) -> [CGPoint] {
+    let lowest = numbers.min() ?? 0
+    let span = (numbers.max() ?? 0) - lowest
+    let room: CGFloat = 8
+    let step = (size.width - 2 * room) / CGFloat(numbers.count - 1)
+    return numbers.indices.map { index in
+        let part = span > 0 ? (numbers[index] - lowest) / span * 0.92 : 0
+        return CGPoint(x: room + step * CGFloat(index), y: room + (size.height - 2 * room) * (1 - part))
+    }
+}
+
+private struct Player: View {
+    let percent: Int
+    let now: String
+    let length: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            PlayButton()
+            VStack(spacing: 0) {
+                GeometryReader { track in
+                    Capsule(style: .circular)
+                        .fill(primary)
+                        .frame(width: track.size.width * max(CGFloat(percent) / 100, 0.02))
+                }
+                .frame(height: 8)
+                .background(trackColor, in: Capsule(style: .circular))
+                .padding(.vertical, 13)
+                HStack {
+                    Text(now).style(size: 13, lineHeight: 18)
+                    Spacer()
+                    Text(length).style(size: 13, lineHeight: 18)
+                }
+                .foregroundStyle(quietText)
+                .lineLimit(1)
+            }
+        }
+        .frame(minHeight: 64)
+    }
+}
+
+private struct PlayButton: View {
+    @State private var isPlaying = false
+
+    var body: some View {
+        Button { isPlaying.toggle() } label: {
+            Canvas { context, size in
+                var mark = Path()
+                if isPlaying {
+                    mark.addRect(CGRect(x: size.width * 0.12, y: 0, width: size.width * 0.26, height: size.height))
+                    mark.addRect(CGRect(x: size.width * 0.62, y: 0, width: size.width * 0.26, height: size.height))
+                } else {
+                    mark.move(to: CGPoint(x: size.width * 0.18, y: 0))
+                    mark.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+                    mark.addLine(to: CGPoint(x: size.width * 0.18, y: size.height))
+                    mark.closeSubpath()
+                }
+                context.fill(mark, with: .color(onPrimary))
+            }
+            .frame(width: 22, height: 22)
+            .frame(width: 60, height: 60)
+            .background(primary, in: Circle())
+        }
+        .buttonStyle(SmallerWhilePressed())
+        .accessibilityLabel(isPlaying ? "Pause" : "Play")
+    }
+}
+
+private struct PlayerOnPanel: View {
+    let percent: Int
+    let now: String
+    let length: String
+
+    var body: some View {
+        HStack(spacing: 14) {
+            PlayButton()
+            VStack(spacing: 0) {
+                GeometryReader { track in
+                    Capsule(style: .circular)
+                        .fill(primary)
+                        .frame(width: track.size.width * max(CGFloat(percent) / 100, 0.02))
+                }
+                .frame(height: 8)
+                .background(trackColorOnPanel, in: Capsule(style: .circular))
+                .padding(.vertical, 13)
+                HStack {
+                    Text(now).style(size: 13, lineHeight: 18)
+                    Spacer()
+                    Text(length).style(size: 13, lineHeight: 18)
+                }
+                .foregroundStyle(quietTextOnPanel)
+                .lineLimit(1)
+            }
+        }
+        .frame(minHeight: 64)
+    }
+}
+
+private struct Counter: View {
+    let name: String
+    var least = 0
+    @State var number: Int
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(name)
+                .style(size: 16, weight: .medium, lineHeight: 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 0) {
+                StepButton(sign: "minus", name: "Minus") { number = max(number - 1, least) }
+                Text(String(number))
+                    .style(size: 20, weight: .bold, lineHeight: 26)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: 48)
+                StepButton(sign: "plus", name: "Plus") { number += 1 }
+            }
+            .overlay { corners.strokeBorder(textColor, lineWidth: 2) }
+        }
+        .foregroundStyle(textColor)
+        .lineLimit(1)
+        .frame(minHeight: 48)
+    }
+}
+
+private struct StepButton: View {
+    let sign: String
+    let name: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: sign)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(textColor)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(SmallerWhilePressed())
+        .accessibilityLabel(name)
+    }
+}
+
+private struct CounterOnPanel: View {
+    let name: String
+    var least = 0
+    @State var number: Int
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(name)
+                .style(size: 16, weight: .medium, lineHeight: 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 0) {
+                StepButtonOnPanel(sign: "minus", name: "Minus") { number = max(number - 1, least) }
+                Text(String(number))
+                    .style(size: 20, weight: .bold, lineHeight: 26)
+                    .minimumScaleFactor(0.5)
+                    .frame(width: 48)
+                StepButtonOnPanel(sign: "plus", name: "Plus") { number += 1 }
+            }
+            .overlay { corners.strokeBorder(textColorOnPanel, lineWidth: 2) }
+        }
+        .foregroundStyle(textColorOnPanel)
+        .lineLimit(1)
+        .frame(minHeight: 48)
+    }
+}
+
+private struct StepButtonOnPanel: View {
+    let sign: String
+    let name: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: sign)
+                .font(.system(size: 22, weight: .semibold))
+                .foregroundStyle(textColorOnPanel)
+                .frame(width: 44, height: 44)
+        }
+        .buttonStyle(SmallerWhilePressed())
+        .accessibilityLabel(name)
+    }
+}
+
+private struct KeyRow: View {
+    let keys: [String]
+    let height: CGFloat
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(keys.indices, id: \.self) { index in
+                if keys[index].isEmpty {
+                    Color.clear.frame(height: height)
+                } else {
+                    Key(text: keys[index], height: height)
+                }
+            }
+        }
+    }
+}
+
+private struct Key: View {
+    let text: String
+    let height: CGFloat
+
+    var body: some View {
+        let isLong = text.utf16.count > 3
+        Button {} label: {
+            Text(text)
+                .style(size: isLong ? 14 : 22, weight: .bold, lineHeight: isLong ? 17 : 28)
+                .foregroundStyle(onAccent)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .background(accent, in: Capsule(style: .circular))
+                .overlay { Capsule(style: .circular).strokeBorder(textColor, lineWidth: 2) }
+        }
+        .buttonStyle(SmallerWhilePressed())
+    }
+}
+
+private struct Field: View {
+    let hint: String
+    var height: CGFloat = 52
+
+    var body: some View {
+        Text(hint)
+            .style(size: 16, lineHeight: 24)
+            .foregroundStyle(quietText)
+            .lineLimit(1)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+            .overlay { corners.strokeBorder(textColor, lineWidth: 2) }
+    }
+}
+
+private struct FieldOnPanel: View {
+    let hint: String
+    var height: CGFloat = 52
+
+    var body: some View {
+        Text(hint)
+            .style(size: 16, lineHeight: 24)
+            .foregroundStyle(quietTextOnPanel)
+            .lineLimit(1)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+            .overlay { corners.strokeBorder(textColorOnPanel, lineWidth: 2) }
+    }
+}
+
+private struct MainButtonOnPanel: View {
+    let text: String
+    var height: CGFloat = 52
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .style(size: 16, weight: .bold, lineHeight: 22)
+                .foregroundStyle(textColorOnPanel)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .overlay { corners.strokeBorder(textColorOnPanel, lineWidth: 2) }
+        }
+        .buttonStyle(SmallerWhilePressed())
+    }
+}
+
+private struct MainButton: View {
+    let text: String
+    var height: CGFloat = 52
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .style(size: 16, weight: .bold, lineHeight: 22)
+                .foregroundStyle(textColor)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .overlay { corners.strokeBorder(textColor, lineWidth: 2) }
+        }
+        .buttonStyle(SmallerWhilePressed())
+    }
+}
+
+private struct SecondButton: View {
+    let text: String
+    var height: CGFloat = 34
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(text)
+                .style(size: 15, weight: .bold, lineHeight: 22)
+                .underline()
+                .foregroundStyle(textColor)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(maxWidth: .infinity, minHeight: height)
+        }
+        .buttonStyle(SmallerWhilePressed())
+    }
+}
+
+private struct Loader: View {
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            TimelineView(.animation) { timeline in
+                let seconds = timeline.date.timeIntervalSinceReferenceDate
+                let turn = seconds.truncatingRemainder(dividingBy: 1.4) / 1.4
+                Canvas { context, size in
+                    let wave = wavePath(
+                        from: CGPoint(x: 7, y: size.height / 2),
+                        width: size.width - 14,
+                        waveLength: 44,
+                        waveHeight: 9,
+                        turn: turn
+                    )
+                    let line = StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round)
+                    context.stroke(wave, with: .color(primary), style: line)
+                }
+                .frame(height: 34)
+            }
+            Text(text)
+                .style(size: 15, weight: .bold, lineHeight: 20)
+                .foregroundStyle(textColor)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+        }
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private func wavePath(
+    from start: CGPoint,
+    width: CGFloat,
+    waveLength: CGFloat,
+    waveHeight: CGFloat,
+    turn: CGFloat = 0
+) -> Path {
+    var path = Path()
+    let steps = max(Int(width / 2), 1)
+    for step in 0...steps {
+        let x = width * CGFloat(step) / CGFloat(steps)
+        let angle = 2 * .pi * (x / waveLength - turn)
+        let point = CGPoint(x: start.x + x, y: start.y + waveHeight * sin(angle))
+        if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+    }
+    return path
+}
+
+private struct NavigationRow: View {
+    let items: [(icon: String, name: String)]
+    var height: CGFloat = 68
+    @State var pickedIndex = 0
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                let isPicked = index == pickedIndex
+                Button { pickedIndex = index } label: {
+                    VStack(spacing: 0) {
+                        Capsule(style: .circular)
+                            .fill(isPicked ? primary : Color.clear)
+                            .frame(width: 36, height: 4)
+                        Text(item.icon)
+                            .style(size: 19, lineHeight: 23)
+                            .frame(minHeight: 32)
+                        Text(item.name)
+                            .style(size: 12, weight: isPicked ? .bold : .medium, lineHeight: 18)
+                    }
+                    .foregroundStyle(textColor)
+                    .lineLimit(1)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: height)
+                }
+                .buttonStyle(SmallerWhilePressed())
+                .accessibilityLabel(item.name.isEmpty ? item.icon : item.name)
+                .accessibilityAddTraits(isPicked ? .isSelected : [])
+            }
+        }
+        .padding(.horizontal, 4)
     }
 }
 

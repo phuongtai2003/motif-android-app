@@ -26,9 +26,7 @@ private fun PlayButton() {
 }
 """
 
-internal val musicCard = TemplatePieces(
-    slots = mapOf("TitleSlot" to "title", "SubtitleSlot" to "subtitle"),
-    pressedScale = "0.88f",
+internal val musicCard = composeTemplate(
     content = """
 val haze = rememberHazeState()
 Box(modifier.fillMaxSize().clipToBounds(), contentAlignment = Alignment.Center) {

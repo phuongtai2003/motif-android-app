@@ -2,41 +2,28 @@ package dev.taiphuong.motif.core.render.code.compose.numbers
 
 import dev.taiphuong.motif.core.render.code.BlockCode
 import dev.taiphuong.motif.core.render.code.compose.text
+import dev.taiphuong.motif.core.render.code.isSmallRing
+import dev.taiphuong.motif.core.render.code.sizeOfGauge
+import dev.taiphuong.motif.core.render.code.sizeOfRing
+import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
-import kotlin.math.roundToInt
-
-private const val NARROWEST_LARGE_RING = 200f
-private const val GAUGE_WIDTH = 220f
-private const val GAUGE_HEIGHT = 122f
-private const val CAPTION_HEIGHT = 24f
 
 internal fun ringCode(placed: PlacedBlock, large: String, small: String): BlockCode {
-    val frame = placed.frame
-    return if (frame.width < NARROWEST_LARGE_RING) {
-        ringCode("SmallRing", placed, size = minOf(frame.width, placed.heightAboveCaption()), small)
+    val size = placed.sizeOfRing()
+    return if (placed.isSmallRing()) {
+        BlockCode(ringCall("SmallRing", placed.block, size), small, drawnRing)
     } else {
-        ringCode("Ring", placed, size = minOf(frame.width, frame.height), large)
+        BlockCode(ringCall("Ring", placed.block, size), large, drawnRing)
     }
 }
 
-internal fun gaugeCode(placed: PlacedBlock): BlockCode {
-    val width = placed.frame.width
-    val isSmall = width < NARROWEST_LARGE_RING
-    val scale = if (isSmall) minOf(width / GAUGE_WIDTH, placed.heightAboveCaption() / GAUGE_HEIGHT) else 1f
-    return BlockCode(ringCall("Ring", placed, GAUGE_WIDTH * scale), gauge)
-}
+internal fun gaugeCode(placed: PlacedBlock): BlockCode =
+    BlockCode(ringCall("Ring", placed.block, placed.sizeOfGauge()), gauge)
 
-private fun ringCode(name: String, placed: PlacedBlock, size: Float, function: String): BlockCode =
-    BlockCode(ringCall(name, placed, size), function, drawnRing)
-
-private fun ringCall(name: String, placed: PlacedBlock, size: Float): String {
-    val block = placed.block
+private fun ringCall(name: String, block: Block, size: Int): String {
     val caption = if (block.value(1).isEmpty()) "" else "${block.text(1)}, "
-    return "$name(${block.value(0)}, ${caption}size = ${size.roundToInt()}.dp)"
+    return "$name(${block.value(0)}, ${caption}size = $size.dp)"
 }
-
-private fun PlacedBlock.heightAboveCaption(): Float =
-    if (block.value(1).isEmpty()) frame.height else frame.height - CAPTION_HEIGHT
 
 private val drawnRing = """
 private fun DrawScope.drawRing(percent: Int, color: Color, track: Color, lineWidth: Dp, cap: StrokeCap) {

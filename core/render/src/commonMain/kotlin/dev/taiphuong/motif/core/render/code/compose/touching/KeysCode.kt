@@ -1,20 +1,18 @@
 package dev.taiphuong.motif.core.render.code.compose.touching
 
 import dev.taiphuong.motif.core.render.code.BlockCode
+import dev.taiphuong.motif.core.render.code.KEY_GAP
 import dev.taiphuong.motif.core.render.code.compose.kotlinText
 import dev.taiphuong.motif.core.render.code.compose.linesInColumn
 import dev.taiphuong.motif.core.render.code.compose.pressableModifier
 import dev.taiphuong.motif.core.render.code.compose.smallerWhilePressedModifier
+import dev.taiphuong.motif.core.render.code.heightOfKeyRow
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
-import kotlin.math.roundToInt
-
-private const val KEY_GAP = 8
 
 internal fun keysCode(placed: PlacedBlock, function: String): BlockCode {
-    val rows = placed.block.lines
-    val height = (placed.frame.height - KEY_GAP * (rows.size - 1)) / rows.size
-    val calls = rows.map { keys ->
-        "KeyRow(${keys.joinToString { kotlinText(it) }}, height = ${height.roundToInt()}.dp)"
+    val height = placed.heightOfKeyRow()
+    val calls = placed.block.lines.map { keys ->
+        "KeyRow(${keys.joinToString { kotlinText(it) }}, height = $height.dp)"
     }
     return BlockCode(
         calls = linesInColumn(calls, KEY_GAP),

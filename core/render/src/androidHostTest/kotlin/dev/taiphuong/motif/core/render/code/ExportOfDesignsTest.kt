@@ -7,6 +7,7 @@ import dev.taiphuong.motif.core.render.readyMadeByTheme
 import dev.taiphuong.motif.core.render.recipesInRandomLooks
 import dev.taiphuong.motif.core.render.recipesWithLeastRoom
 import dev.taiphuong.motif.core.render.templateFiles
+import dev.taiphuong.motif.domain.design.model.Recipe
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import org.junit.Test
@@ -15,29 +16,23 @@ private const val LONGEST_LINE = 120
 private val quotedText = Regex(""""[^"\\]*(?:\\.[^"\\]*)*"""")
 private val pairsOfBrackets = listOf('(' to ')', '{' to '}', '[' to ']')
 
+private val readyMade = readyMadeByTheme.values.flatMap { recipesInRandomLooks(it) + recipesWithLeastRoom(it) }
+
 class ExportOfDesignsTest {
     @Test
-    fun `every ready-made design and every template has code`() {
-        val readyMade = readyMadeByTheme.values.flatMap { recipesInRandomLooks(it) + recipesWithLeastRoom(it) }
-        val recipes = readyMade + templateFiles.map { it.defaults }
-        assertTrue(readyMade.isNotEmpty())
-
-        val problems = recipes.flatMap { recipe ->
-            composeCodeOf(recipe).problems().map { problem -> "${recipe.title}: $problem" }
-        }
-        assertEquals(emptyList(), problems)
+    fun `every ready-made design and every template has Compose code`() {
+        assertEquals(emptyList(), problemsOfAllDesigns { composeCodeOf(it).problems() })
     }
 
     @Test
-    fun `every ready-made design with blocks to read alone has SwiftUI code`() {
-        val recipes = readyMadeByTheme.values.flatMap { recipesInRandomLooks(it) + recipesWithLeastRoom(it) }
-            .filter { checkNotNull(it.blocks).kinds.all(kindsToRead::contains) }
-        assertTrue(recipes.isNotEmpty())
+    fun `every ready-made design and every template has SwiftUI code`() {
+        assertEquals(emptyList(), problemsOfAllDesigns { swiftUiCodeOf(it).problemsInLines() })
+    }
 
-        val problems = recipes.flatMap { recipe ->
-            swiftUiCodeOf(recipe).problemsInLines().map { problem -> "${recipe.title}: $problem" }
-        }
-        assertEquals(emptyList(), problems)
+    private fun problemsOfAllDesigns(problemsOf: (Recipe) -> List<String>): List<String> {
+        assertTrue(readyMade.isNotEmpty())
+        val recipes = readyMade + templateFiles.map { it.defaults }
+        return recipes.flatMap { recipe -> problemsOf(recipe).map { problem -> "${recipe.title}: $problem" } }
     }
 }
 

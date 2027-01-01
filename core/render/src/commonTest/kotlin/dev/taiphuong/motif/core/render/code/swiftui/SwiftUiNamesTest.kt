@@ -36,6 +36,12 @@ class SwiftUiNamesTest {
     fun `a name that SwiftUI or UIKit has gets another ending`() {
         assertEquals("ProgressDesignView", viewNameOf("Progress"))
         assertEquals("ScrollDesignView", viewNameOf("Scroll"))
+        assertEquals("TabDesignView", viewNameOf("Tab"))
         assertEquals("UIImageDesignView", viewNameOf("UI image"))
+    }
+
+    @Test
+    fun `the name of the view in a new Xcode project gets another ending`() {
+        assertEquals("ContentDesignView", viewNameOf("Content"))
     }
 }

@@ -4,24 +4,20 @@ import dev.taiphuong.motif.core.render.code.BlockCode
 import dev.taiphuong.motif.core.render.code.compose.pickedModifier
 import dev.taiphuong.motif.core.render.code.compose.smallerWhilePressedModifier
 import dev.taiphuong.motif.core.render.code.compose.text
+import dev.taiphuong.motif.core.render.code.heightOfWeek
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import dev.taiphuong.motif.domain.design.blocks.daysInMonth
 import dev.taiphuong.motif.domain.design.blocks.emptyDaysBefore
-import dev.taiphuong.motif.domain.design.blocks.weeksInMonth
-import kotlin.math.roundToInt
-
-private const val HEIGHT_ABOVE_DAYS = 54
 
 internal fun calendarCode(placed: PlacedBlock, function: String): BlockCode {
     val block = placed.block
     val month = block.value(0)
-    val rowHeight = (placed.frame.height - HEIGHT_ABOVE_DAYS) / weeksInMonth(month)
     val arguments = listOf(
         block.text(0),
         "firstColumn = ${emptyDaysBefore(month)}",
         "days = ${daysInMonth(month)}",
         "picked = ${block.value(1)}",
-        "rowHeight = ${rowHeight.roundToInt()}.dp",
+        "rowHeight = ${placed.heightOfWeek()}.dp",
     )
     return BlockCode("Calendar(${arguments.joinToString()})", function, pickedModifier, smallerWhilePressedModifier)
 }

@@ -1,12 +1,12 @@
 package dev.taiphuong.motif.core.render.code
 
-import dev.taiphuong.motif.domain.design.blocks.Block
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
 import dev.taiphuong.motif.domain.design.blocks.bigValueSize
 import dev.taiphuong.motif.domain.design.blocks.extraHeight
 import dev.taiphuong.motif.domain.design.blocks.guessLinesInWidestFont
+import dev.taiphuong.motif.domain.design.blocks.weeksInMonth
 import kotlin.math.roundToInt
 
 private const val NARROWEST_SCENE = 200f
@@ -15,6 +15,8 @@ private const val PADDING_OF_FILLED_VALUE = 40f
 private const val LARGEST_NUMBER_OF_SIDE = 48f
 private const val ROOM_AROUND_NUMBER_OF_SIDE = 22f
 private const val WIDEST_MESSAGE = 0.8f
+private const val HEIGHT_ABOVE_DAYS = 54
+internal const val KEY_GAP = 8
 
 internal fun PlacedBlock.stretchedHeight(): Int? =
     frame.height.roundToInt().takeIf { extraHeight(guessLinesInWidestFont).roundToInt() > 0 }
@@ -41,9 +43,12 @@ internal fun PlacedBlock.sizeOfPicture(): Int = minOf(frame.width, frame.height)
 
 internal fun PlacedBlock.hasRoomForScene(): Boolean = frame.width > NARROWEST_SCENE
 
-internal fun Block.rowsOfEqualLength(): List<List<String>> {
-    val columns = lines.maxOf { it.size }
-    return lines.map { cells -> List(columns) { cells.getOrElse(it) { "" } } }
+internal fun PlacedBlock.widestMessage(): Int = (frame.width * WIDEST_MESSAGE).roundToInt()
+
+internal fun PlacedBlock.heightOfKeyRow(): Int {
+    val rowCount = block.lines.size
+    return ((frame.height - KEY_GAP * (rowCount - 1)) / rowCount).roundToInt()
 }
 
-internal fun PlacedBlock.widestMessage(): Int = (frame.width * WIDEST_MESSAGE).roundToInt()
+internal fun PlacedBlock.heightOfWeek(): Int =
+    ((frame.height - HEIGHT_ABOVE_DAYS) / weeksInMonth(block.value(0))).roundToInt()

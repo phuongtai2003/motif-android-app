@@ -21,6 +21,8 @@ internal object SwiftUiLanguage : CodeLanguage {
     override fun name(value: String): String =
         if (value == "Background") "pageColor" else value.replaceFirstChar(Char::lowercaseChar)
 
+    override fun text(text: String): String = swiftText(text)
+
     override fun definition(name: String, value: String): String = "private let $name = $value"
 
     override fun length(length: Dp): String = length.value.inTenths()

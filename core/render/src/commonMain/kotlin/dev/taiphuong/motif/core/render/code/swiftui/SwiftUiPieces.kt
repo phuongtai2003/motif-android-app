@@ -2,6 +2,32 @@ package dev.taiphuong.motif.core.render.code.swiftui
 
 import dev.taiphuong.motif.core.render.code.BlockCode
 import dev.taiphuong.motif.core.render.code.hasRoomForScene
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.barsAsSteps
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.barsCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.curveCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.curveLine
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.curveWithArea
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.curveWithDots
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.gaugeCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.onlyStars
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.playerCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.playerWithBar
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.playerWithSound
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.progressBar
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.progressCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.progressInPieces
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.progressWave
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.ringCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.slimBars
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.smallThickRing
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.smallThinRing
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.smoothPath
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.solidBars
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.starsCode
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.starsWithNumber
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.thickRing
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.thinRing
+import dev.taiphuong.motif.core.render.code.swiftui.numbers.wavePath
 import dev.taiphuong.motif.core.render.code.swiftui.reading.bigValueCode
 import dev.taiphuong.motif.core.render.code.swiftui.reading.captionChip
 import dev.taiphuong.motif.core.render.code.swiftui.reading.captionInCapitals
@@ -44,6 +70,44 @@ import dev.taiphuong.motif.core.render.code.swiftui.reading.tableRow
 import dev.taiphuong.motif.core.render.code.swiftui.reading.tableRowWithPadding
 import dev.taiphuong.motif.core.render.code.swiftui.reading.tagsCode
 import dev.taiphuong.motif.core.render.code.swiftui.reading.twoSidesCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.buttonCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.buttonWithShadow
+import dev.taiphuong.motif.core.render.code.swiftui.touching.calendarCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.calendarWithCircles
+import dev.taiphuong.motif.core.render.code.swiftui.touching.calendarWithTiles
+import dev.taiphuong.motif.core.render.code.swiftui.touching.choiceInRowsCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.choiceOfChipsCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.fieldCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.fieldWithLine
+import dev.taiphuong.motif.core.render.code.swiftui.touching.filledButton
+import dev.taiphuong.motif.core.render.code.swiftui.touching.filledField
+import dev.taiphuong.motif.core.render.code.swiftui.touching.floatingNavigation
+import dev.taiphuong.motif.core.render.code.swiftui.touching.joinedChoiceCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.joinedStepper
+import dev.taiphuong.motif.core.render.code.swiftui.touching.keysAsTiles
+import dev.taiphuong.motif.core.render.code.swiftui.touching.keysCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.loaderCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.loaderDots
+import dev.taiphuong.motif.core.render.code.swiftui.touching.loaderRing
+import dev.taiphuong.motif.core.render.code.swiftui.touching.loaderWave
+import dev.taiphuong.motif.core.render.code.swiftui.touching.navigationCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.navigationWithLine
+import dev.taiphuong.motif.core.render.code.swiftui.touching.navigationWithPill
+import dev.taiphuong.motif.core.render.code.swiftui.touching.outlinedButton
+import dev.taiphuong.motif.core.render.code.swiftui.touching.outlinedField
+import dev.taiphuong.motif.core.render.code.swiftui.touching.outlinedKeys
+import dev.taiphuong.motif.core.render.code.swiftui.touching.roundKeys
+import dev.taiphuong.motif.core.render.code.swiftui.touching.roundSwitch
+import dev.taiphuong.motif.core.render.code.swiftui.touching.secondButtonCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.sliderAsBlock
+import dev.taiphuong.motif.core.render.code.swiftui.touching.sliderCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.sliderWithThumb
+import dev.taiphuong.motif.core.render.code.swiftui.touching.softSecondButton
+import dev.taiphuong.motif.core.render.code.swiftui.touching.squareSwitch
+import dev.taiphuong.motif.core.render.code.swiftui.touching.stepperCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.stepperWithRoundButtons
+import dev.taiphuong.motif.core.render.code.swiftui.touching.switchCode
+import dev.taiphuong.motif.core.render.code.swiftui.touching.underlinedSecondButton
 import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.blocks.CountLines
 import dev.taiphuong.motif.domain.design.blocks.PlacedBlock
@@ -117,6 +181,92 @@ internal fun swiftUiPieceOf(
 
         BlockLook.CHAT_LINES -> chatCode(placed, messageWithLine)
 
-        else -> error("${placed.look} has no SwiftUI code yet")
+        BlockLook.BARS_SOLID -> barsCode(placed, solidBars)
+
+        BlockLook.BARS_SLIM -> barsCode(placed, slimBars)
+
+        BlockLook.BARS_STEPS -> barsCode(placed, barsAsSteps)
+
+        BlockLook.CURVE_LINE -> curveCode(placed, curveLine, smoothPath)
+
+        BlockLook.CURVE_AREA -> curveCode(placed, curveWithArea, smoothPath)
+
+        BlockLook.CURVE_DOTS -> curveCode(placed, curveWithDots)
+
+        BlockLook.RING_THIN -> ringCode(placed, large = thinRing, small = smallThinRing)
+
+        BlockLook.RING_THICK -> ringCode(placed, large = thickRing, small = smallThickRing)
+
+        BlockLook.RING_GAUGE -> gaugeCode(placed)
+
+        BlockLook.PROGRESS_BAR -> progressCode(block, progressBar)
+
+        BlockLook.PROGRESS_WAVE -> progressCode(block, progressWave, wavePath)
+
+        BlockLook.PROGRESS_STEPS -> progressCode(block, progressInPieces)
+
+        BlockLook.PLAYER_BAR -> playerCode(block, playerWithBar)
+
+        BlockLook.PLAYER_SOUND -> playerCode(block, playerWithSound)
+
+        BlockLook.STARS_STARS -> starsCode(block, onlyStars)
+
+        BlockLook.STARS_NUMBER -> starsCode(block, starsWithNumber)
+
+        BlockLook.BUTTON_FILLED -> buttonCode(placed, filledButton)
+
+        BlockLook.BUTTON_OUTLINED -> buttonCode(placed, outlinedButton)
+
+        BlockLook.BUTTON_SHADOW -> buttonCode(placed, buttonWithShadow)
+
+        BlockLook.SECOND_BUTTON_UNDERLINED -> secondButtonCode(placed, underlinedSecondButton)
+
+        BlockLook.SECOND_BUTTON_SOFT -> secondButtonCode(placed, softSecondButton)
+
+        BlockLook.FIELD_OUTLINED -> fieldCode(placed, outlinedField)
+
+        BlockLook.FIELD_FILLED -> fieldCode(placed, filledField)
+
+        BlockLook.FIELD_LINE -> fieldCode(placed, fieldWithLine)
+
+        BlockLook.SWITCH_ROUND -> switchCode(block, roundSwitch)
+
+        BlockLook.SWITCH_SQUARE -> switchCode(block, squareSwitch)
+
+        BlockLook.SLIDER_THUMB -> sliderCode(placed, sliderWithThumb)
+
+        BlockLook.SLIDER_BLOCK -> sliderCode(placed, sliderAsBlock)
+
+        BlockLook.STEPPER_ROUND -> stepperCode(block, stepperWithRoundButtons)
+
+        BlockLook.STEPPER_JOINED -> stepperCode(block, joinedStepper)
+
+        BlockLook.KEYS_TILES -> keysCode(placed, keysAsTiles)
+
+        BlockLook.KEYS_OUTLINED -> keysCode(placed, outlinedKeys)
+
+        BlockLook.KEYS_ROUND -> keysCode(placed, roundKeys)
+
+        BlockLook.CHOICE_JOINED -> joinedChoiceCode(placed)
+
+        BlockLook.CHOICE_CHIPS -> choiceOfChipsCode(block)
+
+        BlockLook.CHOICE_ROWS -> choiceInRowsCode(block)
+
+        BlockLook.CALENDAR_CIRCLE -> calendarCode(placed, calendarWithCircles)
+
+        BlockLook.CALENDAR_TILES -> calendarCode(placed, calendarWithTiles)
+
+        BlockLook.NAVIGATION_PILL -> navigationCode(placed, navigationWithPill)
+
+        BlockLook.NAVIGATION_FLOATING -> navigationCode(placed, floatingNavigation)
+
+        BlockLook.NAVIGATION_LINE -> navigationCode(placed, navigationWithLine)
+
+        BlockLook.LOADER_RING -> loaderCode(block, loaderRing)
+
+        BlockLook.LOADER_DOTS -> loaderCode(block, loaderDots)
+
+        BlockLook.LOADER_WAVE -> loaderCode(block, loaderWave, wavePath)
     }
 }

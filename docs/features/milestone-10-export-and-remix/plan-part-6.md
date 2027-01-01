@@ -67,6 +67,7 @@ CodePanel(code: String, importsToAdd: Int?)               // was ComposeCodePane
 - **Fonts:** the system fonts of the iPhone, `default`, `.serif` and `.monospaced`. Motif on an iPhone draws the same families.
 - **Texts** always reach `Text` as a `String`, never as a literal. A literal would read `*` and `%@` as formatting. In the file, `\`, `"`, line breaks and tabs are escaped.
 - **Numbers** have the size that the Compose export picks, and `minimumScaleFactor(0.5)`, so a wide one shrinks.
+- **Text inside a ring** doesn't grow with the text size, because the ring doesn't.
 - **Pressing** is one `ButtonStyle`. Parts that can be pressed keep their state as in the app, with Apple's words for the screen reader (`isSelected`, `isToggle`).
 - **No comma after the last argument,** which Swift allows only since 6.1.
 
@@ -92,8 +93,8 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 
 **2. `milestone-10/6b-swiftui-all-blocks`, hidden**
 
-- [ ] 5. `code/swiftui/numbers/`, `touching/` and `templates/`, and the rest of the 13 exported designs. From here on `swiftUiPieceOf` has no `else`
-- [ ] 6. F7 and 6.6 in `docs/motif.md`, the "Code" row in `CLAUDE.md`, and the line "Looks of blocks" in `conventions.md`
+- [x] 5. `code/swiftui/numbers/`, `touching/` and `templates/`, and the rest of the 13 exported designs. From here on `swiftUiPieceOf` has no `else`
+- [x] 6. F7 and 6.6 in `docs/motif.md`, the "Code" row in `CLAUDE.md`, and the line "Looks of blocks" in `conventions.md`
 
 **3. `milestone-10/6c-swiftui-button`**
 
@@ -103,17 +104,17 @@ Check of each step: the tests of `:core:render`, and of `:feature:detail:impl` i
 ## How the code is proven
 
 - **Same 13 designs as in Compose.** Their Swift files live in `core/render/src/androidHostTest/swift/`. On every computer, `ExportedCodeTest` exports them again and compares, and names the `cp` command when one differs.
-- **They compile on the Mac.** A Gradle task `compileExportedSwift` in `:core:render` calls Xcode's `swiftc -typecheck` for iOS 17, in Swift 5 and 6 mode, and belongs to `check`, which needs Xcode already. Four files took 1.3 s. On Linux the task is left out, as the iOS tests are.
+- **They compile on the Mac.** A Gradle task `compileExportedSwift` in `:core:render` calls Xcode's `swiftc -typecheck` for iOS 17, in Swift 5 and 6 mode, and in Swift 6 mode with the main actor as the default, as in a new Xcode project that is switched to Swift 6. It belongs to `check`, which needs Xcode already. Four files took 1.3 s. On Linux the task is left out, as the iOS tests are.
 - **They look like the app.** `scripts/swiftui_pictures/` holds the trial's tiny picture app and its script. It draws the 13 files on the simulator beside the app's own iOS pictures. Started by hand, looked at once, not part of `check`.
 
 ## Test cases
 
 | ID | Covers | Level | Given, when, then | File |
 |---|---|---|---|---|
-| T-1 | AC-24 | Unit | Texts with quotes, `\`, `\(x)`, line breaks and emoji. Names such as "What now?", "7 Days", "", "Progress" and "Scroll" | `SwiftUiNamesTest` |
-| T-2 | AC-26 | Unit | Every line that starts with `import` is `import SwiftUI`, with and without blur. Only used names and helpers, each once | `SwiftUiCodeOfTest` |
+| T-1 | AC-24 | Unit | Texts with quotes, `\`, `\(x)`, line breaks and emoji. Names such as "What now?", "7 Days", "", "Progress", "Scroll", "Tab" and "Content" | `SwiftUiNamesTest` |
+| T-2 | AC-26 | Unit | Every line that starts with `import` is `import SwiftUI`, with and without blur. Only used names and helpers, each once. No `Text("`, also in templates | `SwiftUiCodeOfTest` |
 | T-3 | AC-24 | Unit | The 13 Swift files equal the export, and four of them have all entries of `BlockLook` | `ExportedCodeTest` |
-| T-4 | AC-24 | Build, Mac | The 13 files pass the type check for iOS 17, Swift 5 and 6 | `compileExportedSwift` |
+| T-4 | AC-24 | Build, Mac | The 13 files pass the type check for iOS 17, Swift 5 and 6, also with the main actor as the default | `compileExportedSwift` |
 | T-5 | AC-24 | Unit | All ready-made designs export without an error, no line above 120 characters | `ExportOfDesignsTest` |
 | T-6 | AC-25 | Pictures, by hand | Each of the 13 beside Motif on the iPhone simulator, and two at the largest text size (AC-26) | `scripts/swiftui_pictures` |
 | T-7 | AC-23 | ViewModel | In Customize a changed color is in the SwiftUI code before saving | `DetailViewModelTest` |
