@@ -25,6 +25,7 @@ import dev.taiphuong.motif.core.render.blocks.borderOfDesign
 import dev.taiphuong.motif.core.render.blocks.shape
 import dev.taiphuong.motif.core.render.part
 import dev.taiphuong.motif.domain.design.blocks.BlockKind
+import dev.taiphuong.motif.domain.design.blocks.BlockLook
 import dev.taiphuong.motif.domain.design.widget.WeatherHour
 import dev.taiphuong.motif.domain.design.widget.WidgetSize
 import dev.taiphuong.motif.domain.design.widget.exampleHours
@@ -45,7 +46,7 @@ internal fun WeatherWidget(design: WidgetDesign, size: WidgetSize) {
 private fun SmallWeather(design: WidgetDesign) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.weight(1f)) { Caption(design, design.captionLookWithoutChip()) }
+            Box(Modifier.weight(1f)) { Caption(design, BlockLook.CAPTION_PLAIN) }
             Picture(design, 44.dp)
         }
         BigValue(design, WIDEST_TEMPERATURE, largestSize = 54)
