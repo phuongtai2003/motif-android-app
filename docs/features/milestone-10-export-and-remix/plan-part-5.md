@@ -87,7 +87,7 @@ Pictures: `/mnt/project-files/milestone-10/part-5/pictures/`.
 - **Saving fails:** the result shows without the average, with "Your guess couldn't be saved".
 - **From 600 dp on** two columns. Practice fills the window, and never stands beside another screen.
 
-**Rotation and app kill (AC-19):** the text and its design are in the saved state of the ViewModel, the first use of it in Motif. "Check" and "Another design" clear the text.
+**Rotation and app kill (AC-19):** the text and its design are in the saved state of the ViewModel, the first use of it in Motif. "Check" and "Another design" clear both there, so a guess never counts twice. An app kill while a model reads loses the guess.
 
 ## Steps
 
@@ -154,4 +154,6 @@ For each pull request: review (stored data, and a model that reads typed text), 
 
 - [x] Review: 4 problems in reading a guess, fixed (1 January 2027, 326cb0b)
 - [x] Security testing of pull request 1: ready (1 January 2027, fed998e)
-- [ ] Testing of pull request 1: ready on Android (1 January 2027, fed998e), iOS open
+- [x] Testing of pull request 1: ready on Android and iOS (1 January 2027, 3b0e725)
+- [x] Approver of pull request 1: approved (1 January 2027, 3b0e725)
+- [x] Review of pull request 2: two problems, fixed (1 January 2027, 27b534f)
