@@ -78,9 +78,12 @@ import dev.taiphuong.motif.feature.detail.impl.detail_remix_open_models
 import dev.taiphuong.motif.feature.detail.impl.detail_remix_too_slow
 import dev.taiphuong.motif.feature.detail.impl.detail_remix_warmer
 import dev.taiphuong.motif.feature.detail.impl.detail_remix_working
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val MILLIS_BEFORE_WISHES_TAKE_TAPS = 500L
 
 @Composable
 internal fun RemixPanel(
@@ -94,7 +97,8 @@ internal fun RemixPanel(
         focusManager.clearFocus()
         onIntent(Remix(wish))
     }
-    Panel(heading = { RemixHeading() }) {
+    val bringPanelIntoView = remember { BringIntoViewRequester() }
+    Panel(heading = { RemixHeading() }, modifier = Modifier.bringIntoViewRequester(bringPanelIntoView)) {
         if (versions.size > 1) {
             VersionRow(
                 versions = versions,
@@ -105,7 +109,11 @@ internal fun RemixPanel(
             )
         }
         when {
-            remix.workingOn != null -> Working(wish = remix.workingOn, onCancel = { onIntent(CancelRemix) })
+            remix.workingOn != null -> Working(
+                wish = remix.workingOn,
+                bringPanelIntoView = bringPanelIntoView,
+                onCancel = { onIntent(CancelRemix) },
+            )
 
             !remix.hasModel -> NoModel(onOpenModels = { onIntent(OpenAiModels) })
 
@@ -132,13 +140,16 @@ private fun RemixHeading() {
 }
 
 @Composable
-private fun Working(wish: String, onCancel: () -> Unit) {
+private fun Working(wish: String, bringPanelIntoView: BringIntoViewRequester, onCancel: () -> Unit) {
     val bringIntoView = remember { BringIntoViewRequester() }
     var size by remember { mutableStateOf(IntSize.Zero) }
     val roomForShuffle = with(LocalDensity.current) { RoomForShuffleButton.toPx() }
     val isMeasured = size != IntSize.Zero
     LaunchedEffect(isMeasured) {
-        if (isMeasured) bringIntoView.bringAboveShuffle(size, roomForShuffle)
+        if (isMeasured) {
+            bringPanelIntoView.bringIntoView()
+            bringIntoView.bringAboveShuffle(size, roomForShuffle)
+        }
     }
     Column(Modifier.bringIntoViewRequester(bringIntoView).onSizeChanged { size = it }) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -167,9 +178,17 @@ private fun NoModel(onOpenModels: () -> Unit) {
 
 @Composable
 private fun WishChips(onWish: (String) -> Unit) {
+    var takesTaps by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(MILLIS_BEFORE_WISHES_TAKE_TAPS)
+        takesTaps = true
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         RemixWish.entries.forEach { wish ->
-            SuggestionChip(onClick = { onWish(wish.words) }, label = { Text(stringResource(wish.displayName)) })
+            SuggestionChip(
+                onClick = { if (takesTaps) onWish(wish.words) },
+                label = { Text(stringResource(wish.displayName)) },
+            )
         }
     }
 }

@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -75,6 +77,7 @@ fun PickButton(
     enabled: Boolean = true,
     color: Color = MaterialTheme.colorScheme.surfaceContainer,
     role: Role = Role.Button,
+    description: String? = null,
     picture: @Composable () -> Unit,
 ) {
     Surface(
@@ -91,7 +94,12 @@ fun PickButton(
         color = color,
         border = pickOutline(isPicked),
     ) {
-        PickContent(name, isPicked, picture)
+        val readOnce = if (description == null) {
+            Modifier
+        } else {
+            Modifier.clearAndSetSemantics { contentDescription = description }
+        }
+        PickContent(name, isPicked, picture, readOnce)
     }
 }
 
@@ -106,8 +114,13 @@ private fun pickOutline(isPicked: Boolean): BorderStroke {
 }
 
 @Composable
-private fun PickContent(name: String, isPicked: Boolean, picture: @Composable () -> Unit) {
-    Box {
+private fun PickContent(
+    name: String,
+    isPicked: Boolean,
+    picture: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier) {
         Column(
             modifier = Modifier.align(Alignment.Center).padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

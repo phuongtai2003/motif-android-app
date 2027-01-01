@@ -1,6 +1,7 @@
 package dev.taiphuong.motif.feature.detail.impl
 
 import android.content.ClipboardManager
+import android.os.Looper
 import android.view.MotionEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -107,12 +108,14 @@ import dev.taiphuong.motif.domain.design.model.sharedTokens
 import dev.taiphuong.motif.domain.design.rule.compilePrompt
 import dev.taiphuong.motif.domain.design.usecase.FindOtherDesigns
 import dev.taiphuong.motif.domain.design.usecase.ShuffleDesign
+import dev.taiphuong.motif.domain.generation.engine.EngineReply
 import dev.taiphuong.motif.domain.generation.engine.ModelSession
 import dev.taiphuong.motif.domain.generation.remix.RemixDesign
 import dev.taiphuong.motif.domain.taste.usecase.RateDesign
 import dev.taiphuong.motif.feature.detail.api.DetailNavKey
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.AddToCollection
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.CancelRemix
+import dev.taiphuong.motif.feature.detail.impl.DetailIntent.OpenAiModels
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.Remix
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SelectSize
 import dev.taiphuong.motif.feature.detail.impl.DetailIntent.SetExpanded
@@ -141,6 +144,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -1581,12 +1585,68 @@ class DetailScreenTest {
     }
 
     @Test
-    fun `a tap on a wish asks for its words`() {
+    fun `a tap on a wish asks for its words, and without a model the button asks for the AI models`() {
         show(musicCard().copy(remix = RemixUiState(hasModel = true)))
+        composeRule.mainClock.advanceTimeBy(500)
 
         composeRule.onNodeWithText("More playful").performScrollTo().performClick()
+        state = remixWithoutModel
+        composeRule.onNodeWithText("Open AI models").performScrollTo().performClick()
 
-        assertEquals(listOf<DetailIntent>(Remix("more playful")), intents)
+        assertEquals(listOf(Remix("more playful"), OpenAiModels), intents)
+    }
+
+    @Test
+    fun `a late tap on Cancel starts no other remix, and the wish in its place takes a tap after half a second`() {
+        show(twoVersionsWorking)
+        val cancel = bounds(hasText("Cancel")).center
+        composeRule.mainClock.autoAdvance = false
+        state = twoVersions.copy(remix = RemixUiState(hasModel = true))
+        composeRule.waitForIdle()
+        repeat(2) { composeRule.mainClock.advanceTimeByFrame() }
+        composeRule.onNodeWithText("Cancel").assertDoesNotExist()
+
+        tap(cancel)
+        assertEquals(emptyList(), intents)
+
+        composeRule.mainClock.advanceTimeBy(500)
+        tap(cancel)
+        assertEquals(1, intents.filterIsInstance<Remix>().size)
+    }
+
+    private fun tap(position: Offset) {
+        composeRule.onAllNodes(isRoot()).onFirst().performTouchInput { click(position) }
+        repeat(3) { composeRule.mainClock.advanceTimeByFrame() }
+    }
+
+    @Test
+    fun `a typed wish after another remix brings the row with its new version into view`() {
+        engine.queueReplies(EngineReply.Text("corners: 4", stats = null), EngineReply.Text("font: serif", stats = null))
+        engine.replyMillis = 500
+        val viewModel = showWithViewModel(models = gemma())
+        viewModel.onIntent(Remix("calmer"))
+        waitForVersions(viewModel, count = 2)
+        composeRule.onNode(wishField).performScrollTo().performClick()
+        composeRule.onNode(wishField).performTextInput("like a rainy evening")
+        openKeyboard(with(composeRule.density) { 300.dp.roundToPx() })
+        composeRule.waitForIdle()
+
+        composeRule.onNode(wishField).performImeAction()
+        closeKeyboard()
+        composeRule.onNodeWithText("Cancel").assertIsDisplayed()
+        waitForVersions(viewModel, count = 3)
+
+        val version = composeRule.onNodeWithContentDescription("like a rainy evening, version 3 of 3")
+            .fetchSemanticsNode()
+        assertEquals(version.size.height.toFloat(), version.boundsInRoot.height)
+    }
+
+    private fun waitForVersions(viewModel: DetailViewModel, count: Int) {
+        composeRule.waitUntil(timeoutMillis = 10_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            viewModel.state.value.versions.size == count
+        }
+        composeRule.waitForIdle()
     }
 
     @Test
@@ -1594,6 +1654,7 @@ class DetailScreenTest {
         show(fourVersions)
 
         composeRule.onNodeWithContentDescription("Darker, version 4 of 4").assertIsSelected()
+            .assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.Text))
         composeRule.onNodeWithContentDescription("By hand, version 3 of 4").assertIsNotSelected().performClick()
 
         assertEquals(listOf<DetailIntent>(ShowVersion(DesignId(3))), intents)
@@ -1616,7 +1677,18 @@ class DetailScreenTest {
 
     @Test
     fun `while Gemma works only Cancel, the sizes, Expand and Back take a tap, and the panels still scroll`() {
-        show(twoVersionsWorking)
+        show(twoVersions)
+        scrollPanelsToEnd()
+        val smooth = bounds(hasText("Smooth")).center
+        tap(smooth)
+        assertEquals(listOf<DetailIntent>(SetToken("pressEase", TokenValue.Option("smooth"))), intents)
+        intents.clear()
+        state = twoVersionsWorking
+        composeRule.waitForIdle()
+        scrollPanelsToEnd()
+        tap(smooth)
+        assertEquals(emptyList(), intents)
+        composeRule.onNode(remixHeading).performScrollTo()
         listOf(save, addToCollection, shuffle, hasContentDescription("Original, version 1 of 2")).forEach {
             composeRule.onNode(it).assertIsNotEnabled()
         }
@@ -1626,7 +1698,6 @@ class DetailScreenTest {
         val waitingPanel = with(composeRule.density) { Offset(48.dp.toPx(), screen().bottom - 48.dp.toPx()) }
 
         composeRule.onAllNodes(isRoot()).onFirst().performTouchInput {
-            click(waitingPanel)
             swipe(waitingPanel, waitingPanel - Offset(0f, 300f))
         }
 
@@ -1676,6 +1747,7 @@ class DetailScreenTest {
     fun `Back from the phone while Gemma works stops the remix and leaves`() {
         engine.replyMillis = 60_000
         val viewModel = showWithViewModel(models = gemma())
+        composeRule.mainClock.advanceTimeBy(500)
         composeRule.onNodeWithText("Calmer").performScrollTo().performClick()
         composeRule.onNodeWithText("Making it “calmer”").assertIsDisplayed()
 
@@ -1687,7 +1759,8 @@ class DetailScreenTest {
     }
 
     private fun scrollPanelsToEnd() {
-        composeRule.onNode(hasScrollAction()).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
+        val panels = hasScrollAction() and SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)
+        composeRule.onNode(panels).performSemanticsAction(SemanticsActions.ScrollBy) { scrollBy ->
             scrollBy(0f, Float.MAX_VALUE)
         }
     }

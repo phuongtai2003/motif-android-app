@@ -11,8 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.taiphuong.motif.core.designsystem.pick.PickButton
 import dev.taiphuong.motif.core.designsystem.withPhoneDigits
@@ -55,9 +53,10 @@ internal fun VersionRow(
                 name = name,
                 isPicked = index == shownIndex,
                 onClick = { onVersionClick(version.design.id) },
-                modifier = Modifier.width(VersionSize).semantics { contentDescription = description },
+                modifier = Modifier.width(VersionSize),
                 enabled = enabled,
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                description = description,
             ) {
                 DesignPreview(version.design.recipe, Modifier.height(VersionSize).clip(MaterialTheme.shapes.small))
             }
