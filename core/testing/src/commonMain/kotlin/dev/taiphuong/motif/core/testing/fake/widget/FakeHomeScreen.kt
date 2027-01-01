@@ -8,6 +8,7 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 
 class FakeHomeScreen(
     override var showsWidgets: Boolean = true,
+    override var language: String = "en-US",
     var currentPlaces: Map<PlaceId, Set<WidgetArea>> = emptyMap(),
     var acceptsPin: Boolean = true,
 ) : HomeScreen {

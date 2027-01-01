@@ -20,13 +20,22 @@ class PageKeyTest {
     private val leapDay = LocalDate(2028, 2, 29)
 
     @Test
-    fun `clock date countdown and weather always use the same page key`() {
-        listOf(WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.COUNTDOWN, WidgetKind.WEATHER).forEach { kind ->
+    fun `clock countdown and weather always use the same page key regardless of language`() {
+        listOf(WidgetKind.CLOCK, WidgetKind.COUNTDOWN, WidgetKind.WEATHER).forEach { kind ->
             val widget = widgetOf(kind)
 
-            assertEquals(PageKey("always"), widget.pageKeyOn(lastDay), "$kind")
-            assertEquals(PageKey("always"), widget.pageKeyOn(leapDay), "$kind")
+            assertEquals(PageKey("always"), widget.pageKeyOn(lastDay, "en-US"), "$kind")
+            assertEquals(PageKey("always"), widget.pageKeyOn(leapDay, "vi-VN"), "$kind")
         }
+    }
+
+    @Test
+    fun `date uses the phone language as its page key`() {
+        val date = widgetOf(WidgetKind.DATE)
+
+        assertEquals(PageKey("en-US"), date.pageKeyOn(lastDay, "en-US"))
+        assertEquals(PageKey("vi-VN"), date.pageKeyOn(lastDay, "vi-VN"))
+        assertEquals(PageKey("de-DE"), date.pageKeyOn(leapDay, "de-DE"))
     }
 
     @Test
@@ -34,8 +43,8 @@ class PageKeyTest {
         listOf(WidgetKind.MONTH, WidgetKind.PROGRESS).forEach { kind ->
             val widget = widgetOf(kind)
 
-            assertEquals(PageKey("2027-12-31"), widget.pageKeyOn(lastDay), "$kind")
-            assertEquals(PageKey("2028-02-29"), widget.pageKeyOn(leapDay), "$kind")
+            assertEquals(PageKey("2027-12-31"), widget.pageKeyOn(lastDay, "en-US"), "$kind")
+            assertEquals(PageKey("2028-02-29"), widget.pageKeyOn(leapDay, "vi-VN"), "$kind")
         }
     }
 
@@ -47,7 +56,7 @@ class PageKeyTest {
         )
 
         listOf(lastDay, leapDay).forEach { start ->
-            val keys = (0..7).map { quote.pageKeyOn(start.plus(it, DateTimeUnit.DAY)) }
+            val keys = (0..7).map { quote.pageKeyOn(start.plus(it, DateTimeUnit.DAY), "en-US") }
 
             assertEquals(7, keys.take(7).toSet().size, "$start")
             assertEquals(keys.first(), keys.last(), "$start")

@@ -32,18 +32,34 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.longOrNull
 
 private const val FORMAT_VERSION = 1
+private const val MAX_ASKED = 3
 
 internal data class HomeIndex(
     val nextId: Long = 1L,
     val ready: HomeWidgetId? = null,
+    val asked: List<HomeWidgetId> = emptyList(),
     val places: Map<PlaceId, HomeWidgetId> = emptyMap(),
-)
+) {
+    fun withReady(id: HomeWidgetId): HomeIndex = copy(
+        nextId = id.value + 1L,
+        ready = id,
+        asked = (asked.filterNot { it == id } + id).takeLast(MAX_ASKED),
+    )
+
+    fun assigned(id: HomeWidgetId, place: PlaceId): HomeIndex = copy(
+        asked = asked.filterNot { it == id },
+        places = places + (place to id),
+    )
+
+    fun usedIds(): Set<Long> = (places.values + listOfNotNull(ready) + asked).map { it.value }.toSet()
+}
 
 internal fun HomeIndex.toJson(): String = JsonObject(
     buildMap {
         put("version", JsonPrimitive(FORMAT_VERSION))
         put("nextId", JsonPrimitive(nextId))
         ready?.let { put("ready", JsonPrimitive(it.value)) }
+        put("asked", JsonArray(asked.map { JsonPrimitive(it.value) }))
         put(
             "places",
             JsonObject(
@@ -59,12 +75,13 @@ internal fun parseHomeIndex(json: String): HomeIndex? = parseSafely {
     val root = Json.parseToJsonElement(json).asObject()
     val nextId = root["nextId"]?.asLong() ?: 1L
     val ready = root["ready"]?.asLongOrNull()?.let(::HomeWidgetId)
+    val asked = root["asked"]?.asList()?.mapNotNull { it.asLongOrNull()?.let(::HomeWidgetId) }.orEmpty()
     val places = root["places"]?.asObject()?.entries?.mapNotNull { (placeKey, idValue) ->
         val place = placeKey.toIntOrNull() ?: return@mapNotNull null
         val id = idValue.asLongOrNull() ?: return@mapNotNull null
         PlaceId(place) to HomeWidgetId(id)
     }?.toMap().orEmpty()
-    HomeIndex(nextId = nextId, ready = ready, places = places)
+    HomeIndex(nextId = nextId, ready = ready, asked = asked, places = places)
 }
 
 internal fun HomeWidget.toJson(): String = JsonObject(

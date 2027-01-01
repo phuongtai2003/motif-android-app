@@ -11,7 +11,9 @@ class DaysLeftTest {
     private val target = LocalDate(2027, 5, 26)
 
     @Test
-    fun `days left counts down to zero and never goes below zero`() {
+    fun `days left counts down to zero and stays between zero and 999`() {
+        assertEquals(MAX_DAYS_LEFT, daysLeft(until = LocalDate(2030, 5, 14), today = LocalDate(2027, 5, 14)))
+        assertEquals(MAX_DAYS_LEFT, daysLeft(until = LocalDate(2030, 2, 7), today = LocalDate(2027, 5, 13)))
         assertEquals(12, daysLeft(until = target, today = LocalDate(2027, 5, 14)))
         assertEquals(1, daysLeft(until = target, today = LocalDate(2027, 5, 25)))
         assertEquals(0, daysLeft(until = target, today = LocalDate(2027, 5, 26)))

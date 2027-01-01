@@ -42,14 +42,13 @@ internal class FileHomeWidgetRepository(
             try {
                 val root = folder()
                 fileSystem.createDirectories(root)
-                val index = readIndex(root)
+                val index = readIndex(root) ?: HomeIndex()
                 val id = HomeWidgetId(nextAvailableId(root, index))
                 val widget = HomeWidget(id, recipe, setup)
                 val widgetFolder = root / "${id.value}"
                 fileSystem.createDirectories(widgetFolder)
                 writeTextAtomically(widgetFolder / WIDGET_FILE, widget.toJson())
-                val updated = index.copy(nextId = id.value + 1L, ready = id)
-                writeTextAtomically(root / HOME_FILE, updated.toJson())
+                writeTextAtomically(root / HOME_FILE, index.withReady(id).toJson())
                 widget
             } catch (_: IOException) {
                 null
@@ -59,20 +58,17 @@ internal class FileHomeWidgetRepository(
 
     override suspend fun widgetAt(place: PlaceId): HomeWidget? = withContext(dispatcher) {
         lock.withLock {
-            val root = folder()
-            val index = readIndexOrNull(root) ?: return@withLock null
-            val assigned = index.places[place]
-            val id = assigned ?: index.ready ?: return@withLock null
-            val text = readTextOrNull(root / "${id.value}" / WIDGET_FILE) ?: return@withLock null
-            val widget = parseHomeWidget(id, text) ?: return@withLock null
-            if (assigned == null) {
-                try {
-                    writeTextAtomically(root / HOME_FILE, index.copy(places = index.places + (place to id)).toJson())
-                } catch (_: IOException) {
-                    return@withLock widget
-                }
+            try {
+                val root = folder()
+                val index = readIndex(root) ?: return@withLock null
+                val assigned = index.places[place]
+                val id = assigned ?: index.ready ?: return@withLock null
+                val widget = readWidget(root, id) ?: return@withLock null
+                if (assigned == null) writeTextAtomically(root / HOME_FILE, index.assigned(id, place).toJson())
+                widget
+            } catch (_: IOException) {
+                null
             }
-            widget
         }
     }
 
@@ -80,10 +76,10 @@ internal class FileHomeWidgetRepository(
         lock.withLock {
             try {
                 val root = folder()
+                val index = readIndex(root) ?: HomeIndex()
+                readWidget(root, id) ?: return@withLock false
                 fileSystem.createDirectories(root)
-                val index = readIndex(root)
-                val updated = index.copy(places = index.places + (place to id))
-                writeTextAtomically(root / HOME_FILE, updated.toJson())
+                writeTextAtomically(root / HOME_FILE, index.assigned(id, place).toJson())
                 true
             } catch (_: IOException) {
                 false
@@ -91,21 +87,19 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    override suspend fun keepOnly(places: Set<PlaceId>) {
+    override suspend fun keepOnly(places: () -> Set<PlaceId>) {
         withContext(dispatcher) {
             lock.withLock {
-                val root = folder()
-                if (!fileSystem.exists(root)) return@withLock
-                val index = readIndexOrNull(root) ?: return@withLock
-                val keptPlaces = index.places.filterKeys { it in places }
-                val updated = index.copy(places = keptPlaces)
                 try {
-                    writeTextAtomically(root / HOME_FILE, updated.toJson())
+                    val root = folder()
+                    val index = readIndex(root) ?: return@withLock
+                    val active = places()
+                    val kept = index.copy(places = index.places.filterKeys { it in active })
+                    writeTextAtomically(root / HOME_FILE, kept.toJson())
+                    deleteUnusedFolders(root, kept.usedIds())
                 } catch (_: IOException) {
                     return@withLock
                 }
-                val keptIds = (keptPlaces.values + listOfNotNull(updated.ready)).map { it.value }.toSet()
-                deleteUnusedFolders(root, keptIds)
             }
         }
     }
@@ -136,7 +130,8 @@ internal class FileHomeWidgetRepository(
             val keyText = name.removePrefix(prefix).removeSuffix(JSON_EXTENSION)
             if (keyText.isBlank()) return@mapNotNull null
             val pngPath = widgetFolder / "$prefix$keyText$PNG_EXTENSION"
-            if (!fileSystem.exists(pngPath)) return@mapNotNull null
+            val pngSize = fileSystem.metadataOrNull(pngPath)?.size ?: 0L
+            if (pngSize <= 0L) return@mapNotNull null
             val jsonText = readTextOrNull(path) ?: return@mapNotNull null
             parseLiveTexts(jsonText) ?: return@mapNotNull null
             PageKey(keyText)
@@ -149,8 +144,11 @@ internal class FileHomeWidgetRepository(
                 val widgetFolder = folder() / "${id.value}"
                 fileSystem.createDirectories(widgetFolder)
                 val base = pageBase(folder(), id, page.area, page.key)
-                writeBytesAtomically(base.withSuffix(PNG_EXTENSION), page.picture)
-                writeTextAtomically(base.withSuffix(JSON_EXTENSION), liveTextsToJson(page.texts))
+                val pngPath = base.withSuffix(PNG_EXTENSION)
+                val jsonPath = base.withSuffix(JSON_EXTENSION)
+                fileSystem.delete(jsonPath, mustExist = false)
+                writeBytesAtomically(pngPath, page.picture)
+                writeTextAtomically(jsonPath, liveTextsToJson(page.texts))
                 true
             } catch (_: IOException) {
                 false
@@ -191,13 +189,15 @@ internal class FileHomeWidgetRepository(
         }
     }
 
-    private fun readIndex(root: Path): HomeIndex = readIndexOrNull(root) ?: HomeIndex()
-
-    private fun readIndexOrNull(root: Path): HomeIndex? {
+    private fun readIndex(root: Path): HomeIndex? {
         val path = root / HOME_FILE
-        if (!fileSystem.exists(path)) return HomeIndex()
-        val text = readTextOrNull(path) ?: return null
-        return parseHomeIndex(text)
+        if (!fileSystem.exists(path)) return null
+        return parseHomeIndex(fileSystem.read(path) { readUtf8() })
+    }
+
+    private fun readWidget(root: Path, id: HomeWidgetId): HomeWidget? {
+        val text = readTextOrNull(root / "${id.value}" / WIDGET_FILE) ?: return null
+        return parseHomeWidget(id, text)
     }
 
     private fun nextAvailableId(root: Path, index: HomeIndex): Long {
@@ -209,7 +209,7 @@ internal class FileHomeWidgetRepository(
         return maxOf(index.nextId, existingMax + 1L)
     }
 
-    private fun deleteUnusedFolders(root: Path, keptIds: Set<Long>) {
+    private fun deleteUnusedFolders(root: Path, usedIds: Set<Long>) {
         val children = try {
             fileSystem.list(root)
         } catch (_: IOException) {
@@ -217,7 +217,7 @@ internal class FileHomeWidgetRepository(
         }
         children.forEach { child ->
             val numericId = child.name.toLongOrNull()
-            if (numericId != null && numericId !in keptIds) {
+            if (numericId != null && numericId !in usedIds) {
                 try {
                     fileSystem.deleteRecursively(child)
                 } catch (_: IOException) {

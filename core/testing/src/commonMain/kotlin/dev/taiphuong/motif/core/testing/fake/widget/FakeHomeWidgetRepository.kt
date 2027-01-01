@@ -10,10 +10,13 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 import dev.taiphuong.motif.domain.widget.model.WidgetSetup
 import dev.taiphuong.motif.domain.widget.repository.HomeWidgetRepository
 
+private const val MAX_ASKED = 3
+
 class FakeHomeWidgetRepository : HomeWidgetRepository {
     private var nextId = 1L
     private val widgets = mutableMapOf<HomeWidgetId, HomeWidget>()
     private val places = mutableMapOf<PlaceId, HomeWidgetId>()
+    private val asked = mutableListOf<HomeWidgetId>()
     private val pages = mutableMapOf<Triple<HomeWidgetId, WidgetArea, PageKey>, WidgetPage>()
 
     var readyWidget: HomeWidget? = null
@@ -27,6 +30,9 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         val widget = HomeWidget(HomeWidgetId(nextId++), recipe, setup)
         widgets[widget.id] = widget
         readyWidget = widget
+        asked.remove(widget.id)
+        asked += widget.id
+        while (asked.size > MAX_ASKED) asked.removeAt(0)
         return widget
     }
 
@@ -34,20 +40,24 @@ class FakeHomeWidgetRepository : HomeWidgetRepository {
         val existing = places[place]
         if (existing != null) return widgets[existing]
         val ready = readyWidget ?: return null
+        if (!canStore) return null
         places[place] = ready.id
+        asked.remove(ready.id)
         return ready
     }
 
     override suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean {
-        if (!canStore) return false
+        if (!canStore || id !in widgets) return false
         places[place] = id
+        asked.remove(id)
         return true
     }
 
-    override suspend fun keepOnly(places: Set<PlaceId>) {
-        keptPlaces = places
-        this.places.keys.retainAll(places)
-        val keptIds = (this.places.values + listOfNotNull(readyWidget?.id)).toSet()
+    override suspend fun keepOnly(places: () -> Set<PlaceId>) {
+        val active = places()
+        keptPlaces = active
+        this.places.keys.retainAll(active)
+        val keptIds = (this.places.values + listOfNotNull(readyWidget?.id) + asked).toSet()
         widgets.keys.retainAll(keptIds)
         pages.keys.retainAll { it.first in keptIds }
     }

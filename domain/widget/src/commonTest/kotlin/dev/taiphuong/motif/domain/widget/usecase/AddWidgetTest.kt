@@ -45,7 +45,7 @@ class AddWidgetTest {
         )
         val painter = FakeWidgetPainter(
             onPaintPreview = { widget, area, day ->
-                WidgetPage(area, widget.pageKeyOn(day), listOf(live), byteArrayOf(1, 2))
+                WidgetPage(area, widget.pageKeyOn(day, "en-US"), listOf(live), byteArrayOf(1, 2))
             },
         )
         val homeScreen = FakeHomeScreen()

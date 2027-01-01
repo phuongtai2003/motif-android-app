@@ -8,6 +8,8 @@ import dev.taiphuong.motif.domain.widget.model.WidgetPage
 interface HomeScreen {
     val showsWidgets: Boolean
 
+    val language: String
+
     fun places(): Map<PlaceId, Set<WidgetArea>>
 
     suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean

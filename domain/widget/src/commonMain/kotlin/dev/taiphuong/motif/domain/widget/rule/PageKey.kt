@@ -8,8 +8,10 @@ import kotlinx.datetime.LocalDate
 
 private val alwaysKey = PageKey("always")
 
-fun HomeWidget.pageKeyOn(day: LocalDate): PageKey = when (kind) {
-    WidgetKind.CLOCK, WidgetKind.DATE, WidgetKind.COUNTDOWN, WidgetKind.WEATHER -> alwaysKey
+fun HomeWidget.pageKeyOn(day: LocalDate, language: String): PageKey = when (kind) {
+    WidgetKind.CLOCK, WidgetKind.COUNTDOWN, WidgetKind.WEATHER -> alwaysKey
+
+    WidgetKind.DATE -> PageKey(language)
 
     WidgetKind.MONTH, WidgetKind.PROGRESS -> PageKey(day.toString())
 

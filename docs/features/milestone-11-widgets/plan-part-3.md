@@ -43,8 +43,8 @@ data class LiveText(name, left, baseline, width, size, isBold, letterSpacing, co
 data class TextPlate(color, radius, left, top, height)    // the marker or chip that fits its word
 class WidgetPage(val area: WidgetArea, val key: PageKey, val texts: List<LiveText>, val picture: ByteArray)
 
-fun HomeWidget.pageKeyOn(day: LocalDate): PageKey         // "always", "line 3" or a date
-fun daysLeft(until: LocalDate, today: LocalDate): Int     // never below 0
+fun HomeWidget.pageKeyOn(day: LocalDate, language: String): PageKey   // "always", "line 3", a date, or the language for a date widget
+fun daysLeft(until: LocalDate, today: LocalDate): Int     // from 0 to 999
 
 interface WidgetPainter {
     suspend fun paint(widget: HomeWidget, area: WidgetArea, day: LocalDate): WidgetPage?
@@ -52,15 +52,16 @@ interface WidgetPainter {
 }
 interface HomeScreen {
     val showsWidgets: Boolean                             // false on iOS until part 4
+    val language: String                                  // of the phone, such as "vi-VN"
     fun places(): Map<PlaceId, Set<WidgetArea>>
     suspend fun askToAdd(widget: HomeWidget, preview: WidgetPage): Boolean   // false: only by hand
     suspend fun update(place: PlaceId)
 }
 interface HomeWidgetRepository {
-    suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget?   // null: no space
-    suspend fun widgetAt(place: PlaceId): HomeWidget?     // an unknown place takes the ready widget and keeps it
-    suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean
-    suspend fun keepOnly(places: Set<PlaceId>)            // deletes the rest, except the ready widget
+    suspend fun makeReady(recipe: Recipe, setup: WidgetSetup): HomeWidget?   // null: not stored
+    suspend fun widgetAt(place: PlaceId): HomeWidget?     // an unknown place takes the ready widget and keeps it. null: none, or not stored
+    suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean              // false: not stored, or the widget is gone
+    suspend fun keepOnly(places: () -> Set<PlaceId>)      // asks under its lock, deletes the rest, except the ready and the asked widgets
     suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage?
     suspend fun keysOf(id: HomeWidgetId, area: WidgetArea): Set<PageKey>
     suspend fun savePage(id: HomeWidgetId, page: WidgetPage): Boolean
@@ -68,7 +69,7 @@ interface HomeWidgetRepository {
 }
 class AddWidget { suspend operator fun invoke(recipe: Recipe, setup: WidgetSetup = None): AddWidgetResult }
 enum class AddWidgetResult { ASKED, BY_HAND, NEEDS_DAY, FAILED }
-class KeepWidgetsRight { suspend operator fun invoke() }  // updates each place, then draws ahead and deletes
+class KeepWidgetsRight { suspend operator fun invoke() }  // updates each place, then draws ahead and deletes. One run after the other
 
 // :core:render, widget/
 class DayNames(val weekdays: List<String>, val months: List<String>)   // of the phone, Monday and January first
@@ -86,14 +87,14 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 
 1. A tap makes a copy of the design, the **ready widget**, and draws it in 4 x 2 with all its texts for the phone's question.
 2. Motif asks. Until then a second tap does nothing. Afterwards the phone's question covers Motif.
-3. "Add": the place gets this widget, even if another one was made ready meanwhile. Motif draws today's picture for the reported areas, updates the widget, goes to the home screen and then draws ahead.
+3. "Add": the place gets this widget, even if another one was made ready meanwhile. The copies of the last three questions wait for their answer. Motif draws today's picture for the reported areas, updates the widget, goes to the home screen and then draws ahead.
 4. "Cancel": Motif hears nothing. The copy stays ready until the next one.
 
 - **A widget without a known place** shows the ready widget. So does one added by hand. Without a ready one it says "Make a widget in Motif".
 - **"Add it by hand"** appears when the phone can't add widgets or refuses the request.
 - **Failed** (no space, or not drawn within 8 s): the reel stays and says "Couldn't make the widget. Try again."
 
-**Countdown sheet:** the text comes from the design, at most 30 characters. The day is empty at first, and "Add" waits for both. The calendar offers tomorrow to 999 days ahead, for three digits. Both survive rotation and app kill.
+**Countdown sheet:** the text comes from the design, at most 30 characters. The day is empty at first, and "Add" waits for both. The calendar offers tomorrow to 999 days ahead, for three digits. A journey to the west can make it 1,000, and the widget then stays at 999. Both survive rotation and app kill.
 
 **The change of the day.** Each of these runs `KeepWidgetsRight`, and each sets the next alarm:
 
@@ -102,7 +103,7 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 | Alarm at midnight, with a window of 10 minutes | Needs no permission. It doesn't wake the phone. A late one runs when the phone wakes |
 | Android's own update, every 6 hours | A lost alarm |
 | Android's update after a restart, an update of Motif or a new app icon | Alarms are gone after a restart |
-| A new time zone, clock or language | Day or words change |
+| A new time zone, clock or language | Day or words change. A date widget is drawn again for a new language, because its size comes from the longest name |
 | Opening Motif | A phone that stops background work |
 
 **Drawing**
@@ -119,14 +120,14 @@ This replaces `WidgetMoment` and `widgetMoments` of `plan.md`. Days stay right w
 **Files** are in the app's private folder `files/widgets/`, as approved:
 
 ```
-home.json                       ready widget, widget of each place
+home.json                       ready widget, the last three asked about, widget of each place
 7/widget.json                   version, title, blocks, looks, tokens, day
 7/406x225 2027-05-14.png, .json one picture, places of its texts
 ```
 
-- Each file is written under another name and then renamed, the `.json` after its `.png`. A picture without its `.json` is drawn again.
-- A removed widget's folder goes at once, pictures of past days and of areas that are gone with the next run. Opening Motif deletes all that are neither ready nor on the home screen.
-- **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
+- Each file is written under another name and then renamed, the `.json` after its `.png`. A new picture first deletes its old `.json`. A picture without its `.json` or without content is drawn again.
+- A removed widget's folder goes at once, pictures of past days and of areas that are gone with the next run that has a picture for today in every area. Opening Motif deletes all that are neither ready, nor among the last three asked about, nor on the home screen.
+- **Later versions:** a reader skips members it doesn't know, an unknown look becomes the default one, and names never change. A damaged file counts as missing. While `home.json` can't be read, nothing is added or deleted. `HomeWidgetReceiver` never moves or changes its name, because home screens store it.
 
 **App icons:** the tap aims at `MotifActivity`, never at one of the four `activity-alias` entries, with the same intent as the notifications (`OpenAppIntent.android.kt`). Motif comes back where it was, or starts on its first screen.
 
@@ -154,7 +155,7 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 ### Pull request 2: `milestone-11/3b-home-screen`
 
-- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
+- [ ] 6. `:feature:widget:impl`, `androidMain`: `HomeWidgetReceiver`, `homescreen/` (`AndroidHomeScreen`, `WidgetViews` for `RemoteViews`, `NextDayAlarm`), `OffScreenPainter`, manifest (receiver not exported), 12 small layouts for three fonts. The written marker encloses the whole word in all three fonts: in the trial the "y" of "Friday" stuck out in `mono`. Each update removes the old texts first. `iosMain`: a `HomeScreen` without widgets. The Koin module of `:domain:widget`, with one `KeepWidgetsRight` for the whole app. `InjectionRulesTest` lets the receiver name Koin, `FolderRulesTest` guards its name (AC-6 to AC-9)
 - [ ] 7. `:feature:widget:api` and `addwidget/` in `commonMain`: contract, ViewModel, screen with form and three steps, preview, entry (AC-4)
 - [ ] 8. `ReelPage.kt`, `ReelBar.kt`, `ReelContract.kt`, `ReelViewModel.kt`, `strings.xml`, a new icon. In a low window the button keeps the padding of the bar at its right edge (AC-4)
 - [ ] 9. `SheetScenes.kt`, `MotifApp.kt`, `NavKeys.ios.kt`, `MainViewModel.kt` (`KeepWidgetsRight` in `enterApp`, after the first screen)
@@ -164,8 +165,8 @@ Check of each step: the tests of the changed modules. Each pull request ends wit
 
 | ID | Covers | Level | Given, when, then | File |
 |---|---|---|---|---|
-| T-1 | AC-8 | Unit | Page key of each kind on 31 December and 29 February 2028. A quote repeats after 7 days | `PageKeyTest` (new) |
-| T-2 | AC-8 | Unit | 12, 1, 0 on the day and after it. One moment in two time zones | `DaysLeftTest` (new) |
+| T-1 | AC-8 | Unit | Page key of each kind on 31 December and 29 February 2028. A new language changes only the one of a date widget. A quote repeats after 7 days | `PageKeyTest` (new) |
+| T-2 | AC-8 | Unit | 12, 1, 0 on the day and after it, 999 at most. One moment in two time zones | `DaysLeftTest` (new) |
 | T-3 | AC-8 | Unit | Drawn today, 30 days later a picture is there. On day 41 none is. Fewer than 30 left: the missing ones are drawn | `KeepWidgetsRightTest` (new) |
 | T-4 | AC-4 | Unit | The ready widget is stored before the phone is asked. Refused gives by hand. Countdown without a day asks for it. Nothing drawn gives failed | `AddWidgetTest` (new) |
 | T-5 | AC-9 | Unit | Half-written and damaged files count as missing. Removed places lose their files, others keep them | `FileHomeWidgetRepositoryTest` (new) |
@@ -207,6 +208,14 @@ The hour and the midnight run by script and don't count as device time. A tempor
 - **Resizing** was not tried with the new drawing. T-17 covers it.
 
 ## Checks
+
+Pull request 1:
+
+- [x] Review: ten problems, all fixed (2 January 2027, 1aa06da0)
+- [ ] Testing
+- [ ] Security testing
+
+Pull request 2:
 
 - [ ] Review
 - [ ] Testing

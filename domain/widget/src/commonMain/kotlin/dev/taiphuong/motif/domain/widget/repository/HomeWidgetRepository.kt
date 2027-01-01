@@ -16,7 +16,7 @@ interface HomeWidgetRepository {
 
     suspend fun put(id: HomeWidgetId, place: PlaceId): Boolean
 
-    suspend fun keepOnly(places: Set<PlaceId>)
+    suspend fun keepOnly(places: () -> Set<PlaceId>)
 
     suspend fun page(id: HomeWidgetId, area: WidgetArea, key: PageKey): WidgetPage?
 

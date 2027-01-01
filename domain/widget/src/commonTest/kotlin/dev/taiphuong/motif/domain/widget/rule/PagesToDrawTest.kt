@@ -27,7 +27,7 @@ class PagesToDrawTest {
         val month = HomeWidget(HomeWidgetId(1L), slowMonth, WidgetSetup.None)
         val existing = (0 until 29).map { PageKey(today.plus(it, DateTimeUnit.DAY).toString()) }.toSet()
 
-        val toDraw = month.daysToDrawAhead(today, existing)
+        val toDraw = month.daysToDrawAhead(today, existing, "en-US")
 
         assertEquals((29 until 40).map { today.plus(it, DateTimeUnit.DAY) }, toDraw)
     }
@@ -37,14 +37,14 @@ class PagesToDrawTest {
         val month = HomeWidget(HomeWidgetId(1L), slowMonth, WidgetSetup.None)
         val existing = (0 until 30).map { PageKey(today.plus(it, DateTimeUnit.DAY).toString()) }.toSet()
 
-        assertEquals(emptyList(), month.daysToDrawAhead(today, existing))
+        assertEquals(emptyList(), month.daysToDrawAhead(today, existing, "en-US"))
     }
 
     @Test
     fun `clock draws nothing once always page exists`() {
         val clock = HomeWidget(HomeWidgetId(1L), strawberryClock, WidgetSetup.None)
 
-        assertEquals(emptyList(), clock.daysToDrawAhead(today, setOf(PageKey("always"))))
+        assertEquals(emptyList(), clock.daysToDrawAhead(today, setOf(PageKey("always")), "en-US"))
     }
 
     @Test
@@ -65,12 +65,12 @@ class PagesToDrawTest {
             ),
         )
         val quote = HomeWidget(HomeWidgetId(2L), recipe, WidgetSetup.None)
-        val existing = setOf(quote.pageKeyOn(today))
+        val existing = setOf(quote.pageKeyOn(today, "en-US"))
 
-        val toDraw = quote.daysToDrawAhead(today, existing)
+        val toDraw = quote.daysToDrawAhead(today, existing, "en-US")
 
         assertEquals(6, toDraw.size)
-        assertEquals(7, (existing + toDraw.map(quote::pageKeyOn)).size)
+        assertEquals(7, (existing + toDraw.map { quote.pageKeyOn(it, "en-US") }).size)
     }
 
     @Test
